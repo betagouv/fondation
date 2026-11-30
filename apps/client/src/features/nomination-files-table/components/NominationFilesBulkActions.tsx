@@ -204,17 +204,12 @@ export function NominationFilesBulkActions(props: {
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
-              {recusedMembers.length > 0 && (
-                <AffectedRecusedMembersNotice
-                  hasOtherPropositions={hasOtherPropositions && excludingMembers.length === 0}
-                  members={recusedMembers}
-                />
-              )}
-              {excludingMembers.length > 0 && (
-                <AffectedExcludingMembersNotice
-                  hasOtherPropositions={hasOtherPropositions}
-                  members={excludingMembers}
-                />
+              {recusedMembers.length > 0 && <AffectedRecusedMembersNotice members={recusedMembers} />}
+              {excludingMembers.length > 0 && <AffectedExcludingMembersNotice members={excludingMembers} />}
+              {hasOtherPropositions && (
+                <p>
+                  <FormattedMessage defaultMessage="L'affectation sera enregistrée sur les autres propositions." />
+                </p>
               )}
             </>
           ),
@@ -224,27 +219,9 @@ export function NominationFilesBulkActions(props: {
                 confirm: formatMessage({ defaultMessage: 'Affecter' }),
               }
             : { cancel: formatMessage({ defaultMessage: 'Fermer' }), confirm: null },
-          title:
-            excludingMembers.length === 0
-              ? formatMessage(
-                  {
-                    defaultMessage:
-                      '{count, plural, one {Affecter un membre déporté} other {Affecter des membres déportés}}',
-                  },
-                  { count: recusedMembers.length },
-                )
-              : recusedMembers.length === 0
-                ? formatMessage(
-                    {
-                      defaultMessage:
-                        '{count, plural, one {Affecter un membre pour qui le magistrat proposé est exclu} other {Affecter des membres pour qui le magistrat proposé est exclu}}',
-                    },
-                    { count: excludingMembers.length },
-                  )
-                : formatMessage({
-                    defaultMessage:
-                      'Affecter des membres déportés ou pour qui le magistrat proposé est exclu',
-                  }),
+          title: hasOtherPropositions
+            ? formatMessage({ defaultMessage: 'Affectation impossible sur certaines propositions' })
+            : formatMessage({ defaultMessage: 'Affectation impossible' }),
         });
         if (!isConfirmed) return;
       }
@@ -335,7 +312,14 @@ export function NominationFilesBulkActions(props: {
         const hasOtherPropositions = items.some(({ before, memberIds }) => isChanged(before, memberIds));
         const { isConfirmed } = await waitForConfirmation({
           content: (
-            <RecusedReportersNotice hasOtherPropositions={hasOtherPropositions} reporters={reporters} />
+            <>
+              <RecusedReportersNotice reporters={reporters} />
+              {hasOtherPropositions && (
+                <p>
+                  <FormattedMessage defaultMessage="Le déport sera enregistré sur les autres propositions." />
+                </p>
+              )}
+            </>
           ),
           i18n: hasOtherPropositions
             ? {
@@ -343,10 +327,9 @@ export function NominationFilesBulkActions(props: {
                 confirm: formatMessage({ defaultMessage: 'Déporter' }),
               }
             : { cancel: formatMessage({ defaultMessage: 'Fermer' }), confirm: null },
-          title:
-            reporters.length > 1
-              ? formatMessage({ defaultMessage: 'Déporter des rapporteurs' })
-              : formatMessage({ defaultMessage: 'Déporter un rapporteur' }),
+          title: hasOtherPropositions
+            ? formatMessage({ defaultMessage: 'Déport impossible sur certaines propositions' })
+            : formatMessage({ defaultMessage: 'Déport impossible' }),
         });
         if (!isConfirmed) return;
       }
