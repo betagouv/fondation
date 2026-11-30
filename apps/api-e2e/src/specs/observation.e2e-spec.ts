@@ -374,6 +374,24 @@ test.describe('Observation', () => {
     ]);
   });
 
+  // the rule of the domain used to reach the client as a 500
+  test("should refuse the suite « Digne d'intérêt » without a comment", async ({ agent, expect, sessions }) => {
+    const session = await sessions.createOne(SESSION);
+    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const { data } = await agent.observations.createObservation({
+      body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
+      path,
+      throwOnError: true,
+    });
+
+    const { response } = await agent.observations.followUpOnObservation({
+      body: { comment: null, followUp: 'INTERESTING' },
+      path: { ...path, observationId: data.id },
+    });
+
+    expect(response?.status).toBe(400);
+  });
+
   test('should set aside the screenshots an observation comment no longer embeds', async ({
     agent,
     expect,
