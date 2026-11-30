@@ -1,44 +1,26 @@
 import { FormattedMessage } from 'react-intl';
 
-import { memberFullName } from '@/utils/user.utils';
-
 import { MemberPropositionsList } from './MemberPropositionsList';
-import { propositionLabel, type MemberPropositions } from './recused-reporters';
+import type { MemberPropositions } from './recused-reporters';
 
-export function AffectedRecusedMembersNotice(props: {
-  /** whether the affectation is still saved on other selected propositions */
-  hasOtherPropositions: boolean;
-  members: readonly MemberPropositions[];
-}) {
-  const [first] = props.members;
-  const [file] = first?.files ?? [];
-  const savedElsewhere = props.hasOtherPropositions && (
-    <>
-      {' '}
-      <FormattedMessage defaultMessage="L'affectation sera bien enregistrée sur les autres propositions sélectionnées." />
-    </>
-  );
-
-  if (props.members.length === 1 && first?.files.length === 1 && file)
-    return (
-      <p>
-        <FormattedMessage
-          defaultMessage="Vous souhaitez affecter {member} à la proposition de nomination de {proposition}, dont ce membre s'est déporté. Pour pouvoir l'affecter, vous devez au préalable retirer son déport."
-          values={{ member: memberFullName(first.member), proposition: propositionLabel(file) }}
-        />
-        {savedElsewhere}
-      </p>
-    );
+/** the members who recused from selected propositions, which they cannot be affected to */
+export function AffectedRecusedMembersNotice(props: { members: readonly MemberPropositions[] }) {
+  const count = props.members.length;
 
   return (
     <>
       <p>
-        <FormattedMessage defaultMessage="Vous souhaitez affecter des membres à des propositions de nomination dont ils se sont déportés :" />
+        <FormattedMessage
+          defaultMessage="{count, plural, one {Ce membre est déporté des propositions suivantes :} other {Ces membres sont déportés des propositions suivantes :}}"
+          values={{ count }}
+        />
       </p>
       <MemberPropositionsList members={props.members} />
       <p>
-        <FormattedMessage defaultMessage="Pour pouvoir les affecter, vous devez au préalable retirer leur déport." />
-        {savedElsewhere}
+        <FormattedMessage
+          defaultMessage="{count, plural, one {Retirez d'abord son déport.} other {Retirez d'abord leur déport.}}"
+          values={{ count }}
+        />
       </p>
     </>
   );
