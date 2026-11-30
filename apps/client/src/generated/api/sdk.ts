@@ -1181,12 +1181,12 @@ export class magistrats {
 }
 
 export class observations {
-    public static listFollowedUpObservations<ThrowOnError extends boolean = false>(options?: Options<ListFollowedUpObservationsData, ThrowOnError>): RequestResult<ListFollowedUpObservationsResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListFollowedUpObservationsResponses, unknown, ThrowOnError>({ url: '/api/observations/v1', ...options });
+    public static listFollowedUpObservations<ThrowOnError extends boolean = false>(options: Options<ListFollowedUpObservationsData, ThrowOnError>): RequestResult<ListFollowedUpObservationsResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<ListFollowedUpObservationsResponses, unknown, ThrowOnError>({ url: '/api/observations/v1', ...options });
     }
     
-    public static listFollowedUpObservationSessionYears<ThrowOnError extends boolean = false>(options?: Options<ListFollowedUpObservationSessionYearsData, ThrowOnError>): RequestResult<ListFollowedUpObservationSessionYearsResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListFollowedUpObservationSessionYearsResponses, unknown, ThrowOnError>({ url: '/api/observations/v1/session-years', ...options });
+    public static listFollowedUpObservationSessionYears<ThrowOnError extends boolean = false>(options: Options<ListFollowedUpObservationSessionYearsData, ThrowOnError>): RequestResult<ListFollowedUpObservationSessionYearsResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<ListFollowedUpObservationSessionYearsResponses, unknown, ThrowOnError>({ url: '/api/observations/v1/session-years', ...options });
     }
     
     public static updateObservationBlockTracking<ThrowOnError extends boolean = false>(options: Options<UpdateObservationBlockTrackingData, ThrowOnError>): RequestResult<UpdateObservationBlockTrackingResponses, unknown, ThrowOnError> {

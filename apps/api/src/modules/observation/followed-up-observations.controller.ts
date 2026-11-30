@@ -8,6 +8,7 @@ import { HasRole } from '../simple-auth';
 import {
   ListedFollowedUpObservationSessionYearsDto,
   ListedFollowedUpObservationsDto,
+  ListFollowedUpObservationSessionYearsQueryDto,
   ListFollowedUpObservationsQueryDto,
 } from './infrastructure/dtos/followed-up-observation.dto';
 import { ObservationService } from './observation.service';
@@ -28,6 +29,7 @@ export class FollowedUpObservationsController {
     return this.observations.listFollowedUpObservations({
       filters: {
         followUps: query.followUps,
+        formation: query.formation,
         search: query.search ?? null,
         sessionStatuses: query.sessionStatuses,
         sessionYears: query.sessionYears,
@@ -42,7 +44,9 @@ export class FollowedUpObservationsController {
   @Get('/session-years')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedFollowedUpObservationSessionYearsDto })
-  listFollowedUpObservationSessionYears(): Promise<ListedFollowedUpObservationSessionYearsDto> {
-    return this.observations.listFollowedUpObservationSessionYears();
+  listFollowedUpObservationSessionYears(
+    @Query(ZodValidationPipe) query: ListFollowedUpObservationSessionYearsQueryDto,
+  ): Promise<ListedFollowedUpObservationSessionYearsDto> {
+    return this.observations.listFollowedUpObservationSessionYears({ formation: query.formation });
   }
 }

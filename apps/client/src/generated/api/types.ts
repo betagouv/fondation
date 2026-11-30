@@ -6201,8 +6201,9 @@ export type FindMagistratStatusResponse = FindMagistratStatusResponses[keyof Fin
 export type ListFollowedUpObservationsData = {
     body?: never;
     path?: never;
-    query?: {
+    query: {
         followUps?: string;
+        formation: 'SIEGE' | 'PARQUET';
         search?: string;
         sessionStatuses?: string;
         sessionYears?: string;
@@ -6227,7 +6228,9 @@ export type ListFollowedUpObservationsResponse = ListFollowedUpObservationsRespo
 export type ListFollowedUpObservationSessionYearsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query: {
+        formation: 'SIEGE' | 'PARQUET';
+    };
     url: '/api/observations/v1/session-years';
 };
 

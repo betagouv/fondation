@@ -3,6 +3,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
+import type { FormationEnum } from '../../../shared/formation.enum';
 import { sessionYear } from '../../domain/observation-block';
 import type { ListedFollowedUpObservationSessionYearsDto } from '../dtos/followed-up-observation.dto';
 
@@ -15,7 +16,7 @@ export class ListFollowedUpObservationSessionYearsQuery {
     private readonly sessions: TransparenceService,
   ) {}
 
-  handle(): Promise<ListedFollowedUpObservationSessionYearsDto> {
+  handle(query: { formation: FormationEnum }): Promise<ListedFollowedUpObservationSessionYearsDto> {
     return this.db.withTransaction(async () => {
       const observations = await this.db.tx.observation.findMany({
         distinct: ['sessionId'],
@@ -26,7 +27,9 @@ export class ListFollowedUpObservationSessionYearsQuery {
       const sessions = await this.sessions.internalFindSessions({
         sessionIds: observations.map(({ sessionId }) => sessionId),
       });
-      const years = new Set([...sessions.values()].map(sessionYear));
+      const years = new Set(
+        [...sessions.values()].filter(({ formation }) => formation === query.formation).map(sessionYear),
+      );
       return { items: [...years].toSorted((a, b) => b - a).map((year) => ({ year })) };
     });
   }

@@ -21,6 +21,7 @@ import type { StoredFile } from '../framework/files/multipart/multipart.types';
 import type { Pagination } from '../framework/pagination';
 import type { SessionStatus } from '../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
+import type { FormationEnum } from '../shared/formation.enum';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
 import type { RoleEnum } from '../shared/role.enum';
 
@@ -459,6 +460,7 @@ export class ObservationService {
   listFollowedUpObservations(query: {
     filters: {
       followUps: readonly (ObservationFollowUpEnum | null)[];
+      formation: FormationEnum;
       search: string | null;
       sessionStatuses: readonly SessionStatus[];
       sessionYears: readonly number[];
@@ -471,8 +473,10 @@ export class ObservationService {
     return this.listFollowedUpObservationsQuery.handle(query);
   }
 
-  listFollowedUpObservationSessionYears(): Promise<ListedFollowedUpObservationSessionYearsDto> {
-    return this.listFollowedUpObservationSessionYearsQuery.handle();
+  listFollowedUpObservationSessionYears(query: {
+    formation: FormationEnum;
+  }): Promise<ListedFollowedUpObservationSessionYearsDto> {
+    return this.listFollowedUpObservationSessionYearsQuery.handle(query);
   }
 
   countSessionObservations(query: {
