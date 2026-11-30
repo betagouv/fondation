@@ -26,7 +26,6 @@ LATIN = (
 )
 
 FACES = [
-    ('Montserrat[wght].ttf', {'wght': 400}, 'Montserrat', 'Regular'),
     ('Montserrat[wght].ttf', {'wght': 700}, 'Montserrat', 'Bold'),
     ('Montserrat[wght].ttf', {'wght': 900}, 'Montserrat Black', 'Regular'),
     ('NotoSans[wdth,wght].ttf', {'wdth': 100, 'wght': 400}, 'Noto Sans', 'Regular'),

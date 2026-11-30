@@ -1,4 +1,3 @@
-const { randomUUID } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 
@@ -28,16 +27,6 @@ const COLORS = { bleuFrance: '000091', deepBlue: '334B6F', gold: 'C5AB67', rouge
 // Width of each third of the flag, measured on the PDF rendered by Fondation
 const FLAG_SEGMENT = 740;
 const LOGO_SVG = readFileSync(join(__dirname, '..', 'assets', 'logo-csm.svg'));
-
-const FONTS = [
-  { file: 'Montserrat-Regular.ttf', name: 'Montserrat', slot: 'embedRegular' },
-  { file: 'Montserrat-Bold.ttf', name: 'Montserrat', slot: 'embedBold' },
-  { file: 'MontserratBlack-Regular.ttf', name: 'Montserrat Black', slot: 'embedRegular' },
-  { file: 'NotoSans-Regular.ttf', name: 'Noto Sans', slot: 'embedRegular' },
-  { file: 'NotoSans-Bold.ttf', name: 'Noto Sans', slot: 'embedBold' },
-  { file: 'NotoSans-Italic.ttf', name: 'Noto Sans', slot: 'embedItalic' },
-  { file: 'NotoSans-BoldItalic.ttf', name: 'Noto Sans', slot: 'embedBoldItalic' },
-];
 
 const styles = {
   default: {
@@ -220,51 +209,8 @@ function build(withSample) {
   });
 }
 
-// ECMA-376 font obfuscation: the first 32 bytes are XORed with the reversed bytes of the font key
-function obfuscate(buffer, guid) {
-  const key = guid
-    .replace(/-/g, '')
-    .match(/../g)
-    .map((hex) => parseInt(hex, 16))
-    .reverse();
-  const result = Buffer.from(buffer);
-  for (let i = 0; i < 32; i++) result[i] ^= key[i % 16];
-
-  return result;
-}
-
-// docx only embeds a regular face and never sets embedTrueTypeFonts: the fonts are added to the package afterwards
-async function embedFonts(buffer, asTemplate) {
+async function finalize(buffer, asTemplate) {
   const zip = await JSZip.loadAsync(buffer);
-
-  const families = new Map();
-  const relationships = [];
-  FONTS.forEach((font, index) => {
-    const guid = randomUUID().toUpperCase();
-    const id = `rIdFont${index + 1}`;
-    const data = readFileSync(join(__dirname, 'fonts', font.file));
-    zip.file(`word/fonts/font${index + 1}.odttf`, obfuscate(data, guid));
-    relationships.push(
-      `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font${index + 1}.odttf"/>`,
-    );
-    families.set(font.name, [
-      ...(families.get(font.name) ?? []),
-      `<w:${font.slot} r:id="${id}" w:fontKey="{${guid}}"/>`,
-    ]);
-  });
-
-  const entries = [...families].map(
-    ([name, embeds]) =>
-      `<w:font w:name="${name}"><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/>${embeds.join('')}</w:font>`,
-  );
-  zip.file(
-    'word/fontTable.xml',
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${entries.join('')}</w:fonts>`,
-  );
-  zip.file(
-    'word/_rels/fontTable.xml.rels',
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships.join('')}</Relationships>`,
-  );
 
   if (asTemplate) {
     const types = await zip.file('[Content_Types].xml').async('string');
@@ -273,9 +219,6 @@ async function embedFonts(buffer, asTemplate) {
       types.replace('wordprocessingml.document.main+xml', 'wordprocessingml.template.main+xml'),
     );
   }
-
-  const settings = await zip.file('word/settings.xml').async('string');
-  zip.file('word/settings.xml', settings.replace('<w:displayBackgroundShape/>', '$&<w:embedTrueTypeFonts/>'));
 
   // Word has refused packages with folder entries when opened through a co-editing service
   const clean = new JSZip();
@@ -294,7 +237,7 @@ async function main() {
   ];
   for (const target of targets) {
     const path = join(output, target.file);
-    writeFileSync(path, await embedFonts(await Packer.toBuffer(build(target.withSample)), target.asTemplate));
+    writeFileSync(path, await finalize(await Packer.toBuffer(build(target.withSample)), target.asTemplate));
     console.log(path);
   }
 }
