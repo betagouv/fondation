@@ -15,7 +15,7 @@
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
     "lolfi": "workspace:*",
-    "node-xlsx": "0.24.0",
+    "node-xlsx": "0.25.0",
     "postgres": "3.4.9",
     "typescript": "catalog:",
     "undici-types": "8.12.4",
