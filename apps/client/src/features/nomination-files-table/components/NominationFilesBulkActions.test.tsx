@@ -50,7 +50,7 @@ function file(props: {
   nomMagistrat: string;
   nonAffectableMemberIds?: readonly string[];
   nonRecusableMemberIds?: readonly string[];
-  numeroDeDossier?: number;
+  numeroDeDossier?: number | null;
   outcome?: 'VALIDATED' | 'NON_VALIDATED';
   priorities?: readonly string[];
   recusedMembers?: SessionNominationFile['recusedMembers'];
@@ -61,7 +61,7 @@ function file(props: {
     content: {
       jurisdictions: { current: null, targeted: null },
       nomMagistrat: props.nomMagistrat,
-      numeroDeDossier: props.numeroDeDossier ?? 1,
+      numeroDeDossier: props.numeroDeDossier === undefined ? 1 : props.numeroDeDossier,
       outcome: props.outcome ? { comment: null, value: props.outcome } : null,
       posteCible: 'Substitut du procureur près le TJ de Lyon',
     },
@@ -168,10 +168,15 @@ describe('NominationFilesBulkActions', () => {
     await openDropdown(/Membres déportés/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Déporter un rapporteur' });
-    expect(dialog).toHaveTextContent(
-      'Vous souhaitez enregistrer le déport de Camille COMMUN sur la proposition de nomination de BOURDIEU Pierre (Substitut du procureur près le TJ de Lyon), dont ce membre est rapporteur. Pour pouvoir enregistrer ce déport, vous devez au préalable modifier le rapporteur, puis publier la nouvelle affectation si ce membre est rapporteur dans la version publiée. Le déport sera bien enregistré sur les autres propositions sélectionnées.',
-    );
+    const dialog = screen.getByRole('dialog', { name: 'Déport impossible sur certaines propositions' });
+    expect(within(dialog).getByText('Ce membre est rapporteur des propositions suivantes :')).toBeVisible();
+    expect(within(dialog).getByRole('listitem')).toHaveTextContent('Camille COMMUN : n° 1');
+    expect(
+      within(dialog).getByText(
+        "Retirez-le d'abord de l'affectation, puis publiez-la s'il est rapporteur dans la version publiée.",
+      ),
+    ).toBeVisible();
+    expect(within(dialog).getByText('Le déport sera enregistré sur les autres propositions.')).toBeVisible();
     expect(recuseMembers).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Déporter' }));
@@ -187,22 +192,27 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should list the members and the propositions they report', async () => {
+  it('should list each member with the number of the propositions or else their magistrat', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonRecusableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonRecusableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-3', nomMagistrat: 'WEIL Simone' }),
+      file({
+        id: 'file-1',
+        nomMagistrat: 'BOURDIEU Pierre',
+        nonRecusableMemberIds: [CAMILLE.id],
+        numeroDeDossier: 12,
+      }),
+      file({
+        id: 'file-2',
+        nomMagistrat: 'HARENDT Anna',
+        nonRecusableMemberIds: [CAMILLE.id],
+        numeroDeDossier: null,
+      }),
     ]);
 
     await openDropdown(/Membres déportés/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Déporter un rapporteur' });
-    expect(within(dialog).getByRole('listitem')).toHaveTextContent(
-      'Camille COMMUN : BOURDIEU Pierre (Substitut du procureur près le TJ de Lyon), HARENDT Anna (Substitut du procureur près le TJ de Lyon)',
-    );
-    expect(dialog).toHaveTextContent(
-      'Les déports seront bien enregistrés sur les autres propositions sélectionnées.',
+    expect(within(screen.getByRole('dialog')).getByRole('listitem')).toHaveTextContent(
+      'Camille COMMUN : n° 12 et HARENDT Anna (Substitut du procureur près le TJ de Lyon)',
     );
   });
 
@@ -215,8 +225,8 @@ describe('NominationFilesBulkActions', () => {
     await openDropdown(/Membres déportés/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Déporter un rapporteur' });
-    expect(dialog).not.toHaveTextContent('autres propositions sélectionnées');
+    const dialog = screen.getByRole('dialog', { name: 'Déport impossible' });
+    expect(dialog).not.toHaveTextContent('autres propositions');
     expect(within(dialog).queryByRole('button', { name: 'Déporter' })).toBeNull();
 
     const [close] = within(dialog).getAllByRole('button', { name: 'Fermer' }).reverse();
@@ -252,7 +262,7 @@ describe('NominationFilesBulkActions', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Retirer Camille COMMUN' }));
 
-    expect(screen.queryByRole('dialog', { name: /Déporter/ })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /Déport impossible/ })).toBeNull();
     expect(recuseMembers).toHaveBeenCalledWith(
       {
         items: [
@@ -397,10 +407,13 @@ describe('NominationFilesBulkActions', () => {
     await openDropdown(/Affecter un rapporteur/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Affecter un membre déporté' });
-    expect(dialog).toHaveTextContent(
-      "Vous souhaitez affecter Camille COMMUN à la proposition de nomination de BOURDIEU Pierre (Substitut du procureur près le TJ de Lyon), dont ce membre s'est déporté. Pour pouvoir l'affecter, vous devez au préalable retirer son déport. L'affectation sera bien enregistrée sur les autres propositions sélectionnées.",
-    );
+    const dialog = screen.getByRole('dialog', { name: 'Affectation impossible sur certaines propositions' });
+    expect(within(dialog).getByText('Ce membre est déporté des propositions suivantes :')).toBeVisible();
+    expect(within(dialog).getByRole('listitem')).toHaveTextContent('Camille COMMUN : n° 1');
+    expect(within(dialog).getByText("Retirez d'abord son déport.")).toBeVisible();
+    expect(
+      within(dialog).getByText("L'affectation sera enregistrée sur les autres propositions."),
+    ).toBeVisible();
     expect(affectReporters).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Affecter' }));
@@ -411,26 +424,33 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should list the members and the propositions they recused from', async () => {
+  it('should stack the recusals and the exclusions and say once that the rest is saved', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonAffectableMemberIds: [CAMILLE.id] }),
+      file({
+        id: 'file-1',
+        nomMagistrat: 'BOURDIEU Pierre',
+        nonAffectableMemberIds: [CAMILLE.id],
+        numeroDeDossier: 12,
+      }),
+      file({
+        id: 'file-2',
+        magistratExcludingIds: [CAMILLE.id],
+        nomMagistrat: 'HARENDT Anna',
+        numeroDeDossier: 15,
+      }),
       file({ id: 'file-3', nomMagistrat: 'WEIL Simone' }),
     ]);
 
     await openDropdown(/Affecter un rapporteur/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Affecter un membre déporté' });
-    expect(dialog).toHaveTextContent(
-      'Vous souhaitez affecter des membres à des propositions de nomination dont ils se sont déportés :',
-    );
-    expect(within(dialog).getByRole('listitem')).toHaveTextContent(
-      'Camille COMMUN : BOURDIEU Pierre (Substitut du procureur près le TJ de Lyon), HARENDT Anna (Substitut du procureur près le TJ de Lyon)',
-    );
-    expect(dialog).toHaveTextContent(
-      "Pour pouvoir les affecter, vous devez au préalable retirer leur déport. L'affectation sera bien enregistrée sur les autres propositions sélectionnées.",
-    );
+    const dialog = screen.getByRole('dialog', { name: 'Affectation impossible sur certaines propositions' });
+    expect(
+      within(dialog)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Camille COMMUN : n° 12', 'Camille COMMUN : n° 15']);
+    expect(within(dialog).getAllByText(/sera enregistrée sur les autres propositions/)).toHaveLength(1);
   });
 
   it('should only close when the member recused from every selected proposition', async () => {
@@ -442,8 +462,8 @@ describe('NominationFilesBulkActions', () => {
     await openDropdown(/Affecter un rapporteur/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', { name: 'Affecter un membre déporté' });
-    expect(dialog).not.toHaveTextContent('autres propositions sélectionnées');
+    const dialog = screen.getByRole('dialog', { name: 'Affectation impossible' });
+    expect(dialog).not.toHaveTextContent('autres propositions');
     expect(within(dialog).queryByRole('button', { name: 'Affecter' })).toBeNull();
 
     const [close] = within(dialog).getAllByRole('button', { name: 'Fermer' }).reverse();
@@ -472,11 +492,13 @@ describe('NominationFilesBulkActions', () => {
     await openDropdown(/Affecter un rapporteur/);
     await chooseOption('Camille COMMUN');
 
-    const dialog = screen.getByRole('dialog', {
-      name: 'Affecter un membre pour qui le magistrat proposé est exclu',
-    });
+    const dialog = screen.getByRole('dialog', { name: 'Affectation impossible sur certaines propositions' });
+    expect(
+      within(dialog).getByText(
+        'Le magistrat proposé est exclu pour ce membre, qui ne peut pas être affecté aux propositions suivantes :',
+      ),
+    ).toBeVisible();
     expect(within(dialog).getByRole('listitem')).toHaveTextContent('Camille COMMUN : n° 12 et n° 15');
-    expect(dialog).not.toHaveTextContent('BOURDIEU');
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Affecter' }));
 

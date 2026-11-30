@@ -2,6 +2,8 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
+import { useQueryKeepingClick } from './useQueryKeepingClick';
+
 export function LinkTabs(props: { ariaLabel: string; children: ReactNode }) {
   return (
     <div className="fr-mt-4v">
@@ -22,9 +24,12 @@ export function LinkTab(props: {
   disabled?: boolean;
   end?: boolean;
   icon?: string;
+  /** keeps the query of the page, where nuqs writes the filters of a table without telling the router */
+  keepsQuery?: boolean;
   label: string;
   to: string;
 }) {
+  const onClick = useQueryKeepingClick(props);
   const content = (
     <>
       {props.icon && <i aria-hidden className={clsx(props.icon, 'fr-icon--sm')} />}
@@ -70,6 +75,7 @@ export function LinkTab(props: {
             )
           }
           end={props.end}
+          onClick={onClick}
           to={props.to}
         >
           {content}

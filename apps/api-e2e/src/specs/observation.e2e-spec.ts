@@ -2,6 +2,7 @@ import * as assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 
 import type { LolfiArchiveContent } from 'lolfi';
+import { parse } from 'node-xlsx';
 
 import { test } from '../fixtures.ts';
 import type { makeCreateSessionFixture } from '../fixtures/session.fixture.ts';
@@ -638,7 +639,7 @@ test.describe('Observation', () => {
     const ours = new Set([march!.id, june!.id]);
     const list = async (query?: { sessionStatuses?: string; sortBy?: 'dateReception'; sortDesc?: string }) => {
       const { data } = await agent.observations.listFollowedUpObservations({
-        query: { limit: 200, ...query },
+        query: { formation: 'PARQUET', limit: 200, ...query },
         throwOnError: true,
       });
       return data.items.filter(({ session }) => ours.has(session.id));
@@ -663,7 +664,7 @@ test.describe('Observation', () => {
     expect,
     sessions,
   }) => {
-    // no other scenario gives a suite to an observation of a session before 2026
+    // no other scenario gives a suite to an observation of a session of the parquet before 2026
     const [of2023, of2024, of2025] = await sessions.createMany([
       { ...SESSION, createdAt: '10/01/2023', name: 'Transparence de 2023' },
       { ...SESSION, createdAt: '10/01/2024', name: 'Transparence de 2024' },
@@ -686,15 +687,70 @@ test.describe('Observation', () => {
       await observeWithSuite(agent, path, { dateReception, magistratId });
     }
 
-    const { data: years } = await agent.observations.listFollowedUpObservationSessionYears({ throwOnError: true });
+    const { data: years } = await agent.observations.listFollowedUpObservationSessionYears({
+      query: { formation: 'PARQUET' },
+      throwOnError: true,
+    });
     expect(years.items.filter(({ year }) => year < 2026)).toEqual([{ year: 2025 }, { year: 2024 }]);
 
     const { data } = await agent.observations.listFollowedUpObservations({
-      query: { limit: 200, sessionYears: '2024,2025' },
+      query: { formation: 'PARQUET', limit: 200, sessionYears: '2024,2025' },
       throwOnError: true,
     });
     const ours = new Set([of2023!.id, of2024!.id, of2025!.id]);
     expect(data.items.map(({ session }) => session.id).filter((id) => ours.has(id))).toEqual([of2025!.id, of2024!.id]);
+  });
+
+  test('should list the observations with a suite under the formation of their session', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    // magistrats of the parquet proposed to the siège: the formation is the session's, never the observant's
+    const [ofSiege, ofParquet] = await sessions.createMany([
+      {
+        ...SESSION,
+        candidates: SESSION.candidates.map((candidate) => ({
+          ...candidate,
+          targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+        })),
+        createdAt: '10/01/2022',
+        name: 'Transparence du siège',
+      },
+      { ...SESSION, name: 'Transparence du parquet' },
+    ]);
+    for (const [session, dateReception] of [
+      [ofSiege, '2022-01-15'],
+      [ofParquet, '2026-04-25'],
+    ] as const) {
+      await observeWithSuite(
+        agent,
+        { nominationFileId: session!.files[0]!.id, sessionId: session!.id },
+        { dateReception, magistratId: session!.files[1]!.magistratId },
+      );
+    }
+
+    const ours = new Set([ofSiege!.id, ofParquet!.id]);
+    const sessionsOf = async (formation: 'PARQUET' | 'SIEGE') => {
+      const { data } = await agent.observations.listFollowedUpObservations({
+        query: { formation, limit: 200 },
+        throwOnError: true,
+      });
+      return data.items.map(({ session }) => session.id).filter((id) => ours.has(id));
+    };
+    expect(await sessionsOf('SIEGE')).toEqual([ofSiege!.id]);
+    expect(await sessionsOf('PARQUET')).toEqual([ofParquet!.id]);
+
+    // no other scenario gives a suite to an observation of a session of 2022
+    const yearsOf = async (formation: 'PARQUET' | 'SIEGE') => {
+      const { data } = await agent.observations.listFollowedUpObservationSessionYears({
+        query: { formation },
+        throwOnError: true,
+      });
+      return data.items.filter(({ year }) => year === 2022);
+    };
+    expect(await yearsOf('SIEGE')).toEqual([{ year: 2022 }]);
+    expect(await yearsOf('PARQUET')).toEqual([]);
   });
 
   test('should track a bloc of observations', async ({ agent, expect, sessions }) => {
@@ -788,7 +844,96 @@ test.describe('Observation', () => {
     const [listed] = await listOf(agent, observant);
     expect(listed?.tracking).toEqual({ comment: null, status: 'IN_PROGRESS' });
   });
+
+  test('should export every observation with a suite, one sheet per formation', async ({ agent, expect, sessions }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    await observeWithSuite(
+      agent,
+      { nominationFileId: session.files[0]!.id, sessionId: session.id },
+      { dateReception: '2026-05-01', magistratId: observant.id },
+      { comment: 'Propos à vérifier', followUp: 'ALERT' },
+    );
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'DONE' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const { data, response } = await agent.observations.listFollowedUpObservationsAsExcel({
+      parseAs: 'arrayBuffer',
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(/"suivi-des-observations-\d{4}-\d{2}-\d{2}\.xlsx"/);
+    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    expect(sheets.map(({ name }) => name)).toEqual(['Siège', 'Parquet']);
+    expect(rowsOf(sheets[1]!, observant)).toEqual([
+      expect.objectContaining({
+        'Commentaire de suite': 'Propos à vérifier',
+        'Commentaire de suivi': 'Signalement transmis',
+        'Date de la session': '22/04/2026',
+        'Date de réception': '01/05/2026',
+        'Poste actuel du magistrat observé': 'G3 - Procureur de la république CA  LYON',
+        'Poste cible': 'G3 - Procureur de la république CA  REIMS',
+        // the fixture names each session after its own number
+        Session: expect.stringMatching(/^Transparence annuelle/),
+        'Statut de la session': 'Nouvelle',
+        'Statut de suivi': 'Terminé',
+        Suite: 'Signalement',
+      }),
+    ]);
+  });
+
+  test('should export the observations of the current filters for one formation', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    for (const [file, dateReception] of [
+      [session.files[0]!, '2026-05-01'],
+      [session.files[2]!, '2026-05-03'],
+    ] as const) {
+      await observeWithSuite(
+        agent,
+        { nominationFileId: file.id, sessionId: session.id },
+        { dateReception, magistratId: observant.id },
+      );
+    }
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'IN_PROGRESS' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const { data, response } = await agent.observations.listFollowedUpObservationsAsExcel({
+      parseAs: 'arrayBuffer',
+      query: { formation: 'PARQUET', search: observant.lastName, sortBy: 'dateReception', sortDesc: 'false' },
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"suivi-des-observations-parquet-filtre-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    expect(sheets.map(({ name }) => name)).toEqual(['Parquet']);
+    // the tracking of the bloc on each of its observations, in the order of the table
+    expect(rowsOf(sheets[0]!, observant).map((row) => [row['Date de réception'], row['Commentaire de suivi']])).toEqual(
+      [
+        ['01/05/2026', 'Signalement transmis'],
+        ['03/05/2026', 'Signalement transmis'],
+      ],
+    );
+  });
 });
+
+// the rows of the observant, keyed by the header row
+function rowsOf(sheet: { data: unknown[][] }, observant: { lastName: string }) {
+  const [header, ...rows] = sheet.data as string[][];
+  return rows
+    .filter((row) => row[header!.indexOf('Observant')]?.includes(observant.lastName))
+    .map((row) => Object.fromEntries(header!.map((label, index) => [label, row[index] ?? ''])));
+}
 
 // a name of its own lets the search find this observant among the observations of the other scenarios
 function ownCandidate() {
@@ -807,6 +952,7 @@ async function observeWithSuite(
   agent: TestStepsAgent,
   path: { nominationFileId: string; sessionId: string },
   observation: { dateReception: string; magistratId: string },
+  suite: { comment: string | null; followUp: 'ALERT' } = { comment: null, followUp: 'ALERT' },
 ) {
   const { data } = await agent.observations.createObservation({
     body: { form: observationForm(observation) },
@@ -814,7 +960,7 @@ async function observeWithSuite(
     throwOnError: true,
   });
   await agent.observations.followUpOnObservation({
-    body: { comment: null, followUp: 'ALERT' },
+    body: suite,
     path: { ...path, observationId: data.id },
     throwOnError: true,
   });
@@ -827,7 +973,7 @@ async function listOf(
   query?: { trackingStatuses?: string },
 ) {
   const { data } = await agent.observations.listFollowedUpObservations({
-    query: { search: observant.lastName, ...query },
+    query: { formation: 'PARQUET', search: observant.lastName, ...query },
     throwOnError: true,
   });
   return data.items.filter((item) => item.observation.observant.id === observant.id);

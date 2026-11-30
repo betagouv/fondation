@@ -1,12 +1,12 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import clsx from 'clsx';
 import { useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link } from 'react-router';
 
 import { toSessionYearOptions } from '@/features/observations/utils/session-year-options';
 import { SessionStatusBadge } from '@/features/sessions/components/SessionStatusBadge';
-import { PinnedHeader } from '@/shared/components/pinned-header';
+import type { FormationEnum } from '@/shared/enums/formation.enum';
 import {
   OBSERVATION_BLOCK_TRACKING_STATUSES,
   type ObservationBlockTrackingStatusEnum,
@@ -20,6 +20,7 @@ import {
   DataTable,
   DataTableCount,
   DataTableFilters,
+  loadFailureOf,
   rowCell,
   type TableMetaFilterAsyncList,
   type TableMetaFilterEnum,
@@ -34,11 +35,13 @@ import type { ListedFollowedUpObservationSessionYearsDto } from '@api/types';
 import {
   type FollowedUpObservation,
   type FollowedUpObservationsSorting,
+  type FollowedUpObservationsTableState,
   getFollowedUpObservationSessionYearsQueryOptions,
   type SessionStatus,
   useInfiniteFollowedUpObservationsQuery,
 } from '@queries/observations.queries';
 
+import { FollowedUpObservationsExportButton } from './FollowedUpObservationsExportButton';
 import { ObservationBlockTrackingCell } from './ObservationBlockTrackingCell';
 import { FollowUpCell, ObservantCell, ObservedCell, TargetedCell } from './ObservationCells';
 
@@ -50,7 +53,17 @@ const DEFAULT_SORTING: FollowedUpObservationsSorting = [{ desc: true, id: 'dateR
 const SORTABLE_COLUMNS = new Set<string>(['dateReception']);
 const YEAR = /^\d{4}$/;
 
-export function FollowedUpObservationsTable() {
+/**
+ * the page above holds the title, the filters and the tabs: the table writes its count, its export button and
+ * its filters there
+ */
+export function FollowedUpObservationsTable(props: {
+  exportSlot: HTMLDivElement | null;
+  filtersSlot: HTMLDivElement | null;
+  formation: FormationEnum;
+  titleSlot: HTMLSpanElement | null;
+}) {
+  const { formation } = props;
   const intl = useIntl();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     // opens on the observations still to track. Once the toggle and every filter are unchecked, the link
@@ -87,27 +100,37 @@ export function FollowedUpObservationsTable() {
         .filter(({ id }) => id !== 'trackingStatuses')
         .concat(checked ? [{ id: 'trackingStatuses', value: ['IN_PROGRESS'] }] : []),
     );
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFollowedUpObservationsQuery({
-      followUps: tableState.columnFilters.flatMap((filter) =>
-        filter.id === 'followUps' ? filter.value : [],
-      ),
-      search: tableState.globalFilter ?? '',
-      sessionStatuses: tableState.columnFilters.flatMap((filter) =>
-        filter.id === 'sessionStatuses' ? filter.value : [],
-      ),
-      sessionYears: checkedYears.filter((year) => YEAR.test(year)),
-      sorting,
-      trackingStatuses,
-    });
+  // the list and its export filtered alike
+  const filters: FollowedUpObservationsTableState = {
+    followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
+    search: tableState.globalFilter ?? '',
+    sessionStatuses: tableState.columnFilters.flatMap((filter) =>
+      filter.id === 'sessionStatuses' ? filter.value : [],
+    ),
+    sessionYears: checkedYears.filter((year) => YEAR.test(year)),
+    sorting,
+    trackingStatuses,
+  };
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    refetch,
+  } = useInfiniteFollowedUpObservationsQuery({ ...filters, formation });
 
   const search = useDataTableSearch(tableState.globalFilter ?? '', (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
 
   const fetchMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+    // a failed page waits for the retry button, instead of being asked again at each scroll
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
 
   const columns = useMemo(() => {
     const sessionStatuses: TableMetaFilterEnum = {
@@ -125,7 +148,7 @@ export function FollowedUpObservationsTable() {
       filterId: 'sessionYears',
       label: intl.formatMessage({ defaultMessage: 'Année' }),
       query: {
-        ...getFollowedUpObservationSessionYearsQueryOptions(),
+        ...getFollowedUpObservationSessionYearsQueryOptions(formation),
         select: (data: ListedFollowedUpObservationSessionYearsDto) =>
           toSessionYearOptions(data, JSON.parse(checkedYearsJson) as string[]),
       },
@@ -209,7 +232,7 @@ export function FollowedUpObservationsTable() {
         size: 200,
       }),
     ];
-  }, [intl, checkedYearsJson]);
+  }, [intl, checkedYearsJson, formation]);
 
   const observations = useMemo(() => data?.items ?? [], [data]);
   const table = useReactTable({
@@ -230,13 +253,17 @@ export function FollowedUpObservationsTable() {
   });
 
   return (
-    <PinnedHeader
-      bar={(isPinned) => (
-        <div className={clsx('flex flex-col gap-y-6', { 'fr-container': isPinned })}>
-          <h1 className="fr-h3 fr-mb-0">
-            <FormattedMessage defaultMessage="Suivi des observations" />
-            {data && <DataTableCount loaded={observations.length} total={data.totalCount} />}
-          </h1>
+    <>
+      {props.exportSlot &&
+        createPortal(<FollowedUpObservationsExportButton tableState={filters} />, props.exportSlot)}
+      {props.titleSlot &&
+        data &&
+        createPortal(
+          <DataTableCount loaded={observations.length} total={data.totalCount} />,
+          props.titleSlot,
+        )}
+      {props.filtersSlot &&
+        createPortal(
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <DataTableFilters table={table} />
@@ -256,13 +283,9 @@ export function FollowedUpObservationsTable() {
               placeholder={intl.formatMessage({ defaultMessage: 'Rechercher un observant' })}
               value={search.value}
             />
-          </div>
-        </div>
-      )}
-      barClassName="fr-pb-2v"
-      contentClassName="flex flex-col gap-y-6"
-      pinnedBarClassName="fr-pt-6v"
-    >
+          </div>,
+          props.filtersSlot,
+        )}
       <DataTable
         ariaLabel={intl.formatMessage({ defaultMessage: 'Observations qui ont une suite' })}
         emptyLabel={
@@ -271,12 +294,13 @@ export function FollowedUpObservationsTable() {
             : intl.formatMessage({ defaultMessage: 'Aucune observation n’a de suite' })
         }
         fluid
-        isLoading={isLoading}
+        isLoading={!isError && isLoading}
+        loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
         onEndReached={fetchMore}
         scrollsWithPage
         table={table}
       />
-    </PinnedHeader>
+    </>
   );
 }
 

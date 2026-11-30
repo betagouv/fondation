@@ -1,7 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { ObservationBlockTrackingStatusEnum } from '@/shared/enums/observation-block-tracking-status.enum';
 import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
+import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { multipartJson } from '@/utils/multipart-json';
 import { withValidationError } from '@/utils/validation-error';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
@@ -39,13 +41,30 @@ export type FollowedUpObservation = ListedFollowedUpObservationsDto['items'][num
 export type SessionStatus = FollowedUpObservation['session']['status'];
 export type FollowedUpObservationsSorting = [{ desc: boolean; id: 'dateReception' }];
 
-type FollowedUpObservationsFilters = {
+/** the filters, the search and the sort of the tracking table, shared by its two tabs */
+export type FollowedUpObservationsTableState = {
   followUps: string[];
   search: string;
   sessionStatuses: SessionStatus[];
   sessionYears: string[];
   sorting: FollowedUpObservationsSorting;
   trackingStatuses: ObservationBlockTrackingStatusEnum[];
+};
+
+type FollowedUpObservationsFilters = FollowedUpObservationsTableState & { formation: FormationEnum };
+
+// the list and its export take the same parameters
+const followedUpObservationsQuery = (state: FollowedUpObservationsTableState) => {
+  const [sort] = state.sorting;
+  return {
+    followUps: state.followUps.length ? state.followUps.join(',') : undefined,
+    search: state.search || undefined,
+    sessionStatuses: state.sessionStatuses.length ? state.sessionStatuses.join(',') : undefined,
+    sessionYears: state.sessionYears.length ? state.sessionYears.join(',') : undefined,
+    sortBy: sort.id,
+    sortDesc: sort.desc ? 'true' : undefined,
+    trackingStatuses: state.trackingStatuses.length ? state.trackingStatuses.join(',') : undefined,
+  };
 };
 
 const SESSION_OBSERVATIONS_PAGE_SIZE = 50;
@@ -55,7 +74,8 @@ export const observationKeys = {
   followedUp: () => ['observations', 'followedUp'] as const,
   followedUpList: (filters: FollowedUpObservationsFilters) =>
     [...observationKeys.followedUp(), filters] as const,
-  followedUpSessionYears: () => [...observationKeys.followedUp(), 'sessionYears'] as const,
+  followedUpSessionYears: (formation: FormationEnum) =>
+    [...observationKeys.followedUp(), 'sessionYears', formation] as const,
   /** the list and the count of the observations tab, both stale once an observation of the session changes */
   session: (props: { sessionId: string }) => ['observations', 'session', props] as const,
   sessionCount: (props: { sessionId: string }) => [...observationKeys.session(props), 'count'] as const,
@@ -181,18 +201,12 @@ export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObserv
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const [sort] = filters.sorting;
       const { data = null } = await $api.observations.listFollowedUpObservations({
         query: {
-          followUps: filters.followUps.length ? filters.followUps.join(',') : undefined,
+          ...followedUpObservationsQuery(filters),
+          formation: filters.formation,
           limit: SESSION_OBSERVATIONS_PAGE_SIZE,
           page: pageParam,
-          search: filters.search || undefined,
-          sessionStatuses: filters.sessionStatuses.length ? filters.sessionStatuses.join(',') : undefined,
-          sessionYears: filters.sessionYears.length ? filters.sessionYears.join(',') : undefined,
-          sortBy: sort.id,
-          sortDesc: sort.desc ? 'true' : undefined,
-          trackingStatuses: filters.trackingStatuses.length ? filters.trackingStatuses.join(',') : undefined,
         },
       });
       return data;
@@ -204,13 +218,34 @@ export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObserv
     }),
   });
 
-export const getFollowedUpObservationSessionYearsQueryOptions = () =>
+/** without filters, every observation with a suite; without a formation, one sheet per formation */
+export const useListFollowedUpObservationsAsExcelMutation = () =>
+  useMutation({
+    mutationFn: async (props: {
+      filters: FollowedUpObservationsTableState | null;
+      formation: FormationEnum | null;
+    }): Promise<void> => {
+      const { data, response } = await $api.observations.listFollowedUpObservationsAsExcel({
+        parseAs: 'blob',
+        query: {
+          ...(props.filters && followedUpObservationsQuery(props.filters)),
+          formation: props.formation ?? undefined,
+        },
+      });
+      saveBlob(data as Blob, fileNameFromResponse(response, 'suivi-des-observations.xlsx'));
+    },
+  });
+
+export const getFollowedUpObservationSessionYearsQueryOptions = (formation: FormationEnum) =>
   ({
     queryFn: async () => {
-      const { data } = await $api.observations.listFollowedUpObservationSessionYears({ throwOnError: true });
+      const { data } = await $api.observations.listFollowedUpObservationSessionYears({
+        query: { formation },
+        throwOnError: true,
+      });
       return data;
     },
-    queryKey: observationKeys.followedUpSessionYears(),
+    queryKey: observationKeys.followedUpSessionYears(formation),
   }) as const;
 
 export function useCreateObservationMutation() {
