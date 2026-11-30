@@ -26,7 +26,7 @@ export function MagistratEmailsSection(props: { magistratId: string; magistratNa
   const { waitForConfirmation } = useConfirmModal();
   const emails = useMagistratEmailsQuery(props);
   const emailCount = emails.data?.length ?? 0;
-  const heldBy = emails.data?.find((email) => email.source === 'LOLFI')?.attachedTo;
+  const professional = emails.data?.find((email) => email.source === 'LOLFI');
   const detach = useDetachMagistratEmailMutation(props);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -61,6 +61,26 @@ export function MagistratEmailsSection(props: { magistratId: string; magistratNa
       },
     });
   };
+
+  if (emails.isLoading) {
+    return (
+      <p className="fr-mb-2v">
+        <FormattedMessage defaultMessage="Chargement..." />
+      </p>
+    );
+  }
+
+  if (emails.isError) {
+    return (
+      <div className="fr-mb-2v">
+        <LoadFailure
+          isRetrying={emails.isFetching}
+          message={<FormattedMessage defaultMessage="Les adresses email n'ont pas pu être chargées" />}
+          onRetry={() => void emails.refetch()}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="fr-mb-2v">
@@ -98,31 +118,23 @@ export function MagistratEmailsSection(props: { magistratId: string; magistratNa
           <p className="fr-mb-0">-</p>
         )}
       </div>
-      {heldBy ? (
+      {professional?.attachedTo ? (
         <p className="fr-mt-1v fr-mb-0 text-sm text-(--text-mention-grey)">
-          <span>
-            <FormattedMessage
-              defaultMessage="Adresse rattachée à {name} pour le site du CSM"
-              values={{
-                name: (
-                  <Link
-                    className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left before:mr-0.5!"
-                    to={getMagistratDetailsPath({ context: 'sg', magistratId: heldBy.id })}
-                  >
-                    {heldBy.name}
-                  </Link>
-                ),
-              }}
-            />
-          </span>
+          <FormattedMessage
+            defaultMessage="L'adresse {email} est rattachée à {name} pour le site du CSM"
+            values={{
+              email: professional.email,
+              name: (
+                <Link
+                  className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left before:mr-0.5!"
+                  to={getMagistratDetailsPath({ context: 'sg', magistratId: professional.attachedTo.id })}
+                >
+                  {professional.attachedTo.name}
+                </Link>
+              ),
+            }}
+          />
         </p>
-      ) : null}
-      {emails.isError ? (
-        <LoadFailure
-          isRetrying={emails.isFetching}
-          message={<FormattedMessage defaultMessage="Les adresses email n'ont pas pu être chargées" />}
-          onRetry={() => void emails.refetch()}
-        />
       ) : null}
     </div>
   );
@@ -130,19 +142,11 @@ export function MagistratEmailsSection(props: { magistratId: string; magistratNa
 
 function LolfiEmailItem(props: { email: Extract<MagistratEmail, { source: 'LOLFI' }> }) {
   const { formatMessage } = useIntl();
-  const { attachedTo, email } = props.email;
 
   return (
     <EmailItem
-      email={email}
-      origin={
-        attachedTo
-          ? formatMessage(
-              { defaultMessage: 'Enregistrée dans LOLFI et rattachée à {name} pour le site du CSM' },
-              { name: attachedTo.name },
-            )
-          : formatMessage({ defaultMessage: 'Enregistrée dans LOLFI' })
-      }
+      email={props.email.email}
+      origin={formatMessage({ defaultMessage: 'Enregistrée dans LOLFI' })}
     />
   );
 }

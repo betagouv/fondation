@@ -6,6 +6,7 @@ import z from 'zod';
 import { Prisma } from '../../../../generated/prisma/client';
 import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
+import { recognisesThroughAttachment } from '../../domain/attached-magistrat-email';
 import { magistratEmailsOf } from '../../domain/magistrat-emails';
 import { magistratFullName } from '../../domain/magistrat-name';
 
@@ -30,14 +31,18 @@ export class ListMagistratEmailsQuery {
       where: { magistratId: query.magistratId },
     });
     const professionalEmail = magistrat?.professionalEmail?.toLowerCase();
-    const heldBy = professionalEmail
-      ? await this.db.tx.attachedMagistratEmail.findFirst({
+    const attachment = professionalEmail
+      ? await this.db.tx.attachedMagistratEmail.findUnique({
           select: {
-            magistrat: { select: { firstName: true, id: true, lastName: true, marriedName: true } },
+            magistrat: {
+              select: { firstName: true, id: true, lastName: true, marriedName: true, status: true },
+            },
           } satisfies Prisma.AttachedMagistratEmailSelect,
-          where: { email: professionalEmail, magistrat: { status: 'ACTIVE' } },
+          where: { email: professionalEmail },
         })
       : null;
+    const heldBy =
+      attachment && recognisesThroughAttachment(attachment.magistrat) ? attachment.magistrat : null;
 
     return {
       items: magistratEmailsOf({
@@ -50,7 +55,7 @@ export class ListMagistratEmailsQuery {
         professional: professionalEmail
           ? {
               email: professionalEmail,
-              heldBy: heldBy && { id: heldBy.magistrat.id, name: magistratFullName(heldBy.magistrat) },
+              heldBy: heldBy && { id: heldBy.id, name: magistratFullName(heldBy) },
             }
           : null,
       }),

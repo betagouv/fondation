@@ -63,14 +63,23 @@ describe('MagistratEmailsSection', () => {
         items: [{ ...LOLFI_EMAIL, attachedTo: { id: 'magistrat-2', name: 'DUPONT Marie' } }],
       } satisfies ListedMagistratEmailsDto,
     } as never);
-    const { container } = renderSection();
+    renderSection();
 
     expect(await screen.findByRole('link', { name: 'DUPONT Marie' })).toHaveAttribute(
       'href',
       '/secretariat-general/magistrats/magistrat-2',
     );
-    // the bubble of the tooltip is a block
-    expect(container.querySelector('span div')).toBeNull();
+    expect(screen.getByText(/L'adresse jean.dupont@justice.fr est rattachée à/)).toBeInTheDocument();
+  });
+
+  it('tells it is loading rather than showing no email', () => {
+    vi.spyOn($api.magistrats, 'listMagistratEmails').mockReturnValue(new Promise(() => {}) as never);
+    renderSection();
+
+    expect({ loading: screen.queryByText('Chargement...') !== null, none: screen.queryByText('-') }).toEqual({
+      loading: true,
+      none: null,
+    });
   });
 
   it('offers to load the attached addresses again after a failure', async () => {
@@ -83,7 +92,9 @@ describe('MagistratEmailsSection', () => {
     renderSection();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Réessayer' }));
+    const retry = await screen.findByRole('button', { name: 'Réessayer' });
+    expect(screen.queryByText('-')).toBeNull();
+    await user.click(retry);
 
     expect(await screen.findByText(EMAIL.email)).toBeInTheDocument();
     expect(list).toHaveBeenCalledTimes(2);

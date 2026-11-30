@@ -64,12 +64,13 @@ async function attachSharedAddressToMarie(props: {
   sql: Sql;
 }) {
   const { agent, apiClients, email, lolfi, sql } = props;
-  const jeanCandidate = sharingCandidate(email, 'JEAN', 'MARTIN');
+  // LOLFI keeps the address as typed while Fondation attaches it in lower case
+  const jeanCandidate = sharingCandidate(email.toUpperCase(), 'JEAN', 'MARTIN');
   await lolfi.ingest([
-    { candidates: [sharingCandidate(email, 'MARIE', 'DUPONT'), jeanCandidate], createdAt: '22/04/2026' },
+    { candidates: [sharingCandidate(email.toUpperCase(), 'MARIE', 'DUPONT'), jeanCandidate], createdAt: '22/04/2026' },
   ]);
   const [jean, marie] = await sql<{ id: string }[]>`
-    select id from data_administration_context.magistrat where professional_email = ${email} order by first_name
+    select id from data_administration_context.magistrat where lower(professional_email) = ${email} order by first_name
   `;
   const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
   await magistrats.identifyMagistrat({ body: { email }, client: site.http });
