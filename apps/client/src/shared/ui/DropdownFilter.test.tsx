@@ -80,6 +80,18 @@ describe('DropdownFilter', () => {
     expect(screen.getByRole('checkbox', { name: 'Ouvert' })).toHaveFocus();
   });
 
+  it('should tell that its button shows a panel of checkboxes rather than a menu', async () => {
+    const user = userEvent.setup();
+    const button = renderFilter();
+
+    await user.click(button);
+
+    expect(button).not.toHaveAttribute('aria-haspopup');
+    expect(document.getElementById(button.getAttribute('aria-controls') ?? '')).toContainElement(
+      screen.getByRole('checkbox', { name: 'Ouvert' }),
+    );
+  });
+
   it('should keep the Escape that closes it from closing what holds it', async () => {
     const user = userEvent.setup();
     const onKeyDown = vi.fn();

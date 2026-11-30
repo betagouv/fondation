@@ -1,7 +1,7 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import clsx from 'clsx';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { useCloseOnLeave } from '@/shared/hooks/useCloseOnLeave';
 
@@ -28,6 +28,7 @@ export function DropdownFilter({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -71,7 +72,7 @@ export function DropdownFilter({
             color: 'var(--text-action-high-blue-france)',
           } as React.CSSProperties
         }
-        nativeButtonProps={{ 'aria-expanded': isOpen, 'aria-haspopup': 'true' }}
+        nativeButtonProps={{ 'aria-controls': isOpen ? panelId : undefined, 'aria-expanded': isOpen }}
         onClick={toggleDropdown}
         ref={buttonRef}
         type="button"
@@ -90,7 +91,10 @@ export function DropdownFilter({
       </Button>
 
       {isOpen && (
-        <div className="animate-in slide-in-from-top-2 fr-mt-2v fr-p-4v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200">
+        <div
+          className="animate-in slide-in-from-top-2 fr-mt-2v fr-p-4v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200"
+          id={panelId}
+        >
           <Checkbox className="fr-mt-2v fr-mb-0" options={checkboxOptions} small state="default" />
         </div>
       )}
