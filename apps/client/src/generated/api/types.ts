@@ -3526,6 +3526,68 @@ export type UpdateCallForApplicationsDto = {
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
 
+export type ListedActionLogsDto = {
+    items: Array<{
+        id: string;
+        at: string;
+        person: {
+            id: string;
+            label: string;
+        };
+        impersonator: {
+            id: string;
+            label: string;
+        } | null;
+        action: {
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'SESSION_ARCHIVED';
+            label: string;
+        };
+        target: {
+            label: string;
+            page: {
+                type: 'SESSION';
+                sessionId: string;
+            } | {
+                type: 'NOMINATION_FILE';
+                sessionId: string;
+                nominationFileId: string;
+            } | null;
+        };
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
+export type ListedActionLogFiltersDto = {
+    actions: Array<{
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'SESSION_ARCHIVED';
+        label: string;
+    }>;
+    defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
+    kinds: Array<{
+        id: 'UPDATE' | 'DELETION' | 'VALIDATION';
+        label: string;
+    }>;
+    periods: Array<{
+        id: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
+        label: string;
+    }>;
+    persons: Array<{
+        id: string;
+        label: string;
+    }>;
+    sessions: Array<{
+        id: string;
+        label: string;
+    }>;
+};
+
 export type GetFileByFileUrlData = {
     body?: never;
     headers?: {
@@ -7300,3 +7362,37 @@ export type FindCallForApplicationsFormResponses = {
 };
 
 export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
+
+export type ListActionLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'SESSION_ARCHIVED'>;
+        kinds?: Array<'UPDATE' | 'DELETION' | 'VALIDATION'>;
+        period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
+        personIds?: Array<string>;
+        sessionIds?: Array<string>;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/action-logs/v1';
+};
+
+export type ListActionLogsResponses = {
+    200: ListedActionLogsDto;
+};
+
+export type ListActionLogsResponse = ListActionLogsResponses[keyof ListActionLogsResponses];
+
+export type ListActionLogFiltersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/action-logs/v1/filters';
+};
+
+export type ListActionLogFiltersResponses = {
+    200: ListedActionLogFiltersDto;
+};
+
+export type ListActionLogFiltersResponse = ListActionLogFiltersResponses[keyof ListActionLogFiltersResponses];

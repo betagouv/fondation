@@ -25,6 +25,7 @@ import { RecusedMembersFinder } from './infrastructure/finders/recused-members.f
 import { ReportedSessionsFinder } from './infrastructure/finders/reported-sessions.finder';
 import { ReportersAffectationFinder } from './infrastructure/finders/reporters-affectation.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
+import { SessionLabelsFinder } from './infrastructure/finders/session-labels.finder';
 import { SessionReportedFilesFinder } from './infrastructure/finders/session-reported-files.finder';
 import { SessionStatusesFinder } from './infrastructure/finders/session-statuses.finder';
 import { SynchronisedLolfiSessionsFinder } from './infrastructure/finders/synchronised-lolfi-sessions.finder';
@@ -114,6 +115,7 @@ import { SessionController } from './transparence.controller';
     NominationSessionFinder,
     RecusedMembersFinder,
     ReportedSessionsFinder,
+    SessionLabelsFinder,
     SessionReportedFilesFinder,
     SessionStatusesFinder,
     ReportersAffectationFinder,

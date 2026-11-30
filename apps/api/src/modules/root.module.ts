@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { ActionLogModule } from './action-log/action-log.module';
 import { AdministrationModule } from './administration/administration.module';
 import { ApiClientsModule } from './api-clients';
 import { CallsForApplicationsModule } from './calls-for-applications/calls-for-applications.module';
@@ -38,6 +39,7 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
     FeedbacksModule,
     VeilleDesPostesModule,
     CallsForApplicationsModule,
+    ActionLogModule,
   ],
 })
 class FondationModule {}

@@ -20,6 +20,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../../utils/date-only';
+import { LogAction, pathParam, targetOfNominationFiles } from '../../action-log';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
@@ -122,6 +123,7 @@ export class SessionController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/:sessionId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('SESSION_VALIDATED')
   async validateSession(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @AuthedUserId() userId: string,
@@ -132,6 +134,7 @@ export class SessionController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/:sessionId/archive')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('SESSION_ARCHIVED')
   archiveSession(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @AuthedUserId() userId: string,
@@ -207,6 +210,14 @@ export class SessionController {
   @Post('/:sessionId/files/reporters')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('REPORTERS_AFFECTED', (request) => [
+    targetOfNominationFiles({
+      nominationFileIds: (request.body as AffectReportersDto).items.map(
+        ({ nominationFileId }) => nominationFileId,
+      ),
+      sessionId: pathParam(request, 'sessionId'),
+    }),
+  ])
   async affectReporters(
     @AuthedUserId() userId: string,
     @Param('sessionId') sessionId: string,
@@ -384,6 +395,7 @@ export class SessionController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/:sessionId/files/reporters/versions')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('AFFECTATIONS_PUBLISHED')
   publishNominationSessionAffectationsVersion(
     @Param('sessionId') sessionId: string,
     @AuthedUserId() userId: string,
@@ -398,6 +410,7 @@ export class SessionController {
   @Post('/:sessionId/auto-affectation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('REPORTERS_AUTO_AFFECTED')
   async autoAffectation(
     @AuthedUserId() userId: string,
     @Param('sessionId') sessionId: string,
@@ -544,6 +557,8 @@ export class SessionController {
   @Put('/:sessionId/files/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  // an outcome defined in bulk is told once, on the session
+  @LogAction('NOMINATION_FILE_OUTCOME_DEFINED')
   async defineNominationFilesOutcome(
     @Param('sessionId') sessionId: string,
     @Body() body: DefineNominationFilesOutcomeDto,
@@ -559,6 +574,7 @@ export class SessionController {
   @Put('/:sessionId/files/:nominationFileId/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('NOMINATION_FILE_OUTCOME_DEFINED')
   async defineNominationFileOutcome(
     @Param('sessionId') sessionId: string,
     @Param('nominationFileId') nominationFileId: string,
@@ -755,6 +771,7 @@ export class SessionController {
   @Put('/:sessionId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('SESSION_UPDATED')
   async updateNominationSession(
     @Param('sessionId') sessionId: string,
     @Body() data: UpdateNominationSessionDto,
@@ -788,6 +805,7 @@ export class SessionController {
   @Delete('/:sessionId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('SESSION_DELETED')
   deleteNominationSession(
     @Param('sessionId', ParseUUIDPipe) id: string,
     @AuthedUser() { id: userId }: { id: string },

@@ -1,0 +1,47 @@
+/// One successful action of a person, read by the administrators: neither the values entered nor a proof (see the ADR
+/// of the action log). Lines older than a year are purged every night
+model ActionLog {
+  action           PrismaLoggedActionEnum
+  /// For a continuous edit, the time of its last save of the day
+  at               DateTime                   @db.Timestamp(6)
+  /// Only for the continuous edits: one line per person, impersonator, action, target and day in Paris
+  groupKey         String?                    @unique @map("group_key") @db.VarChar
+  id               String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The administrator who acted while logged in as `userId`
+  impersonatorId   String?                    @map("impersonator_id") @db.Uuid
+  /// No foreign key on the target, its session and its nomination file: the line outlives them
+  nominationFileId String?                    @map("nomination_file_id") @db.Uuid
+  sessionId        String?                    @map("session_id") @db.Uuid
+  targetId         String                     @map("target_id") @db.Uuid
+  targetType       PrismaActionTargetTypeEnum @map("target_type")
+  userId           String                     @map("user_id") @db.Uuid
+
+  /// Accounts are deactivated, never deleted: every line keeps its people
+  impersonator User? @relation("action_log_impersonator", fields: [impersonatorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user         User  @relation("action_log_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("action_logs")
+  @@schema("identity_and_access_context")
+}
+
+enum PrismaLoggedActionEnum {
+  AFFECTATIONS_PUBLISHED
+  NOMINATION_FILE_OUTCOME_DEFINED
+  REPORTERS_AFFECTED
+  REPORTERS_AUTO_AFFECTED
+  SESSION_ARCHIVED
+  SESSION_DELETED
+  SESSION_UPDATED
+  SESSION_VALIDATED
+
+  @@map("logged_action_enum")
+  @@schema("identity_and_access_context")
+}
+
+enum PrismaActionTargetTypeEnum {
+  NOMINATION_FILE
+  SESSION
+
+  @@map("action_target_type_enum")
+  @@schema("identity_and_access_context")
+}

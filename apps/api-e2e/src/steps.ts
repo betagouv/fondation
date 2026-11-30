@@ -47,7 +47,7 @@ export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
 // an intersection merges the keys of a namespace: one narrowed below must first leave the complement
 export type TestStepsAgent = Omit<
   Complement<TestSteps, TestStepsMember>,
-  'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'surveys'
+  'actionLogs' | 'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'surveys'
 > & {
   archivedSessions: TestSteps['archivedSessions'];
   auth: Omit<
