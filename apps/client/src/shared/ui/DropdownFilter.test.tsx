@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -92,15 +92,16 @@ describe('DropdownFilter', () => {
     );
   });
 
-  it('should keep the Escape that closes it from closing what holds it', async () => {
+  it('should keep the Escape that closes it from closing what holds it even a modal dialog', async () => {
     const user = userEvent.setup();
     const onKeyDown = vi.fn();
     const button = renderFilter({ onKeyDown });
 
     await user.click(button);
-    await user.keyboard('{Escape}');
+    const isNotCanceled = fireEvent.keyDown(button, { key: 'Escape' });
 
     expect(onKeyDown).not.toHaveBeenCalled();
+    expect(isNotCanceled).toBe(false);
   });
 
   it('should let Escape through while closed', async () => {

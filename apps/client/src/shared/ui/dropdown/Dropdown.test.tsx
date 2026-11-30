@@ -303,6 +303,27 @@ describe('Dropdown', () => {
       expect(trigger).toHaveFocus();
     });
 
+    it('stays open when a click inside moves the focus to a focusable container', async () => {
+      const user = userEvent.setup();
+      renderDropdown(
+        <div tabIndex={-1}>
+          <Dropdown
+            label="Couleur"
+            onSelect={vi.fn()}
+            options={[...OPTIONS, { disabled: true, label: 'Noir', value: 'black' }]}
+            selected={null}
+          />
+        </div>,
+      );
+      const trigger = openTrigger();
+
+      trigger.focus();
+      await user.keyboard('{Enter}');
+      await user.click(screen.getByRole('option', { name: 'Noir' }));
+
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+
     it('closes once the focus leaves it', async () => {
       const user = userEvent.setup();
       renderDropdown(

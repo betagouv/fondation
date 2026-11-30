@@ -15,10 +15,11 @@ export function useCloseOnLeave(props: {
     const onMouseDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
-    // on the document since Safari does not focus a clicked button: the capture keeps Escape from closing anything
-    // around the popup
+    // on the document since Safari does not focus a clicked button: the capture and preventDefault keep Escape from
+    // closing anything around the popup
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       event.stopPropagation();
       setOpen(false);
       triggerRef.current?.focus();
@@ -32,8 +33,9 @@ export function useCloseOnLeave(props: {
     };
   }, [isOpen, rootRef, setOpen, triggerRef]);
 
-  // a click in the popup moves the focus nowhere: it must not close it
+  // a click in the popup can send the focus nowhere or to a container around it: only onMouseDown closes on a click
   return (event: FocusEvent<HTMLElement>) => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next) && !next.contains(event.currentTarget)) setOpen(false);
   };
 }
