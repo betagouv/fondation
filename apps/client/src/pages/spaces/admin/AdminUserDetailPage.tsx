@@ -17,6 +17,7 @@ import { DetailsCard, DetailsHeader, DetailsPageLayout } from '@/shared/ui/detai
 import { IconButton } from '@/shared/ui/icon-button';
 import { Timeline } from '@/shared/ui/timeline';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
+import { openMailDraft } from '@/utils/mail-draft.utils';
 import { generatePassword } from '@/utils/password.utils';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
@@ -297,13 +298,7 @@ function PasswordField(props: { user: DetailedAdminUserDto }) {
                 `Cordialement,\nl'équipe d'administration FONDATION.`;
 
               const content = intro + `\n${nonDynamicContent}`;
-              const link = `mailto:${props.user.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(content)}`;
-
-              const $a = document.createElement('a');
-              $a.href = link;
-              document.body.appendChild($a);
-              $a.click();
-              $a.remove();
+              openMailDraft({ body: content, subject, to: props.user.email });
             }
 
             reset();

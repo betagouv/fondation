@@ -32,6 +32,20 @@ type CallsForApplicationsList = {
 
 const CALLS_FOR_APPLICATIONS_PAGE_SIZE = 20;
 
+export function defaultCallsForApplicationsYears(): string[] {
+  return [String(new Date().getFullYear())];
+}
+
+export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPeriod) {
+  return useCallsForApplicationsQuery({
+    period,
+    sorting: [],
+    statuses: [],
+    types: [],
+    years: defaultCallsForApplicationsYears(),
+  }).data?.totalCount;
+}
+
 const callsForApplicationsKeys = {
   form: () => ['callsForApplications', 'form'] as const,
   list: () => ['callsForApplications', 'list'] as const,

@@ -13,6 +13,7 @@ import {
   type CallForApplicationsType,
   type CallsForApplicationsPeriod,
   type CallsForApplicationsSorting,
+  defaultCallsForApplicationsYears,
   useCallsForApplicationsQuery,
 } from '@queries/calls-for-applications.queries';
 
@@ -168,7 +169,7 @@ export function CallsForApplicationsTable(props: {
   period: CallsForApplicationsPeriod;
 }) {
   const { formatMessage } = useIntl();
-  const [defaultFilters] = useState(() => [{ id: 'years', value: [String(new Date().getFullYear())] }]);
+  const [defaultFilters] = useState(() => [{ id: 'years', value: defaultCallsForApplicationsYears() }]);
   const { onColumnFiltersChange, onSortingChange, tableState } = useDataTableUrlState({
     // the spec opens on the current year. Once every year is unchecked, the link keeps an empty filter: every year
     columnFilters: defaultFilters as (

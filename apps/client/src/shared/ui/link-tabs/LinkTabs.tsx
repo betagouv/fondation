@@ -17,6 +17,7 @@ export function LinkTabs(props: { ariaLabel: string; children: ReactNode }) {
 const LINK_TAB_CLASS = 'fr-py-3v flex items-center gap-2 border-b-2 bg-none! px-3 text-sm no-underline!';
 
 export function LinkTab(props: {
+  className?: string;
   count?: number;
   disabled?: boolean;
   end?: boolean;
@@ -47,7 +48,7 @@ export function LinkTab(props: {
   );
 
   return (
-    <li className="fr-p-0">
+    <li className={clsx('fr-p-0', props.className)}>
       {props.disabled ? (
         <span
           aria-disabled
