@@ -360,24 +360,37 @@ export const routes: RouteObject[] = [
             path: ROUTE_PATHS.SG.GDS.ARCHIVED_SESSIONS,
           },
           {
-            // opens on the siège, with the filters of a link saved before the tabs
-            loader: ({ request }) =>
-              redirect(`${ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE}${new URL(request.url).search}`),
+            children: [
+              {
+                index: true,
+                // opens on the siège, with the filters of a link saved before the tabs
+                loader: ({ request }) =>
+                  redirect(
+                    `${ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE}${new URL(request.url).search}`,
+                  ),
+              },
+              {
+                lazy: () =>
+                  import('@/pages/observations/FollowedUpObservationsTab').then(
+                    ({ SiegeFollowedUpObservationsTab }) => ({ Component: SiegeFollowedUpObservationsTab }),
+                  ),
+                path: ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE,
+              },
+              {
+                lazy: () =>
+                  import('@/pages/observations/FollowedUpObservationsTab').then(
+                    ({ ParquetFollowedUpObservationsTab }) => ({
+                      Component: ParquetFollowedUpObservationsTab,
+                    }),
+                  ),
+                path: ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_PARQUET,
+              },
+            ],
+            lazy: () =>
+              import('@/pages/observations/FollowedUpObservationsPage').then(
+                ({ FollowedUpObservationsPage }) => ({ Component: FollowedUpObservationsPage }),
+              ),
             path: ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS,
-          },
-          {
-            lazy: () =>
-              import('@/pages/observations/FollowedUpObservationsPage').then(
-                ({ SiegeFollowedUpObservationsPage }) => ({ Component: SiegeFollowedUpObservationsPage }),
-              ),
-            path: ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE,
-          },
-          {
-            lazy: () =>
-              import('@/pages/observations/FollowedUpObservationsPage').then(
-                ({ ParquetFollowedUpObservationsPage }) => ({ Component: ParquetFollowedUpObservationsPage }),
-              ),
-            path: ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_PARQUET,
           },
           {
             lazy: () =>

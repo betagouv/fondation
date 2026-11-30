@@ -1,12 +1,11 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import clsx from 'clsx';
-import { type ReactNode, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link } from 'react-router';
 
 import { toSessionYearOptions } from '@/features/observations/utils/session-year-options';
 import { SessionStatusBadge } from '@/features/sessions/components/SessionStatusBadge';
-import { PinnedHeader } from '@/shared/components/pinned-header';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import {
   OBSERVATION_BLOCK_TRACKING_STATUSES,
@@ -51,7 +50,12 @@ const DEFAULT_SORTING: FollowedUpObservationsSorting = [{ desc: true, id: 'dateR
 const SORTABLE_COLUMNS = new Set<string>(['dateReception']);
 const YEAR = /^\d{4}$/;
 
-export function FollowedUpObservationsTable(props: { formation: FormationEnum; tabs: ReactNode }) {
+/** the page above holds the title, the filters and the tabs: the table writes its count and its filters there */
+export function FollowedUpObservationsTable(props: {
+  filtersSlot: HTMLDivElement | null;
+  formation: FormationEnum;
+  titleSlot: HTMLSpanElement | null;
+}) {
   const { formation } = props;
   const intl = useIntl();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
@@ -233,13 +237,15 @@ export function FollowedUpObservationsTable(props: { formation: FormationEnum; t
   });
 
   return (
-    <PinnedHeader
-      bar={(isPinned) => (
-        <div className={clsx('flex flex-col gap-y-6', { 'fr-container': isPinned })}>
-          <h1 className="fr-h3 fr-mb-0">
-            <FormattedMessage defaultMessage="Suivi des observations" />
-            {data && <DataTableCount loaded={observations.length} total={data.totalCount} />}
-          </h1>
+    <>
+      {props.titleSlot &&
+        data &&
+        createPortal(
+          <DataTableCount loaded={observations.length} total={data.totalCount} />,
+          props.titleSlot,
+        )}
+      {props.filtersSlot &&
+        createPortal(
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <DataTableFilters table={table} />
@@ -259,14 +265,9 @@ export function FollowedUpObservationsTable(props: { formation: FormationEnum; t
               placeholder={intl.formatMessage({ defaultMessage: 'Rechercher un observant' })}
               value={search.value}
             />
-          </div>
-          {props.tabs}
-        </div>
-      )}
-      barClassName="fr-pb-2v"
-      contentClassName="flex flex-col gap-y-6"
-      pinnedBarClassName="fr-pt-6v"
-    >
+          </div>,
+          props.filtersSlot,
+        )}
       <DataTable
         ariaLabel={intl.formatMessage({ defaultMessage: 'Observations qui ont une suite' })}
         emptyLabel={
@@ -280,7 +281,7 @@ export function FollowedUpObservationsTable(props: { formation: FormationEnum; t
         scrollsWithPage
         table={table}
       />
-    </PinnedHeader>
+    </>
   );
 }
 

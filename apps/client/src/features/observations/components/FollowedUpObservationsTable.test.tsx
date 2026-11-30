@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,13 +41,25 @@ vi.mock('@queries/observations.queries', async (importOriginal) => {
   };
 });
 
+// the filters go to the header of the page, as there
+function TableWithFilters(props: { formation: FormationEnum }) {
+  const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
+
+  return (
+    <>
+      <div ref={setFiltersSlot} />
+      <FollowedUpObservationsTable filtersSlot={filtersSlot} formation={props.formation} titleSlot={null} />
+    </>
+  );
+}
+
 function renderTable(searchParams: string, formation: FormationEnum = 'SIEGE') {
   render(
     <MemoryRouter>
       <NuqsTestingAdapter hasMemory searchParams={searchParams}>
         <QueryClientProvider client={new QueryClient()}>
           <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-            <FollowedUpObservationsTable formation={formation} tabs={null} />
+            <TableWithFilters formation={formation} />
           </IntlProvider>
         </QueryClientProvider>
       </NuqsTestingAdapter>

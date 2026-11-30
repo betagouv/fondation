@@ -8,10 +8,11 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedFollowedUpObservationSessionYearsDto, ListedFollowedUpObservationsDto } from '@api/types';
 
+import { FollowedUpObservationsPage } from './FollowedUpObservationsPage';
 import {
-  ParquetFollowedUpObservationsPage,
-  SiegeFollowedUpObservationsPage,
-} from './FollowedUpObservationsPage';
+  ParquetFollowedUpObservationsTab,
+  SiegeFollowedUpObservationsTab,
+} from './FollowedUpObservationsTab';
 
 type Observations = ListedFollowedUpObservationsDto['items'];
 
@@ -131,14 +132,16 @@ function FollowedUpObservationsPageStory(props: { dataset: string }) {
     <StoryQueryClient key={props.dataset}>
       <ToastProvider>
         <Routes>
-          <Route
-            element={<SiegeFollowedUpObservationsPage />}
-            path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE}
-          />
-          <Route
-            element={<ParquetFollowedUpObservationsPage />}
-            path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_PARQUET}
-          />
+          <Route element={<FollowedUpObservationsPage />} path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS}>
+            <Route
+              element={<SiegeFollowedUpObservationsTab />}
+              path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE}
+            />
+            <Route
+              element={<ParquetFollowedUpObservationsTab />}
+              path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_PARQUET}
+            />
+          </Route>
         </Routes>
       </ToastProvider>
     </StoryQueryClient>
