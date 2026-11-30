@@ -148,7 +148,12 @@ export class FollowedUpObservationsFinder {
     observationIds: readonly string[];
   }): Promise<Map<string, MagistratProposition[]>> {
     const observations = await this.db.tx.observation.findMany({
-      select: { id: true, magistratId: true, sessionId: true } satisfies Prisma.ObservationSelect,
+      select: {
+        dateReception: true,
+        id: true,
+        magistratId: true,
+        sessionId: true,
+      } satisfies Prisma.ObservationSelect,
       where: { id: { in: [...query.observationIds] } },
     });
     const magistratIds = [...new Set(observations.map(({ magistratId }) => magistratId))];
@@ -171,8 +176,8 @@ export class FollowedUpObservationsFinder {
 
     return new Map(
       observations.map((observation) => {
-        const lastReception = lastReceptionByBlock.get(blockKey(observation));
-        assert.ok(lastReception, `no reception date for the bloc of the observation ${observation.id}`);
+        // a bloc emptied between the two reads falls back on the observation itself
+        const lastReception = lastReceptionByBlock.get(blockKey(observation)) ?? observation.dateReception;
         return [
           observation.id,
           laterPropositions(

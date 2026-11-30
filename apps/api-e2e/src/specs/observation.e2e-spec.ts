@@ -873,6 +873,7 @@ test.describe('Observation', () => {
         'Commentaire de suivi': 'Signalement transmis',
         'Date de la session': '22/04/2026',
         'Date de réception': '01/05/2026',
+        'Poste actuel du magistrat observé': 'G3 - Procureur de la république CA  LYON',
         'Poste cible': 'G3 - Procureur de la république CA  REIMS',
         // the fixture names each session after its own number
         Session: expect.stringMatching(/^Transparence annuelle/),

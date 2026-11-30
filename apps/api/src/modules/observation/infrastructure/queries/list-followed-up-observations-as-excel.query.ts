@@ -114,7 +114,7 @@ export class ListFollowedUpObservationsAsExcelQuery {
                 observation.observant.currentPosition ?? '',
                 frenchDate(DateOnly.fromUtcDate(observation.dateReception)),
                 file.name,
-                file.currentPosition ?? '',
+                gradeAndPosition({ grade: file.grade, position: file.currentPosition }),
                 gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
                 FOLLOW_UP_LABELS[observation.followUp],
                 observation.followUpComment ?? '',
