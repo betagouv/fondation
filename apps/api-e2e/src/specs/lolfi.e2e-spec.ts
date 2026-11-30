@@ -12,9 +12,9 @@ import type { TestStepsAdmin } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 import { waitFor } from '../utils/wait-for.ts';
 
-// each ingestion waits for its job through `waitFor` (8 s): 40 s cover four waits in a row, the tests that chain more
+// each ingestion waits for its job through `waitFor` (12 s): 60 s cover four waits in a row, the tests that chain more
 // set their own timeout
-test.describe('lolfi', { timeout: 40_000 }, () => {
+test.describe('lolfi', { timeout: 60_000 }, () => {
   test('should import a session from lolfi', async ({ sessions, expect }) => {
     const session = await sessions.createOne({
       name: 'Transparence annuelle',
@@ -382,7 +382,7 @@ test.describe('lolfi', { timeout: 40_000 }, () => {
   test(
     'should alert once for a transparence that stays broken, and again when it changes',
     // six waits
-    { timeout: 60_000 },
+    { timeout: 90_000 },
     async ({ admin, expect, lolfi }) => {
       const broken = {
         id: crypto.randomInt(1_000, 900_000),
@@ -464,7 +464,7 @@ test.describe('lolfi', { timeout: 40_000 }, () => {
   test(
     'should alert again on a transparence that broke, was repaired, then broke the same way',
     // eight waits
-    { timeout: 80_000 },
+    { timeout: 120_000 },
     async ({ admin, expect, lolfi, sql }) => {
       const candidate = trevoux();
       const complete = {
