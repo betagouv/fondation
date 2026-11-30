@@ -46,6 +46,8 @@ model User {
   displayTitle String?              @map("display_title")
   recusalTitle String?              @map("recusal_title")
 
+  actionLogs                                   ActionLog[]                            @relation("action_log_user")
+  actionLogsAsImpersonator                     ActionLog[]                            @relation("action_log_impersonator")
   adminRightChanges                            AdminRightChange[]                     @relation("admin_right_change_user")
   agendasAuthor                                Agenda[]                               @relation("agenda_author")
   apiClientChanges                             ApiClientChange[]                      @relation("api_client_change_author")

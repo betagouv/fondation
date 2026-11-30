@@ -152,6 +152,7 @@ export const AppHeader = () => {
         ROUTE_PATHS.ADMIN.FEEDBACKS,
         ROUTE_PATHS.ADMIN.HELP,
         ROUTE_PATHS.ADMIN.API_CLIENTS,
+        ROUTE_PATHS.ADMIN.ACTION_LOG,
       ]),
       menuLinks: [
         {
@@ -205,6 +206,15 @@ export const AppHeader = () => {
           text: (
             <span className={clsx('fr-icon-questionnaire-line', NAV_ICON_CLASS)}>
               {formatMessage({ defaultMessage: "Rédiger le centre d'aide" })}
+            </span>
+          ),
+        },
+        {
+          isActive: routeMatches([ROUTE_PATHS.ADMIN.ACTION_LOG]),
+          linkProps: { onClick: foldMenus, to: ROUTE_PATHS.ADMIN.ACTION_LOG, viewTransition: true },
+          text: (
+            <span className={clsx('ri-file-list-3-line', NAV_ICON_CLASS)}>
+              {formatMessage({ defaultMessage: 'Consulter le journal des actions' })}
             </span>
           ),
         },

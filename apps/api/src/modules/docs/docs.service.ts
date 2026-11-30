@@ -41,6 +41,8 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
 @Injectable()
 export class DocsService {
   constructor(
+    // agendas.service imports this file back: loaded from the sessions first, the class would still be undefined here
+    @Inject(forwardRef(() => AgendasService))
     readonly agendas: AgendasService,
     readonly officialReports: OfficialReportsService,
     readonly presentationPlans: PresentationPlansService,

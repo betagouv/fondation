@@ -1,0 +1,159 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { IntlProvider } from 'react-intl';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import * as $api from '@api/sdk';
+import type { ListedActionLogFiltersDto, ListedActionLogsDto } from '@api/types';
+
+import { AdminActionLogPage } from './AdminActionLogPage';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+vi.stubGlobal('ResizeObserver', NoopObserver);
+
+const SOPHIE = { id: '00000000-0000-4000-8000-000000000001', label: 'Sophie SIÈGE' };
+const JEAN = { id: '00000000-0000-4000-8000-000000000002', label: 'Jean MARTIN' };
+const SESSION_ID = '00000000-0000-4000-8000-000000000004';
+const NOMINATION_FILE_ID = '00000000-0000-4000-8000-000000000005';
+
+function line(
+  overrides: Partial<ListedActionLogsDto['items'][number]> = {},
+): ListedActionLogsDto['items'][number] {
+  return {
+    action: { id: 'SESSION_VALIDATED', label: "Validation des données d'une nouvelle session" },
+    at: '2026-11-30T09:00:00.000Z',
+    id: '00000000-0000-4000-8000-000000000003',
+    impersonator: null,
+    person: SOPHIE,
+    target: { label: 'T 12/03/2026 (Transparence)', page: null },
+    ...overrides,
+  };
+}
+
+function listed(items: ListedActionLogsDto['items'] = []): never {
+  return {
+    data: { currentPageIndex: 1, items, totalCount: items.length } satisfies ListedActionLogsDto,
+  } as never;
+}
+
+function stubFilters() {
+  return vi.spyOn($api.actionLogs, 'listActionLogFilters').mockResolvedValue({
+    data: {
+      actions: [],
+      defaultPeriod: 'LAST_7_DAYS',
+      kinds: [],
+      oldestAt: '2026-12-03T08:00:00.000Z',
+      periods: [
+        { id: 'LAST_7_DAYS', label: '7 derniers jours' },
+        { id: 'LAST_YEAR', label: '1 an' },
+      ],
+      persons: [JEAN, SOPHIE],
+      sessions: [],
+    } satisfies ListedActionLogFiltersDto,
+  } as never);
+}
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <IntlProvider defaultLocale="fr" locale="fr">
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <NuqsTestingAdapter hasMemory>
+            <AdminActionLogPage />
+          </NuqsTestingAdapter>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+describe('AdminActionLogPage', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lets the API read its default period', async () => {
+    stubFilters();
+    const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+
+    await waitFor(() =>
+      expect(list).toHaveBeenCalledWith({
+        query: {
+          actions: [],
+          kinds: [],
+          limit: 50,
+          page: 1,
+          period: undefined,
+          personIds: [],
+          sessionIds: [],
+        },
+      }),
+    );
+  });
+
+  it('asks the API for the actions of the person picked', async () => {
+    stubFilters();
+    const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /Personne/ }));
+    // Testing Library reads the no-break space of a name as a plain one
+    await user.click(await screen.findByText('Sophie SIÈGE'));
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ query: expect.objectContaining({ personIds: [SOPHIE.id] }) }),
+    );
+  });
+
+  it('tells from when the log holds the actions', async () => {
+    stubFilters();
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+
+    expect(
+      await screen.findByText(/^Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/),
+    ).toBeInTheDocument();
+  });
+
+  it('names the administrator who acted in the place of another person', async () => {
+    stubFilters();
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed([line({ impersonator: JEAN })]));
+    renderPage();
+
+    expect(await screen.findByText('Jean MARTIN, connecté en tant que Sophie SIÈGE')).toBeInTheDocument();
+  });
+
+  it('opens the nomination file a line is about in its session', async () => {
+    stubFilters();
+    const target = {
+      label: 'T 12/03/2026 (Transparence) · dossier n° 12',
+      page: { nominationFileId: NOMINATION_FILE_ID, sessionId: SESSION_ID, type: 'NOMINATION_FILE' as const },
+    };
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed([line({ target })]));
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: target.label })).toHaveAttribute(
+      'href',
+      `/secretariat-general/gds/session/${SESSION_ID}?dossier=${NOMINATION_FILE_ID}`,
+    );
+  });
+
+  it('tells the list could not be loaded rather than that nothing happened', async () => {
+    stubFilters();
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockRejectedValue(new Error('503'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderPage();
+
+    expect(await screen.findByText("La liste n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(screen.queryByText('Aucune action sur la période')).not.toBeInTheDocument();
+  });
+});

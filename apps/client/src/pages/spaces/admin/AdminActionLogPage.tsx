@@ -1,0 +1,250 @@
+import { useQuery } from '@tanstack/react-query';
+import { createColumnHelper, getCoreRowModel, useReactTable, type CellContext } from '@tanstack/react-table';
+import clsx from 'clsx';
+import { useCallback, useMemo } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { generatePath, Link } from 'react-router';
+
+import { PinnedHeader } from '@/shared/components/pinned-header';
+import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
+import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import {
+  DataTable,
+  DataTableCount,
+  DataTableFilters,
+  loadFailureOf,
+  rowCell,
+  useDataTableUrlState,
+} from '@/shared/ui/data-table';
+import { stringValues } from '@/utils/known-values.utils';
+import { openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import type { ListedActionLogFiltersDto, ListedActionLogsDto } from '@api/types';
+import {
+  actionLogFiltersQuery,
+  type ActionLogsFilters,
+  useInfiniteActionLogsQuery,
+} from '@queries/action-logs.queries';
+
+type ListedActionLog = ListedActionLogsDto['items'][number];
+type FilterId = 'actions' | 'kinds' | 'period' | 'personIds' | 'sessionIds';
+
+// stable, so that the filters share the options fetched once
+const selectActions = (filters: ListedActionLogFiltersDto) => filters.actions;
+const selectKinds = (filters: ListedActionLogFiltersDto) => filters.kinds;
+const selectPersons = (filters: ListedActionLogFiltersDto) => filters.persons;
+const selectSessions = (filters: ListedActionLogFiltersDto) => filters.sessions;
+const NO_PERIODS: ListedActionLogFiltersDto['periods'] = [];
+
+const h = createColumnHelper<ListedActionLog>();
+
+function AtCell(props: CellContext<ListedActionLog, unknown>) {
+  const dateAndTime = useDateAndTime();
+
+  return <FormattedMessage defaultMessage="{date} à {time}" values={dateAndTime(props.row.original.at)} />;
+}
+
+const personCell = rowCell<ListedActionLog>(({ impersonator, person }) =>
+  impersonator ? (
+    <FormattedMessage
+      defaultMessage="{impersonator}, connecté en tant que {person}"
+      values={{ impersonator: impersonator.label, person: person.label }}
+    />
+  ) : (
+    person.label
+  ),
+);
+
+const targetCell = rowCell<ListedActionLog>(({ target }) => {
+  if (!target.page) return target.label;
+
+  const sessionPath = generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: target.page.sessionId });
+  const to =
+    target.page.type === 'NOMINATION_FILE'
+      ? `${sessionPath}${openedDossierSearch(target.page.nominationFileId)}`
+      : sessionPath;
+
+  return <Link to={to}>{target.label}</Link>;
+});
+
+function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
+  const { formatMessage } = useIntl();
+
+  return useMemo(
+    () => [
+      h.display({
+        cell: AtCell,
+        header: formatMessage({ defaultMessage: 'Date et heure' }),
+        id: 'at',
+        meta: {
+          filters: {
+            filterId: 'period',
+            label: formatMessage({ defaultMessage: 'Période' }),
+            multiple: false,
+            type: 'enum',
+            values: periods,
+          },
+        },
+        size: 200,
+      }),
+      h.display({
+        cell: personCell,
+        header: formatMessage({ defaultMessage: 'Personne' }),
+        id: 'person',
+        meta: {
+          filters: {
+            filterId: 'personIds',
+            label: formatMessage({ defaultMessage: 'Personne' }),
+            query: { ...actionLogFiltersQuery, select: selectPersons },
+            type: 'asyncList',
+          },
+        },
+        size: 260,
+      }),
+      h.display({
+        cell: rowCell<ListedActionLog>(({ action }) => action.label),
+        header: formatMessage({ defaultMessage: 'Action' }),
+        id: 'action',
+        meta: {
+          filters: [
+            {
+              filterId: 'actions',
+              label: formatMessage({ defaultMessage: 'Action' }),
+              query: { ...actionLogFiltersQuery, select: selectActions },
+              type: 'asyncList',
+            },
+            {
+              filterId: 'kinds',
+              label: formatMessage({ defaultMessage: "Type d'action" }),
+              query: { ...actionLogFiltersQuery, select: selectKinds },
+              type: 'asyncList',
+            },
+          ],
+        },
+        size: 320,
+      }),
+      h.display({
+        cell: targetCell,
+        header: formatMessage({ defaultMessage: 'Cible' }),
+        id: 'target',
+        meta: {
+          filters: {
+            filterId: 'sessionIds',
+            label: formatMessage({ defaultMessage: 'Session' }),
+            query: { ...actionLogFiltersQuery, select: selectSessions },
+            type: 'asyncList',
+          },
+        },
+        size: 360,
+      }),
+    ],
+    [formatMessage, periods],
+  );
+}
+
+export function AdminActionLogPage() {
+  const { formatDate, formatMessage } = useIntl();
+  const breadcrumbRoot = useBreadcrumbRoot();
+  const { onColumnFiltersChange, tableState } = useDataTableUrlState({
+    columnFilters: [] as { id: FilterId; value: string[] }[],
+  });
+  const { data: options } = useQuery(actionLogFiltersQuery);
+
+  const filterValue = (id: FilterId) => tableState.columnFilters.find((filter) => filter.id === id)?.value;
+  // a saved or hand-edited link can hold anything: the API refuses an unknown value, and the table says so
+  const filters: ActionLogsFilters = {
+    actions: stringValues(filterValue('actions')) as ActionLogsFilters['actions'],
+    kinds: stringValues(filterValue('kinds')) as ActionLogsFilters['kinds'],
+    period: stringValues(filterValue('period'))[0] as ActionLogsFilters['period'],
+    personIds: stringValues(filterValue('personIds')),
+    sessionIds: stringValues(filterValue('sessionIds')),
+  };
+  const isFiltered =
+    filters.actions.length + filters.kinds.length + filters.personIds.length + filters.sessionIds.length > 0;
+  // no period chosen: the API reads its default one, which the filter shows checked
+  const columnFilters =
+    filters.period || !options
+      ? tableState.columnFilters
+      : [...tableState.columnFilters, { id: 'period' as const, value: [options.defaultPeriod] }];
+
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    refetch,
+  } = useInfiniteActionLogsQuery({ filters });
+
+  const fetchMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
+
+  const columns = useActionLogColumns(options?.periods ?? NO_PERIODS);
+  const lines = useMemo(() => data?.items ?? [], [data]);
+  const table = useReactTable({
+    columns,
+    data: lines,
+    enableSorting: false,
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.id,
+    manualFiltering: true,
+    onColumnFiltersChange,
+    state: { columnFilters },
+  });
+
+  return (
+    <div className="fr-container fr-pt-8v fr-pb-16v">
+      <Breadcrumb
+        ariaLabel={formatMessage({ defaultMessage: "Fil d'Ariane pour l'Administration" })}
+        breadcrumb={{
+          currentPageLabel: formatMessage({ defaultMessage: 'Journal des actions' }),
+          segments: breadcrumbRoot,
+        }}
+        id="administration-breadcrumb"
+      />
+
+      <PinnedHeader
+        bar={(isPinned) => (
+          <div className={clsx('flex flex-col gap-y-6', { 'fr-container': isPinned })}>
+            <div>
+              <h1 className="fr-h3 fr-mb-0">
+                <FormattedMessage defaultMessage="Journal des actions" />
+                {data && <DataTableCount loaded={lines.length} total={data.totalCount} />}
+              </h1>
+              {options?.oldestAt && (
+                <p className="fr-text--sm fr-mb-0">
+                  <FormattedMessage
+                    defaultMessage="Le journal remonte au {date} : les actions plus anciennes n'y figurent pas."
+                    values={{ date: formatDate(options.oldestAt, { format: 'zonedDateShort' }) }}
+                  />
+                </p>
+              )}
+            </div>
+            <DataTableFilters table={table} />
+          </div>
+        )}
+        contentClassName="flex flex-col gap-y-6"
+        pinnedBarClassName="fr-pt-6v"
+      >
+        <DataTable
+          ariaLabel={formatMessage({ defaultMessage: 'Actions du journal' })}
+          emptyLabel={
+            isFiltered
+              ? formatMessage({ defaultMessage: 'Aucune action ne correspond aux filtres fournis' })
+              : formatMessage({ defaultMessage: 'Aucune action sur la période' })
+          }
+          fluid
+          isLoading={isLoading}
+          loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
+          onEndReached={fetchMore}
+          scrollsWithPage
+          table={table}
+        />
+      </PinnedHeader>
+    </div>
+  );
+}

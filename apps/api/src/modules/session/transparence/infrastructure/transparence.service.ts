@@ -56,6 +56,7 @@ import {
 import { RecusedMembersFinder } from './finders/recused-members.finder';
 import { ReportedSessionsFinder } from './finders/reported-sessions.finder';
 import { ReportersAffectationFinder } from './finders/reporters-affectation.finder';
+import { type FoundLabel, SessionLabelsFinder } from './finders/session-labels.finder';
 import { SessionReportedFilesFinder } from './finders/session-reported-files.finder';
 import { type SessionStatus, SessionStatusesFinder } from './finders/session-statuses.finder';
 import { SynchronisedLolfiSessionsFinder } from './finders/synchronised-lolfi-sessions.finder';
@@ -190,6 +191,7 @@ export class TransparenceService {
     private readonly reportedFiles: SessionReportedFilesFinder,
     private readonly reportedSessionsFinder: ReportedSessionsFinder,
     private readonly reportersAffectation: ReportersAffectationFinder,
+    private readonly sessionLabels: SessionLabelsFinder,
     private readonly sessionStatuses: SessionStatusesFinder,
 
     @Inject(forwardRef(() => DocsService))
@@ -1008,6 +1010,18 @@ export class TransparenceService {
   /** @internal */
   internalFindSessionStatuses(query: { sessionIds: readonly string[] }): Promise<Map<string, SessionStatus>> {
     return this.sessionStatuses.find(query);
+  }
+
+  /** @internal the deleted sessions included, the most recent first */
+  internalFindSessionLabels(query: { sessionIds: readonly string[] }): Promise<Map<string, FoundLabel>> {
+    return this.sessionLabels.sessions(query);
+  }
+
+  /** @internal the files of the deleted sessions included */
+  internalFindNominationFileLabels(query: {
+    nominationFileIds: readonly string[];
+  }): Promise<Map<string, FoundLabel>> {
+    return this.sessionLabels.nominationFiles(query);
   }
 
   /** @internal */

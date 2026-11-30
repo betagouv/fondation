@@ -131,6 +131,7 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/admin/utilisateurs`         | Liste des utilisateurs                                                                                                               | —      | —                   | ✓                     |
 | `/admin/utilisateurs/:userId` | Fiche d'un utilisateur : nom, prénom, e-mail, mot de passe, rôle, titre, droit d'administrateur, désactivation, connexion à sa place | —      | —                   | ✓                     |
 | `/admin/clients-api`          | Clients API : création, modification, rotation du secret, révocation, historique                                                     | —      | —                   | ✓ si compte technique |
+| `/admin/journal`              | Journal des actions : qui a fait quoi, quand et sur quoi                                                                             | —      | —                   | ✓                     |
 
 ## Actions de l'API
 
@@ -471,6 +472,8 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Lancer la rotation d'un secret    | `POST /administration/v1/api-clients/:clientId/secret-rotation`   | —      | —                   | ✓ si compte technique |
 | Clore la rotation d'un secret     | `DELETE /administration/v1/api-clients/:clientId/secret-rotation` | —      | —                   | ✓ si compte technique |
 | Révoquer un client API            | `PUT /administration/v1/api-clients/:clientId/revocation`         | —      | —                   | ✓ si compte technique |
+| Lire le journal des actions       | `GET /action-logs/v1`                                             | —      | —                   | ✓                     |
+| Voir les filtres du journal       | `GET /action-logs/v1/filters`                                     | —      | —                   | ✓                     |
 
 Le droit d'administrateur ne se donne qu'à une personne du Secrétariat général. Seul un compte technique peut en rendre un autre technique, et gérer les clients API.
 

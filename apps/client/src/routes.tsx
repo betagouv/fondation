@@ -653,6 +653,13 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
+              import('@/pages/spaces/admin/AdminActionLogPage').then(({ AdminActionLogPage }) => ({
+                Component: AdminActionLogPage,
+              })),
+            path: ROUTE_PATHS.ADMIN.ACTION_LOG,
+          },
+          {
+            lazy: () =>
               import('@/pages/spaces/admin/AdminHelpPage').then(({ AdminHelpPage }) => ({
                 Component: AdminHelpPage,
               })),
