@@ -36,12 +36,12 @@ export function useSelectionColumn<Data extends RowData>(options?: {
             onChange={(event) => {
               const shouldSelect = event.currentTarget.checked;
               const hasShift = (event.nativeEvent as MouseEvent).shiftKey;
-              const last = lastSelectedRef.current;
+              // the anchor may have left the rows since (search, filter): a shift-click then checks one row
+              const { rows, rowsById } = table.getRowModel();
+              const last = lastSelectedRef.current ? rowsById[lastSelectedRef.current] : undefined;
 
               if (hasShift && last) {
-                const rows = table.getRowModel().rows;
-                const lastIndex = table.getRow(last).index;
-                const [from, to] = [lastIndex, row.index].sort((a, b) => a - b);
+                const [from, to] = [last.index, row.index].sort((a, b) => a - b);
                 table.setRowSelection((selection) => ({
                   ...selection,
                   ...Object.fromEntries(
