@@ -8,12 +8,14 @@ import type { FollowedUpObservation } from '@queries/observations.queries';
 
 import { ObservationBlockTrackingCell } from './ObservationBlockTrackingCell';
 
+const reset = vi.hoisted(() => vi.fn());
+
 vi.mock('@queries/observations.queries', () => ({
   useUpdateObservationBlockTrackingMutation: () => ({
     isError: true,
     isPending: false,
     mutate: vi.fn(),
-    reset: vi.fn(),
+    reset,
   }),
 }));
 
@@ -51,5 +53,18 @@ describe('ObservationBlockTrackingCell', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Modifier le suivi du bloc' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent("Le suivi n'a pas pu être enregistré");
+  });
+
+  it('should clear a failed tracking once the status is changed, the message no longer applying', async () => {
+    render(
+      <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+        <ObservationBlockTrackingCell row={ROW} />
+      </IntlProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Modifier le suivi du bloc' }));
+    await userEvent.click(screen.getByLabelText('Terminé'));
+
+    expect(reset).toHaveBeenCalled();
   });
 });
