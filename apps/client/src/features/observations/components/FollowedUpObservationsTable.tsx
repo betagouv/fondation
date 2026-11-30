@@ -20,6 +20,7 @@ import {
   DataTable,
   DataTableCount,
   DataTableFilters,
+  loadFailureOf,
   rowCell,
   type TableMetaFilterAsyncList,
   type TableMetaFilterEnum,
@@ -93,28 +94,36 @@ export function FollowedUpObservationsTable(props: {
         .filter(({ id }) => id !== 'trackingStatuses')
         .concat(checked ? [{ id: 'trackingStatuses', value: ['IN_PROGRESS'] }] : []),
     );
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFollowedUpObservationsQuery({
-      followUps: tableState.columnFilters.flatMap((filter) =>
-        filter.id === 'followUps' ? filter.value : [],
-      ),
-      formation,
-      search: tableState.globalFilter ?? '',
-      sessionStatuses: tableState.columnFilters.flatMap((filter) =>
-        filter.id === 'sessionStatuses' ? filter.value : [],
-      ),
-      sessionYears: checkedYears.filter((year) => YEAR.test(year)),
-      sorting,
-      trackingStatuses,
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    refetch,
+  } = useInfiniteFollowedUpObservationsQuery({
+    followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
+    formation,
+    search: tableState.globalFilter ?? '',
+    sessionStatuses: tableState.columnFilters.flatMap((filter) =>
+      filter.id === 'sessionStatuses' ? filter.value : [],
+    ),
+    sessionYears: checkedYears.filter((year) => YEAR.test(year)),
+    sorting,
+    trackingStatuses,
+  });
 
   const search = useDataTableSearch(tableState.globalFilter ?? '', (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
 
   const fetchMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+    // a failed page waits for the retry button, instead of being asked again at each scroll
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
 
   const columns = useMemo(() => {
     const sessionStatuses: TableMetaFilterEnum = {
@@ -276,7 +285,8 @@ export function FollowedUpObservationsTable(props: {
             : intl.formatMessage({ defaultMessage: 'Aucune observation n’a de suite' })
         }
         fluid
-        isLoading={isLoading}
+        isLoading={!isError && isLoading}
+        loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
         onEndReached={fetchMore}
         scrollsWithPage
         table={table}

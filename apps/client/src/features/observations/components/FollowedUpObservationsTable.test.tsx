@@ -5,7 +5,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
@@ -110,5 +110,28 @@ describe('FollowedUpObservationsTable', () => {
     expect(useInfiniteFollowedUpObservationsQuery.mock.lastCall?.[0]).toMatchObject({
       trackingStatuses: ['IN_PROGRESS'],
     });
+  });
+
+  it('should ask again for the next page that failed, not for the whole list', async () => {
+    const fetchNextPage = vi.fn(() => Promise.resolve());
+    const refetch = vi.fn(() => Promise.resolve());
+    useInfiniteFollowedUpObservationsQuery.mockReturnValue({
+      data: { items: [], totalCount: 3 },
+      fetchNextPage,
+      hasNextPage: true,
+      isError: true,
+      isFetching: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: true,
+      isLoading: false,
+      refetch,
+    });
+    onTestFinished(() => void useInfiniteFollowedUpObservationsQuery.mockReset());
+    renderTable('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    expect(fetchNextPage).toHaveBeenCalledOnce();
+    expect(refetch).not.toHaveBeenCalled();
   });
 });

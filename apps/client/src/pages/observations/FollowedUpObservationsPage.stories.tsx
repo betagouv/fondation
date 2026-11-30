@@ -127,9 +127,13 @@ const OBSERVATIONS: Observations = [
 const datasets: Record<string, Observations> = { blocs: OBSERVATIONS, empty: [] };
 
 // the formation only goes to the API: the handlers serve the same observations to both tabs
-function FollowedUpObservationsPageStory(props: { dataset: string }) {
+function FollowedUpObservationsPageStory(props: {
+  dataset: string;
+  loadFails: boolean;
+  nextPageFails: boolean;
+}) {
   return (
-    <StoryQueryClient key={props.dataset}>
+    <StoryQueryClient key={`${props.dataset}-${props.loadFails}-${props.nextPageFails}`}>
       <ToastProvider>
         <Routes>
           <Route element={<FollowedUpObservationsPage />} path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS}>
@@ -149,19 +153,31 @@ function FollowedUpObservationsPageStory(props: { dataset: string }) {
 }
 
 const meta = {
-  args: { dataset: 'blocs' },
-  argTypes: { dataset: { control: 'inline-radio', options: Object.keys(datasets) } },
+  args: { dataset: 'blocs', loadFails: false, nextPageFails: false },
+  argTypes: {
+    dataset: { control: 'inline-radio', options: Object.keys(datasets) },
+    loadFails: { control: 'boolean', description: 'La liste répond par une erreur.' },
+    nextPageFails: {
+      control: 'boolean',
+      description: 'La première page arrive, la suivante répond par une erreur.',
+    },
+  },
   beforeEach: ({ args, msw }) => {
     const items = datasets[args.dataset] ?? [];
     msw.use(
       ...sgAuthHandlers,
-      http.get('*/api/observations/v1', () =>
-        HttpResponse.json<ListedFollowedUpObservationsDto>({
-          currentPageIndex: 1,
+      http.get('*/api/observations/v1', ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        if (args.loadFails || (args.nextPageFails && page > 1))
+          return new HttpResponse(null, { status: 500 });
+
+        return HttpResponse.json<ListedFollowedUpObservationsDto>({
+          currentPageIndex: page,
           items,
-          totalCount: items.length,
-        }),
-      ),
+          nextPageIndex: args.nextPageFails ? page + 1 : undefined,
+          totalCount: args.nextPageFails ? items.length + 1 : items.length,
+        });
+      }),
       http.get('*/api/observations/v1/session-years', () =>
         HttpResponse.json<ListedFollowedUpObservationSessionYearsDto>({
           items: [{ year: 2026 }, { year: 2025 }],
