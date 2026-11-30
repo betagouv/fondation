@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/node';
 import { CommandFactory } from 'nest-commander';
 
 import { AppModule } from './app.module';
+import { ActionLogPurgeCliModule } from './modules/action-log/infrastructure/action-log-purge.cli';
 import { CommandName } from './modules/framework/command-name';
 import { DeleteUnusedFilesCliModule } from './modules/framework/files/delete-unused-files.cli';
 import { ApiLogger } from './modules/framework/logger';
@@ -14,7 +15,14 @@ import { MagistratCliModule } from './modules/magistrat/magistrat-cli.module';
 import { AuthCliModule } from './modules/simple-auth/infrastructure/cli/auth-cli.module';
 
 @Module({
-  imports: [AppModule, AuthCliModule, DeleteUnusedFilesCliModule, IngestCliModule, MagistratCliModule],
+  imports: [
+    ActionLogPurgeCliModule,
+    AppModule,
+    AuthCliModule,
+    DeleteUnusedFilesCliModule,
+    IngestCliModule,
+    MagistratCliModule,
+  ],
   providers: [CommandName],
 })
 class CliAppModule {}
