@@ -14,6 +14,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { LogAction } from '../action-log';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import type { RoleEnum } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
@@ -89,6 +90,8 @@ export class SessionObservationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  // like an outcome decided in bulk, the line is about the session, not each observation
+  @LogAction('OBSERVATION_UPDATED')
   async followUpOnObservations(
     @AuthedUserId() userId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,

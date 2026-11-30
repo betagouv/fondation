@@ -189,7 +189,7 @@ Cette connexion ne vaut que pour l'onglet ouvert pour elle et ceux ouverts depui
 | Lister les pièces jointes des observations    | `GET /sessions/v2/:sessionId/observations/attachments`           | —                                                                                 | ✓                        | ✓                        | —                                               |
 | Lister les observations de la session         | `GET /sessions/v2/:sessionId/observations`                       | —                                                                                 | ✓                        | ✓                        | —                                               |
 | Compter les observations de la session        | `GET /sessions/v2/:sessionId/observations/count`                 | —                                                                                 | ✓                        | ✓                        | —                                               |
-| Donner une suite à plusieurs observations     | `PUT /sessions/v2/:sessionId/observations/follow-up`             | —                                                                                 | ✓                        | ✓                        | —                                               |
+| Donner une suite à plusieurs observations     | `PUT /sessions/v2/:sessionId/observations/follow-up`             | —                                                                                 | ✓                        | ✓                        | Modification d'une observation                  |
 
 Le Secrétariat général n'a pas de sessions en cours à lui : la liste lui revient vide.
 
