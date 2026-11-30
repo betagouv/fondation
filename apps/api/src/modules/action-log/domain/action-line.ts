@@ -13,6 +13,20 @@ export type ActionLine = {
 };
 
 /**
+ * Who a line names for an action of a person an administrator may be logged in as. Ending that connection is the
+ * administrator's own action, not one made in the person's place
+ */
+export function actorsOf(
+  action: LoggedAction,
+  user: { id: string; impersonatorId: string | null },
+): Pick<ActionLine, 'impersonatorId' | 'userId'> {
+  if (action === 'IMPERSONATION_ENDED' && user.impersonatorId)
+    return { impersonatorId: null, userId: user.impersonatorId };
+
+  return { impersonatorId: user.impersonatorId, userId: user.id };
+}
+
+/**
  * The saves of a continuous edit share one line per person, impersonator, action, target and day in Paris, which keeps
  * the time of the last one. An administrator logged in as someone never shares their line
  *

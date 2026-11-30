@@ -2,6 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Inject, Injectable } from '@nestjs/common';
 import * as Sentry from '@sentry/node';
 
+import { ActionLogWriter } from '../action-log/action-log.writer';
 import { Clock } from '../framework/clock';
 import { API_CONFIG_TOKEN, ApiConfig } from '../framework/config';
 import { pseudonymize } from '../framework/observability';
@@ -33,6 +34,7 @@ export class SimpleAuthService {
     private readonly clock: Clock,
     private readonly passwordHasher: PasswordHasher,
     @Inject(API_CONFIG_TOKEN) private readonly config: ApiConfig,
+    private readonly actionLog: ActionLogWriter,
   ) {}
 
   findMachine(query: { bearer: string }): Promise<{ token: string } | null> {
@@ -78,6 +80,7 @@ export class SimpleAuthService {
 
     try {
       const session = await this.authenticate(command);
+      await this.actionLog.internalRecordLogin({ userId: session.data.userId });
       await this.loginAttemptRepository.forgetFailuresOnSuccess(attempt);
       const issued = KnownBrowser.issue({ ...command, now });
       return {

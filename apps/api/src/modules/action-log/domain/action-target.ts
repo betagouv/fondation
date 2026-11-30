@@ -1,25 +1,37 @@
 /** An agenda or an official report: its routes name the document, not its session */
 export type SessionDocumentTarget = { type: 'AGENDA' | 'OFFICIAL_REPORT'; documentId: string };
 
+/** A report: its routes name it, not its nomination file nor its session */
+export type ReportTarget = { type: 'REPORT'; reportId: string };
+
 export type ActionTarget =
   | { type: 'NOMINATION_FILE'; nominationFileId: string; sessionId: string }
   | { type: 'OBSERVATION'; nominationFileId: string; observationId: string; sessionId: string }
   | { type: 'PRESENTATION_PLAN'; documentId: string }
+  | (ReportTarget & { nominationFileId: string; sessionId: string })
   | { type: 'SESSION'; sessionId: string }
+  | { type: 'USER'; userId: string }
   | (SessionDocumentTarget & { sessionId: string });
 
-/** What a route tells of its target: the session of a document is read before the line is written */
-export type RoutedTarget = ActionTarget | SessionDocumentTarget;
+/** What a route tells of its target: the session of a document or a report is read before the line is written */
+export type RoutedTarget = ActionTarget | ReportTarget | SessionDocumentTarget;
 
-/** The targets the log links to: an observation is shown on its nomination file */
-export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' }>;
+/** The targets the log links to: an observation or a report is shown on its nomination file */
+export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'REPORT' }>;
 
-export function isWithoutSession(target: RoutedTarget): target is SessionDocumentTarget {
-  return (target.type === 'AGENDA' || target.type === 'OFFICIAL_REPORT') && !('sessionId' in target);
+export function isWithoutSession(target: RoutedTarget): target is ReportTarget | SessionDocumentTarget {
+  return (
+    (target.type === 'AGENDA' || target.type === 'OFFICIAL_REPORT' || target.type === 'REPORT') &&
+    !('sessionId' in target)
+  );
 }
 
 export function targetIdOf(target: ActionTarget): string {
   switch (target.type) {
+    case 'REPORT':
+      return target.reportId;
+    case 'USER':
+      return target.userId;
     case 'AGENDA':
     case 'OFFICIAL_REPORT':
     case 'PRESENTATION_PLAN':
@@ -62,10 +74,11 @@ export function targetOfNominationFiles(props: {
 export type FoundTarget = { deleted: boolean; label: string };
 
 /**
- * What the owners tell of a target today: its session or nomination file, the label of its document and the name of
- * the magistrat who sent its observation
+ * What the owners tell of a target today: its session or nomination file, the label of its document, the name of the
+ * magistrat who sent its observation, the name of the holder of its account
  */
 export type FoundOwners = {
+  account?: string | undefined;
   document?: string | undefined;
   observant?: string | undefined;
   owner?: FoundTarget | undefined;
@@ -80,20 +93,30 @@ const GONE_DOCUMENTS = {
 /** The label shows the current values of the target, not those of the day of the action */
 export function describeTarget(
   target: ActionTarget,
-  { document, observant, owner }: FoundOwners,
+  { account, document, observant, owner }: FoundOwners,
 ): { label: string; page: ActionPage | null } {
   switch (target.type) {
     case 'NOMINATION_FILE':
     case 'SESSION':
       return describeOwner(target, owner);
-    case 'OBSERVATION': {
+    case 'OBSERVATION':
+    case 'REPORT': {
       // the observations of a nomination file are told apart by their observant, one per magistrat; a deleted
-      // observation is gone from the database with its observant: only its nomination file tells it
+      // observation is gone from the database with its observant: only its nomination file tells it. The content of a
+      // report is not the log's: its nomination file tells it
       const { nominationFileId, sessionId } = target;
       const file = describeOwner({ nominationFileId, sessionId, type: 'NOMINATION_FILE' }, owner);
-      const observation = observant ? `Observation de ${observant}` : 'Observation supprimée';
-      return { label: `${observation} · ${file.label}`, page: file.page };
+      const kind =
+        target.type === 'REPORT'
+          ? 'Rapport'
+          : observant
+            ? `Observation de ${observant}`
+            : 'Observation supprimée';
+      return { label: `${kind} · ${file.label}`, page: file.page };
     }
+    case 'USER':
+      // accounts are deactivated, never deleted
+      return { label: `Compte de ${account ?? 'personne inconnue'}`, page: account ? target : null };
     case 'AGENDA':
     case 'OFFICIAL_REPORT': {
       const session = describeOwner({ sessionId: target.sessionId, type: 'SESSION' }, owner);

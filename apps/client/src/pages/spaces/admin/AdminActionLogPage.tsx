@@ -77,6 +77,8 @@ function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
       return generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId: page.documentId });
     case 'SESSION':
       return generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId });
+    case 'USER':
+      return generatePath(ROUTE_PATHS.ADMIN.USER_DETAIL, { userId: page.userId });
   }
 }
 

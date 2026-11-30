@@ -80,6 +80,34 @@ export function createdDocument(type: 'AGENDA' | 'OFFICIAL_REPORT' | 'PRESENTATI
   };
 }
 
+/** The report the path names: its nomination file and its session are read before writing the line */
+export const reportOfRoute: ActionTargets = (request) => [
+  { reportId: pathParam(request, 'reportId'), type: 'REPORT' },
+];
+
+/** The report the path names, only when `when` holds for the body of the request */
+export function reportOfRouteWhen(when: (body: unknown) => boolean): ActionTargets {
+  return (request, responseBody) => (when(request.body) ? reportOfRoute(request, responseBody) : []);
+}
+
+/** The account the path names */
+export const accountOfRoute: ActionTargets = (request) => [
+  { type: 'USER', userId: pathParam(request, 'userId') },
+];
+
+/** The account the route created */
+export const createdAccount: ActionTargets = (_request, responseBody) => [
+  { type: 'USER', userId: createdId(responseBody) },
+];
+
+/** The account of the person logged in, unless an administrator is logged in as them */
+export const ownAccount: ActionTargets = ({ user }) =>
+  user?.type === 'human' && !user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
+
+/** The account an administrator is logged in as, when they are */
+export const impersonatedAccount: ActionTargets = ({ user }) =>
+  user?.type === 'human' && user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
+
 /** A parameter of the path, which Express 5 types as a list for its wildcards */
 export function pathParam(request: ExpressRequest, name: string): string {
   const value = request.params[name];

@@ -1,6 +1,22 @@
-import { groupKeyOf } from './action-line';
+import { actorsOf, groupKeyOf } from './action-line';
 
 describe('ActionLine', () => {
+  describe('actors', () => {
+    const impersonated = { id: 'sophie', impersonatorId: 'jean' };
+
+    it('tells an action made in the place of a person as hers, made by the administrator', () => {
+      expect(actorsOf('REPORT_STATUS_DEFINED', impersonated)).toEqual({
+        impersonatorId: 'jean',
+        userId: 'sophie',
+      });
+    });
+
+    // the person did not end it: the administrator stopped acting in her place
+    it('tells the end of a connection as a person as the action of the administrator', () => {
+      expect(actorsOf('IMPERSONATION_ENDED', impersonated)).toEqual({ impersonatorId: null, userId: 'jean' });
+    });
+  });
+
   const comment = {
     action: 'SESSION_COMMENT_UPDATED',
     at: new Date('2026-03-12T07:00:00Z'),

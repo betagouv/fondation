@@ -23,6 +23,10 @@ describe('LogAction', () => {
       }
     }
 
-    expect([...declared].sort()).toEqual([...LOGGED_ACTIONS].sort());
+    // the login route has no person yet: the authentication writes its line (`internalRecordLogin`)
+    const outsideRoutes = new Set(['LOGGED_IN']);
+    expect([...declared].sort()).toEqual(
+      LOGGED_ACTIONS.filter((action) => !outsideRoutes.has(action)).sort(),
+    );
   }, 30_000);
 });

@@ -88,7 +88,7 @@ export class ListActionLogsQuery {
     });
     const nominationFiles = await this.transparence.internalFindNominationFileLabels({
       nominationFileIds: targets.flatMap((target) =>
-        target.type === 'NOMINATION_FILE' || target.type === 'OBSERVATION' ? [target.nominationFileId] : [],
+        'nominationFileId' in target ? [target.nominationFileId] : [],
       ),
     });
     const documents = await this.docs.internalFindDocumentLabels({
@@ -99,15 +99,21 @@ export class ListActionLogsQuery {
     const observants = await this.observations.internalFindObservantNames({
       observationIds: idsOf(['OBSERVATION']),
     });
+    const accounts = await this.db.tx.user.findMany({
+      select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
+      where: { id: { in: idsOf(['USER']) } },
+    });
+    const accountNames = new Map(accounts.map((account) => [account.id, fullname(account)]));
 
     return paginate({
       items: lines.map((line, index) => {
         const target = targets[index]!;
         const found = {
+          account: accountNames.get(line.targetId),
           document: documents.get(line.targetId),
           observant: observants.get(line.targetId),
           owner:
-            target.type === 'NOMINATION_FILE' || target.type === 'OBSERVATION'
+            'nominationFileId' in target
               ? nominationFiles.get(target.nominationFileId)
               : 'sessionId' in target
                 ? sessions.get(target.sessionId)
@@ -140,6 +146,8 @@ function targetOf(line: {
   targetType: ActionTarget['type'];
 }): ActionTarget {
   const sessionId = () => assertIsDefined(line.sessionId, `the action on ${line.targetId} has no session`);
+  const nominationFileId = () =>
+    assertIsDefined(line.nominationFileId, `the action on ${line.targetId} has no nomination file`);
 
   switch (line.targetType) {
     case 'AGENDA':
@@ -149,17 +157,23 @@ function targetOf(line: {
       return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
     case 'OBSERVATION':
       return {
-        nominationFileId: assertIsDefined(
-          line.nominationFileId,
-          `the observation ${line.targetId} has no file`,
-        ),
+        nominationFileId: nominationFileId(),
         observationId: line.targetId,
         sessionId: sessionId(),
         type: 'OBSERVATION',
       };
     case 'PRESENTATION_PLAN':
       return { documentId: line.targetId, type: 'PRESENTATION_PLAN' };
+    case 'REPORT':
+      return {
+        nominationFileId: nominationFileId(),
+        reportId: line.targetId,
+        sessionId: sessionId(),
+        type: 'REPORT',
+      };
     case 'SESSION':
       return { sessionId: line.targetId, type: 'SESSION' };
+    case 'USER':
+      return { type: 'USER', userId: line.targetId };
   }
 }

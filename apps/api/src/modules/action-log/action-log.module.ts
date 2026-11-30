@@ -3,8 +3,10 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 
 import { DocsModule } from '../docs/docs.module';
 import { ObservationModule } from '../observation/observation.module';
+import { ReportModule } from '../report/report.module';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
+import { ActionLogWriterModule } from './action-log-writer.module';
 import { ActionLogController } from './action-log.controller';
 import { ActionLogService } from './action-log.service';
 import { ActionLogInterceptor } from './infrastructure/action-log.interceptor';
@@ -15,8 +17,10 @@ import { ListActionLogsQuery } from './infrastructure/queries/list-action-logs.q
 @Module({
   controllers: [ActionLogController],
   imports: [
+    ActionLogWriterModule,
     forwardRef(() => DocsModule),
     forwardRef(() => ObservationModule),
+    forwardRef(() => ReportModule),
     forwardRef(() => TransparenceModule),
   ],
   providers: [

@@ -16,6 +16,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { LogAction, reportOfRoute, reportOfRouteWhen } from '../action-log';
 import { FILE_EXTENSIONS, UseMultipartBody, type Multipart } from '../framework/files';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
 import { MEMBER_ROLES, type RoleEnum } from '../shared/role.enum';
@@ -46,6 +47,8 @@ export class ReportController {
       `reports/${request.params.reportId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: AttachReportFileDto,
   })
+  // the attachments, the rules and the screenshots are part of the report, like its text
+  @LogAction('REPORT_UPDATED', reportOfRoute)
   attachFiles(
     @Param('reportId') reportId: string,
     @Query(ZodValidationPipe) query: AttachReportFileQueryDto,
@@ -64,6 +67,7 @@ export class ReportController {
   @Delete('/:reportId/files/:fileId')
   @HasRole(...MEMBER_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('REPORT_UPDATED', reportOfRoute)
   async detachAttachment(
     @Param('reportId', ParseUUIDPipe) reportId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
@@ -85,6 +89,7 @@ export class ReportController {
       `reports/${request.params.reportId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
   })
   @ZodResponse({ status: HttpStatus.OK, type: AttachedScreenshotsDto })
+  @LogAction('REPORT_UPDATED', reportOfRoute)
   async attachScreenshots(
     @Param('reportId') reportId: string,
     @Body() { files }: Multipart<typeof AttachScreenshotsDto>,
@@ -123,6 +128,12 @@ export class ReportController {
   @HasRole(...MEMBER_ROLES)
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  // saved while the member types, its text gives one line a day; its status, one line each time
+  @LogAction('REPORT_UPDATED', reportOfRouteWhen((body) => (body as UpdateReportDto).comment !== undefined))
+  @LogAction(
+    'REPORT_STATUS_DEFINED',
+    reportOfRouteWhen((body) => (body as UpdateReportDto).status !== undefined),
+  )
   async updateReport(
     @Param('reportId') reportId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
@@ -140,6 +151,7 @@ export class ReportController {
   @HasRole(...MEMBER_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('REPORT_UPDATED', reportOfRoute)
   async updateReportRuleValidation(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Param('reportId') reportId: string,

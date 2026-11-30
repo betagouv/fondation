@@ -131,5 +131,24 @@ describe('ActionTarget', () => {
         page: null,
       });
     });
+
+    it('tells an account by the name of its holder, and links to it', () => {
+      const account = { type: 'USER', userId: 'sophie' } as const;
+
+      expect(describeTarget(account, { account: 'Sophie SIÈGE' })).toEqual({
+        label: 'Compte de Sophie SIÈGE',
+        page: account,
+      });
+    });
+
+    // the content of a report is not the log's: its nomination file tells it
+    it('tells a report by its nomination file, and links to it', () => {
+      expect(
+        describeTarget(
+          { ...nominationFile, reportId: 'report-1', type: 'REPORT' },
+          { owner: { deleted: false, label: 'T 12/03/2026 (Transparence) · dossier n° 12' } },
+        ),
+      ).toEqual({ label: 'Rapport · T 12/03/2026 (Transparence) · dossier n° 12', page: nominationFile });
+    });
   });
 });
