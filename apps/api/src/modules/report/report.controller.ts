@@ -50,7 +50,7 @@ export class ReportController {
   // the attachments, the rules and the screenshots are part of the report, like its text
   @LogAction('REPORT_UPDATED', reportOfRoute)
   attachFiles(
-    @Param('reportId') reportId: string,
+    @Param('reportId', ParseUUIDPipe) reportId: string,
     @Query(ZodValidationPipe) query: AttachReportFileQueryDto,
     @Body() { files }: Multipart<typeof AttachReportFileDto>,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
@@ -91,7 +91,7 @@ export class ReportController {
   @ZodResponse({ status: HttpStatus.OK, type: AttachedScreenshotsDto })
   @LogAction('REPORT_UPDATED', reportOfRoute)
   async attachScreenshots(
-    @Param('reportId') reportId: string,
+    @Param('reportId', ParseUUIDPipe) reportId: string,
     @Body() { files }: Multipart<typeof AttachScreenshotsDto>,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
   ): Promise<AttachedScreenshotsDto> {
@@ -118,7 +118,7 @@ export class ReportController {
   @HasRole()
   @ZodResponse({ type: DetailedReportDto, status: HttpStatus.OK })
   async detailReport(
-    @Param('reportId') reportId: string,
+    @Param('reportId', ParseUUIDPipe) reportId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
   ): Promise<DetailedReportDto> {
     return this.reports.detailReport({ user, reportId });
@@ -135,7 +135,7 @@ export class ReportController {
     reportOfRouteWhen((body) => (body as UpdateReportDto).status !== undefined),
   )
   async updateReport(
-    @Param('reportId') reportId: string,
+    @Param('reportId', ParseUUIDPipe) reportId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Body() { comment, status }: UpdateReportDto,
   ) {
@@ -154,8 +154,8 @@ export class ReportController {
   @LogAction('REPORT_UPDATED', reportOfRoute)
   async updateReportRuleValidation(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
-    @Param('reportId') reportId: string,
-    @Param('ruleId') ruleId: string,
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @Param('ruleId', ParseUUIDPipe) ruleId: string,
     @Body() { isValidated }: UpdateReportRuleValidationDto,
   ) {
     await this.reports.updateRuleValidation({
