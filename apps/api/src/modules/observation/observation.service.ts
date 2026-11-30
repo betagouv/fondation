@@ -8,6 +8,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  type StreamableFile,
 } from '@nestjs/common';
 
 import { Prisma } from '../../generated/prisma/client';
@@ -19,7 +20,6 @@ import { Db } from '../framework/database';
 import { Files } from '../framework/files';
 import type { StoredFile } from '../framework/files/multipart/multipart.types';
 import type { Pagination } from '../framework/pagination';
-import type { SessionStatus } from '../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
 import type { FormationEnum } from '../shared/formation.enum';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
@@ -41,6 +41,7 @@ import type {
   CountedSessionObservationsDto,
   ListedSessionObservationsDto,
 } from './infrastructure/dtos/session-observation.dto';
+import type { FollowedUpObservationsFilters } from './infrastructure/finders/followed-up-observations.finder';
 import {
   type NominationFileObservation,
   NominationFileObservationsFinder,
@@ -60,6 +61,7 @@ import {
   GetObservationFileUrlResponseDto,
 } from './infrastructure/queries/get-observation-file-url.query';
 import { ListFollowedUpObservationSessionYearsQuery } from './infrastructure/queries/list-followed-up-observation-session-years.query';
+import { ListFollowedUpObservationsAsExcelQuery } from './infrastructure/queries/list-followed-up-observations-as-excel.query';
 import { ListFollowedUpObservationsQuery } from './infrastructure/queries/list-followed-up-observations.query';
 import {
   ListedObservationsAttachmentsDto,
@@ -93,6 +95,7 @@ export class ObservationService {
     private readonly listSessionObservationsQuery: ListSessionObservationsQuery,
     private readonly countSessionObservationsQuery: CountSessionObservationsQuery,
     private readonly listFollowedUpObservationsQuery: ListFollowedUpObservationsQuery,
+    private readonly listFollowedUpObservationsAsExcelQuery: ListFollowedUpObservationsAsExcelQuery,
     private readonly listFollowedUpObservationSessionYearsQuery: ListFollowedUpObservationSessionYearsQuery,
     private readonly observationBlockRepository: ObservationBlockRepository,
 
@@ -458,19 +461,20 @@ export class ObservationService {
   }
 
   listFollowedUpObservations(query: {
-    filters: {
-      followUps: readonly (ObservationFollowUpEnum | null)[];
-      formation: FormationEnum;
-      search: string | null;
-      sessionStatuses: readonly SessionStatus[];
-      sessionYears: readonly number[];
-      trackingStatuses: readonly ObservationBlockTrackingStatus[];
-    };
+    filters: FollowedUpObservationsFilters & { formation: FormationEnum };
     pagination: Pagination;
     sortBy: 'dateReception' | null;
     sortDesc: boolean;
   }): Promise<ListedFollowedUpObservationsDto> {
     return this.listFollowedUpObservationsQuery.handle(query);
+  }
+
+  listFollowedUpObservationsAsExcel(query: {
+    filters: FollowedUpObservationsFilters;
+    sortBy: 'dateReception' | null;
+    sortDesc: boolean;
+  }): Promise<StreamableFile> {
+    return this.listFollowedUpObservationsAsExcelQuery.handle(query);
   }
 
   listFollowedUpObservationSessionYears(query: {

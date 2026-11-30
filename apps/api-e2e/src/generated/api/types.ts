@@ -6200,12 +6200,12 @@ export type ListFollowedUpObservationsData = {
     path?: never;
     query: {
         followUps?: string;
-        formation: 'SIEGE' | 'PARQUET';
         search?: string;
         sessionStatuses?: string;
         sessionYears?: string;
         sortBy?: 'dateReception';
         trackingStatuses?: string;
+        formation: 'SIEGE' | 'PARQUET';
         /**
          * 'true' sorts from the highest value
          */
@@ -6221,6 +6221,29 @@ export type ListFollowedUpObservationsResponses = {
 };
 
 export type ListFollowedUpObservationsResponse = ListFollowedUpObservationsResponses[keyof ListFollowedUpObservationsResponses];
+
+export type ListFollowedUpObservationsAsExcelData = {
+    body?: never;
+    path?: never;
+    query?: {
+        followUps?: string;
+        search?: string;
+        sessionStatuses?: string;
+        sessionYears?: string;
+        sortBy?: 'dateReception';
+        trackingStatuses?: string;
+        formation?: 'SIEGE' | 'PARQUET';
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+    };
+    url: '/api/observations/v1/export.xlsx';
+};
+
+export type ListFollowedUpObservationsAsExcelResponses = {
+    200: unknown;
+};
 
 export type ListFollowedUpObservationSessionYearsData = {
     body?: never;

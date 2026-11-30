@@ -12,7 +12,6 @@ import {
 } from '@/shared/enums/observation-block-tracking-status.enum';
 import { IconButton } from '@/shared/ui/icon-button';
 import { Modal } from '@/shared/ui/modal';
-import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
 import {
@@ -85,12 +84,17 @@ export function ObservationBlockTrackingCell(props: { row: FollowedUpObservation
 
 function ObservationBlockTrackingModal(props: { onClosed: () => void; row: FollowedUpObservation }) {
   const { formatMessage } = useIntl();
-  const toasts = useToasts();
   const update = useUpdateObservationBlockTrackingMutation();
   const [open, setOpen] = useState(true);
   const [status, setStatus] = useState(props.row.tracking.status);
   const [comment, setComment] = useState(props.row.tracking.comment ?? '');
   const { observant } = props.row.observation;
+
+  // a new value is a new attempt: the error of the previous one no longer applies
+  const edit = (change: () => void) => {
+    update.reset();
+    change();
+  };
 
   const save = () =>
     update.mutate(
@@ -100,17 +104,19 @@ function ObservationBlockTrackingModal(props: { onClosed: () => void; row: Follo
         sessionId: props.row.session.id,
         status,
       },
-      {
-        onError: () =>
-          toasts.error({ title: formatMessage({ defaultMessage: "Le suivi n'a pas pu être enregistré" }) }),
-        onSuccess: () => setOpen(false),
-      },
+      { onSuccess: () => setOpen(false) },
     );
 
   return (
     <Modal
       actions={
         <>
+          {/* a toast would stay under the modal, out of sight and out of reach */}
+          {update.isError && (
+            <p className="fr-error-text fr-mt-0 mr-auto" role="alert">
+              <FormattedMessage defaultMessage="Le suivi n'a pas pu être enregistré" />
+            </p>
+          )}
           <Button onClick={() => setOpen(false)} priority="secondary">
             <FormattedMessage defaultMessage="Annuler" />
           </Button>
@@ -136,7 +142,7 @@ function ObservationBlockTrackingModal(props: { onClosed: () => void; row: Follo
           label: formatMessage(ObservationBlockTrackingStatusEnumMessages[value]),
           nativeInputProps: {
             checked: status === value,
-            onChange: () => setStatus(value),
+            onChange: () => edit(() => setStatus(value)),
           },
         }))}
         orientation="horizontal"
@@ -148,7 +154,7 @@ function ObservationBlockTrackingModal(props: { onClosed: () => void; row: Follo
         label={<FormattedMessage defaultMessage="Commentaire" />}
         nativeTextAreaProps={{
           maxLength: 2_000,
-          onChange: (event) => setComment(event.target.value),
+          onChange: (event) => edit(() => setComment(event.target.value)),
           rows: 3,
           value: comment,
         }}

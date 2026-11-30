@@ -2,6 +2,7 @@ import * as assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 
 import type { LolfiArchiveContent } from 'lolfi';
+import { parse } from 'node-xlsx';
 
 import { test } from '../fixtures.ts';
 import type { makeCreateSessionFixture } from '../fixtures/session.fixture.ts';
@@ -843,7 +844,96 @@ test.describe('Observation', () => {
     const [listed] = await listOf(agent, observant);
     expect(listed?.tracking).toEqual({ comment: null, status: 'IN_PROGRESS' });
   });
+
+  test('should export every observation with a suite, one sheet per formation', async ({ agent, expect, sessions }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    await observeWithSuite(
+      agent,
+      { nominationFileId: session.files[0]!.id, sessionId: session.id },
+      { dateReception: '2026-05-01', magistratId: observant.id },
+      { comment: 'Propos à vérifier', followUp: 'ALERT' },
+    );
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'DONE' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const { data, response } = await agent.observations.listFollowedUpObservationsAsExcel({
+      parseAs: 'arrayBuffer',
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(/"suivi-des-observations-\d{4}-\d{2}-\d{2}\.xlsx"/);
+    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    expect(sheets.map(({ name }) => name)).toEqual(['Siège', 'Parquet']);
+    expect(rowsOf(sheets[1]!, observant)).toEqual([
+      expect.objectContaining({
+        'Commentaire de suite': 'Propos à vérifier',
+        'Commentaire de suivi': 'Signalement transmis',
+        'Date de la session': '22/04/2026',
+        'Date de réception': '01/05/2026',
+        'Poste actuel du magistrat observé': 'G3 - Procureur de la république CA  LYON',
+        'Poste cible': 'G3 - Procureur de la république CA  REIMS',
+        // the fixture names each session after its own number
+        Session: expect.stringMatching(/^Transparence annuelle/),
+        'Statut de la session': 'Nouvelle',
+        'Statut de suivi': 'Terminé',
+        Suite: 'Signalement',
+      }),
+    ]);
+  });
+
+  test('should export the observations of the current filters for one formation', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    for (const [file, dateReception] of [
+      [session.files[0]!, '2026-05-01'],
+      [session.files[2]!, '2026-05-03'],
+    ] as const) {
+      await observeWithSuite(
+        agent,
+        { nominationFileId: file.id, sessionId: session.id },
+        { dateReception, magistratId: observant.id },
+      );
+    }
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'IN_PROGRESS' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const { data, response } = await agent.observations.listFollowedUpObservationsAsExcel({
+      parseAs: 'arrayBuffer',
+      query: { formation: 'PARQUET', search: observant.lastName, sortBy: 'dateReception', sortDesc: 'false' },
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"suivi-des-observations-parquet-filtre-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    expect(sheets.map(({ name }) => name)).toEqual(['Parquet']);
+    // the tracking of the bloc on each of its observations, in the order of the table
+    expect(rowsOf(sheets[0]!, observant).map((row) => [row['Date de réception'], row['Commentaire de suivi']])).toEqual(
+      [
+        ['01/05/2026', 'Signalement transmis'],
+        ['03/05/2026', 'Signalement transmis'],
+      ],
+    );
+  });
 });
+
+// the rows of the observant, keyed by the header row
+function rowsOf(sheet: { data: unknown[][] }, observant: { lastName: string }) {
+  const [header, ...rows] = sheet.data as string[][];
+  return rows
+    .filter((row) => row[header!.indexOf('Observant')]?.includes(observant.lastName))
+    .map((row) => Object.fromEntries(header!.map((label, index) => [label, row[index] ?? ''])));
+}
 
 // a name of its own lets the search find this observant among the observations of the other scenarios
 function ownCandidate() {
@@ -862,6 +952,7 @@ async function observeWithSuite(
   agent: TestStepsAgent,
   path: { nominationFileId: string; sessionId: string },
   observation: { dateReception: string; magistratId: string },
+  suite: { comment: string | null; followUp: 'ALERT' } = { comment: null, followUp: 'ALERT' },
 ) {
   const { data } = await agent.observations.createObservation({
     body: { form: observationForm(observation) },
@@ -869,7 +960,7 @@ async function observeWithSuite(
     throwOnError: true,
   });
   await agent.observations.followUpOnObservation({
-    body: { comment: null, followUp: 'ALERT' },
+    body: suite,
     path: { ...path, observationId: data.id },
     throwOnError: true,
   });

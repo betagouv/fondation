@@ -16,6 +16,7 @@ export const LONG_RUNNING_ROUTES = [
   '/api/docs/v1/sessions/{sessionId}/agendas/{agendaId}',
   '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}',
   '/api/files/v1/{fileUrlId}',
+  '/api/observations/v1/export.xlsx',
   '/api/sessions/v2/{sessionId}/files.xlsx',
   '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx',
 ] as const;
