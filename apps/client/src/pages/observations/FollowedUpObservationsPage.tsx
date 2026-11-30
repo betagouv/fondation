@@ -20,6 +20,7 @@ export function FollowedUpObservationsPage() {
   const { pathname } = useLocation();
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
+  const [exportSlot, setExportSlot] = useState<HTMLDivElement | null>(null);
 
   const tabs = [
     {
@@ -46,10 +47,13 @@ export function FollowedUpObservationsPage() {
       <PinnedHeader
         bar={(isPinned) => (
           <div className={clsx('flex flex-col gap-y-6', { 'fr-container': isPinned })}>
-            <h1 className="fr-h3 fr-mb-0">
-              <FormattedMessage defaultMessage="Suivi des observations" />
-              <span ref={setTitleSlot} />
-            </h1>
+            <div className="flex items-center justify-between gap-4">
+              <h1 className="fr-h3 fr-mb-0">
+                <FormattedMessage defaultMessage="Suivi des observations" />
+                <span ref={setTitleSlot} />
+              </h1>
+              <div ref={setExportSlot} />
+            </div>
             <div className="min-h-10" ref={setFiltersSlot} />
             <LinkTabs ariaLabel={formatMessage({ defaultMessage: 'Formations du suivi des observations' })}>
               {/* the filters and the sort follow from one tab to the other, the list restarts from its top */}
@@ -63,7 +67,9 @@ export function FollowedUpObservationsPage() {
         contentClassName="flex flex-col gap-y-6"
         pinnedBarClassName="fr-pt-6v"
       >
-        <Outlet context={{ filtersSlot, titleSlot } satisfies FollowedUpObservationsOutletContext} />
+        <Outlet
+          context={{ exportSlot, filtersSlot, titleSlot } satisfies FollowedUpObservationsOutletContext}
+        />
       </PinnedHeader>
     </div>
   );

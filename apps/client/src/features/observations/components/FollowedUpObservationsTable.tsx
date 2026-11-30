@@ -35,11 +35,13 @@ import type { ListedFollowedUpObservationSessionYearsDto } from '@api/types';
 import {
   type FollowedUpObservation,
   type FollowedUpObservationsSorting,
+  type FollowedUpObservationsTableState,
   getFollowedUpObservationSessionYearsQueryOptions,
   type SessionStatus,
   useInfiniteFollowedUpObservationsQuery,
 } from '@queries/observations.queries';
 
+import { FollowedUpObservationsExportButton } from './FollowedUpObservationsExportButton';
 import { ObservationBlockTrackingCell } from './ObservationBlockTrackingCell';
 import { FollowUpCell, ObservantCell, ObservedCell, TargetedCell } from './ObservationCells';
 
@@ -51,8 +53,12 @@ const DEFAULT_SORTING: FollowedUpObservationsSorting = [{ desc: true, id: 'dateR
 const SORTABLE_COLUMNS = new Set<string>(['dateReception']);
 const YEAR = /^\d{4}$/;
 
-/** the page above holds the title, the filters and the tabs: the table writes its count and its filters there */
+/**
+ * the page above holds the title, the filters and the tabs: the table writes its count, its export button and
+ * its filters there
+ */
 export function FollowedUpObservationsTable(props: {
+  exportSlot: HTMLDivElement | null;
   filtersSlot: HTMLDivElement | null;
   formation: FormationEnum;
   titleSlot: HTMLSpanElement | null;
@@ -94,6 +100,17 @@ export function FollowedUpObservationsTable(props: {
         .filter(({ id }) => id !== 'trackingStatuses')
         .concat(checked ? [{ id: 'trackingStatuses', value: ['IN_PROGRESS'] }] : []),
     );
+  // the list and its export filtered alike
+  const filters: FollowedUpObservationsTableState = {
+    followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
+    search: tableState.globalFilter ?? '',
+    sessionStatuses: tableState.columnFilters.flatMap((filter) =>
+      filter.id === 'sessionStatuses' ? filter.value : [],
+    ),
+    sessionYears: checkedYears.filter((year) => YEAR.test(year)),
+    sorting,
+    trackingStatuses,
+  };
   const {
     data,
     fetchNextPage,
@@ -104,17 +121,7 @@ export function FollowedUpObservationsTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useInfiniteFollowedUpObservationsQuery({
-    followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
-    formation,
-    search: tableState.globalFilter ?? '',
-    sessionStatuses: tableState.columnFilters.flatMap((filter) =>
-      filter.id === 'sessionStatuses' ? filter.value : [],
-    ),
-    sessionYears: checkedYears.filter((year) => YEAR.test(year)),
-    sorting,
-    trackingStatuses,
-  });
+  } = useInfiniteFollowedUpObservationsQuery({ ...filters, formation });
 
   const search = useDataTableSearch(tableState.globalFilter ?? '', (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
@@ -247,6 +254,8 @@ export function FollowedUpObservationsTable(props: {
 
   return (
     <>
+      {props.exportSlot &&
+        createPortal(<FollowedUpObservationsExportButton tableState={filters} />, props.exportSlot)}
       {props.titleSlot &&
         data &&
         createPortal(
