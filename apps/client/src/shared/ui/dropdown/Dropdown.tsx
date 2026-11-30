@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { useCloseOnLeave } from '@/shared/hooks/useCloseOnLeave';
+
 export type DropdownOption = { disabled?: boolean; label: ReactNode; value: string };
 
 export type DropdownHandle = { focusTrigger: () => void };
@@ -47,14 +49,7 @@ export function Dropdown(props: DropdownProps) {
     if (props.disabled) setOpen(false);
   }, [props.disabled]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onClickOutside = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
-  }, [open]);
+  const onBlur = useCloseOnLeave({ isOpen: open, rootRef, setOpen, triggerRef });
 
   const close = () => {
     setOpen(false);
@@ -140,16 +135,7 @@ export function Dropdown(props: DropdownProps) {
   );
 
   return (
-    <div
-      className={clsx('relative w-fit max-w-full', props.className)}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
-          event.stopPropagation();
-          close();
-        }
-      }}
-      ref={rootRef}
-    >
+    <div className={clsx('relative w-fit max-w-full', props.className)} onBlur={onBlur} ref={rootRef}>
       {props.label != null && (
         <label className="fr-label fr-mb-1v" id={labelId}>
           {props.label}
