@@ -9,7 +9,6 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
-import { ToastProvider } from '@/shared/ui/toast';
 import { getFollowedUpObservationSessionYearsQueryOptions } from '@queries/observations.queries';
 
 import { FollowedUpObservationsTable } from './FollowedUpObservationsTable';
@@ -31,7 +30,12 @@ const useInfiniteFollowedUpObservationsQuery = vi.hoisted(() =>
   })),
 );
 
-const exportAsExcel = vi.hoisted(() => vi.fn());
+const exportAsExcel = vi.hoisted(() => ({
+  isError: false,
+  isPending: false,
+  mutate: vi.fn(),
+  reset: vi.fn(),
+}));
 
 vi.mock('@queries/observations.queries', async (importOriginal) => {
   const queries = await importOriginal<typeof import('@queries/observations.queries')>();
@@ -41,7 +45,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => {
       queries.getFollowedUpObservationSessionYearsQueryOptions,
     ),
     useInfiniteFollowedUpObservationsQuery,
-    useListFollowedUpObservationsAsExcelMutation: () => ({ isPending: false, mutate: exportAsExcel }),
+    useListFollowedUpObservationsAsExcelMutation: () => exportAsExcel,
   };
 });
 
@@ -70,9 +74,7 @@ function renderTable(searchParams: string, formation: FormationEnum = 'SIEGE') {
       <NuqsTestingAdapter hasMemory searchParams={searchParams}>
         <QueryClientProvider client={new QueryClient()}>
           <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-            <ToastProvider>
-              <TableWithFilters formation={formation} />
-            </ToastProvider>
+            <TableWithFilters formation={formation} />
           </IntlProvider>
         </QueryClientProvider>
       </NuqsTestingAdapter>
@@ -154,7 +156,22 @@ describe('FollowedUpObservationsTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Exporter le fichier Excel' }));
     await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
 
-    expect(exportAsExcel).toHaveBeenLastCalledWith({ filters: null, formation: null }, expect.anything());
+    expect(exportAsExcel.mutate).toHaveBeenLastCalledWith(
+      { filters: null, formation: null },
+      expect.anything(),
+    );
+  });
+
+  it('should tell a failed export inside the modal, where a toast would stay hidden', async () => {
+    exportAsExcel.isError = true;
+    onTestFinished(() => {
+      exportAsExcel.isError = false;
+    });
+    renderTable('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter le fichier Excel' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent("L'export n'a pas pu être téléchargé");
   });
 
   it('should export the observations of the current filters and sort for one formation', async () => {
@@ -165,7 +182,7 @@ describe('FollowedUpObservationsTable', () => {
     await userEvent.click(screen.getByLabelText('Celles des filtres et de la recherche en cours'));
     await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
 
-    expect(exportAsExcel).toHaveBeenLastCalledWith(
+    expect(exportAsExcel.mutate).toHaveBeenLastCalledWith(
       {
         filters: {
           followUps: ['ALERT'],
