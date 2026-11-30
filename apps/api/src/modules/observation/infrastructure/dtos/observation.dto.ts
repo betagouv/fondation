@@ -45,11 +45,16 @@ export class UpdateObservationDto extends createZodDto(
   }),
 ) {}
 
-export class FollowUpOnObservationDto extends createZodDto(
-  z.object({
-    followUp: z.enum(ObservationFollowUp.enum).nullable(),
-    comment: z.string().trim().nullable(),
-  }),
+const followUpSchema = z.object({
+  followUp: z.enum(ObservationFollowUp.enum).nullable(),
+  comment: z.string().trim().nullable(),
+});
+
+export class FollowUpOnObservationDto extends createZodDto(followUpSchema) {}
+
+// the same suite and comment for every observation, all of them or none
+export class FollowUpOnObservationsDto extends createZodDto(
+  followUpSchema.extend({ observationIds: z.array(z.uuid()).min(1).max(500) }),
 ) {}
 
 export class ScheduleObservantAuditionDto extends createZodDto(scheduleAuditionSchema) {}

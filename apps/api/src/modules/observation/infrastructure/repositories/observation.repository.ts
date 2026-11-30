@@ -66,20 +66,40 @@ export class ObservationRepository {
     });
 
     if (!result) throw new NotFoundException();
+    await this.assertSessionIsOpen(result);
 
-    const state = await this.sessions.internalFindSessionState({ sessionId: result.sessionId });
+    return Observation.from(result);
+  }
+
+  /** every observation must belong to the session, or none is returned */
+  async findAllInSession(predicate: {
+    observationIds: readonly string[];
+    sessionId: string;
+  }): Promise<Observation[]> {
+    const ids = new Set(predicate.observationIds);
+    const results = await this.db.tx.observation.findMany({
+      select: {
+        dateReception: true,
+        id: true,
+        magistratId: true,
+        nominationFileId: true,
+        sessionId: true,
+      } satisfies Prisma.ObservationSelect,
+      where: { id: { in: [...ids] }, sessionId: predicate.sessionId },
+    });
+
+    if (results.length !== ids.size) throw new NotFoundException();
+    await this.assertSessionIsOpen(predicate);
+
+    return results.map((result) => Observation.from(result));
+  }
+
+  private async assertSessionIsOpen(predicate: { sessionId: string }): Promise<void> {
+    const state = await this.sessions.internalFindSessionState(predicate);
     if (state !== 'OPEN') {
       this.logger.warn(`tried updating an observation of a ${state.toLowerCase()} session`);
       throw new ForbiddenException();
     }
-
-    return Observation.from({
-      dateReception: result.dateReception,
-      id: result.id,
-      magistratId: result.magistratId,
-      nominationFileId: result.nominationFileId,
-      sessionId: result.sessionId,
-    });
   }
 
   async isLastOfObservant(observation: Observation): Promise<boolean> {

@@ -2736,6 +2736,8 @@ export type ListedSessionObservationsDto = {
                 position: string | null;
             };
         };
+        canFollowUp: boolean;
+        followUpComment: string | null;
     }>;
     totalCount: number;
     currentPageIndex: number;
@@ -2757,6 +2759,12 @@ export type ListedObservationsAttachmentsDto = {
         fileId: string;
         name: string;
     }>;
+};
+
+export type FollowUpOnObservationsDto = {
+    followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+    comment: string | null;
+    observationIds: Array<string>;
 };
 
 export type ListedCourtOfAppealFirstPresidentsDto = {
@@ -6605,6 +6613,21 @@ export type ListObservationsAttachmentsResponses = {
 };
 
 export type ListObservationsAttachmentsResponse = ListObservationsAttachmentsResponses[keyof ListObservationsAttachmentsResponses];
+
+export type FollowUpOnObservationsData = {
+    body: FollowUpOnObservationsDto;
+    path: {
+        sessionId: string;
+    };
+    query?: never;
+    url: '/api/sessions/v2/{sessionId}/observations/follow-up';
+};
+
+export type FollowUpOnObservationsResponses = {
+    204: void;
+};
+
+export type FollowUpOnObservationsResponse = FollowUpOnObservationsResponses[keyof FollowUpOnObservationsResponses];
 
 export type ListCourtOfAppealFirstPresidentsData = {
     body?: never;

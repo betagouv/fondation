@@ -12,6 +12,7 @@ import { MagistratService } from '../../../magistrat/magistrat.service';
 import type { FoundNominationFile } from '../../../session/transparence/infrastructure/finders/hydrated-nomination-files.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import type { RoleEnum } from '../../../shared/role.enum';
+import { Observation } from '../../domain/observation';
 import { sortByObservationBlock, sortByObservedMagistrat } from '../../domain/observation-block';
 import type { ObservationFollowUpEnum } from '../../domain/observation-follow-up';
 import type {
@@ -43,7 +44,8 @@ export class ListSessionObservationsQuery {
     sortDesc: boolean;
   }): Promise<ListedSessionObservationsDto> {
     return this.db.withTransaction(async () => {
-      await this.sessions.internalGetVisibleSession(query);
+      const session = await this.sessions.internalGetVisibleSession(query);
+      const canFollowUp = Observation.canEdit({ isArchived: session.isArchived, role: query.role });
 
       // a session receives a few hundred observations at most: filtering, sorting and paging them here
       // keeps the bloc ordering in one pure function
@@ -51,6 +53,7 @@ export class ListSessionObservationsQuery {
         select: {
           dateReception: true,
           followUp: true,
+          followUpComment: true,
           id: true,
           magistratId: true,
           nominationFileId: true,
@@ -103,7 +106,11 @@ export class ListSessionObservationsQuery {
       const pageItems = sorted.slice((page - 1) * limit, page * limit);
 
       return paginate({
-        items: pageItems.map((observation) => toListedSessionObservation(observation, files)),
+        items: pageItems.map((observation) => ({
+          ...toListedSessionObservation(observation, files),
+          canFollowUp,
+          followUpComment: observation.followUpComment,
+        })),
         pagination: query.pagination,
         totalCount: sorted.length,
       });

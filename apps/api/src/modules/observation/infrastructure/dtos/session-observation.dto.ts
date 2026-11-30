@@ -59,6 +59,9 @@ export const ListedSessionObservationSchema = z.object({
   }),
 });
 
-export class ListedSessionObservationsDto extends createPaginatedZodDto(ListedSessionObservationSchema) {}
+export class ListedSessionObservationsDto extends createPaginatedZodDto(
+  // the bulk follow-up names the comments it replaces; the list of the observations with a suite shows none
+  ListedSessionObservationSchema.extend({ canFollowUp: z.boolean(), followUpComment: z.string().nullable() }),
+) {}
 
 export class CountedSessionObservationsDto extends createZodDto(z.object({ total: z.number().int() })) {}
