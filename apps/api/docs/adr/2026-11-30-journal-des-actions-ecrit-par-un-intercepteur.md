@@ -87,7 +87,11 @@ Le journal n'est pas un registre de preuve : il sert au contrôle et au support.
   l'authentification : passer par le service ferait un cycle d'imports, et l'API ne démarrerait
   plus.
 - Une action d'une route sans `@LogAction` n'apparaît pas : chaque nouvelle action passe par une
-  valeur de `LoggedAction`, que le test oblige à déclarer.
+  valeur de `LoggedAction`, que le test oblige à déclarer. La colonne Journal de
+  `docs/droits-par-role.md` dit, route par route, ce qui entre dans le journal ; un test la compare
+  aux `@LogAction`. Une nouvelle route, que `rights.e2e-spec.ts` oblige à y lister, pose donc la
+  question au même moment. Écartés : un `@NotLogged` sur chaque route qui n'écrit rien, et une liste
+  des routes non journalisées dans le module, second inventaire des routes à tenir à jour.
 - Les libellés montrent les valeurs actuelles de la cible, pas celles du jour de l'action. Une
   observation se distingue des autres observations de son dossier par son observant ; supprimée,
   elle part avec lui de la base et ne se dit plus que par son dossier.
