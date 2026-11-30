@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 import { type ReactNode, useLayoutEffect, useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router';
+import { NavLink } from 'react-router';
+
+import { useQueryKeepingClick } from './useQueryKeepingClick';
 
 /** tabs set on the top edge of the table they switch, the current one merging into its header */
 export function AttachedLinkTabs(props: { ariaLabel: string; children: ReactNode }) {
@@ -41,8 +43,7 @@ export function AttachedLinkTab(props: {
   label: string;
   to: string;
 }) {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const onClick = useQueryKeepingClick(props);
 
   return (
     <li className="fr-p-0 flex flex-auto">
@@ -55,16 +56,7 @@ export function AttachedLinkTab(props: {
               : 'bg-(--background-action-low-blue-france)! text-(--text-action-high-blue-france) hover:bg-(--background-action-low-blue-france-hover)!',
           )
         }
-        onClick={(event) => {
-          if (!props.keepsQuery || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
-            return;
-          event.preventDefault();
-          // replaces the entry, as Link does, when the tab is already the current one
-          void navigate(
-            { pathname: props.to, search: window.location.search },
-            { replace: pathname === props.to },
-          );
-        }}
+        onClick={onClick}
         to={props.to}
       >
         {({ isActive }) => (
