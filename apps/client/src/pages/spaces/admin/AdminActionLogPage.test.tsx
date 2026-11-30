@@ -50,6 +50,7 @@ function stubFilters() {
       actions: [],
       defaultPeriod: 'LAST_7_DAYS',
       kinds: [],
+      oldestAt: '2026-12-03T08:00:00.000Z',
       periods: [
         { id: 'LAST_7_DAYS', label: '7 derniers jours' },
         { id: 'LAST_YEAR', label: '1 an' },
@@ -111,6 +112,16 @@ describe('AdminActionLogPage', () => {
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith({ query: expect.objectContaining({ personIds: [SOPHIE.id] }) }),
     );
+  });
+
+  it('tells from when the log holds the actions', async () => {
+    stubFilters();
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+
+    expect(
+      await screen.findByText(/^Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/),
+    ).toBeInTheDocument();
   });
 
   it('names the administrator who acted in the place of another person', async () => {

@@ -36,14 +36,16 @@ export class ListActionLogFiltersQuery {
     const sessions = await this.transparence.internalFindSessionLabels({
       sessionIds: sessionIds.flatMap(({ sessionId }) => (sessionId ? [sessionId] : [])),
     });
+    const oldest = await this.db.tx.actionLog.aggregate({ _min: { at: true } });
 
     return {
       actions: LOGGED_ACTIONS.map((id) => ({ id, label: loggedActionLabel(id) })),
       defaultPeriod: DEFAULT_ACTION_LOG_PERIOD,
       kinds: ACTION_KINDS.map((id) => ({ id, label: actionKindLabel(id) })),
+      oldestAt: oldest._min.at?.toISOString() ?? null,
       periods: ACTION_LOG_PERIODS.map((id) => ({ id, label: actionLogPeriodLabel(id) })),
       persons: persons.map((person) => ({ id: person.id, label: fullname(person) })),
-      sessions: [...sessions].map(([id, found]) => ({ id, label: foundTargetLabel(found) })),
+      sessions: [...sessions].map(([id, found]) => ({ id, label: foundTargetLabel('SESSION', found) })),
     };
   }
 }

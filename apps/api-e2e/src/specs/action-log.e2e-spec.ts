@@ -44,19 +44,20 @@ test.describe('Action log E2E', () => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '24/04/2026', name: 'Journal' });
     const memberId = member['@user']!.id;
     const administratorId = admin['@user']!.id;
-    // no action of a member is logged yet (FON-887): the line is written as the interceptor would
+    // no action of a member is logged yet (FON-887): the line is written as the interceptor would, ten months ago
+    const at = new Date(Date.now() - 300 * 24 * 60 * 60 * 1000);
     await sql`
       insert into identity_and_access_context.action_logs
         (action, "at", impersonator_id, session_id, target_id, target_type, user_id)
-      values ('SESSION_VALIDATED', now(), ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${memberId})
+      values ('SESSION_VALIDATED', ${at}, ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${memberId})
     `;
 
     const byMember = await admin.actionLogs.listActionLogs({
-      query: { personIds: [memberId], sessionIds: [session.id] },
+      query: { period: 'LAST_YEAR', personIds: [memberId], sessionIds: [session.id] },
       throwOnError: true,
     });
     const byAdministrator = await admin.actionLogs.listActionLogs({
-      query: { personIds: [administratorId], sessionIds: [session.id] },
+      query: { period: 'LAST_YEAR', personIds: [administratorId], sessionIds: [session.id] },
       throwOnError: true,
     });
     const filters = await admin.actionLogs.listActionLogFilters({ throwOnError: true });
@@ -69,6 +70,7 @@ test.describe('Action log E2E', () => {
     ]);
     expect(byAdministrator.data.items).toEqual(byMember.data.items);
     expect(filters.data.persons.map(({ id }) => id)).toEqual(expect.arrayContaining([memberId, administratorId]));
+    expect(new Date(filters.data.oldestAt!).getTime()).toBeLessThanOrEqual(at.getTime());
     expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMember.data.items[0]!.target.label });
   });
 

@@ -37,9 +37,11 @@ export function describeTarget(
 ): { label: string; page: ActionTarget | null } {
   if (!found) return { label: 'Session supprimée', page: null };
 
-  return { label: foundTargetLabel(found), page: found.deleted ? null : target };
+  return { label: foundTargetLabel(target.type, found), page: found.deleted ? null : target };
 }
 
-export function foundTargetLabel(found: FoundTarget): string {
-  return found.deleted ? `${found.label} (supprimée)` : found.label;
+export function foundTargetLabel(type: ActionTarget['type'], found: FoundTarget): string {
+  if (!found.deleted) return found.label;
+
+  return type === 'SESSION' ? `${found.label} (supprimée)` : `${found.label} (session supprimée)`;
 }

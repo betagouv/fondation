@@ -3574,6 +3574,7 @@ export type ListedActionLogFiltersDto = {
         id: 'UPDATE' | 'DELETION' | 'VALIDATION';
         label: string;
     }>;
+    oldestAt: string | null;
     periods: Array<{
         id: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         label: string;

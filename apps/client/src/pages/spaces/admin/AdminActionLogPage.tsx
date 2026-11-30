@@ -143,7 +143,7 @@ function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
 }
 
 export function AdminActionLogPage() {
-  const { formatMessage } = useIntl();
+  const { formatDate, formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
   const { onColumnFiltersChange, tableState } = useDataTableUrlState({
     columnFilters: [] as { id: FilterId; value: string[] }[],
@@ -210,10 +210,20 @@ export function AdminActionLogPage() {
       <PinnedHeader
         bar={(isPinned) => (
           <div className={clsx('flex flex-col gap-y-6', { 'fr-container': isPinned })}>
-            <h1 className="fr-h3 fr-mb-0">
-              <FormattedMessage defaultMessage="Journal des actions" />
-              {data && <DataTableCount loaded={lines.length} total={data.totalCount} />}
-            </h1>
+            <div>
+              <h1 className="fr-h3 fr-mb-0">
+                <FormattedMessage defaultMessage="Journal des actions" />
+                {data && <DataTableCount loaded={lines.length} total={data.totalCount} />}
+              </h1>
+              {options?.oldestAt && (
+                <p className="fr-text--sm fr-mb-0">
+                  <FormattedMessage
+                    defaultMessage="Le journal remonte au {date} : les actions plus anciennes n'y figurent pas."
+                    values={{ date: formatDate(options.oldestAt, { format: 'zonedDateShort' }) }}
+                  />
+                </p>
+              )}
+            </div>
             <DataTableFilters table={table} />
           </div>
         )}

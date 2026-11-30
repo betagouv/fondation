@@ -42,13 +42,21 @@ describe('ActionTarget', () => {
       });
     });
 
-    it('tells a target whose session was deleted, without a link', () => {
+    it('tells a deleted session, without a link', () => {
+      expect(describeTarget(session, { deleted: true, label: 'T 12/03/2026 (Transparence)' })).toEqual({
+        label: 'T 12/03/2026 (Transparence) (supprimée)',
+        page: null,
+      });
+    });
+
+    // « dossier n° 12 (supprimée) » would read as a deleted nomination file
+    it('tells that the session of a nomination file was deleted, without a link', () => {
       expect(
         describeTarget(
           { nominationFileId: 'file-1', sessionId: 'session-1', type: 'NOMINATION_FILE' },
           { deleted: true, label: 'T 12/03/2026 (Transparence) · dossier n° 12' },
         ),
-      ).toEqual({ label: 'T 12/03/2026 (Transparence) · dossier n° 12 (supprimée)', page: null });
+      ).toEqual({ label: 'T 12/03/2026 (Transparence) · dossier n° 12 (session supprimée)', page: null });
     });
 
     it('tells a target gone from the database', () => {

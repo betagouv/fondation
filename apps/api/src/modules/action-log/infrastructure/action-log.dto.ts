@@ -48,6 +48,8 @@ export class ListedActionLogFiltersDto extends createZodDto(
     /** The period read when none is asked */
     defaultPeriod: z.enum(ACTION_LOG_PERIODS),
     kinds: z.array(option(z.enum(ACTION_KINDS))),
+    /** The log starts with its production and loses its lines after a year: nothing older is in it. null while empty */
+    oldestAt: z.iso.datetime().nullable(),
     periods: z.array(option(z.enum(ACTION_LOG_PERIODS))),
     persons: z.array(option(z.uuid())),
     sessions: z.array(option(z.uuid())),
