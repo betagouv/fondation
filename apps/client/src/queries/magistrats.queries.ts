@@ -10,7 +10,7 @@ import {
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
-  ListedMagistratAttachedEmailsDto,
+  ListedMagistratEmailsDto,
   ListedMagistratPhoneNumbersDto,
   ListedUnrecognisedMagistratEmailsDto,
   ListUnrecognisedMagistratEmailsData,
@@ -20,7 +20,8 @@ import type {
 import { auditionKeys } from './auditions.queries';
 
 export type MagistratPhoneNumber = ListedMagistratPhoneNumbersDto['items'][number];
-export type MagistratAttachedEmail = ListedMagistratAttachedEmailsDto['items'][number];
+export type MagistratEmail = ListedMagistratEmailsDto['items'][number];
+export type MagistratAttachedEmail = Extract<MagistratEmail, { source: 'FONDATION' }>;
 export type FoundMagistrat = SearchMagistratsResponseDto['items'][number];
 export type UnrecognisedMagistratEmail = ListedUnrecognisedMagistratEmailsDto['items'][number];
 export type UnrecognisedMagistratEmailsSorting = [
@@ -31,8 +32,10 @@ export const MAGISTRAT_SEARCH_MIN_LENGTH = 2;
 const UNRECOGNISED_EMAILS_PAGE_SIZE = 20;
 
 const magistratKeys = {
-  magistratAttachedEmails: ({ magistratId }: { magistratId: string }) =>
-    ['magistratAttachedEmails', { magistratId }] as const,
+  // an address attached to a magistrat also changes the page of the one sharing it in LOLFI
+  allMagistratEmails: () => ['magistratEmails'] as const,
+  magistratEmails: ({ magistratId }: { magistratId: string }) =>
+    ['magistratEmails', { magistratId }] as const,
   magistratDetails: (props: { magistratId: string }) => ['magistratDetails', props] as const,
   magistratNominationFiles: (props: { magistratId: string }) => ['magistratNominationFiles', props] as const,
   magistratObservations: (props: { magistratId: string }) => ['magistratObservations', props] as const,
@@ -228,22 +231,22 @@ export function useAttachUnrecognisedMagistratEmailMutation() {
 function useInvalidatingAfterAttachment() {
   const queryClient = useQueryClient();
   const invalidateUnrecognisedEmails = useInvalidatingUnrecognisedEmails();
-  return (_data: unknown, _error: Error | null, variables: { magistratId: string }) => {
+  return () => {
     invalidateUnrecognisedEmails();
-    void queryClient.invalidateQueries({ queryKey: magistratKeys.magistratAttachedEmails(variables) });
+    void queryClient.invalidateQueries({ queryKey: magistratKeys.allMagistratEmails() });
   };
 }
 
-export function useMagistratAttachedEmailsQuery(props: { magistratId: string }) {
+export function useMagistratEmailsQuery(props: { magistratId: string }) {
   return useQuery({
     queryFn: async () => {
-      const { data } = await $api.magistrats.listMagistratAttachedEmails({
+      const { data } = await $api.magistrats.listMagistratEmails({
         path: { magistratId: props.magistratId },
         throwOnError: true,
       });
       return data.items;
     },
-    queryKey: magistratKeys.magistratAttachedEmails(props),
+    queryKey: magistratKeys.magistratEmails(props),
   });
 }
 
@@ -257,8 +260,7 @@ export function useDetachMagistratEmailMutation(props: { magistratId: string }) 
           throwOnError: true,
         }),
       ),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: magistratKeys.magistratAttachedEmails(props) }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: magistratKeys.allMagistratEmails() }),
   });
 }
 

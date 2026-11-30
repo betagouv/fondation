@@ -3,8 +3,10 @@ import * as crypto from 'node:crypto';
 import type { Sql } from 'postgres';
 
 import { test } from '../fixtures.ts';
+import type { ApiClientFixture } from '../fixtures/api-client.fixture.ts';
 import type { LolfiFixture } from '../fixtures/lolfi.fixture.ts';
 import { magistrats } from '../generated/api/sdk.ts';
+import type { TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 
 function randomEmail(): string {
@@ -36,6 +38,48 @@ async function ingestMagistrat(lolfi: LolfiFixture, sql: Sql, lolfiEmail = rando
     select id from data_administration_context.magistrat where professional_email = ${lolfiEmail}
   `;
   return magistrat!.id;
+}
+
+function sharingCandidate(email: string, firstName: string, lastName: string) {
+  return {
+    email,
+    firstName,
+    id: crypto.randomInt(1_000, 900_000),
+    lastName,
+    position: { function: seed.functions.PR, grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'] },
+    targetPosition: {
+      function: seed.functions.PR,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+    },
+  };
+}
+
+/** Marie DUPONT and Jean MARTIN share an address in LOLFI that the pole attaches to Marie */
+async function attachSharedAddressToMarie(props: {
+  agent: TestStepsAgent;
+  apiClients: ApiClientFixture;
+  email: string;
+  lolfi: LolfiFixture;
+  sql: Sql;
+}) {
+  const { agent, apiClients, email, lolfi, sql } = props;
+  const jeanCandidate = sharingCandidate(email, 'JEAN', 'MARTIN');
+  await lolfi.ingest([
+    { candidates: [sharingCandidate(email, 'MARIE', 'DUPONT'), jeanCandidate], createdAt: '22/04/2026' },
+  ]);
+  const [jean, marie] = await sql<{ id: string }[]>`
+    select id from data_administration_context.magistrat where professional_email = ${email} order by first_name
+  `;
+  const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
+  await magistrats.identifyMagistrat({ body: { email }, client: site.http });
+  const listed = await agent.magistrats.listUnrecognisedMagistratEmails({ query: { limit: 200 }, throwOnError: true });
+  await agent.magistrats.attachUnrecognisedMagistratEmail({
+    body: { magistratId: marie!.id },
+    path: { id: listed.data.items.find((item) => item.email === email)!.id },
+    throwOnError: true,
+  });
+  return { jean: jean!.id, jeanCandidate, marie: marie!.id, site };
 }
 
 test.describe('unrecognised magistrat emails', () => {
@@ -182,23 +226,26 @@ test.describe('unrecognised magistrat emails', () => {
       path: { id: listed.data.items.find((item) => item.email === email)!.id },
       throwOnError: true,
     });
-    const attached = await agent.magistrats.listMagistratAttachedEmails({ path: { magistratId }, throwOnError: true });
+    const attached = await agent.magistrats.listMagistratEmails({ path: { magistratId }, throwOnError: true });
+    const attachedEmail = attached.data.items.find((item) => item.source === 'FONDATION')!;
 
     await agent.magistrats.detachMagistratEmail({
-      path: { attachedEmailId: attached.data.items[0]!.id, magistratId },
+      path: { attachedEmailId: attachedEmail.id, magistratId },
       throwOnError: true,
     });
 
     const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const after = await agent.magistrats.listMagistratAttachedEmails({ path: { magistratId }, throwOnError: true });
+    const after = await agent.magistrats.listMagistratEmails({ path: { magistratId }, throwOnError: true });
     expect({ attached: attached.data.items, after: after.data.items, identified: identified.data }).toEqual({
-      after: [],
+      after: [expect.objectContaining({ source: 'LOLFI' })],
       attached: [
+        expect.objectContaining({ source: 'LOLFI' }),
         {
           attachedAt: expect.any(String),
           attachedBy: { id: agent['@user']!.id, name: expect.any(String) },
           email,
           id: expect.any(String),
+          source: 'FONDATION',
         },
       ],
       identified: { status: 'UNKNOWN' },
@@ -254,5 +301,38 @@ test.describe('unrecognised magistrat emails', () => {
     const { data } = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
 
     expect(data).toEqual({ status: 'UNKNOWN' });
+  });
+
+  test('should show once an address shared in LOLFI and name its holder to the other magistrat', async ({
+    agent,
+    apiClients,
+    expect,
+    lolfi,
+    sql,
+  }) => {
+    const email = randomEmail();
+    const { jean, marie } = await attachSharedAddressToMarie({ agent, apiClients, email, lolfi, sql });
+
+    const ofMarie = await agent.magistrats.listMagistratEmails({ path: { magistratId: marie }, throwOnError: true });
+    const ofJean = await agent.magistrats.listMagistratEmails({ path: { magistratId: jean }, throwOnError: true });
+
+    expect({ jean: ofJean.data.items, marie: ofMarie.data.items }).toEqual({
+      jean: [{ attachedTo: { id: marie, name: 'DUPONT Marie' }, email, source: 'LOLFI' }],
+      marie: [expect.objectContaining({ email, source: 'FONDATION' })],
+    });
+  });
+
+  test('should no longer name a holder who left the extraction', async ({ agent, apiClients, expect, lolfi, sql }) => {
+    const email = randomEmail();
+    const { jean, jeanCandidate, site } = await attachSharedAddressToMarie({ agent, apiClients, email, lolfi, sql });
+    await lolfi.ingest([{ candidates: [jeanCandidate], createdAt: '22/04/2026' }]);
+
+    const ofJean = await agent.magistrats.listMagistratEmails({ path: { magistratId: jean }, throwOnError: true });
+    const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
+
+    expect({ identified: identified.data, jean: ofJean.data.items }).toEqual({
+      identified: { magistrat: { id: jean }, status: 'ACTIVE' },
+      jean: [{ attachedTo: null, email, source: 'LOLFI' }],
+    });
   });
 });

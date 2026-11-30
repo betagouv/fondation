@@ -29,11 +29,7 @@ export function MagistratDetailsContent({ context, magistrat }: MagistratDetails
           contacts={
             context === 'sg' ? (
               <>
-                <MagistratEmailsSection
-                  magistratId={magistrat.id}
-                  magistratName={magistrat.name}
-                  professionalEmail={magistrat.professionalEmail}
-                />
+                <MagistratEmailsSection magistratId={magistrat.id} magistratName={magistrat.name} />
                 <MagistratPhoneNumbersSection magistratId={magistrat.id} magistratName={magistrat.name} />
               </>
             ) : null

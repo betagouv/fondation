@@ -2324,8 +2324,15 @@ export type DetailedMagistratDto = {
     status: 'ACTIVE' | 'INACTIVE';
 };
 
-export type ListedMagistratAttachedEmailsDto = {
+export type ListedMagistratEmailsDto = {
     items: Array<{
+        attachedTo: {
+            id: string;
+            name: string;
+        } | null;
+        email: string;
+        source: 'LOLFI';
+    } | {
         attachedAt: string;
         attachedBy: {
             id: string;
@@ -2333,6 +2340,7 @@ export type ListedMagistratAttachedEmailsDto = {
         } | null;
         email: string;
         id: string;
+        source: 'FONDATION';
     }>;
 };
 
@@ -6036,20 +6044,20 @@ export type DetailMagistratResponses = {
 
 export type DetailMagistratResponse = DetailMagistratResponses[keyof DetailMagistratResponses];
 
-export type ListMagistratAttachedEmailsData = {
+export type ListMagistratEmailsData = {
     body?: never;
     path: {
         magistratId: string;
     };
     query?: never;
-    url: '/api/magistrats/v1/{magistratId}/attached-emails';
+    url: '/api/magistrats/v1/{magistratId}/emails';
 };
 
-export type ListMagistratAttachedEmailsResponses = {
-    200: ListedMagistratAttachedEmailsDto;
+export type ListMagistratEmailsResponses = {
+    200: ListedMagistratEmailsDto;
 };
 
-export type ListMagistratAttachedEmailsResponse = ListMagistratAttachedEmailsResponses[keyof ListMagistratAttachedEmailsResponses];
+export type ListMagistratEmailsResponse = ListMagistratEmailsResponses[keyof ListMagistratEmailsResponses];
 
 export type DetachMagistratEmailData = {
     body?: never;
@@ -6058,7 +6066,7 @@ export type DetachMagistratEmailData = {
         attachedEmailId: string;
     };
     query?: never;
-    url: '/api/magistrats/v1/{magistratId}/attached-emails/{attachedEmailId}';
+    url: '/api/magistrats/v1/{magistratId}/emails/{attachedEmailId}';
 };
 
 export type DetachMagistratEmailResponses = {

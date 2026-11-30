@@ -293,21 +293,21 @@ Un Membre ne voit les auditions qu'une fois publiées et sans les coordonnées d
 
 ### Magistrats
 
-| Action                               | Endpoint                                                              | Membre | Secrétariat général | Administrateur |
-| ------------------------------------ | --------------------------------------------------------------------- | ------ | ------------------- | -------------- |
-| Rechercher un magistrat              | `GET /magistrats/v1`                                                  | ✓      | ✓                   | ✓              |
-| Voir la fiche d'un magistrat         | `GET /magistrats/v1/:magistratId`                                     | ✓      | ✓                   | ✓              |
-| Voir les dossiers d'un magistrat     | `GET /magistrats/v1/:magistratId/nomination-files`                    | ✓      | ✓                   | ✓              |
-| Voir les observations d'un magistrat | `GET /magistrats/v1/:magistratId/observations`                        | ✓      | ✓                   | ✓              |
-| Lister les numéros de téléphone      | `GET /magistrats/v1/:magistratId/phone-numbers`                       | —      | ✓                   | ✓              |
-| Ajouter un numéro de téléphone       | `POST /magistrats/v1/:magistratId/phone-numbers`                      | —      | ✓                   | ✓              |
-| Modifier un numéro de téléphone      | `PATCH /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId`      | —      | ✓                   | ✓              |
-| Supprimer un numéro de téléphone     | `DELETE /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId`     | —      | ✓                   | ✓              |
-| Lister les adresses rattachées       | `GET /magistrats/v1/:magistratId/attached-emails`                     | —      | ✓                   | ✓              |
-| Détacher une adresse                 | `DELETE /magistrats/v1/:magistratId/attached-emails/:attachedEmailId` | —      | ✓                   | ✓              |
-| Lister les adresses à rattacher      | `GET /magistrats/v1/unrecognised-emails`                              | —      | ✓                   | ✓              |
-| Rattacher une adresse                | `POST /magistrats/v1/unrecognised-emails/:id/attachment`              | —      | ✓                   | ✓              |
-| Écarter une adresse                  | `DELETE /magistrats/v1/unrecognised-emails/:id`                       | —      | ✓                   | ✓              |
+| Action                               | Endpoint                                                          | Membre | Secrétariat général | Administrateur |
+| ------------------------------------ | ----------------------------------------------------------------- | ------ | ------------------- | -------------- |
+| Rechercher un magistrat              | `GET /magistrats/v1`                                              | ✓      | ✓                   | ✓              |
+| Voir la fiche d'un magistrat         | `GET /magistrats/v1/:magistratId`                                 | ✓      | ✓                   | ✓              |
+| Voir les dossiers d'un magistrat     | `GET /magistrats/v1/:magistratId/nomination-files`                | ✓      | ✓                   | ✓              |
+| Voir les observations d'un magistrat | `GET /magistrats/v1/:magistratId/observations`                    | ✓      | ✓                   | ✓              |
+| Lister les numéros de téléphone      | `GET /magistrats/v1/:magistratId/phone-numbers`                   | —      | ✓                   | ✓              |
+| Ajouter un numéro de téléphone       | `POST /magistrats/v1/:magistratId/phone-numbers`                  | —      | ✓                   | ✓              |
+| Modifier un numéro de téléphone      | `PATCH /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId`  | —      | ✓                   | ✓              |
+| Supprimer un numéro de téléphone     | `DELETE /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId` | —      | ✓                   | ✓              |
+| Lister les adresses email            | `GET /magistrats/v1/:magistratId/emails`                          | —      | ✓                   | ✓              |
+| Détacher une adresse                 | `DELETE /magistrats/v1/:magistratId/emails/:attachedEmailId`      | —      | ✓                   | ✓              |
+| Lister les adresses à rattacher      | `GET /magistrats/v1/unrecognised-emails`                          | —      | ✓                   | ✓              |
+| Rattacher une adresse                | `POST /magistrats/v1/unrecognised-emails/:id/attachment`          | —      | ✓                   | ✓              |
+| Écarter une adresse                  | `DELETE /magistrats/v1/unrecognised-emails/:id`                   | —      | ✓                   | ✓              |
 
 Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les auditions publiées.
 

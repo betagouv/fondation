@@ -6,7 +6,7 @@ import { MagistratProfilesFinder } from './infrastructure/finders/magistrat-prof
 import { DetailMagistratQuery } from './infrastructure/queries/detail-magistrat.query';
 import { FindMagistratStatusQuery } from './infrastructure/queries/find-magistrat-status.query';
 import { IdentifyMagistratQuery } from './infrastructure/queries/identify-magistrat.query';
-import { ListMagistratAttachedEmailsQuery } from './infrastructure/queries/list-magistrat-attached-emails.query';
+import { ListMagistratEmailsQuery } from './infrastructure/queries/list-magistrat-emails.query';
 import { ListMagistratPhoneNumbersQuery } from './infrastructure/queries/list-magistrat-phone-numbers.query';
 import { ListUnrecognisedMagistratEmailsQuery } from './infrastructure/queries/list-unrecognised-magistrat-emails.query';
 import { SearchMagistratsQuery } from './infrastructure/queries/search-magistrats.query';
@@ -26,7 +26,7 @@ import { MagistratService } from './magistrat.service';
     DetailMagistratQuery,
     FindMagistratStatusQuery,
     IdentifyMagistratQuery,
-    ListMagistratAttachedEmailsQuery,
+    ListMagistratEmailsQuery,
     ListMagistratPhoneNumbersQuery,
     ListUnrecognisedMagistratEmailsQuery,
     MagistratPhoneNumbersRepository,
