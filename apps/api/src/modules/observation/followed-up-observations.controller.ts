@@ -1,13 +1,15 @@
-import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, type StreamableFile } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { FILE_MIME_TYPES } from '../framework/files';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import { HasRole } from '../simple-auth';
 
 import {
   ListedFollowedUpObservationSessionYearsDto,
   ListedFollowedUpObservationsDto,
+  ListFollowedUpObservationsAsExcelQueryDto,
   ListFollowedUpObservationSessionYearsQueryDto,
   ListFollowedUpObservationsQueryDto,
 } from './infrastructure/dtos/followed-up-observation.dto';
@@ -36,6 +38,26 @@ export class FollowedUpObservationsController {
         trackingStatuses: query.trackingStatuses,
       },
       pagination,
+      sortBy: query.sortBy ?? null,
+      sortDesc: query.sortDesc,
+    });
+  }
+
+  @Get('/export.xlsx')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listFollowedUpObservationsAsExcel(
+    @Query(ZodValidationPipe) query: ListFollowedUpObservationsAsExcelQueryDto,
+  ): Promise<StreamableFile> {
+    return this.observations.listFollowedUpObservationsAsExcel({
+      filters: {
+        followUps: query.followUps,
+        formation: query.formation ?? null,
+        search: query.search ?? null,
+        sessionStatuses: query.sessionStatuses,
+        sessionYears: query.sessionYears,
+        trackingStatuses: query.trackingStatuses,
+      },
       sortBy: query.sortBy ?? null,
       sortDesc: query.sortDesc,
     });
