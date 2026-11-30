@@ -264,6 +264,11 @@ export class ObservationService {
   }
 
   /** @internal */
+  internalFindObservantNames(query: { observationIds: readonly string[] }): Promise<Map<string, string>> {
+    return this.nominationFileObservationsFinder.observantNames(query);
+  }
+
+  /** @internal */
   internalListObservantAuditions(query: { sessionId: string }): Promise<ObservantAuditionWithObservations[]> {
     return this.observantAuditions.findWithObservations(query);
   }

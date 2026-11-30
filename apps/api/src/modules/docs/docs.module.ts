@@ -47,6 +47,7 @@ import { DocsController } from './shared/infrastructure/docs.controller';
 import { ActedNominationFilesFinder } from './shared/infrastructure/finders/acted-nomination-files.finder';
 import { AgendaFinder } from './shared/infrastructure/finders/agenda.finder';
 import { DocsNominationFilesFinder } from './shared/infrastructure/finders/docs-nomination-files.finder';
+import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
 import { NominationFilesLinkedDocsFinder } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
 import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
 import { FindJusticeContactsQuery } from './shared/infrastructure/queries/find-justice-contacts.query';
@@ -96,6 +97,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     ListNonPresentedPlansQuery,
     ListPresentedPlansQuery,
     ListSecretariesGeneralQuery,
+    LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,
     OfficialReportRenderContextFinder,
     OfficialReportRenderer,

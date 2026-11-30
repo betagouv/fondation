@@ -34,16 +34,26 @@ describe('ActionTarget', () => {
 
   describe('description', () => {
     const session = { sessionId: 'session-1', type: 'SESSION' } as const;
+    const nominationFile = {
+      nominationFileId: 'file-1',
+      sessionId: 'session-1',
+      type: 'NOMINATION_FILE',
+    } as const;
+    const agenda = { documentId: 'agenda-1', sessionId: 'session-1', type: 'AGENDA' } as const;
 
     it('links to the target', () => {
-      expect(describeTarget(session, { deleted: false, label: 'T 12/03/2026 (Transparence)' })).toEqual({
+      expect(
+        describeTarget(session, { owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' } }),
+      ).toEqual({
         label: 'T 12/03/2026 (Transparence)',
         page: session,
       });
     });
 
     it('tells a deleted session, without a link', () => {
-      expect(describeTarget(session, { deleted: true, label: 'T 12/03/2026 (Transparence)' })).toEqual({
+      expect(
+        describeTarget(session, { owner: { deleted: true, label: 'T 12/03/2026 (Transparence)' } }),
+      ).toEqual({
         label: 'T 12/03/2026 (Transparence) (supprimée)',
         page: null,
       });
@@ -52,15 +62,74 @@ describe('ActionTarget', () => {
     // « dossier n° 12 (supprimée) » would read as a deleted nomination file
     it('tells that the session of a nomination file was deleted, without a link', () => {
       expect(
-        describeTarget(
-          { nominationFileId: 'file-1', sessionId: 'session-1', type: 'NOMINATION_FILE' },
-          { deleted: true, label: 'T 12/03/2026 (Transparence) · dossier n° 12' },
-        ),
+        describeTarget(nominationFile, {
+          owner: { deleted: true, label: 'T 12/03/2026 (Transparence) · dossier n° 12' },
+        }),
       ).toEqual({ label: 'T 12/03/2026 (Transparence) · dossier n° 12 (session supprimée)', page: null });
     });
 
     it('tells a target gone from the database', () => {
-      expect(describeTarget(session, undefined)).toEqual({ label: 'Session supprimée', page: null });
+      expect(describeTarget(session, {})).toEqual({ label: 'Session supprimée', page: null });
+    });
+
+    describe('of an observation', () => {
+      const observation = { ...nominationFile, observationId: 'observation-1', type: 'OBSERVATION' } as const;
+      const owner = { deleted: false, label: 'T 12/03/2026 (Transparence) · dossier n° 12' };
+
+      it('tells its observant and its nomination file, and links to the file', () => {
+        expect(describeTarget(observation, { observant: 'DUPONT Jean', owner })).toEqual({
+          label: 'Observation de DUPONT Jean · T 12/03/2026 (Transparence) · dossier n° 12',
+          page: nominationFile,
+        });
+      });
+
+      // a deleted observation is gone from the database with its observant
+      it('tells a deleted observation by its nomination file', () => {
+        expect(describeTarget(observation, { owner })).toEqual({
+          label: 'Observation supprimée · T 12/03/2026 (Transparence) · dossier n° 12',
+          page: nominationFile,
+        });
+      });
+    });
+
+    it('tells a document with its session', () => {
+      expect(
+        describeTarget(agenda, {
+          document: 'Ordre du jour · séance du 02/04/2026',
+          owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' },
+        }),
+      ).toEqual({
+        label: 'Ordre du jour · séance du 02/04/2026 · T 12/03/2026 (Transparence)',
+        page: agenda,
+      });
+    });
+
+    it('tells a deleted document, without a link', () => {
+      expect(
+        describeTarget(agenda, { owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' } }),
+      ).toEqual({
+        label: 'Ordre du jour supprimé · T 12/03/2026 (Transparence)',
+        page: null,
+      });
+    });
+
+    it('tells the document of a deleted session, without a link', () => {
+      expect(
+        describeTarget(agenda, {
+          document: 'Ordre du jour · séance du 02/04/2026',
+          owner: { deleted: true, label: 'T 12/03/2026 (Transparence)' },
+        }),
+      ).toEqual({
+        label: 'Ordre du jour · séance du 02/04/2026 · T 12/03/2026 (Transparence) (supprimée)',
+        page: null,
+      });
+    });
+
+    it('tells a deleted notice, which has no session', () => {
+      expect(describeTarget({ documentId: 'plan-1', type: 'PRESENTATION_PLAN' }, {})).toEqual({
+        label: 'Notice de restitution supprimée',
+        page: null,
+      });
     });
   });
 });

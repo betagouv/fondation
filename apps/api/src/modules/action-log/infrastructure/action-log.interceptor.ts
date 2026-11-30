@@ -1,18 +1,26 @@
 import {
   type CallHandler,
   type ExecutionContext,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   type NestInterceptor,
 } from '@nestjs/common';
 import * as Sentry from '@sentry/node';
 import type { Request as ExpressRequest } from 'express';
-import { mergeMap, type Observable } from 'rxjs';
+import { from, mergeMap, type Observable } from 'rxjs';
 
+import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
+import type { ActionTarget, RoutedTarget } from '../domain/action-target';
+import { isWithoutSession } from '../domain/action-target';
+import type { LoggedAction } from '../domain/logged-action';
 import { type DeclaredAction, loggedActionsOf } from '../log-action.decorator';
 
 import { ActionLogRepository } from './action-log.repository';
+
+type RoutedLine = { action: LoggedAction; target: ActionTarget };
 
 /** Inert on the routes without `@LogAction` */
 @Injectable()
@@ -22,6 +30,8 @@ export class ActionLogInterceptor implements NestInterceptor {
   constructor(
     private readonly clock: Clock,
     private readonly repository: ActionLogRepository,
+    @Inject(forwardRef(() => DocsService))
+    private readonly docs: DocsService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -29,37 +39,90 @@ export class ActionLogInterceptor implements NestInterceptor {
     if (context.getType() !== 'http' || declared.length === 0) return next.handle();
 
     const request = context.switchToHttp().getRequest<ExpressRequest>();
+    // a target the route removes is gone once it succeeded; failing to read it is told only if the route succeeds,
+    // since a target missing before it makes it fail anyway
+    const removed = this.linesOf(
+      declared.filter(({ removesTarget }) => removesTarget),
+      request,
+      undefined,
+    ).then(
+      (lines) => () => lines,
+      (error: unknown) => () => {
+        throw error;
+      },
+    );
+
     // Awaited before answering: a line written after the response would be lost when a container stops
-    return next.handle().pipe(
-      mergeMap(async (body: unknown) => {
-        await this.record(declared, request, body);
-        return body;
-      }),
+    return from(removed).pipe(
+      mergeMap((removedLines) =>
+        next.handle().pipe(
+          mergeMap(async (body: unknown) => {
+            await this.record(request, async () => [
+              ...removedLines(),
+              ...(await this.linesOf(
+                declared.filter(({ removesTarget }) => !removesTarget),
+                request,
+                body,
+              )),
+            ]);
+            return body;
+          }),
+        ),
+      ),
     );
   }
 
   /** The log never keeps an action from succeeding: a line it fails to write goes to Sentry */
-  private async record(
-    declared: readonly DeclaredAction[],
-    request: ExpressRequest,
-    body: unknown,
-  ): Promise<void> {
+  private async record(request: ExpressRequest, linesOf: () => Promise<RoutedLine[]>): Promise<void> {
     try {
       const { user } = request;
       if (user?.type !== 'human')
         throw new Error(`${request.method} ${request.route?.path} logs an action without a person`);
 
-      await this.repository.record({
-        at: this.clock.now(),
-        impersonatorId: user.impersonation?.impersonatorId ?? null,
-        lines: declared.flatMap(({ action, targets }) =>
-          targets(request, body).map((target) => ({ action, target })),
-        ),
-        userId: user.id,
-      });
+      const at = this.clock.now();
+      const impersonatorId = user.impersonation?.impersonatorId ?? null;
+      const lines = await linesOf();
+
+      await this.repository.record(
+        lines.map(({ action, target }) => ({ action, at, impersonatorId, target, userId: user.id })),
+      );
     } catch (error) {
       this.logger.error(error);
       Sentry.captureException(error);
     }
+  }
+
+  private async linesOf(
+    declared: readonly DeclaredAction[],
+    request: ExpressRequest,
+    body: unknown,
+  ): Promise<RoutedLine[]> {
+    const routed = declared.flatMap(({ action, targets }) =>
+      targets(request, body).map((target) => ({ action, target })),
+    );
+    const targets = await this.withSessions(routed.map(({ target }) => target));
+
+    return routed.map(({ action }, index) => ({ action, target: targets[index]! }));
+  }
+
+  /** The routes of an agenda or an official report name the document only: its line keeps its session */
+  private async withSessions(targets: readonly RoutedTarget[]): Promise<ActionTarget[]> {
+    const withoutSession = targets.filter(isWithoutSession);
+    if (withoutSession.length === 0) return targets as ActionTarget[];
+
+    const sessions = await this.docs.internalFindDocumentSessions({
+      agendaIds: withoutSession.flatMap((target) => (target.type === 'AGENDA' ? [target.documentId] : [])),
+      officialReportIds: withoutSession.flatMap((target) =>
+        target.type === 'OFFICIAL_REPORT' ? [target.documentId] : [],
+      ),
+    });
+
+    return targets.map((target) => {
+      if (!isWithoutSession(target)) return target;
+
+      const sessionId = sessions.get(target.documentId);
+      if (!sessionId) throw new Error(`The ${target.type} ${target.documentId} has no session`);
+      return { ...target, sessionId };
+    });
   }
 }

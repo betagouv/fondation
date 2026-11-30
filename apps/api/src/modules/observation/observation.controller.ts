@@ -17,6 +17,7 @@ import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
+import { LogAction, observationOfRoute } from '../action-log';
 import { FILE_EXTENSIONS, RenameAttachmentDto, UseMultipartBody, type Multipart } from '../framework/files';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
 import { MEMBER_ROLES, type RoleEnum } from '../shared/role.enum';
@@ -60,6 +61,7 @@ export class ObservationController {
     status: HttpStatus.CREATED,
     type: CreateObservationResponseDto,
   })
+  @LogAction('OBSERVATION_ADDED', observationOfRoute)
   async createObservation(
     @AuthedUserId() userId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -143,6 +145,7 @@ export class ObservationController {
   @Delete('/:observationId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('OBSERVATION_DELETED', observationOfRoute)
   async deleteObservation(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
@@ -167,6 +170,7 @@ export class ObservationController {
   })
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('OBSERVATION_UPDATED', observationOfRoute)
   async updateObservation(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -193,6 +197,7 @@ export class ObservationController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('OBSERVATION_UPDATED', observationOfRoute)
   async renameObservationFile(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
@@ -263,6 +268,7 @@ export class ObservationController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('AUDITION_DATE_DEFINED', observationOfRoute)
   async scheduleObservantAudition(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -285,6 +291,8 @@ export class ObservationController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  // qualifying an observation changes it in the eyes of the secretariat, like renaming one of its files
+  @LogAction('OBSERVATION_UPDATED', observationOfRoute)
   async followUpOnObservation(
     @AuthedUser() user: { id: string },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,

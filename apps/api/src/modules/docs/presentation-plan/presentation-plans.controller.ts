@@ -19,6 +19,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiProduces, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { createdDocument, LogAction, presentationPlanOfRoute } from '../../action-log';
 import { ApiPaginated, Pagination, QueryPagination } from '../../framework/pagination';
 import { AuthedUser, HasRole } from '../../simple-auth';
 import { FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
@@ -63,6 +64,7 @@ export class PresentationPlansController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/presentation-plans/:planId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_VALIDATED', presentationPlanOfRoute)
   validatePresentationPlan(
     @Param('planId', ParseUUIDPipe) planId: string,
     @AuthedUser() user: { id: string },
@@ -97,6 +99,7 @@ export class PresentationPlansController {
     type: CreatedJusticePresentationPlanDto,
   })
   @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_CREATED', createdDocument('PRESENTATION_PLAN'))
   createJusticePresentationPlan(
     @Body() body: CreateOrUpdateJusticePresentationPlanDto,
     @AuthedUser() user: { id: string },
@@ -108,6 +111,7 @@ export class PresentationPlansController {
   @Put('/presentation-plans/:planId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_METADATA_UPDATED', presentationPlanOfRoute)
   updateJusticePresentationPlan(
     @Param('planId') planId: string,
     @Body() body: CreateOrUpdateJusticePresentationPlanDto,
@@ -148,6 +152,7 @@ export class PresentationPlansController {
       fileFilter: (_req, file, cb) => cb(null, file.mimetype === 'text/html'),
     }),
   )
+  @LogAction('DOCUMENT_CONTENT_UPDATED', presentationPlanOfRoute)
   updatePresentationPlanHtml(
     @Param('planId') planId: string,
     @UploadedFile() file: Express.Multer.File,
@@ -163,6 +168,7 @@ export class PresentationPlansController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/presentation-plans/:planId/document')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', presentationPlanOfRoute)
   resetPresentationPlanDocument(
     @Param('planId') planId: string,
     @AuthedUser() user: { id: string },
@@ -173,6 +179,8 @@ export class PresentationPlansController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/presentation-plans/:planId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  // a notice has no session to read before it goes
+  @LogAction('DOCUMENT_DELETED', presentationPlanOfRoute)
   deleteJusticePresentationPlan(@Param('planId') planId: string): Promise<void> {
     return this.presentationPlans.deletePresentationPlan({ id: planId });
   }
@@ -188,6 +196,7 @@ export class PresentationPlansController {
   @Put('/presentation-plans/:planId/presentation')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('PRESENTATION_PLAN_PRESENTED', presentationPlanOfRoute)
   presentPlan(
     @Param('planId') planId: string,
     @Body() body: PresentPlanDto,

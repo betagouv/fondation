@@ -17,6 +17,7 @@ import {
 import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
 import { FILE_MIME_TYPES } from '../../framework/files';
 import { ParseBigIntPipe } from '../../framework/pipes';
 import { AuthedUser, HasRole } from '../../simple-auth';
@@ -35,6 +36,8 @@ import { DetailedAgendaFilesDto } from './infrastructure/queries/details-agenda-
 import { DetailedAgendaMetadata } from './infrastructure/queries/details-agenda-metadata.query';
 import { DetailedSessionAgenda } from './infrastructure/queries/details-session-agenda.query';
 
+const AGENDA_OF_ROUTE = documentOfRoute('AGENDA', 'agendaId');
+
 @ApiTags('Docs')
 @Controller('/api/docs/v1')
 @UseInterceptors(AgendasFilter)
@@ -45,6 +48,7 @@ export class AgendasController {
   @Post('/sessions/:sessionId/agendas')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ type: CreatedAgendaDto, status: HttpStatus.CREATED })
+  @LogAction('DOCUMENT_CREATED', createdDocument('AGENDA'))
   createAgenda(
     @AuthedUser() authUser: { id: string },
     @Param('sessionId') sessionId: string,
@@ -64,6 +68,7 @@ export class AgendasController {
   @Put('/agendas/:agendaId/metadata')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_METADATA_UPDATED', AGENDA_OF_ROUTE)
   updateAgendaMetadata(
     @Param('agendaId') agendaId: string,
     @AuthedUser() authUser: { id: string },
@@ -82,6 +87,7 @@ export class AgendasController {
   @Put('/agendas/:agendaId/files')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('AGENDA_FILES_UPDATED', AGENDA_OF_ROUTE)
   updateAgendaFiles(
     @Param('agendaId') agendaId: string,
     @AuthedUser() authUser: { id: string },
@@ -146,6 +152,7 @@ export class AgendasController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @ApiParam({ name: 'nominationFileId', type: 'string', format: 'int64' })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', AGENDA_OF_ROUTE)
   editAgendaFileBlock(
     @AuthedUser() authUser: { id: string },
     @Param('agendaId') agendaId: string,
@@ -159,6 +166,7 @@ export class AgendasController {
   @Delete('/agendas/:agendaId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'nominationFileId', type: 'string', format: 'int64' })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', AGENDA_OF_ROUTE)
   resetAgendaFileBlock(
     @AuthedUser() authUser: { id: string },
     @Param('agendaId') agendaId: string,
@@ -170,6 +178,7 @@ export class AgendasController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/agendas/:agendaId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_VALIDATED', AGENDA_OF_ROUTE)
   validateAgenda(@AuthedUser() authUser: { id: string }, @Param('agendaId') agendaId: string): Promise<void> {
     return this.agendas.validateAgenda({ agendaId, authorId: authUser.id });
   }
@@ -177,6 +186,8 @@ export class AgendasController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/agendas/:agendaId/draft')
   @HttpCode(HttpStatus.NO_CONTENT)
+  // going back to the validated content is the last change of the content
+  @LogAction('DOCUMENT_CONTENT_UPDATED', AGENDA_OF_ROUTE)
   discardAgendaDraft(@Param('agendaId') agendaId: string): Promise<void> {
     return this.agendas.discardAgendaDraft({ agendaId });
   }
@@ -184,6 +195,7 @@ export class AgendasController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/agendas/:agendaId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_DELETED', AGENDA_OF_ROUTE, { removesTarget: true })
   deleteAgenda(@Param('agendaId') agendaId: string): Promise<void> {
     return this.agendas.deleteAgenda({ agendaId });
   }

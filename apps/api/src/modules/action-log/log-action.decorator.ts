@@ -1,34 +1,82 @@
 import type { Request as ExpressRequest } from 'express';
 
-import { type ActionTarget, targetOfRoute } from './domain/action-target';
+import { type RoutedTarget, targetOfRoute } from './domain/action-target';
 import type { LoggedAction } from './domain/logged-action';
 
 const META_LOGGED_ACTIONS = Symbol('logged actions');
 
 /** Reads the request and the body of the response once the route succeeded: no target, no line */
-export type ActionTargets = (request: ExpressRequest, responseBody: unknown) => readonly ActionTarget[];
+export type ActionTargets = (request: ExpressRequest, responseBody: unknown) => readonly RoutedTarget[];
 
-export type DeclaredAction = { action: LoggedAction; targets: ActionTargets };
+export type DeclaredAction = { action: LoggedAction; removesTarget: boolean; targets: ActionTargets };
+
+/** By default, the nomination file or the session the path names */
+const targetOfPath: ActionTargets = (request) => [
+  targetOfRoute({
+    nominationFileId:
+      request.params.nominationFileId === undefined ? undefined : pathParam(request, 'nominationFileId'),
+    sessionId: pathParam(request, 'sessionId'),
+  }),
+];
 
 /**
  * Writes a line of the action log once the route succeeded, outside of its transaction (see the ADR of the action
  * log). Decorators stack: a request doing two actions writes two lines
  *
- * @param targets by default, the nomination file or the session the path names
+ * @param options.removesTarget the route deletes its target for good, and what the line keeps of it with it (the
+ *   session of a document): the target is read from the request before the route
  */
 export function LogAction(
   action: LoggedAction,
-  targets: ActionTargets = (request) => [
-    targetOfRoute({
-      nominationFileId:
-        request.params.nominationFileId === undefined ? undefined : pathParam(request, 'nominationFileId'),
-      sessionId: pathParam(request, 'sessionId'),
-    }),
-  ],
+  targets: ActionTargets = targetOfPath,
+  { removesTarget = false }: { removesTarget?: boolean } = {},
 ): MethodDecorator {
   return (_target, _key, descriptor) => {
     const handler = descriptor.value as object;
-    Reflect.defineMetadata(META_LOGGED_ACTIONS, [...loggedActionsOf(handler), { action, targets }], handler);
+    Reflect.defineMetadata(
+      META_LOGGED_ACTIONS,
+      [...loggedActionsOf(handler), { action, removesTarget, targets }],
+      handler,
+    );
+  };
+}
+
+/** The nomination file or the session the path names, only when `when` holds for the body of the request */
+export function targetOfPathWhen(when: (body: unknown) => boolean): ActionTargets {
+  return (request, responseBody) => (when(request.body) ? targetOfPath(request, responseBody) : []);
+}
+
+/** The observation the path names, or the one the route created */
+export const observationOfRoute: ActionTargets = (request, responseBody) => [
+  {
+    nominationFileId: pathParam(request, 'nominationFileId'),
+    observationId:
+      request.params.observationId === undefined
+        ? createdId(responseBody)
+        : pathParam(request, 'observationId'),
+    sessionId: pathParam(request, 'sessionId'),
+    type: 'OBSERVATION',
+  },
+];
+
+/** The agenda or the official report the path names: its session is read before writing the line */
+export function documentOfRoute(type: 'AGENDA' | 'OFFICIAL_REPORT', param: string): ActionTargets {
+  return (request) => [{ documentId: pathParam(request, param), type }];
+}
+
+export const presentationPlanOfRoute: ActionTargets = (request) => [
+  { documentId: pathParam(request, 'planId'), type: 'PRESENTATION_PLAN' },
+];
+
+/** The document the route created, in the session its path names when it has one */
+export function createdDocument(type: 'AGENDA' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN'): ActionTargets {
+  return (request, responseBody) => {
+    const documentId = createdId(responseBody);
+    return [
+      type === 'PRESENTATION_PLAN'
+        ? { documentId, type }
+        : { documentId, sessionId: pathParam(request, 'sessionId'), type },
+    ];
   };
 }
 
@@ -38,6 +86,14 @@ export function pathParam(request: ExpressRequest, name: string): string {
   if (typeof value !== 'string') throw new Error(`The route of a logged action has no ${name} in its path`);
 
   return value;
+}
+
+function createdId(responseBody: unknown): string {
+  const id = (responseBody as { id?: unknown } | null | undefined)?.id;
+  if (typeof id !== 'string')
+    throw new Error('The route of a logged creation answers without the id it created');
+
+  return id;
 }
 
 export function loggedActionsOf(handler: object): readonly DeclaredAction[] {

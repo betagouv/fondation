@@ -56,16 +56,29 @@ const personCell = rowCell<ListedActionLog>(({ impersonator, person }) =>
 );
 
 const targetCell = rowCell<ListedActionLog>(({ target }) => {
-  if (!target.page) return target.label;
-
-  const sessionPath = generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: target.page.sessionId });
-  const to =
-    target.page.type === 'NOMINATION_FILE'
-      ? `${sessionPath}${openedDossierSearch(target.page.nominationFileId)}`
-      : sessionPath;
-
-  return <Link to={to}>{target.label}</Link>;
+  return target.page ? <Link to={pathOf(target.page)}>{target.label}</Link> : target.label;
 });
+
+function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
+  switch (page.type) {
+    case 'AGENDA':
+      return generatePath(ROUTE_PATHS.SG.GDS.AGENDA_PREVIEW, {
+        agendaId: page.documentId,
+        sessionId: page.sessionId,
+      });
+    case 'NOMINATION_FILE':
+      return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedDossierSearch(page.nominationFileId)}`;
+    case 'OFFICIAL_REPORT':
+      return generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW, {
+        officialReportId: page.documentId,
+        sessionId: page.sessionId,
+      });
+    case 'PRESENTATION_PLAN':
+      return generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId: page.documentId });
+    case 'SESSION':
+      return generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId });
+  }
+}
 
 function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
   const { formatMessage } = useIntl();

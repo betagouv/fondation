@@ -15,6 +15,7 @@ import {
   DocsNominationFilesFinder,
   FoundAgendaNominationFiles,
 } from './shared/infrastructure/finders/docs-nomination-files.finder';
+import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
 import {
   NominationFileLinkedDoc,
   NominationFilesLinkedDocsFinder,
@@ -48,6 +49,7 @@ export class DocsService {
     readonly presentationPlans: PresentationPlansService,
 
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly loggedDocumentsFinder: LoggedDocumentsFinder,
 
     private readonly findJusticeContactsQuery: FindJusticeContactsQuery,
     private readonly findSessionDocsQuery: FindSessionDocsQuery,
@@ -124,5 +126,22 @@ export class DocsService {
 
   internalFindReportedNominationFiles(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {
     return this.reportedNominationFilesFinder.find({ fileIds: query.nominationFileIds });
+  }
+
+  /** @internal the session of each agenda and official report found, by its id */
+  internalFindDocumentSessions(query: {
+    agendaIds: readonly string[];
+    officialReportIds: readonly string[];
+  }): Promise<Map<string, string>> {
+    return this.loggedDocumentsFinder.sessions(query);
+  }
+
+  /** @internal the label of each document found, by its id */
+  internalFindDocumentLabels(query: {
+    agendaIds: readonly string[];
+    officialReportIds: readonly string[];
+    presentationPlanIds: readonly string[];
+  }): Promise<Map<string, string>> {
+    return this.loggedDocumentsFinder.labels(query);
   }
 }

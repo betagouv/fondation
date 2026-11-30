@@ -1,6 +1,8 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
+import { DocsModule } from '../docs/docs.module';
+import { ObservationModule } from '../observation/observation.module';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { ActionLogController } from './action-log.controller';
@@ -12,7 +14,11 @@ import { ListActionLogsQuery } from './infrastructure/queries/list-action-logs.q
 
 @Module({
   controllers: [ActionLogController],
-  imports: [forwardRef(() => TransparenceModule)],
+  imports: [
+    forwardRef(() => DocsModule),
+    forwardRef(() => ObservationModule),
+    forwardRef(() => TransparenceModule),
+  ],
   providers: [
     ActionLogRepository,
     ActionLogService,
