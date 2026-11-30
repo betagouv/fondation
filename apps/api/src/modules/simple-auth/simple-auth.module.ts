@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
+import { ActionLogWriterModule } from '../action-log/action-log-writer.module';
 import { API_CONFIG_TOKEN, ApiConfig } from '../framework/config';
 
 import { OpenIdAuthenticationRequestFinder } from './infrastructure/finders/openid-authentication-request.finder';
@@ -21,6 +22,7 @@ import { SimpleAuthService } from './simple-auth.service';
 
 @Module({
   imports: [
+    ActionLogWriterModule,
     OpenIdModule.forRoot({
       id: 'pro-connect',
       inject: [API_CONFIG_TOKEN],

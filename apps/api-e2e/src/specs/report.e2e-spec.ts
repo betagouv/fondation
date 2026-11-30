@@ -258,4 +258,14 @@ test.describe('Report E2E', () => {
     const { data } = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(data.screenshots.map(({ id }) => id)).toEqual([screenshot!.id]);
   });
+
+  // an id that is not a uuid used to reach the database, which failed with a 500
+  test('should refuse a report id that is not a uuid', async ({ member, expect }) => {
+    const { response } = await member.reports.updateReport({
+      body: { comment: '<p>Avis</p>' },
+      path: { reportId: 'not-a-uuid' },
+    });
+
+    expect(response?.status).toBe(400);
+  });
 });

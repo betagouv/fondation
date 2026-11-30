@@ -160,6 +160,10 @@ describe('AdminActionLogPage', () => {
       href: '/secretariat-general/gds/restitutions/document-1/validation',
       page: { documentId: 'document-1', type: 'PRESENTATION_PLAN' as const },
     },
+    {
+      href: '/admin/utilisateurs/user-1',
+      page: { type: 'USER' as const, userId: 'user-1' },
+    },
   ])('opens the $page.type a line is about', async ({ href, page }) => {
     stubFilters();
     const target = { label: 'Document de séance', page };

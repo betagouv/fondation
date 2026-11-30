@@ -22,6 +22,8 @@ import {
 } from 'express';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { accountOfRoute, impersonatedAccount, LogAction, ownAccount } from '../action-log';
+
 import { AuthSession } from './domain/auth-session';
 import { AuthExceptionFilter } from './infrastructure/auth.filter';
 import { ChangePasswordDto, CreatedImpersonationDto, LoginDto } from './infrastructure/dto/auth.dto';
@@ -108,6 +110,7 @@ export class SimpleAuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @HasRole()
   @UsePipes(ZodValidationPipe)
+  @LogAction('PASSWORD_CHANGED', ownAccount)
   changePassword(
     @AuthedUser() user: { id: string; impersonation?: { id: string }; sessionId: string },
     @Body() body: ChangePasswordDto,
@@ -123,6 +126,9 @@ export class SimpleAuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @HasRole()
+  // a session that expires, or that the client drops after a 401, is no action
+  @LogAction('LOGGED_OUT', ownAccount)
+  @LogAction('IMPERSONATION_ENDED', impersonatedAccount)
   async logout(
     @AuthedUser()
     user: {
@@ -130,7 +136,8 @@ export class SimpleAuthController {
       impersonation?: { id: string; impersonatorId: string };
       sessionId: string;
     },
-    @Res() response: ExpressResponse,
+    // passed through, so that Nest answers once the action log has its line
+    @Res({ passthrough: true }) response: ExpressResponse,
   ): Promise<void> {
     if (!user.sessionId && !user.impersonation) {
       throw new NotFoundException();
@@ -144,17 +151,17 @@ export class SimpleAuthController {
         impersonationId,
         userId,
       });
-      response.end();
       return;
     }
 
     await this.auth.unAuthenticate({ sessionId, userId });
-    this.unDecorateResponse(response).end();
+    this.unDecorateResponse(response);
   }
 
   @Post('users/:userId/impersonations')
   @HasRole('ADMIN')
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedImpersonationDto })
+  @LogAction('IMPERSONATION_STARTED', accountOfRoute)
   async impersonate(
     @Param('userId') targetUserId: string,
     @AuthedUser() user: { id: string; sessionId: string },

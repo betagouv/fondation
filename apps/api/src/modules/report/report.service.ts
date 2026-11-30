@@ -12,6 +12,7 @@ import type { RoleEnum } from '../shared/role.enum';
 
 import { AttachedScreenshotsDto } from './infrastructure/dtos/report.dto';
 import { MemberReportStatesFinder } from './infrastructure/finders/member-report-states.finder';
+import { ReportOwnersFinder } from './infrastructure/finders/report-owners.finder';
 import { type DetailedReportDto, DetailReportQuery } from './infrastructure/queries/detail-report.query';
 import {
   type GeneratedReportAttachmentUrlDto,
@@ -37,6 +38,7 @@ export class ReportService {
     private readonly detailReportQuery: DetailReportQuery,
     private readonly listMemberSessionReportsQuery: ListMemberSessionReportsQuery,
     private readonly memberReportStatesFinder: MemberReportStatesFinder,
+    private readonly reportOwnersFinder: ReportOwnersFinder,
     private readonly searchNominationFileMembersReportQuery: SearchNominationFileMembersReportQuery,
     private readonly files: Files,
   ) {}
@@ -135,6 +137,13 @@ export class ReportService {
     const sessionReports = await this.sessionReportsRepository.find(command);
     sessionReports.syncWith(command);
     await this.sessionReportsRepository.persist(sessionReports);
+  }
+
+  /** @internal the nomination file and the session of each report found, by its id */
+  internalFindReportOwners(query: {
+    reportIds: readonly string[];
+  }): Promise<Map<string, { nominationFileId: string; sessionId: string }>> {
+    return this.reportOwnersFinder.find(query);
   }
 
   internalCountMemberReportStates(query: {

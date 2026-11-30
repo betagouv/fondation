@@ -3,6 +3,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { MemberReportStatesFinder } from './infrastructure/finders/member-report-states.finder';
+import { ReportOwnersFinder } from './infrastructure/finders/report-owners.finder';
 import { DetailReportQuery } from './infrastructure/queries/detail-report.query';
 import { GetReportAttachmentUrlQuery } from './infrastructure/queries/get-report-attachment-url.query';
 import { ListMemberSessionReportsQuery } from './infrastructure/queries/list-member-session-reports.query';
@@ -22,6 +23,7 @@ import { ReportService } from './report.service';
     GetReportAttachmentUrlQuery,
     ListMemberSessionReportsQuery,
     MemberReportStatesFinder,
+    ReportOwnersFinder,
     ReportRepository,
     ReportService,
     SearchNominationFileMembersReportQuery,

@@ -6,7 +6,8 @@ import { mock } from 'vitest-mock-extended';
 
 import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
-import { documentOfRoute, LogAction } from '../log-action.decorator';
+import { ReportService } from '../../report/report.service';
+import { documentOfRoute, impersonatedAccount, LogAction, reportOfRoute } from '../log-action.decorator';
 
 import { ActionLogInterceptor } from './action-log.interceptor';
 import { ActionLogRepository } from './action-log.repository';
@@ -27,6 +28,12 @@ class SessionController {
   deleteAgenda(): void {}
 
   detailSession(): void {}
+
+  @LogAction('REPORT_STATUS_DEFINED', reportOfRoute)
+  updateReport(): void {}
+
+  @LogAction('IMPERSONATION_ENDED', impersonatedAccount)
+  logout(): void {}
 }
 
 const AT = new Date('2026-11-30T09:00:00Z');
@@ -57,8 +64,14 @@ function contextOf(
 
 const handler: CallHandler = { handle: () => of('body') };
 
-function interceptorOf(repository: ActionLogRepository, docs = mock<DocsService>()): ActionLogInterceptor {
-  return new ActionLogInterceptor(mock<Clock>({ now: () => AT }), repository, docs);
+const IMPERSONATED = { ...SECRETARY, impersonation: { id: 'impersonation-1', impersonatorId: 'jean' } };
+
+function interceptorOf(
+  repository: ActionLogRepository,
+  docs = mock<DocsService>(),
+  reports = mock<ReportService>(),
+): ActionLogInterceptor {
+  return new ActionLogInterceptor(mock<Clock>({ now: () => AT }), repository, docs, reports);
 }
 
 describe('ActionLogInterceptor', () => {
@@ -92,9 +105,8 @@ describe('ActionLogInterceptor', () => {
 
   it('tells who acted in the place of another person', async () => {
     const repository = mock<ActionLogRepository>();
-    const user = { ...SECRETARY, impersonation: { id: 'impersonation-1', impersonatorId: 'jean' } };
 
-    await firstValueFrom(interceptorOf(repository).intercept(contextOf(user), handler));
+    await firstValueFrom(interceptorOf(repository).intercept(contextOf(IMPERSONATED), handler));
 
     expect(repository.record).toHaveBeenCalledExactlyOnceWith([
       {
@@ -105,6 +117,75 @@ describe('ActionLogInterceptor', () => {
         userId: 'sophie',
       },
     ]);
+  });
+
+  it('tells the end of a connection as another person as the action of the administrator', async () => {
+    const repository = mock<ActionLogRepository>();
+
+    await firstValueFrom(
+      interceptorOf(repository).intercept(
+        contextOf(IMPERSONATED, { handler: SessionController.prototype.logout, params: {} }),
+        handler,
+      ),
+    );
+
+    expect(repository.record).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({
+        impersonatorId: null,
+        target: { type: 'USER', userId: 'sophie' },
+        userId: 'jean',
+      }),
+    ]);
+  });
+
+  describe('of a report', () => {
+    const updateReport = {
+      handler: SessionController.prototype.updateReport,
+      params: { reportId: 'report-1' },
+    };
+
+    it('keeps the nomination file and the session of the report the route names', async () => {
+      const repository = mock<ActionLogRepository>();
+      const reports = mock<ReportService>();
+      reports.internalFindReportOwners.mockResolvedValue(
+        new Map([['report-1', { nominationFileId: 'file-1', sessionId: 'session-1' }]]),
+      );
+
+      await firstValueFrom(
+        interceptorOf(repository, mock<DocsService>(), reports).intercept(
+          contextOf(SECRETARY, updateReport),
+          handler,
+        ),
+      );
+
+      expect(repository.record).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({
+          target: {
+            nominationFileId: 'file-1',
+            reportId: 'report-1',
+            sessionId: 'session-1',
+            type: 'REPORT',
+          },
+        }),
+      ]);
+    });
+
+    it('writes no line for a report whose session cannot be found, and keeps the response', async () => {
+      const repository = mock<ActionLogRepository>();
+      const reports = mock<ReportService>();
+      reports.internalFindReportOwners.mockResolvedValue(new Map());
+
+      const response = firstValueFrom(
+        interceptorOf(repository, mock<DocsService>(), reports).intercept(
+          contextOf(SECRETARY, updateReport),
+          handler,
+        ),
+      );
+
+      await expect(response).resolves.toBe('body');
+      expect(repository.record).not.toHaveBeenCalled();
+      expect(Sentry.captureException).toHaveBeenCalledOnce();
+    });
   });
 
   // the routes of an agenda do not name its session, which the filter of the log needs

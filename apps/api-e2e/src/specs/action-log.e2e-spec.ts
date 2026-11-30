@@ -1,6 +1,7 @@
 import type { LolfiArchiveContent } from 'lolfi';
 
 import { test } from '../fixtures.ts';
+import { type AuthUser, strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
 import { observationForm } from '../utils/observation.ts';
 import * as seed from '../utils/seed.ts';
@@ -11,6 +12,11 @@ const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] =
   position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
   targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'] },
 };
+
+/** The action of each line and the account it is about */
+const onAccounts = (items: readonly { action: { id: string }; target: { page: unknown } }[]) =>
+  items.map(({ action, target }) => ({ action: action.id, page: target.page }));
+const onAccount = (action: string, userId: string) => ({ action, page: { type: 'USER', userId } });
 
 test.describe('Action log E2E', () => {
   test('tells an administrator who validated a session', async ({ admin, agent, expect, sessions }) => {
@@ -46,7 +52,8 @@ test.describe('Action log E2E', () => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '24/04/2026', name: 'Journal' });
     const memberId = member['@user']!.id;
     const administratorId = admin['@user']!.id;
-    // no action of a member is logged yet (FON-887): the line is written as the interceptor would, ten months ago
+    // an administrator logged in as a member can change nothing the log keeps: the line is written as the interceptor
+    // would, ten months ago
     const at = new Date(Date.now() - 300 * 24 * 60 * 60 * 1000);
     await sql`
       insert into identity_and_access_context.action_logs
@@ -312,5 +319,166 @@ test.describe('Action log E2E', () => {
         target: { label: expect.stringMatching(/^Ordre du jour supprimé · T 23\/04\/2026 /), page: null },
       }),
     ]);
+  });
+
+  test('tells the login of a member and the logout they clicked, on their account', async ({
+    admin,
+    expect,
+    member,
+  }) => {
+    const memberId = member['@user']!.id;
+    await member.auth.logout({ throwOnError: true });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['CONNECTION'], personIds: [memberId] },
+      throwOnError: true,
+    });
+
+    const target = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    expect(data.items).toEqual([
+      expect.objectContaining({ action: { id: 'LOGGED_OUT', label: 'Déconnexion' }, impersonator: null, target }),
+      expect.objectContaining({ action: { id: 'LOGGED_IN', label: 'Connexion' }, impersonator: null, target }),
+    ]);
+  });
+
+  test('tells what an administrator did on the accounts', async ({ admin, expect, registerUser }) => {
+    const member = await registerUser('MEMBRE_COMMUN');
+    const onMember = { path: { userId: member.id }, throwOnError: true } as const;
+    await admin.administration.updateRole({ ...onMember, body: { role: 'MEMBRE_SIEGE' } });
+    await admin.administration.updateEmail({ ...onMember, body: { email: `moved+${crypto.randomUUID()}@example.fr` } });
+    await admin.administration.updatePassword({ ...onMember, body: { password: strongPassword() } });
+    await admin.administration.deactivate(onMember);
+    await admin.administration.reactivate(onMember);
+    // the admin right is given within the secretariat only
+    const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
+    const onSecretary = { path: { userId: secretary.id }, throwOnError: true } as const;
+    await admin.administration.promoteToAdmin(onSecretary);
+    await admin.administration.demoteFromAdmin(onSecretary);
+    const { data: created } = await admin.administration.createUser({
+      body: {
+        email: `created+${crypto.randomUUID()}@example.fr`,
+        firstName: 'Joséphine',
+        gender: 'FEMALE',
+        lastName: 'Pibault',
+        password: strongPassword(),
+        role: 'OFFICER',
+      },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['ADDITION', 'UPDATE'], personIds: [admin['@user']!.id] },
+      throwOnError: true,
+    });
+
+    expect(onAccounts(data.items)).toEqual([
+      onAccount('ACCOUNT_CREATED', created.id),
+      onAccount('ADMIN_RIGHT_REVOKED', secretary.id),
+      onAccount('ADMIN_RIGHT_GRANTED', secretary.id),
+      onAccount('ACCOUNT_REACTIVATED', member.id),
+      onAccount('ACCOUNT_DEACTIVATED', member.id),
+      onAccount('PASSWORD_CHANGED', member.id),
+      onAccount('EMAIL_CHANGED', member.id),
+      onAccount('ROLE_CHANGED', member.id),
+    ]);
+  });
+
+  test('tells the password a person changed, on their account', async ({ admin, expect, logIn }) => {
+    const secretary = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    // the fixture keeps the whole account it registered
+    const { password: currentPassword } = secretary['@user'] as AuthUser;
+    await secretary.auth.changePassword({
+      body: { currentPassword, newPassword: strongPassword() },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['UPDATE'], personIds: [secretary['@user']!.id] },
+      throwOnError: true,
+    });
+
+    expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretary['@user']!.id)]);
+  });
+
+  test('tells an administrator who logged in as a member, and who stopped', async ({ admin, expect, member }) => {
+    const administratorId = admin['@user']!.id;
+    const memberId = member['@user']!.id;
+    const { data: impersonation } = await admin.auth.impersonate({ path: { userId: memberId }, throwOnError: true });
+    await admin.auth.logout({ headers: { 'X-Impersonation-Id': impersonation.id }, throwOnError: true });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['CONNECTION'], personIds: [administratorId] },
+      throwOnError: true,
+    });
+
+    // the end is the administrator's own action, not one made in the place of the member
+    const onMember = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    expect(data.items.filter(({ action }) => action.id !== 'LOGGED_IN')).toEqual([
+      expect.objectContaining({
+        action: expect.objectContaining({ id: 'IMPERSONATION_ENDED' }),
+        impersonator: null,
+        person: expect.objectContaining({ id: administratorId }),
+        target: onMember,
+      }),
+      expect.objectContaining({
+        action: expect.objectContaining({ id: 'IMPERSONATION_STARTED' }),
+        impersonator: null,
+        person: expect.objectContaining({ id: administratorId }),
+        target: onMember,
+      }),
+    ]);
+  });
+
+  test('keeps one line a day of the report a member keeps working on, and one for each status', async ({
+    admin,
+    expect,
+    member,
+    sessions,
+  }) => {
+    const memberId = member['@user']!.id;
+    const session = await sessions.createOne(
+      { candidates: [CANDIDATE], createdAt: '26/04/2026', name: 'Journal' },
+      { reporters: [member['@user']!] },
+    );
+    const reports = await member.members.listMemberSessionReports({
+      path: { sessionId: session.id, userId: memberId },
+      throwOnError: true,
+    });
+    const path = { reportId: reports.data.items[0]!.report.id };
+    // an attachment is part of the report, like its text
+    await member.reports.attachFiles({
+      body: { files: [makeFile({ name: `evaluation_${crypto.randomUUID()}.png`, type: 'image/png' })] },
+      path,
+      query: { usage: 'ATTACHMENT' },
+      throwOnError: true,
+    });
+    const lines = () =>
+      admin.actionLogs.listActionLogs({
+        query: { personIds: [memberId], sessionIds: [session.id] },
+        throwOnError: true,
+      });
+    const first = await lines();
+    await member.reports.updateReport({
+      body: { comment: '<p>Avis</p>', status: 'IN_PROGRESS' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data } = await lines();
+
+    const target = {
+      label: expect.stringMatching(/^Rapport · T 26\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
+      page: { nominationFileId: session.files[0]!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
+    };
+    // written by the same request, at the same time: their order is not the log's to tell
+    const updated = data.items.find(({ action }) => action.id === 'REPORT_UPDATED');
+    expect(data.items).toHaveLength(2);
+    expect(data.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ action: expect.objectContaining({ id: 'REPORT_STATUS_DEFINED' }), target }),
+        expect.objectContaining({ id: first.data.items[0]!.id, target }),
+      ]),
+    );
+    expect(new Date(updated!.at).getTime()).toBeGreaterThan(new Date(first.data.items[0]!.at).getTime());
   });
 });

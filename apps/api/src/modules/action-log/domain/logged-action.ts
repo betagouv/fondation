@@ -23,15 +23,30 @@ export const LOGGED_ACTIONS = [
   'DOCUMENT_DELETED',
   'PRESENTATION_PLAN_PRESENTED',
   'SESSION_ARCHIVED',
+  'LOGGED_IN',
+  'LOGGED_OUT',
+  'PASSWORD_CHANGED',
+  'EMAIL_CHANGED',
+  'ACCOUNT_REACTIVATED',
+  'ACCOUNT_DEACTIVATED',
+  'ACCOUNT_CREATED',
+  'ROLE_CHANGED',
+  'ADMIN_RIGHT_GRANTED',
+  'ADMIN_RIGHT_REVOKED',
+  'IMPERSONATION_STARTED',
+  'IMPERSONATION_ENDED',
+  'REPORT_UPDATED',
+  'REPORT_STATUS_DEFINED',
 ] as const;
 export type LoggedAction = (typeof LOGGED_ACTIONS)[number];
 
 // in the order of the filter
-export const ACTION_KINDS = ['ADDITION', 'UPDATE', 'DELETION', 'VALIDATION'] as const;
+export const ACTION_KINDS = ['ADDITION', 'UPDATE', 'DELETION', 'VALIDATION', 'CONNECTION'] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 const KIND_LABELS = {
   ADDITION: 'Ajout',
+  CONNECTION: 'Connexion',
   DELETION: 'Suppression',
   UPDATE: 'Modification',
   VALIDATION: 'Validation',
@@ -42,6 +57,11 @@ const KIND_LABELS = {
  * types: the log keeps one line per day, with the time of its last save
  */
 const DEFINITIONS = {
+  ACCOUNT_CREATED: { kind: 'ADDITION', label: "Création d'un compte" },
+  ACCOUNT_DEACTIVATED: { kind: 'UPDATE', label: "Désactivation d'un compte" },
+  ACCOUNT_REACTIVATED: { kind: 'UPDATE', label: "Réactivation d'un compte" },
+  ADMIN_RIGHT_GRANTED: { kind: 'UPDATE', label: "Octroi du droit d'administrateur" },
+  ADMIN_RIGHT_REVOKED: { kind: 'UPDATE', label: "Retrait du droit d'administrateur" },
   AFFECTATIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication aux membres' },
   AGENDA_FILES_UPDATED: { kind: 'UPDATE', label: "Modification des propositions d'un ordre du jour" },
   AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
@@ -59,6 +79,15 @@ const DEFINITIONS = {
     label: "Modification des métadonnées d'un document de séance",
   },
   DOCUMENT_VALIDATED: { kind: 'VALIDATION', label: "Validation d'un document de séance" },
+  // the address is how a person logs in
+  EMAIL_CHANGED: { kind: 'UPDATE', label: "Modification de l'adresse e-mail" },
+  IMPERSONATION_ENDED: { kind: 'CONNECTION', label: "Fin d'une connexion en tant qu'un autre utilisateur" },
+  IMPERSONATION_STARTED: {
+    kind: 'CONNECTION',
+    label: "Début d'une connexion en tant qu'un autre utilisateur",
+  },
+  LOGGED_IN: { kind: 'CONNECTION', label: 'Connexion' },
+  LOGGED_OUT: { kind: 'CONNECTION', label: 'Déconnexion' },
   NOMINATION_FILE_COMMENT_DEFINED: {
     kind: 'UPDATE',
     label: 'Renseignement ou modification du complément SG',
@@ -67,9 +96,13 @@ const DEFINITIONS = {
   OBSERVATION_ADDED: { kind: 'ADDITION', label: "Ajout d'une observation" },
   OBSERVATION_DELETED: { kind: 'DELETION', label: "Suppression d'une observation" },
   OBSERVATION_UPDATED: { kind: 'UPDATE', label: "Modification d'une observation" },
+  PASSWORD_CHANGED: { kind: 'UPDATE', label: 'Modification du mot de passe' },
   PRESENTATION_PLAN_PRESENTED: { kind: 'VALIDATION', label: "Restitution d'une notice" },
   REPORTERS_AFFECTED: { kind: 'UPDATE', label: "Affectation ou changement d'affectation d'un rapporteur" },
   REPORTERS_AUTO_AFFECTED: { kind: 'UPDATE', label: 'Affectation automatique des rapporteurs' },
+  REPORT_STATUS_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification du statut d'un rapport" },
+  REPORT_UPDATED: { continuous: true, kind: 'UPDATE', label: "Dernière modification d'un rapport" },
+  ROLE_CHANGED: { kind: 'UPDATE', label: 'Changement de rôle' },
   SESSION_ARCHIVED: { kind: 'VALIDATION', label: "Archivage d'une session" },
   SESSION_COMMENT_UPDATED: {
     continuous: true,

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { ActionLogWriter } from '../action-log/action-log.writer';
 import { Clock } from '../framework/clock';
 import { Db } from '../framework/database';
 
@@ -18,6 +19,7 @@ export class OpenIdAuthService {
     private readonly openId: OpenId,
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly actionLog: ActionLogWriter,
   ) {}
 
   async prepare(command: { provider: OpenIdProvider }): Promise<{ url: URL }> {
@@ -58,6 +60,7 @@ export class OpenIdAuthService {
       request: { id: request.id, provider: command.provider },
     });
     await this.userRepository.persist(user);
+    await this.actionLog.internalRecordLogin({ userId: user.id });
 
     return session;
   }

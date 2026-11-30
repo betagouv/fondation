@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { accountOfRoute, createdAccount, LogAction } from '../../action-log';
 import { ApiPaginated, Pagination, QueryPagination } from '../../framework/pagination';
 import { AuthedUser, HasRole } from '../../simple-auth';
 import { AdministrationService } from '../administration.service';
@@ -64,6 +65,7 @@ export class AdministrationController {
   @Post('/users')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedUserDto })
+  @LogAction('ACCOUNT_CREATED', createdAccount)
   createUser(@AuthedUser() actor: { id: string }, @Body() body: CreateUserDto): Promise<CreatedUserDto> {
     return this.administration.createUser({ ...body, actorId: actor.id });
   }
@@ -108,6 +110,7 @@ export class AdministrationController {
   @Put('/users/:userId/email')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('EMAIL_CHANGED', accountOfRoute)
   updateEmail(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() { email }: UpdateUserEmailDto,
@@ -119,6 +122,7 @@ export class AdministrationController {
   @Put('/users/:userId/password')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('PASSWORD_CHANGED', accountOfRoute)
   updatePassword(
     @AuthedUser() actor: { sessionId: string },
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -131,6 +135,7 @@ export class AdministrationController {
   @Put('/users/:userId/role')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('ROLE_CHANGED', accountOfRoute)
   updateRole(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() { role }: UpdateUserRoleDto,
@@ -163,6 +168,7 @@ export class AdministrationController {
   @HasRole('ADMIN')
   @Put('/users/:userId/promotion')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('ADMIN_RIGHT_GRANTED', accountOfRoute)
   promoteToAdmin(
     @AuthedUser() actor: { id: string },
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -173,6 +179,7 @@ export class AdministrationController {
   @HasRole('ADMIN')
   @Delete('/users/:userId/promotion')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('ADMIN_RIGHT_REVOKED', accountOfRoute)
   demoteFromAdmin(
     @AuthedUser() actor: { id: string },
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -203,6 +210,7 @@ export class AdministrationController {
   @HasRole('ADMIN')
   @Put('/users/:userId/deactivation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('ACCOUNT_DEACTIVATED', accountOfRoute)
   deactivate(
     @AuthedUser() actor: { id: string },
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -213,6 +221,7 @@ export class AdministrationController {
   @HasRole('ADMIN')
   @Delete('/users/:userId/deactivation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('ACCOUNT_REACTIVATED', accountOfRoute)
   reactivate(
     @AuthedUser() actor: { id: string },
     @Param('userId', ParseUUIDPipe) userId: string,

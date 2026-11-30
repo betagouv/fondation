@@ -13,6 +13,8 @@ import { from, mergeMap, type Observable } from 'rxjs';
 
 import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
+import { ReportService } from '../../report/report.service';
+import { actorsOf } from '../domain/action-line';
 import type { ActionTarget, RoutedTarget } from '../domain/action-target';
 import { isWithoutSession } from '../domain/action-target';
 import type { LoggedAction } from '../domain/logged-action';
@@ -32,6 +34,8 @@ export class ActionLogInterceptor implements NestInterceptor {
     private readonly repository: ActionLogRepository,
     @Inject(forwardRef(() => DocsService))
     private readonly docs: DocsService,
+    @Inject(forwardRef(() => ReportService))
+    private readonly reports: ReportService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -80,11 +84,12 @@ export class ActionLogInterceptor implements NestInterceptor {
         throw new Error(`${request.method} ${request.route?.path} logs an action without a person`);
 
       const at = this.clock.now();
-      const impersonatorId = user.impersonation?.impersonatorId ?? null;
+      const person = { id: user.id, impersonatorId: user.impersonation?.impersonatorId ?? null };
       const lines = await linesOf();
+      if (lines.length === 0) return;
 
       await this.repository.record(
-        lines.map(({ action, target }) => ({ action, at, impersonatorId, target, userId: user.id })),
+        lines.map(({ action, target }) => ({ ...actorsOf(action, person), action, at, target })),
       );
     } catch (error) {
       this.logger.error(error);
@@ -105,20 +110,36 @@ export class ActionLogInterceptor implements NestInterceptor {
     return routed.map(({ action }, index) => ({ action, target: targets[index]! }));
   }
 
-  /** The routes of an agenda or an official report name the document only: its line keeps its session */
+  /**
+   * The routes of an agenda, an official report or a report name it only: its line keeps its session, and the
+   * nomination file of a report
+   */
   private async withSessions(targets: readonly RoutedTarget[]): Promise<ActionTarget[]> {
     const withoutSession = targets.filter(isWithoutSession);
     if (withoutSession.length === 0) return targets as ActionTarget[];
 
-    const sessions = await this.docs.internalFindDocumentSessions({
-      agendaIds: withoutSession.flatMap((target) => (target.type === 'AGENDA' ? [target.documentId] : [])),
-      officialReportIds: withoutSession.flatMap((target) =>
-        target.type === 'OFFICIAL_REPORT' ? [target.documentId] : [],
-      ),
-    });
+    const idsOf = (type: 'AGENDA' | 'OFFICIAL_REPORT' | 'REPORT') =>
+      withoutSession.flatMap((target) =>
+        target.type !== type ? [] : target.type === 'REPORT' ? [target.reportId] : [target.documentId],
+      );
+    const agendaIds = idsOf('AGENDA');
+    const officialReportIds = idsOf('OFFICIAL_REPORT');
+    const reportIds = idsOf('REPORT');
+    const sessions =
+      agendaIds.length + officialReportIds.length > 0
+        ? await this.docs.internalFindDocumentSessions({ agendaIds, officialReportIds })
+        : new Map<string, string>();
+    const reports =
+      reportIds.length > 0 ? await this.reports.internalFindReportOwners({ reportIds }) : new Map();
 
     return targets.map((target) => {
       if (!isWithoutSession(target)) return target;
+
+      if (target.type === 'REPORT') {
+        const owners = reports.get(target.reportId);
+        if (!owners) throw new Error(`The report ${target.reportId} has no session`);
+        return { ...target, ...owners };
+      }
 
       const sessionId = sessions.get(target.documentId);
       if (!sessionId) throw new Error(`The ${target.type} ${target.documentId} has no session`);
