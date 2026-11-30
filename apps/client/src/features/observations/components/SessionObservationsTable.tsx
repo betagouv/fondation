@@ -179,6 +179,26 @@ export function SessionObservationsTable(props: {
     },
   });
 
+  // a row that can no longer be followed up leaves the selection, or a retry would fail on it again
+  useEffect(() => {
+    setRowSelection((selection) => {
+      const locked = observations.filter(({ canFollowUp, id }) => selection[id] && !canFollowUp);
+      if (!locked.length) return selection;
+
+      const next = { ...selection };
+      for (const { id } of locked) delete next[id];
+
+      return next;
+    });
+  }, [observations]);
+
+  // the bar the focus was in leaves the page: the focus goes back to the table
+  const tableRef = useRef<HTMLDivElement>(null);
+  const closeSelection = useCallback(() => {
+    clearSelection();
+    tableRef.current?.querySelector<HTMLElement>('[role="columnheader"] input[type="checkbox"]')?.focus();
+  }, [clearSelection]);
+
   // « Tout sélectionner » checks the loaded rows only, never those still to scroll to
   const selected = useMemo(
     () => observations.filter(({ id }) => rowSelection[id]),
@@ -215,15 +235,14 @@ export function SessionObservationsTable(props: {
 
   return (
     <ObservationFollowUpCommentProvider>
-      <div className="flex flex-col gap-y-4">
+      <div className="flex flex-col gap-y-4" ref={tableRef}>
         {props.filtersSlot ? createPortal(filtersBar, props.filtersSlot) : filtersBar}
         {props.toolbarSlot ? createPortal(toolbar, props.toolbarSlot) : toolbar}
         {isSelecting &&
           props.headerSlot &&
           createPortal(
             <SessionObservationsBulkFollowUp
-              onClose={clearSelection}
-              onDone={clearSelection}
+              onClose={closeSelection}
               selected={selected}
               sessionId={props.sessionId}
               totalCount={data?.totalCount ?? 0}

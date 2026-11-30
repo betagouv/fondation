@@ -8,6 +8,7 @@ import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 
 export function ObservationFollowUpCommentModal(props: {
+  count: number;
   followUp: ObservationFollowUpEnum;
   onClosed: () => void;
   onComment: (value: string | null) => void;
@@ -23,7 +24,12 @@ export function ObservationFollowUpCommentModal(props: {
   const readByMembers = formatMessage({
     defaultMessage: "Les membres lisent ce commentaire sur la fiche de l'observation.",
   });
-  const label = <FormattedMessage defaultMessage="Commentaire sur la suite donnée à cette observation" />;
+  const label = (
+    <FormattedMessage
+      defaultMessage="Commentaire sur la suite donnée à {count, plural, one {cette observation} other {ces # observations}}"
+      values={{ count: props.count }}
+    />
+  );
   const isEmptied = isCommentRequired && comment !== null && !isCommentValid;
 
   return (

@@ -22,17 +22,21 @@ function replacedBy(observations: readonly SessionObservation[], next: FollowUp)
   return observations.flatMap((observation) => {
     if (observation.followUp === null) return [];
 
-    const replacesComment =
-      observation.followUpComment !== null && observation.followUpComment !== next.comment;
-    if (observation.followUp === next.followUp && !replacesComment) return [];
+    const commentChange =
+      observation.followUpComment === null || observation.followUpComment === next.comment
+        ? 'none'
+        : next.comment === null
+          ? 'removed'
+          : 'replaced';
+    if (observation.followUp === next.followUp && commentChange === 'none') return [];
 
-    return [{ followUp: observation.followUp, observation, replacesComment }];
+    return [{ commentChange, followUp: observation.followUp, observation }];
   });
 }
 
+/** closes on « Fermer » and once the suite is saved */
 export function SessionObservationsBulkFollowUp(props: {
   onClose: () => void;
-  onDone: () => void;
   selected: readonly SessionObservation[];
   sessionId: string;
   totalCount: number;
@@ -47,14 +51,14 @@ export function SessionObservationsBulkFollowUp(props: {
     if (value === null) return;
 
     const followUp = value === NO_FOLLOW_UP ? null : (value as ObservationFollowUpEnum);
+    const count = props.selected.length;
     let comment: string | null = null;
     if (followUp) {
-      const event = await waitForComment(followUp);
+      const event = await waitForComment({ count, followUp });
       if (event.type === 'drop') return;
       comment = event.value;
     }
 
-    const count = props.selected.length;
     const replaced = replacedBy(props.selected, { comment, followUp });
     const label = (enumValue: ObservationFollowUpEnum) =>
       formatMessage(ObservationFollowUpEnumMessages[enumValue]);
@@ -68,9 +72,10 @@ export function SessionObservationsBulkFollowUp(props: {
                 values={{ b: (chunks) => <strong>{chunks}</strong>, count, followUp: label(followUp) }}
               />
             ) : (
+              // only the observations with a suite lose one: all of them are in the list below
               <FormattedMessage
-                defaultMessage="Vous retirez la suite de {count, plural, one {# observation} other {# observations}}."
-                values={{ count }}
+                defaultMessage="{count, plural, =0 {Aucune des observations sélectionnées n'a de suite.} one {Vous retirez la suite d'une observation.} other {Vous retirez la suite de # observations.}}"
+                values={{ count: replaced.length }}
               />
             )}
           </p>
@@ -84,15 +89,15 @@ export function SessionObservationsBulkFollowUp(props: {
                 )}
               </p>
               <ul>
-                {replaced.map(({ followUp: current, observation, replacesComment }) => (
+                {replaced.map(({ commentChange, followUp: current, observation }) => (
                   <li key={observation.id}>
                     <FormattedMessage
-                      defaultMessage="{observant}, dossier n° {number} : {followUp}{replacesComment, select, true {, commentaire remplacé} other {}}"
+                      defaultMessage="{observant}, {number, select, none {dossier sans numéro} other {dossier n° {number}}} : {followUp}{commentChange, select, removed {, commentaire supprimé} replaced {, commentaire remplacé} other {}}"
                       values={{
+                        commentChange,
                         followUp: label(current),
-                        number: observation.nominationFile.number ?? '-',
+                        number: observation.nominationFile.number ?? 'none',
                         observant: observation.observant.name,
-                        replacesComment: String(replacesComment),
                       }}
                     />
                   </li>
@@ -126,7 +131,7 @@ export function SessionObservationsBulkFollowUp(props: {
             }),
             title: formatMessage({ defaultMessage: 'La qualification des observations a échoué' }),
           }),
-        onSuccess: props.onDone,
+        onSuccess: props.onClose,
       },
     );
   };

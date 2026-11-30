@@ -11,7 +11,7 @@ import {
 
 export function ObservationFollowUpCommentProvider({ children }: PropsWithChildren) {
   const { answer, ask, forget, state } = useAwaitableModal<
-    ObservationFollowUpEnum,
+    { count: number; followUp: ObservationFollowUpEnum },
     ObservationFollowUpCommentEvent
   >({ type: 'drop' });
 
@@ -21,7 +21,8 @@ export function ObservationFollowUpCommentProvider({ children }: PropsWithChildr
     <ObservationFollowUpCommentContext value={value}>
       {state.status !== 'idle' && (
         <ObservationFollowUpCommentModal
-          followUp={state.question}
+          count={state.question.count}
+          followUp={state.question.followUp}
           key={state.id}
           onClosed={forget}
           onComment={(value) => answer({ type: 'comment', value })}
