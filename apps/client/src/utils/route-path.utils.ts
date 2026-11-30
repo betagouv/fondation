@@ -53,6 +53,8 @@ export const ROUTE_PATHS = {
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/metadonnees',
       ARCHIVED_SESSIONS: '/secretariat-general/gds/archives/sessions',
       FOLLOWED_UP_OBSERVATIONS: '/secretariat-general/gds/suivi-des-observations',
+      FOLLOWED_UP_OBSERVATIONS_PARQUET: '/secretariat-general/gds/suivi-des-observations/parquet',
+      FOLLOWED_UP_OBSERVATIONS_SIEGE: '/secretariat-general/gds/suivi-des-observations/siege',
       MANAGE_SESSION: '/secretariat-general/gds/sessions',
       OBSERVATION_DETAILS:
         '/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId',

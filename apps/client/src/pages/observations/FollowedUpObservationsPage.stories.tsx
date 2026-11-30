@@ -1,12 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
+import { Route, Routes } from 'react-router';
 
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedFollowedUpObservationSessionYearsDto, ListedFollowedUpObservationsDto } from '@api/types';
 
-import { FollowedUpObservationsTable } from './FollowedUpObservationsTable';
+import {
+  ParquetFollowedUpObservationsPage,
+  SiegeFollowedUpObservationsPage,
+} from './FollowedUpObservationsPage';
 
 type Observations = ListedFollowedUpObservationsDto['items'];
 
@@ -120,11 +125,21 @@ const OBSERVATIONS: Observations = [
 
 const datasets: Record<string, Observations> = { blocs: OBSERVATIONS, empty: [] };
 
-function FollowedUpObservationsTableStory(props: { dataset: string }) {
+// the formation only goes to the API: the handlers serve the same observations to both tabs
+function FollowedUpObservationsPageStory(props: { dataset: string }) {
   return (
     <StoryQueryClient key={props.dataset}>
       <ToastProvider>
-        <FollowedUpObservationsTable />
+        <Routes>
+          <Route
+            element={<SiegeFollowedUpObservationsPage />}
+            path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE}
+          />
+          <Route
+            element={<ParquetFollowedUpObservationsPage />}
+            path={ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_PARQUET}
+          />
+        </Routes>
       </ToastProvider>
     </StoryQueryClient>
   );
@@ -155,10 +170,13 @@ const meta = {
       ),
     );
   },
-  component: FollowedUpObservationsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Features/Observations/FollowedUpObservationsTable',
-} satisfies Meta<typeof FollowedUpObservationsTableStory>;
+  component: FollowedUpObservationsPageStory,
+  parameters: {
+    layout: 'fullscreen',
+    router: { initialEntries: [ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE] },
+  },
+  title: 'Pages/Observations/FollowedUpObservationsPage',
+} satisfies Meta<typeof FollowedUpObservationsPageStory>;
 
 export default meta;
 

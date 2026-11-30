@@ -7,6 +7,8 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
+import type { FormationEnum } from '@/shared/enums/formation.enum';
+import { getFollowedUpObservationSessionYearsQueryOptions } from '@queries/observations.queries';
 
 import { FollowedUpObservationsTable } from './FollowedUpObservationsTable';
 
@@ -27,18 +29,24 @@ const useInfiniteFollowedUpObservationsQuery = vi.hoisted(() =>
   })),
 );
 
-vi.mock('@queries/observations.queries', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useInfiniteFollowedUpObservationsQuery,
-}));
+vi.mock('@queries/observations.queries', async (importOriginal) => {
+  const queries = await importOriginal<typeof import('@queries/observations.queries')>();
+  return {
+    ...queries,
+    getFollowedUpObservationSessionYearsQueryOptions: vi.fn(
+      queries.getFollowedUpObservationSessionYearsQueryOptions,
+    ),
+    useInfiniteFollowedUpObservationsQuery,
+  };
+});
 
-function renderTable(searchParams: string) {
+function renderTable(searchParams: string, formation: FormationEnum = 'SIEGE') {
   render(
     <MemoryRouter>
       <NuqsTestingAdapter hasMemory searchParams={searchParams}>
         <QueryClientProvider client={new QueryClient()}>
           <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-            <FollowedUpObservationsTable />
+            <FollowedUpObservationsTable formation={formation} tabs={null} />
           </IntlProvider>
         </QueryClientProvider>
       </NuqsTestingAdapter>
@@ -49,6 +57,11 @@ function renderTable(searchParams: string) {
 }
 
 describe('FollowedUpObservationsTable', () => {
+  it('should list the observations and offer the years of the formation of its tab', () => {
+    expect(renderTable('', 'PARQUET')).toMatchObject({ formation: 'PARQUET' });
+    expect(getFollowedUpObservationSessionYearsQueryOptions).toHaveBeenLastCalledWith('PARQUET');
+  });
+
   it('should send only the years of a link edited by hand', () => {
     expect(renderTable('?filters=sessionYears:[2026,"abc","2025"]')).toMatchObject({
       sessionYears: ['2025'],
