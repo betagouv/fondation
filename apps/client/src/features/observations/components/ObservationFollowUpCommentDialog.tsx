@@ -53,12 +53,7 @@ export function ObservationFollowUpCommentModal(props: {
       title={<FormattedMessage defaultMessage="Commentaire" />}
     >
       <Input
-        hintText={
-          <>
-            {isEmptied && <span className="text-(--text-default-error)">{hint}. </span>}
-            {readByMembers}
-          </>
-        }
+        hintText={readByMembers}
         label={isCommentRequired ? <RequiredLabel>{label}</RequiredLabel> : label}
         nativeTextAreaProps={{
           name: 'observation_follow_up_comment',
@@ -67,6 +62,8 @@ export function ObservationFollowUpCommentModal(props: {
           rows: 3,
           value: comment ?? '',
         }}
+        state={isEmptied ? 'error' : 'default'}
+        stateRelatedMessage={hint}
         textArea
       />
     </Modal>
