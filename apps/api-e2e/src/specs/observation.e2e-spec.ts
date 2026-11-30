@@ -341,7 +341,7 @@ test.describe('Observation', () => {
     ]);
   });
 
-  test('should show the comment of a suite to the secretariat only, its suite to everyone', async ({
+  test('should show a suite and its comment to the secretariat and the members', async ({
     agent,
     expect,
     member,
@@ -370,7 +370,7 @@ test.describe('Observation', () => {
 
     expect(followUps).toEqual([
       { followUp: 'INTERESTING', followUpComment: 'Demande une mutation à Lyon' },
-      { followUp: 'INTERESTING', followUpComment: null },
+      { followUp: 'INTERESTING', followUpComment: 'Demande une mutation à Lyon' },
     ]);
   });
 

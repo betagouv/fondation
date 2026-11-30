@@ -20,6 +20,9 @@ export function ObservationFollowUpCommentModal(props: {
   const isCommentRequired = props.followUp === 'INTERESTING';
   const isCommentValid = Boolean(comment?.trim());
   const hint = formatMessage({ defaultMessage: 'Commentaire obligatoire' });
+  const readByMembers = formatMessage({
+    defaultMessage: "Les membres lisent ce commentaire sur la fiche de l'observation.",
+  });
   const label = <FormattedMessage defaultMessage="Commentaire sur la suite donnée à cette observation" />;
   const isEmptied = isCommentRequired && comment !== null && !isCommentValid;
 
@@ -50,7 +53,12 @@ export function ObservationFollowUpCommentModal(props: {
       title={<FormattedMessage defaultMessage="Commentaire" />}
     >
       <Input
-        hintText={isEmptied ? <span className="text-(--text-default-error)">{hint}</span> : null}
+        hintText={
+          <>
+            {isEmptied && <span className="text-(--text-default-error)">{hint}. </span>}
+            {readByMembers}
+          </>
+        }
         label={isCommentRequired ? <RequiredLabel>{label}</RequiredLabel> : label}
         nativeTextAreaProps={{
           name: 'observation_follow_up_comment',
