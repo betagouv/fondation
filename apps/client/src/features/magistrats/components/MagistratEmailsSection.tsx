@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { Link } from 'react-router';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -8,30 +9,27 @@ import { LoadFailure } from '@/shared/ui/load-failure';
 import { focusOnceModalsClosed } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
+import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import { whoWrote } from '@/utils/user.utils';
 import { ValidationError } from '@/utils/validation-error';
 import { useUser } from '@queries/auth.queries';
 import {
   type MagistratAttachedEmail,
+  type MagistratEmail,
   useDetachMagistratEmailMutation,
-  useMagistratAttachedEmailsQuery,
+  useMagistratEmailsQuery,
 } from '@queries/magistrats.queries';
 
-export function MagistratEmailsSection(props: {
-  magistratId: string;
-  magistratName: string;
-  professionalEmail: string | null;
-}) {
+export function MagistratEmailsSection(props: { magistratId: string; magistratName: string }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
-  const attachedEmails = useMagistratAttachedEmailsQuery(props);
-  const attached = attachedEmails.data ?? [];
+  const emails = useMagistratEmailsQuery(props);
+  const emailCount = emails.data?.length ?? 0;
+  const professional = emails.data?.find((email) => email.source === 'LOLFI');
   const detach = useDetachMagistratEmailMutation(props);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const professionalEmail = props.professionalEmail?.toLowerCase();
-  const emailCount = attached.length + (professionalEmail ? 1 : 0);
 
   const confirmDetachment = async (email: MagistratAttachedEmail) => {
     const { isConfirmed } = await waitForConfirmation({
@@ -64,6 +62,26 @@ export function MagistratEmailsSection(props: {
     });
   };
 
+  if (emails.isLoading) {
+    return (
+      <p className="fr-mb-2v">
+        <FormattedMessage defaultMessage="Chargement..." />
+      </p>
+    );
+  }
+
+  if (emails.isError) {
+    return (
+      <div className="fr-mb-2v">
+        <LoadFailure
+          isRetrying={emails.isFetching}
+          message={<FormattedMessage defaultMessage="Les adresses email n'ont pas pu être chargées" />}
+          onRetry={() => void emails.refetch()}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="fr-mb-2v">
       <div className={clsx(emailCount <= 1 && 'flex items-center gap-1')}>
@@ -83,33 +101,53 @@ export function MagistratEmailsSection(props: {
         </h3>
         {emailCount ? (
           <ul aria-labelledby={titleId} className="m-0 flex min-w-0 grow list-none flex-col p-0">
-            {professionalEmail ? (
-              <EmailItem
-                email={professionalEmail}
-                origin={formatMessage({ defaultMessage: 'Enregistrée dans LOLFI' })}
-              />
-            ) : null}
-            {attached.map((email) => (
-              <AttachedEmailItem
-                disabled={detach.isPending}
-                email={email}
-                key={email.id}
-                onDetach={() => void confirmDetachment(email)}
-              />
-            ))}
+            {emails.data?.map((email) =>
+              email.source === 'LOLFI' ? (
+                <LolfiEmailItem email={email} key={email.email} />
+              ) : (
+                <AttachedEmailItem
+                  disabled={detach.isPending}
+                  email={email}
+                  key={email.id}
+                  onDetach={() => void confirmDetachment(email)}
+                />
+              ),
+            )}
           </ul>
         ) : (
           <p className="fr-mb-0">-</p>
         )}
       </div>
-      {attachedEmails.isError ? (
-        <LoadFailure
-          isRetrying={attachedEmails.isFetching}
-          message={<FormattedMessage defaultMessage="Les adresses rattachées n'ont pas pu être chargées" />}
-          onRetry={() => void attachedEmails.refetch()}
-        />
+      {professional?.attachedTo ? (
+        <p className="fr-mt-1v fr-mb-0 text-sm text-(--text-mention-grey)">
+          <FormattedMessage
+            defaultMessage="L'adresse {email} est rattachée à {name} pour le site du CSM"
+            values={{
+              email: professional.email,
+              name: (
+                <Link
+                  className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left before:mr-0.5!"
+                  to={getMagistratDetailsPath({ context: 'sg', magistratId: professional.attachedTo.id })}
+                >
+                  {professional.attachedTo.name}
+                </Link>
+              ),
+            }}
+          />
+        </p>
       ) : null}
     </div>
+  );
+}
+
+function LolfiEmailItem(props: { email: Extract<MagistratEmail, { source: 'LOLFI' }> }) {
+  const { formatMessage } = useIntl();
+
+  return (
+    <EmailItem
+      email={props.email.email}
+      origin={formatMessage({ defaultMessage: 'Enregistrée dans LOLFI' })}
+    />
   );
 }
 

@@ -19,9 +19,9 @@ import {
   IdentifyMagistratQuery,
 } from './infrastructure/queries/identify-magistrat.query';
 import {
-  ListedMagistratAttachedEmailsDto,
-  ListMagistratAttachedEmailsQuery,
-} from './infrastructure/queries/list-magistrat-attached-emails.query';
+  ListedMagistratEmailsDto,
+  ListMagistratEmailsQuery,
+} from './infrastructure/queries/list-magistrat-emails.query';
 import {
   ListedMagistratPhoneNumbersDto,
   ListMagistratPhoneNumbersQuery,
@@ -46,7 +46,7 @@ export class MagistratService {
     private readonly detailMagistratQuery: DetailMagistratQuery,
     private readonly findMagistratStatusQuery: FindMagistratStatusQuery,
     private readonly identifyMagistratQuery: IdentifyMagistratQuery,
-    private readonly listMagistratAttachedEmailsQuery: ListMagistratAttachedEmailsQuery,
+    private readonly listMagistratEmailsQuery: ListMagistratEmailsQuery,
     private readonly listMagistratPhoneNumbersQuery: ListMagistratPhoneNumbersQuery,
     private readonly listUnrecognisedMagistratEmailsQuery: ListUnrecognisedMagistratEmailsQuery,
     private readonly magistratPhoneNumbersRepository: MagistratPhoneNumbersRepository,
@@ -160,8 +160,8 @@ export class MagistratService {
     await this.unrecognisedMagistratEmailRepository.persist(email);
   }
 
-  listAttachedEmails(query: { magistratId: string }): Promise<ListedMagistratAttachedEmailsDto> {
-    return this.listMagistratAttachedEmailsQuery.handle(query);
+  listEmails(query: { magistratId: string }): Promise<ListedMagistratEmailsDto> {
+    return this.listMagistratEmailsQuery.handle(query);
   }
 
   @Transactional()

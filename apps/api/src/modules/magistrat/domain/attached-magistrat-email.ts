@@ -1,3 +1,7 @@
+export function recognisesThroughAttachment(magistrat: { status: 'ACTIVE' | 'INACTIVE' }): boolean {
+  return magistrat.status === 'ACTIVE';
+}
+
 export class AttachedMagistratEmailAlreadyDetached extends Error {}
 
 export class AttachedMagistratEmailDetached {

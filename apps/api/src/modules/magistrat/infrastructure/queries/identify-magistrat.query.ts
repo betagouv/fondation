@@ -5,6 +5,7 @@ import z from 'zod';
 import { Prisma } from '../../../../generated/prisma/client';
 import { findActiveMagistratIdsByEmailRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
+import { recognisesThroughAttachment } from '../../domain/attached-magistrat-email';
 
 @Injectable()
 export class IdentifyMagistratQuery {
@@ -17,7 +18,7 @@ export class IdentifyMagistratQuery {
       } satisfies Prisma.AttachedMagistratEmailSelect,
       where: { email: query.email },
     });
-    if (attached?.magistrat.status === 'ACTIVE')
+    if (attached && recognisesThroughAttachment(attached.magistrat))
       return { status: 'ACTIVE', magistrat: { id: attached.magistrat.id } };
 
     // Two rows tell an address held by several magistrats, which identifies none of them

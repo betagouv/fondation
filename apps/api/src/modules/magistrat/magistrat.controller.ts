@@ -28,7 +28,7 @@ import {
 } from './infrastructure/dtos/magistrat.dto';
 import { MagistratFilter } from './infrastructure/magistrat.filter';
 import { DetailedMagistratDto } from './infrastructure/queries/detail-magistrat.query';
-import { ListedMagistratAttachedEmailsDto } from './infrastructure/queries/list-magistrat-attached-emails.query';
+import { ListedMagistratEmailsDto } from './infrastructure/queries/list-magistrat-emails.query';
 import { ListedMagistratPhoneNumbersDto } from './infrastructure/queries/list-magistrat-phone-numbers.query';
 import { ListedUnrecognisedMagistratEmailsDto } from './infrastructure/queries/list-unrecognised-magistrat-emails.query';
 import { SearchMagistratsResponseDto } from './infrastructure/queries/search-magistrats.query';
@@ -104,16 +104,16 @@ export class MagistratController {
     return this.magistrats.detailMagistrat({ magistratId });
   }
 
-  @Get('/:magistratId/attached-emails')
+  @Get('/:magistratId/emails')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @ZodResponse({ status: HttpStatus.OK, type: ListedMagistratAttachedEmailsDto })
-  listMagistratAttachedEmails(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedMagistratEmailsDto })
+  listMagistratEmails(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-  ): Promise<ListedMagistratAttachedEmailsDto> {
-    return this.magistrats.listAttachedEmails({ magistratId });
+  ): Promise<ListedMagistratEmailsDto> {
+    return this.magistrats.listEmails({ magistratId });
   }
 
-  @Delete('/:magistratId/attached-emails/:attachedEmailId')
+  @Delete('/:magistratId/emails/:attachedEmailId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async detachMagistratEmail(
