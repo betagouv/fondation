@@ -3,13 +3,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 /**
  * @param options
  * @param [options.interval=100]
- * @param [options.timeout=5000]
+ * @param [options.timeout=8000] two waits in a row, as `sessions.createOne` does, fit within the 20 s of a test, so
+ * that the last error of `action` tells what never came; a test that chains more waits sets its own timeout
  */
 export async function waitFor<T>(
   action: () => T,
   options: { timeout?: number; interval?: number } = {},
 ): Promise<Awaited<T>> {
-  const { interval = 100, timeout = 5_000 } = options;
+  const { interval = 100, timeout = 8_000 } = options;
   const signal = AbortSignal.timeout(timeout);
 
   return new Promise<any>((resolve, reject) => {

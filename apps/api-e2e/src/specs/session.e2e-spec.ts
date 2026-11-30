@@ -555,7 +555,7 @@ test.describe('Session E2E', () => {
 
       expect(detailed.response?.status).toBe(200);
       expect(detailed.data).toEqual(listed);
-    }, 10_000);
+    });
 
     test('should sort the sessions by due date', async ({ agent, sessions, expect }) => {
       const name = randomUUID();
@@ -608,7 +608,7 @@ test.describe('Session E2E', () => {
 
       expect(none.data!.items).toEqual([]);
       expect(none.data!.totalCount).toBe(0);
-    }, 10_000);
+    });
 
     test('should not detail a nomination file outside of the session', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
@@ -623,7 +623,7 @@ test.describe('Session E2E', () => {
         path: { nominationFileId: otherSession.files[0]!.id, sessionId: session.id },
       });
       expect(foreign.response?.status).toBe(404);
-    }, 10_000);
+    });
 
     test('should not detail a session to a member of another formation', async ({ agent, logIn, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
@@ -638,7 +638,7 @@ test.describe('Session E2E', () => {
       const insider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
       const allowed = await insider.sessions.detailsNominationSession({ path: { sessionId: session.id } });
       expect(allowed.response?.status).toBe(200);
-    }, 10_000);
+    });
 
     test('should not serve the files of a session to a member of another formation', async ({
       agent,
@@ -662,7 +662,7 @@ test.describe('Session E2E', () => {
         path: { nominationFileId: files.data!.items[0]!.id, sessionId: session.id },
       });
       expect(forbidden.response?.status).toBe(404);
-    }, 10_000);
+    });
 
     test('should not serve the reads of a session to a member of another formation', async ({
       agent,
@@ -705,7 +705,7 @@ test.describe('Session E2E', () => {
         outsider.sessions.getLolfiMagistratUrl({ path: filePath }),
       ]);
       expect(hidden.map(({ response }) => response?.status)).toEqual([404, 404, 404, 404, 404, 404]);
-    }, 10_000);
+    });
 
     test('should not list to the members an archived session never published to them', async ({
       agent,
@@ -724,7 +724,7 @@ test.describe('Session E2E', () => {
       expect(listedToSecretariat.data!.items.map(({ id }) => id)).toContain(session.id);
       const listedToMember = await member.archivedSessions.listArchivedSessions({ query: { search: session.name } });
       expect(listedToMember.data!.items.map(({ id }) => id)).not.toContain(session.id);
-    }, 10_000);
+    });
 
     test('should write then read back the session comment and who wrote it last', async ({
       agent,
@@ -1209,7 +1209,7 @@ test.describe('Session E2E', () => {
         id: nominationFileId,
         visibility: null,
       });
-    }, 10_000);
+    });
 
     test('should leave an empty summary authorless and define ownership to first writer', async ({
       logIn,
@@ -1238,7 +1238,7 @@ test.describe('Session E2E', () => {
         path: summaryPath,
       });
       expect(concurrentWrite.response?.status).toBe(403);
-    }, 10_000);
+    });
 
     test('should leave the archived sessions out of the new ones', async ({ agent, expect, sessions, sql }) => {
       const { id } = await sessions.createOne(TREVOUX_SESSION);
