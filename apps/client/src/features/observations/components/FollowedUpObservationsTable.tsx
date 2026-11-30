@@ -264,8 +264,9 @@ export function FollowedUpObservationsTable(props: {
         )}
       {props.filtersSlot &&
         createPortal(
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            {/* a basis rather than the content's width: the filters wrap beside the search before it drops below them */}
+            <div className="flex flex-[1_1_30rem] flex-wrap items-center gap-4">
               <DataTableFilters table={table} />
               <ToggleSwitch
                 checked={isInProgressOnly}

@@ -66,7 +66,7 @@ export function DropdownFilter({
       <Button
         size="small"
         priority="secondary"
-        className={clsx('rounded-full transition-colors duration-200')}
+        className="rounded-full whitespace-nowrap transition-colors duration-200"
         style={
           {
             '--active': 'var(--background-action-low-blue-france-active)',
