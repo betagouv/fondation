@@ -289,6 +289,35 @@ describe('Dropdown', () => {
 
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
+
+    it('closes on Escape when the click left the focus on the page', async () => {
+      const user = userEvent.setup();
+      renderDropdown(<Dropdown label="Couleur" onSelect={vi.fn()} options={OPTIONS} selected={null} />);
+      const trigger = openTrigger();
+
+      await user.click(trigger);
+      trigger.blur();
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(trigger).toHaveFocus();
+    });
+
+    it('closes once the focus leaves it', async () => {
+      const user = userEvent.setup();
+      renderDropdown(
+        <div>
+          <Dropdown label="Couleur" onSelect={vi.fn()} options={OPTIONS} selected={null} />
+          <button type="button">Suivant</button>
+        </div>,
+      );
+
+      await user.click(openTrigger());
+      await user.keyboard('{Tab}{Tab}{Tab}{Tab}');
+
+      expect(screen.getByRole('button', { name: 'Suivant' })).toHaveFocus();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
   });
 
   it('passes basic accessibility checks when open', async () => {

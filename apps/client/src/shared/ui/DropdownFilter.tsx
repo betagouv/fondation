@@ -1,7 +1,9 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+
+import { useCloseOnLeave } from '@/shared/hooks/useCloseOnLeave';
 
 interface FilterOption {
   value: string;
@@ -25,6 +27,7 @@ export function DropdownFilter({
 }: DropdownFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -35,21 +38,12 @@ export function DropdownFilter({
     onSelectionChange(newSelection);
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen]);
+  const onBlur = useCloseOnLeave({
+    isOpen,
+    rootRef: dropdownRef,
+    setOpen: setIsOpen,
+    triggerRef: buttonRef,
+  });
 
   const checkboxOptions = options.map((option) => ({
     label: <span className="text-sm leading-6">{option.label}</span>,
@@ -62,7 +56,7 @@ export function DropdownFilter({
   }));
 
   return (
-    <div className={clsx('relative', className)} ref={dropdownRef}>
+    <div className={clsx('relative', className)} onBlur={onBlur} ref={dropdownRef}>
       <Button
         size="small"
         priority="secondary"
@@ -75,11 +69,11 @@ export function DropdownFilter({
             backgroundColor: 'var(--background-action-low-blue-france)',
             boxShadow: 'none',
             color: 'var(--text-action-high-blue-france)',
-            outline: 'none',
           } as React.CSSProperties
         }
         nativeButtonProps={{ 'aria-expanded': isOpen, 'aria-haspopup': 'true' }}
         onClick={toggleDropdown}
+        ref={buttonRef}
         type="button"
       >
         <span>
