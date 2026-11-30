@@ -5,11 +5,14 @@ import { SessionObservationsTable } from '@/features/observations/components/Ses
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
 
 export function TransparenceObservationsTab() {
-  const { filtersSlot, toolbarSlot, transparence } = useOutletContext<TransparenceOutletContext>();
+  const { filtersSlot, headerSlot, onSelectingChange, toolbarSlot, transparence } =
+    useOutletContext<TransparenceOutletContext>();
 
   return (
     <SessionObservationsTable
       filtersSlot={filtersSlot}
+      headerSlot={headerSlot}
+      onSelectingChange={onSelectingChange}
       sessionId={transparence.id}
       toolbarSlot={toolbarSlot}
     />

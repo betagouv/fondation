@@ -3,14 +3,14 @@ import { Link } from 'react-router';
 
 import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
 import { getMagistratDetailsPath, getObservationDetailsPath } from '@/utils/route-path.utils';
-import type { SessionObservation } from '@queries/observations.queries';
+import type { ListedObservation } from '@queries/observations.queries';
 
 import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 
 // the cells of a row of observations, shared by the session tab and the observations tracking table
 
 // the observant is repeated on each row of their bloc: each row opens its own observation
-export function ObservantCell(props: { observation: SessionObservation; sessionId: string }) {
+export function ObservantCell(props: { observation: ListedObservation; sessionId: string }) {
   const { id, nominationFile, observant } = props.observation;
 
   return (
@@ -35,7 +35,7 @@ export function ObservantCell(props: { observation: SessionObservation; sessionI
 }
 
 // as in the auditions tab: the profile icon marks a link to the magistrat page
-export function ObservedCell(props: { observation: SessionObservation }) {
+export function ObservedCell(props: { observation: ListedObservation }) {
   const { magistrat } = props.observation.nominationFile;
 
   return (
@@ -59,7 +59,7 @@ export function ObservedCell(props: { observation: SessionObservation }) {
   );
 }
 
-export function TargetedCell(props: { observation: SessionObservation }) {
+export function TargetedCell(props: { observation: ListedObservation }) {
   const { targeted } = props.observation.nominationFile;
 
   return (
@@ -69,7 +69,7 @@ export function TargetedCell(props: { observation: SessionObservation }) {
   );
 }
 
-export function FollowUpCell(props: { observation: SessionObservation }) {
+export function FollowUpCell(props: { observation: ListedObservation }) {
   return props.observation.followUp ? (
     <ObservationFollowUpTag followUp={props.observation.followUp} />
   ) : (
