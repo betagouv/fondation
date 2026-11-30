@@ -50,8 +50,8 @@ function DataTableEnumFilter<Data extends RowData>(props: {
 
 export function DataTableFilters<Data extends RowData>(props: { table: Table<Data> }) {
   return (
-    <div className="flex items-center gap-4">
-      <span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="whitespace-nowrap">
         <FormattedMessage defaultMessage="Filtrer par" />
       </span>
       {props.table.options.columns
