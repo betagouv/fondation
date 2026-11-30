@@ -9,6 +9,7 @@ import { paginate, type Pagination } from '../../../framework/pagination';
 import { MagistratService } from '../../../magistrat/magistrat.service';
 import type { SessionStatus } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
+import type { FormationEnum } from '../../../shared/formation.enum';
 import {
   laterPropositions,
   type ObservationBlockTrackingStatus,
@@ -37,6 +38,7 @@ export class ListFollowedUpObservationsQuery {
   async handle(query: {
     filters: {
       followUps: readonly (ObservationFollowUpEnum | null)[];
+      formation: FormationEnum;
       search: string | null;
       sessionStatuses: readonly SessionStatus[];
       sessionYears: readonly number[];
@@ -90,7 +92,7 @@ export class ListFollowedUpObservationsQuery {
       const matching = observations.flatMap((observation) => {
         // a deleted session is left out by the finder, and its observations with it
         const session = sessions.get(observation.sessionId);
-        if (!session) return [];
+        if (!session || session.formation !== query.filters.formation) return [];
         const status = statuses.get(observation.sessionId);
         assert.ok(status, `no status for the session ${observation.sessionId}`);
         const observant = observants.get(observation.magistratId);

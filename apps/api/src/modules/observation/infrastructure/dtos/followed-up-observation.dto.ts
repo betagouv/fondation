@@ -5,6 +5,7 @@ import { dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { createPaginatedZodDto } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
 import { SESSION_STATUSES } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
+import { FormationEnum } from '../../../shared/formation.enum';
 import { OBSERVATION_BLOCK_TRACKING_STATUSES } from '../../domain/observation-block';
 
 import { ObservationBlockTrackingSchema } from './observation-block-tracking.dto';
@@ -17,6 +18,8 @@ import {
 export class ListFollowedUpObservationsQueryDto extends createSortableDto(
   z.object({
     followUps: followUpsFilterSchema,
+    // the formation of the session, never the observant's: each tab of the tracking lists one
+    formation: z.enum(FormationEnum),
     search: observantSearchSchema,
     sessionStatuses: z
       .string()
@@ -60,6 +63,10 @@ export class ListFollowedUpObservationsQueryDto extends createSortableDto(
       )
       .pipe(z.array(z.enum(OBSERVATION_BLOCK_TRACKING_STATUSES))),
   }),
+) {}
+
+export class ListFollowedUpObservationSessionYearsQueryDto extends createZodDto(
+  z.object({ formation: z.enum(FormationEnum) }),
 ) {}
 
 // most recent first

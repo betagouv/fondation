@@ -146,6 +146,17 @@ describe('routes', () => {
     expect(response.headers.get('Location')).toBe(location);
   });
 
+  it('opens the observations tracking on the siège, with the filters of its link', async () => {
+    const pathname = '/secretariat-general/gds/suivi-des-observations';
+    const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
+    const request = new Request(`http://localhost${pathname}?filters=followUps%3A%5B%22ALERT%22%5D`);
+    const response = (await loader({ request } as LoaderFunctionArgs)) as Response;
+
+    expect(response.headers.get('Location')).toBe(
+      '/secretariat-general/gds/suivi-des-observations/siege?filters=followUps%3A%5B%22ALERT%22%5D',
+    );
+  });
+
   it.each([
     ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
     '/secretariat-general/magistrats/magistrat-1',

@@ -638,7 +638,7 @@ test.describe('Observation', () => {
     const ours = new Set([march!.id, june!.id]);
     const list = async (query?: { sessionStatuses?: string; sortBy?: 'dateReception'; sortDesc?: string }) => {
       const { data } = await agent.observations.listFollowedUpObservations({
-        query: { limit: 200, ...query },
+        query: { formation: 'PARQUET', limit: 200, ...query },
         throwOnError: true,
       });
       return data.items.filter(({ session }) => ours.has(session.id));
@@ -663,7 +663,7 @@ test.describe('Observation', () => {
     expect,
     sessions,
   }) => {
-    // no other scenario gives a suite to an observation of a session before 2026
+    // no other scenario gives a suite to an observation of a session of the parquet before 2026
     const [of2023, of2024, of2025] = await sessions.createMany([
       { ...SESSION, createdAt: '10/01/2023', name: 'Transparence de 2023' },
       { ...SESSION, createdAt: '10/01/2024', name: 'Transparence de 2024' },
@@ -686,15 +686,70 @@ test.describe('Observation', () => {
       await observeWithSuite(agent, path, { dateReception, magistratId });
     }
 
-    const { data: years } = await agent.observations.listFollowedUpObservationSessionYears({ throwOnError: true });
+    const { data: years } = await agent.observations.listFollowedUpObservationSessionYears({
+      query: { formation: 'PARQUET' },
+      throwOnError: true,
+    });
     expect(years.items.filter(({ year }) => year < 2026)).toEqual([{ year: 2025 }, { year: 2024 }]);
 
     const { data } = await agent.observations.listFollowedUpObservations({
-      query: { limit: 200, sessionYears: '2024,2025' },
+      query: { formation: 'PARQUET', limit: 200, sessionYears: '2024,2025' },
       throwOnError: true,
     });
     const ours = new Set([of2023!.id, of2024!.id, of2025!.id]);
     expect(data.items.map(({ session }) => session.id).filter((id) => ours.has(id))).toEqual([of2025!.id, of2024!.id]);
+  });
+
+  test('should list the observations with a suite under the formation of their session', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    // magistrats of the parquet proposed to the siège: the formation is the session's, never the observant's
+    const [ofSiege, ofParquet] = await sessions.createMany([
+      {
+        ...SESSION,
+        candidates: SESSION.candidates.map((candidate) => ({
+          ...candidate,
+          targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+        })),
+        createdAt: '10/01/2022',
+        name: 'Transparence du siège',
+      },
+      { ...SESSION, name: 'Transparence du parquet' },
+    ]);
+    for (const [session, dateReception] of [
+      [ofSiege, '2022-01-15'],
+      [ofParquet, '2026-04-25'],
+    ] as const) {
+      await observeWithSuite(
+        agent,
+        { nominationFileId: session!.files[0]!.id, sessionId: session!.id },
+        { dateReception, magistratId: session!.files[1]!.magistratId },
+      );
+    }
+
+    const ours = new Set([ofSiege!.id, ofParquet!.id]);
+    const sessionsOf = async (formation: 'PARQUET' | 'SIEGE') => {
+      const { data } = await agent.observations.listFollowedUpObservations({
+        query: { formation, limit: 200 },
+        throwOnError: true,
+      });
+      return data.items.map(({ session }) => session.id).filter((id) => ours.has(id));
+    };
+    expect(await sessionsOf('SIEGE')).toEqual([ofSiege!.id]);
+    expect(await sessionsOf('PARQUET')).toEqual([ofParquet!.id]);
+
+    // no other scenario gives a suite to an observation of a session of 2022
+    const yearsOf = async (formation: 'PARQUET' | 'SIEGE') => {
+      const { data } = await agent.observations.listFollowedUpObservationSessionYears({
+        query: { formation },
+        throwOnError: true,
+      });
+      return data.items.filter(({ year }) => year === 2022);
+    };
+    expect(await yearsOf('SIEGE')).toEqual([{ year: 2022 }]);
+    expect(await yearsOf('PARQUET')).toEqual([]);
   });
 
   test('should track a bloc of observations', async ({ agent, expect, sessions }) => {
@@ -827,7 +882,7 @@ async function listOf(
   query?: { trackingStatuses?: string },
 ) {
   const { data } = await agent.observations.listFollowedUpObservations({
-    query: { search: observant.lastName, ...query },
+    query: { formation: 'PARQUET', search: observant.lastName, ...query },
     throwOnError: true,
   });
   return data.items.filter((item) => item.observation.observant.id === observant.id);

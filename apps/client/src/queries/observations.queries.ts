@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { ObservationBlockTrackingStatusEnum } from '@/shared/enums/observation-block-tracking-status.enum';
 import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
 import { multipartJson } from '@/utils/multipart-json';
@@ -41,6 +42,7 @@ export type FollowedUpObservationsSorting = [{ desc: boolean; id: 'dateReception
 
 type FollowedUpObservationsFilters = {
   followUps: string[];
+  formation: FormationEnum;
   search: string;
   sessionStatuses: SessionStatus[];
   sessionYears: string[];
@@ -55,7 +57,8 @@ export const observationKeys = {
   followedUp: () => ['observations', 'followedUp'] as const,
   followedUpList: (filters: FollowedUpObservationsFilters) =>
     [...observationKeys.followedUp(), filters] as const,
-  followedUpSessionYears: () => [...observationKeys.followedUp(), 'sessionYears'] as const,
+  followedUpSessionYears: (formation: FormationEnum) =>
+    [...observationKeys.followedUp(), 'sessionYears', formation] as const,
   /** the list and the count of the observations tab, both stale once an observation of the session changes */
   session: (props: { sessionId: string }) => ['observations', 'session', props] as const,
   sessionCount: (props: { sessionId: string }) => [...observationKeys.session(props), 'count'] as const,
@@ -185,6 +188,7 @@ export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObserv
       const { data = null } = await $api.observations.listFollowedUpObservations({
         query: {
           followUps: filters.followUps.length ? filters.followUps.join(',') : undefined,
+          formation: filters.formation,
           limit: SESSION_OBSERVATIONS_PAGE_SIZE,
           page: pageParam,
           search: filters.search || undefined,
@@ -204,13 +208,16 @@ export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObserv
     }),
   });
 
-export const getFollowedUpObservationSessionYearsQueryOptions = () =>
+export const getFollowedUpObservationSessionYearsQueryOptions = (formation: FormationEnum) =>
   ({
     queryFn: async () => {
-      const { data } = await $api.observations.listFollowedUpObservationSessionYears({ throwOnError: true });
+      const { data } = await $api.observations.listFollowedUpObservationSessionYears({
+        query: { formation },
+        throwOnError: true,
+      });
       return data;
     },
-    queryKey: observationKeys.followedUpSessionYears(),
+    queryKey: observationKeys.followedUpSessionYears(formation),
   }) as const;
 
 export function useCreateObservationMutation() {
