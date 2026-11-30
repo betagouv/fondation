@@ -144,8 +144,8 @@ export function TargetCourtsPicker(props: {
               {props.guidelinesAdaptations.includes(court.id) ? (
                 // a div rather than the paragraph of the DSFR tag: the tooltip holds a block
                 <div className={clsx(cx('fr-tag'), 'gap-1.5')}>
-                  {court.label}
                   <GuidelinesAdaptationBadge />
+                  {court.label}
                 </div>
               ) : (
                 <Tag>{court.label}</Tag>

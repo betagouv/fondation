@@ -354,7 +354,7 @@ export function CallForApplicationsModal(props: {
         <form className="fr-mt-6v flex flex-col gap-8" id={formId} onSubmit={submit}>
           {props.edited && (
             <p className="fr-mb-0">
-              <FormattedMessage defaultMessage="Les valeurs actuelles seront remplacées et ne seront pas conservées." />
+              <FormattedMessage defaultMessage="Les valeurs actuelles seront remplacées sans être conservées" />
             </p>
           )}
           <CallForApplicationsFields
