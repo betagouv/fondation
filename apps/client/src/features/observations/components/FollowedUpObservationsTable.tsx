@@ -264,25 +264,28 @@ export function FollowedUpObservationsTable(props: {
         )}
       {props.filtersSlot &&
         createPortal(
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            {/* a basis rather than the content's width: the filters wrap beside the search before it drops below them */}
-            <div className="flex flex-[1_1_30rem] flex-wrap items-center gap-4">
-              <DataTableFilters table={table} />
-              <ToggleSwitch
-                checked={isInProgressOnly}
-                classes={{ label: 'flex-nowrap grow whitespace-nowrap before:mr-3!' }}
-                label={<FormattedMessage defaultMessage="Afficher uniquement les suivis en cours" />}
-                labelPosition="right"
-                onChange={setInProgressOnly}
-                showCheckedHint={false}
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              {/* a basis rather than the content's width: the filters wrap beside the search before it drops below them */}
+              <div className="flex-[1_1_30rem]">
+                <DataTableFilters table={table} />
+              </div>
+              <SearchInput
+                className="ml-auto w-72"
+                onChange={search.onChange}
+                onClear={search.clear}
+                placeholder={intl.formatMessage({ defaultMessage: 'Rechercher un observant' })}
+                value={search.value}
               />
             </div>
-            <SearchInput
-              className="ml-auto w-72"
-              onChange={search.onChange}
-              onClear={search.clear}
-              placeholder={intl.formatMessage({ defaultMessage: 'Rechercher un observant' })}
-              value={search.value}
+            {/* on its own line: checking it adds a count to "Statut de suivi", which would push it to the next line */}
+            <ToggleSwitch
+              checked={isInProgressOnly}
+              classes={{ label: 'flex-nowrap whitespace-nowrap before:mr-3!' }}
+              label={<FormattedMessage defaultMessage="Afficher uniquement les suivis en cours" />}
+              labelPosition="right"
+              onChange={setInProgressOnly}
+              showCheckedHint={false}
             />
           </div>,
           props.filtersSlot,
