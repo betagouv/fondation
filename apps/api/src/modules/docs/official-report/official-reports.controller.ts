@@ -18,6 +18,7 @@ import {
 import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
 import { FILE_MIME_TYPES } from '../../framework/files';
 import { AuthedUser, HasRole } from '../../simple-auth';
 import {
@@ -43,6 +44,9 @@ import { DetailedOfficialReportMetadataDto } from './infrastructure/queries/deta
 import { DetailedSessionOfficialReportDto } from './infrastructure/queries/details-session-official-report.query';
 import { OfficialReportsService } from './official-reports.service';
 
+// one save of the document sends a request per block changed: the line of the day groups them
+const OFFICIAL_REPORT_OF_ROUTE = documentOfRoute('OFFICIAL_REPORT', 'officialReportId');
+
 @ApiTags('Docs')
 @Controller('/api/docs/v1')
 @UseInterceptors(OfficialReportsFilter)
@@ -66,6 +70,7 @@ export class OfficialReportsController {
   @Post('/sessions/:sessionId/official-reports')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ type: CreatedOfficialReportDto, status: HttpStatus.CREATED })
+  @LogAction('DOCUMENT_CREATED', createdDocument('OFFICIAL_REPORT'))
   createOfficialReport(
     @Param('sessionId') sessionId: string,
     @AuthedUser() authUser: { id: string },
@@ -135,6 +140,7 @@ export class OfficialReportsController {
   @Put('/official-reports/:officialReportId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_METADATA_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   async updateOfficialReport(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -157,6 +163,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/official-reports/:officialReportId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_VALIDATED', OFFICIAL_REPORT_OF_ROUTE)
   validateOfficialReport(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -167,6 +174,8 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/draft')
   @HttpCode(HttpStatus.NO_CONTENT)
+  // going back to the validated content is the last change of the content
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   discardOfficialReportDraft(@Param('officialReportId') officialReportId: string): Promise<void> {
     return this.officialReports.discardOfficialReportDraft({ id: officialReportId });
   }
@@ -185,6 +194,7 @@ export class OfficialReportsController {
   @Patch('/official-reports/:officialReportId/blocks/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   editOfficialReportIntro(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -201,6 +211,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportIntro(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -212,6 +223,7 @@ export class OfficialReportsController {
   @Patch('/official-reports/:officialReportId/blocks/conclusion')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   editOfficialReportConclusion(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -228,6 +240,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/conclusion')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportConclusion(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -243,6 +256,7 @@ export class OfficialReportsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   editOfficialReportSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -262,6 +276,7 @@ export class OfficialReportsController {
   @Delete('/official-reports/:officialReportId/blocks/:outcome/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -280,6 +295,7 @@ export class OfficialReportsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   editOfficialReportSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -299,6 +315,7 @@ export class OfficialReportsController {
   @Delete('/official-reports/:officialReportId/blocks/:outcome/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -315,6 +332,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportFile(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -331,6 +349,7 @@ export class OfficialReportsController {
   @Patch('/official-reports/:officialReportId/blocks/files/:nominationFileId/note')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: EditedOfficialReportFileNoteDto })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   editOfficialReportFileNote(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -348,6 +367,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId/note')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   deleteOfficialReportFileNote(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -363,6 +383,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId/note/edition')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
   resetOfficialReportFileNote(
     @AuthedUser() authUser: { id: string },
     @Param('officialReportId') officialReportId: string,
@@ -378,6 +399,7 @@ export class OfficialReportsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/official-reports/:officialReportId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_DELETED', OFFICIAL_REPORT_OF_ROUTE, { removesTarget: true })
   async deleteOfficialReport(@Param('officialReportId') officialReportId: string): Promise<void> {
     await this.officialReports.deleteOfficialReport({ id: officialReportId });
   }

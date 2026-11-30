@@ -13,10 +13,10 @@ describe('LoggedAction', () => {
   });
 
   it('keeps the actions of a kind', () => {
-    expect(filteredActions({ actions: [], kinds: ['VALIDATION'] })).toEqual([
-      'SESSION_VALIDATED',
-      'AFFECTATIONS_PUBLISHED',
-      'SESSION_ARCHIVED',
+    expect(filteredActions({ actions: [], kinds: ['DELETION'] })).toEqual([
+      'SESSION_DELETED',
+      'OBSERVATION_DELETED',
+      'DOCUMENT_DELETED',
     ]);
   });
 

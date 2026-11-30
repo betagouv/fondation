@@ -1,0 +1,19 @@
+import { format } from 'date-fns';
+
+import type { DateOnly } from '../../../../utils/date-only';
+
+/** How the action log names a document of a session, with the date of its meeting, or a notice, with its date */
+export function documentLabel(document: {
+  date: DateOnly;
+  type: 'AGENDA' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
+}): string {
+  const date = format(document.date.toLocalStartOfDay(), 'dd/MM/yyyy');
+  switch (document.type) {
+    case 'AGENDA':
+      return `Ordre du jour · séance du ${date}`;
+    case 'OFFICIAL_REPORT':
+      return `Procès-verbal · séance du ${date}`;
+    case 'PRESENTATION_PLAN':
+      return `Notice de restitution du ${date}`;
+  }
+}

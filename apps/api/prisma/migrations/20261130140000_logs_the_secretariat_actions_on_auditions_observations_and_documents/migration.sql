@@ -1,0 +1,20 @@
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'AGENDA_FILES_UPDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'AUDITION_ADDED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'AUDITION_DATE_DEFINED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'AUDITIONS_PUBLISHED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'DOCUMENT_CONTENT_UPDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'DOCUMENT_CREATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'DOCUMENT_DELETED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'DOCUMENT_METADATA_UPDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'DOCUMENT_VALIDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'NOMINATION_FILE_COMMENT_DEFINED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'OBSERVATION_ADDED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'OBSERVATION_DELETED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'OBSERVATION_UPDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'PRESENTATION_PLAN_PRESENTED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'SESSION_COMMENT_UPDATED';
+
+ALTER TYPE "identity_and_access_context"."action_target_type_enum" ADD VALUE 'AGENDA';
+ALTER TYPE "identity_and_access_context"."action_target_type_enum" ADD VALUE 'OBSERVATION';
+ALTER TYPE "identity_and_access_context"."action_target_type_enum" ADD VALUE 'OFFICIAL_REPORT';
+ALTER TYPE "identity_and_access_context"."action_target_type_enum" ADD VALUE 'PRESENTATION_PLAN';

@@ -41,11 +41,18 @@ Le journal n'est pas un registre de preuve : il sert au contrôle et au support.
   `nomination_file_id` pour le filtre par session) : la ligne survit à sa cible. Les libellés se
   calculent à la lecture, par les services propriétaires des cibles, y compris pour une session
   supprimée.
+- Les routes d'un ordre du jour ou d'un procès-verbal ne nomment que le document : l'intercepteur
+  demande sa session au module des documents avant d'écrire la ligne, une requête de plus par
+  action. Une notice de restitution, qui peut rassembler plusieurs sessions, n'en garde aucune : le
+  filtre par session ne la montre pas. La suppression d'un document emporte le lien vers sa
+  session : `@LogAction(…, { removesTarget: true })` fait lire la cible avant la route, et la ligne
+  n'est écrite qu'une fois la route réussie. Une cible introuvable avant une route qui échoue ne
+  part pas dans Sentry : la route répond déjà par une erreur.
 - Les personnes ont une clé étrangère `Restrict` : un compte se désactive, il ne se supprime pas.
-- Une colonne `group_key`, unique et nulle hors des modifications continues, ramènera à une ligne
-  par jour les enregistrements automatiques (rapport, contenu d'un document) : (personne,
-  administrateur, action, cible, jour à Paris). Elle répète des colonnes, en échange d'un `upsert`
-  Prisma plutôt que d'un index partiel écrit en SQL.
+- Une colonne `group_key`, unique et nulle hors des modifications continues, ramène à une ligne
+  par jour les enregistrements automatiques (commentaire de session, contenu d'un document, puis
+  rapport) : (personne, administrateur, action, cible, jour à Paris). Elle répète des colonnes, en
+  échange d'un `upsert` Prisma plutôt que d'un index partiel écrit en SQL.
 - Une commande `action-log-purge`, lancée chaque nuit par le cron de Scalingo, supprime les lignes
   de plus d'un an.
 
@@ -67,4 +74,6 @@ Le journal n'est pas un registre de preuve : il sert au contrôle et au support.
   convention `Propagation.Mandatory` des écritures entre modules.
 - Une action d'une route sans `@LogAction` n'apparaît pas : chaque nouvelle action passe par une
   valeur de `LoggedAction`, que le test oblige à déclarer.
-- Les libellés montrent les valeurs actuelles de la cible, pas celles du jour de l'action.
+- Les libellés montrent les valeurs actuelles de la cible, pas celles du jour de l'action. Une
+  observation se distingue des autres observations de son dossier par son observant ; supprimée,
+  elle part avec lui de la base et ne se dit plus que par son dossier.

@@ -20,7 +20,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../../utils/date-only';
-import { LogAction, pathParam, targetOfNominationFiles } from '../../action-log';
+import { LogAction, pathParam, targetOfNominationFiles, targetOfPathWhen } from '../../action-log';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
@@ -155,6 +155,7 @@ export class SessionController {
   @Put('/:sessionId/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('SESSION_COMMENT_UPDATED')
   writeSessionComment(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Body() body: WriteSessionCommentDto,
@@ -261,6 +262,7 @@ export class SessionController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/:sessionId/auditions/publications')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('AUDITIONS_PUBLISHED')
   async publishSessionAuditions(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -428,6 +430,7 @@ export class SessionController {
   @Patch('/:sessionId/files/:nominationFileId/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('NOMINATION_FILE_COMMENT_DEFINED')
   async updateNominationFileComment(
     @Param('sessionId') sessionId: string,
     @Param('nominationFileId') nominationFileId: string,
@@ -514,6 +517,8 @@ export class SessionController {
   @Put('/:sessionId/files/:nominationFileId/audition/request')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  // withdrawing an audition is not one of the actions logged
+  @LogAction('AUDITION_ADDED', targetOfPathWhen((body) => (body as UpdateAuditionRequestDto).requested))
   async updateNominationFileAuditionRequest(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -533,6 +538,7 @@ export class SessionController {
   @Put('/:sessionId/files/:nominationFileId/audition/schedule')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @LogAction('AUDITION_DATE_DEFINED')
   async updateNominationFileAuditionDate(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId') sessionId: string,

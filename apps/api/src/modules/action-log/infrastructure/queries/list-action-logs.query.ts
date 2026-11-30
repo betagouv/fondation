@@ -4,12 +4,14 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import { fullname } from '../../../../utils/user.util';
+import { DocsService } from '../../../docs/docs.service';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { paginate, type Pagination } from '../../../framework/pagination';
+import { ObservationService } from '../../../observation/observation.service';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { type ActionLogPeriod, DEFAULT_ACTION_LOG_PERIOD, periodStart } from '../../domain/action-log-period';
-import { type ActionTarget, describeTarget } from '../../domain/action-target';
+import { type ActionTarget, describeTarget, targetIdOf } from '../../domain/action-target';
 import {
   type ActionKind,
   filteredActions,
@@ -36,6 +38,10 @@ export class ListActionLogsQuery {
     private readonly db: Db,
     @Inject(forwardRef(() => TransparenceService))
     private readonly transparence: TransparenceService,
+    @Inject(forwardRef(() => DocsService))
+    private readonly docs: DocsService,
+    @Inject(forwardRef(() => ObservationService))
+    private readonly observations: ObservationService,
   ) {}
 
   @Transactional()
@@ -71,22 +77,42 @@ export class ListActionLogsQuery {
     });
 
     const targets = lines.map(targetOf);
+    const idsOf = (types: readonly ActionTarget['type'][]) =>
+      targets.flatMap((target) => (types.includes(target.type) ? [targetIdOf(target)] : []));
     const sessions = await this.transparence.internalFindSessionLabels({
-      sessionIds: targets.flatMap((target) => (target.type === 'SESSION' ? [target.sessionId] : [])),
+      sessionIds: targets.flatMap((target) =>
+        target.type === 'SESSION' || target.type === 'AGENDA' || target.type === 'OFFICIAL_REPORT'
+          ? [target.sessionId]
+          : [],
+      ),
     });
     const nominationFiles = await this.transparence.internalFindNominationFileLabels({
       nominationFileIds: targets.flatMap((target) =>
-        target.type === 'NOMINATION_FILE' ? [target.nominationFileId] : [],
+        target.type === 'NOMINATION_FILE' || target.type === 'OBSERVATION' ? [target.nominationFileId] : [],
       ),
+    });
+    const documents = await this.docs.internalFindDocumentLabels({
+      agendaIds: idsOf(['AGENDA']),
+      officialReportIds: idsOf(['OFFICIAL_REPORT']),
+      presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
+    });
+    const observants = await this.observations.internalFindObservantNames({
+      observationIds: idsOf(['OBSERVATION']),
     });
 
     return paginate({
       items: lines.map((line, index) => {
         const target = targets[index]!;
-        const found =
-          target.type === 'SESSION'
-            ? sessions.get(target.sessionId)
-            : nominationFiles.get(target.nominationFileId);
+        const found = {
+          document: documents.get(line.targetId),
+          observant: observants.get(line.targetId),
+          owner:
+            target.type === 'NOMINATION_FILE' || target.type === 'OBSERVATION'
+              ? nominationFiles.get(target.nominationFileId)
+              : 'sessionId' in target
+                ? sessions.get(target.sessionId)
+                : undefined,
+        };
 
         return {
           id: line.id,
@@ -113,13 +139,26 @@ function targetOf(line: {
   targetId: string;
   targetType: ActionTarget['type'];
 }): ActionTarget {
+  const sessionId = () => assertIsDefined(line.sessionId, `the action on ${line.targetId} has no session`);
+
   switch (line.targetType) {
+    case 'AGENDA':
+    case 'OFFICIAL_REPORT':
+      return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
     case 'NOMINATION_FILE':
+      return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
+    case 'OBSERVATION':
       return {
-        nominationFileId: line.targetId,
-        sessionId: assertIsDefined(line.sessionId, `the action on ${line.targetId} has no session`),
-        type: 'NOMINATION_FILE',
+        nominationFileId: assertIsDefined(
+          line.nominationFileId,
+          `the observation ${line.targetId} has no file`,
+        ),
+        observationId: line.targetId,
+        sessionId: sessionId(),
+        type: 'OBSERVATION',
       };
+    case 'PRESENTATION_PLAN':
+      return { documentId: line.targetId, type: 'PRESENTATION_PLAN' };
     case 'SESSION':
       return { sessionId: line.targetId, type: 'SESSION' };
   }

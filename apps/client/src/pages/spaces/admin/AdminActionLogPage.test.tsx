@@ -147,6 +147,28 @@ describe('AdminActionLogPage', () => {
     );
   });
 
+  it.each([
+    {
+      href: `/secretariat-general/gds/session/${SESSION_ID}/docs/ordre-du-jour/document-1/validation`,
+      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'AGENDA' as const },
+    },
+    {
+      href: `/secretariat-general/gds/session/${SESSION_ID}/docs/pv/document-1/validation`,
+      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'OFFICIAL_REPORT' as const },
+    },
+    {
+      href: '/secretariat-general/gds/restitutions/document-1/validation',
+      page: { documentId: 'document-1', type: 'PRESENTATION_PLAN' as const },
+    },
+  ])('opens the $page.type a line is about', async ({ href, page }) => {
+    stubFilters();
+    const target = { label: 'Document de séance', page };
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed([line({ target })]));
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: target.label })).toHaveAttribute('href', href);
+  });
+
   it('tells the list could not be loaded rather than that nothing happened', async () => {
     stubFilters();
     vi.spyOn($api.actionLogs, 'listActionLogs').mockRejectedValue(new Error('503'));

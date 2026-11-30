@@ -88,4 +88,19 @@ export class NominationFileObservationsFinder {
 
     return byNominationFileId;
   }
+
+  /** The name of the magistrat who sent each observation found */
+  async observantNames(query: { observationIds: readonly string[] }): Promise<Map<string, string>> {
+    assertPgParams(query.observationIds);
+
+    const observations = await this.db.tx.observation.findMany({
+      select: {
+        id: true,
+        magistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+      } satisfies Prisma.ObservationSelect,
+      where: { id: { in: [...query.observationIds] } },
+    });
+
+    return new Map(observations.map(({ id, magistrat }) => [id, magistratFullName(magistrat)]));
+  }
 }
