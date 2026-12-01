@@ -22,7 +22,8 @@ test.override('baseUrl', async ({}, { onCleanup }) => {
 
 test(
   'should hold the departures of an incomplete extraction and read it again',
-  { timeout: 40_000 },
+  // its own api starts (30 s at most in CI), then four waits of `waitFor`
+  { timeout: 90_000 },
   async ({ admin, expect, lolfi, sql }) => {
     // the tests before left active magistrats that none of these archives holds
     await sql`update data_administration_context.magistrat set status = 'INACTIVE'`;

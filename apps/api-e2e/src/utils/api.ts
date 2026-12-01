@@ -92,12 +92,13 @@ export async function startApi(
       resolve(value);
     };
 
-    const signal = AbortSignal.timeout(process.env.CI ? 30_000 : 10_000);
+    const timeout = process.env.CI ? 30_000 : 10_000;
+    const signal = AbortSignal.timeout(timeout);
     signal.addEventListener('abort', () => {
       if (alreadyResolved) return;
 
       kill();
-      reject(new Error('API server did not start within 10s'));
+      reject(new Error(`API server did not start within ${timeout / 1000} s`));
     });
 
     server.stdout?.on('data', makeOnData('stdout', resolveAndRemoveTimeout));
