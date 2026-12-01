@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { delay, http, HttpResponse } from 'msw';
 
 import { PageStory } from '@/shared/storybook/PageStory';
+import { STORY_USERS } from '@/shared/storybook/story-users';
 import { clock } from '@/utils/clock';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedMemberSessionsDto } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
 
 import { MemberHomePage } from './MemberHomePage';
 
@@ -56,15 +58,27 @@ type Moment = keyof typeof MOMENTS;
 // beforeEach only runs once: the controls reach the handler through this value
 let response: Response = 'sessions';
 
-function MemberHomePageStory(props: { moment: Moment; response: Response }) {
+const FORMATIONS = ['SIEGE', 'PARQUET'] as const;
+
+function MemberHomePageStory(props: {
+  formation: (typeof FORMATIONS)[number];
+  moment: Moment;
+  response: Response;
+}) {
   response = props.response;
   clock.now = () => new Date(2026, 10, 20, MOMENTS[props.moment]);
 
   return (
     <PageStory
-      key={`${props.moment}-${props.response}`}
+      key={`${props.formation}-${props.moment}-${props.response}`}
       location={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
       path={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
+      seed={(client) =>
+        client.setQueryData(authKeys.introspectSession(), {
+          ...STORY_USERS.member,
+          formation: props.formation,
+        })
+      }
       view="member"
     >
       <MemberHomePage />
@@ -73,8 +87,9 @@ function MemberHomePageStory(props: { moment: Moment; response: Response }) {
 }
 
 const meta = {
-  args: { moment: 'day', response: 'sessions' },
+  args: { formation: 'SIEGE', moment: 'day', response: 'sessions' },
   argTypes: {
+    formation: { control: 'inline-radio', options: FORMATIONS },
     moment: { control: 'inline-radio', name: 'time of day', options: Object.keys(MOMENTS) },
     response: { control: 'inline-radio', name: 'API response', options: Object.keys(RESPONSES) },
   },
@@ -96,7 +111,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Accueil du membre. Il est salué d'un « Bonjour » de 6 h à 18 h, d'un « Bonsoir » sinon, et choisit le pouvoir de proposition (le CSM est en construction). Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport, et « Vos dossiers » ouvre la session sur ses seuls dossiers. L'interrupteur ne garde que ces sessions et disparaît quand aucune session n'est en cours.",
+          'Accueil du membre. Il est salué d\'un "Bonjour" de 6 h à 18 h et d\'un "Bonsoir" sinon. S\'il est du siège, il choisit le pouvoir de proposition (le CSM est en construction). Le CSM ne propose aucun magistrat du parquet. Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport et "Vos dossiers" ouvre la session sur ses seuls dossiers. L\'interrupteur ne garde que ces sessions et disparaît quand aucune session n\'est en cours.',
       },
     },
     layout: 'fullscreen',
