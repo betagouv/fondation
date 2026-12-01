@@ -29,6 +29,8 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
   DEADLINE: always('la date limite'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
+  POSITION_PRECISION: always('la précision des postes profilés'),
+  PROFILED_POSITIONS: always('les postes profilés'),
   PUBLISHED_ON: always('la date de publication'),
   TARGET_COURTS: always('les juridictions cibles'),
   TARGET_POSITIONS: always('les postes cibles'),
@@ -57,6 +59,11 @@ const LIST_WORDS: Partial<
     added: "à l'adaptation aux lignes directrices de gestion",
     count: "juridictions pour l'adaptation aux lignes directrices de gestion",
     removed: "de l'adaptation aux lignes directrices de gestion",
+  },
+  PROFILED_POSITIONS: {
+    added: 'aux postes profilés',
+    count: 'postes profilés',
+    removed: 'des postes profilés',
   },
   TARGET_COURTS: {
     added: 'aux juridictions cibles',
@@ -110,6 +117,7 @@ export function callForApplicationsHistoryChangesOf(
       // both ways a list of targets goes without saying unless another list changed too
       const both =
         changed.field !== 'GUIDELINES_ADAPTATION' &&
+        changed.field !== 'PROFILED_POSITIONS' &&
         added.length > 0 &&
         removed.length > 0 &&
         listsWithItems === 1;

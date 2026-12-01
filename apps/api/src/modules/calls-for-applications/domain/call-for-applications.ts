@@ -101,6 +101,25 @@ export function targetPositionOf(id: CourtOfCassationPosition) {
   return { id, label: COURT_OF_CASSATION_POSITION_TITLES[id].man };
 }
 
+export const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
+  'AUDITOR_FIRST_GRADE',
+  'AUDITOR_SECOND_GRADE',
+  'COUNSELLOR',
+  'REFERENDARY_COUNSELLOR',
+];
+
+export const POSITION_PRECISION_MAX_LENGTH = 500;
+
+/** a targeted position whose duties the call details in its document */
+export type ProfiledPosition = { position: CourtOfCassationPosition; precision: string | null };
+
+/** each profiled position once in the order of the hierarchy */
+function profiledInHierarchy(profiled: readonly ProfiledPosition[]): ProfiledPosition[] {
+  return sortedByHierarchy(profiled.map(({ position }) => position)).map((position) =>
+    profiled.findLast((item) => item.position === position)!,
+  );
+}
+
 const NAMED_TARGETS_MAX = 3;
 
 /** a few names then the count of the others: "A, B, C et 37 autres" */
@@ -113,6 +132,12 @@ function shortList(labels: readonly string[]): string {
 
 export function guidelinesAdaptationsLabelOf(courts: readonly { label: string }[]): string | null {
   return courts.length === 0 ? null : shortList(courts.map(({ label }) => label));
+}
+
+export function profiledPositionsLabelOf(positions: readonly CourtOfCassationPosition[]): string | null {
+  return positions.length === 0
+    ? null
+    : shortList(positions.map((position) => COURT_OF_CASSATION_POSITION_TITLES[position].man));
 }
 
 export function targetLabelOf(call: {
@@ -146,6 +171,8 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'TARGET_COURTS',
   'GUIDELINES_ADAPTATION',
   'TARGET_POSITIONS',
+  'PROFILED_POSITIONS',
+  'POSITION_PRECISION',
   'PUBLISHED_ON',
   'DEADLINE',
   'COMMENT',
@@ -196,6 +223,7 @@ export class DeadlineBeforePublication extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
 export class PublishedCallLocked extends Error {}
+export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
 
 type Metadata = {
@@ -203,6 +231,7 @@ type Metadata = {
   deadline: DateOnly | null;
   /** the targeted courts for which a specific call waives the time on the current post the management guidelines ask */
   guidelinesAdaptations: readonly string[];
+  profiledPositions: readonly ProfiledPosition[];
   publishedOn: DateOnly | null;
   /** the ids of the courts in the referential */
   targetCourts: readonly string[];
@@ -244,10 +273,17 @@ function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCou
     targetCourts.includes(court),
   );
 
+  const profiledPositions = profiledInHierarchy(metadata.profiledPositions)
+    .filter(({ position }) => targetPositions.includes(position))
+    .map(({ position, precision }) => ({ position, precision: precision?.trim() || null }));
+  if (profiledPositions.some(({ position }) => !PROFILABLE_POSITIONS.includes(position)))
+    throw new UnprofilablePosition();
+
   return {
     ...metadata,
     comment: metadata.comment?.trim() || null,
     guidelinesAdaptations,
+    profiledPositions,
     targetCourts,
     targetPositions,
   };
@@ -272,6 +308,22 @@ function listChangeOf<T>({ added, removed }: AddedAndRemoved<T>): CallForApplica
 
 const NO_VALUE: ChangedValues = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
+/** what became of the precisions of the positions profiled before and after (null when none changed) */
+function precisionChangeOf(
+  before: readonly ProfiledPosition[],
+  after: readonly ProfiledPosition[],
+): CallForApplicationsFieldChange | null {
+  const changes = new Set(
+    after.flatMap(({ position, precision }) => {
+      const previous = before.find((profiled) => profiled.position === position);
+      const change = previous && valueChangeOf(previous.precision, precision, (a, b) => a === b);
+      return change ? [change] : [];
+    }),
+  );
+  if (changes.size > 1) return 'CHANGED';
+  return [...changes][0] ?? null;
+}
+
 function changedFields(
   before: Metadata,
   after: Metadata,
@@ -279,6 +331,7 @@ function changedFields(
     adaptations: AddedAndRemoved<string>;
     courts: AddedAndRemoved<string>;
     positions: AddedAndRemoved<CourtOfCassationPosition>;
+    profiled: AddedAndRemoved<CourtOfCassationPosition>;
   },
 ): CallForApplicationsChangedField[] {
   const isSame = <T>(a: T, b: T) => a === b;
@@ -295,6 +348,11 @@ function changedFields(
     COMMENT: { ...NO_VALUE, change: valueChangeOf(before.comment, after.comment, isSame) },
     DEADLINE: dates(before.deadline, after.deadline),
     GUIDELINES_ADAPTATION: { ...NO_VALUE, change: listChangeOf(targets.adaptations) },
+    POSITION_PRECISION: {
+      ...NO_VALUE,
+      change: precisionChangeOf(before.profiledPositions, after.profiledPositions),
+    },
+    PROFILED_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.profiled) },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
     TARGET_COURTS: { ...NO_VALUE, change: listChangeOf(targets.courts) },
     TARGET_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.positions) },
@@ -331,6 +389,7 @@ export class CallForApplicationsUpdated {
     readonly metadata: Metadata,
     /** the positions of the Cour de cassation added and removed */
     readonly positions: AddedAndRemoved<CourtOfCassationPosition>,
+    readonly profiled: AddedAndRemoved<CourtOfCassationPosition>,
   ) {}
 }
 
@@ -364,6 +423,7 @@ export class CallForApplications {
     return new CallForApplications(id, status, {
       ...metadata,
       guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
+      profiledPositions: profiledInHierarchy(metadata.profiledPositions),
       targetCourts: uniqueCourts(metadata.targetCourts),
       targetPositions: sortedByHierarchy(metadata.targetPositions),
     });
@@ -396,10 +456,23 @@ export class CallForApplications {
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
     const courts = addedAndRemoved(this.metadata.targetCourts, metadata.targetCourts);
     const positions = addedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
-    const fields = changedFields(this.metadata, metadata, { adaptations, courts, positions });
+    const profiled = addedAndRemoved(
+      this.metadata.profiledPositions.map(({ position }) => position),
+      metadata.profiledPositions.map(({ position }) => position),
+    );
+    const fields = changedFields(this.metadata, metadata, { adaptations, courts, positions, profiled });
     if (fields.length > 0)
       this.#messages.push(
-        new CallForApplicationsUpdated(adaptations, actor.id, courts, fields, this.id, metadata, positions),
+        new CallForApplicationsUpdated(
+          adaptations,
+          actor.id,
+          courts,
+          fields,
+          this.id,
+          metadata,
+          positions,
+          profiled,
+        ),
       );
   }
 

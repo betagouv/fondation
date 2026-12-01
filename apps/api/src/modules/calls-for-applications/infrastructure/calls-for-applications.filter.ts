@@ -13,6 +13,7 @@ import {
   MissingTargetCourt,
   MissingTargetPosition,
   PublishedCallLocked,
+  UnprofilablePosition,
   UntargetableCourt,
 } from '../domain/call-for-applications';
 
@@ -34,6 +35,10 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             });
           if (err instanceof MissingTargetPosition)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
+          if (err instanceof UnprofilablePosition)
+            return new BadRequestException({
+              validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
+            });
           if (err instanceof PublishedCallLocked)
             return new ConflictException({
               validationError: 'Seul un administrateur peut modifier ou supprimer un appel publié',

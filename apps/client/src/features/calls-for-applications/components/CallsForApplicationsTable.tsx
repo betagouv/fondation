@@ -19,6 +19,7 @@ import {
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
+import { ProfiledPositionsBadge } from './ProfiledPositionsBadge';
 
 const h = createColumnHelper<CallForApplications>();
 
@@ -63,6 +64,12 @@ function useCallsForApplicationsColumns(props: {
             {row.original.guidelinesAdaptationsLabel && (
               <div className="mt-1 text-xs leading-4.5 text-(--text-mention-grey)">
                 <GuidelinesAdaptationBadge /> {row.original.guidelinesAdaptationsLabel}
+              </div>
+            )}
+            {row.original.profiledPositionsLabel && (
+              <div className="mt-1 text-xs leading-4.5 text-(--text-mention-grey)">
+                <ProfiledPositionsBadge profiledPositions={row.original.profiledPositions} />{' '}
+                {row.original.profiledPositionsLabel}
               </div>
             )}
           </div>

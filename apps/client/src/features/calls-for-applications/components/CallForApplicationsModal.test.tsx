@@ -15,6 +15,13 @@ import { CallForApplicationsModal } from './CallForApplicationsModal';
 const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
+  positionPrecisionMaxLength: 500,
+  profilablePositions: [
+    'AUDITOR_FIRST_GRADE',
+    'AUDITOR_SECOND_GRADE',
+    'COUNSELLOR',
+    'REFERENDARY_COUNSELLOR',
+  ],
   targetCourtTypes: [
     {
       courts: [
@@ -75,6 +82,8 @@ const SAVED = {
   guidelinesAdaptationsLabel: null,
   history: [],
   id: 'call-1',
+  profiledPositions: [],
+  profiledPositionsLabel: null,
   publishedOn: null,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
@@ -142,6 +151,7 @@ describe('CallForApplicationsModal', () => {
           comment: null,
           deadline: null,
           guidelinesAdaptations: [],
+          profiledPositions: [],
           publishedOn: null,
           targetCourts: [],
           targetPositions: [],
@@ -202,6 +212,7 @@ describe('CallForApplicationsModal', () => {
           comment: 'Postes vacants et créés',
           deadline: '2027-01-15',
           guidelinesAdaptations: [],
+          profiledPositions: [],
           publishedOn: '2026-12-01',
           targetCourts: [],
           targetPositions: [],
@@ -489,5 +500,80 @@ describe('CallForApplicationsModal', () => {
         body: expect.objectContaining({ targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' }),
       }),
     );
+  });
+
+  it('profiles a position picked with the precision of its duties and only one an auditor or a counsellor holds', async () => {
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await user.click(screen.getByRole('checkbox', { name: 'Premier président' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Auditeur 1er grade' }));
+    expect(screen.queryByRole('button', { name: 'Premier président profilé' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Conseiller profilé' }));
+    await user.click(screen.getByRole('button', { name: 'Auditeur 1er grade profilé' }));
+    await user.type(
+      screen.getByRole('textbox', { name: /^Conseiller ?Précision/ }),
+      '  chargé de mission à la première présidence ',
+    );
+    await user.click(screen.getByRole('checkbox', { name: 'Auditeur 1er grade' }));
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          profiledPositions: [
+            { position: 'COUNSELLOR', precision: 'chargé de mission à la première présidence' },
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('opens a call on the positions it profiles and saves one no longer profiled', async () => {
+    const update = vi
+      .spyOn($api.callsForApplications, 'updateCallForApplications')
+      .mockResolvedValue({ data: undefined } as never);
+    const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
+    renderModal({
+      ...SAVED,
+      profiledPositions: [{ position: counsellor, precision: 'affecté au service de documentation' }],
+      profiledPositionsLabel: 'Conseiller',
+      targetLabel: 'Conseiller',
+      targetPositions: [counsellor],
+      type: { id: 'CCASS', label: 'Cour de cassation' },
+    });
+    const user = userEvent.setup();
+    const profiled = await screen.findByRole('button', { name: 'Conseiller profilé' });
+
+    expect(profiled).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ })).toHaveValue(
+      'affecté au service de documentation',
+    );
+    await user.click(profiled);
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ profiledPositions: [] }) }),
+    );
+  });
+
+  it('gives back the precision of a position profiled again after a click by mistake', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
+    const profiled = screen.getByRole('button', { name: 'Conseiller profilé' });
+    await user.click(profiled);
+    await user.type(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ }), 'chargé de mission');
+    await user.click(profiled);
+    await user.click(profiled);
+
+    expect(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ })).toHaveValue('chargé de mission');
   });
 });

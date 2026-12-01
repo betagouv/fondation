@@ -30,6 +30,7 @@ import {
   sortedByHierarchy,
   sortedCourts,
   guidelinesAdaptationsLabelOf,
+  profiledPositionsLabelOf,
   targetCourtOf,
   targetLabelOf,
   targetPositionOf,
@@ -70,6 +71,7 @@ function changedItemsOf(
       fieldChange: CallForApplicationsFieldChange;
     }[];
     changedPositions: readonly {
+      field: CallForApplicationsField;
       fieldChange: CallForApplicationsFieldChange;
       position: CourtOfCassationPosition;
     }[];
@@ -83,11 +85,11 @@ function changedItemsOf(
           .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
       ).map((court) => ({ fieldChange: court.fieldChange, label: targetCourtOf(court).label })),
     );
-  if (field === 'TARGET_POSITIONS')
+  if (field === 'TARGET_POSITIONS' || field === 'PROFILED_POSITIONS')
     return addedAndRemovedOf(
       COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
         change.changedPositions
-          .filter((changed) => changed.position === position)
+          .filter((changed) => changed.field === field && changed.position === position)
           .map(({ fieldChange }) => ({ fieldChange, label: targetPositionOf(position).label })),
       ),
     );
@@ -127,7 +129,7 @@ export class ListCallsForApplicationsQuery {
             court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
           },
         },
-        targetPositions: { select: { position: true } },
+        targetPositions: { select: { position: true, precision: true, profiled: true } },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
     });
@@ -141,6 +143,12 @@ export class ListCallsForApplicationsQuery {
           createdOn: DateOnly.fromUtcDate(row.createdOn),
           deadline: DateOnly.fromOptionalUtcDate(row.deadline),
           guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+          profiledPositions: sortedByHierarchy(
+            row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
+          ).map((position) => ({
+            position,
+            precision: row.targetPositions.find((target) => target.position === position)?.precision ?? null,
+          })),
           publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
           targetCourts: courts.map(targetCourtOf),
           targetPositions: sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
@@ -174,7 +182,7 @@ export class ListCallsForApplicationsQuery {
             fieldChange: true,
           },
         },
-        changedPositions: { select: { fieldChange: true, position: true } },
+        changedPositions: { select: { field: true, fieldChange: true, position: true } },
         fields: {
           select: {
             dateAfter: true,
@@ -221,6 +229,13 @@ export class ListCallsForApplicationsQuery {
               ),
             })),
           id: call.id,
+          profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
+            position: targetPositionOf(position),
+            precision,
+          })),
+          profiledPositionsLabel: profiledPositionsLabelOf(
+            call.profiledPositions.map(({ position }) => position),
+          ),
           publishedOn: call.publishedOn?.toJson() ?? null,
           status: callForApplicationsStatusOf(call.status),
           targetCourts: call.targetCourts,
@@ -272,6 +287,12 @@ export class ListedCallsForApplicationsDto extends createPaginatedZodDto(
       }),
     ),
     id: z.uuid(),
+    /** the targeted positions whose duties the call details to fill the form of an update */
+    profiledPositions: z.array(
+      z.object({ position: targetPositionSchema, precision: z.string().nullable() }),
+    ),
+    /** under the target in the list (null without any profiled position) */
+    profiledPositionsLabel: z.string().nullable(),
     publishedOn: dateOnlyJsonSchema.nullable(),
     status: callForApplicationsStatusSchema,
     /** the courts picked to fill the form of an update */

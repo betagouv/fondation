@@ -12,6 +12,8 @@ import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation
 import {
   CALL_FOR_APPLICATIONS_TYPES,
   callForApplicationsTypeOptionOf,
+  POSITION_PRECISION_MAX_LENGTH,
+  PROFILABLE_POSITIONS,
   sortedCourts,
   TARGET_COURT_TYPES,
   TARGET_PICKS,
@@ -53,6 +55,8 @@ export class FindCallForApplicationsFormQuery {
     return {
       commentMaxLength: COMMENT_MAX_LENGTH,
       dateRange: TYPED_DATE_RANGE,
+      positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
+      profilablePositions: [...PROFILABLE_POSITIONS],
       targetCourtTypes: TARGET_COURT_TYPES.map((type) => ({
         courts: targetable.filter((court) => court.type === type),
         type: targetCourtTypeOptionOf(type),
@@ -68,6 +72,8 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
   z.object({
     commentMaxLength: z.number().int(),
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
+    positionPrecisionMaxLength: z.number().int(),
+    profilablePositions: z.array(z.enum(COURT_OF_CASSATION_POSITIONS)),
     /** the courts a specific call may target grouped by type */
     targetCourtTypes: z.array(
       z.object({

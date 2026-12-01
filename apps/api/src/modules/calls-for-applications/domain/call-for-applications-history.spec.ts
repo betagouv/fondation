@@ -63,6 +63,22 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
   });
 
+  it('names the positions an update profiled and the ones it no longer profiles', () => {
+    expect(
+      sentenceOf({
+        added: ['Conseiller référendaire'],
+        field: 'PROFILED_POSITIONS',
+        removed: ['Conseiller'],
+      }),
+    ).toBe(
+      'ajouté le conseiller référendaire aux postes profilés | retiré le conseiller des postes profilés',
+    );
+  });
+
+  it('tells a precision changed on the profiled positions', () => {
+    expect(sentenceOf({ field: 'POSITION_PRECISION' })).toBe('modifié la précision des postes profilés');
+  });
+
   it('names the courts added to the adaptation of the guidelines', () => {
     expect(
       sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ["Tribunal judiciaire d'Auch"] }),

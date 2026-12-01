@@ -56,6 +56,8 @@ function call(
     | 'comment'
     | 'guidelinesAdaptations'
     | 'guidelinesAdaptationsLabel'
+    | 'profiledPositions'
+    | 'profiledPositionsLabel'
     | 'targetCourts'
     | 'targetLabel'
     | 'targetPositions'
@@ -67,6 +69,8 @@ function call(
         | 'comment'
         | 'guidelinesAdaptations'
         | 'guidelinesAdaptationsLabel'
+        | 'profiledPositions'
+        | 'profiledPositionsLabel'
         | 'targetCourts'
         | 'targetLabel'
         | 'targetPositions'
@@ -78,6 +82,8 @@ function call(
     comment: null,
     guidelinesAdaptations: [],
     guidelinesAdaptationsLabel: null,
+    profiledPositions: [],
+    profiledPositionsLabel: null,
     targetCourts: [],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
@@ -111,6 +117,14 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-11-24T08:00:00.000Z', HELENE),
       ],
       id: 'call-ccass',
+      profiledPositions: [
+        {
+          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          precision:
+            'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
+        },
+      ],
+      profiledPositionsLabel: 'Conseiller',
       publishedOn: { day: 5, month: 1, year: 2027 },
       status: UNPUBLISHED,
       targetLabel: 'Premier président, Président de chambre et Conseiller',
@@ -249,6 +263,13 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
 const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
+  positionPrecisionMaxLength: 500,
+  profilablePositions: [
+    'AUDITOR_FIRST_GRADE',
+    'AUDITOR_SECOND_GRADE',
+    'COUNSELLOR',
+    'REFERENDARY_COUNSELLOR',
+  ],
   targetCourtTypes: [
     {
       courts: [COURTS['CA  AGEN'], COURTS['CA  LYON']],
@@ -420,7 +441,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés, avec le bouton de création au-dessus. Chaque ligne s'ouvre en modification, se supprime ou montre son historique. L'historique dit ce qui a été ajouté, retiré ou modifié avec les dates et les types d'avant et d'après, et nomme jusqu'à trois juridictions ou postes changés. Au-delà, une infobulle les liste. Sous la cible, la pastille LDG précède les juridictions pour lesquelles l'appel adapte les lignes directrices de gestion. Un appel publié ne se modifie plus que par un administrateur. La story ne filtre ni ne trie : c'est l'API qui le fait.",
+          "Les appels à candidatures en cours ou passés avec le bouton de création au-dessus. Chaque ligne s'ouvre en modification, se supprime ou montre son historique. L'historique dit ce qui a été ajouté, retiré ou modifié avec les dates et les types d'avant et d'après. Il nomme jusqu'à trois juridictions ou postes changés et une infobulle les liste au-delà. Sous la cible la pastille LDG précède les juridictions dont l'appel adapte les lignes directrices de gestion. La pastille Profilé précède les postes profilés et son infobulle donne la précision de chacun. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

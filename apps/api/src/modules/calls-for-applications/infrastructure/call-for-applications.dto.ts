@@ -10,6 +10,7 @@ import {
   CALL_FOR_APPLICATIONS_FIELD_CHANGES,
   CALL_FOR_APPLICATIONS_STATUSES,
   CALL_FOR_APPLICATIONS_TYPES,
+  POSITION_PRECISION_MAX_LENGTH,
   TARGET_COURT_TYPES,
 } from '../domain/call-for-applications';
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
@@ -44,6 +45,16 @@ const callForApplicationsForm = z.object({
   deadline: typedDateSchema.nullish(),
   /** the targeted courts of a specific call for which it waives the time in post the management guidelines ask */
   guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
+  /** the targeted positions whose duties the call details */
+  profiledPositions: z
+    .array(
+      z.object({
+        position: z.enum(COURT_OF_CASSATION_POSITIONS),
+        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
+      }),
+    )
+    .max(COURT_OF_CASSATION_POSITIONS.length)
+    .nullish(),
   publishedOn: typedDateSchema.nullish(),
   /** the ids of the courts in the referential (a few hundred at most) */
   targetCourts: z.array(z.string().max(100)).max(500).nullish(),

@@ -89,7 +89,7 @@ export function Modal(props: {
         <div
           className={clsx(
             'flex flex-col bg-(--background-lifted-grey) text-(--text-default-grey) shadow-(--lifted-shadow)',
-            props.fixedHeight ? 'h-[min(94dvh,42rem)]' : 'max-h-[94dvh]',
+            props.fixedHeight ? 'h-[94dvh]' : 'max-h-[94dvh]',
           )}
         >
           <div className="flex shrink-0 justify-end px-8 py-4">

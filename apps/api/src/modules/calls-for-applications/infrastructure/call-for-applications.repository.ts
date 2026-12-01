@@ -33,7 +33,7 @@ export class CallForApplicationsRepository {
         publishedOn: true,
         status: true,
         targetCourts: { select: { adaptsGuidelines: true, courtId: true } },
-        targetPositions: { select: { position: true } },
+        targetPositions: { select: { position: true, precision: true, profiled: true } },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id },
@@ -46,6 +46,9 @@ export class CallForApplicationsRepository {
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ courtId }) => courtId),
+      profiledPositions: call.targetPositions
+        .filter(({ profiled }) => profiled)
+        .map(({ position, precision }) => ({ position, precision })),
       publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
       targetCourts: call.targetCourts.map(({ courtId }) => courtId),
       targetPositions: call.targetPositions.map(({ position }) => position),
@@ -69,7 +72,7 @@ export class CallForApplicationsRepository {
         createdOn: message.createdOn.toDate(),
         id: message.id,
         targetCourts: { create: targetCourtsOf(message.metadata) },
-        targetPositions: { create: message.metadata.targetPositions.map((position) => ({ position })) },
+        targetPositions: { create: targetPositionsOf(message.metadata) },
       },
     });
     await this.journal('CREATED', message);
@@ -97,7 +100,7 @@ export class CallForApplicationsRepository {
     });
     await this.db.tx.callForApplicationsTargetPosition.deleteMany({ where: { callId: message.id } });
     await this.db.tx.callForApplicationsTargetPosition.createMany({
-      data: message.metadata.targetPositions.map((position) => ({ callId: message.id, position })),
+      data: targetPositionsOf(message.metadata).map((position) => ({ ...position, callId: message.id })),
     });
     await this.journal('UPDATED', message, {
       changedCourts: {
@@ -115,10 +118,18 @@ export class CallForApplicationsRepository {
         ],
       },
       changedPositions: {
-        create: itemChangesOf(message.positions).map(({ fieldChange, item }) => ({
-          fieldChange,
-          position: item,
-        })),
+        create: [
+          ...itemChangesOf(message.positions).map(({ fieldChange, item }) => ({
+            field: 'TARGET_POSITIONS' as const,
+            fieldChange,
+            position: item,
+          })),
+          ...itemChangesOf(message.profiled).map(({ fieldChange, item }) => ({
+            field: 'PROFILED_POSITIONS' as const,
+            fieldChange,
+            position: item,
+          })),
+        ],
       },
       fields: {
         create: message.fields.map(({ change, dateAfter, dateBefore, field, typeAfter, typeBefore }) => ({
@@ -166,6 +177,13 @@ function targetCourtsOf(metadata: CallForApplicationsCreated['metadata']) {
     adaptsGuidelines: metadata.guidelinesAdaptations.includes(courtId),
     courtId,
   }));
+}
+
+function targetPositionsOf(metadata: CallForApplicationsCreated['metadata']) {
+  return metadata.targetPositions.map((position) => {
+    const profiled = metadata.profiledPositions.find((item) => item.position === position);
+    return { position, precision: profiled?.precision ?? null, profiled: profiled !== undefined };
+  });
 }
 
 function columnsOf(metadata: CallForApplicationsCreated['metadata']) {
