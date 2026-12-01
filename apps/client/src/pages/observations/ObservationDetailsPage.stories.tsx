@@ -115,7 +115,7 @@ const meta = {
           canEdit: view === 'sg',
           canManageAttachments: view === 'sg',
           followUp: args.followUp,
-          followUpComment: view === 'sg' && args.followUp ? OBSERVATION.followUpComment : null,
+          followUpComment: args.followUp ? OBSERVATION.followUpComment : null,
           ...(args.isImpersonated ? IMPERSONATED : {}),
         }),
       ),

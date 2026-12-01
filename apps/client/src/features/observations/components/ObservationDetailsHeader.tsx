@@ -42,7 +42,9 @@ export function ObservationDetailsHeader(props: {
               followUp && <ObservationFollowUpTag followUp={followUp} />
             )}
             {followUpComment && (
-              <p className="fr-mt-2v fr-mb-0 fr-p-0 text-sm font-normal italic">{followUpComment}</p>
+              <p className="fr-mt-2v fr-mb-0 fr-p-0 text-sm font-normal whitespace-pre-line italic">
+                {followUpComment}
+              </p>
             )}
           </div>
         )

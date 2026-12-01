@@ -150,10 +150,7 @@ export class GetObservationDetailsQuery {
           size: file.sizeInBytes,
         })),
         followUp: observation.followUp,
-        followUpComment: ObservationFollowUp.commentSeenBy({
-          comment: observation.followUpComment,
-          role: query.role,
-        }),
+        followUpComment: observation.followUpComment,
         id: observation.id,
         isArchived: session.isArchived,
         memberComment: await this.memberCommentOf(observation.memberComments, {
