@@ -5,6 +5,7 @@ import z from 'zod';
 import { PrismaSeverityEnum } from '../../../../generated/prisma/enums';
 import { insertCandidatesRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
+import { unrecognisedCandidatureMessage } from '../../domain/unrecognised-candidature';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -100,13 +101,11 @@ export class LolfiCandidatsIngestor {
         const unknown = await this.db.tx.$queryRawTyped(insertCandidatesRawQuery(props.items));
 
         for (const u of unknown) {
-          if (!u.id) continue;
+          if (!u.id || u.unknownMagistratId === null) continue;
 
           messages.push({
             entityId: String(u.id),
-            // old LOLFI ids that LOLFIv2 will clean: the candidature is skipped, the import goes on
-            severity: 'WARNING',
-            text: `magistrat "${u.unknownMagistratId}" inconnu`,
+            ...unrecognisedCandidatureMessage({ unknownMagistratId: u.unknownMagistratId }),
           });
         }
       }
