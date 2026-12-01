@@ -1,23 +1,27 @@
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { matchPath, Outlet, useLocation } from 'react-router';
 
-import { CallsForApplicationsTable } from '@/features/calls-for-applications/components/CallsForApplicationsTable';
 import { CreateCallForApplicationsButton } from '@/features/calls-for-applications/components/CreateCallForApplicationsButton';
-import { UnrecognisedMagistratEmailsTable } from '@/features/magistrats/components/UnrecognisedMagistratEmailsTable';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import {
-  type CallsForApplicationsPeriod,
-  useCallsForApplicationsCountQuery,
-} from '@queries/calls-for-applications.queries';
+import { useCallsForApplicationsCountQuery } from '@queries/calls-for-applications.queries';
 import { useUnrecognisedMagistratEmailsCountQuery } from '@queries/magistrats.queries';
 
-function CallsForApplicationsPage(props: { tab: CallsForApplicationsPeriod | 'UNRECOGNISED_EMAILS' }) {
+import type { CallsForApplicationsOutletContext } from './calls-for-applications-outlet-context.type';
+
+// the title, the filters and the tabs stay in place from one tab to the other, the focus on the tab with them
+export function CallsForApplicationsPage() {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
+  const { pathname } = useLocation();
+  const isUnrecognisedEmailsTab = matchPath(
+    ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
+    pathname,
+  );
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const ongoingCount = useCallsForApplicationsCountQuery('ONGOING');
   const pastCount = useCallsForApplicationsCountQuery('PAST');
@@ -45,7 +49,7 @@ function CallsForApplicationsPage(props: { tab: CallsForApplicationsPeriod | 'UN
               </h1>
               <CreateCallForApplicationsButton />
             </div>
-            {props.tab === 'UNRECOGNISED_EMAILS' ? (
+            {isUnrecognisedEmailsTab ? (
               <p className="fr-mb-0 min-h-12 text-sm leading-6 text-(--text-mention-grey)">
                 <FormattedMessage defaultMessage="Adresses avec lesquelles un magistrat n'a pas pu se connecter au site du CSM ces 30 derniers jours." />
                 <br />
@@ -78,24 +82,8 @@ function CallsForApplicationsPage(props: { tab: CallsForApplicationsPeriod | 'UN
         barClassName="fr-pt-6v"
         contentClassName="fr-container fr-mt-6v fr-mb-8v"
       >
-        {props.tab === 'UNRECOGNISED_EMAILS' ? (
-          <UnrecognisedMagistratEmailsTable />
-        ) : (
-          <CallsForApplicationsTable filtersSlot={filtersSlot} key={props.tab} period={props.tab} />
-        )}
+        <Outlet context={{ filtersSlot } satisfies CallsForApplicationsOutletContext} />
       </PinnedHeader>
     </>
   );
-}
-
-export function OngoingCallsForApplicationsPage() {
-  return <CallsForApplicationsPage tab="ONGOING" />;
-}
-
-export function PastCallsForApplicationsPage() {
-  return <CallsForApplicationsPage tab="PAST" />;
-}
-
-export function UnrecognisedEmailsCallsForApplicationsPage() {
-  return <CallsForApplicationsPage tab="UNRECOGNISED_EMAILS" />;
 }

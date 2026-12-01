@@ -229,31 +229,44 @@ export const routes: RouteObject[] = [
             path: ROUTE_PATHS.SG.CSM.ROOT,
           },
           {
-            loader: () => redirect(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING),
+            children: [
+              {
+                index: true,
+                // keeps the filters of a saved link
+                loader: ({ request }) =>
+                  redirect(
+                    `${ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}${new URL(request.url).search}`,
+                  ),
+              },
+              {
+                lazy: () =>
+                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
+                    ({ OngoingCallsForApplicationsTab }) => ({ Component: OngoingCallsForApplicationsTab }),
+                  ),
+                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
+              },
+              {
+                lazy: () =>
+                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
+                    ({ PastCallsForApplicationsTab }) => ({ Component: PastCallsForApplicationsTab }),
+                  ),
+                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST,
+              },
+              {
+                lazy: () =>
+                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
+                    ({ UnrecognisedEmailsCallsForApplicationsTab }) => ({
+                      Component: UnrecognisedEmailsCallsForApplicationsTab,
+                    }),
+                  ),
+                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
+              },
+            ],
+            lazy: () =>
+              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
+                ({ CallsForApplicationsPage }) => ({ Component: CallsForApplicationsPage }),
+              ),
             path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS,
-          },
-          {
-            lazy: () =>
-              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
-                ({ OngoingCallsForApplicationsPage }) => ({ Component: OngoingCallsForApplicationsPage }),
-              ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
-          },
-          {
-            lazy: () =>
-              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
-                ({ PastCallsForApplicationsPage }) => ({ Component: PastCallsForApplicationsPage }),
-              ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST,
-          },
-          {
-            lazy: () =>
-              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
-                ({ UnrecognisedEmailsCallsForApplicationsPage }) => ({
-                  Component: UnrecognisedEmailsCallsForApplicationsPage,
-                }),
-              ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
           },
           {
             lazy: () =>

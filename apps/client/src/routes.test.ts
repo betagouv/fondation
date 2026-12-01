@@ -157,6 +157,17 @@ describe('routes', () => {
     );
   });
 
+  it('opens the calls for applications on the ongoing ones, with the filters of its link', async () => {
+    const pathname = '/secretariat-general/csm/appels-a-candidature';
+    const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
+    const request = new Request(`http://localhost${pathname}?filters=years%3A%5B%222025%22%5D`);
+    const response = (await loader({ request } as LoaderFunctionArgs)) as Response;
+
+    expect(response.headers.get('Location')).toBe(
+      '/secretariat-general/csm/appels-a-candidature/en-cours?filters=years%3A%5B%222025%22%5D',
+    );
+  });
+
   it.each([
     ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
     '/secretariat-general/magistrats/magistrat-1',
