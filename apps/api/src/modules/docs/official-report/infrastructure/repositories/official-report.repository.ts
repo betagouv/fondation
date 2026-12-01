@@ -54,6 +54,7 @@ import {
   OfficialReportSectionIntroReset,
   OfficialReportSectionTitleEdited,
   OfficialReportSectionTitleReset,
+  OfficialReportSkippedUpdateSettled,
   OfficialReportUpdated,
   OfficialReportUpdateSkipped,
   OfficialReportValidated,
@@ -66,6 +67,7 @@ import { OfficialReportSnapshot } from '../../domain/snapshot/official-report-sn
 import { OfficialReportSnapshotFile } from '../../domain/snapshot/official-report-snapshot-file';
 import { OfficialReportSnapshotMeta } from '../../domain/snapshot/official-report-snapshot-meta';
 import { OfficialReportVersionFinder } from '../finders/official-report-version.finder';
+import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
 
 @Injectable()
@@ -172,6 +174,14 @@ export class OfficialReportRepository {
       startTime: dateToTimeOnly(officialReport.sessionMeetingStartingTime),
     });
 
+    // what the validated version prints, which a draft opened on it copies until it is rendered again
+    const published = await this.db.tx.officialReportVersion.findFirst({
+      orderBy: { version: 'desc' },
+      select: { ...RECORDED_PRINT } satisfies Prisma.OfficialReportVersionSelect,
+      where: { officialReportId: query.id, status: 'VALIDATED' },
+    });
+    const printed = published && recordedPrint(published);
+
     const snapshot = OfficialReportSnapshot.from({
       agenda,
       chairman,
@@ -183,6 +193,7 @@ export class OfficialReportRepository {
         intro: isDefined(officialReport.introHtml?.trim() || undefined),
       },
       members,
+      printedDates: printed && { agenda: printed.agendaDate, session: printed.sessionDate },
       secretary,
       sessionMeeting,
     });
@@ -322,6 +333,8 @@ export class OfficialReportRepository {
         await this.persistOfficialReportDraftUpdatedBySystem(message);
       } else if (message instanceof OfficialReportUpdateSkipped) {
         await this.persistOfficialReportUpdateSkipped(message);
+      } else if (message instanceof OfficialReportSkippedUpdateSettled) {
+        await this.persistOfficialReportSkippedUpdateSettled(message);
       } else {
         assertNever(message);
       }
@@ -906,6 +919,16 @@ export class OfficialReportRepository {
       create: { at, cause: message.cause, versionId },
       update: { at },
       where: { primaryKey: { cause: message.cause, versionId } },
+    });
+  }
+
+  private async persistOfficialReportSkippedUpdateSettled(message: OfficialReportSkippedUpdateSettled) {
+    // what was skipped belongs to the validated version, a draft open on it or not
+    const versionId = await this.officialReportVersionFinder.published(message);
+    if (!versionId) return;
+
+    await this.db.tx.officialReportVersionSkippedUpdate.deleteMany({
+      where: { cause: message.cause, versionId },
     });
   }
 

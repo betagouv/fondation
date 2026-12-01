@@ -165,6 +165,14 @@ export class OfficialReportUpdateSkipped {
   ) {}
 }
 
+/** what was skipped no longer differs from what the validated version prints */
+export class OfficialReportSkippedUpdateSettled {
+  constructor(
+    readonly officialReportId: Id<'OfficialReportId'>,
+    readonly cause: DocSystemUpdateCause,
+  ) {}
+}
+
 export class OfficialReportDraftEdited {
   constructor(
     readonly officialReportId: Id<'OfficialReportId'>,
@@ -198,6 +206,7 @@ export type OfficialReportEvent =
   | OfficialReportDraftEdited
   | OfficialReportDraftUpdatedBySystem
   | OfficialReportUpdateSkipped
+  | OfficialReportSkippedUpdateSettled
   | OfficialReportDraftDiscarded;
 
 const INVALIDATION_CAUSES = {
@@ -350,6 +359,15 @@ export class OfficialReport {
   }
 
   invalidate(command: InvalidateOfficialReportCommand): void {
+    // a date is told only while it differs from the one the validated version prints: coming back to it
+    // settles the change, a draft open on that version or not
+    if (
+      (command.type === 'AgendaDateUpdated' || command.type === 'SessionDateUpdated') &&
+      this.snapshot.printsDateOf(command.type)
+    ) {
+      this.#messages.push(new OfficialReportSkippedUpdateSettled(this.id, INVALIDATION_CAUSES[command.type]));
+    }
+
     if (this.state.isValidated) return this.skipUpdate(command);
 
     // the report follows the agenda's sentence on its own: the reader was never asked to choose

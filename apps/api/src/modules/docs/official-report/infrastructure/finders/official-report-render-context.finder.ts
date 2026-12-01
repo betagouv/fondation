@@ -21,6 +21,7 @@ import { OfficialReportMember } from '../../domain/official-report-member';
 import { OfficialReportMembersList } from '../../domain/official-report-member-list';
 import { OfficialReportSecretary } from '../../domain/official-report-secretary';
 import { OfficialReportSessionMeeting } from '../../domain/official-report-session-meeting';
+import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
 import { officialReportFileNote } from '../services/renderers/official-report-note.html';
 import type { OfficialReportRenderContext } from '../services/renderers/official-report.renderer';
@@ -54,9 +55,8 @@ export class OfficialReportRenderContextFinder {
     const versionId = await this.officialReportVersionFinder.latest(query);
     const report = await this.db.tx.officialReportVersion.findUnique({
       select: {
+        ...RECORDED_PRINT,
         ...RECORDED_SIGNATORIES,
-        agendaDate: true,
-        agendaPropositionCount: true,
         chairman: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
         conclusionHtml: true,
         conclusionOutdated: true,
@@ -133,11 +133,9 @@ export class OfficialReportRenderContextFinder {
         secretary: { select: SIGNATORY_ACCOUNT },
         sectionIntros: { select: { html: true, outcome: true } },
         sectionTitles: { select: { outcome: true, title: true } },
-        sessionDate: true,
         sessionMeetingDate: true,
         sessionMeetingEndingTime: true,
         sessionMeetingStartingTime: true,
-        status: true,
       } satisfies Prisma.OfficialReportVersionSelect,
       where: { id: versionId },
     });
@@ -184,20 +182,12 @@ export class OfficialReportRenderContextFinder {
 
     // a validated report never changes: it reads as the validation recorded it
     const isValidated = report.status === 'VALIDATED';
-    // a validation needs a stored PDF, whose render recorded these; a PDF the former code rendered during
-    // the deploy recorded nothing, and its report reads today's values as it did before
-    const printed =
-      isValidated && report.agendaDate && report.sessionDate && isDefined(report.agendaPropositionCount)
-        ? {
-            agendaDate: DateOnly.fromUtcDate(report.agendaDate),
-            propositionCount: report.agendaPropositionCount,
-            sessionDate: DateOnly.fromUtcDate(report.sessionDate),
-          }
-        : {
-            agendaDate: DateOnly.fromUtcDate(agendaContent.date),
-            propositionCount: agendaContent._count.nominationFiles,
-            sessionDate: (await this.sessions.internalGetSession({ sessionId: agenda.sessionId })).date,
-          };
+    // a draft, or a version whose render recorded nothing, reads today's values
+    const printed = recordedPrint(report) ?? {
+      agendaDate: DateOnly.fromUtcDate(agendaContent.date),
+      propositionCount: agendaContent._count.nominationFiles,
+      sessionDate: (await this.sessions.internalGetSession({ sessionId: agenda.sessionId })).date,
+    };
     const { chairman, secretary } = isValidated
       ? recordedSignatories(report)
       : this.currentSignatories(report, { formation, officialReportId: query.officialReportId });

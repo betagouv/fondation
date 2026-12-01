@@ -1,3 +1,4 @@
+import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
 import type { CurrentNames } from '../../shared/domain/named-member';
 
@@ -16,6 +17,7 @@ import {
   OfficialReportFileNotHeld,
   OfficialReportFileReset,
   OfficialReportIntroEdited,
+  OfficialReportSkippedUpdateSettled,
   OfficialReportUpdateSkipped,
   OfficialReportValidated,
   OfficialReportWithoutValidatedVersion,
@@ -529,6 +531,86 @@ describe('OfficialReport', () => {
       });
 
       expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'SESSION_DATE')]);
+    });
+
+    describe('when a date comes back to the one its PDF prints', () => {
+      const printing = (printedDates: { agenda: DateOnly; session: DateOnly }) =>
+        makeReport({ actorId: null, isValidated: true, snapshot: { printedDates } });
+
+      it('should no longer say the session date changed', () => {
+        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) });
+
+        report.invalidate({
+          id: report.id,
+          payload: {
+            currentDate: { day: 20, month: 2, year: 2026 },
+            previousDate: { day: 21, month: 2, year: 2026 },
+            sessionId: 'session-1',
+          },
+          type: 'SessionDateUpdated',
+        });
+
+        expect(report.messages).toStrictEqual([
+          new OfficialReportSkippedUpdateSettled(report.id, 'SESSION_DATE'),
+        ]);
+      });
+
+      it('should no longer say the agenda date changed', () => {
+        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) });
+
+        report.invalidate({
+          id: report.id,
+          payload: {
+            agendaId: 'agenda-1',
+            currentDate: { day: 1, month: 3, year: 2026 },
+            previousDate: { day: 2, month: 3, year: 2026 },
+          },
+          type: 'AgendaDateUpdated',
+        });
+
+        expect(report.messages).toStrictEqual([
+          new OfficialReportSkippedUpdateSettled(report.id, 'AGENDA_DATE'),
+        ]);
+      });
+
+      it('should no longer say the session date changed while a draft is open on it', () => {
+        const report = makeReport({
+          actorId: null,
+          snapshot: {
+            printedDates: { agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) },
+          },
+        });
+
+        report.invalidate({
+          id: report.id,
+          payload: {
+            currentDate: { day: 20, month: 2, year: 2026 },
+            previousDate: { day: 21, month: 2, year: 2026 },
+            sessionId: 'session-1',
+          },
+          type: 'SessionDateUpdated',
+        });
+
+        expect(report.messages.filter((m) => m instanceof OfficialReportSkippedUpdateSettled)).toStrictEqual([
+          new OfficialReportSkippedUpdateSettled(report.id, 'SESSION_DATE'),
+        ]);
+      });
+
+      it('should still say the session date changed when it moves to a third one', () => {
+        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 19) });
+
+        report.invalidate({
+          id: report.id,
+          payload: {
+            currentDate: { day: 20, month: 2, year: 2026 },
+            previousDate: { day: 21, month: 2, year: 2026 },
+            sessionId: 'session-1',
+          },
+          type: 'SessionDateUpdated',
+        });
+
+        expect(report.messages).toStrictEqual([new OfficialReportUpdateSkipped(report.id, 'SESSION_DATE')]);
+      });
     });
 
     it('should keep a suspension decided since then and only say so', () => {
