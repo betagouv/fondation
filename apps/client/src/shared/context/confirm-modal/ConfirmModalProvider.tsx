@@ -1,5 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { Fragment, useCallback, type PropsWithChildren } from 'react';
+import { useCallback, type PropsWithChildren } from 'react';
 import { useIntl } from 'react-intl';
 
 import { useAwaitableModal } from '@/shared/hooks/useAwaitableModal';
@@ -37,7 +37,9 @@ export function ConfirmModalProvider({ children }: PropsWithChildren) {
           title={state.question.title}
         >
           {/* a question replacing another one gets a fresh subtree, whatever state its content holds */}
-          <Fragment key={state.id}>{state.question.content}</Fragment>
+          <div className="pt-2 [&_p]:leading-7" key={state.id}>
+            {state.question.content}
+          </div>
         </Modal>
       )}
       {children}
