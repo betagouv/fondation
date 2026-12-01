@@ -1,4 +1,5 @@
 import type { DateOnly } from '../../../utils/date-only';
+import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import { makeId } from '../../../utils/id';
 import { COURT_OF_APPEAL_TYPE_IDS } from '../../shared/court';
 import {
@@ -90,6 +91,14 @@ export function targetCourtOf(court: LolfiCourt) {
   return { id: court.codejur, label: court.libelle ?? court.codejur, type: targetCourtTypeOf(court.typeJur) };
 }
 
+/** the courts a call adapts or the positions it profiles first since they set the call apart and the others in their order */
+export function markedFirst<Target>(
+  targets: readonly Target[],
+  isMarked: (target: Target) => boolean,
+): Target[] {
+  return targets.toSorted((a, b) => Number(isMarked(b)) - Number(isMarked(a)));
+}
+
 /** each position once from the highest to the lowest since the base returns them in any order */
 export function sortedByHierarchy(
   positions: readonly CourtOfCassationPosition[],
@@ -109,6 +118,12 @@ export const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
 ];
 
 export const POSITION_PRECISION_MAX_LENGTH = 500;
+
+/** above the precision of a profiled position on the page of the call */
+export function positionPrecisionLabelOf(position: CourtOfCassationPosition): string {
+  const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[position].man);
+  return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}`;
+}
 
 /** a targeted position whose duties the call details in its document */
 export type ProfiledPosition = { position: CourtOfCassationPosition; precision: string | null };
@@ -130,14 +145,43 @@ function shortList(labels: readonly string[]): string {
   return new Intl.ListFormat('fr').format(others > 0 ? [...named, `${others} autres`] : named);
 }
 
-export function guidelinesAdaptationsLabelOf(courts: readonly { label: string }[]): string | null {
-  return courts.length === 0 ? null : shortList(courts.map(({ label }) => label));
+const TYPES_IN_SENTENCE: Record<CallForApplicationsType, string> = {
+  CCASS: 'de la Cour de cassation',
+  GENERAL: 'général',
+  SPECIFIC: 'spécifique',
+};
+
+/** the type after "l'appel à candidatures" in a sentence */
+export function callForApplicationsTypeInSentenceOf(type: CallForApplicationsType): string {
+  return TYPES_IN_SENTENCE[type];
 }
 
-export function profiledPositionsLabelOf(positions: readonly CourtOfCassationPosition[]): string | null {
-  return positions.length === 0
-    ? null
-    : shortList(positions.map((position) => COURT_OF_CASSATION_POSITION_TITLES[position].man));
+/** the kind of the call above the title of its page */
+export function callForApplicationsHeadingOf(type: CallForApplicationsType): string {
+  return `Appel à candidatures ${TYPES_IN_SENTENCE[type]}`;
+}
+
+const HEAD_OF_COURT_TITLES: Record<TargetCourtType, string> = {
+  COURT_OF_APPEAL: "Premier président de cour d'appel",
+  JUDICIAL_COURT: 'Président de tribunal judiciaire',
+};
+
+/** the positions a call targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
+export function callForApplicationsTitleOf(call: {
+  targetCourts: readonly { type: TargetCourtType }[];
+  targetPositions: readonly CourtOfCassationPosition[];
+  type: CallForApplicationsType;
+}): string {
+  const titles = {
+    COURTS: TARGET_COURT_TYPES.filter((type) => call.targetCourts.some((court) => court.type === type)).map(
+      (type) => HEAD_OF_COURT_TITLES[type],
+    ),
+    NONE: TARGET_COURT_TYPES.map((type) => HEAD_OF_COURT_TITLES[type]),
+    POSITIONS: call.targetPositions.map((position) => COURT_OF_CASSATION_POSITION_TITLES[position].man),
+  }[targetPickOf(call.type)];
+  return new Intl.ListFormat('fr').format(
+    titles.map((title, index) => (index === 0 ? title : lowerFirst(title))),
+  );
 }
 
 export function targetLabelOf(call: {
@@ -244,6 +288,11 @@ export type KnownCourt = { targetable: boolean; type: TargetCourtType };
 
 /** the courts of the referential among those requested (a court of another type is left out) */
 type KnownCourts = { knownCourts: ReadonlyMap<string, KnownCourt> };
+
+/** a published call is already read by the magistrats */
+export function changeNeedsConfirmation(call: { status: CallForApplicationsStatus }): boolean {
+  return call.status === 'PUBLISHED';
+}
 
 /** once published, only an administrator may still change or delete a call */
 export function canChange(call: { status: CallForApplicationsStatus }, actor: { isAdmin: boolean }): boolean {

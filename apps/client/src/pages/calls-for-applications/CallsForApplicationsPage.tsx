@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { matchPath, Outlet, useLocation } from 'react-router';
 
@@ -17,7 +17,7 @@ import type { CallsForApplicationsOutletContext } from './calls-for-applications
 export function CallsForApplicationsPage() {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const isUnrecognisedEmailsTab = matchPath(
     ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
     pathname,
@@ -26,6 +26,12 @@ export function CallsForApplicationsPage() {
   const ongoingCount = useCallsForApplicationsCountQuery('ONGOING');
   const pastCount = useCallsForApplicationsCountQuery('PAST');
   const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // a call deleted from its page sends the focus back to this title
+  useEffect(() => {
+    if ((state as { focusTitle?: boolean } | null)?.focusTitle) titleRef.current?.focus();
+  }, [state]);
 
   return (
     <>
@@ -44,7 +50,7 @@ export function CallsForApplicationsPage() {
         bar={() => (
           <div className="fr-container flex flex-col gap-y-4">
             <div className="flex items-center justify-between gap-4">
-              <h1 className="fr-h3 fr-mb-0">
+              <h1 className="fr-h3 fr-mb-0" ref={titleRef} tabIndex={-1}>
                 <FormattedMessage defaultMessage="Appels à candidatures" />
               </h1>
               <CreateCallForApplicationsButton />

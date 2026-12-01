@@ -3451,6 +3451,7 @@ export type FoundCallForApplicationsFormDto = {
 export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
+        changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
             year: number;
@@ -3467,7 +3468,6 @@ export type ListedCallsForApplicationsDto = {
             label: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
-        guidelinesAdaptationsLabel: string | null;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED';
             at: string;
@@ -3487,14 +3487,21 @@ export type ListedCallsForApplicationsDto = {
             }>;
         }>;
         id: string;
+        lastUpdate: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
         profiledPositions: Array<{
             position: {
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
             };
             precision: string | null;
+            precisionLabel: string;
         }>;
-        profiledPositionsLabel: string | null;
         publishedOn: {
             year: number;
             month: number;
@@ -3518,6 +3525,7 @@ export type ListedCallsForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeInSentence: string;
     }>;
     totalCount: number;
     currentPageIndex: number;
@@ -3536,6 +3544,93 @@ export type ListedCallsForApplicationsDto = {
         label: string;
     }>;
     years: Array<number>;
+};
+
+export type FoundCallForApplicationsDto = {
+    call: {
+        canChange: boolean;
+        changeNeedsConfirmation: boolean;
+        comment: string | null;
+        createdOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        deadline: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        guidelinesAdaptations: Array<{
+            id: string;
+            label: string;
+            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        history: Array<{
+            action: 'CREATED' | 'UPDATED' | 'DELETED';
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+            changes: Array<{
+                change: {
+                    id: 'ADDED' | 'CHANGED' | 'REMOVED';
+                    label: string;
+                };
+                label: string;
+                targets: Array<{
+                    label: string;
+                }> | null;
+            }>;
+        }>;
+        id: string;
+        lastUpdate: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        profiledPositions: Array<{
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+            precisionLabel: string;
+        }>;
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        status: {
+            id: 'UNPUBLISHED' | 'PUBLISHED';
+            label: string;
+        };
+        targetCourts: Array<{
+            id: string;
+            label: string;
+            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        targetLabel: string;
+        targetPositions: Array<{
+            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            label: string;
+        }>;
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        typeInSentence: string;
+    };
+    heading: string;
+    period: {
+        id: 'ONGOING' | 'PAST';
+        label: string;
+    };
+    title: string;
 };
 
 export type UpdateCallForApplicationsDto = {
@@ -7390,6 +7485,21 @@ export type DeleteCallForApplicationsResponses = {
 };
 
 export type DeleteCallForApplicationsResponse = DeleteCallForApplicationsResponses[keyof DeleteCallForApplicationsResponses];
+
+export type FindCallForApplicationsData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}';
+};
+
+export type FindCallForApplicationsResponses = {
+    200: FoundCallForApplicationsDto;
+};
+
+export type FindCallForApplicationsResponse = FindCallForApplicationsResponses[keyof FindCallForApplicationsResponses];
 
 export type UpdateCallForApplicationsData = {
     body: UpdateCallForApplicationsDto;

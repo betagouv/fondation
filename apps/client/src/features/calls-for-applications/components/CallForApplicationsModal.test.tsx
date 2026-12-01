@@ -75,21 +75,22 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 const SAVED = {
   canChange: true,
+  changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
   deadline: null,
   guidelinesAdaptations: [],
-  guidelinesAdaptationsLabel: null,
   history: [],
   id: 'call-1',
+  lastUpdate: null,
   profiledPositions: [],
-  profiledPositionsLabel: null,
   publishedOn: null,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
+  typeInSentence: 'général',
 } satisfies CallForApplications;
 
 function adaptationOf(court: string): string {
@@ -247,6 +248,7 @@ describe('CallForApplicationsModal', () => {
         { id: 'COUNSELLOR', label: 'Conseiller' },
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
     });
     const user = userEvent.setup();
     const chamberPresident = await screen.findByRole('checkbox', { name: 'Président de chambre' });
@@ -325,6 +327,7 @@ describe('CallForApplicationsModal', () => {
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     });
     const user = userEvent.setup();
 
@@ -408,10 +411,10 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
-      guidelinesAdaptationsLabel: "Tribunal judiciaire d'Auch",
       targetCourts: [agen, auch],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     });
     const user = userEvent.setup();
 
@@ -433,10 +436,10 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
-      guidelinesAdaptationsLabel: "Tribunal judiciaire d'Auch",
       targetCourts: [auch],
       targetLabel: "Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     });
     const user = userEvent.setup();
 
@@ -467,6 +470,7 @@ describe('CallForApplicationsModal', () => {
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal supérieur d'appel de Mamoudzou",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     });
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: "Afficher la liste des cours d'appel" }));
@@ -541,11 +545,17 @@ describe('CallForApplicationsModal', () => {
     const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
     renderModal({
       ...SAVED,
-      profiledPositions: [{ position: counsellor, precision: 'affecté au service de documentation' }],
-      profiledPositionsLabel: 'Conseiller',
+      profiledPositions: [
+        {
+          position: counsellor,
+          precision: 'affecté au service de documentation',
+          precisionLabel: 'Précision du poste profilé de conseiller',
+        },
+      ],
       targetLabel: 'Conseiller',
       targetPositions: [counsellor],
       type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
     });
     const user = userEvent.setup();
     const profiled = await screen.findByRole('button', { name: 'Conseiller profilé' });

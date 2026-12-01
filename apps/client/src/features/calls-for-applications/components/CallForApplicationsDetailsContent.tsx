@@ -1,0 +1,263 @@
+import Badge from '@codegouvfr/react-dsfr/Badge';
+import { useState, type MouseEvent, type ReactNode } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { Link, useLocation, useNavigate } from 'react-router';
+
+import { PinnedHeader } from '@/shared/components/pinned-header';
+import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
+import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { Collapse } from '@/shared/ui/collapse';
+import { ExpandableText } from '@/shared/ui/expandable-text';
+import { formatDateOnly } from '@/utils/date-only.util';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { whoWrote } from '@/utils/user.utils';
+import type { FoundCallForApplicationsDto } from '@api/types';
+import { useUser } from '@queries/auth.queries';
+
+import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
+import { PositionPrecision } from './ProfiledPositionBadge';
+import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
+
+type Call = FoundCallForApplicationsDto['call'];
+
+function LastUpdate(props: { lastUpdate: Call['lastUpdate'] }) {
+  const { formatDate } = useIntl();
+  const { user } = useUser();
+  const last = props.lastUpdate;
+  if (!last) return <FormattedMessage defaultMessage="Aucune" />;
+
+  return (
+    <FormattedMessage
+      defaultMessage="{date}{who, select, self { par vous} someone { par {name}} other {}}"
+      values={{
+        date: formatDate(last.at, { format: 'zonedDateShort' }),
+        name: last.by?.name,
+        who: whoWrote({ currentUserId: user?.id, writer: last.by }),
+      }}
+    />
+  );
+}
+
+function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto }) {
+  const { call, period } = props.found;
+  const unset = <FormattedMessage defaultMessage="Non renseignée" />;
+  const items: [ReactNode, ReactNode][] = [
+    [
+      <FormattedMessage defaultMessage="Date de publication" key="label" />,
+      <span className="flex items-center gap-2" key="value">
+        {call.publishedOn ? formatDateOnly(call.publishedOn) : unset}
+        <CallForApplicationsStatusBadge status={call.status} />
+      </span>,
+    ],
+    [
+      <FormattedMessage defaultMessage="Date limite" key="label" />,
+      <span className="flex items-center gap-2" key="value">
+        {call.deadline ? formatDateOnly(call.deadline) : unset}
+        <Badge
+          as="span"
+          className="h-6 whitespace-nowrap"
+          noIcon
+          severity={period.id === 'ONGOING' ? 'info' : undefined}
+          small
+        >
+          {period.label}
+        </Badge>
+      </span>,
+    ],
+    [<FormattedMessage defaultMessage="Créé le" key="label" />, formatDateOnly(call.createdOn)],
+    [
+      <FormattedMessage defaultMessage="Dernière mise à jour" key="label" />,
+      <LastUpdate key="value" lastUpdate={call.lastUpdate} />,
+    ],
+  ];
+
+  return (
+    <dl className="m-0 flex flex-wrap gap-x-10 gap-y-3 bg-(--background-alt-blue-france) px-6 py-4">
+      {items.map(([label, value], index) => (
+        <div key={index}>
+          <dt className="text-sm text-(--text-mention-grey)">{label}</dt>
+          <dd className="m-0 p-0 font-medium">{value}</dd>
+        </div>
+      ))}
+      <div className="ml-auto text-right">
+        <dt className="text-sm text-(--text-mention-grey)">
+          <FormattedMessage defaultMessage="Candidatures" />
+        </dt>
+        <dd className="m-0 p-0 text-sm leading-7 text-(--text-mention-grey)">
+          <FormattedMessage defaultMessage="À venir" />
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+function CallForApplicationsHeader(props: { found: FoundCallForApplicationsDto; list: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { call, heading, title } = props.found;
+
+  // back through the history when there is one so the list keeps its filters and its scroll
+  const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (location.key === 'default') return;
+    event.preventDefault();
+    void navigate(-1);
+  };
+
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <Link
+        className="fr-link fr-link--icon-left fr-icon-arrow-left-line shrink-0"
+        onClick={goBack}
+        to={props.list}
+      >
+        <FormattedMessage defaultMessage="Retour" />
+      </Link>
+      <div className="flex min-w-0 flex-1 basis-80 flex-col">
+        <Collapse>
+          <p className="fr-mb-0 fr-text--lg pb-3 font-medium text-(--text-title-blue-france)">{heading}</p>
+        </Collapse>
+        <h1 className="fr-h5 fr-mb-0 max-w-3xl">{title}</h1>
+        {call.comment && (
+          <Collapse>
+            <div className="pt-3">
+              <ExpandableText className="text-sm" text={call.comment} />
+            </div>
+          </Collapse>
+        )}
+      </div>
+      <div className="max-w-full">
+        <CallForApplicationsActions
+          call={call}
+          onDeleted={() => void navigate(props.list, { state: { focusTitle: true } })}
+          withText
+        />
+      </div>
+    </div>
+  );
+}
+
+function Card(props: { children: ReactNode; className?: string; title: ReactNode }) {
+  return (
+    <section
+      className={`flex flex-col gap-4 border border-solid border-(--border-default-grey) bg-(--background-default-grey) p-6 ${props.className ?? ''}`}
+    >
+      <h2 className="fr-h6 fr-mb-0">{props.title}</h2>
+      {props.children}
+    </section>
+  );
+}
+
+function CallForApplicationsTargets(props: { call: Call }) {
+  const { call } = props;
+  const [showsAll, setShowsAll] = useState(false);
+  const items = callTargetsOf(call, { precisionsInBadges: false });
+  const count = call.targetCourts.length + call.targetPositions.length;
+
+  return (
+    <Card
+      title={
+        count === 0 ? (
+          <FormattedMessage defaultMessage="Cibles" />
+        ) : (
+          <FormattedMessage defaultMessage="Cibles ({count})" values={{ count }} />
+        )
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <TargetTags targets={showsAll ? items : items.slice(0, TARGETS_SHOWN)} />
+        {items.length > TARGETS_SHOWN && (
+          <button
+            aria-expanded={showsAll}
+            className={`fr-link fr-link--sm fr-link--icon-right self-start ${showsAll ? 'fr-icon-arrow-up-s-line' : 'fr-icon-arrow-down-s-line'}`}
+            onClick={() => setShowsAll(!showsAll)}
+            type="button"
+          >
+            {showsAll ? (
+              <FormattedMessage defaultMessage="Réduire" />
+            ) : (
+              <FormattedMessage
+                defaultMessage="{count, plural, one {Voir l'autre} other {Voir les # autres}}"
+                values={{ count: items.length - TARGETS_SHOWN }}
+              />
+            )}
+          </button>
+        )}
+        {call.profiledPositions.length > 0 && (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {call.profiledPositions.map(({ position, precision, precisionLabel }) => (
+              <li
+                className="border-0 border-l-4 border-solid border-(--border-action-high-blue-france) pl-4"
+                key={position.id}
+              >
+                <p className="fr-mb-0 text-xs text-(--text-mention-grey)">{precisionLabel}</p>
+                <p className="fr-mb-0 text-sm">
+                  <PositionPrecision precision={precision} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Upcoming() {
+  return (
+    <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+      <FormattedMessage defaultMessage="À venir" />
+    </p>
+  );
+}
+
+export function CallForApplicationsDetailsContent(props: { found: FoundCallForApplicationsDto }) {
+  const { formatMessage } = useIntl();
+  const breadcrumbRoot = useBreadcrumbRoot();
+  const { call, period, title } = props.found;
+  const list =
+    period.id === 'PAST'
+      ? ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST
+      : ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING;
+
+  return (
+    <PinnedHeader
+      bar={
+        <div className="fr-container fr-pt-8v fr-pb-6v flex flex-col">
+          <Collapse>
+            <div className="pb-6">
+              <Breadcrumb
+                ariaLabel={formatMessage({ defaultMessage: "Fil d'Ariane de l'appel à candidatures" })}
+                breadcrumb={{
+                  currentPageLabel: title,
+                  segments: [
+                    ...breadcrumbRoot,
+                    { label: formatMessage({ defaultMessage: 'Appels à candidatures' }), to: list },
+                  ],
+                }}
+                className="fr-my-0"
+                id="call-for-applications-breadcrumb"
+              />
+            </div>
+          </Collapse>
+          <CallForApplicationsHeader found={props.found} list={list} />
+          <div className="pt-6">
+            <CallForApplicationsSummary found={props.found} />
+          </div>
+        </div>
+      }
+      className="grow"
+      pinnedBarClassName="border-0 border-b border-solid border-(--border-default-grey)"
+    >
+      <div className="fr-container fr-pt-4v fr-pb-8v grid gap-6 lg:grid-cols-2">
+        <CallForApplicationsTargets call={call} />
+        <Card title={<FormattedMessage defaultMessage="Documents" />}>
+          <Upcoming />
+        </Card>
+        <Card className="lg:col-span-2" title={<FormattedMessage defaultMessage="Candidatures reçues" />}>
+          <Upcoming />
+        </Card>
+      </div>
+    </PinnedHeader>
+  );
+}

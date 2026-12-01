@@ -47,6 +47,8 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
 }
 
 const callsForApplicationsKeys = {
+  details: () => ['callsForApplications', 'details'] as const,
+  detailsOf: (callId: string) => ['callsForApplications', 'details', callId] as const,
   form: () => ['callsForApplications', 'form'] as const,
   list: () => ['callsForApplications', 'list'] as const,
   listOf: (props: CallsForApplicationsList) => ['callsForApplications', 'list', props] as const,
@@ -91,6 +93,19 @@ export function useCallsForApplicationsQuery(props: CallsForApplicationsList) {
   });
 }
 
+export function useCallForApplicationsQuery(callId: string) {
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.findCallForApplications({
+        path: { callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.detailsOf(callId),
+  });
+}
+
 export function useCallForApplicationsFormQuery() {
   return useQuery({
     queryFn: async () => {
@@ -102,9 +117,12 @@ export function useCallForApplicationsFormQuery() {
 }
 
 /** not awaited: the callbacks of a row would wait for a refreshed list that may no longer hold it */
-function useInvalidatingList() {
+function useInvalidatingCalls() {
   const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.list() });
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.list() });
+    void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.details() });
+  };
 }
 
 export function useCreateCallForApplicationsMutation() {
@@ -117,7 +135,7 @@ export function useCreateCallForApplicationsMutation() {
         });
         return data;
       }),
-    onSettled: useInvalidatingList(),
+    onSettled: useInvalidatingCalls(),
   });
 }
 
@@ -127,7 +145,7 @@ export function useUpdateCallForApplicationsMutation() {
       withValidationError(() =>
         $api.callsForApplications.updateCallForApplications({ body, path: { callId }, throwOnError: true }),
       ),
-    onSettled: useInvalidatingList(),
+    onSettled: useInvalidatingCalls(),
   });
 }
 
@@ -137,6 +155,6 @@ export function useDeleteCallForApplicationsMutation() {
       withValidationError(() =>
         $api.callsForApplications.deleteCallForApplications({ path: { callId }, throwOnError: true }),
       ),
-    onSettled: useInvalidatingList(),
+    onSettled: useInvalidatingCalls(),
   });
 }

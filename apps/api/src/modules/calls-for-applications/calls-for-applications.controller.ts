@@ -29,6 +29,7 @@ import {
 } from './infrastructure/call-for-applications.dto';
 import { CallsForApplicationsFilter } from './infrastructure/calls-for-applications.filter';
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
+import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
 
 function dateOf(date: string | null | undefined): DateOnly | null {
@@ -104,6 +105,17 @@ export class CallsForApplicationsController {
       types: query.types ?? [],
       years: query.years ?? [],
     });
+  }
+
+  @Get('/:callId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: FoundCallForApplicationsDto })
+  findCallForApplications(
+    @AuthedUser() actor: { isAdmin: boolean },
+    // an address typed by hand finds no call rather than a malformed request
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<FoundCallForApplicationsDto> {
+    return this.callsForApplications.findCallForApplications({ actor, id: callId });
   }
 
   @Put('/:callId')

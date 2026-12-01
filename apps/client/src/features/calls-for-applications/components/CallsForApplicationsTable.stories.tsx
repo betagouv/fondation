@@ -53,41 +53,44 @@ const UNPUBLISHED = { id: 'UNPUBLISHED', label: 'Non publié' } as const;
 function call(
   listed: Omit<
     ListedCall,
+    | 'changeNeedsConfirmation'
     | 'comment'
     | 'guidelinesAdaptations'
-    | 'guidelinesAdaptationsLabel'
+    | 'lastUpdate'
     | 'profiledPositions'
-    | 'profiledPositionsLabel'
     | 'targetCourts'
     | 'targetLabel'
     | 'targetPositions'
     | 'type'
+    | 'typeInSentence'
   > &
     Partial<
       Pick<
         ListedCall,
+        | 'changeNeedsConfirmation'
         | 'comment'
         | 'guidelinesAdaptations'
-        | 'guidelinesAdaptationsLabel'
+        | 'lastUpdate'
         | 'profiledPositions'
-        | 'profiledPositionsLabel'
         | 'targetCourts'
         | 'targetLabel'
         | 'targetPositions'
         | 'type'
+        | 'typeInSentence'
       >
     >,
 ): ListedCall {
   return {
+    changeNeedsConfirmation: false,
     comment: null,
     guidelinesAdaptations: [],
-    guidelinesAdaptationsLabel: null,
+    lastUpdate: null,
     profiledPositions: [],
-    profiledPositionsLabel: null,
     targetCourts: [],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: GENERAL,
+    typeInSentence: 'général',
     ...listed,
   };
 }
@@ -117,14 +120,15 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-11-24T08:00:00.000Z', HELENE),
       ],
       id: 'call-ccass',
+      lastUpdate: { at: '2026-11-25T10:00:00.000Z', by: ME },
       profiledPositions: [
         {
           position: { id: 'COUNSELLOR', label: 'Conseiller' },
           precision:
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
+          precisionLabel: 'Précision du poste profilé de conseiller',
         },
       ],
-      profiledPositionsLabel: 'Conseiller',
       publishedOn: { day: 5, month: 1, year: 2027 },
       status: UNPUBLISHED,
       targetLabel: 'Premier président, Président de chambre et Conseiller',
@@ -134,6 +138,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         { id: 'COUNSELLOR', label: 'Conseiller' },
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
     }),
     call({
       canChange: true,
@@ -141,7 +146,6 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       createdOn: { day: 23, month: 11, year: 2026 },
       deadline: { day: 22, month: 1, year: 2027 },
       guidelinesAdaptations: [COURTS['TJ  AUCH']],
-      guidelinesAdaptationsLabel: "Tribunal judiciaire d'Auch",
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
           changed(ADDED, "le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion"),
@@ -166,12 +170,21 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-11-23T15:00:00.000Z', HELENE),
       ],
       id: 'call-specific',
+      lastUpdate: { at: '2026-11-26T09:00:00.000Z', by: ME },
       publishedOn: { day: 2, month: 1, year: 2027 },
       status: UNPUBLISHED,
-      targetCourts: [COURTS['CA  AGEN'], COURTS['TJ  AUCH'], COURTS['TJ  CAHORS'], COURTS['TPI NOUMEA']],
-      targetLabel:
-        "Cour d'appel d'Agen, Tribunal judiciaire d'Auch, Tribunal judiciaire de Cahors et Tribunal de première instance de Nouméa",
+      targetCourts: [
+        COURTS['CA  AGEN'],
+        COURTS['CA  LYON'],
+        COURTS['TJ  AGEN'],
+        COURTS['TJ  AUCH'],
+        COURTS['TJ  CAHORS'],
+        COURTS['TJ  CRETEIL'],
+        COURTS['TPI NOUMEA'],
+      ],
+      targetLabel: "Cour d'appel d'Agen, Cour d'appel de Lyon, Tribunal judiciaire d'Agen et 4 autres",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     }),
     call({
       canChange: true,
@@ -198,6 +211,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-11-03T10:00:00.000Z', HELENE),
       ],
       id: 'call-retyped',
+      lastUpdate: { at: '2026-11-10T14:00:00.000Z', by: PAUL },
       publishedOn: { day: 1, month: 12, year: 2026 },
       status: UNPUBLISHED,
     }),
@@ -221,6 +235,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-10-02T14:00:00.000Z', null),
       ],
       id: 'call-past-general',
+      lastUpdate: { at: '2026-10-10T09:00:00.000Z', by: null },
       publishedOn: { day: 15, month: 10, year: 2026 },
       status: PUBLISHED,
     }),
@@ -235,11 +250,13 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-09-01T10:00:00.000Z', PAUL),
       ],
       id: 'call-past-specific',
+      lastUpdate: { at: '2026-09-03T10:00:00.000Z', by: PAUL },
       publishedOn: { day: 10, month: 9, year: 2026 },
       status: PUBLISHED,
       targetCourts: [COURTS['TJ  PARIS']],
       targetLabel: COURTS['TJ  PARIS'].label,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
     }),
     call({
       canChange: false,
@@ -251,11 +268,13 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         created('2026-06-02T10:00:00.000Z', HELENE),
       ],
       id: 'call-past-ccass',
+      lastUpdate: { at: '2026-06-10T10:00:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 6, year: 2026 },
       status: PUBLISHED,
       targetLabel: 'Conseiller référendaire',
       targetPositions: [{ id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' }],
       type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
     }),
   ],
 };
@@ -441,7 +460,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés avec le bouton de création au-dessus. Chaque ligne s'ouvre en modification, se supprime ou montre son historique. L'historique dit ce qui a été ajouté, retiré ou modifié avec les dates et les types d'avant et d'après. Il nomme jusqu'à trois juridictions ou postes changés et une infobulle les liste au-delà. Sous la cible la pastille LDG précède les juridictions dont l'appel adapte les lignes directrices de gestion. La pastille Profilé précède les postes profilés et son infobulle donne la précision de chacun. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés avec le bouton de création au-dessus. Chaque ligne ouvre la fiche de l'appel, s'ouvre en modification, se supprime ou montre son historique. Une bulle à côté du type signale un commentaire et son infobulle en donne le début. L'historique dit ce qui a été ajouté, retiré ou modifié avec les dates et les types d'avant et d'après. Il nomme jusqu'à trois juridictions ou postes changés et une infobulle les liste au-delà. La cible montre cinq juridictions ou postes en tags, ceux que l'appel adapte ou profile d'abord, puis le nombre des autres. La pastille LDG marque les juridictions dont l'appel adapte les lignes directrices de gestion. La pastille Profilé marque les postes profilés et son infobulle donne la précision de chacun. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

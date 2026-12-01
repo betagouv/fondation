@@ -1,7 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import Tag from '@codegouvfr/react-dsfr/Tag';
-import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -10,6 +8,7 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import type { FoundCallForApplicationsFormDto } from '@api/types';
 
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
+import { TargetTags } from './TargetTags';
 
 /** the courts of one type that a specific call targets: a search narrows a list of more than a hundred */
 export function TargetCourtsPicker(props: {
@@ -138,21 +137,13 @@ export function TargetCourtsPicker(props: {
           {props.isEmpty && <p className="fr-error-text fr-mt-0 fr-mb-0">{error}</p>}
         </>
       ) : (
-        <ul className="fr-tags-group -mb-2">
-          {chosen.map((court) => (
-            <li key={court.id}>
-              {props.guidelinesAdaptations.includes(court.id) ? (
-                // a div rather than the paragraph of the DSFR tag: the tooltip holds a block
-                <div className={clsx(cx('fr-tag'), 'gap-1.5')}>
-                  <GuidelinesAdaptationBadge />
-                  {court.label}
-                </div>
-              ) : (
-                <Tag>{court.label}</Tag>
-              )}
-            </li>
-          ))}
-        </ul>
+        <TargetTags
+          targets={chosen.map(({ id, label }) => ({
+            badge: props.guidelinesAdaptations.includes(id) && <GuidelinesAdaptationBadge />,
+            id,
+            label,
+          }))}
+        />
       )}
     </section>
   );

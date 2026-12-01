@@ -270,6 +270,13 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
+              import('@/pages/calls-for-applications/CallForApplicationsDetailsPage').then(
+                ({ CallForApplicationsDetailsPage }) => ({ Component: CallForApplicationsDetailsPage }),
+              ),
+            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS,
+          },
+          {
+            lazy: () =>
               import('@/pages/csm/CsmUpcomingPages').then(({ SelectionProcessPage }) => ({
                 Component: SelectionProcessPage,
               })),

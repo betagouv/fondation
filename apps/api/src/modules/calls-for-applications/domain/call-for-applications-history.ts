@@ -3,6 +3,7 @@ import { lowerFirst, requiresElision } from '../../../utils/french-words';
 
 import {
   type AddedAndRemoved,
+  type CallForApplicationsAction,
   type CallForApplicationsChangedField,
   type CallForApplicationsField,
   type CallForApplicationsFieldChange,
@@ -95,6 +96,14 @@ function precisionItemsOf(
 
 function ofPosition({ label }: ChangedItem): string {
   return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+}
+
+/** the latest change of a call when it updated it: a call only created was never updated */
+export function lastUpdateOf<Change extends { action: CallForApplicationsAction }>(
+  changesLatestFirst: readonly Change[],
+): Change | null {
+  const [latest] = changesLatestFirst;
+  return latest?.action === 'UPDATED' ? latest : null;
 }
 
 type HistoryEntry = {

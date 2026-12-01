@@ -3,6 +3,12 @@ import type { DateOnly } from '../../../utils/date-only';
 export const CALL_FOR_APPLICATIONS_PERIODS = ['ONGOING', 'PAST'] as const;
 export type CallForApplicationsPeriod = (typeof CALL_FOR_APPLICATIONS_PERIODS)[number];
 
+const PERIOD_LABELS: Record<CallForApplicationsPeriod, string> = { ONGOING: 'En cours', PAST: 'Passé' };
+
+export function callForApplicationsPeriodOf(id: CallForApplicationsPeriod) {
+  return { id, label: PERIOD_LABELS[id] };
+}
+
 type DatedCall = { createdOn: DateOnly; deadline: DateOnly | null; id: string; publishedOn: DateOnly | null };
 
 /** a call is past once its deadline is over: on the deadline itself, candidates can still apply */

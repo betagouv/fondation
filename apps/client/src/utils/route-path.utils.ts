@@ -29,6 +29,7 @@ export const ROUTE_PATHS = {
   SG: {
     CSM: {
       CALLS_FOR_APPLICATIONS: '/secretariat-general/csm/appels-a-candidature',
+      CALLS_FOR_APPLICATIONS_DETAILS: '/secretariat-general/csm/appels-a-candidature/:callId',
       CALLS_FOR_APPLICATIONS_ONGOING: '/secretariat-general/csm/appels-a-candidature/en-cours',
       CALLS_FOR_APPLICATIONS_PAST: '/secretariat-general/csm/appels-a-candidature/passes',
       CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS:

@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import type { CallForApplicationsChangedField } from './call-for-applications';
-import { callForApplicationsHistoryChangesOf } from './call-for-applications-history';
+import { callForApplicationsHistoryChangesOf, lastUpdateOf } from './call-for-applications-history';
 
 const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
@@ -191,5 +191,16 @@ describe('callForApplicationsHistoryChangesOf', () => {
 
   it('reads a list change journaled before its items were like any other field', () => {
     expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURTS' })).toBe('modifié les juridictions cibles');
+  });
+});
+
+describe('lastUpdateOf', () => {
+  it('gives the latest change when it updated the call', () => {
+    const update = { action: 'UPDATED', at: '2026-11-25' } as const;
+    expect(lastUpdateOf([update, { action: 'CREATED', at: '2026-11-20' }])).toBe(update);
+  });
+
+  it('gives nothing for a call only created', () => {
+    expect(lastUpdateOf([{ action: 'CREATED', at: '2026-11-20' }])).toBeNull();
   });
 });
