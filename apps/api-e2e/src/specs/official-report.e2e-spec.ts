@@ -2,7 +2,7 @@ import type { Sql } from 'postgres';
 
 import { test } from '../fixtures.ts';
 import { MEETING_DATE } from '../fixtures/docs.fixture.ts';
-import type { TestStepsAdmin } from '../steps.ts';
+import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -16,6 +16,24 @@ async function filesOfValidatedVersionsReading(sql: Sql, html: string): Promise<
   `;
 
   return Number(row?.count ?? 0);
+}
+
+/** moves the session to a date, its other fields as they are, and returns the date it had */
+async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: string): Promise<string> {
+  const { data: details } = await agent.sessions.detailsNominationSession({ path: { sessionId }, throwOnError: true });
+  await agent.sessions.updateNominationSession({
+    body: {
+      date,
+      dueDate: details.dueDate && isoDate(details.dueDate),
+      name: details.name,
+      observationsClosingDate: isoDate(details.observationsClosingDate),
+      positionStartDate: details.positionStartDate && isoDate(details.positionStartDate),
+    },
+    path: { sessionId },
+    throwOnError: true,
+  });
+
+  return isoDate(details.date);
 }
 
 const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
@@ -907,6 +925,43 @@ test.describe('Official report', () => {
 
     const { data: report } = await agent.docs.detailsOfficialReport({ path: { officialReportId } });
     expect(report!.changedSinceValidation).toEqual(expect.arrayContaining(['AGENDA_DATE', 'AGENDA_PROPOSITIONS']));
+  });
+
+  test('should no longer tell a validated report its session date changed once it comes back to the printed one', async ({
+    agent,
+    docs,
+    expect,
+    member,
+  }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const { id: officialReportId } = await docs.officialReport(await docs.agenda(session), { status: 'VALIDATED' });
+
+    const printed = await setSessionDate(agent, session.id, '2027-04-17');
+    await setSessionDate(agent, session.id, printed);
+
+    const { data: report } = await agent.docs.detailsOfficialReport({ path: { officialReportId } });
+    expect(report!.changedSinceValidation).toEqual([]);
+  });
+
+  test('should no longer tell the session date changed once it comes back, while a draft is open on the validated report', async ({
+    agent,
+    docs,
+    expect,
+    member,
+  }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const { id: officialReportId } = await docs.officialReport(await docs.agenda(session), { status: 'VALIDATED' });
+
+    const printed = await setSessionDate(agent, session.id, '2027-04-17');
+    await agent.docs.editOfficialReportIntro({
+      body: { html: '<p>Introduction réécrite</p>', outdated: false },
+      path: { officialReportId },
+      throwOnError: true,
+    });
+    await setSessionDate(agent, session.id, printed);
+
+    const { data: report } = await agent.docs.detailsOfficialReport({ path: { officialReportId } });
+    expect(report).toMatchObject({ changedSinceValidation: [], status: 'DRAFT' });
   });
 
   test('should name a magistrat first name first, as Lolfi names them today, in the draft opened on a validated report', async ({

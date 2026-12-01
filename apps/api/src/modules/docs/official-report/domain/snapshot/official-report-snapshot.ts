@@ -20,6 +20,7 @@ export class OfficialReportSnapshot {
   private constructor(
     readonly meta: OfficialReportSnapshotMeta,
     private readonly filesSnapshot: OfficialReportSnapshotFilesCollection,
+    private readonly printedDates: OfficialReportPrintedDates | null,
   ) {}
 
   /** `diff` tells which rendered parts fall behind, `changed` whether anything differs at all */
@@ -48,6 +49,15 @@ export class OfficialReportSnapshot {
     return this.filesSnapshot.files.get(nominationFileId);
   }
 
+  /** whether its validated version prints the date the report speaks of today, unknown without one */
+  printsDateOf(type: 'AgendaDateUpdated' | 'SessionDateUpdated'): boolean | undefined {
+    if (!this.printedDates) return undefined;
+
+    return type === 'AgendaDateUpdated'
+      ? this.printedDates.agenda.equals(this.meta.agenda.date)
+      : this.printedDates.session.equals(this.meta.agenda.session.date);
+  }
+
   changedSince(
     command: Exclude<InvalidateOfficialReportCommand, { type: 'AgendaFileBlockEdited' }>,
   ): boolean {
@@ -64,6 +74,13 @@ export class OfficialReportSnapshot {
           command.payload.files.map(({ nominationFileId }) => nominationFileId),
         );
         return nominationFileIds.symmetricDifference(new Set(this.filesSnapshot.files.keys())).size > 0;
+      }
+
+      // the date its PDF prints when known, else the one before this change
+      case 'AgendaDateUpdated':
+      case 'SessionDateUpdated': {
+        const printsDate = this.printsDateOf(command.type);
+        return printsDate === undefined ? this.invalidate(command).hasAny : !printsDate;
       }
 
       default:
@@ -158,7 +175,7 @@ export class OfficialReportSnapshot {
     const meta = OfficialReportSnapshotMeta.from(props);
     const files = new OfficialReportSnapshotFilesCollection(props.files);
 
-    return new OfficialReportSnapshot(meta, files);
+    return new OfficialReportSnapshot(meta, files, props.printedDates ?? null);
   }
 }
 
@@ -198,6 +215,9 @@ class OfficialReportSnapshotFilesCollection {
   }
 }
 
+/** the dates the PDF of the validated version prints for the agenda and the session */
+export type OfficialReportPrintedDates = { agenda: DateOnly; session: DateOnly };
+
 export type PlainOfficialReportSnapshotManuallyEditedParts = { conclusion: boolean; intro: boolean };
 export type PlainOfficialReportSnapshot = {
   agenda: OfficialReportAgenda;
@@ -207,6 +227,7 @@ export type PlainOfficialReportSnapshot = {
   justiceDepartmentContactId: bigint | null;
   manuallyEditedPart: PlainOfficialReportSnapshotManuallyEditedParts;
   members: OfficialReportMembersList;
+  printedDates?: OfficialReportPrintedDates | null;
   secretary: OfficialReportSecretary;
   sessionMeeting: OfficialReportSessionMeeting;
 };
