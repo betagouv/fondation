@@ -30,6 +30,10 @@ import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
+import {
+  ListPublishedCallsForApplicationsQuery,
+  ListedPublishedCallsForApplicationsDto,
+} from './infrastructure/queries/list-published-calls-for-applications.query';
 
 @Injectable()
 export class CallsForApplicationsService {
@@ -39,6 +43,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
+    private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
   ) {}
 
@@ -95,6 +100,10 @@ export class CallsForApplicationsService {
     years: readonly number[];
   }): Promise<ListedCallsForApplicationsDto> {
     return this.listCallsForApplicationsQuery.handle(query);
+  }
+
+  listPublishedCallsForApplications(): Promise<ListedPublishedCallsForApplicationsDto> {
+    return this.listPublishedCallsForApplicationsQuery.handle();
   }
 
   @Transactional()

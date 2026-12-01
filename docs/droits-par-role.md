@@ -496,6 +496,7 @@ Ces endpoints ne passent par aucun rôle. Ils sont publics ou réservés à d'au
 | Obtenir un jeton de client API  | `POST /public/v1/auth`                          | public                    | Jeton de 15 minutes contre un identifiant et un secret    |
 | Identifier un magistrat actif   | `POST /public/v1/magistrats/identification`     | client API                | Site du CSM, première connexion d'un magistrat            |
 | Relire le statut d'un magistrat | `GET /public/v1/magistrats/:magistratId/status` | client API                | Site du CSM, une fois par jour au plus pour un magistrat  |
+| Lire les appels publiés         | `GET /public/v1/calls-for-applications`         | client API                | Site du CSM, toutes les 5 minutes                         |
 | Importer une archive Lolfi      | `POST /ingest/v1/lolfi`                         | machine ou Administrateur | Dépôt automatique des archives Lolfi, ou import à la main |
 
 ### Hors spécification OpenAPI

@@ -1,5 +1,7 @@
 import type { DateOnly } from '../../../utils/date-only';
 
+import type { CallForApplicationsStatus } from './call-for-applications';
+
 export const CALL_FOR_APPLICATIONS_PERIODS = ['ONGOING', 'PAST'] as const;
 export type CallForApplicationsPeriod = (typeof CALL_FOR_APPLICATIONS_PERIODS)[number];
 
@@ -7,6 +9,16 @@ const PERIOD_LABELS: Record<CallForApplicationsPeriod, string> = { ONGOING: 'En 
 
 export function callForApplicationsPeriodOf(id: CallForApplicationsPeriod) {
   return { id, label: PERIOD_LABELS[id] };
+}
+
+/** candidates see a published call from its publication day: a call published ahead enters on that day, without any task */
+export function isVisibleToCandidates(
+  call: { publishedOn: DateOnly | null; status: CallForApplicationsStatus },
+  today: DateOnly,
+): boolean {
+  return (
+    call.status === 'PUBLISHED' && call.publishedOn !== null && call.publishedOn.toDate() <= today.toDate()
+  );
 }
 
 type DatedCall = { createdOn: DateOnly; deadline: DateOnly | null; id: string; publishedOn: DateOnly | null };
