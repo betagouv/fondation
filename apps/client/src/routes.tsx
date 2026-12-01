@@ -232,7 +232,11 @@ export const routes: RouteObject[] = [
             children: [
               {
                 index: true,
-                loader: () => redirect(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING),
+                // keeps the filters of a saved link
+                loader: ({ request }) =>
+                  redirect(
+                    `${ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}${new URL(request.url).search}`,
+                  ),
               },
               {
                 lazy: () =>

@@ -128,7 +128,6 @@ describe('routes', () => {
   it.each([
     ['/secretariat-general/gds', ROUTE_PATHS.SG.GDS.MANAGE_SESSION],
     ['/secretariat-general/restitutions/passees', ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST],
-    ['/secretariat-general/csm/appels-a-candidature', ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING],
   ])('redirect %s to %s', async (pathname, location) => {
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const response = (await loader({} as LoaderFunctionArgs)) as Response;
@@ -155,6 +154,17 @@ describe('routes', () => {
 
     expect(response.headers.get('Location')).toBe(
       '/secretariat-general/gds/suivi-des-observations/siege?filters=followUps%3A%5B%22ALERT%22%5D',
+    );
+  });
+
+  it('opens the calls for applications on the ongoing ones, with the filters of its link', async () => {
+    const pathname = '/secretariat-general/csm/appels-a-candidature';
+    const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
+    const request = new Request(`http://localhost${pathname}?filters=years%3A%5B%222025%22%5D`);
+    const response = (await loader({ request } as LoaderFunctionArgs)) as Response;
+
+    expect(response.headers.get('Location')).toBe(
+      '/secretariat-general/csm/appels-a-candidature/en-cours?filters=years%3A%5B%222025%22%5D',
     );
   });
 
