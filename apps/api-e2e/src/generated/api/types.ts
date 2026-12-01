@@ -117,7 +117,7 @@ export type ListedApiClientsDto = {
      * The routes a client may be given
      */
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
         label: string;
         /**
          * The limit a client gets when the route is opened to it
@@ -146,7 +146,7 @@ export type CreateApiClientDto = {
         ip: string;
     }>;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
     }>;
 };
 
@@ -188,7 +188,7 @@ export type UpdateApiClientDto = {
     }>;
     authLimitPerMinute: number;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
         limitPerMinute: number;
     }>;
 };
@@ -3550,6 +3550,49 @@ export type UpdateCallForApplicationsDto = {
     targetCourts?: Array<string> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+};
+
+export type ListedPublishedCallsForApplicationsDto = {
+    items: Array<{
+        deadline: string | null;
+        documents: Array<{
+            id: string;
+            name: string;
+            type: {
+                id: 'TEMPLATE' | 'ANNEX';
+                label: string;
+            };
+            url: string;
+            updatedAt: string;
+        }>;
+        id: string;
+        period: {
+            id: 'ONGOING' | 'PAST';
+            label: string;
+        };
+        publishedOn: string;
+        target: {
+            courts: Array<{
+                adaptsGuidelines: boolean;
+                function: {
+                    id: 'FIRST_PRESIDENT' | 'PRESIDENT';
+                    label: string;
+                };
+                id: string;
+                label: string;
+            }>;
+            label: string;
+            positions: Array<{
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            }>;
+        };
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        updatedAt: string;
+    }>;
 };
 
 export type ListedActionLogsDto = {
@@ -7418,6 +7461,34 @@ export type FindCallForApplicationsFormResponses = {
 };
 
 export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
+
+export type ListPublishedCallsForApplicationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/calls-for-applications';
+};
+
+export type ListPublishedCallsForApplicationsErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type ListPublishedCallsForApplicationsResponses = {
+    200: ListedPublishedCallsForApplicationsDto;
+};
+
+export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
 
 export type ListActionLogsData = {
     body?: never;

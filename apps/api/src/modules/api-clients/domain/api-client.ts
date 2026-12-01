@@ -3,12 +3,17 @@ import { isIP, isIPv4, isIPv6, SocketAddress } from 'node:net';
 
 import * as time from '../../../utils/time';
 
-export const API_SCOPES = ['magistrats:identification', 'magistrats:status'] as const;
+export const API_SCOPES = [
+  'magistrats:identification',
+  'magistrats:status',
+  'calls-for-applications:read',
+] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 /** What a new client gets */
 export const DEFAULT_LIMITS_PER_MINUTE = {
   auth: 10,
+  'calls-for-applications:read': 60,
   'magistrats:identification': 20,
   'magistrats:status': 300,
 } as const satisfies Record<ApiScope | 'auth', number>;
