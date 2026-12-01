@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
@@ -38,13 +39,15 @@ function renderTable() {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
-        <NuqsTestingAdapter hasMemory>
-          <ToastProvider>
-            <ConfirmModalProvider>
-              <CallsForApplicationsTable filtersSlot={null} period="PAST" />
-            </ConfirmModalProvider>
-          </ToastProvider>
-        </NuqsTestingAdapter>
+        <MemoryRouter>
+          <NuqsTestingAdapter hasMemory>
+            <ToastProvider>
+              <ConfirmModalProvider>
+                <CallsForApplicationsTable filtersSlot={null} period="PAST" />
+              </ConfirmModalProvider>
+            </ToastProvider>
+          </NuqsTestingAdapter>
+        </MemoryRouter>
       </QueryClientProvider>
     </IntlProvider>,
   );
@@ -86,75 +89,127 @@ describe('CallsForApplicationsTable', () => {
     expect(screen.queryByRole('button', { name: 'Cible' })).not.toBeInTheDocument();
   });
 
-  it('sums up under the target the courts for which a call adapts the guidelines', async () => {
-    const auch = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
+  it.each([
+    { count: 5, last: 'Tribunal judiciaire 5' },
+    { count: 6, last: 'Tribunal judiciaire 5+1et 1 autre' },
+    { count: 7, last: 'Tribunal judiciaire 5+2et 2 autres' },
+  ])('shows five of $count targets and counts the others with the last', async ({ count, last }) => {
+    const courts = Array.from({ length: count }, (_, index) => ({
+      id: `TJ  ${index}`,
+      label: `Tribunal judiciaire ${index + 1}`,
+      type: 'JUDICIAL_COURT' as const,
+    }));
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
           canChange: true,
+          changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
           deadline: null,
-          guidelinesAdaptations: [auch],
-          guidelinesAdaptationsLabel: "Tribunal judiciaire d'Auch",
+          guidelinesAdaptations: [courts[0]!],
           history: [],
           id: 'call',
+          lastUpdate: null,
           profiledPositions: [],
-          profiledPositionsLabel: null,
           publishedOn: null,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
-          targetCourts: [auch],
-          targetLabel: "Tribunal judiciaire d'Auch",
+          targetCourts: courts,
+          targetLabel: 'Tribunal judiciaire 1, Tribunal judiciaire 2, Tribunal judiciaire 3 et 4 autres',
           targetPositions: [],
           type: { id: 'SPECIFIC', label: 'Spécifique' },
+          typeInSentence: 'spécifique',
         },
       ]),
     );
     renderTable();
 
-    expect(
-      await screen.findByText(
-        "Lignes directrices de gestion adaptées sur la durée d'affectation du poste actuel",
-        { selector: 'span' },
-      ),
-    ).toBeInTheDocument();
+    const tags = within((await screen.findByText('Tribunal judiciaire 1')).closest('ul')!).getAllByRole(
+      'listitem',
+    );
+    expect(tags.map((tag) => tag.textContent)).toEqual([
+      expect.stringContaining('Tribunal judiciaire 1'),
+      'Tribunal judiciaire 2',
+      'Tribunal judiciaire 3',
+      'Tribunal judiciaire 4',
+      last,
+    ]);
+    expect(tags[0]).toHaveTextContent('LDG');
   });
 
-  it('sums up under the target the positions a call profiles with the precision of each', async () => {
+  it('gives in the badge of each profiled position its precision', async () => {
     const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
     const auditor = { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } as const;
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
           canChange: true,
+          changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
           deadline: null,
           guidelinesAdaptations: [],
-          guidelinesAdaptationsLabel: null,
           history: [],
           id: 'call',
+          lastUpdate: null,
           profiledPositions: [
-            { position: counsellor, precision: 'chargé de mission à la première présidence' },
-            { position: auditor, precision: null },
+            {
+              position: counsellor,
+              precision: 'chargé de mission à la première présidence',
+              precisionLabel: 'Précision du poste profilé de conseiller',
+            },
+            {
+              position: auditor,
+              precision: null,
+              precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
+            },
           ],
-          profiledPositionsLabel: 'Conseiller et Auditeur 1er grade',
           publishedOn: null,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
           targetCourts: [],
           targetLabel: 'Conseiller et Auditeur 1er grade',
           targetPositions: [counsellor, auditor],
           type: { id: 'CCASS', label: 'Cour de cassation' },
+          typeInSentence: 'de la Cour de cassation',
         },
       ]),
     );
     renderTable();
 
-    const [precision] = await screen.findAllByText('chargé de mission à la première présidence');
-    const [missing] = screen.getAllByText('Précision à renseigner');
+    const counsellorTag = (await screen.findByText('Conseiller')).closest('li');
+    const auditorTag = screen.getByText('Auditeur 1er grade').closest('li');
 
-    expect(precision).toHaveTextContent('Conseiller chargé de mission à la première présidence');
-    expect(missing).toHaveTextContent('Auditeur 1er grade Précision à renseigner');
+    expect(counsellorTag).toHaveTextContent('Profilé chargé de mission à la première présidence');
+    expect(auditorTag).toHaveTextContent('Profilé Précision à renseigner');
+  });
+
+  it('marks only the calls that have a comment', async () => {
+    const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
+      canChange: true,
+      changeNeedsConfirmation: false,
+      createdOn: { day: 26, month: 11, year: 2026 },
+      deadline: null,
+      guidelinesAdaptations: [],
+      history: [],
+      lastUpdate: null,
+      profiledPositions: [],
+      publishedOn: null,
+      status: { id: 'UNPUBLISHED', label: 'Non publié' },
+      targetCourts: [],
+      targetLabel: "Cours d'appel et tribunaux judiciaires",
+      targetPositions: [],
+      type: { id: 'GENERAL', label: 'Général' },
+      typeInSentence: 'général',
+    };
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
+      listed([
+        { ...call, comment: 'Postes vacants au 1er septembre', id: 'commented' },
+        { ...call, comment: null, id: 'silent' },
+      ]),
+    );
+    renderTable();
+
+    expect(await screen.findAllByRole('img', { name: 'Commentaire' })).toHaveLength(1);
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

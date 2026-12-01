@@ -86,6 +86,7 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/secretariat-general/csm/appels-a-candidature/en-cours`                                             | Appels à candidatures en cours                                     | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/passes`                                               | Appels à candidatures passés                                       | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/adresses-a-rattacher`                                 | Appels à candidatures, onglet Adresses à rattacher                 | —      | ✓                   | ✓              |
+| `/secretariat-general/csm/appels-a-candidature/:callId`                                              | Fiche d'un appel à candidatures                                    | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/processus-de-selection`                                                    | Processus de sélection (à venir)                                   | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/sessions`                                                                  | Gérer les sessions                                                 | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/archives/sessions`                                                         | Sessions archivées                                                 | —      | ✓                   | ✓              |
@@ -354,6 +355,7 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Action                                   | Endpoint                                    | Membre | Secrétariat général   | Administrateur | Journal |
 | ---------------------------------------- | ------------------------------------------- | ------ | --------------------- | -------------- | ------- |
 | Lister les appels à candidatures         | `GET /calls-for-applications/v1`            | —      | ✓                     | ✓              | —       |
+| Voir un appel à candidatures             | `GET /calls-for-applications/v1/:callId`    | —      | ✓                     | ✓              | —       |
 | Créer un appel à candidatures            | `POST /calls-for-applications/v1`           | —      | ✓                     | ✓              | —       |
 | Modifier un appel à candidatures         | `PUT /calls-for-applications/v1/:callId`    | —      | ✓ si appel non publié | ✓              | —       |
 | Supprimer un appel à candidatures        | `DELETE /calls-for-applications/v1/:callId` | —      | ✓ si appel non publié | ✓              | —       |

@@ -2,11 +2,13 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { COMMENT_MAX_LENGTH } from '../../../utils/comment';
-import { typedDateSchema } from '../../../utils/date-only';
+import { dateOnlyJsonSchema, typedDateSchema } from '../../../utils/date-only';
 import { listOf } from '../../../utils/query-list';
+import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
 import { createSortableDto } from '../../framework/sorting';
 import { COURT_OF_CASSATION_POSITIONS } from '../../shared/court-of-cassation-position.enum';
 import {
+  CALL_FOR_APPLICATIONS_ACTIONS,
   CALL_FOR_APPLICATIONS_FIELD_CHANGES,
   CALL_FOR_APPLICATIONS_STATUSES,
   CALL_FOR_APPLICATIONS_TYPES,
@@ -37,6 +39,61 @@ export const targetPositionSchema = z.object({ id: z.enum(COURT_OF_CASSATION_POS
 export const callForApplicationsFieldChangeSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_FIELD_CHANGES),
   label: z.string(),
+});
+export const callForApplicationsPeriodSchema = z.object({
+  id: z.enum(CALL_FOR_APPLICATIONS_PERIODS),
+  label: z.string(),
+});
+export const callForApplicationsSchema = z.object({
+  /** whether the user may update or delete the call */
+  canChange: z.boolean(),
+  changeNeedsConfirmation: z.boolean(),
+  /** shown in the form of an update */
+  comment: z.string().nullable(),
+  createdOn: dateOnlyJsonSchema,
+  deadline: dateOnlyJsonSchema.nullable(),
+  /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */
+  guidelinesAdaptations: z.array(targetCourtSchema),
+  /** what was done to the call, the latest first: never empty, it holds at least the creation */
+  history: z.array(
+    z.object({
+      action: z.enum(CALL_FOR_APPLICATIONS_ACTIONS),
+      at: z.iso.datetime(),
+      by: writerSchema,
+      /** what an update did in the order of the form: each gesture on a list stands alone and the other fields share their verb */
+      changes: z.array(
+        z.object({
+          change: callForApplicationsFieldChangeSchema,
+          /** what the sentence names after the verb: one or more fields with their values or the items of a list */
+          label: z.string(),
+          /** the courts or the positions too many to name in the sentence (null when the sentence names them) */
+          targets: z.array(changedTargetSchema).nullable(),
+        }),
+      ),
+    }),
+  ),
+  id: z.uuid(),
+  /** the latest update (null for a call only created) */
+  lastUpdate: lastChangeSchema.nullable(),
+  /** the targeted positions whose duties the call details to fill the form of an update */
+  profiledPositions: z.array(
+    z.object({
+      position: targetPositionSchema,
+      precision: z.string().nullable(),
+      precisionLabel: z.string(),
+    }),
+  ),
+  publishedOn: dateOnlyJsonSchema.nullable(),
+  status: callForApplicationsStatusSchema,
+  /** the courts picked to fill the form of an update */
+  targetCourts: z.array(targetCourtSchema),
+  /** what the call targets as the list shows it */
+  targetLabel: z.string(),
+  /** the positions picked to fill the form of an update */
+  targetPositions: z.array(targetPositionSchema),
+  type: callForApplicationsTypeSchema,
+  /** the type after "l'appel à candidatures" in the sentences that name the call */
+  typeInSentence: z.string(),
 });
 
 /** every field of the form: an update replaces them all */

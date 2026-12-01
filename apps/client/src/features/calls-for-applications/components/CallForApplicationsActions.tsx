@@ -1,11 +1,15 @@
+import Button from '@codegouvfr/react-dsfr/Button';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { generatePath } from 'react-router';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { IconButton } from '@/shared/ui/icon-button';
+import { IconLink } from '@/shared/ui/icon-link';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { useToasts } from '@/shared/ui/toast';
 import { formatDateOnly } from '@/utils/date-only.util';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { ValidationError } from '@/utils/validation-error';
 import {
   type CallForApplications,
@@ -15,7 +19,11 @@ import {
 import { CallForApplicationsHistoryModal } from './CallForApplicationsHistoryModal';
 import { CallForApplicationsModal } from './CallForApplicationsModal';
 
-export function CallForApplicationsActions(props: { call: CallForApplications }) {
+export function CallForApplicationsActions(props: {
+  call: CallForApplications;
+  onDeleted?: () => void;
+  withText?: boolean;
+}) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
@@ -23,17 +31,37 @@ export function CallForApplicationsActions(props: { call: CallForApplications })
   // the modal outlives the closing, for it to fade out with its content
   const [editing, setEditing] = useState<{ open: boolean } | null>(null);
   const [showingHistory, setShowingHistory] = useState<{ open: boolean } | null>(null);
+  const named = {
+    createdOn: formatDateOnly(props.call.createdOn),
+    type: props.call.typeInSentence,
+  };
+
+  const startEditing = async () => {
+    if (props.call.changeNeedsConfirmation) {
+      const { isConfirmed } = await waitForConfirmation({
+        content: (
+          <p className="fr-mb-0">
+            <FormattedMessage
+              defaultMessage="L'appel à candidatures {type} créé le {createdOn} est déjà publié"
+              values={named}
+            />
+          </p>
+        ),
+        i18n: { confirm: formatMessage({ defaultMessage: 'Modifier' }) },
+        title: formatMessage({ defaultMessage: "Modifier l'appel à candidatures publié ?" }),
+      });
+      if (!isConfirmed) return;
+    }
+    setEditing({ open: true });
+  };
 
   const confirmDeletion = async () => {
     const { isConfirmed } = await waitForConfirmation({
       content: (
         <p className="fr-mb-0">
           <FormattedMessage
-            defaultMessage="L'appel à candidatures ({type}) créé le {createdOn} sera définitivement supprimé."
-            values={{
-              createdOn: formatDateOnly(props.call.createdOn),
-              type: props.call.type.label,
-            }}
+            defaultMessage="L'appel à candidatures {type} créé le {createdOn} sera définitivement supprimé"
+            values={named}
           />
         </p>
       ),
@@ -50,34 +78,78 @@ export function CallForApplicationsActions(props: { call: CallForApplications })
             formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
           title: formatMessage({ defaultMessage: "L'appel à candidatures n'a pas été supprimé" }),
         }),
-      onSuccess: () =>
-        toasts.success({ title: formatMessage({ defaultMessage: "L'appel à candidatures a été supprimé" }) }),
+      onSuccess: () => {
+        toasts.success({ title: formatMessage({ defaultMessage: "L'appel à candidatures a été supprimé" }) });
+        props.onDeleted?.();
+      },
     });
   };
 
   return (
-    <div className="flex gap-1">
-      <IconButton
-        iconId={ACTION_ICONS.history}
-        label={formatMessage({ defaultMessage: "Voir l'historique de l'appel à candidatures" })}
-        onClick={() => setShowingHistory({ open: true })}
-        small
-      />
-      {props.call.canChange && (
+    <div className={props.withText ? 'flex flex-wrap gap-3' : 'flex gap-1'}>
+      {props.withText ? (
         <>
-          <IconButton
-            iconId={ACTION_ICONS.edit}
-            label={formatMessage({ defaultMessage: "Modifier l'appel à candidatures" })}
-            onClick={() => setEditing({ open: true })}
+          {props.call.canChange && (
+            <Button
+              iconId={ACTION_ICONS.edit}
+              onClick={() => void startEditing()}
+              priority="secondary"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Modifier" />
+            </Button>
+          )}
+          <Button
+            iconId={ACTION_ICONS.history}
+            onClick={() => setShowingHistory({ open: true })}
+            priority="tertiary"
+            size="small"
+          >
+            <FormattedMessage defaultMessage="Historique" />
+          </Button>
+          {props.call.canChange && (
+            <Button
+              disabled={remove.isPending}
+              iconId={ACTION_ICONS.delete}
+              onClick={() => void confirmDeletion()}
+              priority="tertiary"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Supprimer" />
+            </Button>
+          )}
+        </>
+      ) : (
+        <>
+          <IconLink
+            iconId={ACTION_ICONS.details}
+            label={formatMessage({ defaultMessage: "Voir le détail de l'appel à candidatures" })}
             small
+            to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: props.call.id })}
           />
           <IconButton
-            disabled={remove.isPending}
-            iconId={ACTION_ICONS.delete}
-            label={formatMessage({ defaultMessage: "Supprimer l'appel à candidatures" })}
-            onClick={() => void confirmDeletion()}
+            iconId={ACTION_ICONS.history}
+            label={formatMessage({ defaultMessage: "Voir l'historique de l'appel à candidatures" })}
+            onClick={() => setShowingHistory({ open: true })}
             small
           />
+          {props.call.canChange && (
+            <>
+              <IconButton
+                iconId={ACTION_ICONS.edit}
+                label={formatMessage({ defaultMessage: "Modifier l'appel à candidatures" })}
+                onClick={() => void startEditing()}
+                small
+              />
+              <IconButton
+                disabled={remove.isPending}
+                iconId={ACTION_ICONS.delete}
+                label={formatMessage({ defaultMessage: "Supprimer l'appel à candidatures" })}
+                onClick={() => void confirmDeletion()}
+                small
+              />
+            </>
+          )}
         </>
       )}
       {showingHistory && (

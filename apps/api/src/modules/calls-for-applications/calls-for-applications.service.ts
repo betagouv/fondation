@@ -23,6 +23,10 @@ import {
   FoundCallForApplicationsFormDto,
 } from './infrastructure/queries/find-call-for-applications-form.query';
 import {
+  FindCallForApplicationsQuery,
+  FoundCallForApplicationsDto,
+} from './infrastructure/queries/find-call-for-applications.query';
+import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
@@ -33,6 +37,7 @@ export class CallsForApplicationsService {
     private readonly calls: CallForApplicationsRepository,
     private readonly clock: Clock,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
+    private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
   ) {}
@@ -67,6 +72,13 @@ export class CallsForApplicationsService {
     const call = await this.calls.find(command);
     call.delete(command.actor);
     await this.calls.persist(call);
+  }
+
+  findCallForApplications(query: {
+    actor: { isAdmin: boolean };
+    id: string;
+  }): Promise<FoundCallForApplicationsDto> {
+    return this.findCallForApplicationsQuery.handle(query);
   }
 
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {

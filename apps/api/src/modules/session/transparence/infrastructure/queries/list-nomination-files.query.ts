@@ -11,13 +11,13 @@ import {
   listNominationFilesRawQuery,
 } from '../../../../../generated/prisma/sql';
 import { auditionScheduleSchema } from '../../../../../utils/audition-schedule';
-import { commentLastChangeSchema } from '../../../../../utils/comment';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../../utils/date-only';
 import { toFullTextQuery } from '../../../../../utils/fulltext-search';
 import { isDefined } from '../../../../../utils/is-defined';
 import { partition } from '../../../../../utils/iterables';
 import { privateContentSchema } from '../../../../../utils/personal-content';
 import { timeOnlySchema } from '../../../../../utils/time-only';
+import { lastChangeSchema } from '../../../../../utils/user.util';
 import { DocsService } from '../../../../docs/docs.service';
 import { Db } from '../../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../../framework/pagination';
@@ -569,7 +569,7 @@ const NominationFileAffectationItemSchema = z.object({
   priorities: z.array(z.enum(PriorityEnum)),
   content: NominationFileContentSchema,
   comment: z.string().nullable(),
-  commentLastChange: commentLastChangeSchema.nullable(),
+  commentLastChange: lastChangeSchema.nullable(),
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:

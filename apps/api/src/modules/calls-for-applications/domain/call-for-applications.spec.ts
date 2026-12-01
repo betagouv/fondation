@@ -4,11 +4,15 @@ import {
   CallForApplications,
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
+  callForApplicationsHeadingOf,
+  callForApplicationsTitleOf,
   CallForApplicationsUpdated,
+  changeNeedsConfirmation,
   DeadlineBeforePublication,
-  guidelinesAdaptationsLabelOf,
+  markedFirst,
   MissingTargetCourt,
   MissingTargetPosition,
+  positionPrecisionLabelOf,
   PublishedCallLocked,
   sortedCourts,
   targetCourtTypeInSentenceOf,
@@ -627,6 +631,25 @@ describe('targetCourtTypeOf', () => {
   });
 });
 
+describe('positionPrecisionLabelOf', () => {
+  it.each([
+    ['COUNSELLOR', 'Précision du poste profilé de conseiller'],
+    ['AUDITOR_FIRST_GRADE', "Précision du poste profilé d'auditeur 1er grade"],
+  ] as const)('names the precision of a profiled %s', (position, label) => {
+    expect(positionPrecisionLabelOf(position)).toBe(label);
+  });
+});
+
+describe('markedFirst', () => {
+  it('puts the marked targets first and keeps the order of the others', () => {
+    expect(
+      markedFirst(['FIRST_PRESIDENT', 'CHAMBER_PRESIDENT', 'COUNSELLOR', 'AUDITOR_FIRST_GRADE'], (position) =>
+        ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'].includes(position),
+      ),
+    ).toEqual(['COUNSELLOR', 'AUDITOR_FIRST_GRADE', 'FIRST_PRESIDENT', 'CHAMBER_PRESIDENT']);
+  });
+});
+
 describe('sortedCourts', () => {
   it('puts the courts of appeal first and then sorts each group by city', () => {
     const court = (codejur: string, typeJur: string, ville_jur: string) => ({
@@ -656,12 +679,50 @@ describe('a type of court', () => {
   });
 });
 
-describe('guidelinesAdaptationsLabelOf', () => {
+describe('the title of the page of a call', () => {
   it.each([
-    [[], null],
-    [["Cour d'appel d'Agen"], "Cour d'appel d'Agen"],
-    [['A', 'B', 'C', "Tribunal judiciaire d'Auch", 'Tribunal judiciaire de Cahors'], 'A, B, C et 2 autres'],
-  ])('sums up %j as %j', (labels, summary) => {
-    expect(guidelinesAdaptationsLabelOf(labels.map((label) => ({ label })))).toBe(summary);
+    [
+      { targetCourts: [], targetPositions: [], type: 'GENERAL' },
+      "Premier président de cour d'appel et président de tribunal judiciaire",
+    ],
+    [
+      { targetCourts: [{ type: 'JUDICIAL_COURT' }], targetPositions: [], type: 'SPECIFIC' },
+      'Président de tribunal judiciaire',
+    ],
+    [
+      {
+        targetCourts: [{ type: 'JUDICIAL_COURT' }, { type: 'COURT_OF_APPEAL' }],
+        targetPositions: [],
+        type: 'SPECIFIC',
+      },
+      "Premier président de cour d'appel et président de tribunal judiciaire",
+    ],
+    [
+      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
+      'Premier président et conseiller',
+    ],
+    [
+      { targetCourts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
+      'Premier président et conseiller',
+    ],
+  ] as const)('names the positions of %j as %j', (call, title) => {
+    expect(callForApplicationsTitleOf(call)).toBe(title);
+  });
+});
+
+describe('a change of a call', () => {
+  it('asks for a confirmation only once the call is published', () => {
+    expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
+    expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('the heading of the page of a call', () => {
+  it.each([
+    ['GENERAL', 'Appel à candidatures général'],
+    ['SPECIFIC', 'Appel à candidatures spécifique'],
+    ['CCASS', 'Appel à candidatures de la Cour de cassation'],
+  ] as const)('names a %s call %j', (type, heading) => {
+    expect(callForApplicationsHeadingOf(type)).toBe(heading);
   });
 });

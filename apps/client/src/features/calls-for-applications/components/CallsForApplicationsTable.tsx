@@ -1,9 +1,9 @@
-import Badge from '@codegouvfr/react-dsfr/Badge';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableUrlState } from '@/shared/ui/data-table';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
@@ -18,10 +18,22 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
-import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
-import { ProfiledPositionsBadge } from './ProfiledPositionsBadge';
+import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
+import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
 
 const h = createColumnHelper<CallForApplications>();
+
+function CallTargetsCell(props: { call: CallForApplications }) {
+  const targets = callTargetsOf(props.call, { precisionsInBadges: true });
+
+  return (
+    <TargetTags
+      more={Math.max(targets.length - TARGETS_SHOWN, 0)}
+      small
+      targets={targets.slice(0, TARGETS_SHOWN)}
+    />
+  );
+}
 
 type FilterValues = { id: string; label: string }[];
 
@@ -36,8 +48,16 @@ function useCallsForApplicationsColumns(props: {
   return useMemo(
     () => [
       h.accessor('type.label', {
+        cell: ({ getValue, row }) => (
+          // a div rather than a span: the tooltip of the icon holds a block
+          <div className="flex items-center gap-1.5">
+            <span className="whitespace-nowrap">{getValue()}</span>
+            <CommentPreviewIcon commentPreview={row.original.comment} />
+          </div>
+        ),
         header: formatMessage({ defaultMessage: "Type d'appel" }),
         id: 'type',
+        size: 140,
         // the filters follow the columns: the year, spanning the whole period of a call, comes first
         meta: {
           filters: [
@@ -57,39 +77,22 @@ function useCallsForApplicationsColumns(props: {
         },
       }),
       h.accessor('targetLabel', {
-        cell: ({ getValue, row }) => (
-          // divs rather than spans: the tooltip of the badge holds a block
-          <div className="flex flex-col gap-1">
-            {getValue()}
-            {row.original.guidelinesAdaptationsLabel && (
-              <div className="mt-1 text-xs leading-4.5 text-(--text-mention-grey)">
-                <GuidelinesAdaptationBadge /> {row.original.guidelinesAdaptationsLabel}
-              </div>
-            )}
-            {row.original.profiledPositionsLabel && (
-              <div className="mt-1 text-xs leading-4.5 text-(--text-mention-grey)">
-                <ProfiledPositionsBadge profiledPositions={row.original.profiledPositions} />{' '}
-                {row.original.profiledPositionsLabel}
-              </div>
-            )}
-          </div>
-        ),
+        cell: ({ row }) => <CallTargetsCell call={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Cible' }),
         id: 'target',
-        size: 220,
+        size: 340,
       }),
       h.accessor('createdOn', {
         cell: ({ getValue, row }) => {
-          const [last] = row.original.history;
           return (
             <span className="flex flex-col gap-1">
               {formatDateOnly(getValue())}
-              {last && last.action !== 'CREATED' && (
+              {row.original.lastUpdate && (
                 <span className="text-xs leading-4.5 text-(--text-mention-grey)">
                   <FormattedMessage
                     defaultMessage="Dernière mise à jour le {date}"
-                    values={{ date: formatDate(last.at, { format: 'zonedDateShort' }) }}
+                    values={{ date: formatDate(row.original.lastUpdate.at, { format: 'zonedDateShort' }) }}
                   />
                 </span>
               )}
@@ -98,6 +101,7 @@ function useCallsForApplicationsColumns(props: {
         },
         header: formatMessage({ defaultMessage: 'Date de création' }),
         id: 'createdOn',
+        size: 130,
       }),
       h.accessor('publishedOn', {
         cell: ({ getValue }) => {
@@ -106,6 +110,7 @@ function useCallsForApplicationsColumns(props: {
         },
         header: formatMessage({ defaultMessage: 'Date de publication' }),
         id: 'publishedOn',
+        size: 150,
       }),
       h.accessor('deadline', {
         cell: ({ getValue }) => {
@@ -114,24 +119,10 @@ function useCallsForApplicationsColumns(props: {
         },
         header: formatMessage({ defaultMessage: 'Date limite' }),
         id: 'deadline',
-        size: 135,
+        size: 105,
       }),
       h.accessor('status', {
-        // the colours of the affectations: published in green, not yet in orange
-        cell: ({ getValue }) => {
-          const { id, label } = getValue();
-          return (
-            <Badge
-              as="span"
-              className="h-6 whitespace-nowrap"
-              noIcon
-              severity={id === 'PUBLISHED' ? 'success' : 'warning'}
-              small
-            >
-              {label}
-            </Badge>
-          );
-        },
+        cell: ({ getValue }) => <CallForApplicationsStatusBadge status={getValue()} />,
         header: formatMessage({ defaultMessage: 'Statut' }),
         id: 'status',
         meta: {
@@ -142,14 +133,14 @@ function useCallsForApplicationsColumns(props: {
             values: statuses,
           },
         },
-        size: 130,
+        size: 110,
       }),
       h.display({
         cell: ({ row }) => <CallForApplicationsActions call={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Actions' }),
         id: 'actions',
-        size: 140,
+        size: 150,
       }),
     ],
     [formatDate, formatMessage, statuses, types, years],

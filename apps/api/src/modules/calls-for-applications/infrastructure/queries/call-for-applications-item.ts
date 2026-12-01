@@ -1,0 +1,197 @@
+import type z from 'zod';
+
+import type { Prisma } from '../../../../generated/prisma/client';
+import { DateOnly } from '../../../../utils/date-only';
+import { writerOf } from '../../../../utils/user.util';
+import {
+  COURT_OF_CASSATION_POSITIONS,
+  type CourtOfCassationPosition,
+} from '../../../shared/court-of-cassation-position.enum';
+import {
+  CALL_FOR_APPLICATIONS_FIELDS,
+  type CallForApplicationsField,
+  type CallForApplicationsFieldChange,
+  type LolfiCourt,
+  callForApplicationsStatusOf,
+  callForApplicationsTypeInSentenceOf,
+  callForApplicationsTypeOf,
+  canChange,
+  changeNeedsConfirmation,
+  markedFirst,
+  positionPrecisionLabelOf,
+  sortedByHierarchy,
+  sortedCourts,
+  targetCourtOf,
+  targetLabelOf,
+  targetPositionOf,
+} from '../../domain/call-for-applications';
+import {
+  type ChangedItems,
+  callForApplicationsHistoryChangesOf,
+  lastUpdateOf,
+} from '../../domain/call-for-applications-history';
+import type { callForApplicationsSchema } from '../call-for-applications.dto';
+
+export const CALL_SELECT = {
+  comment: true,
+  createdOn: true,
+  deadline: true,
+  id: true,
+  publishedOn: true,
+  status: true,
+  targetCourts: {
+    select: {
+      adaptsGuidelines: true,
+      court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
+    },
+  },
+  targetPositions: { select: { position: true, precision: true, profiled: true } },
+  type: true,
+} satisfies Prisma.CallForApplicationsSelect;
+
+export const CHANGE_SELECT = {
+  action: true,
+  at: true,
+  author: { select: { firstName: true, id: true, lastName: true } },
+  callId: true,
+  changedCourts: {
+    select: {
+      court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
+      field: true,
+      fieldChange: true,
+    },
+  },
+  changedPositions: { select: { field: true, fieldChange: true, position: true } },
+  fields: {
+    select: {
+      dateAfter: true,
+      dateBefore: true,
+      field: true,
+      fieldChange: true,
+      typeAfter: true,
+      typeBefore: true,
+    },
+  },
+} satisfies Prisma.CallForApplicationsChangeSelect;
+
+type CallRow = Prisma.CallForApplicationsGetPayload<{ select: typeof CALL_SELECT }>;
+type ChangeRow = Prisma.CallForApplicationsChangeGetPayload<{ select: typeof CHANGE_SELECT }>;
+
+type JournaledItem = { fieldChange: CallForApplicationsFieldChange; label: string };
+
+function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems {
+  const labelsWith = (change: CallForApplicationsFieldChange) =>
+    items.filter(({ fieldChange }) => fieldChange === change).map(({ label }) => ({ label }));
+  return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
+}
+
+/** the courts or the positions a change journaled for the field (none for another field) */
+function changedItemsOf(
+  field: CallForApplicationsField,
+  change: {
+    changedCourts: readonly {
+      court: LolfiCourt;
+      field: CallForApplicationsField;
+      fieldChange: CallForApplicationsFieldChange;
+    }[];
+    changedPositions: readonly {
+      field: CallForApplicationsField;
+      fieldChange: CallForApplicationsFieldChange;
+      position: CourtOfCassationPosition;
+    }[];
+  },
+): ChangedItems {
+  if (field === 'TARGET_COURTS' || field === 'GUIDELINES_ADAPTATION')
+    return changedItemsByGestureOf(
+      sortedCourts(
+        change.changedCourts
+          .filter((changed) => changed.field === field)
+          .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
+      ).map((court) => ({ fieldChange: court.fieldChange, label: targetCourtOf(court).label })),
+    );
+  if (field === 'TARGET_POSITIONS' || field === 'PROFILED_POSITIONS' || field === 'POSITION_PRECISION')
+    return changedItemsByGestureOf(
+      COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
+        change.changedPositions
+          .filter((changed) => changed.field === field && changed.position === position)
+          .map(({ fieldChange }) => ({ fieldChange, label: targetPositionOf(position).label })),
+      ),
+    );
+  return { added: [], changed: [], removed: [] };
+}
+
+/** the dates and the targets in the order the domain sorts and filters them */
+export function callOf(row: CallRow) {
+  const courts = sortedCourts(
+    row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
+  );
+  return {
+    ...row,
+    createdOn: DateOnly.fromUtcDate(row.createdOn),
+    deadline: DateOnly.fromOptionalUtcDate(row.deadline),
+    guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    profiledPositions: sortedByHierarchy(
+      row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
+    ).map((position) => ({
+      position,
+      precision: row.targetPositions.find((target) => target.position === position)?.precision ?? null,
+    })),
+    publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
+    targetCourts: markedFirst(courts, ({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    targetPositions: markedFirst(
+      sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
+      (position) => row.targetPositions.some((target) => target.position === position && target.profiled),
+    ),
+  };
+}
+
+export function callDtoOf(command: {
+  actor: { isAdmin: boolean };
+  call: ReturnType<typeof callOf>;
+  /** its changes the latest first */
+  changes: readonly ChangeRow[];
+}): z.infer<typeof callForApplicationsSchema> {
+  const { call } = command;
+  const lastUpdate = lastUpdateOf(command.changes);
+  return {
+    canChange: canChange(call, command.actor),
+    changeNeedsConfirmation: changeNeedsConfirmation(call),
+    comment: call.comment,
+    createdOn: call.createdOn.toJson(),
+    deadline: call.deadline?.toJson() ?? null,
+    guidelinesAdaptations: call.guidelinesAdaptations,
+    history: command.changes.map((change) => ({
+      action: change.action,
+      at: change.at.toISOString(),
+      by: writerOf(change.author),
+      changes: callForApplicationsHistoryChangesOf(
+        change.fields
+          .toSorted(
+            (a, b) =>
+              CALL_FOR_APPLICATIONS_FIELDS.indexOf(a.field) - CALL_FOR_APPLICATIONS_FIELDS.indexOf(b.field),
+          )
+          .map(({ fieldChange, ...journaled }) => ({
+            ...journaled,
+            change: fieldChange,
+            dateAfter: DateOnly.fromOptionalUtcDate(journaled.dateAfter),
+            dateBefore: DateOnly.fromOptionalUtcDate(journaled.dateBefore),
+            items: changedItemsOf(journaled.field, change),
+          })),
+      ),
+    })),
+    id: call.id,
+    lastUpdate: lastUpdate && { at: lastUpdate.at.toISOString(), by: writerOf(lastUpdate.author) },
+    profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
+      position: targetPositionOf(position),
+      precision,
+      precisionLabel: positionPrecisionLabelOf(position),
+    })),
+    publishedOn: call.publishedOn?.toJson() ?? null,
+    status: callForApplicationsStatusOf(call.status),
+    targetCourts: call.targetCourts,
+    targetLabel: targetLabelOf(call),
+    targetPositions: call.targetPositions.map(targetPositionOf),
+    type: callForApplicationsTypeOf(call.type),
+    typeInSentence: callForApplicationsTypeInSentenceOf(call.type),
+  };
+}

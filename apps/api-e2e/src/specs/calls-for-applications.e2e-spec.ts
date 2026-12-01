@@ -31,11 +31,11 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
       canChange: true,
+      changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
       createdOn: todayInParis(),
       deadline: { day: 15, month: 1, year: 2100 },
       guidelinesAdaptations: [],
-      guidelinesAdaptationsLabel: null,
       history: [
         {
           action: 'CREATED',
@@ -45,14 +45,15 @@ test.describe('Calls for applications E2E', () => {
         },
       ],
       id: created.id,
+      lastUpdate: null,
       profiledPositions: [],
-      profiledPositionsLabel: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeInSentence: 'général',
     });
   });
 
@@ -118,7 +119,10 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
-  test('should keep the courts for which a specific call adapts the guidelines', async ({ agent, expect }) => {
+  test('should keep the courts for which a specific call adapts the guidelines and list them first', async ({
+    agent,
+    expect,
+  }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         guidelinesAdaptations: ['TJ  GRASSE'],
@@ -135,7 +139,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
       guidelinesAdaptations: [{ id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'JUDICIAL_COURT' }],
-      guidelinesAdaptationsLabel: 'Tribunal judiciaire de Grasse',
+      targetCourts: [expect.objectContaining({ id: 'TJ  GRASSE' }), expect.objectContaining({ id: 'CA  LYON' })],
     });
   });
 
@@ -261,6 +265,7 @@ test.describe('Calls for applications E2E', () => {
       ],
     });
     expect(updated?.history[1]).toMatchObject({ action: 'CREATED', changes: [] });
+    expect(updated?.lastUpdate).toEqual({ at: updated?.history[0]?.at, by: updated?.history[0]?.by });
   });
 
   test('should take a deleted call for applications out of the list', async ({ agent, expect }) => {
@@ -279,6 +284,67 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.map(({ id }) => id)).not.toContain(created.id);
+  });
+
+  test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: {
+        comment: 'Postes vacants au 1er septembre',
+        deadline: '2087-04-15',
+        publishedOn: '2087-03-01',
+        targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+        type: 'CCASS',
+      },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    expect(data).toMatchObject({
+      call: {
+        canChange: true,
+        comment: 'Postes vacants au 1er septembre',
+        deadline: { day: 15, month: 4, year: 2087 },
+        history: [{ action: 'CREATED', changes: [] }],
+        id: created.id,
+        lastUpdate: null,
+        publishedOn: { day: 1, month: 3, year: 2087 },
+        status: { id: 'UNPUBLISHED', label: 'Non publié' },
+        targetLabel: 'Premier président et Conseiller',
+        targetPositions: [
+          { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+          { id: 'COUNSELLOR', label: 'Conseiller' },
+        ],
+        type: { id: 'CCASS', label: 'Cour de cassation' },
+      },
+      heading: 'Appel à candidatures de la Cour de cassation',
+      period: { id: 'ONGOING', label: 'En cours' },
+      title: 'Premier président et conseiller',
+    });
+  });
+
+  test('should not find a deleted call for applications', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2086-03-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.deleteCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const refused = await agent.callsForApplications.findCallForApplications({ path: { callId: created.id } });
+
+    expect(refused.response?.status).toBe(404);
+  });
+
+  test('should not find a call for applications at an address typed by hand', async ({ agent, expect }) => {
+    const refused = await agent.callsForApplications.findCallForApplications({ path: { callId: 'abc' } });
+
+    expect(refused.response?.status).toBe(404);
   });
 
   test('should replace the positions a call for the Cour de cassation targets and note it in its history', async ({
@@ -312,7 +378,7 @@ test.describe('Calls for applications E2E', () => {
     ]);
   });
 
-  test('should list a call for the Cour de cassation with its profiled position and the precision of its duties', async ({
+  test('should list a call for the Cour de cassation with its profiled position first and the precision of its duties', async ({
     agent,
     expect,
   }) => {
@@ -332,8 +398,17 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
-      profiledPositions: [{ position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' }, precision }],
-      profiledPositionsLabel: 'Auditeur 1er grade',
+      profiledPositions: [
+        {
+          position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+          precision,
+          precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
+        },
+      ],
+      targetPositions: [
+        { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+        { id: 'COUNSELLOR', label: 'Conseiller' },
+      ],
     });
   });
 
