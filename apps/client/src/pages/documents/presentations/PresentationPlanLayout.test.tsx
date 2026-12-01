@@ -1,67 +1,113 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
+import { PresentationPlanProvider } from '@/features/documents/context/PresentationPlanProvider';
 import { failureWith } from '@/test-utils/http-failure';
 
 import { PresentationPlanLayout } from './PresentationPlanLayout';
 
-type QueryState = { data: unknown; error: unknown; isPending: boolean };
+const mocks = vi.hoisted(() => ({ planMetadata: vi.fn() }));
 
-const mocks = vi.hoisted(() => ({ plan: undefined as unknown as QueryState }));
+// the real query, and not a mock of its hook: the provider above the layout reads it too, and a failure
+// must reach both
+vi.mock('@api/sdk', () => ({ docs: { detailsPresentationPlanMetadata: mocks.planMetadata } }));
 
-vi.mock('@queries/agenda.queries', () => ({ useJusticePresentationPlanMetadataQuery: () => mocks.plan }));
+vi.mock('@/shared/context/confirm-modal', () => ({
+  useConfirmModal: () => ({ waitForConfirmation: vi.fn() }),
+}));
+
+// like the notice's forms, it starts from the provider's state on its first render
+function NoticeForm() {
+  const { state } = usePresentationPlan();
+  const [date] = useState(state.date);
+
+  return <h1>{date ? `Notice du ${date.day}/${date.month}` : 'Nouvelle notice'}</h1>;
+}
 
 function renderPresentationPlan() {
   const router = createMemoryRouter(
     [
       {
-        children: [{ element: <h1>Notice du 12 mars</h1>, index: true }],
-        element: <PresentationPlanLayout />,
-        errorElement: <h1>Erreur inattendue</h1>,
-        path: '/restitutions/:planId',
+        children: [
+          {
+            children: [{ element: <NoticeForm />, index: true }],
+            element: <PresentationPlanLayout />,
+            errorElement: <h1>Erreur inattendue</h1>,
+            path: '/restitutions/:planId',
+          },
+        ],
+        element: (
+          <PresentationPlanProvider>
+            <Outlet />
+          </PresentationPlanProvider>
+        ),
       },
     ],
     { initialEntries: ['/restitutions/plan-1'] },
   );
 
   render(
-    <IntlProvider defaultLocale="fr" locale="fr">
-      <RouterProvider router={router} />
-    </IntlProvider>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <IntlProvider defaultLocale="fr" locale="fr">
+        <RouterProvider router={router} />
+      </IntlProvider>
+    </QueryClientProvider>,
   );
+
+  return router;
 }
 
 describe('PresentationPlanLayout', () => {
   beforeEach(() => {
+    mocks.planMetadata.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mocks.plan = { data: { canEdit: true }, error: null, isPending: false };
   });
 
-  it('lets the page load alongside the notice', () => {
-    mocks.plan = { data: undefined, error: null, isPending: true };
+  it('starts the page from the loaded notice', async () => {
+    mocks.planMetadata.mockResolvedValue({
+      data: {
+        absentMemberIds: [],
+        agendas: [{ comment: null, id: 'agenda-1' }],
+        chairmanId: 'chairman-1',
+        date: { day: 12, month: 3, year: 2026 },
+        formation: 'SIEGE',
+        hasRenunciation: true,
+        justiceDepartmentContactId: 'contact-1',
+        recordedMemberIds: [],
+        secretaryId: 'secretary-1',
+        time: { hours: 9, minutes: 30 },
+      },
+    });
     renderPresentationPlan();
 
-    expect(screen.getByRole('heading', { name: 'Notice du 12 mars' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Notice du 12/3' })).toBeInTheDocument();
   });
 
-  it('leads back to the notices to present when the notice no longer exists', () => {
-    mocks.plan = { data: undefined, error: failureWith(404), isPending: false };
-    renderPresentationPlan();
+  it('leads back to the notices to present when the notice no longer exists', async () => {
+    mocks.planMetadata.mockRejectedValue(failureWith(404));
+    const router = renderPresentationPlan();
 
-    expect(screen.getByRole('heading', { name: 'Notice de restitution introuvable' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Notice de restitution introuvable' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Restitutions' })).toHaveAttribute(
       'href',
       '/secretariat-general/gds/restitutions/a-restituer',
     );
-    expect(screen.queryByRole('heading', { name: 'Notice du 12 mars' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Nouvelle notice|Notice du/ })).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/restitutions/plan-1');
+    expect(mocks.planMetadata).toHaveBeenCalledOnce();
   });
 
-  it('shows the error page when the notice fails to load for another reason', () => {
-    mocks.plan = { data: undefined, error: failureWith(500), isPending: false };
+  it('shows the error page when the notice fails to load for another reason', async () => {
+    mocks.planMetadata.mockRejectedValue(failureWith(500));
     renderPresentationPlan();
 
-    expect(screen.getByRole('heading', { name: 'Erreur inattendue' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Erreur inattendue' })).toBeInTheDocument();
   });
 });
