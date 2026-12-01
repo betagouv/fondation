@@ -69,7 +69,7 @@
       "additionalBranchPrefix": "github/"
     },
     {
-      "description": "pnpm is required by its major in `engines.pnpm` and pinned exactly in the CI (`pnpm/action-setup`): both move together",
+      "description": "pnpm is pinned exactly in `packageManager`, which pnpm, `pnpm/action-setup` and the Scalingo buildpack read: its update also rewrites the boot document of pnpm-lock.yaml",
       "matchPackageNames": ["pnpm"],
       "groupName": "pnpm",
       "additionalBranchPrefix": ""
