@@ -99,6 +99,8 @@ describe('CallsForApplicationsTable', () => {
           guidelinesAdaptationsLabel: "Tribunal judiciaire d'Auch",
           history: [],
           id: 'call',
+          profiledPositions: [],
+          profiledPositionsLabel: null,
           publishedOn: null,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
           targetCourts: [auch],
@@ -116,6 +118,43 @@ describe('CallsForApplicationsTable', () => {
         { selector: 'span' },
       ),
     ).toBeInTheDocument();
+  });
+
+  it('sums up under the target the positions a call profiles with the precision of each', async () => {
+    const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
+    const auditor = { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } as const;
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
+      listed([
+        {
+          canChange: true,
+          comment: null,
+          createdOn: { day: 26, month: 11, year: 2026 },
+          deadline: null,
+          guidelinesAdaptations: [],
+          guidelinesAdaptationsLabel: null,
+          history: [],
+          id: 'call',
+          profiledPositions: [
+            { position: counsellor, precision: 'chargé de mission à la première présidence' },
+            { position: auditor, precision: null },
+          ],
+          profiledPositionsLabel: 'Conseiller et Auditeur 1er grade',
+          publishedOn: null,
+          status: { id: 'UNPUBLISHED', label: 'Non publié' },
+          targetCourts: [],
+          targetLabel: 'Conseiller et Auditeur 1er grade',
+          targetPositions: [counsellor, auditor],
+          type: { id: 'CCASS', label: 'Cour de cassation' },
+        },
+      ]),
+    );
+    renderTable();
+
+    const [precision] = await screen.findAllByText('chargé de mission à la première présidence');
+    const [missing] = screen.getAllByText('Précision à renseigner');
+
+    expect(precision).toHaveTextContent('Conseiller chargé de mission à la première présidence');
+    expect(missing).toHaveTextContent('Auditeur 1er grade Précision à renseigner');
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

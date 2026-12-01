@@ -40,6 +40,10 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     comment: body.comment ?? null,
     deadline: dateOf(body.deadline),
     guidelinesAdaptations: body.guidelinesAdaptations ?? [],
+    profiledPositions: (body.profiledPositions ?? []).map(({ position, precision }) => ({
+      position,
+      precision: precision ?? null,
+    })),
     publishedOn: dateOf(body.publishedOn),
     targetCourts: body.targetCourts ?? [],
     targetPositions: body.targetPositions ?? [],

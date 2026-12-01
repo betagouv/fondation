@@ -20,6 +20,8 @@ const CALL: CallForApplications = {
   guidelinesAdaptationsLabel: null,
   history: [],
   id: 'call-1',
+  profiledPositions: [],
+  profiledPositionsLabel: null,
   publishedOn: null,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],

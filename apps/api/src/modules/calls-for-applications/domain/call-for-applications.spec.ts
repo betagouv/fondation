@@ -14,6 +14,7 @@ import {
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
   targetLabelOf,
+  UnprofilablePosition,
   UntargetableCourt,
   type KnownCourt,
 } from './call-for-applications';
@@ -22,6 +23,7 @@ const metadata = {
   comment: null,
   deadline: null,
   guidelinesAdaptations: [],
+  profiledPositions: [],
   publishedOn: null,
   targetCourts: [],
   targetPositions: [],
@@ -120,6 +122,8 @@ describe('CallForApplications', () => {
           ],
           'call',
           changed,
+          { added: [], removed: [] },
+          [],
           { added: [], removed: [] },
         ),
       ]);
@@ -263,6 +267,128 @@ describe('CallForApplications', () => {
       });
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
+    });
+
+    describe('a profiled position', () => {
+      const SRI = 'chargé de mission à la première présidence, chef du service des relations internationales';
+
+      it('keeps the targeted profiled positions with their precision without the surrounding spaces', () => {
+        const call = CallForApplications.create({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          profiledPositions: [
+            { position: 'REFERENDARY_COUNSELLOR', precision: '  ' },
+            { position: 'AUDITOR_FIRST_GRADE', precision: ` ${SRI} ` },
+            { position: 'COUNSELLOR', precision: 'no longer targeted' },
+          ],
+          targetPositions: ['AUDITOR_FIRST_GRADE', 'REFERENDARY_COUNSELLOR'],
+        });
+
+        expect(call.messages).toMatchObject([
+          {
+            metadata: {
+              profiledPositions: [
+                { position: 'REFERENDARY_COUNSELLOR', precision: null },
+                { position: 'AUDITOR_FIRST_GRADE', precision: SRI },
+              ],
+            },
+          },
+        ]);
+      });
+
+      it('refuses to profile a position other than an auditor or a counsellor', () => {
+        expect(() =>
+          CallForApplications.create({
+            ...NO_KNOWN_COURT,
+            ...ccass,
+            profiledPositions: [{ position: 'CHAMBER_PRESIDENT', precision: null }],
+            targetPositions: ['CHAMBER_PRESIDENT'],
+          }),
+        ).toThrow(UnprofilablePosition);
+      });
+
+      it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
+        const call = CallForApplications.from({
+          ...ccass,
+          id: 'call',
+          profiledPositions: [{ position: 'COUNSELLOR', precision: null }],
+          status: 'UNPUBLISHED',
+          targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+        });
+
+        call.update({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          actor: AGENT,
+          profiledPositions: [{ position: 'REFERENDARY_COUNSELLOR', precision: SRI }],
+          targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+        });
+
+        expect(call.messages).toMatchObject([
+          {
+            fields: [
+              { change: 'CHANGED', field: 'PROFILED_POSITIONS' },
+              { change: 'CHANGED', field: 'POSITION_PRECISION' },
+            ],
+            precisions: [{ change: 'ADDED', position: 'REFERENDARY_COUNSELLOR' }],
+            profiled: { added: ['REFERENDARY_COUNSELLOR'], removed: ['COUNSELLOR'] },
+          },
+        ]);
+      });
+
+      it.each([
+        {
+          after: [SRI, null],
+          before: [null, null],
+          precisions: [{ change: 'ADDED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: [null, null],
+          before: [SRI, null],
+          precisions: [{ change: 'REMOVED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: ['affecté au service de documentation', null],
+          before: [SRI, null],
+          precisions: [{ change: 'CHANGED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: [SRI, null],
+          before: [null, SRI],
+          precisions: [
+            { change: 'ADDED', position: 'COUNSELLOR' },
+            { change: 'REMOVED', position: 'REFERENDARY_COUNSELLOR' },
+          ],
+        },
+      ] as const)(
+        'notes the precision of each position from $before to $after',
+        ({ after, before, precisions }) => {
+          const profiledOf = ([counsellor, referendary]: readonly [string | null, string | null]) => [
+            { position: 'COUNSELLOR' as const, precision: counsellor },
+            { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
+          ];
+          const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
+          const call = CallForApplications.from({
+            ...ccass,
+            id: 'call',
+            profiledPositions: profiledOf(before),
+            status: 'UNPUBLISHED',
+            targetPositions,
+          });
+
+          call.update({
+            ...NO_KNOWN_COURT,
+            ...ccass,
+            actor: AGENT,
+            profiledPositions: profiledOf(after),
+            targetPositions,
+          });
+
+          expect(call.messages).toMatchObject([
+            { fields: [{ change: 'CHANGED', field: 'POSITION_PRECISION' }], precisions },
+          ]);
+        },
+      );
     });
   });
 

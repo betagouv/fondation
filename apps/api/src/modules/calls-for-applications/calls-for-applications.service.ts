@@ -11,6 +11,7 @@ import {
   CallForApplications,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
+  type ProfiledPosition,
 } from './domain/call-for-applications';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
@@ -42,6 +43,7 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
+    profiledPositions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
     targetPositions: readonly CourtOfCassationPosition[];
@@ -89,6 +91,7 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
+    profiledPositions: readonly ProfiledPosition[];
     id: string;
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];

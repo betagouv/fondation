@@ -20,6 +20,7 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { TargetCourtsPicker } from './TargetCourtsPicker';
+import { TargetPositionsPicker } from './TargetPositionsPicker';
 
 type CourtGroup = FoundCallForApplicationsFormDto['targetCourtTypes'][number];
 type SavedCourts = CallForApplications['targetCourts'];
@@ -79,11 +80,15 @@ function completeOf(
   if (pick === 'COURTS' && targetCourts.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
   const guidelinesAdaptations = targetCourts.filter((id) => draft.guidelinesAdaptations?.includes(id));
+  const profiledPositions = targetPositions
+    .flatMap((id) => draft.profiledPositions?.filter(({ position }) => position === id) ?? [])
+    .map(({ position, precision }) => ({ position, precision: precision?.trim() || null }));
 
   return {
     comment: draft.comment?.trim() || null,
     deadline: draft.deadline || null,
     guidelinesAdaptations,
+    profiledPositions,
     publishedOn: draft.publishedOn || null,
     targetCourts,
     targetPositions,
@@ -108,7 +113,9 @@ function TargetCourtsFields(props: {
         className="fr-mb-0"
         legend={
           <RequiredLabel>
-            <FormattedMessage defaultMessage="Types de juridictions cibles" />
+            <span className="font-bold">
+              <FormattedMessage defaultMessage="Types de juridictions cibles" />
+            </span>
           </RequiredLabel>
         }
         options={groups.map((group) => ({
@@ -154,7 +161,6 @@ function CallForApplicationsFields(props: {
   const { formatMessage } = useIntl();
   const { draft, form, onChange } = props;
   const type = form.types.find((option) => option.type.id === draft.type);
-  const checkedPositions = draft.targetPositions ?? [];
   const dateInput = (field: DateField) => ({
     max: form.dateRange.max,
     min: form.dateRange.min,
@@ -169,9 +175,12 @@ function CallForApplicationsFields(props: {
         <div>
           <Select
             className="fr-mb-0"
+            hint={type?.scope}
             label={
               <RequiredLabel>
-                <FormattedMessage defaultMessage="Type d'appel" />
+                <span className="font-bold">
+                  <FormattedMessage defaultMessage="Type d'appel" />
+                </span>
               </RequiredLabel>
             }
             nativeSelectProps={{
@@ -192,38 +201,21 @@ function CallForApplicationsFields(props: {
               </option>
             ))}
           </Select>
-          {type && <p className="fr-hint-text fr-mt-2v fr-mb-0">{type.scope}</p>}
         </div>
       </div>
       {type?.targetPick === 'COURTS' && (
         <TargetCourtsFields draft={draft} form={form} onChange={onChange} savedCourts={props.savedCourts} />
       )}
       {type?.targetPick === 'POSITIONS' && (
-        <Checkbox
-          className="fr-mb-0"
-          legend={
-            <RequiredLabel>
-              <FormattedMessage defaultMessage="Postes cibles" />
-            </RequiredLabel>
-          }
-          options={form.targetPositions.map(({ id, label }) => ({
-            label,
-            nativeInputProps: {
-              checked: checkedPositions.includes(id),
-              onChange: (event) =>
-                onChange({
-                  targetPositions: event.target.checked
-                    ? [...checkedPositions, id]
-                    : checkedPositions.filter((position) => position !== id),
-                }),
-              value: id,
-            },
-          }))}
-          orientation="horizontal"
+        <TargetPositionsPicker
+          checked={draft.targetPositions ?? []}
+          form={form}
+          onChange={onChange}
+          profiled={draft.profiledPositions ?? []}
         />
       )}
       <fieldset className="fr-m-0 fr-p-0 border-0">
-        <legend className="fr-mb-2v fr-text--md mx-0 px-0 pb-0 font-bold">
+        <legend className="fr-mb-2v fr-text--md mx-0 px-0 pb-0 font-bold text-(--text-label-grey)">
           <FormattedMessage defaultMessage="Période de candidature" />
         </legend>
         <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
@@ -241,7 +233,11 @@ function CallForApplicationsFields(props: {
       </fieldset>
       <Input
         className="fr-mb-0"
-        label={<FormattedMessage defaultMessage="Commentaire" />}
+        label={
+          <span className="font-bold">
+            <FormattedMessage defaultMessage="Commentaire" />
+          </span>
+        }
         nativeTextAreaProps={{
           maxLength: form.commentMaxLength,
           onChange: (event) => onChange({ comment: event.target.value }),
@@ -259,6 +255,10 @@ function draftOf(call: CallForApplications): Draft {
     comment: call.comment ?? '',
     deadline: dateOnlyToIso(call.deadline) ?? '',
     guidelinesAdaptations: call.guidelinesAdaptations.map(({ id }) => id),
+    profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
+      position: position.id,
+      precision,
+    })),
     publishedOn: dateOnlyToIso(call.publishedOn) ?? '',
     targetCourts: call.targetCourts.map(({ id }) => id),
     targetPositions: call.targetPositions.map(({ id }) => id),

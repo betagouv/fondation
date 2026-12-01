@@ -14,7 +14,6 @@ import {
   type CourtOfCassationPosition,
 } from '../../../shared/court-of-cassation-position.enum';
 import {
-  type AddedAndRemoved,
   CALL_FOR_APPLICATIONS_ACTIONS,
   CALL_FOR_APPLICATIONS_FIELDS,
   CALL_FOR_APPLICATIONS_STATUSES,
@@ -30,12 +29,13 @@ import {
   sortedByHierarchy,
   sortedCourts,
   guidelinesAdaptationsLabelOf,
+  profiledPositionsLabelOf,
   targetCourtOf,
   targetLabelOf,
   targetPositionOf,
 } from '../../domain/call-for-applications';
 import {
-  type ChangedItem,
+  type ChangedItems,
   callForApplicationsHistoryChangesOf,
 } from '../../domain/call-for-applications-history';
 import { type CallForApplicationsPeriod, periodOf, yearsOf } from '../../domain/call-for-applications-period';
@@ -54,10 +54,10 @@ import {
 
 type JournaledItem = { fieldChange: CallForApplicationsFieldChange; label: string };
 
-function addedAndRemovedOf(items: readonly JournaledItem[]): AddedAndRemoved<ChangedItem> {
+function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems {
   const labelsWith = (change: CallForApplicationsFieldChange) =>
     items.filter(({ fieldChange }) => fieldChange === change).map(({ label }) => ({ label }));
-  return { added: labelsWith('ADDED'), removed: labelsWith('REMOVED') };
+  return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
 }
 
 /** the courts or the positions a change journaled for the field (none for another field) */
@@ -70,28 +70,29 @@ function changedItemsOf(
       fieldChange: CallForApplicationsFieldChange;
     }[];
     changedPositions: readonly {
+      field: CallForApplicationsField;
       fieldChange: CallForApplicationsFieldChange;
       position: CourtOfCassationPosition;
     }[];
   },
-): AddedAndRemoved<ChangedItem> {
+): ChangedItems {
   if (field === 'TARGET_COURTS' || field === 'GUIDELINES_ADAPTATION')
-    return addedAndRemovedOf(
+    return changedItemsByGestureOf(
       sortedCourts(
         change.changedCourts
           .filter((changed) => changed.field === field)
           .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
       ).map((court) => ({ fieldChange: court.fieldChange, label: targetCourtOf(court).label })),
     );
-  if (field === 'TARGET_POSITIONS')
-    return addedAndRemovedOf(
+  if (field === 'TARGET_POSITIONS' || field === 'PROFILED_POSITIONS' || field === 'POSITION_PRECISION')
+    return changedItemsByGestureOf(
       COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
         change.changedPositions
-          .filter((changed) => changed.position === position)
+          .filter((changed) => changed.field === field && changed.position === position)
           .map(({ fieldChange }) => ({ fieldChange, label: targetPositionOf(position).label })),
       ),
     );
-  return { added: [], removed: [] };
+  return { added: [], changed: [], removed: [] };
 }
 
 @Injectable()
@@ -127,7 +128,7 @@ export class ListCallsForApplicationsQuery {
             court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
           },
         },
-        targetPositions: { select: { position: true } },
+        targetPositions: { select: { position: true, precision: true, profiled: true } },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
     });
@@ -141,6 +142,12 @@ export class ListCallsForApplicationsQuery {
           createdOn: DateOnly.fromUtcDate(row.createdOn),
           deadline: DateOnly.fromOptionalUtcDate(row.deadline),
           guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+          profiledPositions: sortedByHierarchy(
+            row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
+          ).map((position) => ({
+            position,
+            precision: row.targetPositions.find((target) => target.position === position)?.precision ?? null,
+          })),
           publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
           targetCourts: courts.map(targetCourtOf),
           targetPositions: sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
@@ -174,7 +181,7 @@ export class ListCallsForApplicationsQuery {
             fieldChange: true,
           },
         },
-        changedPositions: { select: { fieldChange: true, position: true } },
+        changedPositions: { select: { field: true, fieldChange: true, position: true } },
         fields: {
           select: {
             dateAfter: true,
@@ -221,6 +228,13 @@ export class ListCallsForApplicationsQuery {
               ),
             })),
           id: call.id,
+          profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
+            position: targetPositionOf(position),
+            precision,
+          })),
+          profiledPositionsLabel: profiledPositionsLabelOf(
+            call.profiledPositions.map(({ position }) => position),
+          ),
           publishedOn: call.publishedOn?.toJson() ?? null,
           status: callForApplicationsStatusOf(call.status),
           targetCourts: call.targetCourts,
@@ -272,6 +286,12 @@ export class ListedCallsForApplicationsDto extends createPaginatedZodDto(
       }),
     ),
     id: z.uuid(),
+    /** the targeted positions whose duties the call details to fill the form of an update */
+    profiledPositions: z.array(
+      z.object({ position: targetPositionSchema, precision: z.string().nullable() }),
+    ),
+    /** under the target in the list (null without any profiled position) */
+    profiledPositionsLabel: z.string().nullable(),
     publishedOn: dateOnlyJsonSchema.nullable(),
     status: callForApplicationsStatusSchema,
     /** the courts picked to fill the form of an update */

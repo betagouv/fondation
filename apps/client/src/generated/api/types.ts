@@ -3400,6 +3400,10 @@ export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
+    profiledPositions?: Array<{
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+    }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
@@ -3416,6 +3420,11 @@ export type FoundCallForApplicationsFormDto = {
         max: string;
         min: string;
     };
+    positionPrecisionMaxLength: number;
+    profilablePositions: Array<{
+        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        label: string;
+    }>;
     targetCourtTypes: Array<{
         courts: Array<{
             id: string;
@@ -3481,6 +3490,14 @@ export type ListedCallsForApplicationsDto = {
             }>;
         }>;
         id: string;
+        profiledPositions: Array<{
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+        }>;
+        profiledPositionsLabel: string | null;
         publishedOn: {
             year: number;
             month: number;
@@ -3528,6 +3545,10 @@ export type UpdateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
+    profiledPositions?: Array<{
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+    }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;

@@ -45,6 +45,8 @@ test.describe('Calls for applications E2E', () => {
         },
       ],
       id: created.id,
+      profiledPositions: [],
+      profiledPositionsLabel: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
@@ -305,6 +307,106 @@ test.describe('Calls for applications E2E', () => {
       {
         change: { id: 'ADDED', label: 'ajouté' },
         label: 'le président de chambre aux postes cibles',
+        targets: null,
+      },
+    ]);
+  });
+
+  test('should list a call for the Cour de cassation with its profiled position and the precision of its duties', async ({
+    agent,
+    expect,
+  }) => {
+    const precision = 'chargé de mission à la première présidence, chef du service des relations internationales';
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: {
+        profiledPositions: [{ position: 'AUDITOR_FIRST_GRADE', precision }],
+        publishedOn: '2089-03-01',
+        targetPositions: ['AUDITOR_FIRST_GRADE', 'COUNSELLOR'],
+        type: 'CCASS',
+      },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2089'] },
+      throwOnError: true,
+    });
+    expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
+      profiledPositions: [{ position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' }, precision }],
+      profiledPositionsLabel: 'Auditeur 1er grade',
+    });
+  });
+
+  test('should note in its history the position an update profiles and the precision it adds', async ({
+    agent,
+    expect,
+  }) => {
+    const form = {
+      publishedOn: '2088-03-01',
+      targetPositions: ['COUNSELLOR' as const, 'REFERENDARY_COUNSELLOR' as const],
+      type: 'CCASS' as const,
+    };
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { ...form, profiledPositions: [{ position: 'COUNSELLOR', precision: null }] },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: {
+        ...form,
+        profiledPositions: [
+          { position: 'COUNSELLOR', precision: 'affecté au service de documentation' },
+          { position: 'REFERENDARY_COUNSELLOR', precision: null },
+        ],
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2088'] },
+      throwOnError: true,
+    });
+    expect(data.items.find(({ id }) => id === created.id)?.history[0]?.changes).toEqual([
+      {
+        change: { id: 'ADDED', label: 'ajouté' },
+        label: 'le conseiller référendaire aux postes profilés',
+        targets: null,
+      },
+      { change: { id: 'ADDED', label: 'ajouté' }, label: 'la précision du conseiller', targets: null },
+    ]);
+  });
+
+  test('should note apart a position an update both targets and profiles', async ({ agent, expect }) => {
+    const form = { publishedOn: '2085-03-01', type: 'CCASS' as const };
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { ...form, targetPositions: ['COUNSELLOR'] },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: {
+        ...form,
+        profiledPositions: [{ position: 'REFERENDARY_COUNSELLOR', precision: null }],
+        targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2085'] },
+      throwOnError: true,
+    });
+    expect(data.items.find(({ id }) => id === created.id)?.history[0]?.changes).toEqual([
+      {
+        change: { id: 'ADDED', label: 'ajouté' },
+        label: 'le conseiller référendaire aux postes cibles',
+        targets: null,
+      },
+      {
+        change: { id: 'ADDED', label: 'ajouté' },
+        label: 'le conseiller référendaire aux postes profilés',
         targets: null,
       },
     ]);
