@@ -22,9 +22,9 @@ export function UnrecognisedMagistratEmailActions(props: {
   const confirmDismissal = async () => {
     const { isConfirmed } = await waitForConfirmation({
       content: (
-        <p className="fr-mb-0">
+        <p className="fr-mb-0 leading-7">
           <FormattedMessage
-            defaultMessage="L'adresse {email} ne sera plus proposée. Elle reviendra si le site du CSM la demande de nouveau."
+            defaultMessage="L'adresse {email} ne sera plus proposée. Elle réapparaîtra si quelqu'un essaie de nouveau de se connecter au site du CSM avec cette adresse."
             values={{ email: <strong>{props.email.email}</strong> }}
           />
         </p>
