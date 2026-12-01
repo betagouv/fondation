@@ -1,21 +1,39 @@
-import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query, UsePipes } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Put,
+  Query,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
+import { LogAction } from '../action-log';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import type { RoleEnum } from '../shared/role.enum';
-import { AuthedUser, HasRole } from '../simple-auth';
+import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
-import { ListObservationsAttachmentsQueryDto } from './infrastructure/dtos/observation.dto';
+import {
+  FollowUpOnObservationsDto,
+  ListObservationsAttachmentsQueryDto,
+} from './infrastructure/dtos/observation.dto';
 import {
   CountedSessionObservationsDto,
   ListedSessionObservationsDto,
   ListSessionObservationsQueryDto,
 } from './infrastructure/dtos/session-observation.dto';
+import { ObservationsFilter } from './infrastructure/observation.filter';
 import { ListedObservationsAttachmentsDto } from './infrastructure/queries/list-observations-attachments.query';
 import { ObservationService } from './observation.service';
 
 @ApiTags('Observations')
+@UseInterceptors(ObservationsFilter)
 @Controller('/api/sessions/v2/:sessionId/observations')
 export class SessionObservationsController {
   constructor(private readonly observations: ObservationService) {}
@@ -66,5 +84,19 @@ export class SessionObservationsController {
       magistratId: query.magistratId,
       excludeObservationId: query.excludeObservationId,
     });
+  }
+
+  @Put('/follow-up')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  // like an outcome decided in bulk, the line is about the session, not each observation
+  @LogAction('OBSERVATION_UPDATED')
+  async followUpOnObservations(
+    @AuthedUserId() userId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @Body() { comment, followUp, observationIds }: FollowUpOnObservationsDto,
+  ): Promise<void> {
+    await this.observations.followUpOnObservations({ comment, followUp, observationIds, sessionId, userId });
   }
 }

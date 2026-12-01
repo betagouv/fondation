@@ -435,6 +435,22 @@ export class ObservationService {
   }
 
   @Transactional()
+  async followUpOnObservations(command: {
+    comment: string | null;
+    followUp: string | null;
+    observationIds: readonly string[];
+    sessionId: string;
+    userId: string;
+  }): Promise<void> {
+    const observations = await this.observationRepository.findAllInSession(command);
+    // one refused suite rolls the transaction back: the observations change all together or not at all
+    for (const observation of observations) {
+      observation.followUpWith(command);
+      await this.observationRepository.persist(observation);
+    }
+  }
+
+  @Transactional()
   async trackObservationBlock(command: {
     comment: string | null;
     magistratId: string;

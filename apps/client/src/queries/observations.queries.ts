@@ -38,6 +38,8 @@ type SessionObservationsFilters = {
 };
 
 export type FollowedUpObservation = ListedFollowedUpObservationsDto['items'][number];
+/** a row of the observations of a session or of their tracking, without what only one of them offers */
+export type ListedObservation = FollowedUpObservation['observation'];
 export type SessionStatus = FollowedUpObservation['session']['status'];
 export type FollowedUpObservationsSorting = [{ desc: boolean; id: 'dateReception' }];
 
@@ -528,6 +530,30 @@ export function useFollowUpOnObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+      ]),
+  });
+}
+
+export function useFollowUpOnObservationsMutation(props: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: {
+      comment: string | null;
+      followUp: ObservationFollowUpEnum | null;
+      observationIds: readonly string[];
+    }) => {
+      await $api.observations.followUpOnObservations({
+        body: { ...body, observationIds: [...body.observationIds] },
+        path: props,
+        throwOnError: true,
+      });
+    },
+    onSettled: () =>
+      Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: observationKeys.session(props) }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allObservationDetails() }),
+        queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles(props) }),
       ]),
   });
 }

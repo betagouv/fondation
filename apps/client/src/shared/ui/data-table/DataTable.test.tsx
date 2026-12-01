@@ -26,6 +26,20 @@ describe('DataTable', () => {
     expect(screen.getByLabelText('Ligne 2 : hors périmètre')).not.toBeChecked();
   });
 
+  it('checks the one row shift-clicked once the previous anchor has left the rows', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<DemoTable rowCount={5} unvirtualized withSelection />);
+
+    await user.click(screen.getByLabelText('Sélectionner la ligne 5'));
+    rerender(<DemoTable rowCount={3} unvirtualized withSelection />);
+    await user.keyboard('{Shift>}');
+    await user.click(screen.getByLabelText('Sélectionner la ligne 3'));
+    await user.keyboard('{/Shift}');
+
+    expect(screen.getByLabelText('Sélectionner la ligne 3')).toBeChecked();
+    expect(screen.getByLabelText('Sélectionner la ligne 2')).not.toBeChecked();
+  });
+
   it('locks out the rows the table refuses to select, and says why for each of them', () => {
     render(<DemoTable lockedRowIds={['person-0', 'person-1']} rowCount={5} unvirtualized withSelection />);
 

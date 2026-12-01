@@ -1,8 +1,16 @@
-import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { useCallback, useMemo } from 'react';
+import {
+  type ColumnFiltersState,
+  createColumnHelper,
+  getCoreRowModel,
+  type RowSelectionState,
+  type Updater,
+  useReactTable,
+} from '@tanstack/react-table';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { ObservationFollowUpCommentProvider } from '@/features/observations/context/ObservationFollowUpCommentDialogProvider';
 import {
   ObservationFollowUpEnum,
   ObservationFollowUpEnumMessages,
@@ -15,6 +23,7 @@ import {
   type TableMetaFilterEnum,
   useDataTableSearch,
   useDataTableUrlState,
+  useSelectionColumn,
 } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
 import { TotalBadge } from '@/shared/ui/total-badge';
@@ -26,11 +35,15 @@ import {
 } from '@queries/observations.queries';
 
 import { FollowUpCell, ObservantCell, ObservedCell, TargetedCell } from './ObservationCells';
+import { SessionObservationsBulkFollowUp } from './SessionObservationsBulkFollowUp';
 
 const h = createColumnHelper<SessionObservation>();
 
 export function SessionObservationsTable(props: {
   filtersSlot: Element | null;
+  /** replaces the session summary while observations are selected */
+  headerSlot: Element | null;
+  onSelectingChange: (isSelecting: boolean) => void;
   sessionId: string;
   toolbarSlot: Element | null;
 }) {
@@ -63,8 +76,19 @@ export function SessionObservationsTable(props: {
     sessionId: props.sessionId,
   });
 
-  const search = useDataTableSearch(tableState.globalFilter ?? '', (globalFilter) =>
-    setTableState((state) => ({ ...state, globalFilter })),
+  // the selection holds only rows the current filters show: changing them empties it
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const clearSelection = useCallback(() => setRowSelection({}), []);
+  const search = useDataTableSearch(tableState.globalFilter ?? '', (globalFilter) => {
+    clearSelection();
+    setTableState((state) => ({ ...state, globalFilter }));
+  });
+  const changeColumnFilters = useCallback(
+    (updater: Updater<ColumnFiltersState>) => {
+      clearSelection();
+      onColumnFiltersChange(updater);
+    },
+    [clearSelection, onColumnFiltersChange],
   );
 
   const fetchMore = useCallback(() => {
@@ -133,22 +157,60 @@ export function SessionObservationsTable(props: {
   }, [intl, props.sessionId]);
 
   const observations = useMemo(() => data?.items ?? [], [data]);
+  const canSelect = observations.some(({ canFollowUp }) => canFollowUp);
+  const selectionColumn = useSelectionColumn<SessionObservation>();
   const table = useReactTable({
-    columns,
+    columns: canSelect ? [selectionColumn, ...columns] : columns,
     data: observations,
+    enableRowSelection: (row) => row.original.canFollowUp,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     manualFiltering: true,
     manualSorting: true,
-    onColumnFiltersChange,
+    onColumnFiltersChange: changeColumnFilters,
+    onRowSelectionChange: setRowSelection,
     onSortingChange,
     state: {
       columnFilters: tableState.columnFilters,
       globalFilter: tableState.globalFilter,
+      rowSelection,
       sorting: tableState.sorting,
     },
   });
+
+  // a row that can no longer be followed up leaves the selection, or a retry would fail on it again
+  useEffect(() => {
+    setRowSelection((selection) => {
+      const locked = observations.filter(({ canFollowUp, id }) => selection[id] && !canFollowUp);
+      if (!locked.length) return selection;
+
+      const next = { ...selection };
+      for (const { id } of locked) delete next[id];
+
+      return next;
+    });
+  }, [observations]);
+
+  // the bar the focus was in leaves the page: the focus goes back to the table
+  const tableRef = useRef<HTMLDivElement>(null);
+  const closeSelection = useCallback(() => {
+    clearSelection();
+    tableRef.current?.querySelector<HTMLElement>('[role="columnheader"] input[type="checkbox"]')?.focus();
+  }, [clearSelection]);
+
+  // « Tout sélectionner » checks the loaded rows only, never those still to scroll to
+  const selected = useMemo(
+    () => observations.filter(({ id }) => rowSelection[id]),
+    [observations, rowSelection],
+  );
+  const isSelecting = selected.length > 0;
+  const latestOnSelectingChange = useRef(props.onSelectingChange);
+  useEffect(() => {
+    latestOnSelectingChange.current = props.onSelectingChange;
+  });
+  useEffect(() => latestOnSelectingChange.current(isSelecting), [isSelecting]);
+  useEffect(() => () => latestOnSelectingChange.current(false), []);
 
   const filtersBar = (
     <div className="flex items-center justify-between gap-4">
@@ -172,24 +234,39 @@ export function SessionObservationsTable(props: {
   );
 
   return (
-    <div className="flex flex-col gap-y-4">
-      {props.filtersSlot ? createPortal(filtersBar, props.filtersSlot) : filtersBar}
-      {props.toolbarSlot ? createPortal(toolbar, props.toolbarSlot) : toolbar}
-      <DataTable
-        ariaLabel={intl.formatMessage({ defaultMessage: 'Observations de la session' })}
-        emptyLabel={
-          tableState.globalFilter || tableState.columnFilters.length > 0
-            ? intl.formatMessage({ defaultMessage: 'Aucune observation ne correspond aux valeurs filtrées' })
-            : intl.formatMessage({ defaultMessage: 'Aucune observation dans cette session' })
-        }
-        fluid
-        isLoading={isLoading}
-        loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
-        onEndReached={fetchMore}
-        scrollsWithPage
-        table={table}
-      />
-    </div>
+    <ObservationFollowUpCommentProvider>
+      <div className="flex flex-col gap-y-4" ref={tableRef}>
+        {props.filtersSlot ? createPortal(filtersBar, props.filtersSlot) : filtersBar}
+        {props.toolbarSlot ? createPortal(toolbar, props.toolbarSlot) : toolbar}
+        {isSelecting &&
+          props.headerSlot &&
+          createPortal(
+            <SessionObservationsBulkFollowUp
+              onClose={closeSelection}
+              selected={selected}
+              sessionId={props.sessionId}
+              totalCount={data?.totalCount ?? 0}
+            />,
+            props.headerSlot,
+          )}
+        <DataTable
+          ariaLabel={intl.formatMessage({ defaultMessage: 'Observations de la session' })}
+          emptyLabel={
+            tableState.globalFilter || tableState.columnFilters.length > 0
+              ? intl.formatMessage({
+                  defaultMessage: 'Aucune observation ne correspond aux valeurs filtrées',
+                })
+              : intl.formatMessage({ defaultMessage: 'Aucune observation dans cette session' })
+          }
+          fluid
+          isLoading={isLoading}
+          loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
+          onEndReached={fetchMore}
+          scrollsWithPage
+          table={table}
+        />
+      </div>
+    </ObservationFollowUpCommentProvider>
   );
 }
 

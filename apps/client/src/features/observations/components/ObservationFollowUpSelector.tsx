@@ -31,7 +31,7 @@ export function ObservationFollowUpSelector(props: {
     let comment: string | null = null;
 
     if (followUp !== null) {
-      const event = await waitForComment(followUp);
+      const event = await waitForComment({ count: 1, followUp });
       if (event.type === 'drop') {
         pick(undefined);
         return;

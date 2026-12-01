@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
+import { useState } from 'react';
 
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
+import { ToastProvider } from '@/shared/ui/toast';
 import type { ListedSessionObservationsDto } from '@api/types';
 
 import { SessionObservationsTable } from './SessionObservationsTable';
@@ -17,8 +20,10 @@ const DURAND = {
 
 const OBSERVATIONS: Observations = [
   {
+    canFollowUp: true,
     dateReception: { day: 4, month: 11, year: 2028 },
     followUp: 'ALERT',
+    followUpComment: 'Propos à vérifier auprès du chef de juridiction',
     id: 'observation-1',
     nominationFile: {
       id: 'file-3',
@@ -29,8 +34,10 @@ const OBSERVATIONS: Observations = [
     observant: DURAND,
   },
   {
+    canFollowUp: true,
     dateReception: { day: 2, month: 11, year: 2028 },
     followUp: null,
+    followUpComment: null,
     id: 'observation-2',
     nominationFile: {
       id: 'file-7',
@@ -47,8 +54,10 @@ const OBSERVATIONS: Observations = [
     observant: DURAND,
   },
   {
+    canFollowUp: true,
     dateReception: { day: 3, month: 11, year: 2028 },
     followUp: 'REFERENCE',
+    followUpComment: null,
     id: 'observation-3',
     nominationFile: {
       id: 'file-3',
@@ -64,7 +73,12 @@ const OBSERVATIONS: Observations = [
   },
 ];
 
-const sessions: Record<string, Observations> = { blocs: OBSERVATIONS, empty: [] };
+const sessions: Record<string, Observations> = {
+  // an archived session: no observation is followed up any more
+  archived: OBSERVATIONS.map((observation) => ({ ...observation, canFollowUp: false })),
+  blocs: OBSERVATIONS,
+  empty: [],
+};
 
 const observationsHandlers = [
   http.get('*/api/sessions/v2/:sessionId/observations', ({ params }) => {
@@ -75,12 +89,29 @@ const observationsHandlers = [
       totalCount: items.length,
     });
   }),
+  http.put(
+    '*/api/sessions/v2/:sessionId/observations/follow-up',
+    () => new HttpResponse(null, { status: 204 }),
+  ),
 ];
 
 function SessionObservationsTableStory(props: { sessionId: string }) {
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
+
   return (
     <StoryQueryClient key={props.sessionId}>
-      <SessionObservationsTable filtersSlot={null} sessionId={props.sessionId} toolbarSlot={null} />
+      <ToastProvider>
+        <ConfirmModalProvider>
+          <div className="fr-mb-4v" ref={setHeaderSlot} />
+          <SessionObservationsTable
+            filtersSlot={null}
+            headerSlot={headerSlot}
+            onSelectingChange={() => {}}
+            sessionId={props.sessionId}
+            toolbarSlot={null}
+          />
+        </ConfirmModalProvider>
+      </ToastProvider>
     </StoryQueryClient>
   );
 }

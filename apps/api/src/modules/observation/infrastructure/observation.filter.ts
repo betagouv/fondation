@@ -12,6 +12,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 import { assertNever } from '../../../utils/assert-never';
 import { CannotScheduleObservantAudition, type UnschedulableReason } from '../domain/observant-audition';
 import { ObservationAlreadyExist, ObservationAttachmentsLocked } from '../domain/observation';
+import { ObservationFollowUpRequiresComment } from '../domain/observation-follow-up';
 
 @Injectable()
 export class ObservationsFilter implements NestInterceptor {
@@ -40,6 +41,10 @@ export class ObservationsFilter implements NestInterceptor {
 
           if (err instanceof CannotScheduleObservantAudition) {
             return new BadRequestException({ validationErrors: [unschedulableAuditionMessage(err.reason)] });
+          }
+
+          if (err instanceof ObservationFollowUpRequiresComment) {
+            return new BadRequestException({ validationErrors: [`cette suite demande un commentaire`] });
           }
 
           return err;
