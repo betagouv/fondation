@@ -3413,7 +3413,10 @@ export type FoundCallForApplicationsFormDto = {
         min: string;
     };
     positionPrecisionMaxLength: number;
-    profilablePositions: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'>;
+    profilablePositions: Array<{
+        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        label: string;
+    }>;
     targetCourtTypes: Array<{
         courts: Array<{
             id: string;

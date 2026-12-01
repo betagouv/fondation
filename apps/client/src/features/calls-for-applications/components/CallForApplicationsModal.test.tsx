@@ -17,10 +17,10 @@ const FORM: FoundCallForApplicationsFormDto = {
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   positionPrecisionMaxLength: 500,
   profilablePositions: [
-    'AUDITOR_FIRST_GRADE',
-    'AUDITOR_SECOND_GRADE',
-    'COUNSELLOR',
-    'REFERENDARY_COUNSELLOR',
+    { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+    { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+    { id: 'COUNSELLOR', label: 'Conseiller' },
+    { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
   ],
   targetCourtTypes: [
     {
@@ -517,7 +517,7 @@ describe('CallForApplicationsModal', () => {
     await user.click(screen.getByRole('button', { name: 'Conseiller profilé' }));
     await user.click(screen.getByRole('button', { name: 'Auditeur 1er grade profilé' }));
     await user.type(
-      screen.getByRole('textbox', { name: /^Conseiller ?Précision/ }),
+      screen.getByRole('textbox', { name: /^Précision du poste ?Conseiller ?Précision/ }),
       '  chargé de mission à la première présidence ',
     );
     await user.click(screen.getByRole('checkbox', { name: 'Auditeur 1er grade' }));
@@ -551,7 +551,7 @@ describe('CallForApplicationsModal', () => {
     const profiled = await screen.findByRole('button', { name: 'Conseiller profilé' });
 
     expect(profiled).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ })).toHaveValue(
+    expect(screen.getByRole('textbox', { name: /^Précision du poste ?Conseiller ?Précision/ })).toHaveValue(
       'affecté au service de documentation',
     );
     await user.click(profiled);
@@ -570,10 +570,15 @@ describe('CallForApplicationsModal', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
     const profiled = screen.getByRole('button', { name: 'Conseiller profilé' });
     await user.click(profiled);
-    await user.type(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ }), 'chargé de mission');
+    await user.type(
+      screen.getByRole('textbox', { name: /^Précision du poste ?Conseiller ?Précision/ }),
+      'chargé de mission',
+    );
     await user.click(profiled);
     await user.click(profiled);
 
-    expect(screen.getByRole('textbox', { name: /^Conseiller ?Précision/ })).toHaveValue('chargé de mission');
+    expect(screen.getByRole('textbox', { name: /^Précision du poste ?Conseiller ?Précision/ })).toHaveValue(
+      'chargé de mission',
+    );
   });
 });

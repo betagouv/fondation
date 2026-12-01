@@ -265,10 +265,10 @@ const FORM: FoundCallForApplicationsFormDto = {
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   positionPrecisionMaxLength: 500,
   profilablePositions: [
-    'AUDITOR_FIRST_GRADE',
-    'AUDITOR_SECOND_GRADE',
-    'COUNSELLOR',
-    'REFERENDARY_COUNSELLOR',
+    { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+    { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+    { id: 'COUNSELLOR', label: 'Conseiller' },
+    { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
   ],
   targetCourtTypes: [
     {

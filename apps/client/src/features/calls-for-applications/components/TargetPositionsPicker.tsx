@@ -22,7 +22,7 @@ export function TargetPositionsPicker(props: {
 }) {
   const { checked, form, onChange, profiled } = props;
   const checkedProfilable = form.targetPositions.filter(
-    ({ id }) => checked.includes(id) && form.profilablePositions.includes(id),
+    ({ id }) => checked.includes(id) && form.profilablePositions.some((profilable) => profilable.id === id),
   );
   // a click on the tag by mistake would otherwise lose the precision typed
   const unprofiledPrecisions = useRef(new Map<Position, string | null>());
@@ -104,7 +104,14 @@ export function TargetPositionsPicker(props: {
                   className="fr-mb-0"
                   hintText={<FormattedMessage defaultMessage="Précision facultative" />}
                   key={id}
-                  label={label}
+                  label={
+                    <>
+                      <span className="fr-sr-only">
+                        <FormattedMessage defaultMessage="Précision du poste" />{' '}
+                      </span>
+                      {label}
+                    </>
+                  }
                   nativeTextAreaProps={{
                     maxLength: form.positionPrecisionMaxLength,
                     onChange: (event) =>

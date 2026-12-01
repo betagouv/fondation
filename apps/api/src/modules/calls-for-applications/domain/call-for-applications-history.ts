@@ -84,6 +84,19 @@ function inSentence({ label }: ChangedItem): string {
   return `${label.startsWith('Cour') ? 'la' : 'le'} ${lowerFirst(label)}`;
 }
 
+const PRECISION_GESTURES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
+
+function precisionItemsOf(
+  items: ChangedItems,
+  gesture: CallForApplicationsFieldChange,
+): readonly ChangedItem[] {
+  return { ADDED: items.added, CHANGED: items.changed, REMOVED: items.removed }[gesture];
+}
+
+function ofPosition({ label }: ChangedItem): string {
+  return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+}
+
 type HistoryEntry = {
   change: { id: CallForApplicationsFieldChange; label: string };
   label: string;
@@ -91,7 +104,9 @@ type HistoryEntry = {
   targets: ChangedItem[] | null;
 };
 
-export type ChangedFieldWithItems = CallForApplicationsChangedField & { items: AddedAndRemoved<ChangedItem> };
+export type ChangedItems = AddedAndRemoved<ChangedItem> & { changed: readonly ChangedItem[] };
+
+export type ChangedFieldWithItems = CallForApplicationsChangedField & { items: ChangedItems };
 
 type Pending = {
   change: CallForApplicationsFieldChange;
@@ -110,6 +125,20 @@ export function callForApplicationsHistoryChangesOf(
     ({ field, items }) => LIST_WORDS[field] && items.added.length + items.removed.length > 0,
   ).length;
   for (const changed of fields) {
+    const precisions = PRECISION_GESTURES.map(
+      (gesture) => [gesture, precisionItemsOf(changed.items, gesture)] as const,
+    );
+    if (changed.field === 'POSITION_PRECISION' && precisions.some(([, items]) => items.length > 0)) {
+      for (const [gesture, items] of precisions) {
+        if (items.length === 0) continue;
+        const label = `la précision ${LIST_FORMAT.format(items.map(ofPosition))}`;
+        const group = pending.find(({ change, shared }) => shared && change === gesture);
+        if (group) group.labels.push(label);
+        else pending.push({ change: gesture, labels: [label], shared: true, targets: null });
+      }
+      continue;
+    }
+
     const words = LIST_WORDS[changed.field];
     const { added, removed } = changed.items;
     // a change journaled before its items were reads like any other field

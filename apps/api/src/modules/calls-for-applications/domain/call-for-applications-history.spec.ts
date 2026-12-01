@@ -5,16 +5,24 @@ import { callForApplicationsHistoryChangesOf } from './call-for-applications-his
 
 const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
-type Field = Partial<CallForApplicationsChangedField> & { added?: string[]; removed?: string[] };
+type Field = Partial<CallForApplicationsChangedField> & {
+  added?: string[];
+  changed?: string[];
+  removed?: string[];
+};
 
 function changesOf(...fields: Field[]) {
   return callForApplicationsHistoryChangesOf(
-    fields.map(({ added = [], removed = [], ...changed }) => ({
+    fields.map(({ added = [], changed: modified = [], removed = [], ...changed }) => ({
       ...NO_VALUE,
       change: 'CHANGED',
       field: 'DEADLINE',
       ...changed,
-      items: { added: added.map((label) => ({ label })), removed: removed.map((label) => ({ label })) },
+      items: {
+        added: added.map((label) => ({ label })),
+        changed: modified.map((label) => ({ label })),
+        removed: removed.map((label) => ({ label })),
+      },
     })),
   );
 }
@@ -75,8 +83,25 @@ describe('callForApplicationsHistoryChangesOf', () => {
     );
   });
 
-  it('tells a precision changed on the profiled positions', () => {
-    expect(sentenceOf({ field: 'POSITION_PRECISION' })).toBe('modifié la précision des postes profilés');
+  it('names the position of each precision with its own verb', () => {
+    expect(
+      sentenceOf({
+        added: ['Conseiller'],
+        changed: ['Auditeur 1er grade', 'Conseiller référendaire'],
+        field: 'POSITION_PRECISION',
+      }),
+    ).toBe(
+      "ajouté la précision du conseiller | modifié la précision de l'auditeur 1er grade et du conseiller référendaire",
+    );
+  });
+
+  it('shares the verb of a precision with the other fields', () => {
+    expect(
+      sentenceOf(
+        { change: 'ADDED', field: 'COMMENT' },
+        { added: ['Conseiller'], field: 'POSITION_PRECISION' },
+      ),
+    ).toBe('ajouté un commentaire et la précision du conseiller');
   });
 
   it('names the courts added to the adaptation of the guidelines', () => {

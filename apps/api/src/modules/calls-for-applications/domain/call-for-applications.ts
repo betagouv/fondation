@@ -308,20 +308,18 @@ function listChangeOf<T>({ added, removed }: AddedAndRemoved<T>): CallForApplica
 
 const NO_VALUE: ChangedValues = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
-/** what became of the precisions of the positions profiled before and after (null when none changed) */
-function precisionChangeOf(
+export type PrecisionChange = { change: CallForApplicationsFieldChange; position: CourtOfCassationPosition };
+
+/** a position profiled with its precision adds it while a position no longer profiled says nothing of its precision */
+function precisionChangesOf(
   before: readonly ProfiledPosition[],
   after: readonly ProfiledPosition[],
-): CallForApplicationsFieldChange | null {
-  const changes = new Set(
-    after.flatMap(({ position, precision }) => {
-      const previous = before.find((profiled) => profiled.position === position);
-      const change = previous && valueChangeOf(previous.precision, precision, (a, b) => a === b);
-      return change ? [change] : [];
-    }),
-  );
-  if (changes.size > 1) return 'CHANGED';
-  return [...changes][0] ?? null;
+): PrecisionChange[] {
+  return after.flatMap(({ position, precision }) => {
+    const previous = before.find((profiled) => profiled.position === position)?.precision ?? null;
+    const change = valueChangeOf(previous, precision, (a, b) => a === b);
+    return change ? [{ change, position }] : [];
+  });
 }
 
 function changedFields(
@@ -331,6 +329,7 @@ function changedFields(
     adaptations: AddedAndRemoved<string>;
     courts: AddedAndRemoved<string>;
     positions: AddedAndRemoved<CourtOfCassationPosition>;
+    precisions: readonly PrecisionChange[];
     profiled: AddedAndRemoved<CourtOfCassationPosition>;
   },
 ): CallForApplicationsChangedField[] {
@@ -350,7 +349,7 @@ function changedFields(
     GUIDELINES_ADAPTATION: { ...NO_VALUE, change: listChangeOf(targets.adaptations) },
     POSITION_PRECISION: {
       ...NO_VALUE,
-      change: precisionChangeOf(before.profiledPositions, after.profiledPositions),
+      change: targets.precisions.length > 0 ? 'CHANGED' : null,
     },
     PROFILED_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.profiled) },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
@@ -389,6 +388,7 @@ export class CallForApplicationsUpdated {
     readonly metadata: Metadata,
     /** the positions of the Cour de cassation added and removed */
     readonly positions: AddedAndRemoved<CourtOfCassationPosition>,
+    readonly precisions: readonly PrecisionChange[],
     readonly profiled: AddedAndRemoved<CourtOfCassationPosition>,
   ) {}
 }
@@ -460,7 +460,14 @@ export class CallForApplications {
       this.metadata.profiledPositions.map(({ position }) => position),
       metadata.profiledPositions.map(({ position }) => position),
     );
-    const fields = changedFields(this.metadata, metadata, { adaptations, courts, positions, profiled });
+    const precisions = precisionChangesOf(this.metadata.profiledPositions, metadata.profiledPositions);
+    const fields = changedFields(this.metadata, metadata, {
+      adaptations,
+      courts,
+      positions,
+      precisions,
+      profiled,
+    });
     if (fields.length > 0)
       this.#messages.push(
         new CallForApplicationsUpdated(
@@ -471,6 +478,7 @@ export class CallForApplications {
           this.id,
           metadata,
           positions,
+          precisions,
           profiled,
         ),
       );

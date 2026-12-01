@@ -56,7 +56,7 @@ export class FindCallForApplicationsFormQuery {
       commentMaxLength: COMMENT_MAX_LENGTH,
       dateRange: TYPED_DATE_RANGE,
       positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
-      profilablePositions: [...PROFILABLE_POSITIONS],
+      profilablePositions: PROFILABLE_POSITIONS.map(targetPositionOf),
       targetCourtTypes: TARGET_COURT_TYPES.map((type) => ({
         courts: targetable.filter((court) => court.type === type),
         type: targetCourtTypeOptionOf(type),
@@ -73,7 +73,7 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
     commentMaxLength: z.number().int(),
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     positionPrecisionMaxLength: z.number().int(),
-    profilablePositions: z.array(z.enum(COURT_OF_CASSATION_POSITIONS)),
+    profilablePositions: z.array(targetPositionSchema),
     /** the courts a specific call may target grouped by type */
     targetCourtTypes: z.array(
       z.object({

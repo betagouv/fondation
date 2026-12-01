@@ -123,6 +123,7 @@ describe('CallForApplications', () => {
           'call',
           changed,
           { added: [], removed: [] },
+          [],
           { added: [], removed: [] },
         ),
       ]);
@@ -306,7 +307,7 @@ describe('CallForApplications', () => {
         ).toThrow(UnprofilablePosition);
       });
 
-      it('notes the profiled positions an update added and removed', () => {
+      it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
         const call = CallForApplications.from({
           ...ccass,
           id: 'call',
@@ -325,41 +326,69 @@ describe('CallForApplications', () => {
 
         expect(call.messages).toMatchObject([
           {
-            fields: [{ change: 'CHANGED', field: 'PROFILED_POSITIONS' }],
+            fields: [
+              { change: 'CHANGED', field: 'PROFILED_POSITIONS' },
+              { change: 'CHANGED', field: 'POSITION_PRECISION' },
+            ],
+            precisions: [{ change: 'ADDED', position: 'REFERENDARY_COUNSELLOR' }],
             profiled: { added: ['REFERENDARY_COUNSELLOR'], removed: ['COUNSELLOR'] },
           },
         ]);
       });
 
       it.each([
-        { after: [SRI, null], before: [null, null], change: 'ADDED' },
-        { after: [null, null], before: [SRI, null], change: 'REMOVED' },
-        { after: ['affecté au service de documentation', null], before: [SRI, null], change: 'CHANGED' },
-        { after: [SRI, null], before: [null, SRI], change: 'CHANGED' },
-      ] as const)('notes the precision $change from $before to $after', ({ after, before, change }) => {
-        const profiledOf = ([counsellor, referendary]: readonly [string | null, string | null]) => [
-          { position: 'COUNSELLOR' as const, precision: counsellor },
-          { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
-        ];
-        const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
-        const call = CallForApplications.from({
-          ...ccass,
-          id: 'call',
-          profiledPositions: profiledOf(before),
-          status: 'UNPUBLISHED',
-          targetPositions,
-        });
+        {
+          after: [SRI, null],
+          before: [null, null],
+          precisions: [{ change: 'ADDED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: [null, null],
+          before: [SRI, null],
+          precisions: [{ change: 'REMOVED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: ['affecté au service de documentation', null],
+          before: [SRI, null],
+          precisions: [{ change: 'CHANGED', position: 'COUNSELLOR' }],
+        },
+        {
+          after: [SRI, null],
+          before: [null, SRI],
+          precisions: [
+            { change: 'ADDED', position: 'COUNSELLOR' },
+            { change: 'REMOVED', position: 'REFERENDARY_COUNSELLOR' },
+          ],
+        },
+      ] as const)(
+        'notes the precision of each position from $before to $after',
+        ({ after, before, precisions }) => {
+          const profiledOf = ([counsellor, referendary]: readonly [string | null, string | null]) => [
+            { position: 'COUNSELLOR' as const, precision: counsellor },
+            { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
+          ];
+          const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
+          const call = CallForApplications.from({
+            ...ccass,
+            id: 'call',
+            profiledPositions: profiledOf(before),
+            status: 'UNPUBLISHED',
+            targetPositions,
+          });
 
-        call.update({
-          ...NO_KNOWN_COURT,
-          ...ccass,
-          actor: AGENT,
-          profiledPositions: profiledOf(after),
-          targetPositions,
-        });
+          call.update({
+            ...NO_KNOWN_COURT,
+            ...ccass,
+            actor: AGENT,
+            profiledPositions: profiledOf(after),
+            targetPositions,
+          });
 
-        expect(call.messages).toMatchObject([{ fields: [{ change, field: 'POSITION_PRECISION' }] }]);
-      });
+          expect(call.messages).toMatchObject([
+            { fields: [{ change: 'CHANGED', field: 'POSITION_PRECISION' }], precisions },
+          ]);
+        },
+      );
     });
   });
 

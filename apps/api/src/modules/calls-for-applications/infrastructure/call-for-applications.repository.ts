@@ -129,6 +129,11 @@ export class CallForApplicationsRepository {
             fieldChange,
             position: item,
           })),
+          ...message.precisions.map(({ change, position }) => ({
+            field: 'POSITION_PRECISION' as const,
+            fieldChange: change,
+            position,
+          })),
         ],
       },
       fields: {
