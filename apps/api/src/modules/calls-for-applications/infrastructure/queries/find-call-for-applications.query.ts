@@ -46,7 +46,6 @@ export class FindCallForApplicationsQuery {
 export class FoundCallForApplicationsDto extends createZodDto(
   z.object({
     call: callForApplicationsSchema,
-    /** the kind of the call above its title */
     heading: z.string(),
     /** in progress until the day after its deadline */
     period: callForApplicationsPeriodSchema,

@@ -73,7 +73,7 @@ function notFound(): unknown {
 
 const DETAILS = '/secretariat-general/csm/appels-a-candidature/call-1';
 
-function Location() {
+function CurrentPath() {
   return <p data-testid="location">{useLocation().pathname}</p>;
 }
 
@@ -105,7 +105,7 @@ function renderPage(options: { entries?: string[]; userId?: string } = {}) {
             <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
               <NuqsTestingAdapter>
                 <ErrorBoundary>
-                  <Location />
+                  <CurrentPath />
                   <Routes>
                     <Route
                       element={<CallForApplicationsDetailsPage />}

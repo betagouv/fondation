@@ -119,7 +119,6 @@ export const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
 
 export const POSITION_PRECISION_MAX_LENGTH = 500;
 
-/** above the precision of a profiled position on the page of the call */
 export function positionPrecisionLabelOf(position: CourtOfCassationPosition): string {
   const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[position].man);
   return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}`;
@@ -156,7 +155,6 @@ export function callForApplicationsTypeInSentenceOf(type: CallForApplicationsTyp
   return TYPES_IN_SENTENCE[type];
 }
 
-/** the kind of the call above the title of its page */
 export function callForApplicationsHeadingOf(type: CallForApplicationsType): string {
   return `Appel à candidatures ${TYPES_IN_SENTENCE[type]}`;
 }
@@ -177,7 +175,9 @@ export function callForApplicationsTitleOf(call: {
       (type) => HEAD_OF_COURT_TITLES[type],
     ),
     NONE: TARGET_COURT_TYPES.map((type) => HEAD_OF_COURT_TITLES[type]),
-    POSITIONS: call.targetPositions.map((position) => COURT_OF_CASSATION_POSITION_TITLES[position].man),
+    POSITIONS: sortedByHierarchy(call.targetPositions).map(
+      (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,
+    ),
   }[targetPickOf(call.type)];
   return new Intl.ListFormat('fr').format(
     titles.map((title, index) => (index === 0 ? title : lowerFirst(title))),

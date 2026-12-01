@@ -32,7 +32,6 @@ export function fullname(user: { firstName: string; lastName: string }): string 
 export const writerSchema = z.object({ id: z.string(), name: z.string() }).nullable();
 export type Writer = z.infer<typeof writerSchema>;
 
-/** when a thing last changed and who changed it */
 export const lastChangeSchema = z.object({ at: z.iso.datetime(), by: writerSchema });
 
 export function writerOf(user: { firstName: string; id: string; lastName: string } | null): Writer {

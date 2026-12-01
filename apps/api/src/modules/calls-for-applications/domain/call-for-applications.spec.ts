@@ -701,6 +701,10 @@ describe('the title of the page of a call', () => {
       { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
+    [
+      { targetCourts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
+      'Premier président et conseiller',
+    ],
   ] as const)('names the positions of %j as %j', (call, title) => {
     expect(callForApplicationsTitleOf(call)).toBe(title);
   });

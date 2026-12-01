@@ -129,7 +129,7 @@ function CallForApplicationsHeader(props: { found: FoundCallForApplicationsDto; 
       <div className="max-w-full">
         <CallForApplicationsActions
           call={call}
-          onDeleted={() => void navigate(props.list, { state: { focusTitle: true } })}
+          onDeleted={() => void navigate(props.list, { replace: true, state: { focusTitle: true } })}
           withText
         />
       </div>
@@ -137,7 +137,7 @@ function CallForApplicationsHeader(props: { found: FoundCallForApplicationsDto; 
   );
 }
 
-function Card(props: { children: ReactNode; className?: string; title: ReactNode }) {
+function CallForApplicationsCard(props: { children: ReactNode; className?: string; title: ReactNode }) {
   return (
     <section
       className={`flex flex-col gap-4 border border-solid border-(--border-default-grey) bg-(--background-default-grey) p-6 ${props.className ?? ''}`}
@@ -155,7 +155,7 @@ function CallForApplicationsTargets(props: { call: Call }) {
   const count = call.targetCourts.length + call.targetPositions.length;
 
   return (
-    <Card
+    <CallForApplicationsCard
       title={
         count === 0 ? (
           <FormattedMessage defaultMessage="Cibles" />
@@ -199,7 +199,7 @@ function CallForApplicationsTargets(props: { call: Call }) {
           </ul>
         )}
       </div>
-    </Card>
+    </CallForApplicationsCard>
   );
 }
 
@@ -251,12 +251,15 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
     >
       <div className="fr-container fr-pt-4v fr-pb-8v grid gap-6 lg:grid-cols-2">
         <CallForApplicationsTargets call={call} />
-        <Card title={<FormattedMessage defaultMessage="Documents" />}>
+        <CallForApplicationsCard title={<FormattedMessage defaultMessage="Documents" />}>
           <Upcoming />
-        </Card>
-        <Card className="lg:col-span-2" title={<FormattedMessage defaultMessage="Candidatures reçues" />}>
+        </CallForApplicationsCard>
+        <CallForApplicationsCard
+          className="lg:col-span-2"
+          title={<FormattedMessage defaultMessage="Candidatures reçues" />}
+        >
           <Upcoming />
-        </Card>
+        </CallForApplicationsCard>
       </div>
     </PinnedHeader>
   );

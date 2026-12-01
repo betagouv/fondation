@@ -44,11 +44,9 @@ export const callForApplicationsPeriodSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_PERIODS),
   label: z.string(),
 });
-/** a call as the list and its page show it */
 export const callForApplicationsSchema = z.object({
   /** whether the user may update or delete the call */
   canChange: z.boolean(),
-  /** a change goes through an explicit confirmation */
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
@@ -82,7 +80,6 @@ export const callForApplicationsSchema = z.object({
     z.object({
       position: targetPositionSchema,
       precision: z.string().nullable(),
-      /** what the page writes above the precision */
       precisionLabel: z.string(),
     }),
   ),

@@ -14,7 +14,6 @@ const AGEN = { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APP
 const AUCH = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
 const CAHORS = { id: 'TJ  CAHORS', label: 'Tribunal judiciaire de Cahors', type: 'JUDICIAL_COURT' } as const;
 
-/** a specific call that targets many courts so the page scrolls under its pinned header */
 const MANY_COURTS = [
   AGEN,
   AUCH,

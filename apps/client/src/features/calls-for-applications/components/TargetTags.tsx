@@ -11,13 +11,9 @@ import { ProfiledBadge, ProfiledPositionBadge } from './ProfiledPositionBadge';
 
 type Target = { badge: ReactNode; id: string; label: string };
 
-/** as many targets as the table and the page show before counting the others */
 export const TARGETS_SHOWN = 5;
 
-/**
- * the courts or the positions a call targets in the order of the API with the badge of an adaptation or a profile.
- * A general call targets whole types of court: its label stands for them
- */
+/** a general call targets whole types of court: its label stands for them */
 export function callTargetsOf(
   call: Pick<
     CallForApplications,
@@ -64,10 +60,7 @@ function TargetTag(props: { small?: boolean; target: Target }) {
   );
 }
 
-/**
- * the courts or the positions a call targets as grey tags with the badge of an adaptation or a profile before the name.
- * The count of the others sticks to the last tag so it never stands alone on a line
- */
+/** the count of the others sticks to the last tag so it never stands alone on a line */
 export function TargetTags(props: { more?: number; small?: boolean; targets: readonly Target[] }) {
   const last = props.targets.length - 1;
   return (

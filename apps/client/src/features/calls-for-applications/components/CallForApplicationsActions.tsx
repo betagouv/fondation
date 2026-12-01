@@ -19,7 +19,6 @@ import {
 import { CallForApplicationsHistoryModal } from './CallForApplicationsHistoryModal';
 import { CallForApplicationsModal } from './CallForApplicationsModal';
 
-/** icons in a row of the list or buttons with their text on the page of the call */
 export function CallForApplicationsActions(props: {
   call: CallForApplications;
   onDeleted?: () => void;
