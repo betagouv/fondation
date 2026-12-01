@@ -11,10 +11,9 @@ import { MemberHomePage } from './MemberHomePage';
 
 const refetch = vi.fn();
 const useListMemberGdsSessions = vi.hoisted(() => vi.fn());
+const useUser = vi.hoisted(() => vi.fn());
 
-vi.mock('@queries/auth.queries', () => ({
-  useUser: () => ({ user: { civility: 'Madame BASSELIN', id: 'member' } }),
-}));
+vi.mock('@queries/auth.queries', () => ({ useUser }));
 vi.mock('@queries/members.queries', () => ({ useListMemberGdsSessions }));
 
 function renderPage() {
@@ -30,6 +29,7 @@ function renderPage() {
 describe('MemberHomePage', () => {
   beforeEach(() => {
     useListMemberGdsSessions.mockReturnValue({ data: { items: [] }, isError: false });
+    useUser.mockReturnValue({ user: { civility: 'Madame BASSELIN', formation: 'SIEGE', id: 'member' } });
   });
 
   afterEach(() => vi.useRealTimers());
@@ -53,6 +53,15 @@ describe('MemberHomePage', () => {
     expect(screen.getByRole('tabpanel', { name: 'Garde des Sceaux' })).toHaveTextContent(
       'Aucune session en cours',
     );
+  });
+
+  it('shows a member of the parquet their sessions without a choice of proposal power', () => {
+    useUser.mockReturnValue({ user: { civility: 'Madame BASSELIN', formation: 'PARQUET', id: 'member' } });
+    renderPage();
+
+    expect(screen.queryByText('Sur quel pouvoir de proposition souhaitez-vous travailler ?')).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.getByText('Aucune session en cours')).toBeVisible();
   });
 
   it('says the sessions are loading until they come', () => {
