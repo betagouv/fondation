@@ -1,9 +1,8 @@
-import clsx from 'clsx';
 import type { MouseEvent } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 import { generatePath, Link } from 'react-router';
 
-import { Tooltip } from '@/shared/ui/tooltip';
+import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 export function MagistratLink(props: {
@@ -35,27 +34,5 @@ export function MagistratLink(props: {
         </span>
       )}
     </div>
-  );
-}
-
-export function CommentPreviewIcon(props: { className?: string; commentPreview: string | null }) {
-  const { formatMessage } = useIntl();
-
-  if (props.commentPreview === null) return null;
-
-  return (
-    <Tooltip
-      focusable
-      label={<span className="line-clamp-6 whitespace-pre-line">{props.commentPreview}</span>}
-    >
-      <i
-        aria-label={formatMessage({ defaultMessage: 'Commentaire' })}
-        className={clsx(
-          'ri-message-3-line fr-icon--sm text-(--text-action-high-blue-france)',
-          props.className,
-        )}
-        role="img"
-      />
-    </Tooltip>
   );
 }

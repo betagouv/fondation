@@ -12,6 +12,7 @@ import {
   statusAndAlertFilters,
 } from '../utils/status-and-alert-filters.utils';
 import { VEILLE_ROW_CLASS } from '../utils/veille-row.utils';
+import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { useRowRevealedOnReturn } from '@/shared/hooks/useRowRevealedOnReturn';
 import {
   DataTable,
@@ -35,7 +36,7 @@ import {
   useCourtOfAppealFirstPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
-import { CommentPreviewIcon, MagistratLink } from './MagistratLink';
+import { MagistratLink } from './MagistratLink';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
