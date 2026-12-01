@@ -111,7 +111,6 @@ model LolfiSession {
   label     String?
   createdAt DateTime @map("created_at") @db.Date
 
-  candidates  Candidate[]
   nominations Nomination[]
 
   @@map("session")
@@ -119,27 +118,25 @@ model LolfiSession {
 }
 
 model Candidate {
-  id                   Int     @id @db.Integer
-  magistratId          String  @map("magistrat_id")
-  isJoint              Boolean @default(false) @map("is_joint")
-  spouse               String?
-  comment              String?
-  adr1                 String?
-  adr2                 String?
-  postalCode           String? @map("postal_code")
-  city                 String?
-  phone                String?
-  mandate              String?
-  spouseMandate        String? @map("spouse_mandate")
-  spouseOccupation     String? @map("spouse_occupation")
-  articleL111          String? @map("article_l111")
-  observationSessionId Int?    @map("observation_session_id") @db.Integer
+  id               Int     @id @db.Integer
+  magistratId      String  @map("magistrat_id")
+  isJoint          Boolean @default(false) @map("is_joint")
+  spouse           String?
+  comment          String?
+  adr1             String?
+  adr2             String?
+  postalCode       String? @map("postal_code")
+  city             String?
+  phone            String?
+  mandate          String?
+  spouseMandate    String? @map("spouse_mandate")
+  spouseOccupation String? @map("spouse_occupation")
+  articleL111      String? @map("article_l111")
 
   updatedAt DateTime? @map("updated_at") @db.Date
 
-  magistrat          Magistrat       @relation(fields: [magistratId], references: [externalId], onDelete: Cascade, onUpdate: NoAction)
-  observationSession LolfiSession?   @relation(fields: [observationSessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  candidateWishes    CandidateWish[]
+  magistrat       Magistrat       @relation(fields: [magistratId], references: [externalId], onDelete: Cascade, onUpdate: NoAction)
+  candidateWishes CandidateWish[]
 
   @@map("candidate")
   @@schema("data_administration_context")

@@ -5,6 +5,7 @@ import z from 'zod';
 import { PrismaSeverityEnum } from '../../../../generated/prisma/enums';
 import { insertNominationRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
+import { unrecognisedNominationMessage } from '../../domain/unrecognised-nomination';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -103,20 +104,10 @@ export class LolfiTransparencesIngestor {
           const entityId = u.id;
           if (!entityId) continue;
 
-          const error =
-            u.unknownMagistratId !== null
-              ? `magistrat "${u.unknownMagistratId}" inconnu`
-              : u.unknownSessionId !== null
-                ? `session "${u.unknownSessionId}" inconnue`
-                : u.unknownTargetPositionId !== null
-                  ? `poste visé "${u.unknownTargetPositionId}" inconnu`
-                  : u.unknownCurrentPositionId !== null
-                    ? `poste actuel "${u.unknownCurrentPositionId}" inconnu`
-                    : null;
+          const message = unrecognisedNominationMessage(u);
+          if (!message) continue;
 
-          if (!error) continue;
-
-          messages.push({ entityId: String(entityId), severity: 'ERROR', text: error });
+          messages.push({ entityId: String(entityId), ...message });
         }
       }
 

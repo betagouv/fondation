@@ -4,7 +4,6 @@ WITH bronze_candidate AS (
     (c ->> 'id')::INT AS magistrat_id,
     (c ->> 'demande_conjointe')::BOOLEAN AS is_joint,
     (c ->> 'date_modification')::DATE AS updated_at,
-    (c ->> 'obs_num_session')::INT AS observation_session_id,
     c ->> 'nom_ville_conjoint' AS spouse,
     c ->> 'observation' AS "comment",
     c ->> 'adr1' AS adr1,
@@ -36,13 +35,11 @@ silver_candidate AS (
     bronze_candidate.mandate,
     bronze_candidate.spouse_mandate,
     bronze_candidate.spouse_occupation,
-    bronze_candidate.article_l111,
-    s.id AS observation_session_id
+    bronze_candidate.article_l111
 
   FROM bronze_candidate
     INNER JOIN data_administration_context.magistrat AS m
       ON m.external_id = (bronze_candidate.magistrat_id)::TEXT
-    LEFT JOIN data_administration_context."session" AS s ON s.id = bronze_candidate.observation_session_id
 ),
 
 gold_candidate AS (
@@ -61,8 +58,7 @@ gold_candidate AS (
     mandate,
     spouse_mandate,
     spouse_occupation,
-    article_l111,
-    observation_session_id
+    article_l111
   )
   SELECT
     id,
@@ -79,8 +75,7 @@ gold_candidate AS (
     mandate,
     spouse_mandate,
     spouse_occupation,
-    article_l111,
-    observation_session_id
+    article_l111
   FROM silver_candidate
   -- noqa: disable=CP02
   ON CONFLICT (id) DO UPDATE SET
@@ -97,26 +92,14 @@ gold_candidate AS (
     mandate = EXCLUDED.mandate,
     spouse_mandate = EXCLUDED.spouse_mandate,
     spouse_occupation = EXCLUDED.spouse_occupation,
-    article_l111 = EXCLUDED.article_l111,
-    observation_session_id = EXCLUDED.observation_session_id
+    article_l111 = EXCLUDED.article_l111
     -- noqa: enable=ALL
 )
 
 SELECT
   bronze_candidate.id,
-  bronze_candidate.magistrat_id AS "unknownMagistratId",
-  NULL AS "unknownSessionId"
+  bronze_candidate.magistrat_id AS "unknownMagistratId"
 FROM bronze_candidate
   LEFT JOIN data_administration_context.magistrat AS m
     ON m.external_id = (bronze_candidate.magistrat_id)::TEXT
 WHERE m.id IS NULL
-
-UNION
-
-SELECT
-  bronze_candidate.id,
-  NULL AS "unknownMagistratId",
-  bronze_candidate.observation_session_id AS "unknownSessionId"
-FROM bronze_candidate
-  LEFT JOIN data_administration_context."session" AS s ON s.id = bronze_candidate.observation_session_id
-WHERE s.id IS NULL

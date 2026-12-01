@@ -5,6 +5,7 @@ import z from 'zod';
 import { PrismaSeverityEnum } from '../../../../generated/prisma/enums';
 import { insertCandidatesRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
+import { unrecognisedCandidatureMessage } from '../../domain/unrecognised-candidature';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -100,19 +101,12 @@ export class LolfiCandidatsIngestor {
         const unknown = await this.db.tx.$queryRawTyped(insertCandidatesRawQuery(props.items));
 
         for (const u of unknown) {
-          const entityId = u.id;
-          if (!entityId) continue;
+          if (!u.id || u.unknownMagistratId === null) continue;
 
-          const error =
-            u.unknownMagistratId !== null
-              ? `magistrat "${u.unknownMagistratId}" inconnu`
-              : u.unknownSessionId !== null
-                ? `session observée "${u.unknownSessionId}" inconnue`
-                : null;
-
-          if (!error) continue;
-
-          messages.push({ entityId: String(entityId), severity: 'ERROR', text: error });
+          messages.push({
+            entityId: String(u.id),
+            ...unrecognisedCandidatureMessage({ unknownMagistratId: u.unknownMagistratId }),
+          });
         }
       }
 
@@ -153,7 +147,6 @@ const RawCandidateSchema = z.object({
   mandat_conjoint: z.string().trim().nonempty().nullable(),
   prof_conjoint: z.string().trim().nonempty().nullable(),
   article_l111: z.string().trim().nonempty().nullable(),
-  obs_num_session: z.coerce.number().int().gt(0).nullable(),
 });
 
 type RawCandidate = z.infer<typeof RawCandidateSchema>;
