@@ -104,7 +104,8 @@ export class LolfiCandidatsIngestor {
 
           messages.push({
             entityId: String(u.id),
-            severity: 'ERROR',
+            // old LOLFI ids that LOLFIv2 will clean: the candidature is skipped, the import goes on
+            severity: 'WARNING',
             text: `magistrat "${u.unknownMagistratId}" inconnu`,
           });
         }

@@ -1,7 +1,7 @@
 import * as assert from 'node:assert/strict';
 import * as crypto from 'node:crypto';
 
-import type { LolfiArchiveContent } from 'lolfi';
+import { generateLolfiArchive, type LolfiArchiveContent } from 'lolfi';
 import type { Sql } from 'postgres';
 import { inject } from 'vitest';
 
@@ -565,6 +565,28 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     expect(failedJob.status).toBe('FAILED');
 
     expect(await statusesOf(admin, lastName)).toEqual([{ firstName: 'ETIENNE', status: 'ACTIVE' }]);
+  });
+
+  test('should only warn about the candidature of a magistrat unknown to LOLFI', async ({ admin, expect, lolfi }) => {
+    // above every magistrat id the other specs draw, so that no earlier import knows it
+    const absent = { ...trevoux(), id: crypto.randomInt(1_000_000_000, 2_000_000_000) };
+
+    const job = await lolfi.send(
+      await generateLolfiArchive({
+        absentMagistratIds: [absent.id],
+        sessions: [{ createdAt: '22/04/2026', candidates: [absent, berger()] }],
+      }),
+    );
+    expect(job.status).toBe('SUCCEEDED');
+
+    const { data } = await admin.jobs.detailsJob({ path: { jobId: job.id }, throwOnError: true });
+    const unknownMagistrat = (fileName: string) =>
+      data!.files
+        .find(({ name }) => name === fileName)
+        ?.messages.find(({ text }) => text === `magistrat "${absent.id}" inconnu`)?.severity;
+
+    expect(unknownMagistrat('CANDIDATS.xml')).toBe('WARNING');
+    expect(unknownMagistrat('TRANSPARENCES.xml')).toBe('ERROR');
   });
 });
 
