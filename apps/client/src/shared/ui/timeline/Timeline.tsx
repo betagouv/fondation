@@ -10,7 +10,7 @@ export function Timeline(props: {
   const { formatDate, formatTime } = useIntl();
 
   return (
-    <ul className="fr-m-0 fr-p-0 fr-pl-4v flex list-none flex-col gap-3 border-l border-(--border-default-grey)">
+    <ul className="fr-m-0 fr-p-0 fr-pl-4v flex list-none flex-col gap-5 border-l border-(--border-default-grey)">
       {props.items.map(({ at, content, key }, index) => (
         <li className="fr-p-0 relative" key={key}>
           <span
