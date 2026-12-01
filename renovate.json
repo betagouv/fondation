@@ -69,7 +69,7 @@
       "additionalBranchPrefix": "github/"
     },
     {
-      "description": "pnpm is pinned both in `packageManager` and in the CI: both move together",
+      "description": "pnpm is required by its major in `engines.pnpm` and pinned exactly in the CI (`pnpm/action-setup`): both move together",
       "matchPackageNames": ["pnpm"],
       "groupName": "pnpm",
       "additionalBranchPrefix": ""
