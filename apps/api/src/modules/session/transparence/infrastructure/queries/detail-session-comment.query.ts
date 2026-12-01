@@ -3,8 +3,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { commentLastChangeSchema } from '../../../../../utils/comment';
-import { writerOf } from '../../../../../utils/user.util';
+import { lastChangeSchema, writerOf } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 
 @Injectable()
@@ -40,6 +39,6 @@ export class DetailSessionCommentQuery {
 export class DetailedSessionCommentDto extends createZodDto(
   z.object({
     comment: z.string().nullable(),
-    lastChange: commentLastChangeSchema.nullable(),
+    lastChange: lastChangeSchema.nullable(),
   }),
 ) {}

@@ -4,8 +4,8 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
-import { COMMENT_MAX_LENGTH, commentLastChangeSchema } from '../../../../utils/comment';
-import { writerOf } from '../../../../utils/user.util';
+import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
+import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { CommentedPositionFinder } from '../finders/commented-position.finder';
 
@@ -51,7 +51,7 @@ export class FindPositionCommentQuery {
 export class FoundPositionCommentDto extends createZodDto(
   z.object({
     comment: z.string().nullable(),
-    lastChange: commentLastChangeSchema.nullable(),
+    lastChange: lastChangeSchema.nullable(),
     maxLength: z.number().int(),
   }),
 ) {}
