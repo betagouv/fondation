@@ -18,11 +18,7 @@ const MANDATORY_METADATA = ['chairmanId', 'date', 'justiceContactId', 'secretary
 export function PresentationPlanProvider(props: PropsWithChildren) {
   const { planId = null } = useParams<{ planId: string }>();
 
-  const {
-    data: metadata,
-    error: metadataError,
-    isFetching: isFetchingMeta,
-  } = useJusticePresentationPlanMetadataQuery({
+  const { data: metadata, isFetching: isFetchingMeta } = useJusticePresentationPlanMetadataQuery({
     presentationPlanId: planId,
   });
 
@@ -297,8 +293,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
         state,
       }}
     >
-      {/* a notice that failed to load never gets its formation: its pages answer the failure */}
-      {planId && !metadataError ? state.formation && props.children : props.children}
+      {props.children}
     </PresentationPlanContext>
   );
 }
