@@ -11,7 +11,7 @@ import {
 import { makeDocsFixture } from './fixtures/docs.fixture.ts';
 import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
-import { RegisterUserDto } from './generated/api/types.ts';
+import { CreateCallForApplicationsDto, RegisterUserDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
 
 export const test = base
@@ -51,4 +51,14 @@ export const test = base
   .extend('sessions', ({ admin, lolfi }) => makeCreateSessionFixture(admin, lolfi))
   .extend('docs', ({ admin, agent, registerUser, sessions }) =>
     makeDocsFixture({ admin, agent, registerUser, sessions }),
-  );
+  )
+  .extend('createCall', ({ agent }) => async (body: CreateCallForApplicationsDto) => {
+    const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
+    return data.id;
+  })
+  /** until the action « Publier » exists (FON-791) */
+  .extend('publishedCall', ({ createCall, sql }) => async (body: CreateCallForApplicationsDto) => {
+    const id = await createCall(body);
+    await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+    return id;
+  });
