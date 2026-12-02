@@ -94,56 +94,67 @@ export class ListPublishedCallsForApplicationsQuery {
 
 export class ListedPublishedCallsForApplicationsDto extends createZodDto(
   z.object({
-    /** the latest publication first */
-    items: z.array(
-      z.object({
-        /** the last day to apply (in Paris), included */
-        deadline: z.iso.date().nullable(),
-        /** the template and the annexes of the call (none yet) */
-        documents: z.array(
-          z.object({
-            id: z.uuid(),
-            name: z.string(),
-            type: z.object({ id: z.enum(['TEMPLATE', 'ANNEX']), label: z.string() }),
-            /** the route that downloads it */
-            url: z.string(),
-            /** changes when the file changes: the site downloads it again only then */
-            updatedAt: z.iso.datetime(),
+    items: z
+      .array(
+        z.object({
+          deadline: z.iso
+            .date()
+            .nullable()
+            .meta({ description: 'the last day to apply (in Paris), included' }),
+          documents: z
+            .array(
+              z.object({
+                id: z.uuid(),
+                name: z.string(),
+                type: z.object({ id: z.enum(['TEMPLATE', 'ANNEX']), label: z.string() }),
+                url: z.string().meta({ description: 'the route that downloads it' }),
+                updatedAt: z.iso.datetime().meta({
+                  description: 'changes when the file changes: the site downloads it again only then',
+                }),
+              }),
+            )
+            .meta({ description: 'the template and the annexes of the call (none yet)' }),
+          id: z.uuid(),
+          period: z.object({ id: z.enum(CALL_FOR_APPLICATIONS_PERIODS), label: z.string() }).meta({
+            description:
+              '- `ONGOING`: until the deadline, included\n' +
+              '- `PAST`: after it\n\n' +
+              'It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call',
           }),
-        ),
-        id: z.uuid(),
-        /**
-         * - `ONGOING`: until the deadline, included
-         * - `PAST`: after it
-         */
-        period: z.object({ id: z.enum(CALL_FOR_APPLICATIONS_PERIODS), label: z.string() }),
-        /** the day the call opened (in Paris) */
-        publishedOn: z.iso.date(),
-        target: z.object({
-          /**
-           * the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call,
-           * the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in
-           * LOLFI
-           */
-          courts: z.array(
-            z.object({
-              /** whether the call waives, for this court, the time on the current post the management guidelines ask */
-              adaptsGuidelines: z.boolean(),
-              /** the head of the court, the post a candidate applies to */
-              function: z.object({ id: z.enum(HEAD_FUNCTIONS), label: z.string() }),
-              id: z.string(),
-              label: z.string(),
+          publishedOn: z.iso.date().meta({ description: 'the day the call opened (in Paris)' }),
+          target: z.object({
+            courts: z
+              .array(
+                z.object({
+                  adaptsGuidelines: z.boolean().meta({
+                    description:
+                      'whether the call waives, for this court, the time on the current post the management guidelines ask',
+                  }),
+                  function: z
+                    .object({ id: z.enum(HEAD_FUNCTIONS), label: z.string() })
+                    .meta({ description: 'the head of the court, the post a candidate applies to' }),
+                  id: z.string(),
+                  label: z.string(),
+                }),
+              )
+              .meta({
+                description:
+                  'the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, ' +
+                  'the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in ' +
+                  'LOLFI',
+              }),
+            label: z.string().meta({ description: 'what the call targets, ready to show' }),
+            positions: z.array(targetPositionSchema).meta({
+              description:
+                'the positions of the Cour de cassation a `CCASS` call targets, none for another call',
             }),
-          ),
-          /** what the call targets, ready to show */
-          label: z.string(),
-          /** the positions of the Cour de cassation a `CCASS` call targets, none for another call */
-          positions: z.array(targetPositionSchema),
+          }),
+          type: callForApplicationsTypeSchema,
+          updatedAt: z.iso.datetime().meta({
+            description: 'changes on each change of the call, but not when its `period` turns `PAST`',
+          }),
         }),
-        type: callForApplicationsTypeSchema,
-        /** changes on each change of the call: the site takes back only the calls that changed */
-        updatedAt: z.iso.datetime(),
-      }),
-    ),
+      )
+      .meta({ description: 'the latest publication first' }),
   }),
 ) {}

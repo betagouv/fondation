@@ -335,7 +335,8 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
                     { "type": "null" }
-                  ]
+                  ],
+                  "description": "the last day to apply (in Paris), included"
                 },
                 "documents": {
                   "type": "array",
@@ -357,16 +358,18 @@
                         "required": ["id", "label"],
                         "additionalProperties": false
                       },
-                      "url": { "type": "string" },
+                      "url": { "type": "string", "description": "the route that downloads it" },
                       "updatedAt": {
                         "type": "string",
                         "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                        "description": "changes when the file changes: the site downloads it again only then"
                       }
                     },
                     "required": ["id", "name", "type", "url", "updatedAt"],
                     "additionalProperties": false
-                  }
+                  },
+                  "description": "the template and the annexes of the call (none yet)"
                 },
                 "id": {
                   "type": "string",
@@ -380,12 +383,14 @@
                     "label": { "type": "string" }
                   },
                   "required": ["id", "label"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "- `ONGOING`: until the deadline, included\n- `PAST`: after it\n\nIt turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call"
                 },
                 "publishedOn": {
                   "type": "string",
                   "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "the day the call opened (in Paris)"
                 },
                 "target": {
                   "type": "object",
@@ -395,7 +400,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "adaptsGuidelines": { "type": "boolean" },
+                          "adaptsGuidelines": {
+                            "type": "boolean",
+                            "description": "whether the call waives, for this court, the time on the current post the management guidelines ask"
+                          },
                           "function": {
                             "type": "object",
                             "properties": {
@@ -403,16 +411,18 @@
                               "label": { "type": "string" }
                             },
                             "required": ["id", "label"],
-                            "additionalProperties": false
+                            "additionalProperties": false,
+                            "description": "the head of the court, the post a candidate applies to"
                           },
                           "id": { "type": "string" },
                           "label": { "type": "string" }
                         },
                         "required": ["adaptsGuidelines", "function", "id", "label"],
                         "additionalProperties": false
-                      }
+                      },
+                      "description": "the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI"
                     },
-                    "label": { "type": "string" },
+                    "label": { "type": "string", "description": "what the call targets, ready to show" },
                     "positions": {
                       "type": "array",
                       "items": {
@@ -433,7 +443,8 @@
                         },
                         "required": ["id", "label"],
                         "additionalProperties": false
-                      }
+                      },
+                      "description": "the positions of the Cour de cassation a `CCASS` call targets, none for another call"
                     }
                   },
                   "required": ["courts", "label", "positions"],
@@ -451,7 +462,8 @@
                 "updatedAt": {
                   "type": "string",
                   "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                  "description": "changes on each change of the call, but not when its `period` turns `PAST`"
                 }
               },
               "required": [
@@ -465,7 +477,8 @@
                 "updatedAt"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "the latest publication first"
           }
         },
         "required": ["items"],

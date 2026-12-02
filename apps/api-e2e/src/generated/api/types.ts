@@ -3648,8 +3648,17 @@ export type UpdateCallForApplicationsDto = {
 };
 
 export type ListedPublishedCallsForApplicationsDto = {
+    /**
+     * the latest publication first
+     */
     items: Array<{
+        /**
+         * the last day to apply (in Paris), included
+         */
         deadline: string | null;
+        /**
+         * the template and the annexes of the call (none yet)
+         */
         documents: Array<{
             id: string;
             name: string;
@@ -3657,18 +3666,42 @@ export type ListedPublishedCallsForApplicationsDto = {
                 id: 'TEMPLATE' | 'ANNEX';
                 label: string;
             };
+            /**
+             * the route that downloads it
+             */
             url: string;
+            /**
+             * changes when the file changes: the site downloads it again only then
+             */
             updatedAt: string;
         }>;
         id: string;
+        /**
+         * - `ONGOING`: until the deadline, included
+         * - `PAST`: after it
+         *
+         * It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call
+         */
         period: {
             id: 'ONGOING' | 'PAST';
             label: string;
         };
+        /**
+         * the day the call opened (in Paris)
+         */
         publishedOn: string;
         target: {
+            /**
+             * the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             */
             courts: Array<{
+                /**
+                 * whether the call waives, for this court, the time on the current post the management guidelines ask
+                 */
                 adaptsGuidelines: boolean;
+                /**
+                 * the head of the court, the post a candidate applies to
+                 */
                 function: {
                     id: 'FIRST_PRESIDENT' | 'PRESIDENT';
                     label: string;
@@ -3676,7 +3709,13 @@ export type ListedPublishedCallsForApplicationsDto = {
                 id: string;
                 label: string;
             }>;
+            /**
+             * what the call targets, ready to show
+             */
             label: string;
+            /**
+             * the positions of the Cour de cassation a `CCASS` call targets, none for another call
+             */
             positions: Array<{
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
@@ -3686,6 +3725,9 @@ export type ListedPublishedCallsForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        /**
+         * changes on each change of the call, but not when its `period` turns `PAST`
+         */
         updatedAt: string;
     }>;
 };
