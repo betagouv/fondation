@@ -52,14 +52,14 @@ export const callForApplicationsDocumentStatusSchema = z.object({
 export const callForApplicationsSchema = z.object({
   canChange: z.boolean(),
   canDelete: z.boolean(),
-  /** shown on the disabled deletion of a call the user may change */
-  deletionRefusal: z.string().nullable(),
   canGenerateDocument: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
   createdOn: dateOnlyJsonSchema,
   deadline: dateOnlyJsonSchema.nullable(),
+  /** shown on the disabled deletion of a call the user may change */
+  deletionRefusal: z.string().nullable(),
   document: z
     .object({
       status: callForApplicationsDocumentStatusSchema,

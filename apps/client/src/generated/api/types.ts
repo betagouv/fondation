@@ -3455,7 +3455,6 @@ export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
         canDelete: boolean;
-        deletionRefusal: string | null;
         canGenerateDocument: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
@@ -3469,6 +3468,7 @@ export type ListedCallsForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        deletionRefusal: string | null;
         document: {
             status: {
                 id: 'DRAFT' | 'VALIDATED';
@@ -3563,7 +3563,6 @@ export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
         canDelete: boolean;
-        deletionRefusal: string | null;
         canGenerateDocument: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
@@ -3577,6 +3576,7 @@ export type FoundCallForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        deletionRefusal: string | null;
         document: {
             status: {
                 id: 'DRAFT' | 'VALIDATED';

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { Component, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,6 +49,19 @@ function notFound(): unknown {
   }
 }
 
+/** what the error page of the router shows */
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <p>Erreur</p> : this.props.children;
+  }
+}
+
 function CurrentPath() {
   return <p data-testid="location">{useLocation().pathname}</p>;
 }
@@ -80,7 +94,11 @@ function renderPage(entries = [`${DETAILS}/document`]) {
               <BrowserBack />
               <Routes>
                 <Route
-                  element={<CallForApplicationsDocumentPage />}
+                  element={
+                    <ErrorBoundary>
+                      <CallForApplicationsDocumentPage />
+                    </ErrorBoundary>
+                  }
                   path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT}
                 />
               </Routes>
@@ -116,7 +134,7 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(validate).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
-  it('tells who generated and changed the draft and when, without validation for an agent', async () => {
+  it('tells an agent who generated and changed the draft and when', async () => {
     found({
       ...DRAFT,
       trace: {
@@ -185,6 +203,19 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
     );
+  });
+
+  it('leaves to the error page a document whose page cannot be rendered', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+      data: DRAFT,
+    } as never);
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockRejectedValue(
+      new Error('500'),
+    );
+    renderPage();
+
+    expect(await screen.findByText('Erreur')).toBeInTheDocument();
   });
 
   it('sends a call without document back to its page', async () => {

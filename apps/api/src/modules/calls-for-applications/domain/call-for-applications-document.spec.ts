@@ -222,7 +222,7 @@ describe('CallForApplicationsDocument', () => {
   });
 
   describe('validate', () => {
-    it.each([SGA, ADMIN])('lets the SG, the SGA and an administrator validate: $id', (actor) => {
+    it.each([SGA, ADMIN])('lets a secretary or an administrator validate: $id', (actor) => {
       const document = documentOf({});
 
       document.validate({ actor, pdfId: 'pdf' });

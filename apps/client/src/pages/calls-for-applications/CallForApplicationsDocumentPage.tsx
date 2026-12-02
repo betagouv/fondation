@@ -44,6 +44,7 @@ export function CallForApplicationsDocumentPage() {
   // the page of the call offers to generate one or says it no longer exists
   if (isNotFound(document.error)) return <Navigate replace to={detailsPath} />;
   if (document.error && !document.data) throw document.error;
+  if (html.error && !html.data) throw html.error;
 
   const failure = (error: Error) =>
     ValidationError.messageOf(error) ??

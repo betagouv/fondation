@@ -90,7 +90,7 @@ export function CallForApplicationsDocumentTextPage() {
 
     try {
       await updateText.mutateAsync(null);
-      // the editor only reads the document when it mounts
+      // the preview shows the generated text once back
       await html.refetch();
     } catch (error: unknown) {
       return toasts.error({
@@ -99,7 +99,7 @@ export function CallForApplicationsDocumentTextPage() {
       });
     }
     cancel();
-    // back to the preview as for a notice: the button pressed goes away
+    // back to the preview as for a notice since the button pressed goes away
     goBack(documentPath);
     toasts.success({ title: formatMessage({ defaultMessage: 'Le document a repris le texte généré' }) });
   };
@@ -107,6 +107,7 @@ export function CallForApplicationsDocumentTextPage() {
   const data = document.data;
   if (isNotFound(document.error)) return <Navigate replace to={documentPath} />;
   if (document.error && !data) throw document.error;
+  if (html.error && !html.data) throw html.error;
   if (data && !data.canEdit) return <Navigate replace to={documentPath} />;
 
   const isSaving = updateText.isPending;

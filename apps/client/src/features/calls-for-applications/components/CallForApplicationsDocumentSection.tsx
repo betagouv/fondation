@@ -136,7 +136,7 @@ export function CallForApplicationsDocumentSection(props: { call: Call; name: st
   const navigate = useNavigate();
   // the modal outlives the closing to fade out with its content
   const [generating, setGenerating] = useState<{ open: boolean } | null>(null);
-  // the trash pressed goes away with the document: the focus goes to the button that generates another
+  // the focus goes to the generation once the trash pressed goes away
   const generateRef = useRef<HTMLButtonElement>(null);
   const [focusesGenerate, setFocusesGenerate] = useState(false);
 

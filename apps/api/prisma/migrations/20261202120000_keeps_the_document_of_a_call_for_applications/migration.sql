@@ -13,6 +13,7 @@ CREATE TABLE "nominations_context"."call_for_applications_document" (
     "call_id" UUID NOT NULL,
     "date" DATE NOT NULL,
     "html" TEXT,
+    "outdated" BOOLEAN NOT NULL DEFAULT false,
     "pdf_id" UUID,
 
     CONSTRAINT "call_for_applications_document_pkey" PRIMARY KEY ("call_id")

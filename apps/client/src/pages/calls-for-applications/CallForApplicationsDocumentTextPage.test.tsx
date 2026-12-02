@@ -43,9 +43,10 @@ function renderPage(document: FoundCallForApplicationsDocumentDto) {
   vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
     data: document,
   } as never);
-  vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
-    data: PAGE,
-  } as never);
+  if (!vi.isMockFunction($api.callsForApplications.findCallForApplicationsDocumentHtml))
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+      data: PAGE,
+    } as never);
 
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
@@ -98,6 +99,17 @@ describe('CallForApplicationsDocumentTextPage', () => {
     renderPage({ ...EDITED, canEdit: false });
 
     expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+  });
+
+  it('leaves to the error page a document whose page cannot be rendered', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockRejectedValue(
+      new Error('500'),
+    );
+    renderPage(EDITED);
+
+    expect(await screen.findByText(/Unexpected Application Error/)).toBeInTheDocument();
   });
 
   it('offers no way back for a text that still follows the call', async () => {
