@@ -3558,6 +3558,7 @@ export type FoundCallForApplicationsFormDto = {
 export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
+        canDelete: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3656,6 +3657,7 @@ export type ListedCallsForApplicationsDto = {
 export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
+        canDelete: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {

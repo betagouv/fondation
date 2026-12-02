@@ -103,6 +103,7 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canDelete: true,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
@@ -144,6 +145,7 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canDelete: true,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
@@ -186,6 +188,7 @@ describe('CallsForApplicationsTable', () => {
   it('marks only the calls that have a comment', async () => {
     const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
       canChange: true,
+      canDelete: true,
       changeNeedsConfirmation: false,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,

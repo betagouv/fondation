@@ -83,7 +83,9 @@ est remis à Akabia, qui code le site sans lire notre code.
   ne le refuse pas encore ; la question est posée au métier et à Akabia.
 - Le même identifiant envoyé en même temps sous deux appels différents finit en 500 (P2002) pour
   le second. C'est accepté : le site tire un UUID par candidature.
-- Un appel qui a reçu une candidature, même retirée, ne se supprime plus. Le Secrétariat général
-  l'apprend au clic ; une capacité `canDelete` qui cacherait le bouton reste à proposer.
+- Un appel qui a reçu une candidature, même retirée, ne se supprime plus. Le contrat sert
+  `canDelete`, calculé par la même règle du domaine que `CallForApplications.delete` : le
+  Secrétariat général ne voit plus le bouton « Supprimer ». Une candidature arrivée après
+  l'affichage de la page reste refusée au clic, avec son message.
 - Une prochaine ressource envoyée par un client API reprend ce motif : identifiant du client, `PUT`
   entier, `changedAt`, verrou sur son parent, intercepteur qui traduit le domaine en codes.

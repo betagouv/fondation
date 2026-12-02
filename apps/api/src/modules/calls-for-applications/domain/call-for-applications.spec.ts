@@ -8,6 +8,7 @@ import {
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
   CallHasApplications,
+  canDelete,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   MissingTargetCourt,
@@ -725,6 +726,23 @@ describe('a change of a call', () => {
   it('asks for a confirmation only once the call is published', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('the deletion of a call', () => {
+  it.each([
+    ['an agent', 'an unpublished call', AGENT, { hasApplications: false, status: 'UNPUBLISHED' }, true],
+    ['an agent', 'a published call', AGENT, { hasApplications: false, status: 'PUBLISHED' }, false],
+    ['an administrator', 'a published call', ADMIN, { hasApplications: false, status: 'PUBLISHED' }, true],
+    [
+      'an administrator',
+      'a call that received an application',
+      ADMIN,
+      { hasApplications: true, status: 'UNPUBLISHED' },
+      false,
+    ],
+  ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {
+    expect(canDelete(call, actor)).toBe(allowed);
   });
 });
 

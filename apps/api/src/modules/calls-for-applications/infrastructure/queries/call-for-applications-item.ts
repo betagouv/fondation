@@ -16,6 +16,7 @@ import {
   callForApplicationsTypeInSentenceOf,
   callForApplicationsTypeOf,
   canChange,
+  canDelete,
   changeNeedsConfirmation,
   positionPrecisionLabelOf,
   sortedByHierarchy,
@@ -32,6 +33,7 @@ import {
 import type { callForApplicationsSchema } from '../call-for-applications.dto';
 
 export const CALL_SELECT = {
+  _count: { select: { applications: true } },
   comment: true,
   createdOn: true,
   deadline: true,
@@ -120,7 +122,7 @@ function changedItemsOf(
 }
 
 /** the dates and the targets in the order the domain sorts and filters them */
-export function callOf(row: CallRow) {
+export function callOf({ _count, ...row }: CallRow) {
   const courts = sortedCourts(
     row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
   );
@@ -129,6 +131,8 @@ export function callOf(row: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    // a withdrawn one included
+    hasApplications: _count.applications > 0,
     profiledPositions: sortedByHierarchy(
       row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
     ).map((position) => ({
@@ -151,6 +155,7 @@ export function callDtoOf(command: {
   const lastUpdate = lastUpdateOf(command.changes);
   return {
     canChange: canChange(call, command.actor),
+    canDelete: canDelete(call, command.actor),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),

@@ -107,7 +107,7 @@ export function CallForApplicationsActions(props: {
           >
             <FormattedMessage defaultMessage="Historique" />
           </Button>
-          {props.call.canChange && (
+          {props.call.canDelete && (
             <Button
               disabled={remove.isPending}
               iconId={ACTION_ICONS.delete}
@@ -134,21 +134,21 @@ export function CallForApplicationsActions(props: {
             small
           />
           {props.call.canChange && (
-            <>
-              <IconButton
-                iconId={ACTION_ICONS.edit}
-                label={formatMessage({ defaultMessage: "Modifier l'appel à candidatures" })}
-                onClick={() => void startEditing()}
-                small
-              />
-              <IconButton
-                disabled={remove.isPending}
-                iconId={ACTION_ICONS.delete}
-                label={formatMessage({ defaultMessage: "Supprimer l'appel à candidatures" })}
-                onClick={() => void confirmDeletion()}
-                small
-              />
-            </>
+            <IconButton
+              iconId={ACTION_ICONS.edit}
+              label={formatMessage({ defaultMessage: "Modifier l'appel à candidatures" })}
+              onClick={() => void startEditing()}
+              small
+            />
+          )}
+          {props.call.canDelete && (
+            <IconButton
+              disabled={remove.isPending}
+              iconId={ACTION_ICONS.delete}
+              label={formatMessage({ defaultMessage: "Supprimer l'appel à candidatures" })}
+              onClick={() => void confirmDeletion()}
+              small
+            />
           )}
         </>
       )}

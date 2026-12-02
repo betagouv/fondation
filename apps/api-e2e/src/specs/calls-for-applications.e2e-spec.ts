@@ -34,6 +34,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
       canChange: true,
+      canDelete: true,
       changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
       createdOn: todayInParis(),
@@ -291,6 +292,7 @@ test.describe('Calls for applications E2E', () => {
 
   test('should keep a call for applications that received an application and tell why', async ({
     admin,
+    agent,
     apiClients,
     expect,
     magistratId,
@@ -323,14 +325,23 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    const refused = await admin.callsForApplications.deleteCallForApplications({ path: { callId } });
+    // the agent may no longer delete a published call either: only the reason given proves the rule on applications
+    const refused = await agent.callsForApplications.deleteCallForApplications({ path: { callId } });
 
-    const found = await admin.callsForApplications.findCallForApplications({ path: { callId } });
-    expect({ error: refused.error, found: found.response?.status, status: refused.response?.status }).toEqual({
+    // an administrator could delete a published call without applications
+    const { data: found } = await admin.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect({
+      canDelete: found.call.canDelete,
+      error: refused.error,
+      status: refused.response?.status,
+    }).toEqual({
+      canDelete: false,
       error: expect.objectContaining({
         validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
       }),
-      found: 200,
       status: 409,
     });
   });

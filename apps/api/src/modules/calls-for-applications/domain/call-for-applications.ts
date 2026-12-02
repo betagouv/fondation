@@ -293,6 +293,20 @@ export function canChange(call: { status: CallForApplicationsStatus }, actor: { 
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
 }
 
+type DeletableCall = { hasApplications: boolean; status: CallForApplicationsStatus };
+
+/** why the actor may not delete the call (null when they may) */
+function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean }): Error | null {
+  // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
+  if (call.hasApplications) return new CallHasApplications();
+  if (!canChange(call, actor)) return new PublishedCallLocked();
+  return null;
+}
+
+export function canDelete(call: DeletableCall, actor: { isAdmin: boolean }): boolean {
+  return deletionRefusalOf(call, actor) === null;
+}
+
 /** each court once in a stable order: the order of the ids alone does not change a call */
 function uniqueCourts(courts: readonly string[]): string[] {
   return [...new Set(courts)].toSorted();
@@ -536,9 +550,8 @@ export class CallForApplications {
   }
 
   delete(actor: { id: string; isAdmin: boolean }): void {
-    // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
-    if (this.hasApplications) throw new CallHasApplications();
-    if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
+    const refusal = deletionRefusalOf({ hasApplications: this.hasApplications, status: this.status }, actor);
+    if (refusal) throw refusal;
     this.#messages.push(new CallForApplicationsDeleted(actor.id, this.id));
   }
 }

@@ -40,6 +40,7 @@ vi.stubGlobal('ResizeObserver', NoopObserver);
 const FOUND: FoundCallForApplicationsDto = {
   call: {
     canChange: true,
+    canDelete: true,
     changeNeedsConfirmation: false,
     comment: null,
     createdOn: { day: 20, month: 11, year: 2026 },
