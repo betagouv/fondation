@@ -5,7 +5,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { HEADED_BY_CSM_COURT_TYPE_IDS } from '../../../shared/court';
+import { isOpenCourtHeadedByCsm } from '../../../shared/court';
 import type { CallForCandidates } from '../../domain/application';
 
 const COURT_SELECT = { codejur: true, libelle: true, typeJur: true, ville_jur: true } as const;
@@ -36,17 +36,14 @@ export class CallForCandidatesFinder {
       where: { id: application.callId },
     });
     // a general call targets every open court: only the one asked for is read
-    const openCourts =
+    const court =
       row?.type === 'GENERAL'
-        ? await this.db.tx.jurisdiction.findMany({
-            select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
-            where: {
-              OR: [{ dateSuppression: null }, { dateSuppression: { gt: this.clock.now() } }],
-              codejur: application.targetId,
-              typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] },
-            },
+        ? await this.db.tx.jurisdiction.findUnique({
+            select: { ...COURT_SELECT, dateSuppression: true } satisfies Prisma.JurisdictionSelect,
+            where: { codejur: application.targetId },
           })
-        : [];
+        : null;
+    const openCourts = court && isOpenCourtHeadedByCsm(court, this.clock.now()) ? [court] : [];
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: { id: true } satisfies Prisma.MagistratSelect,
       where: { id: application.magistratId },
