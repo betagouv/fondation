@@ -15,6 +15,7 @@ import {
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
   CallForApplicationsUpdated,
+  CallHasApplications,
 } from '../domain/call-for-applications';
 
 @Injectable()
@@ -28,6 +29,7 @@ export class CallForApplicationsRepository {
   async find({ id }: { id: string }): Promise<CallForApplications> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
+        _count: { select: { applications: true } },
         comment: true,
         deadline: true,
         id: true,
@@ -40,13 +42,16 @@ export class CallForApplicationsRepository {
       where: { id },
     });
     if (!call) throw new NotFoundException();
+    const { _count, ...props } = call;
 
     return CallForApplications.from({
-      ...call,
+      ...props,
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ courtId }) => courtId),
+      // a withdrawn one included
+      hasApplications: _count.applications > 0,
       profiledPositions: call.targetPositions
         .filter(({ profiled }) => profiled)
         .map(({ position, precision }) => ({ position, precision })),
@@ -86,8 +91,15 @@ export class CallForApplicationsRepository {
   }
 
   private async persistDeleted(message: CallForApplicationsDeleted) {
-    // another deletion may have gone first since the call was read
-    const { count } = await this.db.tx.callForApplications.deleteMany({ where: { id: message.id } });
+    // since the call was read, another deletion may have gone first, or a sending stored an application
+    // (it held the lock on the call: this deletion waited for it, then the foreign key refuses it)
+    const { count } = await this.db.tx.callForApplications
+      .deleteMany({ where: { id: message.id } })
+      .catch((err: unknown) => {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003')
+          throw new CallHasApplications();
+        throw err;
+      });
     if (count === 0) throw new NotFoundException();
 
     await this.journal('DELETED', message);

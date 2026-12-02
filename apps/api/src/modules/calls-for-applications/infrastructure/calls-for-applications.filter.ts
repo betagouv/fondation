@@ -9,6 +9,7 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
+  CallHasApplications,
   DeadlineBeforePublication,
   MissingTargetCourt,
   MissingTargetPosition,
@@ -38,6 +39,10 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof UnprofilablePosition)
             return new BadRequestException({
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
+            });
+          if (err instanceof CallHasApplications)
+            return new ConflictException({
+              validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
             });
           if (err instanceof PublishedCallLocked)
             return new ConflictException({

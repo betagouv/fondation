@@ -7,6 +7,7 @@ import {
   callForApplicationsHeadingOf,
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
+  CallHasApplications,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   MissingTargetCourt,
@@ -45,7 +46,7 @@ const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
 function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED') {
-  return CallForApplications.from({ ...metadata, id: 'call', status });
+  return CallForApplications.from({ ...metadata, hasApplications: false, id: 'call', status });
 }
 
 describe('CallForApplications', () => {
@@ -137,6 +138,7 @@ describe('CallForApplications', () => {
         ...metadata,
         comment: 'Postes vacants',
         deadline: new DateOnly(2027, 1, 15),
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
       });
@@ -208,6 +210,17 @@ describe('CallForApplications', () => {
 
       expect(call.messages).toEqual([new CallForApplicationsDeleted('admin', 'call')]);
     });
+
+    it('refuses even an administrator once the call received an application', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        hasApplications: true,
+        id: 'call',
+        status: 'PUBLISHED',
+      });
+
+      expect(() => call.delete(ADMIN)).toThrow(CallHasApplications);
+    });
   });
 
   describe('a call for the Cour de cassation', () => {
@@ -239,6 +252,7 @@ describe('CallForApplications', () => {
     it('notes nothing when the positions read come back in another order', () => {
       const call = CallForApplications.from({
         ...ccass,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
@@ -257,6 +271,7 @@ describe('CallForApplications', () => {
     it('names the positions an update changed', () => {
       const call = CallForApplications.from({
         ...ccass,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetPositions: ['COUNSELLOR'],
@@ -313,6 +328,7 @@ describe('CallForApplications', () => {
       it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
         const call = CallForApplications.from({
           ...ccass,
+          hasApplications: false,
           id: 'call',
           profiledPositions: [{ position: 'COUNSELLOR', precision: null }],
           status: 'UNPUBLISHED',
@@ -373,6 +389,7 @@ describe('CallForApplications', () => {
           const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
           const call = CallForApplications.from({
             ...ccass,
+            hasApplications: false,
             id: 'call',
             profiledPositions: profiledOf(before),
             status: 'UNPUBLISHED',
@@ -418,6 +435,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['CA  AGEN', 'TJ  AUCH'],
@@ -442,6 +460,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['CA  AGEN', 'TJ  AUCH'],
@@ -488,6 +507,7 @@ describe('CallForApplications', () => {
     it('keeps a court removed since the call targeted it', () => {
       const call = CallForApplications.from({
         ...specific,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['TSA MAMOUDZOU'],
@@ -513,6 +533,7 @@ describe('CallForApplications', () => {
     it('notes nothing when the courts read come back in another order', () => {
       const call = CallForApplications.from({
         ...specific,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['TJ  AUCH', 'CA  AGEN'],
@@ -552,6 +573,7 @@ describe('the changes of a list of courts', () => {
   const updated = (before: string[], after: string[]) => {
     const call = CallForApplications.from({
       ...specific,
+      hasApplications: false,
       id: 'call',
       status: 'UNPUBLISHED',
       targetCourts: before,

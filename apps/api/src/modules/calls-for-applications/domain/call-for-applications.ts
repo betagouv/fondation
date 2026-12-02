@@ -255,6 +255,8 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
   return { id, label: STATUS_LABELS[id] };
 }
 
+/** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
+export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
@@ -453,21 +455,29 @@ export class CallForApplications {
     readonly id: string,
     private readonly status: CallForApplicationsStatus,
     private readonly metadata: Metadata,
+    private readonly hasApplications = false,
   ) {}
 
   get messages(): readonly CallForApplicationsEvent[] {
     return this.#messages;
   }
 
-  static from(props: Metadata & { id: string; status: CallForApplicationsStatus }): CallForApplications {
-    const { id, status, ...metadata } = props;
-    return new CallForApplications(id, status, {
-      ...metadata,
-      guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
-      profiledPositions: profiledInHierarchy(metadata.profiledPositions),
-      targetCourts: uniqueCourts(metadata.targetCourts),
-      targetPositions: sortedByHierarchy(metadata.targetPositions),
-    });
+  static from(
+    props: Metadata & { hasApplications: boolean; id: string; status: CallForApplicationsStatus },
+  ): CallForApplications {
+    const { hasApplications, id, status, ...metadata } = props;
+    return new CallForApplications(
+      id,
+      status,
+      {
+        ...metadata,
+        guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
+        profiledPositions: profiledInHierarchy(metadata.profiledPositions),
+        targetCourts: uniqueCourts(metadata.targetCourts),
+        targetPositions: sortedByHierarchy(metadata.targetPositions),
+      },
+      hasApplications,
+    );
   }
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
@@ -526,6 +536,8 @@ export class CallForApplications {
   }
 
   delete(actor: { id: string; isAdmin: boolean }): void {
+    // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
+    if (this.hasApplications) throw new CallHasApplications();
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     this.#messages.push(new CallForApplicationsDeleted(actor.id, this.id));
   }
