@@ -1,37 +1,8 @@
 import * as crypto from 'node:crypto';
 
-import { test as base } from '../fixtures.ts';
+import { test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
-import * as seed from '../utils/seed.ts';
-
-const test = base.extend('magistratId', async ({ lolfi, sql }) => {
-  const email = `${crypto.randomUUID()}@justice.fr`;
-  await lolfi.ingest([
-    {
-      createdAt: '22/04/2026',
-      candidates: [
-        {
-          id: crypto.randomInt(1_000, 900_000),
-          firstName: 'ETIENNE',
-          lastName: 'TREVOUX',
-          email,
-          position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
-          targetPosition: {
-            grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
-          },
-        },
-      ],
-    },
-  ]);
-  const [magistrat] = await sql<{ id: string }[]>`
-    select id from data_administration_context.magistrat where professional_email = ${email}
-  `;
-
-  return magistrat!.id;
-});
 
 test.describe('public applications routes', () => {
   test('should store a deposit with its post, contacts, spouse, related magistrats and prior profession', async ({
