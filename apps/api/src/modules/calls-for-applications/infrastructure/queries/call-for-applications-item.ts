@@ -17,7 +17,6 @@ import {
   callForApplicationsTypeOf,
   canChange,
   changeNeedsConfirmation,
-  markedFirst,
   positionPrecisionLabelOf,
   sortedByHierarchy,
   sortedCourts,
@@ -137,11 +136,8 @@ export function callOf(row: CallRow) {
       precision: row.targetPositions.find((target) => target.position === position)?.precision ?? null,
     })),
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
-    targetCourts: markedFirst(courts, ({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
-    targetPositions: markedFirst(
-      sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
-      (position) => row.targetPositions.some((target) => target.position === position && target.profiled),
-    ),
+    targetCourts: courts.map(targetCourtOf),
+    targetPositions: sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
   };
 }
 

@@ -460,7 +460,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés avec le bouton de création au-dessus. Chaque ligne ouvre la fiche de l'appel, s'ouvre en modification, se supprime ou montre son historique. Une bulle à côté du type signale un commentaire et son infobulle en donne le début. L'historique dit ce qui a été ajouté, retiré ou modifié avec les dates et les types d'avant et d'après. Il nomme jusqu'à trois juridictions ou postes changés et une infobulle les liste au-delà. La cible montre cinq juridictions ou postes en tags, ceux que l'appel adapte ou profile d'abord, puis le nombre des autres. La pastille LDG marque les juridictions dont l'appel adapte les lignes directrices de gestion. La pastille Profilé marque les postes profilés et son infobulle donne la précision de chacun. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés. Chaque ligne ouvre la fiche, la modification, la suppression ou l'historique. La cible montre cinq tags dans l'ordre protocolaire puis le nombre des autres. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie : l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

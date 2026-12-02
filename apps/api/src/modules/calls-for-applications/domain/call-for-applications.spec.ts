@@ -9,7 +9,6 @@ import {
   CallForApplicationsUpdated,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
-  markedFirst,
   MissingTargetCourt,
   MissingTargetPosition,
   positionPrecisionLabelOf,
@@ -637,16 +636,6 @@ describe('positionPrecisionLabelOf', () => {
     ['AUDITOR_FIRST_GRADE', "Précision du poste profilé d'auditeur 1er grade"],
   ] as const)('names the precision of a profiled %s', (position, label) => {
     expect(positionPrecisionLabelOf(position)).toBe(label);
-  });
-});
-
-describe('markedFirst', () => {
-  it('puts the marked targets first and keeps the order of the others', () => {
-    expect(
-      markedFirst(['FIRST_PRESIDENT', 'CHAMBER_PRESIDENT', 'COUNSELLOR', 'AUDITOR_FIRST_GRADE'], (position) =>
-        ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'].includes(position),
-      ),
-    ).toEqual(['COUNSELLOR', 'AUDITOR_FIRST_GRADE', 'FIRST_PRESIDENT', 'CHAMBER_PRESIDENT']);
   });
 });
 

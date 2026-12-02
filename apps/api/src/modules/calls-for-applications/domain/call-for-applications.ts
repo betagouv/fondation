@@ -91,14 +91,6 @@ export function targetCourtOf(court: LolfiCourt) {
   return { id: court.codejur, label: court.libelle ?? court.codejur, type: targetCourtTypeOf(court.typeJur) };
 }
 
-/** the courts a call adapts or the positions it profiles first since they set the call apart and the others in their order */
-export function markedFirst<Target>(
-  targets: readonly Target[],
-  isMarked: (target: Target) => boolean,
-): Target[] {
-  return targets.toSorted((a, b) => Number(isMarked(b)) - Number(isMarked(a)));
-}
-
 /** each position once from the highest to the lowest since the base returns them in any order */
 export function sortedByHierarchy(
   positions: readonly CourtOfCassationPosition[],
