@@ -1,0 +1,196 @@
+import Button from '@codegouvfr/react-dsfr/Button';
+import { useEffect, useRef, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { generatePath, useNavigate } from 'react-router';
+
+import { useConfirmModal } from '@/shared/context/confirm-modal';
+import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { IconButton } from '@/shared/ui/icon-button';
+import { IconLink } from '@/shared/ui/icon-link';
+import { ACTION_ICONS } from '@/shared/ui/icons';
+import { useToasts } from '@/shared/ui/toast';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { whoWrote } from '@/utils/user.utils';
+import { ValidationError } from '@/utils/validation-error';
+import { useUser } from '@queries/auth.queries';
+import {
+  type CallForApplications,
+  useCallForApplicationsDocumentQuery,
+  useDeleteCallForApplicationsDocumentMutation,
+} from '@queries/calls-for-applications.queries';
+
+import { CallForApplicationsDocumentModal } from './CallForApplicationsDocumentModal';
+import { CallForApplicationsDocumentStatusBadge } from './CallForApplicationsDocumentStatusBadge';
+
+type Call = Pick<CallForApplications, 'canGenerateDocument' | 'deadline' | 'document' | 'id' | 'publishedOn'>;
+
+type Change = { at: string; by: { id: string; name: string } | null };
+
+/** a person since gone keeps only the date */
+function DocumentTrace(props: { change: Change; gesture: 'GENERATED' | 'UPDATED' | 'VALIDATED' }) {
+  const dateAndTime = useDateAndTime();
+  const { user } = useUser();
+  const { at, by } = props.change;
+  return (
+    <span className="text-xs text-(--text-mention-grey)">
+      <FormattedMessage
+        defaultMessage="{gesture, select, GENERATED {Créé} VALIDATED {Validé} other {Modifié}} le {date} à {time}{who, select, self { par vous} someone { par {name}} other {}}"
+        values={{
+          ...dateAndTime(at),
+          gesture: props.gesture,
+          name: by?.name,
+          who: whoWrote({ currentUserId: user?.id, writer: by }),
+        }}
+      />
+    </span>
+  );
+}
+
+function CallForApplicationsDocumentRow(props: {
+  callId: string;
+  name: string;
+  onDeleted: () => void;
+  status: NonNullable<Call['document']>['status'];
+}) {
+  const { formatMessage } = useIntl();
+  const toasts = useToasts();
+  const { waitForConfirmation } = useConfirmModal();
+  const document = useCallForApplicationsDocumentQuery(props.callId);
+  const remove = useDeleteCallForApplicationsDocumentMutation(props.callId);
+  const pdfUrl = document.data?.pdfUrl;
+
+  const confirmDeletion = async () => {
+    const { isConfirmed } = await waitForConfirmation({
+      content: (
+        <p className="fr-mb-0">
+          <FormattedMessage defaultMessage="Le document sera définitivement supprimé" />
+        </p>
+      ),
+      i18n: { confirm: formatMessage({ defaultMessage: 'Supprimer' }) },
+      title: formatMessage({ defaultMessage: 'Supprimer le document ?' }),
+    });
+    if (!isConfirmed) return;
+
+    remove.mutate(undefined, {
+      onError: (error) =>
+        toasts.error({
+          description:
+            ValidationError.messageOf(error) ??
+            formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
+          title: formatMessage({ defaultMessage: "Le document n'a pas été supprimé" }),
+        }),
+      onSuccess: () => {
+        toasts.success({ title: formatMessage({ defaultMessage: 'Le document a été supprimé' }) });
+        props.onDeleted();
+      },
+    });
+  };
+
+  const trace = document.data?.trace;
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            className="fr-btn--align-on-content truncate text-left"
+            disabled={!pdfUrl}
+            onClick={() => pdfUrl && window.open(pdfUrl, '_blank', 'noopener')}
+            priority="tertiary no outline"
+            size="small"
+          >
+            {props.name}
+          </Button>
+          <CallForApplicationsDocumentStatusBadge status={props.status} />
+        </div>
+        {trace?.generated && <DocumentTrace change={trace.generated} gesture="GENERATED" />}
+        {trace?.validated && <DocumentTrace change={trace.validated} gesture="VALIDATED" />}
+        {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <IconLink
+          iconId={document.data?.canEdit === false ? ACTION_ICONS.details : ACTION_ICONS.edit}
+          label={
+            document.data?.canEdit === false
+              ? formatMessage({ defaultMessage: 'Voir {name}' }, { name: props.name })
+              : formatMessage({ defaultMessage: 'Modifier {name}' }, { name: props.name })
+          }
+          small
+          to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT, { callId: props.callId })}
+        />
+        {document.data?.canDelete && (
+          <IconButton
+            disabled={remove.isPending}
+            iconId={ACTION_ICONS.delete}
+            label={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: props.name })}
+            onClick={() => void confirmDeletion()}
+            small
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function CallForApplicationsDocumentSection(props: { call: Call; name: string }) {
+  const { call } = props;
+  const navigate = useNavigate();
+  // the modal outlives the closing to fade out with its content
+  const [generating, setGenerating] = useState<{ open: boolean } | null>(null);
+  // the trash pressed goes away with the document: the focus goes to the button that generates another
+  const generateRef = useRef<HTMLButtonElement>(null);
+  const [focusesGenerate, setFocusesGenerate] = useState(false);
+
+  useEffect(() => {
+    if (!focusesGenerate || !generateRef.current) return;
+    generateRef.current.focus();
+    setFocusesGenerate(false);
+  }, [call.document, focusesGenerate]);
+
+  if (call.document)
+    return (
+      <CallForApplicationsDocumentRow
+        callId={call.id}
+        name={props.name}
+        onDeleted={() => setFocusesGenerate(true)}
+        status={call.document.status}
+      />
+    );
+
+  if (!call.canGenerateDocument)
+    return (
+      <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+        <FormattedMessage defaultMessage="Le document se génère tant que l'appel est en cours et non publié" />
+      </p>
+    );
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+        <FormattedMessage defaultMessage="Aucun document généré" />
+      </p>
+      <Button
+        className="min-h-9! py-1.5!"
+        onClick={() => setGenerating({ open: true })}
+        priority="secondary"
+        ref={generateRef}
+        size="small"
+      >
+        <FormattedMessage defaultMessage="Générer le document" />
+      </Button>
+      {generating && (
+        <CallForApplicationsDocumentModal
+          call={call}
+          document={null}
+          onClose={() => setGenerating({ open: false })}
+          onClosed={() => setGenerating(null)}
+          onSaved={() =>
+            void navigate(
+              generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT, { callId: call.id }),
+            )
+          }
+          open={generating.open}
+        />
+      )}
+    </div>
+  );
+}

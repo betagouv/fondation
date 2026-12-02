@@ -1,0 +1,196 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
+import type { FoundCallForApplicationsDocumentDto } from '@api/types';
+
+import { CallForApplicationsDocumentPage } from './CallForApplicationsDocumentPage';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('ResizeObserver', NoopObserver);
+
+const DETAILS = '/secretariat-general/csm/appels-a-candidature/call-1';
+
+const PAGE = '<html><body><div data-editable-content><p>Texte</p></div></body></html>';
+
+const DRAFT: FoundCallForApplicationsDocumentDto = {
+  canDelete: true,
+  canEdit: true,
+  canValidate: false,
+  date: { day: 2, month: 12, year: 2026 },
+  isEdited: false,
+  isOutdated: false,
+  pdfUrl: null,
+  printedDates: ['deadline'],
+  status: { id: 'DRAFT', label: 'Brouillon' },
+  trace: { generated: null, updated: null, validated: null },
+};
+
+/** what the client of the API throws on a 404 */
+function notFound(): unknown {
+  try {
+    httpAssert(new Response(null, { status: 404 }));
+  } catch (error) {
+    return error;
+  }
+}
+
+function CurrentPath() {
+  return <p data-testid="location">{useLocation().pathname}</p>;
+}
+
+function BrowserBack() {
+  const navigate = useNavigate();
+  return (
+    <button onClick={() => void navigate(-1)} type="button">
+      Précédent
+    </button>
+  );
+}
+
+function renderPage(entries = [`${DETAILS}/document`]) {
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
+  });
+  if (!vi.isMockFunction($api.callsForApplications.findCallForApplications))
+    vi.spyOn($api.callsForApplications, 'findCallForApplications').mockReturnValue(
+      new Promise(() => {}) as never,
+    );
+
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <ConfirmModalProvider>
+            <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+              <CurrentPath />
+              <BrowserBack />
+              <Routes>
+                <Route
+                  element={<CallForApplicationsDocumentPage />}
+                  path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT}
+                />
+              </Routes>
+            </MemoryRouter>
+          </ConfirmModalProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+function found(data: FoundCallForApplicationsDocumentDto) {
+  vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({ data } as never);
+  vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+    data: PAGE,
+  } as never);
+}
+
+describe('CallForApplicationsDocumentPage', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lets the SG or the SGA validate a draft then goes back to the page of the call', async () => {
+    found({ ...DRAFT, canValidate: true });
+    const validate = vi
+      .spyOn($api.callsForApplications, 'validateCallForApplicationsDocument')
+      .mockResolvedValue({ data: undefined } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Valider le document' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`)));
+    expect(validate).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+  });
+
+  it('tells who generated and changed the draft and when, without validation for an agent', async () => {
+    found({
+      ...DRAFT,
+      trace: {
+        generated: { at: '2026-12-02T09:12:00.000Z', by: { id: 'anne', name: 'Anne ROY' } },
+        updated: { at: '2026-12-02T10:40:00.000Z', by: { id: 'paul', name: 'Paul MARTIN' } },
+        validated: null,
+      },
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        /Créé le 02\/12\/2026 à .+ par Anne ROY - Modifié le 02\/12\/2026 à .+ par Paul MARTIN/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Valider le document' })).not.toBeInTheDocument();
+  });
+
+  it('tells who validated the document and when', async () => {
+    found({
+      ...DRAFT,
+      canDelete: false,
+      pdfUrl: 'https://stockage.example/document.pdf',
+      status: { id: 'VALIDATED', label: 'Validé SG' },
+      trace: {
+        generated: null,
+        updated: null,
+        validated: { at: '2026-12-03T14:05:00.000Z', by: { id: 'sga', name: 'Claire DUPONT' } },
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText(/Validé le 03\/12\/2026 à .+ par Claire DUPONT/)).toBeInTheDocument();
+  });
+
+  it('offers to update a document whose call changed since its text was rewritten', async () => {
+    found({ ...DRAFT, isEdited: true, isOutdated: true });
+    vi.spyOn($api.callsForApplications, 'findCallForApplications').mockResolvedValue({
+      data: { call: {}, heading: 'Appel à candidatures général', title: "Premier président de cour d'appel" },
+    } as never);
+    const reset = vi
+      .spyOn($api.callsForApplications, 'resetCallForApplicationsDocumentText')
+      .mockResolvedValue({ data: undefined } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Ce document ne correspond plus à l'appel")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mettre à jour le document' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mettre à jour' }),
+    );
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Éditer les métadonnées' })).toHaveFocus());
+    expect(reset).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+  });
+
+  it('goes back through the history so that the call page then goes back to its list', async () => {
+    found(DRAFT);
+    renderPage([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING, DETAILS, `${DETAILS}/document`]);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('link', { name: 'Retour' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`));
+    await user.click(screen.getByRole('button', { name: 'Précédent' }));
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
+    );
+  });
+
+  it('sends a call without document back to its page', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(notFound());
+    renderPage();
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`)));
+  });
+});

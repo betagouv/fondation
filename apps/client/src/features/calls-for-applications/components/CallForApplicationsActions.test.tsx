@@ -14,10 +14,14 @@ import { CallForApplicationsActions } from './CallForApplicationsActions';
 
 const CALL: CallForApplications = {
   canChange: true,
+  canDelete: true,
+  canGenerateDocument: false,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
   deadline: null,
+  deletionRefusal: null,
+  document: null,
   guidelinesAdaptations: [],
   history: [],
   id: 'call-1',
@@ -54,7 +58,7 @@ describe('CallForApplicationsActions', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('offers only its page and its history on a call the user may no longer change', () => {
-    renderActions({ ...CALL, canChange: false });
+    renderActions({ ...CALL, canChange: false, canDelete: false });
 
     expect(screen.getByRole('link', { name: "Voir le détail de l'appel à candidatures" })).toHaveAttribute(
       'href',

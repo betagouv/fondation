@@ -103,10 +103,14 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canDelete: true,
+          canGenerateDocument: false,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
           deadline: null,
+          deletionRefusal: null,
+          document: null,
           guidelinesAdaptations: [courts[0]!],
           history: [],
           id: 'call',
@@ -144,10 +148,14 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canDelete: true,
+          canGenerateDocument: false,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
           deadline: null,
+          deletionRefusal: null,
+          document: null,
           guidelinesAdaptations: [],
           history: [],
           id: 'call',
@@ -186,9 +194,13 @@ describe('CallsForApplicationsTable', () => {
   it('marks only the calls that have a comment', async () => {
     const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
       canChange: true,
+      canDelete: true,
+      canGenerateDocument: false,
       changeNeedsConfirmation: false,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
+      deletionRefusal: null,
+      document: null,
       guidelinesAdaptations: [],
       history: [],
       lastUpdate: null,
@@ -210,6 +222,40 @@ describe('CallsForApplicationsTable', () => {
     renderTable();
 
     expect(await screen.findAllByRole('img', { name: 'Commentaire' })).toHaveLength(1);
+  });
+
+  it('marks the document of a call and keeps its deletion greyed with the reason once validated', async () => {
+    const call: ListedCallsForApplicationsDto['items'][number] = {
+      canChange: true,
+      canDelete: false,
+      canGenerateDocument: false,
+      changeNeedsConfirmation: false,
+      comment: null,
+      createdOn: { day: 26, month: 11, year: 2026 },
+      deadline: null,
+      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+      document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+      guidelinesAdaptations: [],
+      history: [],
+      id: 'validated',
+      lastUpdate: null,
+      profiledPositions: [],
+      publishedOn: null,
+      status: { id: 'UNPUBLISHED', label: 'Non publié' },
+      targetCourts: [],
+      targetLabel: "Cours d'appel et tribunaux judiciaires",
+      targetPositions: [],
+      type: { id: 'GENERAL', label: 'Général' },
+      typeInSentence: 'général',
+    };
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));
+    renderTable();
+
+    expect(await screen.findByRole('img', { name: 'Document validé par le SG' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" })).toBeDisabled();
+    expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toContain(
+      'Un appel dont le document est validé ne peut plus être supprimé',
+    );
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

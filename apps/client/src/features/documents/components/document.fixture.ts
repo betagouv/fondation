@@ -2,6 +2,8 @@ import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
 import agendaCss from './__fixtures__/agenda.css?raw';
 import agendaMain from './__fixtures__/agenda.main.html?raw';
+import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
+import callForApplicationsMain from './__fixtures__/call-for-applications.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
 import officialReportCss from './__fixtures__/official-report.css?raw';
@@ -27,6 +29,10 @@ function document(props: { css: string; main: string }): string {
 
 export function agendaDocument(): string {
   return document({ css: agendaCss, main: agendaMain });
+}
+
+export function callForApplicationsDocument(): string {
+  return document({ css: callForApplicationsCss, main: callForApplicationsMain });
 }
 
 export function officialReportDocument(): string {

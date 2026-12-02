@@ -277,6 +277,22 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
+              import('@/pages/calls-for-applications/CallForApplicationsDocumentPage').then(
+                ({ CallForApplicationsDocumentPage }) => ({ Component: CallForApplicationsDocumentPage }),
+              ),
+            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT,
+          },
+          {
+            lazy: () =>
+              import('@/pages/calls-for-applications/CallForApplicationsDocumentTextPage').then(
+                ({ CallForApplicationsDocumentTextPage }) => ({
+                  Component: CallForApplicationsDocumentTextPage,
+                }),
+              ),
+            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT,
+          },
+          {
+            lazy: () =>
               import('@/pages/csm/CsmUpcomingPages').then(({ SelectionProcessPage }) => ({
                 Component: SelectionProcessPage,
               })),
