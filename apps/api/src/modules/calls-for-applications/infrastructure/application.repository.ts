@@ -19,6 +19,7 @@ export class ApplicationRepository {
         courtId: true,
         magistratId: true,
         position: true,
+        status: true,
       } satisfies Prisma.ApplicationSelect,
       where: { id },
     });

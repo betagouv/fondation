@@ -11,6 +11,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   ApplicationMismatch,
+  ApplicationWithdrawn,
   DeadlinePassed,
   UnknownCall,
   UnknownMagistrat,
@@ -36,6 +37,7 @@ export class ApplicationsFilter implements NestInterceptor {
           if (err instanceof UnknownMagistrat) return refused(NotFoundException, 'UNKNOWN_MAGISTRAT');
           if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');
           if (err instanceof DeadlinePassed) return refused(ConflictException, 'DEADLINE_PASSED');
+          if (err instanceof ApplicationWithdrawn) return refused(ConflictException, 'APPLICATION_WITHDRAWN');
 
           return err;
         }),

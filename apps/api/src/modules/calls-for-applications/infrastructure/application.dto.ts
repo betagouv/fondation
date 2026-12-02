@@ -22,7 +22,12 @@ export class SendApplicationDto extends createZodDto(
         'that court, or of one of its `target.positions`',
     }),
     status: z.enum(APPLICATION_STATUSES).meta({
-      description: '- `SUBMITTED`: a deposit or a change\n' + '- `WITHDRAWN`: a withdrawal',
+      description:
+        '- `SUBMITTED`: a deposit or a change\n' +
+        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
+        'is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn ' +
+        'once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
+        'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
     }),
     submittedAt: z.iso.datetime({ offset: true }).meta({
       description: 'When the magistrat first deposited it on the site, the same at each sending',
@@ -73,6 +78,7 @@ export class SendApplicationRefusedDto extends createZodDto(
         'UNKNOWN_MAGISTRAT',
         'UNKNOWN_TARGET',
         'DEADLINE_PASSED',
+        'APPLICATION_WITHDRAWN',
       ])
       .meta({
         description:
@@ -83,7 +89,9 @@ export class SendApplicationRefusedDto extends createZodDto(
           '- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n' +
           '- `UNKNOWN_TARGET` (409): the call no longer targets this post\n' +
           '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in ' +
-          'Paris)',
+          'Paris). Never for a withdrawal\n' +
+          '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
+          'a new deposit takes a new identifier',
       }),
   }),
 ) {}

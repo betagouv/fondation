@@ -6,6 +6,7 @@ import {
   ApplicationReceived,
   type ApplicationReception,
   ApplicationReplaced,
+  ApplicationWithdrawn,
   type CallForCandidates,
   DeadlinePassed,
   type SentApplication,
@@ -121,6 +122,14 @@ describe('Application', () => {
     );
   });
 
+  it.each<[string, Partial<ApplicationReception>, Partial<SentApplication>, new () => Error]>([
+    ['an unknown call', { call: null }, {}, UnknownCall],
+    ['an unknown magistrat', { magistratKnown: false }, {}, UnknownMagistrat],
+    ['a post the call does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
+  ])('refuses the withdrawal of an unknown application on %s', (_, reception, change, refusal) => {
+    expect(() => received({ ...DEPOSIT, ...change, status: 'WITHDRAWN' }, reception)).toThrow(refusal);
+  });
+
   describe('once the deadline is over', () => {
     const later = { today: new DateOnly(2027, 1, 5) };
 
@@ -136,6 +145,18 @@ describe('Application', () => {
       expect(() => received(deposit, later)).toThrow(DeadlinePassed);
       expect(() => received({ ...deposit, targetId: 'CA  RENNES' }, later)).toThrow(UnknownTarget);
     });
+
+    it('stores the withdrawal of an unknown application as withdrawn', () => {
+      const { targetId: _, ...withdrawal } = {
+        ...DEPOSIT,
+        changedAt: new Date('2027-01-02T08:00:00+01:00'),
+        status: 'WITHDRAWN' as const,
+      };
+
+      expect(received({ ...withdrawal, targetId: 'TJ  LYON' }, later)).toStrictEqual([
+        new ApplicationReceived({ ...withdrawal, target: { id: 'TJ  LYON', type: 'COURT' } }),
+      ]);
+    });
   });
 
   describe('once stored', () => {
@@ -143,6 +164,7 @@ describe('Application', () => {
       callId: 'call-1',
       changedAt: new Date('2026-12-04T09:00:00.500+01:00'),
       magistratId: 'magistrat-1',
+      status: 'SUBMITTED',
       target: { id: 'TJ  LYON', type: 'COURT' },
     };
 
@@ -175,6 +197,37 @@ describe('Application', () => {
       expect(() => received(DEPOSIT, { call: { ...SPECIFIC_CALL, status: 'UNPUBLISHED' } }, STORED)).toThrow(
         UnknownCall,
       );
+    });
+
+    it.each<[string, CallForCandidates | null]>([
+      ['unknown', null],
+      ['no longer published', { ...SPECIFIC_CALL, status: 'UNPUBLISHED' }],
+      ['no longer targeting its post', { ...SPECIFIC_CALL, targetCourts: [] }],
+      ['past its deadline', SPECIFIC_CALL],
+    ])('stores its withdrawal on a call %s', (_, call) => {
+      const { targetId: _target, ...withdrawal } = {
+        ...DEPOSIT,
+        changedAt: new Date('2027-01-02T08:00:00+01:00'),
+        status: 'WITHDRAWN' as const,
+      };
+
+      expect(
+        received({ ...withdrawal, targetId: 'TJ  LYON' }, { call, today: new DateOnly(2027, 1, 2) }, STORED),
+      ).toStrictEqual([
+        new ApplicationReplaced({ ...withdrawal, target: { id: 'TJ  LYON', type: 'COURT' } }),
+      ]);
+    });
+
+    describe('once withdrawn', () => {
+      const WITHDRAWN: StoredApplication = { ...STORED, status: 'WITHDRAWN' };
+
+      it('refuses a later deposit or change: a new deposit takes a new identifier', () => {
+        expect(() => received(DEPOSIT, {}, WITHDRAWN)).toThrow(ApplicationWithdrawn);
+      });
+
+      it('ignores a later withdrawal, keeping the date of the first one', () => {
+        expect(received({ ...DEPOSIT, status: 'WITHDRAWN' }, {}, WITHDRAWN)).toStrictEqual([]);
+      });
     });
   });
 });

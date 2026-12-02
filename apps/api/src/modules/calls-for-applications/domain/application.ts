@@ -53,6 +53,7 @@ export type StoredApplication = {
   callId: string;
   changedAt: Date;
   magistratId: string;
+  status: ApplicationStatus;
   target: ApplicationTarget;
 };
 
@@ -71,6 +72,8 @@ export class UnknownTarget extends Error {}
 export class DeadlinePassed extends Error {}
 /** a later sending names another call, post or magistrat than the stored application */
 export class ApplicationMismatch extends Error {}
+/** a withdrawal is final: a new deposit takes a new identifier */
+export class ApplicationWithdrawn extends Error {}
 
 export class ApplicationReceived {
   constructor(readonly application: Omit<SentApplication, 'targetId'> & { target: ApplicationTarget }) {}
@@ -98,16 +101,26 @@ export class Application {
   }
 
   receive(sent: SentApplication, reception: ApplicationReception): void {
+    const { targetId, ...application } = sent;
     const { stored } = this;
     if (stored) {
       // the site may send them out of order: the latest change wins, and the first one received at the same time
       if (sent.changedAt <= stored.changedAt) return;
       const { callId, magistratId, target } = stored;
-      if (sent.callId !== callId || sent.magistratId !== magistratId || sent.targetId !== target.id)
+      if (sent.callId !== callId || sent.magistratId !== magistratId || targetId !== target.id)
         throw new ApplicationMismatch();
+      if (stored.status === 'WITHDRAWN') {
+        if (sent.status === 'SUBMITTED') throw new ApplicationWithdrawn();
+        // withdrawn already: the first withdrawal keeps its date
+        return;
+      }
+      // whatever became of the call since the deposit, its deadline included: the magistrat can always step back
+      if (sent.status === 'WITHDRAWN') {
+        this.#messages.push(new ApplicationReplaced({ ...application, target }));
+        return;
+      }
     }
 
-    const { targetId, ...application } = sent;
     const { call, today } = reception;
     if (!call || !isVisibleToCandidates(call, today)) throw new UnknownCall();
     if (!reception.magistratKnown) throw new UnknownMagistrat();
@@ -115,7 +128,8 @@ export class Application {
     const target = targetOf(targetId, call);
     if (!target) throw new UnknownTarget();
     // on the day the site changed it, not the day it comes in: the site resends what Fondation could not take
-    if (periodOf(call, DateOnly.fromInstantInParis(sent.changedAt)) === 'PAST') throw new DeadlinePassed();
+    const changedOn = DateOnly.fromInstantInParis(sent.changedAt);
+    if (sent.status === 'SUBMITTED' && periodOf(call, changedOn) === 'PAST') throw new DeadlinePassed();
 
     this.#messages.push(
       this.stored

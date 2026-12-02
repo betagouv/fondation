@@ -49,7 +49,7 @@ export class ApplicationsPublicController {
   @ApiNoContentResponse({
     description:
       'Stored, or ignored when Fondation already has a change of this application made at the same millisecond or ' +
-      'later (see `changedAt`): nothing to do either way',
+      'later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way',
   })
   @ApiExtraModels(InvalidApplicationDto)
   @ApiBadRequestResponse({
@@ -73,7 +73,7 @@ export class ApplicationsPublicController {
     type: SendApplicationRefusedDto,
   })
   @ZodResponse<any>({
-    description: 'The call no longer takes this application',
+    description: 'The call no longer takes this application, or the application is withdrawn',
     status: HttpStatus.CONFLICT,
     type: SendApplicationRefusedDto,
   })

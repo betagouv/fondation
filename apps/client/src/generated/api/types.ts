@@ -3433,7 +3433,7 @@ export type SendApplicationDto = {
     };
     /**
      * - `SUBMITTED`: a deposit or a change
-     * - `WITHDRAWN`: a withdrawal
+     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
      */
     status: 'SUBMITTED' | 'WITHDRAWN';
     /**
@@ -3494,9 +3494,10 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
      * - `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
-     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)
+     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
+     * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
      */
-    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED';
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN';
 };
 
 export type CreateCallForApplicationsDto = {
@@ -7653,7 +7654,7 @@ export type SendApplicationErrors = {
      */
     404: SendApplicationRefusedDto;
     /**
-     * The call no longer takes this application
+     * The call no longer takes this application, or the application is withdrawn
      */
     409: SendApplicationRefusedDto;
     /**
@@ -7666,7 +7667,7 @@ export type SendApplicationError = SendApplicationErrors[keyof SendApplicationEr
 
 export type SendApplicationResponses = {
     /**
-     * Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`): nothing to do either way
+     * Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way
      */
     204: void;
 };
