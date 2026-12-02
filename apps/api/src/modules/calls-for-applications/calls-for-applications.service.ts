@@ -7,6 +7,7 @@ import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
+import { Application, type SentApplication } from './domain/application';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -15,8 +16,10 @@ import {
 } from './domain/call-for-applications';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import { ApplicationRepository } from './infrastructure/application.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
+import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import {
   FindCallForApplicationsFormQuery,
@@ -38,7 +41,9 @@ import {
 @Injectable()
 export class CallsForApplicationsService {
   constructor(
+    private readonly applications: ApplicationRepository,
     private readonly calls: CallForApplicationsRepository,
+    private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
@@ -104,6 +109,19 @@ export class CallsForApplicationsService {
 
   listPublishedCallsForApplications(): Promise<ListedPublishedCallsForApplicationsDto> {
     return this.listPublishedCallsForApplicationsQuery.handle();
+  }
+
+  /** whether the application was stored or ignored, for the request event */
+  @Transactional()
+  async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
+    const application = Application.from(null);
+    application.receive(sent, {
+      ...(await this.callsForCandidates.find(sent)),
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
+    await this.applications.persist(application);
+
+    return application.messages.length > 0 ? 'STORED' : 'IGNORED';
   }
 
   @Transactional()

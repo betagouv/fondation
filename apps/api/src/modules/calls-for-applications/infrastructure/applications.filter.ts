@@ -1,0 +1,37 @@
+import {
+  CallHandler,
+  ConflictException,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+  NotFoundException,
+} from '@nestjs/common';
+import { catchError, Observable, throwError } from 'rxjs';
+
+import { DeadlinePassed, UnknownCall, UnknownMagistrat, UnknownTarget } from '../domain/application';
+
+import type { SendApplicationRefusedDto } from './application.dto';
+
+type Refusal = SendApplicationRefusedDto['error'];
+
+/** The refusals of the contract, as `{ error }`: the rule keeps its own name as the cause in the request event */
+@Injectable()
+export class ApplicationsFilter implements NestInterceptor {
+  intercept(_ctx: ExecutionContext, next: CallHandler<any>): Observable<any> {
+    return next.handle().pipe(
+      catchError((err) =>
+        throwError(() => {
+          const refused = (Exception: typeof NotFoundException, error: Refusal) =>
+            new Exception({ error } satisfies SendApplicationRefusedDto, { cause: err });
+
+          if (err instanceof UnknownCall) return refused(NotFoundException, 'UNKNOWN_CALL');
+          if (err instanceof UnknownMagistrat) return refused(NotFoundException, 'UNKNOWN_MAGISTRAT');
+          if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');
+          if (err instanceof DeadlinePassed) return refused(ConflictException, 'DEADLINE_PASSED');
+
+          return err;
+        }),
+      ),
+    );
+  }
+}

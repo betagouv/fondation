@@ -1,0 +1,107 @@
+import { DateOnly } from '../../../utils/date-only';
+import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
+
+import type { CallForApplicationsStatus, CallForApplicationsType, LolfiCourt } from './call-for-applications';
+import { isVisibleToCandidates, periodOf } from './call-for-applications-period';
+import { type TargetedCourt, targetedPostsOf } from './targeted-posts';
+
+export const APPLICATION_STATUSES = ['SUBMITTED', 'WITHDRAWN'] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+/** whether the site checked the status of the magistrat when it was deposited */
+export const APPLICATION_MAGISTRAT_STATUSES = ['VERIFIED', 'UNVERIFIED'] as const;
+export type ApplicationMagistratStatus = (typeof APPLICATION_MAGISTRAT_STATUSES)[number];
+
+export type RelatedMagistrat = { firstName: string; lastName: string; relationship: string };
+
+/** what the site sends at each deposit, change or withdrawal of an application, the post as the site names it */
+export type SentApplication = {
+  callId: string;
+  changedAt: Date;
+  contact: { email: string; phone: string };
+  id: string;
+  magistratId: string;
+  magistratStatus: ApplicationMagistratStatus;
+  priorProfession: { endedOn: DateOnly; profession: string; workplace: string } | null;
+  relatedMagistrats: readonly RelatedMagistrat[];
+  spouse: { profession: string; workplace: string } | null;
+  status: ApplicationStatus;
+  submittedAt: Date;
+  /** the code of a court whose head the call targets, or a position of the Cour de cassation it targets */
+  targetId: string;
+};
+
+/** the post of an application: the head of a court or a position of the Cour de cassation */
+export type ApplicationTarget =
+  | { id: CourtOfCassationPosition; type: 'POSITION' }
+  | { id: string; type: 'COURT' };
+
+/** the call an application names, as the candidates see it */
+export type CallForCandidates = {
+  deadline: DateOnly | null;
+  /** for a general call, the court the application targets while it is open, none otherwise */
+  openCourts: readonly LolfiCourt[];
+  publishedOn: DateOnly | null;
+  status: CallForApplicationsStatus;
+  targetCourts: readonly TargetedCourt[];
+  targetPositions: readonly CourtOfCassationPosition[];
+  type: CallForApplicationsType;
+};
+
+/** what Fondation knows when an application comes in */
+export type ApplicationReception = {
+  call: CallForCandidates | null;
+  magistratKnown: boolean;
+  today: DateOnly;
+};
+
+/** the call is not in the list the site reads */
+export class UnknownCall extends Error {}
+export class UnknownMagistrat extends Error {}
+/** the post is not among those the call targets */
+export class UnknownTarget extends Error {}
+export class DeadlinePassed extends Error {}
+
+export class ApplicationReceived {
+  constructor(readonly application: Omit<SentApplication, 'targetId'> & { target: ApplicationTarget }) {}
+}
+
+export type ApplicationEvent = ApplicationReceived;
+
+export class Application {
+  readonly #messages: ApplicationEvent[] = [];
+
+  private constructor() {}
+
+  get messages(): readonly ApplicationEvent[] {
+    return this.#messages;
+  }
+
+  /** null for an application Fondation does not have */
+  static from(_stored: null): Application {
+    return new Application();
+  }
+
+  receive(sent: SentApplication, reception: ApplicationReception): void {
+    const { targetId, ...application } = sent;
+    const { call, today } = reception;
+    if (!call || !isVisibleToCandidates(call, today)) throw new UnknownCall();
+    if (!reception.magistratKnown) throw new UnknownMagistrat();
+
+    const target = targetOf(targetId, call);
+    if (!target) throw new UnknownTarget();
+    // on the day the site changed it, not the day it comes in: the site resends what Fondation could not take
+    if (periodOf(call, DateOnly.fromInstantInParis(sent.changedAt)) === 'PAST') throw new DeadlinePassed();
+
+    this.#messages.push(new ApplicationReceived({ ...application, target }));
+  }
+}
+
+/** the post among those the call targets (none when it targets no such post) */
+function targetOf(targetId: string, call: CallForCandidates): ApplicationTarget | undefined {
+  const posts = targetedPostsOf(call, call.openCourts);
+  if (posts.courts.some(({ id }) => id === targetId)) return { id: targetId, type: 'COURT' };
+
+  const position = posts.positions.find(({ id }) => id === targetId);
+  return position && { id: position.id, type: 'POSITION' };
+}

@@ -1,0 +1,133 @@
+import { DateOnly } from '../../../utils/date-only';
+
+import {
+  Application,
+  ApplicationReceived,
+  type ApplicationReception,
+  type CallForCandidates,
+  DeadlinePassed,
+  type SentApplication,
+  UnknownCall,
+  UnknownMagistrat,
+  UnknownTarget,
+} from './application';
+
+const LYON = {
+  codejur: 'TJ  LYON',
+  libelle: 'Tribunal judiciaire de Lyon',
+  typeJur: 'TJ',
+  ville_jur: 'LYON',
+};
+const TODAY = new DateOnly(2026, 12, 5);
+
+const SPECIFIC_CALL: CallForCandidates = {
+  deadline: new DateOnly(2026, 12, 31),
+  openCourts: [],
+  publishedOn: new DateOnly(2026, 12, 1),
+  status: 'PUBLISHED',
+  targetCourts: [{ ...LYON, adaptsGuidelines: false }],
+  targetPositions: [],
+  type: 'SPECIFIC',
+};
+
+const DEPOSIT: SentApplication = {
+  callId: 'call-1',
+  changedAt: new Date('2026-12-05T18:42:00+01:00'),
+  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+  id: 'application-1',
+  magistratId: 'magistrat-1',
+  magistratStatus: 'VERIFIED',
+  priorProfession: { endedOn: new DateOnly(2012, 8, 31), profession: 'Avocat', workplace: 'Paris' },
+  relatedMagistrats: [{ firstName: 'Claire', lastName: 'Martin', relationship: 'Sœur' }],
+  spouse: { profession: 'Avocate', workplace: 'Lyon' },
+  status: 'SUBMITTED',
+  submittedAt: new Date('2026-12-03T10:15:00+01:00'),
+  targetId: 'TJ  LYON',
+};
+
+function received(sent: SentApplication, reception: Partial<ApplicationReception> = {}) {
+  const application = Application.from(null);
+  application.receive(sent, { call: SPECIFIC_CALL, magistratKnown: true, today: TODAY, ...reception });
+  return application.messages;
+}
+
+describe('Application', () => {
+  it('stores the deposit of an unknown application on the head of a court the call targets', () => {
+    const { targetId: _, ...deposit } = DEPOSIT;
+
+    expect(received(DEPOSIT)).toEqual([
+      new ApplicationReceived({ ...deposit, target: { id: 'TJ  LYON', type: 'COURT' } }),
+    ]);
+  });
+
+  it('stores the deposit on a position of the Cour de cassation the call targets', () => {
+    const call: CallForCandidates = {
+      ...SPECIFIC_CALL,
+      targetCourts: [],
+      targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'],
+      type: 'CCASS',
+    };
+
+    const [message] = received({ ...DEPOSIT, targetId: 'COUNSELLOR' }, { call });
+
+    expect(message?.application.target).toEqual({ id: 'COUNSELLOR', type: 'POSITION' });
+  });
+
+  it.each<[string, CallForCandidates | null]>([
+    ['unknown', null],
+    ['not published', { ...SPECIFIC_CALL, status: 'UNPUBLISHED' }],
+    ['published from a later day', { ...SPECIFIC_CALL, publishedOn: new DateOnly(2026, 12, 6) }],
+  ])('refuses a deposit on a call %s', (_, call) => {
+    expect(() => received(DEPOSIT, { call })).toThrow(UnknownCall);
+  });
+
+  it('refuses a deposit by an unknown magistrat, once the call is known', () => {
+    expect(() => received(DEPOSIT, { magistratKnown: false })).toThrow(UnknownMagistrat);
+    expect(() => received(DEPOSIT, { call: null, magistratKnown: false })).toThrow(UnknownCall);
+  });
+
+  it('stores the deposit on the head of an open court for a general call', () => {
+    const call: CallForCandidates = {
+      ...SPECIFIC_CALL,
+      openCourts: [LYON],
+      targetCourts: [],
+      type: 'GENERAL',
+    };
+
+    const [message] = received(DEPOSIT, { call });
+
+    expect(message?.application.target).toEqual({ id: 'TJ  LYON', type: 'COURT' });
+  });
+
+  it.each<[string, Partial<CallForCandidates>, string]>([
+    ['a court a specific call does not target', {}, 'CA  RENNES'],
+    ['a position for a specific call', {}, 'COUNSELLOR'],
+    ['a court no longer open for a general call', { targetCourts: [], type: 'GENERAL' }, 'TJ  LYON'],
+    [
+      'a position a call of the Cour de cassation does not target',
+      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT'], type: 'CCASS' },
+      'COUNSELLOR',
+    ],
+  ])('refuses a deposit on %s', (_, call, targetId) => {
+    expect(() => received({ ...DEPOSIT, targetId }, { call: { ...SPECIFIC_CALL, ...call } })).toThrow(
+      UnknownTarget,
+    );
+  });
+
+  describe('once the deadline is over', () => {
+    const later = { today: new DateOnly(2027, 1, 5) };
+
+    it('stores a deposit changed on the deadline in Paris, whenever it comes in', () => {
+      const deposit = { ...DEPOSIT, changedAt: new Date('2026-12-31T23:59:00+01:00') };
+
+      expect(received(deposit, later)).toHaveLength(1);
+    });
+
+    it('refuses a deposit changed the day after the deadline in Paris, though still the deadline in UTC', () => {
+      const deposit = { ...DEPOSIT, changedAt: new Date('2027-01-01T00:10:00+01:00') };
+
+      expect(() => received(deposit, later)).toThrow(DeadlinePassed);
+      expect(() => received({ ...deposit, targetId: 'CA  RENNES' }, later)).toThrow(UnknownTarget);
+    });
+  });
+});

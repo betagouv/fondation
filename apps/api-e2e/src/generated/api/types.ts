@@ -3393,6 +3393,92 @@ export type ChangeFeedbackStatusDto = {
     status: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
 };
 
+export type SendApplicationDto = {
+    /**
+     * The call the application came in through: the same at each sending
+     */
+    callForApplications: {
+        id: string;
+    };
+    /**
+     * Its identifier in Fondation: its name does not travel, Fondation knows it already
+     */
+    magistrat: {
+        id: string;
+    };
+    /**
+     * The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`
+     */
+    target: {
+        id: string;
+    };
+    /**
+     * - `SUBMITTED`: a deposit or a change
+     * - `WITHDRAWN`: a withdrawal
+     */
+    status: 'SUBMITTED' | 'WITHDRAWN';
+    /**
+     * When the magistrat first deposited it on the site, the same at each sending
+     */
+    submittedAt: string;
+    /**
+     * When, on the site, the change this sending carries was made, kept to the millisecond. Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
+     */
+    changedAt: string;
+    /**
+     * - `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old
+     * - `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route
+     */
+    magistratStatus: 'VERIFIED' | 'UNVERIFIED';
+    /**
+     * Typed at the deposit: they can differ from those Fondation knows
+     */
+    contact: {
+        email: string;
+        phone: string;
+    };
+    /**
+     * `null` without a spouse
+     */
+    spouse: {
+        profession: string;
+        workplace: string;
+    } | null;
+    /**
+     * The magistrats related to the applicant: empty without any
+     */
+    relatedMagistrats: Array<{
+        lastName: string;
+        firstName: string;
+        /**
+         * Free text
+         */
+        relationship: string;
+    }>;
+    /**
+     * `null` without a prior profession
+     */
+    priorProfession: {
+        profession: string;
+        workplace: string;
+        endedOn: string;
+    } | null;
+    /**
+     * Always `null` until Fondation receives attachments
+     */
+    attachment: null;
+};
+
+export type SendApplicationRefusedDto = {
+    /**
+     * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
+     * - `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier
+     * - `UNKNOWN_TARGET` (409): the call no longer targets this post
+     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)
+     */
+    error: 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED';
+};
+
 export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
@@ -7517,6 +7603,53 @@ export type ChangeFeedbackStatusResponses = {
 };
 
 export type ChangeFeedbackStatusResponse = ChangeFeedbackStatusResponses[keyof ChangeFeedbackStatusResponses];
+
+export type SendApplicationData = {
+    body: SendApplicationDto;
+    path: {
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/applications/{applicationId}';
+};
+
+export type SendApplicationErrors = {
+    /**
+     * The identifier is not a UUID, or the body does not follow its schema
+     */
+    400: unknown;
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The call or the _Magistrat_ is unknown
+     */
+    404: SendApplicationRefusedDto;
+    /**
+     * The call no longer takes this application
+     */
+    409: SendApplicationRefusedDto;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type SendApplicationError = SendApplicationErrors[keyof SendApplicationErrors];
+
+export type SendApplicationResponses = {
+    /**
+     * Stored: nothing to do
+     */
+    204: void;
+};
+
+export type SendApplicationResponse = SendApplicationResponses[keyof SendApplicationResponses];
 
 export type ListCallsForApplicationsData = {
     body?: never;

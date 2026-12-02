@@ -133,6 +133,50 @@
         "tags": ["Magistrats"]
       }
     },
+    "/api/public/v1/applications/{applicationId}": {
+      "put": {
+        "operationId": "sendApplication",
+        "parameters": [
+          { "name": "applicationId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationDto" } }
+          }
+        },
+        "responses": {
+          "204": { "description": "Stored: nothing to do" },
+          "400": { "description": "The identifier is not a UUID, or the body does not follow its schema" },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "404": {
+            "description": "The call or the _Magistrat_ is unknown",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+            }
+          },
+          "409": {
+            "description": "The call no longer takes this application",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+            }
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Applications"]
+      }
+    },
     "/api/public/v1/calls-for-applications": {
       "get": {
         "operationId": "listPublishedCallsForApplications",
@@ -482,6 +526,148 @@
           }
         },
         "required": ["items"],
+        "additionalProperties": false
+      },
+      "SendApplicationDto": {
+        "type": "object",
+        "properties": {
+          "callForApplications": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": ["id"],
+            "description": "The call the application came in through: the same at each sending"
+          },
+          "magistrat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": ["id"],
+            "description": "Its identifier in Fondation: its name does not travel, Fondation knows it already"
+          },
+          "target": {
+            "type": "object",
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "description": "The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SUBMITTED", "WITHDRAWN"],
+            "description": "- `SUBMITTED`: a deposit or a change\n- `WITHDRAWN`: a withdrawal"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When the magistrat first deposited it on the site, the same at each sending"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in"
+          },
+          "magistratStatus": {
+            "type": "string",
+            "enum": ["VERIFIED", "UNVERIFIED"],
+            "description": "- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route"
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string", "minLength": 1, "maxLength": 254 },
+              "phone": { "type": "string", "minLength": 1, "maxLength": 30 }
+            },
+            "required": ["email", "phone"],
+            "description": "Typed at the deposit: they can differ from those Fondation knows"
+          },
+          "spouse": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "profession": { "type": "string", "maxLength": 200 },
+                  "workplace": { "type": "string", "maxLength": 200 }
+                },
+                "required": ["profession", "workplace"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a spouse"
+          },
+          "relatedMagistrats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lastName": { "type": "string", "maxLength": 200 },
+                "firstName": { "type": "string", "maxLength": 200 },
+                "relationship": { "type": "string", "maxLength": 200, "description": "Free text" }
+              },
+              "required": ["lastName", "firstName", "relationship"]
+            },
+            "description": "The magistrats related to the applicant: empty without any"
+          },
+          "priorProfession": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "profession": { "type": "string", "maxLength": 200 },
+                  "workplace": { "type": "string", "maxLength": 200 },
+                  "endedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": ["profession", "workplace", "endedOn"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a prior profession"
+          },
+          "attachment": {
+            "type": "null",
+            "description": "Always `null` until Fondation receives attachments"
+          }
+        },
+        "required": [
+          "callForApplications",
+          "magistrat",
+          "target",
+          "status",
+          "submittedAt",
+          "changedAt",
+          "magistratStatus",
+          "contact",
+          "spouse",
+          "relatedMagistrats",
+          "priorProfession",
+          "attachment"
+        ]
+      },
+      "SendApplicationRefusedDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": ["UNKNOWN_CALL", "UNKNOWN_MAGISTRAT", "UNKNOWN_TARGET", "DEADLINE_PASSED"],
+            "description": "- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)"
+          }
+        },
+        "required": ["error"],
         "additionalProperties": false
       }
     },
