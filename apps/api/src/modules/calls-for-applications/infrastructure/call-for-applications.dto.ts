@@ -15,6 +15,7 @@ import {
   POSITION_PRECISION_MAX_LENGTH,
   TARGET_COURT_TYPES,
 } from '../domain/call-for-applications';
+import { CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES } from '../domain/call-for-applications-document';
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
 
@@ -44,14 +45,27 @@ export const callForApplicationsPeriodSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_PERIODS),
   label: z.string(),
 });
+export const callForApplicationsDocumentStatusSchema = z.object({
+  id: z.enum(CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES),
+  label: z.string(),
+});
 export const callForApplicationsSchema = z.object({
-  /** whether the user may update or delete the call */
   canChange: z.boolean(),
+  canDelete: z.boolean(),
+  /** shown on the disabled deletion of a call the user may change */
+  deletionRefusal: z.string().nullable(),
+  canGenerateDocument: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
   createdOn: dateOnlyJsonSchema,
   deadline: dateOnlyJsonSchema.nullable(),
+  document: z
+    .object({
+      status: callForApplicationsDocumentStatusSchema,
+      summary: z.string(),
+    })
+    .nullable(),
   /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */
   guidelinesAdaptations: z.array(targetCourtSchema),
   /** what was done to the call, the latest first: never empty, it holds at least the creation */
@@ -142,3 +156,14 @@ export class ListCallsForApplicationsDto extends createSortableDto(
 ) {}
 
 export class CreatedCallForApplicationsDto extends createZodDto(z.object({ id: z.uuid() })) {}
+
+/** the publication and the deadline are those of the call */
+const callForApplicationsDocumentForm = z.object({
+  date: typedDateSchema,
+  deadline: typedDateSchema.nullish(),
+  publishedOn: typedDateSchema.nullish(),
+});
+
+export class GenerateCallForApplicationsDocumentDto extends createZodDto(callForApplicationsDocumentForm) {}
+
+export class UpdateCallForApplicationsDocumentDto extends createZodDto(callForApplicationsDocumentForm) {}

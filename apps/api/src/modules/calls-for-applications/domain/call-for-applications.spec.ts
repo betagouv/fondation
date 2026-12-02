@@ -9,6 +9,8 @@ import {
   CallForApplicationsUpdated,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
+  deletionRefusalOf,
+  DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
   positionPrecisionLabelOf,
@@ -19,6 +21,8 @@ import {
   targetLabelOf,
   UnprofilablePosition,
   UntargetableCourt,
+  VALIDATED_DOCUMENT_KEEPS_CALL,
+  ValidatedDocumentLocked,
   type KnownCourt,
 } from './call-for-applications';
 
@@ -45,7 +49,7 @@ const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
 function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED') {
-  return CallForApplications.from({ ...metadata, id: 'call', status });
+  return CallForApplications.from({ ...metadata, document: null, id: 'call', status });
 }
 
 describe('CallForApplications', () => {
@@ -119,6 +123,8 @@ describe('CallForApplications', () => {
           { added: [], removed: [] },
           'agent',
           { added: [], removed: [] },
+          false,
+          false,
           [
             { ...NO_VALUE, change: 'ADDED', dateAfter: new DateOnly(2027, 1, 15), field: 'DEADLINE' },
             { ...NO_VALUE, change: 'ADDED', field: 'COMMENT' },
@@ -134,6 +140,7 @@ describe('CallForApplications', () => {
 
     it('tells a field emptied from a field given another value', () => {
       const call = CallForApplications.from({
+        document: null,
         ...metadata,
         comment: 'Postes vacants',
         deadline: new DateOnly(2027, 1, 15),
@@ -186,9 +193,111 @@ describe('CallForApplications', () => {
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
     });
+
+    it.each([
+      {
+        actor: AGENT,
+        changed: { deadline: new DateOnly(2027, 1, 20) },
+        documentBackToDraft: true,
+        status: 'UNPUBLISHED',
+      },
+      {
+        actor: AGENT,
+        changed: { comment: 'Postes vacants' },
+        documentBackToDraft: false,
+        status: 'UNPUBLISHED',
+      },
+      {
+        actor: ADMIN,
+        changed: { deadline: new DateOnly(2027, 1, 20) },
+        documentBackToDraft: false,
+        status: 'PUBLISHED',
+      },
+    ] as const)(
+      'sends a validated document back to draft unless only the comment changes or the call is published: $changed $status',
+      ({ actor, changed, documentBackToDraft, status }) => {
+        const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+        const call = CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: false, status: 'VALIDATED' },
+          id: 'call',
+          status,
+        });
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor });
+
+        expect(call.messages).toMatchObject([{ documentBackToDraft }]);
+      },
+    );
+
+    it.each([
+      { changed: { deadline: new DateOnly(2027, 1, 20) }, documentOutdated: true },
+      { changed: { comment: 'Postes vacants' }, documentOutdated: false },
+    ])(
+      'marks a text edited by hand outdated unless only the comment changes: $changed',
+      ({ changed, documentOutdated }) => {
+        const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+        const call = CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: true, status: 'DRAFT' },
+          id: 'call',
+          status: 'UNPUBLISHED',
+        });
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT });
+
+        expect(call.messages).toMatchObject([{ documentOutdated }]);
+      },
+    );
+
+    it('keeps both dates of a call whose document prints them', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        deadline: new DateOnly(2027, 1, 15),
+        document: { isEdited: false, status: 'DRAFT' },
+        id: 'call',
+        publishedOn: new DateOnly(2026, 12, 7),
+        status: 'UNPUBLISHED',
+      });
+
+      expect(() =>
+        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, publishedOn: new DateOnly(2026, 12, 7) }),
+      ).toThrow(DocumentDatesRequired);
+    });
+  });
+
+  describe('deletionRefusalOf', () => {
+    it.each([
+      {
+        actor: AGENT,
+        documentStatus: 'VALIDATED',
+        refusal: VALIDATED_DOCUMENT_KEEPS_CALL,
+        status: 'UNPUBLISHED',
+      },
+      { actor: AGENT, documentStatus: 'DRAFT', refusal: null, status: 'UNPUBLISHED' },
+      { actor: AGENT, documentStatus: 'VALIDATED', refusal: null, status: 'PUBLISHED' },
+    ] as const)(
+      'explains a deletion refused to someone who may change the call: $documentStatus $status',
+      ({ actor, documentStatus, refusal, status }) => {
+        expect(deletionRefusalOf({ documentStatus, status }, actor)).toBe(refusal);
+      },
+    );
   });
 
   describe('delete', () => {
+    it('refuses even an administrator once the SG validated the document of the call', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        document: { isEdited: false, status: 'VALIDATED' },
+        id: 'call',
+        status: 'UNPUBLISHED',
+      });
+
+      expect(() => call.delete(ADMIN)).toThrow(ValidatedDocumentLocked);
+    });
+
     it('deletes an unpublished call', () => {
       const call = saved();
 
@@ -238,6 +347,7 @@ describe('CallForApplications', () => {
 
     it('notes nothing when the positions read come back in another order', () => {
       const call = CallForApplications.from({
+        document: null,
         ...ccass,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -256,6 +366,7 @@ describe('CallForApplications', () => {
 
     it('names the positions an update changed', () => {
       const call = CallForApplications.from({
+        document: null,
         ...ccass,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -312,6 +423,7 @@ describe('CallForApplications', () => {
 
       it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
         const call = CallForApplications.from({
+          document: null,
           ...ccass,
           id: 'call',
           profiledPositions: [{ position: 'COUNSELLOR', precision: null }],
@@ -372,6 +484,7 @@ describe('CallForApplications', () => {
           ];
           const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
           const call = CallForApplications.from({
+            document: null,
             ...ccass,
             id: 'call',
             profiledPositions: profiledOf(before),
@@ -416,6 +529,7 @@ describe('CallForApplications', () => {
 
     it('carries the courts added to the adaptation and removed from it for the journal', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
         id: 'call',
@@ -440,6 +554,7 @@ describe('CallForApplications', () => {
 
     it('drops from the adaptation a court removed from the targets', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
         id: 'call',
@@ -487,6 +602,7 @@ describe('CallForApplications', () => {
 
     it('keeps a court removed since the call targeted it', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -512,6 +628,7 @@ describe('CallForApplications', () => {
 
     it('notes nothing when the courts read come back in another order', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -551,6 +668,7 @@ describe('the changes of a list of courts', () => {
   } as const;
   const updated = (before: string[], after: string[]) => {
     const call = CallForApplications.from({
+      document: null,
       ...specific,
       id: 'call',
       status: 'UNPUBLISHED',

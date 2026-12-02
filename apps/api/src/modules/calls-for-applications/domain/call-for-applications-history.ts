@@ -29,6 +29,8 @@ function always(label: string): Record<CallForApplicationsFieldChange, string> {
 const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsFieldChange, string>> = {
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
   DEADLINE: always('la date limite'),
+  DOCUMENT_DATE: always('la date du document'),
+  DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
   POSITION_PRECISION: always('la précision des postes profilés'),
   PROFILED_POSITIONS: always('les postes profilés'),

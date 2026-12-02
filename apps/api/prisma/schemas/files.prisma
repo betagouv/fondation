@@ -17,6 +17,7 @@ model File {
   attachedToReports                   ReportFile[]
   attachedToSessions                  SessionAttachment[]
   attachedToSummaries                 SummaryAttachment[]
+  callForApplicationsDocumentPdf      CallForApplicationsDocument?
   createdBy                           User?                                @relation("file_creator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   filePublicUrls                      FilePublicUrl[]
   includedInHelpPagesContent          HelpPageScreenshot[]

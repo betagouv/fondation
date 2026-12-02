@@ -16,7 +16,9 @@ import {
   callForApplicationsTypeInSentenceOf,
   callForApplicationsTypeOf,
   canChange,
+  canDelete,
   changeNeedsConfirmation,
+  deletionRefusalOf,
   positionPrecisionLabelOf,
   sortedByHierarchy,
   sortedCourts,
@@ -24,6 +26,12 @@ import {
   targetLabelOf,
   targetPositionOf,
 } from '../../domain/call-for-applications';
+import {
+  callForApplicationsDocumentStatusOf,
+  callForApplicationsDocumentSummaryOf,
+  canGenerateDocument,
+  documentTraceOf,
+} from '../../domain/call-for-applications-document';
 import {
   type ChangedItems,
   callForApplicationsHistoryChangesOf,
@@ -35,6 +43,7 @@ export const CALL_SELECT = {
   comment: true,
   createdOn: true,
   deadline: true,
+  document: { select: { pdfId: true } },
   id: true,
   publishedOn: true,
   status: true,
@@ -128,6 +137,9 @@ export function callOf(row: CallRow) {
     ...row,
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
+    document: row.document && {
+      status: row.document.pdfId ? ('VALIDATED' as const) : ('DRAFT' as const),
+    },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     profiledPositions: sortedByHierarchy(
       row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
@@ -141,20 +153,41 @@ export function callOf(row: CallRow) {
   };
 }
 
+function validatedOnOf(change: { at: Date } | null): DateOnly | null {
+  return change && DateOnly.fromInstantInParis(change.at);
+}
+
 export function callDtoOf(command: {
   actor: { isAdmin: boolean };
   call: ReturnType<typeof callOf>;
   /** its changes the latest first */
   changes: readonly ChangeRow[];
+  today: DateOnly;
 }): z.infer<typeof callForApplicationsSchema> {
   const { call } = command;
   const lastUpdate = lastUpdateOf(command.changes);
   return {
     canChange: canChange(call, command.actor),
+    canDelete: canDelete(
+      { documentStatus: call.document?.status ?? null, status: call.status },
+      command.actor,
+    ),
+    canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),
     deadline: call.deadline?.toJson() ?? null,
+    deletionRefusal: deletionRefusalOf(
+      { documentStatus: call.document?.status ?? null, status: call.status },
+      command.actor,
+    ),
+    document: call.document && {
+      status: callForApplicationsDocumentStatusOf(call.document.status),
+      summary: callForApplicationsDocumentSummaryOf(
+        call.document.status,
+        validatedOnOf(documentTraceOf(command.changes).validated),
+      ),
+    },
     guidelinesAdaptations: call.guidelinesAdaptations,
     history: command.changes.map((change) => ({
       action: change.action,

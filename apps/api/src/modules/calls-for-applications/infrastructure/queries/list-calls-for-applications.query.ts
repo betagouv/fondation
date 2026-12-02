@@ -78,6 +78,7 @@ export class ListCallsForApplicationsQuery {
             actor: query.actor,
             call,
             changes: changes.filter(({ callId }) => callId === call.id),
+            today,
           }),
         ),
         pagination: query.pagination,

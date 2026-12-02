@@ -8,6 +8,8 @@ import {
   type CourtOfCassationPosition,
 } from '../../shared/court-of-cassation-position.enum';
 
+import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
+
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
 export type CallForApplicationsType = (typeof CALL_FOR_APPLICATIONS_TYPES)[number];
 
@@ -198,7 +200,15 @@ const STATUS_LABELS: Record<CallForApplicationsStatus, string> = {
   UNPUBLISHED: 'Non publié',
 };
 
-export const CALL_FOR_APPLICATIONS_ACTIONS = ['CREATED', 'UPDATED', 'DELETED'] as const;
+export const CALL_FOR_APPLICATIONS_ACTIONS = [
+  'CREATED',
+  'UPDATED',
+  'DELETED',
+  'DOCUMENT_GENERATED',
+  'DOCUMENT_UPDATED',
+  'DOCUMENT_VALIDATED',
+  'DOCUMENT_DELETED',
+] as const;
 export type CallForApplicationsAction = (typeof CALL_FOR_APPLICATIONS_ACTIONS)[number];
 
 /** in the order of the form: the history lists them so */
@@ -212,6 +222,8 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'PUBLISHED_ON',
   'DEADLINE',
   'COMMENT',
+  'DOCUMENT_DATE',
+  'DOCUMENT_TEXT',
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
 
@@ -256,11 +268,16 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
 }
 
 export class DeadlineBeforePublication extends Error {}
+/** the document of a call prints both its dates */
+export class DocumentDatesRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
 export class PublishedCallLocked extends Error {}
 export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
+export class ValidatedDocumentLocked extends Error {}
+
+type DocumentState = { isEdited: boolean; status: CallForApplicationsDocumentStatus };
 
 type Metadata = {
   comment: string | null;
@@ -289,6 +306,25 @@ export function changeNeedsConfirmation(call: { status: CallForApplicationsStatu
 /** once published, only an administrator may still change or delete a call */
 export function canChange(call: { status: CallForApplicationsStatus }, actor: { isAdmin: boolean }): boolean {
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
+}
+
+export const VALIDATED_DOCUMENT_KEEPS_CALL =
+  'Un appel dont le document est validé ne peut plus être supprimé';
+
+/** null when the call can be deleted or cannot be changed at all */
+export function deletionRefusalOf(
+  call: { documentStatus: CallForApplicationsDocumentStatus | null; status: CallForApplicationsStatus },
+  actor: { isAdmin: boolean },
+): string | null {
+  return canChange(call, actor) && !canDelete(call, actor) ? VALIDATED_DOCUMENT_KEEPS_CALL : null;
+}
+
+/** a document signed off by the SG keeps its call */
+export function canDelete(
+  call: { documentStatus: CallForApplicationsDocumentStatus | null; status: CallForApplicationsStatus },
+  actor: { isAdmin: boolean },
+): boolean {
+  return canChange(call, actor) && call.documentStatus !== 'VALIDATED';
 }
 
 /** each court once in a stable order: the order of the ids alone does not change a call */
@@ -331,7 +367,7 @@ function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCou
 }
 
 /** a value filled or emptied (null when it stays the same) */
-function valueChangeOf<T>(
+export function valueChangeOf<T>(
   before: T | null,
   after: T | null,
   same: (a: T, b: T) => boolean,
@@ -387,6 +423,9 @@ function changedFields(
   > = {
     COMMENT: { ...NO_VALUE, change: valueChangeOf(before.comment, after.comment, isSame) },
     DEADLINE: dates(before.deadline, after.deadline),
+    // the form of the call does not touch its document
+    DOCUMENT_DATE: { ...NO_VALUE, change: null },
+    DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: { ...NO_VALUE, change: listChangeOf(targets.adaptations) },
     POSITION_PRECISION: {
       ...NO_VALUE,
@@ -424,6 +463,10 @@ export class CallForApplicationsUpdated {
     readonly authorId: string,
     /** the courts added and removed */
     readonly courts: AddedAndRemoved<string>,
+    /** its pdf no longer matches the call */
+    readonly documentBackToDraft: boolean,
+    /** its text edited by hand no longer matches the call */
+    readonly documentOutdated: boolean,
     readonly fields: readonly CallForApplicationsChangedField[],
     readonly id: string,
     readonly metadata: Metadata,
@@ -453,21 +496,29 @@ export class CallForApplications {
     readonly id: string,
     private readonly status: CallForApplicationsStatus,
     private readonly metadata: Metadata,
+    private readonly document: DocumentState | null,
   ) {}
 
   get messages(): readonly CallForApplicationsEvent[] {
     return this.#messages;
   }
 
-  static from(props: Metadata & { id: string; status: CallForApplicationsStatus }): CallForApplications {
-    const { id, status, ...metadata } = props;
-    return new CallForApplications(id, status, {
-      ...metadata,
-      guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
-      profiledPositions: profiledInHierarchy(metadata.profiledPositions),
-      targetCourts: uniqueCourts(metadata.targetCourts),
-      targetPositions: sortedByHierarchy(metadata.targetPositions),
-    });
+  static from(
+    props: Metadata & { document: DocumentState | null; id: string; status: CallForApplicationsStatus },
+  ): CallForApplications {
+    const { document, id, status, ...metadata } = props;
+    return new CallForApplications(
+      id,
+      status,
+      {
+        ...metadata,
+        guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
+        profiledPositions: profiledInHierarchy(metadata.profiledPositions),
+        targetCourts: uniqueCourts(metadata.targetCourts),
+        targetPositions: sortedByHierarchy(metadata.targetPositions),
+      },
+      document,
+    );
   }
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
@@ -475,7 +526,7 @@ export class CallForApplications {
     command: Metadata & KnownCourts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
     const { authorId, createdOn, knownCourts, ...metadata } = command;
-    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts));
+    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts), null);
     call.#messages.push(new CallForApplicationsCreated(authorId, createdOn, call.id, call.metadata));
 
     return call;
@@ -494,6 +545,7 @@ export class CallForApplications {
       ]),
     );
     const metadata = validated(requested, allowed);
+    if (this.document && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
     const courts = addedAndRemoved(this.metadata.targetCourts, metadata.targetCourts);
     const positions = addedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
@@ -509,12 +561,18 @@ export class CallForApplications {
       precisions,
       profiled,
     });
+    // the comment is not printed
+    const printed = fields.some(({ field }) => field !== 'COMMENT');
     if (fields.length > 0)
       this.#messages.push(
         new CallForApplicationsUpdated(
           adaptations,
           actor.id,
           courts,
+          // a published call keeps the document its candidates read
+          printed && this.status === 'UNPUBLISHED' && this.document?.status === 'VALIDATED',
+          // the text edited by hand stays as with a notice
+          printed && this.document?.isEdited === true,
           fields,
           this.id,
           metadata,
@@ -527,6 +585,8 @@ export class CallForApplications {
 
   delete(actor: { id: string; isAdmin: boolean }): void {
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
+    if (!canDelete({ documentStatus: this.document?.status ?? null, status: this.status }, actor))
+      throw new ValidatedDocumentLocked();
     this.#messages.push(new CallForApplicationsDeleted(actor.id, this.id));
   }
 }

@@ -5,24 +5,32 @@ import { ApiClientsModule } from '../api-clients';
 import { CallsForApplicationsController } from './calls-for-applications.controller';
 import { CallsForApplicationsPublicController } from './calls-for-applications.public.controller';
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
+import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/find-call-for-applications-document.query';
 import { FindCallForApplicationsFormQuery } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FindCallForApplicationsQuery } from './infrastructure/queries/find-call-for-applications.query';
 import { ListCallsForApplicationsQuery } from './infrastructure/queries/list-calls-for-applications.query';
 import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries/list-published-calls-for-applications.query';
+import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
 @Module({
   controllers: [CallsForApplicationsController, CallsForApplicationsPublicController],
   imports: [ApiClientsModule],
   providers: [
+    CallForApplicationsDocumentHtmlFinder,
+    CallForApplicationsDocumentRepository,
     CallForApplicationsRepository,
     CallsForApplicationsService,
+    FindCallForApplicationsDocumentQuery,
     FindCallForApplicationsFormQuery,
     FindCallForApplicationsQuery,
     KnownCourtFinder,
     ListCallsForApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
+    ValidateCallForApplicationsDocumentUseCase,
   ],
 })
 export class CallsForApplicationsModule {}
