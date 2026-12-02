@@ -126,6 +126,48 @@ test.describe('public applications routes', () => {
     expect(stored).toEqual([{ court_id: 'CA  LYON', position: null }]);
   });
 
+  test('should store a deposit on a call of the Cour de cassation for the position it names', async ({
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+      type: 'CCASS',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+
+    await applications.sendApplication({
+      body: {
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'COUNSELLOR' },
+        status: 'SUBMITTED',
+        submittedAt: '2026-12-03T10:15:00+01:00',
+        changedAt: '2026-12-03T10:15:00+01:00',
+        magistratStatus: 'VERIFIED',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+        spouse: null,
+        relatedMagistrats: [],
+        priorProfession: null,
+        attachment: null,
+      },
+      client: site.http,
+      path: { applicationId },
+      throwOnError: true,
+    });
+
+    const stored = await sql`
+      select court_id, position from nominations_context.application where id = ${applicationId}
+    `;
+    expect(stored).toEqual([{ court_id: null, position: 'COUNSELLOR' }]);
+  });
+
   test('should replace an application with a change, not with an older sending that comes in after it', async ({
     apiClients,
     expect,
