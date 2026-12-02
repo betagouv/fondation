@@ -117,7 +117,7 @@ export type ListedApiClientsDto = {
      * The routes a client may be given
      */
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
         label: string;
         /**
          * The limit a client gets when the route is opened to it
@@ -146,7 +146,7 @@ export type CreateApiClientDto = {
         ip: string;
     }>;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
     }>;
 };
 
@@ -188,7 +188,7 @@ export type UpdateApiClientDto = {
     }>;
     authLimitPerMinute: number;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
         limitPerMinute: number;
     }>;
 };
@@ -3645,6 +3645,91 @@ export type UpdateCallForApplicationsDto = {
     targetCourts?: Array<string> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+};
+
+export type ListedPublishedCallsForApplicationsDto = {
+    /**
+     * the latest publication first
+     */
+    items: Array<{
+        /**
+         * the last day to apply (in Paris), included
+         */
+        deadline: string | null;
+        /**
+         * the template and the annexes of the call (none yet)
+         */
+        documents: Array<{
+            id: string;
+            name: string;
+            type: {
+                id: 'TEMPLATE' | 'ANNEX';
+                label: string;
+            };
+            /**
+             * the route that downloads it
+             */
+            url: string;
+            /**
+             * changes when the file changes: the site downloads it again only then
+             */
+            updatedAt: string;
+        }>;
+        id: string;
+        /**
+         * - `ONGOING`: until the deadline, included
+         * - `PAST`: after it
+         *
+         * It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call
+         */
+        period: {
+            id: 'ONGOING' | 'PAST';
+            label: string;
+        };
+        /**
+         * the day the call opened (in Paris)
+         */
+        publishedOn: string;
+        target: {
+            /**
+             * the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             */
+            courts: Array<{
+                /**
+                 * whether the call waives, for this court, the time on the current post the management guidelines ask
+                 */
+                adaptsGuidelines: boolean;
+                /**
+                 * the head of the court, the post a candidate applies to
+                 */
+                function: {
+                    id: 'FIRST_PRESIDENT' | 'PRESIDENT';
+                    label: string;
+                };
+                id: string;
+                label: string;
+            }>;
+            /**
+             * what the call targets, ready to show
+             */
+            label: string;
+            /**
+             * the positions of the Cour de cassation a `CCASS` call targets, none for another call
+             */
+            positions: Array<{
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            }>;
+        };
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        /**
+         * changes on each change of the call, but not when its `period` turns `PAST`
+         */
+        updatedAt: string;
+    }>;
 };
 
 export type ListedActionLogsDto = {
@@ -7528,6 +7613,34 @@ export type FindCallForApplicationsFormResponses = {
 };
 
 export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
+
+export type ListPublishedCallsForApplicationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/calls-for-applications';
+};
+
+export type ListPublishedCallsForApplicationsErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type ListPublishedCallsForApplicationsResponses = {
+    200: ListedPublishedCallsForApplicationsDto;
+};
+
+export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
 
 export type ListActionLogsData = {
     body?: never;

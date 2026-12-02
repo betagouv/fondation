@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { byPublication, periodOf, yearsOf } from './call-for-applications-period';
+import { byPublication, isVisibleToCandidates, periodOf, yearsOf } from './call-for-applications-period';
 
 const TODAY = new DateOnly(2026, 11, 24);
 
@@ -24,6 +24,24 @@ describe('periodOf', () => {
 
   it('keeps a call without deadline ongoing', () => {
     expect(periodOf({ deadline: null }, TODAY)).toBe('ONGOING');
+  });
+});
+
+describe('isVisibleToCandidates', () => {
+  it('shows a published call from its publication day', () => {
+    expect(isVisibleToCandidates({ publishedOn: TODAY, status: 'PUBLISHED' }, TODAY)).toBe(true);
+  });
+
+  it('hides a published call until its publication day', () => {
+    expect(isVisibleToCandidates({ publishedOn: TODAY.plusDays(1), status: 'PUBLISHED' }, TODAY)).toBe(false);
+  });
+
+  it('hides a call not published, even past its publication day', () => {
+    expect(isVisibleToCandidates({ publishedOn: TODAY, status: 'UNPUBLISHED' }, TODAY)).toBe(false);
+  });
+
+  it('hides a published call without publication date', () => {
+    expect(isVisibleToCandidates({ publishedOn: null, status: 'PUBLISHED' }, TODAY)).toBe(false);
   });
 });
 

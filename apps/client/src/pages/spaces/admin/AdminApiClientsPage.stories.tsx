@@ -19,6 +19,11 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
     label: 'Identifier un magistrat par son adresse professionnelle',
   },
   { defaultLimitPerMinute: 300, id: 'magistrats:status', label: "Relire le statut d'un magistrat" },
+  {
+    defaultLimitPerMinute: 60,
+    id: 'calls-for-applications:read',
+    label: 'Lire les appels à candidatures publiés',
+  },
 ];
 
 const CLIENTS: ListedApiClientsDto['items'] = [
@@ -35,6 +40,7 @@ const CLIENTS: ListedApiClientsDto['items'] = [
     scopes: [
       { limitPerMinute: 20, scope: SCOPES[0]! },
       { limitPerMinute: 300, scope: SCOPES[1]! },
+      { limitPerMinute: 60, scope: SCOPES[2]! },
     ],
     status: { value: 'ACTIVE' },
   },

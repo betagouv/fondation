@@ -132,6 +132,36 @@
         "security": [{ "bearer": [] }],
         "tags": ["Magistrats"]
       }
+    },
+    "/api/public/v1/calls-for-applications": {
+      "get": {
+        "operationId": "listPublishedCallsForApplications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ListedPublishedCallsForApplicationsDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Calls for applications"]
+      }
     }
   },
   "components": {
@@ -287,6 +317,171 @@
           }
         },
         "required": ["message", "path", "statusCode", "timestamp", "errors"],
+        "additionalProperties": false
+      },
+      "ListedPublishedCallsForApplicationsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    { "type": "null" }
+                  ],
+                  "description": "the last day to apply (in Paris), included"
+                },
+                "documents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": { "type": "string" },
+                      "type": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "enum": ["TEMPLATE", "ANNEX"] },
+                          "label": { "type": "string" }
+                        },
+                        "required": ["id", "label"],
+                        "additionalProperties": false
+                      },
+                      "url": { "type": "string", "description": "the route that downloads it" },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                        "description": "changes when the file changes: the site downloads it again only then"
+                      }
+                    },
+                    "required": ["id", "name", "type", "url", "updatedAt"],
+                    "additionalProperties": false
+                  },
+                  "description": "the template and the annexes of the call (none yet)"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "period": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "enum": ["ONGOING", "PAST"] },
+                    "label": { "type": "string" }
+                  },
+                  "required": ["id", "label"],
+                  "additionalProperties": false,
+                  "description": "- `ONGOING`: until the deadline, included\n- `PAST`: after it\n\nIt turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call"
+                },
+                "publishedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "the day the call opened (in Paris)"
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "courts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "adaptsGuidelines": {
+                            "type": "boolean",
+                            "description": "whether the call waives, for this court, the time on the current post the management guidelines ask"
+                          },
+                          "function": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "enum": ["FIRST_PRESIDENT", "PRESIDENT"] },
+                              "label": { "type": "string" }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false,
+                            "description": "the head of the court, the post a candidate applies to"
+                          },
+                          "id": { "type": "string" },
+                          "label": { "type": "string" }
+                        },
+                        "required": ["adaptsGuidelines", "function", "id", "label"],
+                        "additionalProperties": false
+                      },
+                      "description": "the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI"
+                    },
+                    "label": { "type": "string", "description": "what the call targets, ready to show" },
+                    "positions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "FIRST_PRESIDENT",
+                              "CHAMBER_PRESIDENT",
+                              "COUNSELLOR",
+                              "REFERENDARY_COUNSELLOR",
+                              "AUDITOR_SECOND_GRADE",
+                              "AUDITOR_FIRST_GRADE"
+                            ]
+                          },
+                          "label": { "type": "string" }
+                        },
+                        "required": ["id", "label"],
+                        "additionalProperties": false
+                      },
+                      "description": "the positions of the Cour de cassation a `CCASS` call targets, none for another call"
+                    }
+                  },
+                  "required": ["courts", "label", "positions"],
+                  "additionalProperties": false
+                },
+                "type": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "enum": ["GENERAL", "SPECIFIC", "CCASS"] },
+                    "label": { "type": "string" }
+                  },
+                  "required": ["id", "label"],
+                  "additionalProperties": false
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                  "description": "changes on each change of the call, but not when its `period` turns `PAST`"
+                }
+              },
+              "required": [
+                "deadline",
+                "documents",
+                "id",
+                "period",
+                "publishedOn",
+                "target",
+                "type",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the latest publication first"
+          }
+        },
+        "required": ["items"],
         "additionalProperties": false
       }
     },
