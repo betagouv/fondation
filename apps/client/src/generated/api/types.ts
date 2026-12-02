@@ -120,7 +120,7 @@ export type ListedApiClientsDto = {
      * The routes a client may be given
      */
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
         label: string;
         /**
          * The limit a client gets when the route is opened to it
@@ -149,7 +149,7 @@ export type CreateApiClientDto = {
         ip: string;
     }>;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
     }>;
 };
 
@@ -191,7 +191,7 @@ export type UpdateApiClientDto = {
     }>;
     authLimitPerMinute: number;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
         limitPerMinute: number;
     }>;
 };
