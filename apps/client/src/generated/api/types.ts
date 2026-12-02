@@ -3396,6 +3396,22 @@ export type ChangeFeedbackStatusDto = {
     status: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
 };
 
+export type InvalidApplicationDto = {
+    /**
+     * `Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier
+     */
+    message: string;
+    /**
+     * For the body only: each field that does not follow its schema
+     */
+    errors?: Array<{
+        code: string;
+        message: string;
+        path: Array<string | number>;
+        [key: string]: unknown;
+    }>;
+};
+
 export type SendApplicationDto = {
     /**
      * The call the application came in through: the same at each sending
@@ -3425,7 +3441,7 @@ export type SendApplicationDto = {
      */
     submittedAt: string;
     /**
-     * When, on the site, the change this sending carries was made, kept to the millisecond. Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
+     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
      */
     changedAt: string;
     /**
@@ -3474,12 +3490,13 @@ export type SendApplicationDto = {
 
 export type SendApplicationRefusedDto = {
     /**
+     * - `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change
      * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
      * - `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)
      */
-    error: 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED';
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED';
 };
 
 export type CreateCallForApplicationsDto = {
@@ -7618,9 +7635,11 @@ export type SendApplicationData = {
 
 export type SendApplicationErrors = {
     /**
-     * The identifier is not a UUID, or the body does not follow its schema
+     * Two forms, told apart by `error`:
+     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
+     * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
      */
-    400: unknown;
+    400: SendApplicationRefusedDto | InvalidApplicationDto;
     /**
      * Missing, unknown or expired token, or revoked client: ask for a new token
      */
@@ -7647,7 +7666,7 @@ export type SendApplicationError = SendApplicationErrors[keyof SendApplicationEr
 
 export type SendApplicationResponses = {
     /**
-     * Stored: nothing to do
+     * Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`): nothing to do either way
      */
     204: void;
 };

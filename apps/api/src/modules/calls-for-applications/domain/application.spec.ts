@@ -2,11 +2,14 @@ import { DateOnly } from '../../../utils/date-only';
 
 import {
   Application,
+  ApplicationMismatch,
   ApplicationReceived,
   type ApplicationReception,
+  ApplicationReplaced,
   type CallForCandidates,
   DeadlinePassed,
   type SentApplication,
+  type StoredApplication,
   UnknownCall,
   UnknownMagistrat,
   UnknownTarget,
@@ -45,8 +48,12 @@ const DEPOSIT: SentApplication = {
   targetId: 'TJ  LYON',
 };
 
-function received(sent: SentApplication, reception: Partial<ApplicationReception> = {}) {
-  const application = Application.from(null);
+function received(
+  sent: SentApplication,
+  reception: Partial<ApplicationReception> = {},
+  stored: StoredApplication | null = null,
+) {
+  const application = Application.from(stored);
   application.receive(sent, { call: SPECIFIC_CALL, magistratKnown: true, today: TODAY, ...reception });
   return application.messages;
 }
@@ -55,7 +62,7 @@ describe('Application', () => {
   it('stores the deposit of an unknown application on the head of a court the call targets', () => {
     const { targetId: _, ...deposit } = DEPOSIT;
 
-    expect(received(DEPOSIT)).toEqual([
+    expect(received(DEPOSIT)).toStrictEqual([
       new ApplicationReceived({ ...deposit, target: { id: 'TJ  LYON', type: 'COURT' } }),
     ]);
   });
@@ -128,6 +135,46 @@ describe('Application', () => {
 
       expect(() => received(deposit, later)).toThrow(DeadlinePassed);
       expect(() => received({ ...deposit, targetId: 'CA  RENNES' }, later)).toThrow(UnknownTarget);
+    });
+  });
+
+  describe('once stored', () => {
+    const STORED: StoredApplication = {
+      callId: 'call-1',
+      changedAt: new Date('2026-12-04T09:00:00.500+01:00'),
+      magistratId: 'magistrat-1',
+      target: { id: 'TJ  LYON', type: 'COURT' },
+    };
+
+    it.each([
+      ['older, by a millisecond', '2026-12-04T09:00:00.499+01:00'],
+      ['changed at the same time', '2026-12-04T09:00:00.500+01:00'],
+    ])('ignores a sending %s, before checking the call', (_, changedAt) => {
+      const sending = { ...DEPOSIT, changedAt: new Date(changedAt), targetId: 'CA  RENNES' };
+
+      expect(received(sending, { call: null }, STORED)).toEqual([]);
+    });
+
+    it.each<[string, Partial<SentApplication>]>([
+      ['call', { callId: 'call-2' }],
+      ['post', { targetId: 'CA  RENNES' }],
+      ['magistrat', { magistratId: 'magistrat-2' }],
+    ])('refuses a later sending that changes its %s, before checking the call', (_, change) => {
+      expect(() => received({ ...DEPOSIT, ...change }, { call: null }, STORED)).toThrow(ApplicationMismatch);
+    });
+
+    it('replaces it with a later sending, its related magistrats included', () => {
+      const { targetId: _, ...change } = { ...DEPOSIT, relatedMagistrats: [] };
+
+      expect(received({ ...DEPOSIT, relatedMagistrats: [] }, {}, STORED)).toStrictEqual([
+        new ApplicationReplaced({ ...change, target: { id: 'TJ  LYON', type: 'COURT' } }),
+      ]);
+    });
+
+    it('refuses a later change once the call is no longer published', () => {
+      expect(() => received(DEPOSIT, { call: { ...SPECIFIC_CALL, status: 'UNPUBLISHED' } }, STORED)).toThrow(
+        UnknownCall,
+      );
     });
   });
 });

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   CallHandler,
   ConflictException,
   ExecutionContext,
@@ -8,7 +9,13 @@ import {
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
 
-import { DeadlinePassed, UnknownCall, UnknownMagistrat, UnknownTarget } from '../domain/application';
+import {
+  ApplicationMismatch,
+  DeadlinePassed,
+  UnknownCall,
+  UnknownMagistrat,
+  UnknownTarget,
+} from '../domain/application';
 
 import type { SendApplicationRefusedDto } from './application.dto';
 
@@ -24,6 +31,7 @@ export class ApplicationsFilter implements NestInterceptor {
           const refused = (Exception: typeof NotFoundException, error: Refusal) =>
             new Exception({ error } satisfies SendApplicationRefusedDto, { cause: err });
 
+          if (err instanceof ApplicationMismatch) return refused(BadRequestException, 'APPLICATION_MISMATCH');
           if (err instanceof UnknownCall) return refused(NotFoundException, 'UNKNOWN_CALL');
           if (err instanceof UnknownMagistrat) return refused(NotFoundException, 'UNKNOWN_MAGISTRAT');
           if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');

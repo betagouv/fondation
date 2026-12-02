@@ -2,6 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
+import { lockCallForApplicationsRawQuery } from '../../../generated/prisma/sql';
 import { assertNever } from '../../../utils/assert-never';
 import { DateOnly } from '../../../utils/date-only';
 import { makeId } from '../../../utils/id';
@@ -53,6 +54,12 @@ export class CallForApplicationsRepository {
       targetCourts: call.targetCourts.map(({ courtId }) => courtId),
       targetPositions: call.targetPositions.map(({ position }) => position),
     });
+  }
+
+  /** until the transaction ends, the other sendings under the call, its update and its deletion wait */
+  @Transactional(Propagation.Mandatory)
+  async lock({ id }: { id: string }): Promise<void> {
+    await this.db.tx.$queryRawTyped(lockCallForApplicationsRawQuery(id));
   }
 
   @Transactional(Propagation.Mandatory)

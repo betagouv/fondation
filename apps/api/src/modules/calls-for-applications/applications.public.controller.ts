@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Header,
@@ -10,7 +11,13 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiExtraModels,
+  ApiNoContentResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
@@ -18,7 +25,11 @@ import { HasApiScope } from '../api-clients';
 import { WideEvent } from '../framework/wide-event';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
-import { SendApplicationDto, SendApplicationRefusedDto } from './infrastructure/application.dto';
+import {
+  InvalidApplicationDto,
+  SendApplicationDto,
+  SendApplicationRefusedDto,
+} from './infrastructure/application.dto';
 import { ApplicationsFilter } from './infrastructure/applications.filter';
 
 @ApiTags('Applications')
@@ -35,9 +46,26 @@ export class ApplicationsPublicController {
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Header('Cache-Control', 'no-store')
-  @ApiNoContentResponse({ description: 'Stored: nothing to do' })
+  @ApiNoContentResponse({
+    description:
+      'Stored, or ignored when Fondation already has a change of this application made at the same millisecond or ' +
+      'later (see `changedAt`): nothing to do either way',
+  })
+  @ApiExtraModels(InvalidApplicationDto)
   @ApiBadRequestResponse({
-    description: 'The identifier is not a UUID, or the body does not follow its schema',
+    description:
+      'Two forms, told apart by `error`:\n' +
+      '- `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the ' +
+      'application\n' +
+      '- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then ' +
+      'with `errors`)',
+    schema: {
+      oneOf: [
+        // the name nestjs-zod gives the schema of the `@ZodResponse` below, which this one must not duplicate
+        { $ref: `${getSchemaPath(SendApplicationRefusedDto)}_Output` },
+        { $ref: getSchemaPath(InvalidApplicationDto) },
+      ],
+    },
   })
   @ZodResponse<any>({
     description: 'The call or the _Magistrat_ is unknown',
@@ -50,7 +78,12 @@ export class ApplicationsPublicController {
     type: SendApplicationRefusedDto,
   })
   async sendApplication(
-    @Param('applicationId', ParseUUIDPipe) applicationId: string,
+    // Without the `error: 'Bad Request'` of Nest, which a refusal of the contract would be mistaken for
+    @Param(
+      'applicationId',
+      new ParseUUIDPipe({ exceptionFactory: (message) => new BadRequestException({ message }) }),
+    )
+    applicationId: string,
     @Body() body: SendApplicationDto,
   ): Promise<void> {
     // The body never goes to the request event: it names the magistrat, its family and its contacts

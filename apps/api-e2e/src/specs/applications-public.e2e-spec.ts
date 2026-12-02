@@ -1,40 +1,46 @@
 import * as crypto from 'node:crypto';
 
-import { test } from '../fixtures.ts';
+import { test as base } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
+import type { SendApplicationDto } from '../generated/api/types.ts';
 import * as seed from '../utils/seed.ts';
+
+const test = base.extend('magistratId', async ({ lolfi, sql }) => {
+  const email = `${crypto.randomUUID()}@justice.fr`;
+  await lolfi.ingest([
+    {
+      createdAt: '22/04/2026',
+      candidates: [
+        {
+          id: crypto.randomInt(1_000, 900_000),
+          firstName: 'ETIENNE',
+          lastName: 'TREVOUX',
+          email,
+          position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
+          targetPosition: {
+            grade: 'G3',
+            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            function: seed.functions.PR,
+          },
+        },
+      ],
+    },
+  ]);
+  const [magistrat] = await sql<{ id: string }[]>`
+    select id from data_administration_context.magistrat where professional_email = ${email}
+  `;
+
+  return magistrat!.id;
+});
 
 test.describe('public applications routes', () => {
   test('should store a deposit with its post, contacts, spouse, related magistrats and prior profession', async ({
     apiClients,
     expect,
-    lolfi,
+    magistratId,
     publishedCall,
     sql,
   }) => {
-    const email = `${crypto.randomUUID()}@justice.fr`;
-    await lolfi.ingest([
-      {
-        createdAt: '22/04/2026',
-        candidates: [
-          {
-            id: crypto.randomInt(1_000, 900_000),
-            firstName: 'ETIENNE',
-            lastName: 'TREVOUX',
-            email,
-            position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
-            targetPosition: {
-              grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
-              function: seed.functions.PR,
-            },
-          },
-        ],
-      },
-    ]);
-    const [magistrat] = await sql<{ id: string }[]>`
-      select id from data_administration_context.magistrat where professional_email = ${email}
-    `;
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
@@ -47,7 +53,7 @@ test.describe('public applications routes', () => {
     const { response } = await applications.sendApplication({
       body: {
         callForApplications: { id: callId },
-        magistrat: { id: magistrat!.id },
+        magistrat: { id: magistratId },
         target: { id: 'TJ  GRASSE' },
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
@@ -97,7 +103,7 @@ test.describe('public applications routes', () => {
           contact_email: 'prenom.nom@exemple.fr',
           contact_phone: '06 12 34 56 78',
           court_id: 'TJ  GRASSE',
-          magistrat_id: magistrat!.id,
+          magistrat_id: magistratId,
           magistrat_status: 'VERIFIED',
           position: null,
           prior_profession: 'Avocat',
@@ -109,6 +115,67 @@ test.describe('public applications routes', () => {
           submitted_at: new Date('2026-12-03T09:15:00Z'),
         },
       ],
+    });
+  });
+
+  test('should replace an application with a change, not with an older sending that comes in after it', async ({
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+    const send = (body: SendApplicationDto) =>
+      applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-03T10:15:00+01:00',
+      changedAt: '2026-12-03T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'depot@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [
+        { lastName: 'Martin', firstName: 'Claire', relationship: 'Sœur' },
+        { lastName: 'Durand', firstName: 'Paul', relationship: 'Beau-frère' },
+      ],
+      priorProfession: null,
+      attachment: null,
+    };
+
+    await send(deposit);
+    await send({
+      ...deposit,
+      changedAt: '2026-12-05T18:42:00.124+01:00',
+      contact: { email: 'modification@exemple.fr', phone: '06 12 34 56 78' },
+      relatedMagistrats: [{ lastName: 'Bernard', firstName: 'Léa', relationship: 'Cousine' }],
+    });
+    await send({
+      ...deposit,
+      changedAt: '2026-12-05T18:42:00.123+01:00',
+      contact: { email: 'arrivee-en-retard@exemple.fr', phone: '06 12 34 56 78' },
+    });
+
+    const stored = await sql`
+      select changed_at, contact_email from nominations_context.application where id = ${applicationId}
+    `;
+    const related = await sql`
+      select first_name, last_name, rank, relationship
+      from nominations_context.application_related_magistrat where application_id = ${applicationId}
+    `;
+    expect({ related, stored }).toEqual({
+      related: [{ first_name: 'Léa', last_name: 'Bernard', rank: 0, relationship: 'Cousine' }],
+      stored: [{ changed_at: new Date('2026-12-05T17:42:00.124Z'), contact_email: 'modification@exemple.fr' }],
     });
   });
 });

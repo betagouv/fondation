@@ -48,6 +48,14 @@ export type CallForCandidates = {
   type: CallForApplicationsType;
 };
 
+/** the last version of an application Fondation has, what a later sending must not change */
+export type StoredApplication = {
+  callId: string;
+  changedAt: Date;
+  magistratId: string;
+  target: ApplicationTarget;
+};
+
 /** what Fondation knows when an application comes in */
 export type ApplicationReception = {
   call: CallForCandidates | null;
@@ -61,28 +69,44 @@ export class UnknownMagistrat extends Error {}
 /** the post is not among those the call targets */
 export class UnknownTarget extends Error {}
 export class DeadlinePassed extends Error {}
+/** a later sending names another call, post or magistrat than the stored application */
+export class ApplicationMismatch extends Error {}
 
 export class ApplicationReceived {
   constructor(readonly application: Omit<SentApplication, 'targetId'> & { target: ApplicationTarget }) {}
 }
 
-export type ApplicationEvent = ApplicationReceived;
+/** a later sending of a stored application, which takes its place whole */
+export class ApplicationReplaced {
+  constructor(readonly application: ApplicationReceived['application']) {}
+}
+
+export type ApplicationEvent = ApplicationReceived | ApplicationReplaced;
 
 export class Application {
   readonly #messages: ApplicationEvent[] = [];
 
-  private constructor() {}
+  private constructor(private readonly stored: StoredApplication | null) {}
 
   get messages(): readonly ApplicationEvent[] {
     return this.#messages;
   }
 
   /** null for an application Fondation does not have */
-  static from(_stored: null): Application {
-    return new Application();
+  static from(stored: StoredApplication | null): Application {
+    return new Application(stored);
   }
 
   receive(sent: SentApplication, reception: ApplicationReception): void {
+    const { stored } = this;
+    if (stored) {
+      // the site may send them out of order: the latest change wins, and the first one received at the same time
+      if (sent.changedAt <= stored.changedAt) return;
+      const { callId, magistratId, target } = stored;
+      if (sent.callId !== callId || sent.magistratId !== magistratId || sent.targetId !== target.id)
+        throw new ApplicationMismatch();
+    }
+
     const { targetId, ...application } = sent;
     const { call, today } = reception;
     if (!call || !isVisibleToCandidates(call, today)) throw new UnknownCall();
@@ -93,7 +117,11 @@ export class Application {
     // on the day the site changed it, not the day it comes in: the site resends what Fondation could not take
     if (periodOf(call, DateOnly.fromInstantInParis(sent.changedAt)) === 'PAST') throw new DeadlinePassed();
 
-    this.#messages.push(new ApplicationReceived({ ...application, target }));
+    this.#messages.push(
+      this.stored
+        ? new ApplicationReplaced({ ...application, target })
+        : new ApplicationReceived({ ...application, target }),
+    );
   }
 }
 

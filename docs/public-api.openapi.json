@@ -146,8 +146,22 @@
           }
         },
         "responses": {
-          "204": { "description": "Stored: nothing to do" },
-          "400": { "description": "The identifier is not a UUID, or the body does not follow its schema" },
+          "204": {
+            "description": "Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`): nothing to do either way"
+          },
+          "400": {
+            "description": "Two forms, told apart by `error`:\n- `{ error: \"APPLICATION_MISMATCH\" }`: the sending changes the call, the post or the _Magistrat_ of the application\n- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/SendApplicationRefusedDto" },
+                    { "$ref": "#/components/schemas/InvalidApplicationDto" }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
             "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
           },
@@ -314,6 +328,33 @@
           }
         },
         "required": ["email"]
+      },
+      "InvalidApplicationDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier"
+          },
+          "errors": {
+            "description": "For the body only: each field that does not follow its schema",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "path": {
+                  "type": "array",
+                  "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+                }
+              },
+              "required": ["code", "message", "path"],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": ["message"]
       },
       "InvalidMagistratEmailDto": {
         "type": "object",
@@ -576,7 +617,7 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in"
+            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in"
           },
           "magistratStatus": {
             "type": "string",
@@ -663,8 +704,14 @@
         "properties": {
           "error": {
             "type": "string",
-            "enum": ["UNKNOWN_CALL", "UNKNOWN_MAGISTRAT", "UNKNOWN_TARGET", "DEADLINE_PASSED"],
-            "description": "- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)"
+            "enum": [
+              "APPLICATION_MISMATCH",
+              "UNKNOWN_CALL",
+              "UNKNOWN_MAGISTRAT",
+              "UNKNOWN_TARGET",
+              "DEADLINE_PASSED"
+            ],
+            "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris)"
           }
         },
         "required": ["error"],

@@ -7,7 +7,7 @@ import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
-import { Application, type SentApplication } from './domain/application';
+import type { SentApplication } from './domain/application';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -114,7 +114,9 @@ export class CallsForApplicationsService {
   /** whether the application was stored or ignored, for the request event */
   @Transactional()
   async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
-    const application = Application.from(null);
+    // before reading the application: of two sendings close together, the second one reads what the first stored
+    await this.calls.lock({ id: sent.callId });
+    const application = await this.applications.find(sent);
     application.receive(sent, {
       ...(await this.callsForCandidates.find(sent)),
       today: DateOnly.fromInstantInParis(this.clock.now()),

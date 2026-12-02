@@ -1,46 +1,94 @@
 import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
+import { Prisma } from '../../../generated/prisma/client';
 import { assertNever } from '../../../utils/assert-never';
 import { Db } from '../../framework/database';
-import { type Application, ApplicationReceived } from '../domain/application';
+import { Application, ApplicationReceived, ApplicationReplaced } from '../domain/application';
 
 @Injectable()
 export class ApplicationRepository {
   constructor(private readonly db: Db) {}
 
   @Transactional(Propagation.Mandatory)
+  async find({ id }: { id: string }): Promise<Application> {
+    const stored = await this.db.tx.application.findUnique({
+      select: {
+        callId: true,
+        changedAt: true,
+        courtId: true,
+        magistratId: true,
+        position: true,
+      } satisfies Prisma.ApplicationSelect,
+      where: { id },
+    });
+
+    return Application.from(
+      stored && {
+        ...stored,
+        // a court or a position, never both nor none: the CHECK of the table holds it
+        target: stored.courtId
+          ? { id: stored.courtId, type: 'COURT' }
+          : { id: stored.position!, type: 'POSITION' },
+      },
+    );
+  }
+
+  @Transactional(Propagation.Mandatory)
   async persist(application: Application): Promise<void> {
     for (const message of application.messages) {
       if (message instanceof ApplicationReceived) await this.persistReceived(message);
+      else if (message instanceof ApplicationReplaced) await this.persistReplaced(message);
       else assertNever(message);
     }
   }
 
   private async persistReceived({ application }: ApplicationReceived) {
-    const { priorProfession, spouse, target } = application;
+    const { target } = application;
     await this.db.tx.application.create({
       data: {
+        ...columnsOf(application),
         callId: application.callId,
-        changedAt: application.changedAt,
-        contactEmail: application.contact.email,
-        contactPhone: application.contact.phone,
         courtId: target.type === 'COURT' ? target.id : null,
         id: application.id,
         magistratId: application.magistratId,
-        magistratStatus: application.magistratStatus,
         position: target.type === 'POSITION' ? target.id : null,
-        priorProfession: priorProfession?.profession ?? null,
-        priorProfessionEndedOn: priorProfession?.endedOn.toDate() ?? null,
-        priorWorkplace: priorProfession?.workplace ?? null,
-        relatedMagistrats: {
-          create: application.relatedMagistrats.map((related, rank) => ({ ...related, rank })),
-        },
-        spouseProfession: spouse?.profession ?? null,
-        spouseWorkplace: spouse?.workplace ?? null,
-        status: application.status,
-        submittedAt: application.submittedAt,
+        relatedMagistrats: { create: relatedMagistratsOf(application) },
       },
     });
   }
+
+  // the call, the post and the magistrat never change: the domain refuses a sending that changes them
+  private async persistReplaced({ application }: ApplicationReplaced) {
+    const where = { applicationId: application.id };
+    await this.db.tx.application.update({ data: columnsOf(application), where: { id: application.id } });
+    await this.db.tx.applicationRelatedMagistrat.deleteMany({ where });
+    await this.db.tx.applicationRelatedMagistrat.createMany({
+      data: relatedMagistratsOf(application).map((related) => ({ ...related, ...where })),
+    });
+  }
+}
+
+type ReceivedApplication = ApplicationReceived['application'];
+
+/** the columns a later sending replaces */
+function columnsOf(application: ReceivedApplication) {
+  const { priorProfession, spouse } = application;
+  return {
+    changedAt: application.changedAt,
+    contactEmail: application.contact.email,
+    contactPhone: application.contact.phone,
+    magistratStatus: application.magistratStatus,
+    priorProfession: priorProfession?.profession ?? null,
+    priorProfessionEndedOn: priorProfession?.endedOn.toDate() ?? null,
+    priorWorkplace: priorProfession?.workplace ?? null,
+    spouseProfession: spouse?.profession ?? null,
+    spouseWorkplace: spouse?.workplace ?? null,
+    status: application.status,
+    submittedAt: application.submittedAt,
+  } satisfies Prisma.ApplicationUpdateInput;
+}
+
+function relatedMagistratsOf(application: ReceivedApplication) {
+  return application.relatedMagistrats.map((related, rank) => ({ ...related, rank }));
 }
