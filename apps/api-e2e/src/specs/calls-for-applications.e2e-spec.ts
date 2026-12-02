@@ -119,7 +119,7 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
-  test('should keep the courts for which a specific call adapts the guidelines and list them first', async ({
+  test('should keep the courts for which a specific call adapts the guidelines in the protocol order', async ({
     agent,
     expect,
   }) => {
@@ -139,7 +139,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
       guidelinesAdaptations: [{ id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'JUDICIAL_COURT' }],
-      targetCourts: [expect.objectContaining({ id: 'TJ  GRASSE' }), expect.objectContaining({ id: 'CA  LYON' })],
+      targetCourts: [expect.objectContaining({ id: 'CA  LYON' }), expect.objectContaining({ id: 'TJ  GRASSE' })],
     });
   });
 
@@ -378,7 +378,7 @@ test.describe('Calls for applications E2E', () => {
     ]);
   });
 
-  test('should list a call for the Cour de cassation with its profiled position first and the precision of its duties', async ({
+  test('should list a call for the Cour de cassation with its positions in the order of the hierarchy and the precision of its profiled one', async ({
     agent,
     expect,
   }) => {
@@ -406,8 +406,8 @@ test.describe('Calls for applications E2E', () => {
         },
       ],
       targetPositions: [
-        { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
         { id: 'COUNSELLOR', label: 'Conseiller' },
+        { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       ],
     });
   });
