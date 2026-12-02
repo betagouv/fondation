@@ -3398,6 +3398,18 @@ export type ChangeFeedbackStatusDto = {
 
 export type InvalidApplicationDto = {
     /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
      * `Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier
      */
     message: string;
@@ -3464,7 +3476,7 @@ export type SendApplicationDto = {
         workplace: string;
     } | null;
     /**
-     * The magistrats related to the applicant: empty without any
+     * The magistrats related to the applicant, 20 at most: empty without any
      */
     relatedMagistrats: Array<{
         lastName: string;
@@ -3489,6 +3501,18 @@ export type SendApplicationDto = {
 };
 
 export type SendApplicationRefusedDto = {
+    /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
     /**
      * - `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change
      * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it

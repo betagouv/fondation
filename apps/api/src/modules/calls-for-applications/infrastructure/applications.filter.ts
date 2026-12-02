@@ -30,7 +30,8 @@ export class ApplicationsFilter implements NestInterceptor {
       catchError((err) =>
         throwError(() => {
           const refused = (Exception: typeof NotFoundException, error: Refusal) =>
-            new Exception({ error } satisfies SendApplicationRefusedDto, { cause: err });
+            // CatchEverythingFilter adds the rest of the answer
+            new Exception({ error } satisfies Pick<SendApplicationRefusedDto, 'error'>, { cause: err });
 
           if (err instanceof ApplicationMismatch) return refused(BadRequestException, 'APPLICATION_MISMATCH');
           if (err instanceof UnknownCall) return refused(NotFoundException, 'UNKNOWN_CALL');

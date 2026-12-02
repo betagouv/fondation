@@ -1,11 +1,14 @@
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
+import { errorAnswerShape } from '../../framework/exception';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
 
 // Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
 const text = (max: number) => z.string().trim().max(max);
 const TEXT_MAX_LENGTH = 200;
+// Replaced at each sending under the lock of the call: a bound keeps that short
+const RELATED_MAGISTRATS_MAX = 20;
 
 // The body of « Envoyer une candidature » in the SFD, field for field, in its order
 export class SendApplicationDto extends createZodDto(
@@ -60,7 +63,10 @@ export class SendApplicationDto extends createZodDto(
           relationship: text(TEXT_MAX_LENGTH).meta({ description: 'Free text' }),
         }),
       )
-      .meta({ description: 'The magistrats related to the applicant: empty without any' }),
+      .max(RELATED_MAGISTRATS_MAX)
+      .meta({
+        description: `The magistrats related to the applicant, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
+      }),
     priorProfession: z
       .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH), endedOn: z.iso.date() })
       .nullable()
@@ -71,6 +77,7 @@ export class SendApplicationDto extends createZodDto(
 
 export class SendApplicationRefusedDto extends createZodDto(
   z.object({
+    ...errorAnswerShape,
     error: z
       .enum([
         'APPLICATION_MISMATCH',
@@ -99,6 +106,7 @@ export class SendApplicationRefusedDto extends createZodDto(
 // What Nest answers before the application reaches Fondation's rules: never an `error`
 export class InvalidApplicationDto extends createZodDto(
   z.object({
+    ...errorAnswerShape,
     message: z.string().meta({
       description:
         '`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier',

@@ -332,6 +332,19 @@
       "InvalidApplicationDto": {
         "type": "object",
         "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
           "message": {
             "type": "string",
             "description": "`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier"
@@ -354,7 +367,7 @@
             }
           }
         },
-        "required": ["message"]
+        "required": ["statusCode", "timestamp", "path", "message"]
       },
       "InvalidMagistratEmailDto": {
         "type": "object",
@@ -648,6 +661,7 @@
             "description": "`null` without a spouse"
           },
           "relatedMagistrats": {
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "object",
@@ -658,7 +672,7 @@
               },
               "required": ["lastName", "firstName", "relationship"]
             },
-            "description": "The magistrats related to the applicant: empty without any"
+            "description": "The magistrats related to the applicant, 20 at most: empty without any"
           },
           "priorProfession": {
             "anyOf": [
@@ -702,6 +716,19 @@
       "SendApplicationRefusedDto": {
         "type": "object",
         "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
           "error": {
             "type": "string",
             "enum": [
@@ -715,7 +742,7 @@
             "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier"
           }
         },
-        "required": ["error"],
+        "required": ["statusCode", "timestamp", "path", "error"],
         "additionalProperties": false
       }
     },
