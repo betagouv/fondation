@@ -749,9 +749,20 @@ test.describe('Calls for applications E2E', () => {
     expect,
     registerUser,
   }) => {
-    const deputy = await registerUser('MEMBRE_DU_SIEGE');
+    const president = await registerUser({ gender: 'FEMALE', role: 'MEMBRE_DU_SIEGE' });
+    await admin.administration.updateRole({
+      body: { role: 'PRESIDENT_SIEGE' },
+      path: { userId: president.id },
+      throwOnError: true,
+    });
+    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
     await admin.administration.updateRole({
       body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { userId: deputy.id },
+      throwOnError: true,
+    });
+    await admin.administration.updateDisplayTitle({
+      body: { displayTitle: 'président de chambre honoraire à la Cour de cassation' },
       path: { userId: deputy.id },
       throwOnError: true,
     });
@@ -789,6 +800,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
     expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
+    expect(String(documentHtml)).toContain('suppléant la présidente');
   });
 
   test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {

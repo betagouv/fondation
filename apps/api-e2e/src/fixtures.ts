@@ -35,7 +35,7 @@ export const test = base
     const client = makeHttpClient(baseUrl);
 
     return <Role extends RoleEnum>(
-      user: Role | (Omit<RegisterUserDto, 'role'> & { role: Role }),
+      user: Role | (Partial<Omit<RegisterUserDto, 'role'>> & { role: Role }),
     ): Promise<{
       id: string;
       firstName: string;
