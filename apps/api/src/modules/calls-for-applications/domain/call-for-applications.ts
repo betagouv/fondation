@@ -9,6 +9,7 @@ import {
 } from '../../shared/court-of-cassation-position.enum';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
+import { GENERAL_CALL_HEAD_OF_COURT_TITLES, headOfCourtTitlesOf } from './call-for-applications-posts';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
 export type CallForApplicationsType = (typeof CALL_FOR_APPLICATIONS_TYPES)[number];
@@ -153,22 +154,15 @@ export function callForApplicationsHeadingOf(type: CallForApplicationsType): str
   return `Appel à candidatures ${TYPES_IN_SENTENCE[type]}`;
 }
 
-const HEAD_OF_COURT_TITLES: Record<TargetCourtType, string> = {
-  COURT_OF_APPEAL: "Premier président de cour d'appel",
-  JUDICIAL_COURT: 'Président de tribunal judiciaire',
-};
-
 /** the positions a call targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
 export function callForApplicationsTitleOf(call: {
-  targetCourts: readonly { type: TargetCourtType }[];
+  targetCourts: readonly { label: string }[];
   targetPositions: readonly CourtOfCassationPosition[];
   type: CallForApplicationsType;
 }): string {
   const titles = {
-    COURTS: TARGET_COURT_TYPES.filter((type) => call.targetCourts.some((court) => court.type === type)).map(
-      (type) => HEAD_OF_COURT_TITLES[type],
-    ),
-    NONE: TARGET_COURT_TYPES.map((type) => HEAD_OF_COURT_TITLES[type]),
+    COURTS: headOfCourtTitlesOf(call.targetCourts),
+    NONE: GENERAL_CALL_HEAD_OF_COURT_TITLES,
     POSITIONS: sortedByHierarchy(call.targetPositions).map(
       (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,
     ),

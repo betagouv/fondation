@@ -824,16 +824,35 @@ describe('the title of the page of a call', () => {
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { targetCourts: [{ type: 'JUDICIAL_COURT' }], targetPositions: [], type: 'SPECIFIC' },
+      { targetCourts: [{ label: 'Tribunal judiciaire de Tarbes' }], targetPositions: [], type: 'SPECIFIC' },
       'Président de tribunal judiciaire',
     ],
     [
       {
-        targetCourts: [{ type: 'JUDICIAL_COURT' }, { type: 'COURT_OF_APPEAL' }],
+        targetCourts: [
+          { label: 'Tribunal judiciaire de Tarbes' },
+          { label: "Cour d'appel de Lyon" },
+          { label: 'Tribunal judiciaire de Grasse' },
+        ],
         targetPositions: [],
         type: 'SPECIFIC',
       },
       "Premier président de cour d'appel et président de tribunal judiciaire",
+    ],
+    [
+      {
+        targetCourts: [
+          { label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon" },
+          { label: 'Tribunal de première instance de Nouméa' },
+        ],
+        targetPositions: [],
+        type: 'SPECIFIC',
+      },
+      "Président de tribunal supérieur d'appel et président de tribunal de première instance",
+    ],
+    [
+      { targetCourts: [{ label: 'T1234' }], targetPositions: [], type: 'SPECIFIC' },
+      'Président de juridiction',
     ],
     [
       { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
