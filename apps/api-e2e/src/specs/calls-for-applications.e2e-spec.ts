@@ -552,12 +552,18 @@ test.describe('Calls for applications E2E', () => {
       },
       isEdited: false,
       pdfUrl: null,
+      headings: [
+        { label: 'Date limite', level: 2 },
+        { label: 'Signature', level: 3 },
+      ],
+      printedDates: ['date', 'deadline'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
       path: { callId: created.id },
       throwOnError: true,
     });
+    expect(documentHtml).toContain('Paris, le 20 novembre 2099');
     expect(documentHtml).toContain('15 janvier 2100');
   });
 
@@ -676,6 +682,36 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(documentHtml).toContain('<p>Texte réécrit</p>');
+  });
+
+  test('should generate again a text edited by hand once its call changes type', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: false, isOutdated: false });
   });
 
   test('should no longer be outdated once its text follows the call again', async ({ agent, expect }) => {

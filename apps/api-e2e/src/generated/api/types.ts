@@ -3682,6 +3682,10 @@ export type FoundCallForApplicationsDocumentDto = {
         month: number;
         day: number;
     };
+    headings: Array<{
+        label: string;
+        level: 2 | 3;
+    }>;
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;

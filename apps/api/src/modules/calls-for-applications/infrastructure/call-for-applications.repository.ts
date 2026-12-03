@@ -104,9 +104,9 @@ export class CallForApplicationsRepository {
     });
     if (count === 0) throw new NotFoundException();
     if (message.documentBackToDraft) await this.documentBackToDraft(message.id);
-    if (message.documentOutdated)
+    if (message.editedText !== 'KEPT')
       await this.db.tx.callForApplicationsDocument.update({
-        data: { outdated: true },
+        data: message.editedText === 'DISCARDED' ? { html: null, outdated: false } : { outdated: true },
         where: { callId: message.id },
       });
 

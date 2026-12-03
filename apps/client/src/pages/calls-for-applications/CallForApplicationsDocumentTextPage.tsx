@@ -186,6 +186,7 @@ export function CallForApplicationsDocumentTextPage() {
       {data && html.data ? (
         <div className="mx-auto w-full max-w-3xl min-w-0">
           <DocumentHtmlEditor
+            headings={data.headings}
             html={html.data}
             key={editorKey}
             onHtmlChange={onDraftChange}

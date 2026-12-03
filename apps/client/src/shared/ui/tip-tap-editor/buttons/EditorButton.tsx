@@ -10,25 +10,25 @@ type EditorButtonProps = {
   mark?: string;
   onClick: () => void;
   style?: CSSProperties;
-  title: string;
-} & Required<Pick<ButtonProps.WithIcon, 'iconId' | 'title'>>;
+} & (
+  | Required<Pick<ButtonProps.WithIcon, 'iconId' | 'title'>>
+  /** a text button where an icon would not say what it does */
+  | { label: string }
+);
 
 export function EditorButton(props: EditorButtonProps) {
-  const { attributes, disabled, mark, onClick, title, ...dsfrProps } = props;
+  const { attributes, disabled, mark, onClick, style } = props;
 
   const markPriority = useMarkPriority(mark, attributes);
   const isBlurred = useIsBlurred();
 
-  const isDisabled = isBlurred || disabled;
-
-  return (
-    <Button
-      disabled={isDisabled}
-      onClick={onClick}
-      priority={markPriority}
-      size="small"
-      title={title}
-      {...dsfrProps}
-    />
-  );
+  const common = {
+    disabled: isBlurred || disabled,
+    onClick,
+    priority: markPriority,
+    size: 'small',
+    style,
+  } as const;
+  if ('label' in props) return <Button {...common}>{props.label}</Button>;
+  return <Button {...common} iconId={props.iconId} title={props.title} />;
 }

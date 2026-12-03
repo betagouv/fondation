@@ -423,7 +423,7 @@ function changedFields(
   > = {
     COMMENT: { ...NO_VALUE, change: valueChangeOf(before.comment, after.comment, isSame) },
     DEADLINE: dates(before.deadline, after.deadline),
-    // the form of the call does not touch its document
+    // the form of the call does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: { ...NO_VALUE, change: listChangeOf(targets.adaptations) },
@@ -457,6 +457,24 @@ export class CallForApplicationsCreated {
   ) {}
 }
 
+const TEXT_DISCARDED: CallForApplicationsChangedField = {
+  ...NO_VALUE,
+  change: 'CHANGED',
+  field: 'DOCUMENT_TEXT',
+};
+
+export type EditedTextFate = 'KEPT' | 'OUTDATED' | 'DISCARDED';
+
+/** a text edited by hand stays as with a notice but not under the template of another type */
+function editedTextFateOf(change: {
+  isEdited: boolean;
+  printed: boolean;
+  typeChanged: boolean;
+}): EditedTextFate {
+  if (!change.isEdited || !change.printed) return 'KEPT';
+  return change.typeChanged ? 'DISCARDED' : 'OUTDATED';
+}
+
 export class CallForApplicationsUpdated {
   constructor(
     readonly adaptations: AddedAndRemoved<string>,
@@ -465,8 +483,8 @@ export class CallForApplicationsUpdated {
     readonly courts: AddedAndRemoved<string>,
     /** its pdf no longer matches the call */
     readonly documentBackToDraft: boolean,
-    /** its text edited by hand no longer matches the call */
-    readonly documentOutdated: boolean,
+    /** what becomes of its text edited by hand */
+    readonly editedText: EditedTextFate,
     readonly fields: readonly CallForApplicationsChangedField[],
     readonly id: string,
     readonly metadata: Metadata,
@@ -563,6 +581,8 @@ export class CallForApplications {
     });
     // the comment is not printed
     const printed = fields.some(({ field }) => field !== 'COMMENT');
+    const typeChanged = fields.some(({ field }) => field === 'TYPE');
+    const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
       this.#messages.push(
         new CallForApplicationsUpdated(
@@ -571,9 +591,8 @@ export class CallForApplications {
           courts,
           // a published call keeps the document its candidates read
           printed && this.status === 'UNPUBLISHED' && this.document?.status === 'VALIDATED',
-          // the text edited by hand stays as with a notice
-          printed && this.document?.isEdited === true,
-          fields,
+          editedText,
+          editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
           this.id,
           metadata,
           positions,

@@ -2,6 +2,7 @@ import { DateOnly } from '../../../utils/date-only';
 
 import {
   type CallForApplicationsStatus,
+  type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   PublishedCallLocked,
@@ -33,10 +34,17 @@ type Call = {
   id: string;
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
+  type: CallForApplicationsType;
 };
 type Document = { date: DateOnly; html: string | null; status: CallForApplicationsDocumentStatus };
 
-const CALL: Call = { deadline: DEADLINE, id: 'call', publishedOn: PUBLISHED_ON, status: 'UNPUBLISHED' };
+const CALL: Call = {
+  deadline: DEADLINE,
+  id: 'call',
+  publishedOn: PUBLISHED_ON,
+  status: 'UNPUBLISHED',
+  type: 'SPECIFIC',
+};
 const DRAFT: Document = { date: TODAY, html: null, status: 'DRAFT' };
 const DATES = { date: TODAY, deadline: DEADLINE, publishedOn: PUBLISHED_ON };
 
@@ -178,6 +186,16 @@ describe('CallForApplicationsDocument', () => {
       document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
 
       expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_DATE' }], html: undefined }]);
+    });
+
+    it('generates again the text of a general call whose date changes since its template prints it', () => {
+      const document = documentOf({ call: { type: 'GENERAL' }, document: { html: '<p>Texte</p>' } });
+
+      document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
+
+      expect(document.messages).toMatchObject([
+        { fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }], html: null },
+      ]);
     });
 
     it('refuses a published call', () => {

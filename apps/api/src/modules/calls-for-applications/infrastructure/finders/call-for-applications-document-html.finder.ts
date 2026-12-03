@@ -39,11 +39,13 @@ export class CallForApplicationsDocumentHtmlFinder {
     return {
       fileName: `${heading} - ${formatDate(date.toLocalStartOfDay(), 'dd-MM-yyyy')}.pdf`,
       html: callForApplicationsDocumentHtml({
+        date,
         deadline: DateOnly.fromUtcDate(row.deadline),
         edited: row.document.html,
         heading,
         president,
         title: callForApplicationsTitleOf(call),
+        type: call.type,
       }),
     };
   }

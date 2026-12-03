@@ -63,10 +63,14 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
     canEdit: true,
     canValidate: args.canValidate && !validated,
     date: { day: 2, month: 12, year: 2026 },
+    headings: [
+      { label: 'Date limite', level: 2 },
+      { label: 'Signature', level: 3 },
+    ],
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedDates: ['deadline'],
+    printedDates: ['date', 'deadline'],
     status: STATUSES[args.status],
     trace: {
       generated: { at: '2026-12-02T09:12:00.000Z', by: STORY_AUTHORS.sg },
@@ -142,7 +146,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Modifier les métadonnées génère à nouveau le texte. Un texte réécrit reste tel quel quand l'appel change, et un bandeau propose alors de mettre à jour le document.",
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme.",
       },
     },
     layout: 'fullscreen',

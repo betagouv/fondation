@@ -15,9 +15,10 @@ import {
   canValidateDocument,
   DOCUMENT_ACTIONS,
   documentTraceOf,
-  PRINTED_DATES,
+  printedDatesOf,
 } from '../../domain/call-for-applications-document';
 import { callForApplicationsDocumentStatusSchema } from '../call-for-applications.dto';
+import { CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS } from '../document/call-for-applications-document.html';
 
 @Injectable()
 export class FindCallForApplicationsDocumentQuery {
@@ -35,6 +36,7 @@ export class FindCallForApplicationsDocumentQuery {
       select: {
         document: { select: { date: true, html: true, outdated: true, pdfId: true } },
         status: true,
+        type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },
     });
@@ -68,10 +70,11 @@ export class FindCallForApplicationsDocumentQuery {
         isAdmin: query.actor.isAdmin,
       }),
       date: DateOnly.fromUtcDate(call.document.date).toJson(),
+      headings: [...CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS[call.type]],
       isEdited: call.document.html !== null,
       isOutdated: call.document.outdated,
       pdfUrl: pdfUrl?.toString() ?? null,
-      printedDates: [...PRINTED_DATES],
+      printedDates: [...printedDatesOf(call.type)],
       status: callForApplicationsDocumentStatusOf(document.status),
       trace: {
         generated: traced(trace.generated),
@@ -89,6 +92,8 @@ export class FoundCallForApplicationsDocumentDto extends createZodDto(
     canEdit: z.boolean(),
     canValidate: z.boolean(),
     date: dateOnlyJsonSchema,
+    /** the headings the template styles that the editor offers */
+    headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
     isEdited: z.boolean(),
     isOutdated: z.boolean(),
     pdfUrl: z.url().nullable(),
