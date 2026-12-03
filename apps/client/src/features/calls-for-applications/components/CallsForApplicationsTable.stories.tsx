@@ -56,6 +56,7 @@ function call(
     | 'changeNeedsConfirmation'
     | 'comment'
     | 'guidelinesAdaptations'
+    | 'guidelinesAdaptedPositions'
     | 'lastUpdate'
     | 'profiledPositions'
     | 'targetCourts'
@@ -70,6 +71,7 @@ function call(
         | 'changeNeedsConfirmation'
         | 'comment'
         | 'guidelinesAdaptations'
+        | 'guidelinesAdaptedPositions'
         | 'lastUpdate'
         | 'profiledPositions'
         | 'targetCourts'
@@ -84,6 +86,7 @@ function call(
     changeNeedsConfirmation: false,
     comment: null,
     guidelinesAdaptations: [],
+    guidelinesAdaptedPositions: [],
     lastUpdate: null,
     profiledPositions: [],
     targetCourts: [],
@@ -117,6 +120,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 31, month: 1, year: 2027 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [
         updated('2026-11-25T10:00:00.000Z', ME, [
           changed(ADDED, 'le président de chambre aux postes cibles'),
@@ -134,6 +138,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         },
       ],
       publishedOn: { day: 5, month: 1, year: 2027 },
+      remindsGuidelinesAdaptation: false,
       status: UNPUBLISHED,
       targetLabel: 'Premier président, Président de chambre et Conseiller',
       targetPositions: [
@@ -153,7 +158,9 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 22, month: 1, year: 2027 },
       deletionRefusal: null,
       document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+      documentMetadataRequired: true,
       guidelinesAdaptations: [COURTS['TJ  AUCH']],
+      guidelinesAdaptedPositions: [],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
           changed(ADDED, "le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion"),
@@ -180,6 +187,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       id: 'call-specific',
       lastUpdate: { at: '2026-11-26T09:00:00.000Z', by: ME },
       publishedOn: { day: 2, month: 1, year: 2027 },
+      remindsGuidelinesAdaptation: false,
       status: UNPUBLISHED,
       targetCourts: [
         COURTS['CA  AGEN'],
@@ -202,9 +210,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: null,
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [created('2026-11-20T09:30:00.000Z', ME)],
       id: 'call-draft',
       publishedOn: null,
+      remindsGuidelinesAdaptation: false,
       status: UNPUBLISHED,
     }),
     call({
@@ -218,6 +228,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: 'Document validé par le SG le 03/12/2026',
       },
+      documentMetadataRequired: true,
       history: [
         updated('2026-11-10T14:00:00.000Z', PAUL, [
           changed(CHANGED, "le type d'appel de Spécifique en Général"),
@@ -232,6 +243,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       id: 'call-retyped',
       lastUpdate: { at: '2026-11-10T14:00:00.000Z', by: PAUL },
       publishedOn: { day: 1, month: 12, year: 2026 },
+      remindsGuidelinesAdaptation: false,
       status: UNPUBLISHED,
     }),
     call({
@@ -242,9 +254,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 20, month: 12, year: 2026 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
       id: 'call-published',
       publishedOn: { day: 15, month: 11, year: 2026 },
+      remindsGuidelinesAdaptation: false,
       status: PUBLISHED,
     }),
   ],
@@ -257,6 +271,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 15, month: 11, year: 2026 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [
         updated('2026-10-10T09:00:00.000Z', null, [changed(REMOVED, 'le commentaire')]),
         created('2026-10-02T14:00:00.000Z', null),
@@ -264,6 +279,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       id: 'call-past-general',
       lastUpdate: { at: '2026-10-10T09:00:00.000Z', by: null },
       publishedOn: { day: 15, month: 10, year: 2026 },
+      remindsGuidelinesAdaptation: false,
       status: PUBLISHED,
     }),
     call({
@@ -274,6 +290,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 30, month: 9, year: 2026 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [
         updated('2026-09-03T10:00:00.000Z', PAUL, [
           changed(REMOVED, 'le tribunal judiciaire de Créteil des juridictions cibles'),
@@ -283,6 +300,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       id: 'call-past-specific',
       lastUpdate: { at: '2026-09-03T10:00:00.000Z', by: PAUL },
       publishedOn: { day: 10, month: 9, year: 2026 },
+      remindsGuidelinesAdaptation: false,
       status: PUBLISHED,
       targetCourts: [COURTS['TJ  PARIS']],
       targetLabel: COURTS['TJ  PARIS'].label,
@@ -297,6 +315,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 30, month: 6, year: 2026 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       history: [
         // a change journaled before the values were: no date and no detail
         updated('2026-06-10T10:00:00.000Z', HELENE, [changed(CHANGED, 'la date limite')]),
@@ -305,6 +324,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       id: 'call-past-ccass',
       lastUpdate: { at: '2026-06-10T10:00:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 6, year: 2026 },
+      remindsGuidelinesAdaptation: false,
       status: PUBLISHED,
       targetLabel: 'Conseiller référendaire',
       targetPositions: [{ id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' }],

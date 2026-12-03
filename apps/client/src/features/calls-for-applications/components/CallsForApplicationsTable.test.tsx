@@ -111,12 +111,15 @@ describe('CallsForApplicationsTable', () => {
           deadline: null,
           deletionRefusal: null,
           document: null,
+          documentMetadataRequired: false,
           guidelinesAdaptations: [courts[0]!],
+          guidelinesAdaptedPositions: [],
           history: [],
           id: 'call',
           lastUpdate: null,
           profiledPositions: [],
           publishedOn: null,
+          remindsGuidelinesAdaptation: false,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
           targetCourts: courts,
           targetLabel: 'Tribunal judiciaire 1, Tribunal judiciaire 2, Tribunal judiciaire 3 et 4 autres',
@@ -141,9 +144,10 @@ describe('CallsForApplicationsTable', () => {
     expect(tags[0]).toHaveTextContent('LDG');
   });
 
-  it('gives in the badge of each profiled position its precision', async () => {
+  it('gives in the badge of each profiled position its precision and marks a position whose guidelines are adapted', async () => {
     const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
     const auditor = { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } as const;
+    const firstPresident = { id: 'FIRST_PRESIDENT', label: 'Premier président' } as const;
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
@@ -156,7 +160,9 @@ describe('CallsForApplicationsTable', () => {
           deadline: null,
           deletionRefusal: null,
           document: null,
+          documentMetadataRequired: false,
           guidelinesAdaptations: [],
+          guidelinesAdaptedPositions: [firstPresident],
           history: [],
           id: 'call',
           lastUpdate: null,
@@ -173,10 +179,11 @@ describe('CallsForApplicationsTable', () => {
             },
           ],
           publishedOn: null,
+          remindsGuidelinesAdaptation: false,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
           targetCourts: [],
-          targetLabel: 'Conseiller et Auditeur 1er grade',
-          targetPositions: [counsellor, auditor],
+          targetLabel: 'Premier président, Conseiller et Auditeur 1er grade',
+          targetPositions: [firstPresident, counsellor, auditor],
           type: { id: 'CCASS', label: 'Cour de cassation' },
           typeInSentence: 'de la Cour de cassation',
         },
@@ -189,6 +196,10 @@ describe('CallsForApplicationsTable', () => {
 
     expect(counsellorTag).toHaveTextContent('Profilé chargé de mission à la première présidence');
     expect(auditorTag).toHaveTextContent('Profilé Précision à renseigner');
+    expect(screen.getByText('Premier président').closest('li')).toHaveTextContent(
+      'Lignes directrices de gestion adaptées',
+    );
+    expect(counsellorTag).not.toHaveTextContent('Lignes directrices de gestion adaptées');
   });
 
   it('marks only the calls that have a comment', async () => {
@@ -201,11 +212,14 @@ describe('CallsForApplicationsTable', () => {
       deadline: null,
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       guidelinesAdaptations: [],
+      guidelinesAdaptedPositions: [],
       history: [],
       lastUpdate: null,
       profiledPositions: [],
       publishedOn: null,
+      remindsGuidelinesAdaptation: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -235,12 +249,15 @@ describe('CallsForApplicationsTable', () => {
       deadline: null,
       deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
       document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+      documentMetadataRequired: true,
       guidelinesAdaptations: [],
+      guidelinesAdaptedPositions: [],
       history: [],
       id: 'validated',
       lastUpdate: null,
       profiledPositions: [],
       publishedOn: null,
+      remindsGuidelinesAdaptation: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetLabel: "Cours d'appel et tribunaux judiciaires",

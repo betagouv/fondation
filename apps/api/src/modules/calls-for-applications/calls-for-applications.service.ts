@@ -13,6 +13,7 @@ import {
   type CallForApplicationsType,
   type ProfiledPosition,
 } from './domain/call-for-applications';
+import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
@@ -64,6 +65,7 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
+    guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
     profiledPositions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
@@ -130,7 +132,9 @@ export class CallsForApplicationsService {
     callId: string;
     date: DateOnly;
     deadline: DateOnly | null;
+    precisions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
+    signatory: CallForApplicationsSignatory | null;
   }): Promise<void> {
     const { actor, callId, ...metadata } = command;
     const document = await this.documents.find({ callId });
@@ -164,6 +168,7 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
+    guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
     profiledPositions: readonly ProfiledPosition[];
     id: string;
     publishedOn: DateOnly | null;
@@ -183,7 +188,9 @@ export class CallsForApplicationsService {
     callId: string;
     date: DateOnly;
     deadline: DateOnly | null;
+    precisions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
+    signatory: CallForApplicationsSignatory | null;
   }): Promise<void> {
     const { actor, callId, ...update } = command;
     const document = await this.documents.find({ callId });

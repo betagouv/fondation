@@ -37,6 +37,7 @@ const DRAFT: FoundCallForApplicationsDocumentDto = {
   isOutdated: false,
   pdfUrl: null,
   printedDates: ['deadline'],
+  signatory: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },
 };

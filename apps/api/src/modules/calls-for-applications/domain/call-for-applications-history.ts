@@ -30,6 +30,7 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
   DEADLINE: always('la date limite'),
   DOCUMENT_DATE: always('la date du document'),
+  DOCUMENT_SIGNATORY: always('le signataire du document'),
   DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
   POSITION_PRECISION: always('la précision des postes profilés'),
@@ -54,30 +55,25 @@ function valuesOf(changed: CallForApplicationsChangedField): string {
 /** beyond this count the history names the courts or the positions in a tooltip rather than in its sentence */
 const NAMED_ITEMS_MAX = 3;
 
-/** the words of a list field once its items are named: "aux juridictions cibles" */
+/** the words of a list field once its items are named ("aux juridictions cibles") or counted ("5 juridictions cibles") */
 const LIST_WORDS: Partial<
-  Record<CallForApplicationsField, { added: string; count: string; removed: string }>
+  Record<CallForApplicationsField, { added: string; counted: string; removed: string }>
 > = {
   GUIDELINES_ADAPTATION: {
     added: "à l'adaptation aux lignes directrices de gestion",
-    count: "juridictions pour l'adaptation aux lignes directrices de gestion",
+    counted: "pour l'adaptation aux lignes directrices de gestion",
     removed: "de l'adaptation aux lignes directrices de gestion",
   },
-  PROFILED_POSITIONS: {
-    added: 'aux postes profilés',
-    count: 'postes profilés',
-    removed: 'des postes profilés',
-  },
-  TARGET_COURTS: {
-    added: 'aux juridictions cibles',
-    count: 'juridictions cibles',
-    removed: 'des juridictions cibles',
-  },
-  TARGET_POSITIONS: { added: 'aux postes cibles', count: 'postes cibles', removed: 'des postes cibles' },
+  PROFILED_POSITIONS: { added: 'aux postes profilés', counted: 'profilés', removed: 'des postes profilés' },
+  TARGET_COURTS: { added: 'aux juridictions cibles', counted: 'cibles', removed: 'des juridictions cibles' },
+  TARGET_POSITIONS: { added: 'aux postes cibles', counted: 'cibles', removed: 'des postes cibles' },
 };
 
+/** a counted list names what it counts */
+const COUNTED_NOUNS = { COURT: 'juridictions', POSITION: 'postes' } as const;
+
 /** a court or a position the change journaled */
-export type ChangedItem = { label: string };
+export type ChangedItem = { kind: keyof typeof COUNTED_NOUNS; label: string };
 
 /** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a court of appeal is the only feminine) */
 function inSentence({ label }: ChangedItem): string {
@@ -111,7 +107,7 @@ type HistoryEntry = {
   change: { id: CallForApplicationsFieldChange; label: string };
   label: string;
   /** the courts or the positions too many to name in the sentence */
-  targets: ChangedItem[] | null;
+  targets: { label: string }[] | null;
 };
 
 export type ChangedItems = AddedAndRemoved<ChangedItem> & { changed: readonly ChangedItem[] };
@@ -122,7 +118,7 @@ type Pending = {
   change: CallForApplicationsFieldChange;
   labels: string[];
   shared: boolean;
-  targets: ChangedItem[] | null;
+  targets: { label: string }[] | null;
 };
 
 /** the changes of an update as the history reads them: each gesture on a list stands alone so that its items stay
@@ -167,12 +163,14 @@ export function callForApplicationsHistoryChangesOf(
       for (const [gesture, items, fieldWords] of gestures) {
         if (items.length === 0) continue;
         const counted = items.length > NAMED_ITEMS_MAX;
-        const named = counted ? `${items.length} ${words.count}` : LIST_FORMAT.format(items.map(inSentence));
+        const named = counted
+          ? `${items.length} ${COUNTED_NOUNS[items[0]!.kind]} ${words.counted}`
+          : LIST_FORMAT.format(items.map(inSentence));
         pending.push({
           change: gesture,
           labels: [both || counted ? named : `${named} ${fieldWords}`],
           shared: false,
-          targets: counted ? [...items] : null,
+          targets: counted ? items.map(({ label }) => ({ label })) : null,
         });
       }
       continue;

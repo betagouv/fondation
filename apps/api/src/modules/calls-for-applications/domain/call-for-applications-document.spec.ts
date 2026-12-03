@@ -5,12 +5,14 @@ import {
   type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  PrecisionRequired,
   PublishedCallLocked,
 } from './call-for-applications';
 import {
   CallForApplicationsDocument,
   CallForApplicationsDocumentDeleted,
   type CallForApplicationsDocumentStatus,
+  type CallForApplicationsSignatory,
   callForApplicationsDocumentSummaryOf,
   canGenerateDocument,
   CallForApplicationsDocumentValidated,
@@ -20,6 +22,9 @@ import {
   DocumentValidationRefused,
   MissingDocument,
   PastCallDocument,
+  SignatoryRefused,
+  signatoryChoicesOf,
+  signatoryOf,
 } from './call-for-applications-document';
 
 const TODAY = new DateOnly(2026, 12, 2);
@@ -32,21 +37,35 @@ const ADMIN = { duty: null, id: 'admin', isAdmin: true } as const;
 type Call = {
   deadline: DateOnly | null;
   id: string;
+  profiledPositions: readonly { position: 'COUNSELLOR'; precision: string | null }[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
   type: CallForApplicationsType;
 };
-type Document = { date: DateOnly; html: string | null; status: CallForApplicationsDocumentStatus };
+type Document = {
+  date: DateOnly;
+  html: string | null;
+  signatory: CallForApplicationsSignatory;
+  status: CallForApplicationsDocumentStatus;
+};
 
 const CALL: Call = {
   deadline: DEADLINE,
   id: 'call',
+  profiledPositions: [],
   publishedOn: PUBLISHED_ON,
   status: 'UNPUBLISHED',
   type: 'SPECIFIC',
 };
-const DRAFT: Document = { date: TODAY, html: null, status: 'DRAFT' };
-const DATES = { date: TODAY, deadline: DEADLINE, publishedOn: PUBLISHED_ON };
+const DRAFT: Document = { date: TODAY, html: null, signatory: 'PRESIDENT_SIEGE', status: 'DRAFT' };
+const DATES = { date: TODAY, deadline: DEADLINE, precisions: [], publishedOn: PUBLISHED_ON, signatory: null };
+const METADATA = {
+  date: TODAY,
+  deadline: DEADLINE,
+  profiledPositions: [],
+  publishedOn: PUBLISHED_ON,
+  signatory: 'PRESIDENT_SIEGE',
+};
 
 function documentOf(props: { call?: Partial<Call>; document?: Partial<Document> | null }) {
   return CallForApplicationsDocument.from({
@@ -68,6 +87,33 @@ describe('canGenerateDocument', () => {
   );
 });
 
+describe('signatoryOf', () => {
+  it.each([
+    { chosen: 'DEPUTY_PRESIDENT_SIEGE', expected: 'DEPUTY_PRESIDENT_SIEGE', type: 'CCASS' },
+    { chosen: 'DEPUTY_PRESIDENT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'SPECIFIC' },
+    { chosen: 'PRESIDENT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'GENERAL' },
+  ] as const)('signs a $type call by $expected for $chosen', ({ chosen, expected, type }) => {
+    expect(signatoryOf(type, chosen)).toBe(expected);
+  });
+});
+
+describe('signatoryChoicesOf', () => {
+  it('offers both titles of a call of the Cour de cassation with the president first even without a holder', () => {
+    expect(
+      signatoryChoicesOf('CCASS', [
+        { label: 'Paul MARTIN, président de chambre', title: 'DEPUTY_PRESIDENT_SIEGE' },
+      ]),
+    ).toEqual([
+      { id: 'PRESIDENT_SIEGE', label: "Président de la formation du siège : aucun compte n'a ce titre" },
+      { id: 'DEPUTY_PRESIDENT_SIEGE', label: 'Paul MARTIN, président de chambre' },
+    ]);
+  });
+
+  it('offers no choice for another call', () => {
+    expect(signatoryChoicesOf('GENERAL', [{ label: 'Claire DUPONT', title: 'PRESIDENT_SIEGE' }])).toEqual([]);
+  });
+});
+
 describe('CallForApplicationsDocument', () => {
   describe('generate', () => {
     it('confirms the dates of the call that the document prints', () => {
@@ -79,7 +125,7 @@ describe('CallForApplicationsDocument', () => {
         {
           authorId: 'agent',
           fields: [{ ...NO_TYPE, change: 'ADDED', dateAfter: DEADLINE, dateBefore: null, field: 'DEADLINE' }],
-          metadata: DATES,
+          metadata: METADATA,
         },
       ]);
     });
@@ -111,7 +157,9 @@ describe('CallForApplicationsDocument', () => {
         actor: AGENT,
         date: TODAY,
         deadline: TODAY,
+        precisions: [],
         publishedOn: new DateOnly(2026, 11, 20),
+        signatory: null,
         today: TODAY,
       });
 
@@ -124,7 +172,9 @@ describe('CallForApplicationsDocument', () => {
           actor: AGENT,
           date: TODAY,
           deadline: new DateOnly(2026, 12, 1),
+          precisions: [],
           publishedOn: new DateOnly(2026, 11, 20),
+          signatory: null,
           today: TODAY,
         }),
       ).toThrow(PastCallDocument);
@@ -144,6 +194,77 @@ describe('CallForApplicationsDocument', () => {
       expect(() => documentOf({}).generate({ ...DATES, actor: AGENT, today: TODAY })).toThrow(
         DocumentAlreadyGenerated,
       );
+    });
+
+    it('requires the precision of each profiled position since the document prints it', () => {
+      const document = documentOf({
+        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+        document: null,
+      });
+
+      expect(() =>
+        document.generate({
+          ...DATES,
+          actor: AGENT,
+          precisions: [{ position: 'COUNSELLOR', precision: '  ' }],
+          today: TODAY,
+        }),
+      ).toThrow(PrecisionRequired);
+    });
+
+    it('confirms the precision typed for a profiled position as that of the call', () => {
+      const document = documentOf({
+        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+        document: null,
+      });
+
+      document.generate({
+        ...DATES,
+        actor: AGENT,
+        precisions: [{ position: 'COUNSELLOR', precision: ' chargé de mission ' }],
+        today: TODAY,
+      });
+
+      expect(document.messages).toMatchObject([
+        {
+          fields: [{ field: 'POSITION_PRECISION' }],
+          metadata: { profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }] },
+          precisions: [{ change: 'ADDED', position: 'COUNSELLOR' }],
+        },
+      ]);
+    });
+
+    it('keeps the precision a profiled position already has', () => {
+      const document = documentOf({
+        call: {
+          profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
+          type: 'CCASS',
+        },
+        document: null,
+      });
+
+      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+
+      expect(document.messages).toMatchObject([{ fields: [], precisions: [] }]);
+    });
+
+    it('lets the deputy of the president sign a call of the Cour de cassation', () => {
+      const document = documentOf({ call: { type: 'CCASS' }, document: null });
+
+      document.generate({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE', today: TODAY });
+
+      expect(document.messages).toMatchObject([{ metadata: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } }]);
+    });
+
+    it('refuses the deputy of the president for another call', () => {
+      expect(() =>
+        documentOf({ document: null }).generate({
+          ...DATES,
+          actor: AGENT,
+          signatory: 'DEPUTY_PRESIDENT_SIEGE',
+          today: TODAY,
+        }),
+      ).toThrow(SignatoryRefused);
     });
   });
 
@@ -181,14 +302,14 @@ describe('CallForApplicationsDocument', () => {
     });
 
     it('keeps a text edited by hand when a date it does not print changes', () => {
-      const document = documentOf({ call: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
+      document.update({ ...DATES, actor: AGENT, publishedOn: new DateOnly(2026, 12, 8) });
 
-      expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_DATE' }], html: undefined }]);
+      expect(document.messages).toMatchObject([{ fields: [{ field: 'PUBLISHED_ON' }], html: undefined }]);
     });
 
-    it.each(['GENERAL', 'SPECIFIC'] as const)(
+    it.each(['CCASS', 'GENERAL', 'SPECIFIC'] as const)(
       'generates again the text of a %s call whose date changes since its template prints it',
       (type) => {
         const document = documentOf({ call: { type }, document: { html: '<p>Texte</p>' } });
@@ -200,6 +321,52 @@ describe('CallForApplicationsDocument', () => {
         ]);
       },
     );
+
+    it('generates again a text edited by hand once its signatory changes', () => {
+      const document = documentOf({ call: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
+
+      document.update({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE' });
+
+      expect(document.messages).toMatchObject([
+        {
+          fields: [{ field: 'DOCUMENT_SIGNATORY' }, { field: 'DOCUMENT_TEXT' }],
+          html: null,
+          metadata: { signatory: 'DEPUTY_PRESIDENT_SIEGE' },
+        },
+      ]);
+    });
+
+    it('generates again a text edited by hand once a precision it prints changes', () => {
+      const document = documentOf({
+        call: {
+          profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
+          type: 'CCASS',
+        },
+        document: { html: '<p>Texte</p>' },
+      });
+
+      document.update({
+        ...DATES,
+        actor: AGENT,
+        precisions: [{ position: 'COUNSELLOR', precision: 'affecté au service de documentation' }],
+      });
+
+      expect(document.messages).toMatchObject([
+        {
+          fields: [{ field: 'POSITION_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
+          html: null,
+          precisions: [{ change: 'CHANGED', position: 'COUNSELLOR' }],
+        },
+      ]);
+    });
+
+    it('keeps the history quiet for a deputy kept by a call no longer of the Cour de cassation', () => {
+      const document = documentOf({ document: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } });
+
+      document.update({ ...DATES, actor: AGENT });
+
+      expect(document.messages).toEqual([]);
+    });
 
     it('refuses a published call', () => {
       expect(() => documentOf({ call: { status: 'PUBLISHED' } }).update({ ...DATES, actor: ADMIN })).toThrow(
@@ -221,8 +388,18 @@ describe('CallForApplicationsDocument', () => {
       document.editText({ actor: AGENT, html: '<p>Texte</p>' });
 
       expect(document.messages).toMatchObject([
-        { fields: [{ field: 'DOCUMENT_TEXT' }], html: '<p>Texte</p>', metadata: DATES },
+        { fields: [{ field: 'DOCUMENT_TEXT' }], html: '<p>Texte</p>', metadata: METADATA },
       ]);
+    });
+
+    it('records the text of a call whose profiled position lost its precision since', () => {
+      const document = documentOf({
+        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+      });
+
+      document.editText({ actor: AGENT, html: '<p>Texte</p>' });
+
+      expect(document.messages).toMatchObject([{ html: '<p>Texte</p>', precisions: [] }]);
     });
 
     it('lets the text follow the call again', () => {

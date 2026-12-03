@@ -2,6 +2,8 @@ import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
 import agendaCss from './__fixtures__/agenda.css?raw';
 import agendaMain from './__fixtures__/agenda.main.html?raw';
+import callForApplicationsCourtOfCassationProfiledMain from './__fixtures__/call-for-applications-court-of-cassation-profiled.main.html?raw';
+import callForApplicationsCourtOfCassationMain from './__fixtures__/call-for-applications-court-of-cassation.main.html?raw';
 import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
 import callForApplicationsSpecificSeveralPostsMain from './__fixtures__/call-for-applications-specific-several-posts.main.html?raw';
 import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
@@ -34,6 +36,8 @@ export function agendaDocument(): string {
 }
 
 const CALL_FOR_APPLICATIONS_MAINS = {
+  COURT_OF_CASSATION: callForApplicationsCourtOfCassationMain,
+  COURT_OF_CASSATION_PROFILED: callForApplicationsCourtOfCassationProfiledMain,
   GENERAL: callForApplicationsMain,
   SPECIFIC_ONE_POST: callForApplicationsSpecificOnePostMain,
   SPECIFIC_SEVERAL_POSTS: callForApplicationsSpecificSeveralPostsMain,

@@ -80,6 +80,9 @@ function completeOf(
   if (pick === 'COURTS' && targetCourts.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
   const guidelinesAdaptations = targetCourts.filter((id) => draft.guidelinesAdaptations?.includes(id));
+  const guidelinesAdaptedPositions = targetPositions.filter((id) =>
+    draft.guidelinesAdaptedPositions?.includes(id),
+  );
   const profiledPositions = targetPositions
     .flatMap((id) => draft.profiledPositions?.filter(({ position }) => position === id) ?? [])
     .map(({ position, precision }) => ({ position, precision: precision?.trim() || null }));
@@ -88,6 +91,7 @@ function completeOf(
     comment: draft.comment?.trim() || null,
     deadline: draft.deadline || null,
     guidelinesAdaptations,
+    guidelinesAdaptedPositions,
     profiledPositions,
     publishedOn: draft.publishedOn || null,
     targetCourts,
@@ -155,6 +159,8 @@ function TargetCourtsFields(props: {
 function CallForApplicationsFields(props: {
   draft: Draft;
   form: FoundCallForApplicationsFormDto;
+  /** the document of the call prints its dates and its precisions */
+  metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedCourts: CallForApplications['targetCourts'];
 }) {
@@ -165,6 +171,7 @@ function CallForApplicationsFields(props: {
     max: form.dateRange.max,
     min: form.dateRange.min,
     onChange: (event: { target: { value: string } }) => onChange({ [field]: event.target.value }),
+    required: props.metadataRequired,
     type: 'date' as const,
     value: draft[field] ?? '',
   });
@@ -208,9 +215,11 @@ function CallForApplicationsFields(props: {
       )}
       {type?.targetPick === 'POSITIONS' && (
         <TargetPositionsPicker
+          adapted={draft.guidelinesAdaptedPositions ?? []}
           checked={draft.targetPositions ?? []}
           form={form}
           onChange={onChange}
+          precisionRequired={props.metadataRequired}
           profiled={draft.profiledPositions ?? []}
         />
       )}
@@ -221,12 +230,22 @@ function CallForApplicationsFields(props: {
         <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
           <Input
             className="fr-mb-0"
-            label={<FormattedMessage defaultMessage="Date de publication" />}
+            label={
+              <>
+                <FormattedMessage defaultMessage="Date de publication" />
+                {props.metadataRequired && <RequiredLabel />}
+              </>
+            }
             nativeInputProps={dateInput('publishedOn')}
           />
           <Input
             className="fr-mb-0"
-            label={<FormattedMessage defaultMessage="Date limite" />}
+            label={
+              <>
+                <FormattedMessage defaultMessage="Date limite" />
+                {props.metadataRequired && <RequiredLabel />}
+              </>
+            }
             nativeInputProps={{ ...dateInput('deadline'), min: draft.publishedOn || form.dateRange.min }}
           />
         </div>
@@ -255,6 +274,7 @@ function draftOf(call: CallForApplications): Draft {
     comment: call.comment ?? '',
     deadline: dateOnlyToIso(call.deadline) ?? '',
     guidelinesAdaptations: call.guidelinesAdaptations.map(({ id }) => id),
+    guidelinesAdaptedPositions: call.guidelinesAdaptedPositions.map(({ id }) => id),
     profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
       position: position.id,
       precision,
@@ -360,6 +380,7 @@ export function CallForApplicationsModal(props: {
           <CallForApplicationsFields
             draft={shown}
             form={form.data}
+            metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
             savedCourts={savedCourts}
           />

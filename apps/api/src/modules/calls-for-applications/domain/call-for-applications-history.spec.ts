@@ -1,27 +1,32 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import type { CallForApplicationsChangedField } from './call-for-applications';
-import { callForApplicationsHistoryChangesOf, lastUpdateOf } from './call-for-applications-history';
+import {
+  type ChangedItem,
+  callForApplicationsHistoryChangesOf,
+  lastUpdateOf,
+} from './call-for-applications-history';
 
 const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
 type Field = Partial<CallForApplicationsChangedField> & {
   added?: string[];
   changed?: string[];
+  kind?: ChangedItem['kind'];
   removed?: string[];
 };
 
 function changesOf(...fields: Field[]) {
   return callForApplicationsHistoryChangesOf(
-    fields.map(({ added = [], changed: modified = [], removed = [], ...changed }) => ({
+    fields.map(({ added = [], changed: modified = [], kind = 'COURT', removed = [], ...changed }) => ({
       ...NO_VALUE,
       change: 'CHANGED',
       field: 'DEADLINE',
       ...changed,
       items: {
-        added: added.map((label) => ({ label })),
-        changed: modified.map((label) => ({ label })),
-        removed: removed.map((label) => ({ label })),
+        added: added.map((label) => ({ kind, label })),
+        changed: modified.map((label) => ({ kind, label })),
+        removed: removed.map((label) => ({ kind, label })),
       },
     })),
   );
@@ -143,6 +148,15 @@ describe('callForApplicationsHistoryChangesOf', () => {
     expect(sentenceOf({ change: 'ADDED', field: 'TARGET_COURTS', added: ['A', 'B', 'C', 'D', 'E'] })).toBe(
       'ajouté 5 juridictions cibles',
     );
+  });
+
+  it.each([
+    ['COURT', "ajouté 4 juridictions pour l'adaptation aux lignes directrices de gestion"],
+    ['POSITION', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
+  ] as const)('counts the adapted items of a gesture beyond three as %s', (kind, sentence) => {
+    expect(
+      sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ['A', 'B', 'C', 'D'], kind }),
+    ).toBe(sentence);
   });
 
   it('elides the article of a position', () => {

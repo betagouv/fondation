@@ -217,6 +217,7 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'DEADLINE',
   'COMMENT',
   'DOCUMENT_DATE',
+  'DOCUMENT_SIGNATORY',
   'DOCUMENT_TEXT',
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
@@ -264,6 +265,8 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
 export class DeadlineBeforePublication extends Error {}
 /** the document of a call prints both its dates */
 export class DocumentDatesRequired extends Error {}
+/** the document of a call prints the precision of each profiled position */
+export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
 export class PublishedCallLocked extends Error {}
@@ -278,6 +281,8 @@ type Metadata = {
   deadline: DateOnly | null;
   /** the targeted courts for which a specific call waives the time on the current post the management guidelines ask */
   guidelinesAdaptations: readonly string[];
+  /** the targeted positions for which a call of the Cour de cassation adapts the guidelines */
+  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   profiledPositions: readonly ProfiledPosition[];
   publishedOn: DateOnly | null;
   /** the ids of the courts in the referential */
@@ -295,6 +300,24 @@ type KnownCourts = { knownCourts: ReadonlyMap<string, KnownCourt> };
 /** a published call is already read by the magistrats */
 export function changeNeedsConfirmation(call: { status: CallForApplicationsStatus }): boolean {
   return call.status === 'PUBLISHED';
+}
+
+/** a document prints the dates of its call and the precision of each profiled position */
+export function documentMetadataRequired(call: { document: Pick<DocumentState, 'status'> | null }): boolean {
+  return call.document !== null;
+}
+
+/** a call that may adapt the guidelines but adapts none is checked before its document is generated */
+export function remindsGuidelinesAdaptation(call: {
+  guidelinesAdaptations: readonly unknown[];
+  guidelinesAdaptedPositions: readonly unknown[];
+  type: CallForApplicationsType;
+}): boolean {
+  return (
+    call.type !== 'GENERAL' &&
+    call.guidelinesAdaptations.length === 0 &&
+    call.guidelinesAdaptedPositions.length === 0
+  );
 }
 
 /** once published, only an administrator may still change or delete a call */
@@ -343,6 +366,9 @@ function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCou
   const guidelinesAdaptations = uniqueCourts(metadata.guidelinesAdaptations).filter((court) =>
     targetCourts.includes(court),
   );
+  const guidelinesAdaptedPositions = sortedByHierarchy(metadata.guidelinesAdaptedPositions).filter(
+    (position) => targetPositions.includes(position),
+  );
 
   const profiledPositions = profiledInHierarchy(metadata.profiledPositions)
     .filter(({ position }) => targetPositions.includes(position))
@@ -354,6 +380,7 @@ function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCou
     ...metadata,
     comment: metadata.comment?.trim() || null,
     guidelinesAdaptations,
+    guidelinesAdaptedPositions,
     profiledPositions,
     targetCourts,
     targetPositions,
@@ -382,7 +409,7 @@ const NO_VALUE: ChangedValues = { dateAfter: null, dateBefore: null, typeAfter: 
 export type PrecisionChange = { change: CallForApplicationsFieldChange; position: CourtOfCassationPosition };
 
 /** a position profiled with its precision adds it while a position no longer profiled says nothing of its precision */
-function precisionChangesOf(
+export function precisionChangesOf(
   before: readonly ProfiledPosition[],
   after: readonly ProfiledPosition[],
 ): PrecisionChange[] {
@@ -398,6 +425,7 @@ function changedFields(
   after: Metadata,
   targets: {
     adaptations: AddedAndRemoved<string>;
+    adaptedPositions: AddedAndRemoved<CourtOfCassationPosition>;
     courts: AddedAndRemoved<string>;
     positions: AddedAndRemoved<CourtOfCassationPosition>;
     precisions: readonly PrecisionChange[];
@@ -419,8 +447,15 @@ function changedFields(
     DEADLINE: dates(before.deadline, after.deadline),
     // the form of the call does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
+    DOCUMENT_SIGNATORY: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
-    GUIDELINES_ADAPTATION: { ...NO_VALUE, change: listChangeOf(targets.adaptations) },
+    GUIDELINES_ADAPTATION: {
+      ...NO_VALUE,
+      change: listChangeOf<string>({
+        added: [...targets.adaptations.added, ...targets.adaptedPositions.added],
+        removed: [...targets.adaptations.removed, ...targets.adaptedPositions.removed],
+      }),
+    },
     POSITION_PRECISION: {
       ...NO_VALUE,
       change: targets.precisions.length > 0 ? 'CHANGED' : null,
@@ -472,6 +507,7 @@ function editedTextFateOf(change: {
 export class CallForApplicationsUpdated {
   constructor(
     readonly adaptations: AddedAndRemoved<string>,
+    readonly adaptedPositions: AddedAndRemoved<CourtOfCassationPosition>,
     readonly authorId: string,
     /** the courts added and removed */
     readonly courts: AddedAndRemoved<string>,
@@ -557,8 +593,15 @@ export class CallForApplications {
       ]),
     );
     const metadata = validated(requested, allowed);
-    if (this.document && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
+    const required = documentMetadataRequired({ document: this.document });
+    if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
+    if (required && metadata.profiledPositions.some(({ precision }) => !precision))
+      throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
+    const adaptedPositions = addedAndRemoved(
+      this.metadata.guidelinesAdaptedPositions,
+      metadata.guidelinesAdaptedPositions,
+    );
     const courts = addedAndRemoved(this.metadata.targetCourts, metadata.targetCourts);
     const positions = addedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
     const profiled = addedAndRemoved(
@@ -568,6 +611,7 @@ export class CallForApplications {
     const precisions = precisionChangesOf(this.metadata.profiledPositions, metadata.profiledPositions);
     const fields = changedFields(this.metadata, metadata, {
       adaptations,
+      adaptedPositions,
       courts,
       positions,
       precisions,
@@ -581,6 +625,7 @@ export class CallForApplications {
       this.#messages.push(
         new CallForApplicationsUpdated(
           adaptations,
+          adaptedPositions,
           actor.id,
           courts,
           // a published call keeps the document its candidates read

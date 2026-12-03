@@ -1,6 +1,8 @@
 import type { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
+import { adminUserRoleLabel } from '../../shared/admin-user-role.enum';
 import type { UserDutyEnum } from '../../shared/user-duty.enum';
+import type { UserTitleEnum } from '../../shared/user-title.enum';
 
 import {
   type CallForApplicationsAction,
@@ -10,6 +12,10 @@ import {
   type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  type PrecisionChange,
+  precisionChangesOf,
+  PrecisionRequired,
+  type ProfiledPosition,
   PublishedCallLocked,
   valueChangeOf,
 } from './call-for-applications';
@@ -68,12 +74,18 @@ export type DocumentActor = { duty: UserDutyEnum | null; id: string; isAdmin: bo
 type Call = {
   deadline: DateOnly | null;
   id: string;
+  profiledPositions: readonly ProfiledPosition[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
   type: CallForApplicationsType;
 };
 
-type Document = { date: DateOnly; html: string | null; status: CallForApplicationsDocumentStatus };
+type Document = {
+  date: DateOnly;
+  html: string | null;
+  signatory: UserTitleEnum;
+  status: CallForApplicationsDocumentStatus;
+};
 type DocumentState = Pick<Document, 'status'> | null;
 
 export function canGenerateDocument(call: Call, document: DocumentState, today: DateOnly): boolean {
@@ -104,22 +116,77 @@ export function canDeleteDocument(call: Pick<Call, 'status'>, document: Document
   return canEditDocument(call, document) && document?.status === 'DRAFT';
 }
 
+export const CALL_FOR_APPLICATIONS_SIGNATORIES = ['PRESIDENT_SIEGE', 'DEPUTY_PRESIDENT_SIEGE'] as const;
+export type CallForApplicationsSignatory = (typeof CALL_FOR_APPLICATIONS_SIGNATORIES)[number];
+
+/** only a call of the Cour de cassation may be signed by the deputy of the president */
+export function signatoriesOf(type: CallForApplicationsType): readonly CallForApplicationsSignatory[] {
+  return type === 'CCASS' ? CALL_FOR_APPLICATIONS_SIGNATORIES : [];
+}
+
+/** a title without a holder is still offered so that the screen never picks the other one silently */
+export function signatoryChoicesOf(
+  type: CallForApplicationsType,
+  holders: readonly { label: string; title: UserTitleEnum | null }[],
+): { id: CallForApplicationsSignatory; label: string }[] {
+  return signatoriesOf(type).map((id) => ({
+    id,
+    label:
+      holders.find(({ title }) => title === id)?.label ??
+      `${adminUserRoleLabel(id, 'MALE')} : aucun compte n'a ce titre`,
+  }));
+}
+
+/** a call no longer of the Cour de cassation is signed by the president whatever was chosen before */
+export function signatoryOf(
+  type: CallForApplicationsType,
+  chosen: UserTitleEnum,
+): CallForApplicationsSignatory {
+  return signatoriesOf(type).find((signatory) => signatory === chosen) ?? 'PRESIDENT_SIEGE';
+}
+
 export class DocumentAlreadyGenerated extends Error {}
 export class DocumentChangedWhileValidated extends Error {}
 export class DocumentLocked extends Error {}
 export class DocumentValidationRefused extends Error {}
 export class MissingDocument extends Error {}
 export class PastCallDocument extends Error {}
+export class SignatoryRefused extends Error {}
 
-type Metadata = { date: DateOnly; deadline: DateOnly | null; publishedOn: DateOnly | null };
+/** a null signatory is the president and a profiled position without a precision typed keeps its own */
+type Metadata = {
+  date: DateOnly;
+  deadline: DateOnly | null;
+  precisions: readonly ProfiledPosition[];
+  publishedOn: DateOnly | null;
+  signatory: CallForApplicationsSignatory | null;
+};
 type DocumentDates = { date: DateOnly; deadline: DateOnly; publishedOn: DateOnly };
+type DocumentMetadata = DocumentDates & {
+  profiledPositions: readonly ProfiledPosition[];
+  signatory: CallForApplicationsSignatory;
+};
 
-function validated(metadata: Metadata): DocumentDates {
+function validated(
+  metadata: Omit<Metadata, 'precisions'>,
+  type: CallForApplicationsType,
+): Omit<DocumentMetadata, 'profiledPositions'> {
   const { deadline, publishedOn } = metadata;
   if (!deadline || !publishedOn) throw new DocumentDatesRequired();
   if (deadline.toDate() < publishedOn.toDate()) throw new DeadlineBeforePublication();
+  const signatory = metadata.signatory ?? 'PRESIDENT_SIEGE';
+  if (signatoryOf(type, signatory) !== signatory) throw new SignatoryRefused();
 
-  return { date: metadata.date, deadline, publishedOn };
+  return { date: metadata.date, deadline, publishedOn, signatory };
+}
+
+/** a precision typed replaces the one of the call */
+function precisionsOf(call: Call, typed: readonly ProfiledPosition[]): ProfiledPosition[] {
+  return call.profiledPositions.map(({ position, precision }) => {
+    const value = (typed.find((item) => item.position === position) ?? { precision }).precision?.trim();
+    if (!value) throw new PrecisionRequired();
+    return { position, precision: value };
+  });
 }
 
 const NO_TYPE = { typeAfter: null, typeBefore: null };
@@ -132,7 +199,7 @@ const DATE_FIELDS = {
 
 /** the dates the template of each type prints: a change of one replaces a text rewritten by hand */
 const PRINTED_DATES: Record<CallForApplicationsType, readonly (keyof DocumentDates)[]> = {
-  CCASS: ['deadline'],
+  CCASS: ['date', 'deadline'],
   GENERAL: ['date', 'deadline'],
   SPECIFIC: ['date', 'deadline'],
 };
@@ -149,6 +216,9 @@ const TEXT_CHANGED: CallForApplicationsChangedField = {
   field: 'DOCUMENT_TEXT',
 };
 
+const SIGNATORY_CHANGED: CallForApplicationsChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_SIGNATORY' };
+const PRECISION_CHANGED: CallForApplicationsChangedField = { ...TEXT_CHANGED, field: 'POSITION_PRECISION' };
+
 function dateFields(
   dates: readonly [CallForApplicationsField, DateOnly | null, DateOnly | null][],
 ): CallForApplicationsChangedField[] {
@@ -163,7 +233,8 @@ export class CallForApplicationsDocumentGenerated {
     readonly authorId: string,
     readonly fields: readonly CallForApplicationsChangedField[],
     readonly id: string,
-    readonly metadata: DocumentDates,
+    readonly metadata: DocumentMetadata,
+    readonly precisions: readonly PrecisionChange[],
   ) {}
 }
 
@@ -175,7 +246,8 @@ export class CallForApplicationsDocumentUpdated {
     /** null follows the call again and undefined keeps the text */
     readonly html: string | null | undefined,
     readonly id: string,
-    readonly metadata: DocumentDates,
+    readonly metadata: DocumentMetadata,
+    readonly precisions: readonly PrecisionChange[],
   ) {}
 }
 
@@ -216,35 +288,50 @@ export class CallForApplicationsDocument {
     return new CallForApplicationsDocument(props.call, props.document);
   }
 
-  /** the dates of the call are confirmed at once */
+  /** the dates and the precisions of the call are confirmed at once */
   generate(command: Metadata & { actor: DocumentActor; today: DateOnly }): void {
     if (this.document) throw new DocumentAlreadyGenerated();
     if (this.call.status === 'PUBLISHED') throw new PublishedCallLocked();
-    const metadata = validated(command);
+    const metadata = {
+      ...validated(command, this.call.type),
+      profiledPositions: precisionsOf(this.call, command.precisions),
+    };
     // the deadline confirmed rather than the one saved
     if (!canGenerateDocument({ ...this.call, deadline: metadata.deadline }, this.document, command.today))
       throw new PastCallDocument();
 
+    const precisions = precisionChangesOf(this.call.profiledPositions, metadata.profiledPositions);
     this.#messages.push(
       new CallForApplicationsDocumentGenerated(
         command.actor.id,
-        this.callDateFields(metadata),
+        [...this.callDateFields(metadata), ...(precisions.length > 0 ? [PRECISION_CHANGED] : [])],
         this.call.id,
         metadata,
+        precisions,
       ),
     );
   }
 
-  /** a printed date generates a rewritten text again as on a notice */
+  /** a change of what the document prints replaces a rewritten text with a generated one as on a notice */
   update(command: Metadata & { actor: DocumentActor }): void {
     const document = this.editable();
-    const metadata = validated(command);
+    const metadata = {
+      ...validated(command, this.call.type),
+      profiledPositions: precisionsOf(this.call, command.precisions),
+    };
+    const signatoryChanged = signatoryOf(this.call.type, document.signatory) !== metadata.signatory;
+    const precisions = precisionChangesOf(this.call.profiledPositions, metadata.profiledPositions);
     const fields = [
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
+      ...(signatoryChanged ? [SIGNATORY_CHANGED] : []),
       ...this.callDateFields(metadata),
+      ...(precisions.length > 0 ? [PRECISION_CHANGED] : []),
     ];
-    const printedChanged = fields.some(({ field }) =>
-      printedDatesOf(this.call.type).some((date) => DATE_FIELDS[date] === field),
+    const printedChanged = fields.some(
+      ({ field }) =>
+        field === 'DOCUMENT_SIGNATORY' ||
+        field === 'POSITION_PRECISION' ||
+        printedDatesOf(this.call.type).some((date) => DATE_FIELDS[date] === field),
     );
     if (fields.length > 0)
       this.record(
@@ -252,6 +339,7 @@ export class CallForApplicationsDocument {
         metadata,
         fields,
         document.html !== null && printedChanged ? null : undefined,
+        precisions,
       );
   }
 
@@ -259,8 +347,15 @@ export class CallForApplicationsDocument {
     const document = this.editable();
     if (command.html === document.html) return;
 
-    const { deadline, publishedOn } = this.call;
-    this.record(command.actor, validated({ date: document.date, deadline, publishedOn }), [], command.html);
+    const { deadline, profiledPositions, publishedOn, type } = this.call;
+    const signatory = signatoryOf(type, document.signatory);
+    this.record(
+      command.actor,
+      { ...validated({ date: document.date, deadline, publishedOn, signatory }, type), profiledPositions },
+      [],
+      command.html,
+      [],
+    );
   }
 
   /** checked before the pdf is rendered and again once it is */
@@ -286,13 +381,21 @@ export class CallForApplicationsDocument {
   /** undefined keeps the text and null generates it again */
   private record(
     actor: DocumentActor,
-    metadata: DocumentDates,
+    metadata: DocumentMetadata,
     fields: readonly CallForApplicationsChangedField[],
     html: string | null | undefined,
+    precisions: readonly PrecisionChange[],
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
     this.#messages.push(
-      new CallForApplicationsDocumentUpdated(actor.id, [...fields, ...text], html, this.call.id, metadata),
+      new CallForApplicationsDocumentUpdated(
+        actor.id,
+        [...fields, ...text],
+        html,
+        this.call.id,
+        metadata,
+        precisions,
+      ),
     );
   }
 

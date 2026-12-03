@@ -5,9 +5,15 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
+import { fullname } from '../../../../utils/user.util';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { callForApplicationsHeadingOf, callForApplicationsTitleOf } from '../../domain/call-for-applications';
+import {
+  CALL_FOR_APPLICATIONS_SIGNATORIES,
+  signatoriesOf,
+  signatoryChoicesOf,
+} from '../../domain/call-for-applications-document';
 import { callForApplicationsPeriodOf, periodOf } from '../../domain/call-for-applications-period';
 import { callForApplicationsPeriodSchema, callForApplicationsSchema } from '../call-for-applications.dto';
 
@@ -34,11 +40,31 @@ export class FindCallForApplicationsQuery {
       where: { callId: query.id },
     });
     const call = callOf(row);
+    const signatories = signatoriesOf(call.type);
+    const holders =
+      signatories.length === 0
+        ? []
+        : await this.db.tx.user.findMany({
+            select: {
+              displayTitle: true,
+              firstName: true,
+              lastName: true,
+              title: true,
+            } satisfies Prisma.UserSelect,
+            where: { title: { in: [...signatories] } },
+          });
     const today = DateOnly.fromInstantInParis(this.clock.now());
     return {
       call: callDtoOf({ actor: query.actor, call, changes, today }),
       heading: callForApplicationsHeadingOf(call.type),
       period: callForApplicationsPeriodOf(periodOf(call, today)),
+      signatories: signatoryChoicesOf(
+        call.type,
+        holders.map((holder) => ({
+          label: [fullname(holder), holder.displayTitle].filter(Boolean).join(', '),
+          title: holder.title,
+        })),
+      ),
       title: callForApplicationsTitleOf(call),
     };
   }
@@ -50,6 +76,8 @@ export class FoundCallForApplicationsDto extends createZodDto(
     heading: z.string(),
     /** in progress until the day after its deadline */
     period: callForApplicationsPeriodSchema,
+    /** who may sign its document with the president first: only a call of the Cour de cassation offers a choice */
+    signatories: z.array(z.object({ id: z.enum(CALL_FOR_APPLICATIONS_SIGNATORIES), label: z.string() })),
     /** the positions the call targets */
     title: z.string(),
   }),

@@ -14,7 +14,9 @@ import {
   MissingTargetCourt,
   MissingTargetPosition,
   positionPrecisionLabelOf,
+  PrecisionRequired,
   PublishedCallLocked,
+  remindsGuidelinesAdaptation,
   sortedCourts,
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
@@ -30,6 +32,7 @@ const metadata = {
   comment: null,
   deadline: null,
   guidelinesAdaptations: [],
+  guidelinesAdaptedPositions: [],
   profiledPositions: [],
   publishedOn: null,
   targetCourts: [],
@@ -120,6 +123,7 @@ describe('CallForApplications', () => {
 
       expect(call.messages).toEqual([
         new CallForApplicationsUpdated(
+          { added: [], removed: [] },
           { added: [], removed: [] },
           'agent',
           { added: [], removed: [] },
@@ -299,6 +303,27 @@ describe('CallForApplications', () => {
     });
   });
 
+  describe('remindsGuidelinesAdaptation', () => {
+    it.each([
+      { adaptations: [], positions: [], reminds: false, type: 'GENERAL' },
+      { adaptations: [], positions: [], reminds: true, type: 'SPECIFIC' },
+      { adaptations: ['TJ  AUCH'], positions: [], reminds: false, type: 'SPECIFIC' },
+      { adaptations: [], positions: [], reminds: true, type: 'CCASS' },
+      { adaptations: [], positions: ['COUNSELLOR'], reminds: false, type: 'CCASS' },
+    ] as const)(
+      'reminds a $type call adapting $adaptations and $positions: $reminds',
+      ({ adaptations, positions, reminds, type }) => {
+        expect(
+          remindsGuidelinesAdaptation({
+            guidelinesAdaptations: adaptations,
+            guidelinesAdaptedPositions: positions,
+            type,
+          }),
+        ).toBe(reminds);
+      },
+    );
+  });
+
   describe('deletionRefusalOf', () => {
     it.each([
       {
@@ -414,6 +439,45 @@ describe('CallForApplications', () => {
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
     });
 
+    it('keeps an adaptation of the guidelines only for a position the call targets', () => {
+      const call = CallForApplications.create({
+        ...NO_KNOWN_COURT,
+        ...ccass,
+        guidelinesAdaptedPositions: ['AUDITOR_SECOND_GRADE', 'COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
+        targetPositions: ['AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
+      });
+
+      expect(call.messages).toMatchObject([
+        { metadata: { guidelinesAdaptedPositions: ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'] } },
+      ]);
+    });
+
+    it('carries the positions added to the adaptation and removed from it for the journal', () => {
+      const call = CallForApplications.from({
+        document: null,
+        ...ccass,
+        guidelinesAdaptedPositions: ['COUNSELLOR'],
+        id: 'call',
+        status: 'UNPUBLISHED',
+        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
+      });
+
+      call.update({
+        ...NO_KNOWN_COURT,
+        ...ccass,
+        actor: AGENT,
+        guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE'],
+        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
+      });
+
+      expect(call.messages).toMatchObject([
+        {
+          adaptedPositions: { added: ['AUDITOR_FIRST_GRADE'], removed: ['COUNSELLOR'] },
+          fields: [{ change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' }],
+        },
+      ]);
+    });
+
     describe('a profiled position', () => {
       const SRI = 'chargé de mission à la première présidence, chef du service des relations internationales';
 
@@ -439,6 +503,42 @@ describe('CallForApplications', () => {
             },
           },
         ]);
+      });
+
+      describe('with a document that prints the precisions', () => {
+        const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+        const printed = () =>
+          CallForApplications.from({
+            ...ccass,
+            ...dates,
+            document: { isEdited: false, status: 'DRAFT' },
+            id: 'call',
+            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
+            status: 'UNPUBLISHED',
+            targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+          });
+        const profiling = (counsellor: string | null, referendary: string | null) => ({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          ...dates,
+          actor: AGENT,
+          profiledPositions: [
+            { position: 'COUNSELLOR' as const, precision: counsellor },
+            { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
+          ],
+          targetPositions: ['COUNSELLOR' as const, 'REFERENDARY_COUNSELLOR' as const],
+        });
+
+        it.each([
+          ['a position newly profiled without its precision', SRI, null],
+          ['an emptied precision', ' ', SRI],
+        ])('refuses %s', (_, counsellor, referendary) => {
+          expect(() => printed().update(profiling(counsellor, referendary))).toThrow(PrecisionRequired);
+        });
+
+        it('profiles a new position with its precision', () => {
+          expect(() => printed().update(profiling(SRI, SRI))).not.toThrow();
+        });
       });
 
       it('refuses to profile a position other than an auditor or a counsellor', () => {
