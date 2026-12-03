@@ -8,23 +8,28 @@ import {
   commonDocumentCss,
   documentLayout,
 } from '../../../docs/shared/infrastructure/services/renderers/common.html';
-import { date } from '../../../docs/shared/infrastructure/services/renderers/helpers';
+import { conjunctionList, date } from '../../../docs/shared/infrastructure/services/renderers/helpers';
 import {
   indentedHtml as html,
   SafeHtml,
 } from '../../../docs/shared/infrastructure/services/renderers/safe-html';
 import type { GenderEnum } from '../../../shared/gender.enum';
 import type { CallForApplicationsType } from '../../domain/call-for-applications';
+import { postsInSentence, targetPostsOf } from '../../domain/call-for-applications-posts';
 import { callForApplicationsRecipients } from '../../domain/call-for-applications-recipients';
 
 type President = { firstName: string; gender: GenderEnum; lastName: string };
 
+type Court = { label: string };
+
 type Context = {
   date: DateOnly;
   deadline: DateOnly;
+  guidelinesAdaptations: readonly Court[];
   heading: string;
   /** null while no one holds the title */
   president: President | null;
+  targetCourts: readonly Court[];
   title: string;
 };
 
@@ -84,7 +89,7 @@ function minimalCss(): string {
   `;
 }
 
-/** the text the specific and Court of cassation calls start from until their own template */
+/** the text the Court of cassation calls start from until their own template */
 function minimalContent(ctx: Context): SafeHtml {
   return html`
     <h1>${ctx.heading}</h1>
@@ -96,10 +101,11 @@ function minimalContent(ctx: Context): SafeHtml {
 }
 
 /**
- * the editor keeps no class so the layout holds by the tag of each block or by its place on the first page since
- * paged.js splits the content between pages: the signature has its own tag as the last paragraph moves with them
+ * the editor keeps no class so each block is styled by its tag or by its place on the first page
+ * paged.js splits the content between pages: the signature has its own tag since the last paragraph moves
+ * and the deadline stays on one page with the sentence before it
  */
-function generalCss(): string {
+function letterCss(): string {
   return /* css */ `
     ${commonDocumentCss()}
 
@@ -124,9 +130,15 @@ function generalCss(): string {
       margin: 2.5rem 0 2rem;
     }
 
+    .content > p:has(+ h2) {
+      break-inside: avoid;
+    }
+
     .content > h2 {
       border-bottom: 1px solid;
       border-top: 1px solid;
+      break-before: avoid;
+      break-inside: avoid;
       font-size: 1rem;
       margin: 1.5rem 0;
       padding: 0.75rem 0;
@@ -141,7 +153,7 @@ function generalCss(): string {
   `;
 }
 
-function generalContent(ctx: Context): SafeHtml {
+function opening(ctx: Context): SafeHtml {
   const president = ctx.president?.gender === 'FEMALE' ? 'La présidente' : 'Le président';
   return html`
     <p>Paris, le ${date(ctx.date, 'do MMMM yyyy')}</p>
@@ -152,6 +164,24 @@ function generalContent(ctx: Context): SafeHtml {
         '<br />',
       )}
     </p>
+  `;
+}
+
+function closing(ctx: Context): SafeHtml {
+  return html`
+    <h2>${date(ctx.deadline, 'do MMMM yyyy')}<br />Minuit</h2>
+    <p>
+      Pour ce faire, les candidats devront adresser leurs desiderata au Conseil via le portail extranet du
+      Conseil et, parallèlement, les saisir par voie électronique via le
+      <strong>portail magistrature</strong> de la direction des services judiciaires.
+    </p>
+    <h3>${signature(ctx.president)}</h3>
+  `;
+}
+
+function generalContent(ctx: Context): SafeHtml {
+  return html`
+    ${opening(ctx)}
     <p>
       <strong>Objet&nbsp;:</strong> Appel à candidatures général à des postes relevant du pouvoir de
       proposition du Conseil supérieur de la magistrature - <strong>${lowerFirst(ctx.title)}</strong>
@@ -185,21 +215,68 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       <strong>Il appartient aux personnes souhaitant se porter candidates de le faire avant le&nbsp;:</strong>
     </p>
-    <h2>${date(ctx.deadline, 'do MMMM yyyy')}<br />Minuit</h2>
+    ${closing(ctx)}
+  `;
+}
+
+/** an adaptation of the guidelines names only the posts and courts it concerns */
+function guidelinesAdaptation(courts: readonly Court[]): SafeHtml | null {
+  if (courts.length === 0) return null;
+  const posts = targetPostsOf(courts);
+  return html`
     <p>
-      Pour ce faire, les candidats devront adresser leurs desiderata au Conseil via le portail extranet du
-      Conseil et, parallèlement, les saisir par voie électronique via le
-      <strong>portail magistrature</strong> de la direction des services judiciaires.
+      <strong>
+        Au regard du nombre limité de candidatures ${posts.length > 1 ? 'aux fonctions' : 'à la fonction'} de
+        ${postsInSentence(posts)}, le Conseil se réserve la possibilité, pour l'examen
+        ${courts.length > 1 ? 'de ces mouvements' : 'de ce mouvement'}, d'adapter ses lignes directrices de
+        gestion, notamment celle tenant à la durée d'affectation dans le poste actuel.
+      </strong>
     </p>
-    <h3>${signature(ctx.president)}</h3>
+  `;
+}
+
+/** the wording follows the number of posts and of courts: one post may open in several courts */
+function specificContent(ctx: Context): SafeHtml {
+  const posts = targetPostsOf(ctx.targetCourts);
+  const severalPosts = posts.length > 1;
+  const severalCourts = ctx.targetCourts.length > 1;
+  return html`
+    ${opening(ctx)}
+    <p>
+      <strong>Objet&nbsp;:</strong> Appel à candidatures pour ${severalPosts ? 'les postes' : 'le poste'}
+      relevant du pouvoir de proposition du Conseil supérieur de la magistrature -
+      <strong>${conjunctionList(posts)}</strong>
+    </p>
+    <p>
+      La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
+      prochainement établir ${severalCourts ? 'des propositions' : 'une proposition'} de nomination
+      ${severalPosts ? 'aux fonctions' : 'à la fonction'} de ${postsInSentence(posts)},
+      ${severalCourts ? 'postes susceptibles de devenir vacants' : 'poste susceptible de devenir vacant'}.
+    </p>
+    ${guidelinesAdaptation(ctx.guidelinesAdaptations)}
+    <p>
+      Aucune inscription préalable au tableau d'avancement du troisième grade n'est exigée pour candidater.
+    </p>
+    <p>
+      <strong>
+        Il appartient aux personnes souhaitant se porter candidates
+        ${severalPosts ? 'à ces fonctions' : 'à cette fonction'} de le faire avant le&nbsp;:
+      </strong>
+    </p>
+    ${closing(ctx)}
   `;
 }
 
 const TEMPLATES = {
   CCASS: documentLayout({ content: minimalContent, css: minimalCss, footer, header }),
-  GENERAL: documentLayout({ content: generalContent, css: generalCss, footer, header }),
-  SPECIFIC: documentLayout({ content: minimalContent, css: minimalCss, footer, header }),
+  GENERAL: documentLayout({ content: generalContent, css: letterCss, footer, header }),
+  SPECIFIC: documentLayout({ content: specificContent, css: letterCss, footer, header }),
 } satisfies Record<CallForApplicationsType, unknown>;
+
+const LETTER_HEADINGS = [
+  { label: 'Date limite', level: 2 },
+  { label: 'Signature', level: 3 },
+] as const;
 
 /** the headings each template styles on its own so that an agent can set them back in the editor */
 export const CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS: Record<
@@ -207,11 +284,8 @@ export const CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS: Record<
   readonly { label: string; level: 2 | 3 }[]
 > = {
   CCASS: [],
-  GENERAL: [
-    { label: 'Date limite', level: 2 },
-    { label: 'Signature', level: 3 },
-  ],
-  SPECIFIC: [],
+  GENERAL: LETTER_HEADINGS,
+  SPECIFIC: LETTER_HEADINGS,
 };
 
 export function callForApplicationsDocumentHtml(

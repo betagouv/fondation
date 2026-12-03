@@ -567,6 +567,36 @@ test.describe('Calls for applications E2E', () => {
     expect(documentHtml).toContain('15 janvier 2100');
   });
 
+  test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: {
+        guidelinesAdaptations: ['TJ  GRASSE'],
+        publishedOn: '2099-12-01',
+        targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+        type: 'SPECIFIC',
+      },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const text = String(documentHtml).replace(/\s+/g, ' ');
+    expect(text).toContain(
+      'aux fonctions de premier président de la cour d&#39;appel de Lyon et de président du tribunal judiciaire de Grasse, postes susceptibles de devenir vacants',
+    );
+    expect(text).toContain(
+      'Au regard du nombre limité de candidatures à la fonction de président du tribunal judiciaire de Grasse',
+    );
+  });
+
   test('should keep the text edited by hand until it follows the call again', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },

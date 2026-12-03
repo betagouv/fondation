@@ -19,9 +19,15 @@
   margin: 2.5rem 0 2rem;
 }
 
+.content > p:has(+ h2) {
+  break-inside: avoid;
+}
+
 .content > h2 {
   border-bottom: 1px solid;
   border-top: 1px solid;
+  break-before: avoid;
+  break-inside: avoid;
   font-size: 1rem;
   margin: 1.5rem 0;
   padding: 0.75rem 0;

@@ -134,7 +134,7 @@ const DATE_FIELDS = {
 const PRINTED_DATES: Record<CallForApplicationsType, readonly (keyof DocumentDates)[]> = {
   CCASS: ['deadline'],
   GENERAL: ['date', 'deadline'],
-  SPECIFIC: ['deadline'],
+  SPECIFIC: ['date', 'deadline'],
 };
 
 export function printedDatesOf(type: CallForApplicationsType): readonly (keyof DocumentDates)[] {
