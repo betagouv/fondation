@@ -12,13 +12,12 @@ test.describe('Applications E2E', () => {
     publishedCall,
     sendApplication,
   }) => {
-    const call = {
+    const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetCourts: ['TJ  GRASSE'],
-      type: 'SPECIFIC' as const,
-    };
-    const [callId, otherCallId] = [await publishedCall(call), await publishedCall(call)];
+      type: 'SPECIFIC',
+    });
     const [zola] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA' });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const attachmentId = crypto.randomUUID();
@@ -53,36 +52,58 @@ test.describe('Applications E2E', () => {
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
     });
 
-    const found = await agent.callsForApplications.findApplication({
+    const { data } = await agent.callsForApplications.findApplication({
       path: { applicationId, callId },
       throwOnError: true,
     });
-    const fromAnotherCall = await agent.callsForApplications.findApplication({
+    expect(data).toEqual({
+      attachment: { name: 'Curriculum vitæ.pdf' },
+      contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
+      magistrat: { id: zola.id, name: 'ZOLA Emile' },
+      magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+      modifiedOn: { day: 5, month: 12, year: 2026 },
+      priorProfession: {
+        endedOn: { day: 1, month: 1, year: 2019 },
+        profession: 'Avocat',
+        workplace: 'Barreau de Nice',
+      },
+      relatedMagistrats: [
+        { firstName: 'Jeanne', lastName: 'ZOLA', relationship: 'Sœur' },
+        { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
+      ],
+      spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
+      status: { id: 'ACTIVE', label: 'Actif' },
+      submittedOn: { day: 3, month: 12, year: 2026 },
+      withdrawnOn: null,
+    });
+  });
+
+  test('should not find an application through another call than its own', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const call = {
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC' as const,
+    };
+    const [callId, otherCallId] = [await publishedCall(call), await publishedCall(call)];
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { response } = await agent.callsForApplications.findApplication({
       path: { applicationId, callId: otherCallId },
     });
-    expect({ found: found.data, fromAnotherCall: fromAnotherCall.response?.status }).toEqual({
-      found: {
-        attachment: { name: 'Curriculum vitæ.pdf' },
-        contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
-        magistrat: { id: zola.id, name: 'ZOLA Emile' },
-        magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-        modifiedOn: { day: 5, month: 12, year: 2026 },
-        priorProfession: {
-          endedOn: { day: 1, month: 1, year: 2019 },
-          profession: 'Avocat',
-          workplace: 'Barreau de Nice',
-        },
-        relatedMagistrats: [
-          { firstName: 'Jeanne', lastName: 'ZOLA', relationship: 'Sœur' },
-          { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
-        ],
-        spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
-        status: { id: 'ACTIVE', label: 'Actif' },
-        submittedOn: { day: 3, month: 12, year: 2026 },
-        withdrawnOn: null,
-      },
-      fromAnotherCall: 404,
-    });
+    expect(response?.status).toBe(404);
   });
 
   test('should download the attachment of an application under the name this application gives it', async ({
