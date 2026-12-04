@@ -3,30 +3,13 @@ import { Readable } from 'node:stream';
 
 import type { Sql } from 'postgres';
 
-import { test } from '../fixtures.ts';
+import { sendAttachment, test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
 import { runCli } from '../utils/cli.ts';
 import { objectKeys } from '../utils/storage.ts';
 
 const ATTACHMENTS = 'applications/attachments/';
-
-// the SDK sends a binary body as JSON
-function sendAttachment(options: {
-  baseUrl: string;
-  body: Buffer | ReadableStream;
-  id: string;
-  token: string;
-  type: string;
-}) {
-  return fetch(`${options.baseUrl}/api/public/v1/attachments/${options.id}`, {
-    body: options.body,
-    // a stream goes in chunks, without a `Content-Length`
-    duplex: 'half',
-    headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': options.type },
-    method: 'PUT',
-  });
-}
 
 function makePdf(size: number): Buffer {
   return Buffer.concat([Buffer.from('%PDF-1.7\n'), crypto.randomBytes(size)]);

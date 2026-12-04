@@ -20,6 +20,23 @@ import * as seed from './utils/seed.ts';
 
 type MagistratName = { firstName: string; lastName: string };
 
+// the SDK sends a binary body as JSON
+export function sendAttachment(options: {
+  baseUrl: string;
+  body: Buffer | ReadableStream;
+  id: string;
+  token: string;
+  type: string;
+}) {
+  return fetch(`${options.baseUrl}/api/public/v1/attachments/${options.id}`, {
+    body: options.body,
+    // a stream goes in chunks, without a `Content-Length`
+    duplex: 'half',
+    headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': options.type },
+    method: 'PUT',
+  });
+}
+
 export const test = base
   .extend('baseUrl', { scope: 'worker' }, () => inject('apiUrl') ?? process.env.API_URL ?? 'http://localhost:3000')
   // for what the API does not serve: a stored file, a recorded anomaly, a state the API cannot reach
