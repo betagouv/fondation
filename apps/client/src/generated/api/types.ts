@@ -3875,6 +3875,61 @@ export type ListedApplicationsDto = {
     };
 };
 
+export type FoundApplicationDto = {
+    magistrat: {
+        id: string;
+        name: string;
+    };
+    magistratStatus: {
+        id: 'VERIFIED' | 'UNVERIFIED';
+        label: string;
+    };
+    status: {
+        id: 'ACTIVE' | 'INACTIVE';
+        label: string;
+    };
+    submittedOn: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    modifiedOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    withdrawnOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    contact: {
+        email: string;
+        phone: string;
+    };
+    spouse: {
+        profession: string;
+        workplace: string;
+    } | null;
+    relatedMagistrats: Array<{
+        firstName: string;
+        lastName: string;
+        relationship: string;
+    }>;
+    priorProfession: {
+        profession: string;
+        workplace: string;
+        endedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+    } | null;
+    attachment: {
+        name: string;
+    } | null;
+};
+
 export type ListedCallForApplicationsPostsDto = {
     /**
      * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
@@ -8058,6 +8113,22 @@ export type ListApplicationsResponses = {
 };
 
 export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
+
+export type FindApplicationData = {
+    body?: never;
+    path: {
+        callId: string;
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/applications/{applicationId}';
+};
+
+export type FindApplicationResponses = {
+    200: FoundApplicationDto;
+};
+
+export type FindApplicationResponse = FindApplicationResponses[keyof FindApplicationResponses];
 
 export type ListCallForApplicationsPostsData = {
     body?: never;

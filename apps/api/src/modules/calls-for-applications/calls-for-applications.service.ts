@@ -32,6 +32,7 @@ import { CallForApplicationsRepository } from './infrastructure/call-for-applica
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
 import {
   FindCallForApplicationsDocumentQuery,
   FoundCallForApplicationsDocumentDto,
@@ -72,6 +73,7 @@ export class CallsForApplicationsService {
     private readonly clock: Clock,
     private readonly documents: CallForApplicationsDocumentRepository,
     private readonly files: Files,
+    private readonly findApplicationQuery: FindApplicationQuery,
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
@@ -126,6 +128,10 @@ export class CallsForApplicationsService {
     const document = await this.documents.find(command);
     document.delete(await this.documents.actorOf(command.actor));
     await this.documents.persist(document);
+  }
+
+  findApplication(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
+    return this.findApplicationQuery.handle(query);
   }
 
   findCallForApplications(query: {

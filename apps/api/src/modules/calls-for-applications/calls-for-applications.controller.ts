@@ -35,6 +35,7 @@ import {
 } from './infrastructure/call-for-applications.dto';
 import { CallsForApplicationsFilter } from './infrastructure/calls-for-applications.filter';
 import { editedContentOf } from './infrastructure/document/call-for-applications-document.html';
+import { FoundApplicationDto } from './infrastructure/queries/find-application.query';
 import { FoundCallForApplicationsDocumentDto } from './infrastructure/queries/find-call-for-applications-document.query';
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
@@ -152,6 +153,17 @@ export class CallsForApplicationsController {
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedApplicationsDto> {
     return this.callsForApplications.listApplications({ callId, pagination, postId: query.postId });
+  }
+
+  @Get('/:callId/applications/:applicationId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: FoundApplicationDto })
+  findApplication(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('applicationId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
+    applicationId: string,
+  ): Promise<FoundApplicationDto> {
+    return this.callsForApplications.findApplication({ applicationId, callId });
   }
 
   @Get('/:callId/posts')
