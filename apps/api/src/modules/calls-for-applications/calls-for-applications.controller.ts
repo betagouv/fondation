@@ -11,6 +11,7 @@ import {
   Post,
   Put,
   Query,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
   UsePipes,
@@ -20,10 +21,12 @@ import { ApiConsumes, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@n
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
+import { FILE_MIME_TYPES } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
   CreateCallForApplicationsDto,
@@ -42,6 +45,8 @@ import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-
 import { ListedApplicationsDto } from './infrastructure/queries/list-applications.query';
 import { ListedCallForApplicationsPostsDto } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
+
+const ATTACHMENT_MIME_TYPES = APPLICATION_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]);
 
 function dateOf(date: string | null | undefined): DateOnly | null {
   return date ? DateOnly.fromString(date, 'yyyy-MM-dd') : null;
@@ -164,6 +169,22 @@ export class CallsForApplicationsController {
     applicationId: string,
   ): Promise<FoundApplicationDto> {
     return this.callsForApplications.findApplication({ applicationId, callId });
+  }
+
+  @Get('/:callId/applications/:applicationId/attachment')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ApiProduces(...ATTACHMENT_MIME_TYPES)
+  @ApiResponse({
+    content: Object.fromEntries(ATTACHMENT_MIME_TYPES.map((type) => [type, {}])),
+    description: 'The file under the name the application gives it, 404 for an application without any',
+    status: HttpStatus.OK,
+  })
+  findApplicationAttachment(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('applicationId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
+    applicationId: string,
+  ): Promise<StreamableFile> {
+    return this.callsForApplications.findApplicationAttachment({ applicationId, callId });
   }
 
   @Get('/:callId/posts')

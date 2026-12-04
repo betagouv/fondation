@@ -8130,6 +8130,25 @@ export type FindApplicationResponses = {
 
 export type FindApplicationResponse = FindApplicationResponses[keyof FindApplicationResponses];
 
+export type FindApplicationAttachmentData = {
+    body?: never;
+    path: {
+        callId: string;
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment';
+};
+
+export type FindApplicationAttachmentResponses = {
+    /**
+     * The file under the name the application gives it, 404 for an application without any
+     */
+    200: Blob | File;
+};
+
+export type FindApplicationAttachmentResponse = FindApplicationAttachmentResponses[keyof FindApplicationAttachmentResponses];
+
 export type ListCallForApplicationsPostsData = {
     body?: never;
     path: {

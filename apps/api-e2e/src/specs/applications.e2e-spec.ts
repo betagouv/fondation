@@ -85,6 +85,68 @@ test.describe('Applications E2E', () => {
     });
   });
 
+  test('should download the attachment of an application under the name this application gives it', async ({
+    agent,
+    apiClients,
+    baseUrl,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [zola, abel] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+    );
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const attachmentId = crypto.randomUUID();
+    const pdf = Buffer.from('%PDF-1.7\n%âãÏÓ\n', 'latin1');
+    await sendAttachment({ baseUrl, body: pdf, id: attachmentId, token: site.token, type: 'application/pdf' });
+    const [accented, withoutExtension] = [crypto.randomUUID(), crypto.randomUUID()];
+    const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
+    await sendApplication({
+      ...grasse,
+      applicationId: accented,
+      attachment: { id: attachmentId, name: 'Curriculum vitæ.pdf' },
+      magistrat: { id: zola.id },
+    });
+    // the same file, cited by another application under another name
+    await sendApplication({
+      ...grasse,
+      applicationId: withoutExtension,
+      attachment: { id: attachmentId, name: 'CV' },
+      magistrat: { id: abel.id },
+    });
+
+    const downloaded = [];
+    for (const applicationId of [accented, withoutExtension]) {
+      const { data, response } = await agent.callsForApplications.findApplicationAttachment({
+        parseAs: 'blob',
+        path: { applicationId, callId },
+        throwOnError: true,
+      });
+      downloaded.push({
+        content: Buffer.from(await data.arrayBuffer()).equals(pdf),
+        disposition: response.headers.get('content-disposition'),
+        type: response.headers.get('content-type'),
+      });
+    }
+    expect(downloaded).toEqual([
+      {
+        content: true,
+        disposition: `attachment; filename="Curriculum vitæ.pdf"; filename*=UTF-8''Curriculum%20vit%C3%A6.pdf`,
+        type: 'application/pdf',
+      },
+      { content: true, disposition: 'attachment; filename="CV"', type: 'application/pdf' },
+    ]);
+  });
+
   test('should list the applications of a post, the latest deposits first, withdrawn and changed ones dated', async ({
     agent,
     expect,
