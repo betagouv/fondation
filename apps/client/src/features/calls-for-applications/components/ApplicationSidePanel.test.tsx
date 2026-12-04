@@ -117,15 +117,16 @@ describe('ApplicationSidePanel', () => {
     expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
   });
 
-  it('downloads the attachment under the name the application gives it', async () => {
-    application(COMPLETE);
+  it('downloads the attachment under the name the application gives it, whatever the header says', async () => {
+    application({ ...COMPLETE, attachment: { name: 'CV; lettre.pdf' } });
     const file = new Blob(['%PDF']);
-    const download = vi
-      .spyOn($api.callsForApplications, 'findApplicationAttachment')
-      .mockResolvedValue({ data: file, response: new Response() } as never);
+    const download = vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockResolvedValue({
+      data: file,
+      response: new Response(null, { headers: { 'content-disposition': 'attachment; filename="CV"' } }),
+    } as never);
     renderPanel();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'CV; lettre.pdf' }));
 
     expect(download).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -133,7 +134,7 @@ describe('ApplicationSidePanel', () => {
         path: { applicationId: 'application-1', callId: 'call-1' },
       }),
     );
-    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'Curriculum vitae.pdf');
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'CV; lettre.pdf');
   });
 
   it('offers no download for an application without attachment', async () => {
