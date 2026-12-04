@@ -50,8 +50,8 @@ describe('applicationStateOf', () => {
     expect(
       applicationStateOf({
         changedAt: new Date('2026-12-05T23:30:00Z'),
+        replacedAt: new Date('2026-12-05T23:30:00Z'),
         status: 'WITHDRAWN',
-        submittedAt: new Date('2026-12-01T09:00:00Z'),
       }),
     ).toEqual({
       modifiedOn: null,
@@ -60,26 +60,23 @@ describe('applicationStateOf', () => {
     });
   });
 
-  it('dates the last change of an active application, even made on the day of its deposit', () => {
-    expect(
-      applicationStateOf({
-        changedAt: new Date('2026-12-01T17:00:00Z'),
-        status: 'SUBMITTED',
-        submittedAt: new Date('2026-12-01T09:00:00Z'),
-      }),
-    ).toEqual({
-      modifiedOn: new DateOnly(2026, 12, 1),
+  it('dates the last change of an active application from the sending that replaced it, in Paris', () => {
+    const replacedAt = new Date('2026-12-01T23:30:00Z');
+
+    expect(applicationStateOf({ changedAt: replacedAt, replacedAt, status: 'SUBMITTED' })).toEqual({
+      modifiedOn: new DateOnly(2026, 12, 2),
       status: { id: 'ACTIVE', label: 'Actif' },
       withdrawnOn: null,
     });
   });
 
-  it('dates no change of an application still as deposited', () => {
-    const depositedAt = new Date('2026-12-01T09:00:00Z');
-
+  it('dates no change of an application as Fondation first received it, whatever its change on the site', () => {
     expect(
-      applicationStateOf({ changedAt: depositedAt, status: 'SUBMITTED', submittedAt: depositedAt })
-        .modifiedOn,
+      applicationStateOf({
+        changedAt: new Date('2026-12-01T09:00:00Z'),
+        replacedAt: null,
+        status: 'SUBMITTED',
+      }).modifiedOn,
     ).toBeNull();
   });
 });

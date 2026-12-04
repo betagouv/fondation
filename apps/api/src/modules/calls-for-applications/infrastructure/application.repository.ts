@@ -62,7 +62,10 @@ export class ApplicationRepository {
   // the call, the post and the magistrat never change: the domain refuses a sending that changes them
   private async persistReplaced({ application }: ApplicationReplaced) {
     const where = { applicationId: application.id };
-    await this.db.tx.application.update({ data: columnsOf(application), where: { id: application.id } });
+    await this.db.tx.application.update({
+      data: { ...columnsOf(application), replacedAt: application.changedAt },
+      where: { id: application.id },
+    });
     await this.db.tx.applicationRelatedMagistrat.deleteMany({ where });
     await this.db.tx.applicationRelatedMagistrat.createMany({
       data: relatedMagistratsOf(application).map((related) => ({ ...related, ...where })),

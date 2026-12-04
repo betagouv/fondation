@@ -8,19 +8,19 @@ export type ApplicationState = (typeof APPLICATION_STATES)[number];
 
 const STATE_LABELS: Record<ApplicationState, string> = { ACTIVE: 'Actif', INACTIVE: 'Inactif' };
 
-type StoredDates = { changedAt: Date; status: ApplicationStatus; submittedAt: Date };
+type StoredDates = { changedAt: Date; replacedAt: Date | null; status: ApplicationStatus };
 
 export function applicationStateOf(application: StoredDates): {
-  /** the day of the last change of an active application, none when it is still as deposited */
+  /** the day of the last change of an active application, none while it is as Fondation first received it */
   modifiedOn: DateOnly | null;
   status: { id: ApplicationState; label: string };
   withdrawnOn: DateOnly | null;
 } {
   const id = application.status === 'WITHDRAWN' ? 'INACTIVE' : 'ACTIVE';
-  // to the instant rather than to the day: a change made on the day of the deposit is shown too
-  const modified = application.changedAt.getTime() !== application.submittedAt.getTime();
   return {
-    modifiedOn: id === 'ACTIVE' && modified ? DateOnly.fromInstantInParis(application.changedAt) : null,
+    // a withdrawal is final: an active application was only ever replaced by changes
+    modifiedOn:
+      id === 'ACTIVE' && application.replacedAt ? DateOnly.fromInstantInParis(application.replacedAt) : null,
     status: { id, label: STATE_LABELS[id] },
     // a withdrawal is final: its sending is the last change of the application
     withdrawnOn: id === 'INACTIVE' ? DateOnly.fromInstantInParis(application.changedAt) : null,

@@ -37,6 +37,7 @@ export class ListApplicationsQuery {
               select: { externalId: true, firstName: true, id: true, lastName: true, marriedName: true },
             },
             magistratStatus: true,
+            replacedAt: true,
             status: true,
             submittedAt: true,
           },
@@ -79,7 +80,7 @@ export class ListedApplicationsDto extends createPaginatedZodDto(
     magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
     /** whether the site checked that the magistrat was active when it deposited the application */
     magistratStatus: z.object({ id: z.enum(APPLICATION_MAGISTRAT_STATUSES), label: z.string() }),
-    /** the day of the last change of an active application, null while it is as deposited */
+    /** the day of the last change of an active application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
     /** a withdrawn application stays listed, inactive */
     status: z.object({ id: z.enum(APPLICATION_STATES), label: z.string() }),

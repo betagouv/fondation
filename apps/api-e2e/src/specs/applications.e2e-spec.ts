@@ -37,10 +37,11 @@ test.describe('Applications E2E', () => {
       magistrat: { id: zola.id },
       submittedAt: '2026-12-03T15:00:00+01:00',
     });
-    // deposited earlier the same day, listed first by name
+    // deposited earlier the same day, listed first by name; a first sending changed after its deposit is not a change
     await sendApplication({
       ...grasse,
       applicationId: unverified,
+      changedAt: '2026-12-03T10:00:00.250+01:00',
       magistrat: { id: abel.id },
       magistratStatus: 'UNVERIFIED',
       submittedAt: '2026-12-03T10:00:00+01:00',
