@@ -1,4 +1,4 @@
-import { PassThrough, Readable } from 'node:stream';
+import { PassThrough, pipeline, Readable } from 'node:stream';
 
 import {
   CompleteMultipartUploadCommandOutput,
@@ -10,6 +10,7 @@ import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 
+import { noop } from '../../../../utils/noop';
 import * as time from '../../../../utils/time';
 import { Clock } from '../../clock';
 import { API_CONFIG_TOKEN, ApiConfig } from '../../config';
@@ -164,9 +165,11 @@ export class S3Storage implements Storage {
       )
       .done();
 
-    const [response, size] = await Promise.all([responsePromise, sizePromise]);
+    // a content that fails fails the upload too, once it aborted the parts it sent: the caller waits for that
+    sizePromise.catch(noop);
+    const response = await responsePromise;
 
-    return { ...response, contentByteSize: size };
+    return { ...response, contentByteSize: await sizePromise };
   }
 
   private innerGet(object: { path: StorablePath }): GetObjectCommand {
@@ -209,5 +212,6 @@ function withSize(content: Storable['content']): { content: Readable; promise: P
         ? Readable.fromWeb(content)
         : content;
 
-  return { content: content$.pipe(passthrough), promise };
+  // `pipe` would not pass on an error of the content, and the upload would wait for its end forever
+  return { content: pipeline(content$, passthrough, noop), promise };
 }
