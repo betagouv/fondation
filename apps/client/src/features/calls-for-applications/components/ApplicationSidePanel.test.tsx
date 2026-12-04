@@ -121,16 +121,18 @@ describe('ApplicationSidePanel', () => {
     expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
   });
 
-  it('downloads the attachment under the name the application gives it, whatever the header says', async () => {
-    application({ ...COMPLETE, attachment: { name: 'CV; lettre.pdf' } });
-    const file = new Blob(['%PDF']);
+  it('downloads the attachment under the name the server sends, a newer version having replaced it since the panel opened', async () => {
+    application(COMPLETE);
+    const file = new Blob(['PK']);
     const download = vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockResolvedValue({
       data: file,
-      response: new Response(null, { headers: { 'content-disposition': 'attachment; filename="CV"' } }),
+      response: new Response(null, {
+        headers: { 'content-disposition': 'attachment; filename="Lettre; motivation.docx"' },
+      }),
     } as never);
     renderPanel();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'CV; lettre.pdf' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
 
     expect(download).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -138,7 +140,21 @@ describe('ApplicationSidePanel', () => {
         path: { applicationId: 'application-1', callId: 'call-1' },
       }),
     );
-    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'CV; lettre.pdf');
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'Lettre; motivation.docx');
+  });
+
+  it('downloads the attachment under the name the application gives it when the server sends none', async () => {
+    application(COMPLETE);
+    const file = new Blob(['%PDF']);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockResolvedValue({
+      data: file,
+      response: new Response(null),
+    } as never);
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'Curriculum vitae.pdf');
   });
 
   it('tells the download of the attachment failed', async () => {
