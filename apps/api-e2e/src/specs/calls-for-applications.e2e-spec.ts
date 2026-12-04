@@ -814,7 +814,8 @@ test.describe('Calls for applications E2E', () => {
       path: { userId: president.id },
       throwOnError: true,
     });
-    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
+    // faker may draw a name with an apostrophe that the page escapes
+    const deputy = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
     await admin.administration.updateRole({
       body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
       path: { userId: deputy.id },
@@ -868,7 +869,8 @@ test.describe('Calls for applications E2E', () => {
     expect,
     registerUser,
   }) => {
-    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
+    // faker may draw a name with an apostrophe that the page escapes
+    const deputy = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
     await admin.administration.updateRole({
       body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
       path: { userId: deputy.id },
