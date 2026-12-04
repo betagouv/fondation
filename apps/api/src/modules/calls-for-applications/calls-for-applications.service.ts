@@ -1,7 +1,7 @@
 import { pipeline, type Readable } from 'node:stream';
 
 import { Transactional } from '@nestjs-cls/transactional';
-import { Injectable } from '@nestjs/common';
+import { Injectable, StreamableFile } from '@nestjs/common';
 
 import { DateOnly } from '../../utils/date-only';
 import { makeId } from '../../utils/id';
@@ -33,6 +33,7 @@ import { CallForApplicationsRepository } from './infrastructure/call-for-applica
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
 import {
   FindCallForApplicationsDocumentQuery,
@@ -74,6 +75,7 @@ export class CallsForApplicationsService {
     private readonly clock: Clock,
     private readonly documents: CallForApplicationsDocumentRepository,
     private readonly files: Files,
+    private readonly findApplicationAttachmentQuery: FindApplicationAttachmentQuery,
     private readonly findApplicationQuery: FindApplicationQuery,
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
@@ -133,6 +135,11 @@ export class CallsForApplicationsService {
 
   findApplication(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
     return this.findApplicationQuery.handle(query);
+  }
+
+  /** streamed outside any transaction: up to 100 MiB */
+  findApplicationAttachment(query: { applicationId: string; callId: string }): Promise<StreamableFile> {
+    return this.findApplicationAttachmentQuery.handle(query);
   }
 
   findCallForApplications(query: {
