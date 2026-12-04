@@ -78,6 +78,40 @@ test.describe('Applications E2E', () => {
     });
   });
 
+  test('should show an application where the magistrat declared nothing, without spouse, prior profession nor attachment', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId },
+      throwOnError: true,
+    });
+    expect(data).toMatchObject({
+      attachment: null,
+      modifiedOn: null,
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
+    });
+  });
+
   test('should not find an application through another call than its own', async ({
     agent,
     expect,
