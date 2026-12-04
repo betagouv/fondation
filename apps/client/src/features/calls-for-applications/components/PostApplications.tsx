@@ -45,8 +45,8 @@ function PostSelector(props: {
               <span>{post.label}</span>
               <span className="text-(--text-mention-grey)">
                 <FormattedMessage
-                  defaultMessage="{count, plural, one {# candidature} other {# candidatures}}"
-                  values={{ count: post.applicationCount }}
+                  defaultMessage="{count, plural, one {# candidature active} other {# candidatures actives}}"
+                  values={{ count: post.activeApplicationCount }}
                 />
               </span>
             </ComboboxItem>

@@ -8,6 +8,10 @@ export type ApplicationState = (typeof APPLICATION_STATES)[number];
 
 const STATE_LABELS: Record<ApplicationState, string> = { ACTIVE: 'Actif', INACTIVE: 'Inactif' };
 
+export function stateOf(status: ApplicationStatus): ApplicationState {
+  return status === 'WITHDRAWN' ? 'INACTIVE' : 'ACTIVE';
+}
+
 type StoredDates = { changedAt: Date; replacedAt: Date | null; status: ApplicationStatus };
 
 export function applicationStateOf(application: StoredDates): {
@@ -16,7 +20,7 @@ export function applicationStateOf(application: StoredDates): {
   status: { id: ApplicationState; label: string };
   withdrawnOn: DateOnly | null;
 } {
-  const id = application.status === 'WITHDRAWN' ? 'INACTIVE' : 'ACTIVE';
+  const id = stateOf(application.status);
   return {
     // a withdrawal is final: an active application was only ever replaced by changes
     modifiedOn:

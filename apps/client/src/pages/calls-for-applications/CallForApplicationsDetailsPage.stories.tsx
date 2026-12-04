@@ -177,9 +177,9 @@ const DOCUMENT_STATUSES = {
 } as const;
 
 const POSTS: ListedCallForApplicationsPostsDto['items'] = [
-  { applicationCount: 3, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
-  { applicationCount: 0, id: 'TJ  CAHORS', label: 'Président – Tribunal judiciaire de Cahors' },
-  { applicationCount: 1, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+  { activeApplicationCount: 2, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
+  { activeApplicationCount: 0, id: 'TJ  CAHORS', label: 'Président – Tribunal judiciaire de Cahors' },
+  { activeApplicationCount: 1, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
 ];
 
 const APPLICATIONS: ListedApplicationsDto['items'] = [

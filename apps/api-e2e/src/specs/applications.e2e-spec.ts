@@ -164,9 +164,10 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items).toEqual([
-      { applicationCount: 2, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
-      { applicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
-      { applicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
+      // the withdrawn application of ABEL is not counted
+      { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
+      { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+      { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
     ]);
   });
 
@@ -190,12 +191,12 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items).toContainEqual({
-      applicationCount: 1,
+      activeApplicationCount: 1,
       id: 'CA  LYON',
       label: "Premier président – Cour d'appel de Lyon",
     });
     expect(data.items).toContainEqual({
-      applicationCount: 0,
+      activeApplicationCount: 0,
       id: 'TJ  GRASSE',
       label: 'Président – Tribunal judiciaire de Grasse',
     });
@@ -246,8 +247,8 @@ test.describe('Applications E2E', () => {
     }).toEqual({
       applications: counsellor.toSorted(),
       posts: [
-        { applicationCount: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        { applicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' },
+        { activeApplicationCount: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        { activeApplicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' },
       ],
     });
   });

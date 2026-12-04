@@ -7,6 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import { stateOf } from '../../domain/listed-application';
 import { callPostsOf } from '../../domain/targeted-posts';
 
 const COURT_SELECT = {
@@ -45,16 +46,23 @@ export class ListCallForApplicationsPostsQuery {
             })
           ).filter((court) => isOpenCourtHeadedByCsm(court, now))
         : [];
-    // a withdrawn application included, as in the list of the applications of a post
+    // by status: a post whose applications were all withdrawn still lists, with no active application
     const counts = await this.db.tx.application.groupBy({
       _count: { _all: true },
-      by: ['courtId', 'position'],
+      by: ['courtId', 'position', 'status'],
       where: { callId: query.callId },
     });
+    const activeApplicationCount = (post: string) =>
+      counts
+        .filter(
+          ({ courtId, position, status }) => (courtId ?? position) === post && stateOf(status) === 'ACTIVE',
+        )
+        .reduce((total, { _count }) => total + _count._all, 0);
     const appliedCourts = await this.db.tx.jurisdiction.findMany({
       select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
       where: { codejur: { in: counts.flatMap(({ courtId }) => courtId ?? []) } },
     });
+    const appliedPositions = new Set(counts.flatMap(({ position }) => position ?? []));
 
     return {
       items: callPostsOf(
@@ -73,11 +81,12 @@ export class ListCallForApplicationsPostsQuery {
         {
           courts: appliedCourts.map((court) => ({
             ...court,
-            applicationCount: counts.find(({ courtId }) => courtId === court.codejur)!._count._all,
+            activeApplicationCount: activeApplicationCount(court.codejur),
           })),
-          positions: counts.flatMap(({ _count, position }) =>
-            position ? [{ applicationCount: _count._all, id: position }] : [],
-          ),
+          positions: [...appliedPositions].map((id) => ({
+            activeApplicationCount: activeApplicationCount(id),
+            id,
+          })),
         },
       ),
     };
@@ -90,8 +99,8 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
     items: z
       .array(
         z.object({
-          /** a withdrawn application included */
-          applicationCount: z.number().int(),
+          /** a withdrawn application excluded: the list of the post still shows it, inactive */
+          activeApplicationCount: z.number().int(),
           /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
           id: z.string(),
           /** as displayed: « Président – Tribunal judiciaire de Grasse » for the head of a court, or a position */

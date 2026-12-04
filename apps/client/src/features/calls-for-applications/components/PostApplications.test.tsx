@@ -23,11 +23,15 @@ type Post = ListedCallForApplicationsPostsDto['items'][number];
 type Application = ListedApplicationsDto['items'][number];
 
 const GRASSE: Post = {
-  applicationCount: 2,
+  activeApplicationCount: 2,
   id: 'TJ  GRASSE',
   label: 'Président – Tribunal judiciaire de Grasse',
 };
-const NICE: Post = { applicationCount: 0, id: 'TJ  NICE', label: 'Président – Tribunal judiciaire de Nice' };
+const NICE: Post = {
+  activeApplicationCount: 0,
+  id: 'TJ  NICE',
+  label: 'Président – Tribunal judiciaire de Nice',
+};
 
 const ACTIVE: Application = {
   id: 'application-1',
@@ -78,7 +82,9 @@ describe('PostApplications', () => {
 
     await user.type(await screen.findByRole('combobox', { name: 'Poste' }), 'Grasse');
     await user.click(
-      await screen.findByRole('option', { name: /Président – Tribunal judiciaire de Grasse/ }),
+      await screen.findByRole('option', {
+        name: /Président – Tribunal judiciaire de Grasse\s*2 candidatures actives/,
+      }),
     );
 
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();

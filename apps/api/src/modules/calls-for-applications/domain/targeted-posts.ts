@@ -53,10 +53,13 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
   };
 }
 
-/** the applications a call received for each post, whether it still targets it or not */
+/**
+ * each post a call received applications for, whether it still targets it or not, with its active applications: none
+ * when all were withdrawn
+ */
 export type AppliedPosts = {
-  courts: readonly (LolfiCourt & { applicationCount: number })[];
-  positions: readonly { applicationCount: number; id: CourtOfCassationPosition }[];
+  courts: readonly (LolfiCourt & { activeApplicationCount: number })[];
+  positions: readonly { activeApplicationCount: number; id: CourtOfCassationPosition }[];
 };
 
 /** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
@@ -73,8 +76,10 @@ export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt
   const targeted = targetedPostsOf(call, openCourts);
   const targetedIds = new Set([...targeted.courts, ...targeted.positions].map(({ id }) => id));
   const counts = new Map<string, number>([
-    ...applied.courts.map(({ applicationCount, codejur }) => [codejur, applicationCount] as const),
-    ...applied.positions.map(({ applicationCount, id }) => [id, applicationCount] as const),
+    ...applied.courts.map(
+      ({ activeApplicationCount, codejur }) => [codejur, activeApplicationCount] as const,
+    ),
+    ...applied.positions.map(({ activeApplicationCount, id }) => [id, activeApplicationCount] as const),
   ]);
   const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
   const untargetedPositions = applied.positions.map(({ id }) => id).filter((id) => !targetedIds.has(id));
@@ -84,5 +89,5 @@ export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt
     ...sortedCourts(untargetedCourts).map((court) => headPostOf(headOf(court))),
     ...targeted.positions.map(({ id, label }) => ({ id, label })),
     ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
-  ].map((post) => ({ applicationCount: counts.get(post.id) ?? 0, ...post }));
+  ].map((post) => ({ activeApplicationCount: counts.get(post.id) ?? 0, ...post }));
 }

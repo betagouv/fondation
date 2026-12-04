@@ -3850,7 +3850,7 @@ export type ListedCallForApplicationsPostsDto = {
      * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
      */
     items: Array<{
-        applicationCount: number;
+        activeApplicationCount: number;
         id: string;
         label: string;
     }>;
