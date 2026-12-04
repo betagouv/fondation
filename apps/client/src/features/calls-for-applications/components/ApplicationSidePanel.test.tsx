@@ -209,6 +209,29 @@ describe('ApplicationSidePanel', () => {
     );
   });
 
+  it('leaves the focus where the user moved it when the attachment disappears', async () => {
+    const { promise: newerVersion, resolve } = Promise.withResolvers<unknown>();
+    const find = vi
+      .spyOn($api.callsForApplications, 'findApplication')
+      .mockResolvedValueOnce({ data: COMPLETE } as never)
+      .mockReturnValue(newerVersion as never);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+    await waitFor(() => expect(find).toHaveBeenCalledTimes(2));
+    const close = screen.getByRole('button', { name: 'Fermer' });
+    close.focus();
+    resolve({ data: { ...COMPLETE, attachment: null } });
+
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Pièce jointe' })).not.toBeInTheDocument(),
+    );
+    expect(close).toHaveFocus();
+  });
+
   it('offers no download for an application without attachment', async () => {
     application({ ...COMPLETE, attachment: null });
     renderPanel();
