@@ -41,8 +41,7 @@ export class S3Storage implements Storage {
         ({ Bucket, contentByteSize }) =>
           r.succeed({ ...storable, bucket: Bucket!, byteSize: contentByteSize }),
 
-        (error) => {
-          this.logger.error(`Failed uploading ${storable.id}`, error);
+        () => {
           // bucket is never used in case of deletion
           r.fail({ ...storable, bucket: '', byteSize: 0 });
         },
@@ -168,8 +167,16 @@ export class S3Storage implements Storage {
       .done();
 
     // a content that fails fails the upload too, once it aborted the parts it sent: the caller waits for that
-    sizePromise.catch(noop);
-    const response = await responsePromise;
+    let contentFailed = false;
+    sizePromise.catch((error: unknown) => {
+      contentFailed = true;
+      // not a failure of the storage: its caller, which made the content, tells why (a refusal, a client gone away)
+      this.logger.warn(`The content of ${storable.id} failed`, error);
+    });
+    const response = await responsePromise.catch((error: unknown) => {
+      if (!contentFailed) this.logger.error(`Failed uploading ${storable.id}`, error);
+      throw error;
+    });
 
     return { ...response, contentByteSize: await sizePromise };
   }

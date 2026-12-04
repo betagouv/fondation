@@ -160,18 +160,23 @@ export class ApplicationsPublicController {
     // read as a stream, never whole in memory: Nest parses JSON and forms only
     @Req() request: ExpressRequest,
   ): Promise<void> {
-    const outcome = await this.callsForApplications
-      .receiveAttachment({
+    try {
+      const outcome = await this.callsForApplications.receiveAttachment({
         content: request,
         contentLength: contentLength === undefined ? undefined : Number(contentLength),
         contentType,
         id: attachmentId,
-      })
-      .catch((error: unknown) => {
-        // answered before the end of the body: Node would otherwise wait for the rest on this connection
-        if (!request.complete) request.res?.setHeader('Connection', 'close');
-        throw error;
       });
-    this.wideEvent.set({ 'fondation.attachment.outcome': outcome });
+      this.wideEvent.set({ 'fondation.attachment.outcome': outcome });
+    } catch (error) {
+      if (!request.complete) {
+        // The site went away in the middle of the file, as it does past its 120 s: nobody is left to answer, and it is
+        // no failure of Fondation. The request event tells it already (fondation.request.interrupted)
+        if (request.res?.destroyed) return;
+        // answered before the end of the body: Node would otherwise wait for the rest on this connection
+        request.res?.setHeader('Connection', 'close');
+      }
+      throw error;
+    }
   }
 }

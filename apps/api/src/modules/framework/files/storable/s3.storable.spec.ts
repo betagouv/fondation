@@ -152,6 +152,26 @@ describe('S3Storage', () => {
       });
     });
 
+    it('only warns of a content that fails, which its caller tells: a refusal or a client gone away', async () => {
+      const logger = { error: vi.fn(), warn: vi.fn() };
+      (storage as any).logger = logger;
+      vi.mocked(Upload).mockImplementation(function (options) {
+        return {
+          done: async () => {
+            for await (const _chunk of options.params.Body as Readable);
+          },
+        } as never;
+      });
+      const failure = new Error('the client went away');
+
+      await storage.put([{ ...object, content: Readable.from([1]).map(() => Promise.reject(failure)) }]);
+
+      expect({ error: logger.error.mock.calls, warn: logger.warn.mock.calls }).toEqual({
+        error: [],
+        warn: [[expect.stringContaining(object.id), failure]],
+      });
+    });
+
     it('does not call s3 when rolling back without any uploaded object', async () => {
       vi.spyOn(s3, 'buildCommand').mockReturnValue({
         done: () => Promise.reject(new Error('s3 down')),
