@@ -35,6 +35,11 @@ export type Storable = {
   path: StorablePath;
 };
 
+export type PutOptions = {
+  /** the parts of 5 MiB an upload holds in memory at once: 4 by default, as the SDK does */
+  queueSize?: number;
+};
+
 export type Stored = Omit<Storable, 'content'> & {
   bucket: string;
   byteSize: number;
@@ -42,7 +47,7 @@ export type Stored = Omit<Storable, 'content'> & {
 
 /** @internal */
 export interface Storage {
-  put(objects: readonly Storable[]): Promise<StorageResult<Stored>>;
+  put(objects: readonly Storable[], options?: PutOptions): Promise<StorageResult<Stored>>;
 
   delete(objects: readonly { id: string; path?: StorablePath }[]): Promise<StorageResult<{ id: string }>>;
 

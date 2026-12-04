@@ -25,6 +25,8 @@ type WideEventAttributes = OutboundCallAttributes & {
   'error.type'?: string;
   // Whether an application the site sent was stored or ignored, which a 204 does not tell
   'fondation.application.outcome'?: 'IGNORED' | 'STORED';
+  // Whether an attachment the site sent was stored or ignored as already received, which a 204 does not tell
+  'fondation.attachment.outcome'?: 'IGNORED' | 'STORED';
   'fondation.impersonator.id'?: string;
   // The answer of the public API about a magistrat (ACTIVE, INACTIVE or UNKNOWN), which its status code does not tell
   'fondation.magistrat.status'?: string;
@@ -190,6 +192,7 @@ export class WideEvent {
       WideEventAttributes,
       | 'api_client.id'
       | 'fondation.application.outcome'
+      | 'fondation.attachment.outcome'
       | 'fondation.magistrat.status'
       | 'job.name'
       | `fondation.${string}.id`

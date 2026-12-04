@@ -3492,9 +3492,18 @@ export type SendApplicationDto = {
         endedOn: string;
     } | null;
     /**
-     * Always `null` until Fondation receives attachments
+     * The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it
      */
-    attachment: null;
+    attachment: {
+        /**
+         * The `attachmentId` the file was sent under
+         */
+        id: string;
+        /**
+         * The name of the file, extension included, as the magistrat sees it
+         */
+        name: string;
+    } | null;
 };
 
 export type SendApplicationRefusedDto = {
@@ -3517,8 +3526,29 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
      * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
+     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
      */
-    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN';
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'MISSING_ATTACHMENT';
+};
+
+export type SendAttachmentRefusedDto = {
+    /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
+     * - `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks
+     * - `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark
+     */
+    error: 'FILE_TOO_LARGE' | 'UNSUPPORTED_FORMAT';
 };
 
 export type CreateCallForApplicationsDto = {
@@ -7841,7 +7871,7 @@ export type SendApplicationErrors = {
      */
     404: SendApplicationRefusedDto;
     /**
-     * The call no longer takes this application, or the application is withdrawn
+     * The call no longer takes this application, the application is withdrawn, or the file it cites has not come in
      */
     409: SendApplicationRefusedDto;
     /**
@@ -7860,6 +7890,56 @@ export type SendApplicationResponses = {
 };
 
 export type SendApplicationResponse = SendApplicationResponses[keyof SendApplicationResponses];
+
+export type SendAttachmentData = {
+    /**
+     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no application cites 7 days after its reception, after which an application citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again
+     */
+    body: Blob | File;
+    path: {
+        attachmentId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/attachments/{attachmentId}';
+};
+
+export type SendAttachmentErrors = {
+    /**
+     * The identifier is not a UUID
+     */
+    400: InvalidApplicationDto;
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The file is over 104857600 bytes: nothing is kept of it
+     */
+    413: SendAttachmentRefusedDto;
+    /**
+     * The file is of none of the formats the route takes: nothing is kept of it
+     */
+    415: SendAttachmentRefusedDto;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type SendAttachmentError = SendAttachmentErrors[keyof SendAttachmentErrors];
+
+export type SendAttachmentResponses = {
+    /**
+     * Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one. Its `Content-Type` and its `Content-Length` are checked before, even then: a file sent again in another format or over the limit is refused (415 or 413)
+     */
+    204: void;
+};
+
+export type SendAttachmentResponse = SendAttachmentResponses[keyof SendAttachmentResponses];
 
 export type ListCallsForApplicationsData = {
     body?: never;

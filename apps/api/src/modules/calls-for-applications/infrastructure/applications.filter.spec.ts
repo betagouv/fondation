@@ -11,10 +11,12 @@ import {
   ApplicationMismatch,
   ApplicationWithdrawn,
   DeadlinePassed,
+  MissingAttachment,
   UnknownCall,
   UnknownMagistrat,
   UnknownTarget,
 } from '../domain/application';
+import { FileTooLarge, UnsupportedFormat } from '../domain/application-attachment';
 
 const APPLICATION_ID = '0b9a4c2e-6f1d-4e7a-9c3b-2d8e5f1a7b6c';
 
@@ -33,6 +35,7 @@ const SENT = {
   attachment: null,
 };
 
+const receiveAttachment = vi.fn();
 const sendApplication = vi.fn();
 
 @Global()
@@ -40,7 +43,10 @@ const sendApplication = vi.fn();
   controllers: [ApplicationsPublicController],
   exports: [WideEvent],
   imports: [ClsModule.forRoot({ global: true }), ExceptionModule],
-  providers: [WideEvent, { provide: CallsForApplicationsService, useValue: { sendApplication } }],
+  providers: [
+    WideEvent,
+    { provide: CallsForApplicationsService, useValue: { receiveAttachment, sendApplication } },
+  ],
 })
 class TestModule {}
 
@@ -59,7 +65,10 @@ describe('ApplicationsFilter', () => {
 
   afterAll(() => app.close());
 
-  beforeEach(() => sendApplication.mockReset());
+  beforeEach(() => {
+    receiveAttachment.mockReset();
+    sendApplication.mockReset();
+  });
 
   async function send(applicationId: string) {
     vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
@@ -81,6 +90,7 @@ describe('ApplicationsFilter', () => {
     { error: 'UNKNOWN_TARGET', Refusal: UnknownTarget, status: 409 },
     { error: 'DEADLINE_PASSED', Refusal: DeadlinePassed, status: 409 },
     { error: 'APPLICATION_WITHDRAWN', Refusal: ApplicationWithdrawn, status: 409 },
+    { error: 'MISSING_ATTACHMENT', Refusal: MissingAttachment, status: 409 },
   ])('should answer $Refusal.name with $status and $error', async ({ error, Refusal, status }) => {
     sendApplication.mockRejectedValueOnce(new Refusal());
 
@@ -106,5 +116,55 @@ describe('ApplicationsFilter', () => {
       status: 400,
     });
     expect(sendApplication).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { error: 'FILE_TOO_LARGE', Refusal: FileTooLarge, status: 413 },
+    { error: 'UNSUPPORTED_FORMAT', Refusal: UnsupportedFormat, status: 415 },
+  ])(
+    'should answer $Refusal.name of an attachment with $status and $error',
+    async ({ error, Refusal, status }) => {
+      receiveAttachment.mockRejectedValueOnce(new Refusal());
+
+      vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+      const response = await fetch(`${await app.getUrl()}/api/public/v1/attachments/${APPLICATION_ID}`, {
+        body: '%PDF-1.7',
+        headers: { 'Content-Type': 'application/pdf' },
+        method: 'PUT',
+      });
+      const body: unknown = await response.json();
+      vi.restoreAllMocks();
+
+      expect({ body, status: response.status }).toEqual({
+        body: {
+          error,
+          path: `/api/public/v1/attachments/${APPLICATION_ID}`,
+          statusCode: status,
+          timestamp: expect.any(String),
+        },
+        status,
+      });
+    },
+  );
+
+  it('should close the connection when it refuses an attachment before the end of its body', async () => {
+    receiveAttachment.mockRejectedValueOnce(new FileTooLarge());
+
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const response = await fetch(`${await app.getUrl()}/api/public/v1/attachments/${APPLICATION_ID}`, {
+      // never ends
+      body: new ReadableStream({
+        start: (controller) => controller.enqueue(new TextEncoder().encode('%PDF-1.7')),
+      }),
+      duplex: 'half',
+      headers: { 'Content-Type': 'application/pdf' },
+      method: 'PUT',
+    });
+    vi.restoreAllMocks();
+
+    expect({ connection: response.headers.get('connection'), status: response.status }).toEqual({
+      connection: 'close',
+      status: 413,
+    });
   });
 });

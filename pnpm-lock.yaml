@@ -422,6 +422,9 @@ importers:
 
   apps/api-e2e:
     devDependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1169.0
+        version: 3.1169.0
       '@faker-js/faker':
         specifier: 'catalog:'
         version: 10.6.0

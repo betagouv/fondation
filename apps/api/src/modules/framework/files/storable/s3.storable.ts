@@ -1,4 +1,4 @@
-import { PassThrough, Readable } from 'node:stream';
+import { PassThrough, pipeline, Readable } from 'node:stream';
 
 import {
   CompleteMultipartUploadCommandOutput,
@@ -10,13 +10,14 @@ import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 
+import { noop } from '../../../../utils/noop';
 import * as time from '../../../../utils/time';
 import { Clock } from '../../clock';
 import { API_CONFIG_TOKEN, ApiConfig } from '../../config';
 
 import { StorageResult } from './result.storable';
 import { S3Client } from './s3';
-import type { Storable, StorablePath, Storage, Stored } from './storable.types';
+import type { PutOptions, Storable, StorablePath, Storage, Stored } from './storable.types';
 
 @Injectable()
 export class S3Storage implements Storage {
@@ -32,16 +33,15 @@ export class S3Storage implements Storage {
     this.expiresInSeconds = config.s3.signedUrlDurationSeconds;
   }
 
-  async put(objects: readonly Storable[]): Promise<StorageResult<Stored>> {
+  async put(objects: readonly Storable[], options: PutOptions = {}): Promise<StorageResult<Stored>> {
     const r = new StorageResult<Stored>(this.logger, ({ successes }) => this.innerDelete(successes));
 
     for (const storable of objects) {
-      await this.innerUpload(storable).then(
+      await this.innerUpload(storable, options).then(
         ({ Bucket, contentByteSize }) =>
           r.succeed({ ...storable, bucket: Bucket!, byteSize: contentByteSize }),
 
-        (error) => {
-          this.logger.error(`Failed uploading ${storable.id}`, error);
+        () => {
           // bucket is never used in case of deletion
           r.fail({ ...storable, bucket: '', byteSize: 0 });
         },
@@ -144,6 +144,7 @@ export class S3Storage implements Storage {
 
   private async innerUpload(
     storable: Storable,
+    { queueSize }: PutOptions,
   ): Promise<CompleteMultipartUploadCommandOutput & { contentByteSize: number }> {
     const { content, promise: sizePromise } = withSize(storable.content);
     const responsePromise = this.s3
@@ -151,6 +152,7 @@ export class S3Storage implements Storage {
         ({ command, key }) =>
           new Upload({
             client: this.s3.client,
+            queueSize,
             params: {
               ...command,
 
@@ -164,9 +166,19 @@ export class S3Storage implements Storage {
       )
       .done();
 
-    const [response, size] = await Promise.all([responsePromise, sizePromise]);
+    // a content that fails fails the upload too, once it aborted the parts it sent: the caller waits for that
+    let contentFailed = false;
+    sizePromise.catch((error: unknown) => {
+      contentFailed = true;
+      // not a failure of the storage: its caller, which made the content, tells why (a refusal, a client gone away)
+      this.logger.warn(`The content of ${storable.id} failed`, error);
+    });
+    const response = await responsePromise.catch((error: unknown) => {
+      if (!contentFailed) this.logger.error(`Failed uploading ${storable.id}`, error);
+      throw error;
+    });
 
-    return { ...response, contentByteSize: size };
+    return { ...response, contentByteSize: await sizePromise };
   }
 
   private innerGet(object: { path: StorablePath }): GetObjectCommand {
@@ -209,5 +221,6 @@ function withSize(content: Storable['content']): { content: Readable; promise: P
         ? Readable.fromWeb(content)
         : content;
 
-  return { content: content$.pipe(passthrough), promise };
+  // `pipe` would not pass on an error of the content, and the upload would wait for its end forever
+  return { content: pipeline(content$, passthrough, noop), promise };
 }

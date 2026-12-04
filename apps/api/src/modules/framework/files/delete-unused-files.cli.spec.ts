@@ -26,7 +26,9 @@ describe('DeleteUnusedFilesCommand', () => {
     }) as never);
 
     files = mock<Files>();
-    command = new DeleteUnusedFilesCommand(new Clock(), db, files, {
+    const clock = mock<Clock>();
+    clock.now.mockReturnValue(new Date('2026-12-04T03:00:00Z'));
+    command = new DeleteUnusedFilesCommand(clock, db, files, {
       s3: { bucket: 'fondation' },
     } as ApiConfig);
 
@@ -43,5 +45,21 @@ describe('DeleteUnusedFilesCommand', () => {
     await command.run([], { delete: true });
 
     expect(files.deleteNow).toHaveBeenCalledExactlyOnceWith([unused]);
+  });
+
+  it('keeps an application attachment while an application cites it, or for 7 days after its reception', async () => {
+    await command.run([], {});
+
+    expect(tx.file.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          attachedToApplications: {
+            none: {
+              OR: [{ applications: { some: {} } }, { receivedAt: { gt: new Date('2026-11-27T03:00:00Z') } }],
+            },
+          },
+        }),
+      }),
+    );
   });
 });
