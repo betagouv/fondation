@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
-import { saveBlob } from '@/utils/file.utils';
+import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
@@ -182,12 +182,13 @@ export function useDownloadApplicationAttachmentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (options: { applicationId: string; callId: string; name: string }): Promise<void> => {
-      const { data } = await $api.callsForApplications.findApplicationAttachment({
+      const { data, response } = await $api.callsForApplications.findApplicationAttachment({
         parseAs: 'blob',
         path: { applicationId: options.applicationId, callId: options.callId },
       });
 
-      saveBlob(data as Blob, options.name);
+      // the name of the file sent, which a newer version of the application may have replaced since the panel opened
+      saveBlob(data as Blob, fileNameFromResponse(response, options.name));
     },
     // a new version of the application may have replaced or removed the attachment meanwhile
     onSettled: (_data, _error, options) =>
