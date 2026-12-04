@@ -57,7 +57,7 @@ test.describe('Calls for applications E2E', () => {
       lastUpdate: null,
       profiledPositions: [],
       publishedOn: { day: 1, month: 12, year: 2099 },
-      remindsGuidelinesAdaptation: false,
+      guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -672,7 +672,7 @@ test.describe('Calls for applications E2E', () => {
         { label: 'Date limite', level: 2 },
         { label: 'Signature', level: 3 },
       ],
-      printedDates: ['date', 'deadline'],
+      printedFields: ['date', 'deadline', 'signatory'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
@@ -799,7 +799,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    expect(data.call.remindsGuidelinesAdaptation).toBe(true);
+    expect(data.call.guidelinesAdaptationCheckRequired).toBe(true);
   });
 
   test('should sign the document of a call of the Cour de cassation by the deputy of the president', async ({
@@ -860,6 +860,47 @@ test.describe('Calls for applications E2E', () => {
     expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
     expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
     expect(String(documentHtml)).toContain('suppléant la présidente');
+  });
+
+  test('should hand the signature of a generated document over to the deputy of the president', async ({
+    admin,
+    agent,
+    expect,
+    registerUser,
+  }) => {
+    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
+    await admin.administration.updateRole({
+      body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { userId: deputy.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      throwOnError: true,
+    });
+    const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { ...dates, signatory: 'PRESIDENT_SIEGE' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { ...dates, signatory: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
   });
 
   test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {

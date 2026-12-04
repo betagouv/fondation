@@ -55,7 +55,7 @@ export class CallForApplicationsDocumentHtmlFinder {
         guidelinesAdaptedPositions: call.guidelinesAdaptedPositions,
         presidentGender: holders.find((holder) => holder.title === 'PRESIDENT_SIEGE')?.gender ?? null,
         profiledPositions: call.profiledPositions,
-        signatory: signatory ? { ...signatory, title } : null,
+        signatory: { holder: signatory ?? null, title },
         targetCourts: call.courts,
         targetPositions: call.targetPositions,
         title: callForApplicationsTitleOf(call),

@@ -338,7 +338,7 @@ export function documentMetadataRequired(call: { document: Pick<DocumentState, '
 }
 
 /** a call that may adapt the guidelines but adapts none is checked before its document is generated */
-export function remindsGuidelinesAdaptation(call: {
+export function guidelinesAdaptationCheckRequired(call: {
   guidelinesAdaptations: readonly unknown[];
   guidelinesAdaptedPositions: readonly unknown[];
   type: CallForApplicationsType;

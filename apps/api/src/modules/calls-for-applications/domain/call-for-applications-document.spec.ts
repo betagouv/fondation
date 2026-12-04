@@ -23,6 +23,7 @@ import {
   MissingDocument,
   PastCallDocument,
   SignatoryRefused,
+  printedMetadataOf,
   signatoryChoicesOf,
   signatoryOf,
 } from './call-for-applications-document';
@@ -97,20 +98,39 @@ describe('signatoryOf', () => {
   });
 });
 
+describe('printedMetadataOf', () => {
+  it.each([
+    ['CCASS', ['date', 'deadline', 'precisions', 'signatory']],
+    ['GENERAL', ['date', 'deadline', 'signatory']],
+  ] as const)('tells the metadata the template of a %s call prints', (type, printed) => {
+    expect(printedMetadataOf(type)).toEqual(printed);
+  });
+});
+
 describe('signatoryChoicesOf', () => {
   it('offers both titles of a call of the Cour de cassation with the president first even without a holder', () => {
     expect(
       signatoryChoicesOf('CCASS', [
-        { label: 'Paul MARTIN, président de chambre', title: 'DEPUTY_PRESIDENT_SIEGE' },
+        { firstName: 'paul', gender: 'MALE', lastName: 'Martin', title: 'DEPUTY_PRESIDENT_SIEGE' },
       ]),
     ).toEqual([
-      { id: 'PRESIDENT_SIEGE', label: "Président de la formation du siège : aucun compte n'a ce titre" },
-      { id: 'DEPUTY_PRESIDENT_SIEGE', label: 'Paul MARTIN, président de chambre' },
+      {
+        id: 'PRESIDENT_SIEGE',
+        label: "Président(e) de la formation du siège : aucun compte n'a ce titre",
+      },
+      {
+        id: 'DEPUTY_PRESIDENT_SIEGE',
+        label: 'Président suppléant de la formation du siège : Paul\u00A0MARTIN',
+      },
     ]);
   });
 
   it('offers no choice for another call', () => {
-    expect(signatoryChoicesOf('GENERAL', [{ label: 'Claire DUPONT', title: 'PRESIDENT_SIEGE' }])).toEqual([]);
+    expect(
+      signatoryChoicesOf('GENERAL', [
+        { firstName: 'Claire', gender: 'FEMALE', lastName: 'Dupont', title: 'PRESIDENT_SIEGE' },
+      ]),
+    ).toEqual([]);
   });
 });
 

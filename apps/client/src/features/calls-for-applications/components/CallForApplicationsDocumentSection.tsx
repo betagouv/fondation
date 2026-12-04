@@ -31,7 +31,7 @@ type Call = Pick<
   | 'id'
   | 'profiledPositions'
   | 'publishedOn'
-  | 'remindsGuidelinesAdaptation'
+  | 'guidelinesAdaptationCheckRequired'
 >;
 
 type Change = { at: string; by: { id: string; name: string } | null };

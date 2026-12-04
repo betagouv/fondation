@@ -13,7 +13,7 @@ const CALL = {
   id: 'call-1',
   profiledPositions: [],
   publishedOn: { day: 7, month: 12, year: 2026 },
-  remindsGuidelinesAdaptation: false,
+  guidelinesAdaptationCheckRequired: false,
 };
 
 const PROFILED_COUNSELLOR = {
@@ -23,24 +23,25 @@ const PROFILED_COUNSELLOR = {
 } as const;
 
 const SIGNATORIES = [
-  { id: 'PRESIDENT_SIEGE', label: 'Claire DUPONT, première présidente de la Cour de cassation' },
+  { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'DEPUTY_PRESIDENT_SIEGE',
-    label: 'Paul MARTIN, président de chambre honoraire à la Cour de cassation',
+    label: 'Président suppléant de la formation du siège : Paul MARTIN',
   },
 ] as const;
 
 function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
+    printedFields?: readonly ('deadline' | 'precisions' | 'signatory')[];
     profiledPositions?: readonly (typeof PROFILED_COUNSELLOR)[];
-    remindsGuidelinesAdaptation?: boolean;
+    guidelinesAdaptationCheckRequired?: boolean;
     signatories?: readonly (typeof SIGNATORIES)[number][];
   } = {},
 ) {
   const printed = document && {
     ...document,
-    printedDates: ['deadline'] as const,
+    printedFields: options.printedFields ?? (['deadline', 'precisions', 'signatory'] as const),
     signatory: 'PRESIDENT_SIEGE' as const,
   };
   render(
@@ -50,7 +51,7 @@ function renderModal(
           call={{
             ...CALL,
             profiledPositions: [...(options.profiledPositions ?? [])],
-            remindsGuidelinesAdaptation: options.remindsGuidelinesAdaptation ?? false,
+            guidelinesAdaptationCheckRequired: options.guidelinesAdaptationCheckRequired ?? false,
           }}
           document={printed}
           onClose={vi.fn()}
@@ -105,6 +106,20 @@ describe('CallForApplicationsDocumentModal', () => {
     expect(
       screen.getByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces métadonnées'),
     ).toBeInTheDocument();
+  });
+
+  it('keeps quiet on a signatory the template does not print', async () => {
+    renderModal(
+      { date: { day: 2, month: 12, year: 2026 }, isEdited: true },
+      { printedFields: ['deadline'], signatories: SIGNATORIES },
+    );
+    const user = userEvent.setup();
+
+    await user.click(screen.getByLabelText(SIGNATORIES[1].label));
+
+    expect(
+      screen.queryByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces métadonnées'),
+    ).not.toBeInTheDocument();
   });
 
   it('saves the signatory chosen as a change of the document', async () => {
@@ -163,17 +178,17 @@ describe('CallForApplicationsDocumentModal', () => {
   });
 
   it.each([
-    { document: null, remindsGuidelinesAdaptation: true, shown: true },
-    { document: null, remindsGuidelinesAdaptation: false, shown: false },
+    { document: null, guidelinesAdaptationCheckRequired: true, shown: true },
+    { document: null, guidelinesAdaptationCheckRequired: false, shown: false },
     {
       document: { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      remindsGuidelinesAdaptation: true,
+      guidelinesAdaptationCheckRequired: true,
       shown: false,
     },
   ])(
     'reminds to check a call without an adaptation of the guidelines only before generating its document: $shown',
-    ({ document, remindsGuidelinesAdaptation, shown }) => {
-      renderModal(document, { remindsGuidelinesAdaptation });
+    ({ document, guidelinesAdaptationCheckRequired, shown }) => {
+      renderModal(document, { guidelinesAdaptationCheckRequired });
 
       expect(!!screen.queryByText(/n'indique aucune adaptation des lignes directrices de gestion/)).toBe(
         shown,

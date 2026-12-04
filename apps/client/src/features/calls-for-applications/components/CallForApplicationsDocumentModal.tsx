@@ -9,7 +9,11 @@ import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { dateOnlyToIso, type PlainDateOnly } from '@/utils/date-only.util';
 import { ValidationError } from '@/utils/validation-error';
-import type { FoundCallForApplicationsDto, GenerateCallForApplicationsDocumentDto } from '@api/types';
+import type {
+  FoundCallForApplicationsDocumentDto,
+  FoundCallForApplicationsDto,
+  GenerateCallForApplicationsDocumentDto,
+} from '@api/types';
 import {
   type CallForApplications,
   useCallForApplicationsFormQuery,
@@ -29,13 +33,13 @@ function todayIso(): string {
 export function CallForApplicationsDocumentModal(props: {
   call: Pick<
     CallForApplications,
-    'deadline' | 'id' | 'profiledPositions' | 'publishedOn' | 'remindsGuidelinesAdaptation'
+    'deadline' | 'id' | 'profiledPositions' | 'publishedOn' | 'guidelinesAdaptationCheckRequired'
   >;
   /** null to generate the document */
   document: {
     date: PlainDateOnly;
     isEdited: boolean;
-    printedDates: readonly (keyof Draft)[];
+    printedFields: readonly FoundCallForApplicationsDocumentDto['printedFields'][number][];
     signatory: Signatories[number]['id'];
   } | null;
   onClose: () => void;
@@ -132,7 +136,7 @@ export function CallForApplicationsDocumentModal(props: {
       }
     >
       <form className="fr-mt-6v flex flex-col gap-8" id={formId} onSubmit={submit}>
-        {!props.document && props.call.remindsGuidelinesAdaptation && (
+        {!props.document && props.call.guidelinesAdaptationCheckRequired && (
           <AlertBanner
             className="p-3"
             message={
@@ -142,9 +146,13 @@ export function CallForApplicationsDocumentModal(props: {
           />
         )}
         {props.document?.isEdited &&
-        (signatory !== initialSignatory ||
-          precisionsChanged ||
-          props.document.printedDates.some((date) => draft[date] !== initial[date])) ? (
+        props.document.printedFields.some((field) =>
+          field === 'signatory'
+            ? signatory !== initialSignatory
+            : field === 'precisions'
+              ? precisionsChanged
+              : draft[field] !== initial[field],
+        ) ? (
           <AlertBanner
             className="p-3"
             message={

@@ -1,6 +1,8 @@
 import type { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
+import { fullname } from '../../../utils/user.util';
 import { adminUserRoleLabel } from '../../shared/admin-user-role.enum';
+import type { GenderEnum } from '../../shared/gender.enum';
 import type { UserDutyEnum } from '../../shared/user-duty.enum';
 import type { UserTitleEnum } from '../../shared/user-title.enum';
 
@@ -133,14 +135,22 @@ export function signatoriesOf(type: CallForApplicationsType): readonly CallForAp
 /** a title without a holder is still offered so that the screen never picks the other one silently */
 export function signatoryChoicesOf(
   type: CallForApplicationsType,
-  holders: readonly { label: string; title: UserTitleEnum | null }[],
+  holders: readonly {
+    firstName: string;
+    gender: GenderEnum;
+    lastName: string;
+    title: UserTitleEnum | null;
+  }[],
 ): { id: CallForApplicationsSignatory; label: string }[] {
-  return signatoriesOf(type).map((id) => ({
-    id,
-    label:
-      holders.find(({ title }) => title === id)?.label ??
-      `${adminUserRoleLabel(id, 'MALE')} : aucun compte n'a ce titre`,
-  }));
+  return signatoriesOf(type).map((id) => {
+    const holder = holders.find(({ title }) => title === id);
+    return {
+      id,
+      label: holder
+        ? `${adminUserRoleLabel(id, holder.gender)} : ${fullname(holder)}`
+        : `${adminUserRoleLabel(id, undefined)} : aucun compte n'a ce titre`,
+    };
+  });
 }
 
 /** a call no longer of the Cour de cassation is signed by the president whatever was chosen before */
@@ -197,17 +207,18 @@ function precisionsOf(call: Call, typed: readonly ProfiledPosition[]): ProfiledP
 
 const NO_TYPE = { typeAfter: null, typeBefore: null };
 
-const DATE_FIELDS = {
+const METADATA_FIELDS = {
   date: 'DOCUMENT_DATE',
   deadline: 'DEADLINE',
+  precisions: 'POSITION_PRECISION',
   publishedOn: 'PUBLISHED_ON',
-} as const satisfies Record<keyof DocumentDates, CallForApplicationsField>;
+  signatory: 'DOCUMENT_SIGNATORY',
+} as const satisfies Record<string, CallForApplicationsField>;
+export const DOCUMENT_METADATA = Object.keys(METADATA_FIELDS) as (keyof typeof METADATA_FIELDS)[];
 
-/** the dates the template of each type prints, which a text rewritten by hand gives way to */
-export function printedDatesOf(type: CallForApplicationsType): readonly (keyof DocumentDates)[] {
-  return (Object.keys(DATE_FIELDS) as (keyof DocumentDates)[]).filter((date) =>
-    printedFieldsOf(type).includes(DATE_FIELDS[date]),
-  );
+/** the metadata the template of each type prints, which a text rewritten by hand gives way to */
+export function printedMetadataOf(type: CallForApplicationsType): readonly (keyof typeof METADATA_FIELDS)[] {
+  return DOCUMENT_METADATA.filter((metadata) => printedFieldsOf(type).includes(METADATA_FIELDS[metadata]));
 }
 
 const TEXT_CHANGED: CallForApplicationsChangedField = {

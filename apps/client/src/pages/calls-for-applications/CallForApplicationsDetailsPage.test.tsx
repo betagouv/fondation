@@ -57,7 +57,7 @@ const FOUND: FoundCallForApplicationsDto = {
     lastUpdate: null,
     profiledPositions: [],
     publishedOn: null,
-    remindsGuidelinesAdaptation: false,
+    guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [AUCH, CAHORS],
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,

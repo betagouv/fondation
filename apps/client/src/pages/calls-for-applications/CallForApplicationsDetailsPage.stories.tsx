@@ -11,10 +11,10 @@ import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage
 type Call = FoundCallForApplicationsDto['call'];
 
 const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
-  { id: 'PRESIDENT_SIEGE', label: 'Claire DUPONT, première présidente de la Cour de cassation' },
+  { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'DEPUTY_PRESIDENT_SIEGE',
-    label: 'Paul MARTIN, président de chambre honoraire à la Cour de cassation',
+    label: 'Président suppléant de la formation du siège : Paul MARTIN',
   },
 ];
 
@@ -318,7 +318,7 @@ const meta = {
                   : null,
                 profiledPositions: [],
                 publishedOn: { day: 1, month: 12, year: 2026 },
-                remindsGuidelinesAdaptation: false,
+                guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],

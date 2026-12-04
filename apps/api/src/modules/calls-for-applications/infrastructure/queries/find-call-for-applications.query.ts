@@ -5,7 +5,6 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
-import { fullname } from '../../../../utils/user.util';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { callForApplicationsHeadingOf, callForApplicationsTitleOf } from '../../domain/call-for-applications';
@@ -49,8 +48,8 @@ export class FindCallForApplicationsQuery {
         ? []
         : await this.db.tx.user.findMany({
             select: {
-              displayTitle: true,
               firstName: true,
+              gender: true,
               lastName: true,
               title: true,
             } satisfies Prisma.UserSelect,
@@ -61,13 +60,7 @@ export class FindCallForApplicationsQuery {
       call: callDtoOf({ actor: query.actor, call, changes, isDocumentEdited: edited > 0, today }),
       heading: callForApplicationsHeadingOf(call.type),
       period: callForApplicationsPeriodOf(periodOf(call, today)),
-      signatories: signatoryChoicesOf(
-        call.type,
-        holders.map((holder) => ({
-          label: [fullname(holder), holder.displayTitle].filter(Boolean).join(', '),
-          title: holder.title,
-        })),
-      ),
+      signatories: signatoryChoicesOf(call.type, holders),
       title: callForApplicationsTitleOf(call),
     };
   }

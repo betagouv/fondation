@@ -109,7 +109,7 @@ export const callForApplicationsSchema = z.object({
   ),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */
-  remindsGuidelinesAdaptation: z.boolean(),
+  guidelinesAdaptationCheckRequired: z.boolean(),
   status: callForApplicationsStatusSchema,
   /** the courts picked to fill the form of an update */
   targetCourts: z.array(targetCourtSchema),

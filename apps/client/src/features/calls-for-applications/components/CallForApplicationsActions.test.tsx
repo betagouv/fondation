@@ -30,7 +30,7 @@ const CALL: CallForApplications = {
   lastUpdate: null,
   profiledPositions: [],
   publishedOn: null,
-  remindsGuidelinesAdaptation: false,
+  guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
   targetLabel: "Cours d'appel et tribunaux judiciaires",

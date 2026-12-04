@@ -19,7 +19,7 @@ import {
   positionPrecisionLabelOf,
   PrecisionRequired,
   PublishedCallLocked,
-  remindsGuidelinesAdaptation,
+  guidelinesAdaptationCheckRequired,
   sortedCourts,
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
@@ -325,7 +325,7 @@ describe('CallForApplications', () => {
     });
   });
 
-  describe('remindsGuidelinesAdaptation', () => {
+  describe('guidelinesAdaptationCheckRequired', () => {
     it.each([
       { adaptations: [], positions: [], reminds: false, type: 'GENERAL' },
       { adaptations: [], positions: [], reminds: true, type: 'SPECIFIC' },
@@ -336,7 +336,7 @@ describe('CallForApplications', () => {
       'reminds a $type call adapting $adaptations and $positions: $reminds',
       ({ adaptations, positions, reminds, type }) => {
         expect(
-          remindsGuidelinesAdaptation({
+          guidelinesAdaptationCheckRequired({
             guidelinesAdaptations: adaptations,
             guidelinesAdaptedPositions: positions,
             type,

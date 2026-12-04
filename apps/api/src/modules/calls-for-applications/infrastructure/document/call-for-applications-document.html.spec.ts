@@ -14,10 +14,12 @@ const GENERAL = {
   presidentGender: 'FEMALE',
   profiledPositions: [],
   signatory: {
-    displayTitle: 'première présidente de la Cour de cassation',
-    firstName: 'Claire',
-    gender: 'FEMALE',
-    lastName: 'Dupont',
+    holder: {
+      displayTitle: 'première présidente de la Cour de cassation',
+      firstName: 'Claire',
+      gender: 'FEMALE',
+      lastName: 'Dupont',
+    },
     title: 'PRESIDENT_SIEGE',
   },
   targetCourts: [],
@@ -66,7 +68,12 @@ describe('callForApplicationsDocumentHtml', () => {
     });
 
     it('speaks of the president while no one holds the title', () => {
-      const vacant = load(callForApplicationsDocumentHtml({ ...GENERAL, signatory: null }));
+      const vacant = load(
+        callForApplicationsDocumentHtml({
+          ...GENERAL,
+          signatory: { holder: null, title: 'PRESIDENT_SIEGE' },
+        }),
+      );
 
       expect(vacant('.content > p').eq(1).text()).toMatch(/^\s*Le président de la formation/);
       expect(vacant('.content > h3').text()).toBe('');
@@ -90,6 +97,14 @@ describe('callForApplicationsDocumentHtml', () => {
         ],
       ],
       [
+        '  Présidente de chambre honoraire à la Cour de cassation ',
+        'FEMALE',
+        [
+          'La présidente de chambre honoraire à la Cour de cassation,',
+          "suppléante la présidente de la formation compétente à l'égard des magistrats du siège,",
+        ],
+      ],
+      [
         null,
         null,
         ["La présidente suppléante de la formation compétente à l'égard des magistrats du siège,"],
@@ -101,7 +116,10 @@ describe('callForApplicationsDocumentHtml', () => {
           callForApplicationsDocumentHtml({
             ...GENERAL,
             presidentGender,
-            signatory: { ...GENERAL.signatory, displayTitle, title: 'DEPUTY_PRESIDENT_SIEGE' },
+            signatory: {
+              holder: { ...GENERAL.signatory.holder, displayTitle },
+              title: 'DEPUTY_PRESIDENT_SIEGE',
+            },
           }),
         );
 
@@ -109,6 +127,17 @@ describe('callForApplicationsDocumentHtml', () => {
         expect(deputy('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);
       },
     );
+    it('sends it from the deputy picked even while no account holds the title', () => {
+      const vacant = load(
+        callForApplicationsDocumentHtml({
+          ...GENERAL,
+          signatory: { holder: null, title: 'DEPUTY_PRESIDENT_SIEGE' },
+        }),
+      );
+
+      expect(vacant('.content > p').eq(1).text()).toMatch(/^\s*Le président suppléant de la formation/);
+      expect(vacant('.content > h3').text()).toBe('');
+    });
   });
 
   describe('of a specific call', () => {

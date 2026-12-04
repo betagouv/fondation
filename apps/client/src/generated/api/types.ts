@@ -3655,7 +3655,7 @@ export type ListedCallsForApplicationsDto = {
             month: number;
             day: number;
         } | null;
-        remindsGuidelinesAdaptation: boolean;
+        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3770,7 +3770,7 @@ export type FoundCallForApplicationsDto = {
             month: number;
             day: number;
         } | null;
-        remindsGuidelinesAdaptation: boolean;
+        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3845,7 +3845,7 @@ export type FoundCallForApplicationsDocumentDto = {
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;
-    printedDates: Array<'date' | 'deadline' | 'publishedOn'>;
+    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'signatory'>;
     signatory: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
     status: {
         id: 'DRAFT' | 'VALIDATED';

@@ -28,13 +28,10 @@ import {
 } from '../../domain/call-for-applications-posts';
 import { CALL_FOR_APPLICATIONS_RECIPIENTS } from '../../domain/call-for-applications-recipients';
 
-type Signatory = {
-  displayTitle: string | null;
-  firstName: string;
-  gender: GenderEnum;
-  lastName: string;
-  title: CallForApplicationsSignatory;
-};
+type Holder = { displayTitle: string | null; firstName: string; gender: GenderEnum; lastName: string };
+
+/** the title picked for the call even while no account holds it */
+type Signatory = { holder: Holder | null; title: CallForApplicationsSignatory };
 
 type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
@@ -47,29 +44,29 @@ type Context = {
   presidentGender: GenderEnum | null;
   profiledPositions: readonly ProfiledPosition[];
   /** null while no one holds the title */
-  signatory: Signatory | null;
+  signatory: Signatory;
   targetCourts: readonly Court[];
   targetPositions: readonly CourtOfCassationPosition[];
   title: string;
 };
 
-function signature(signatory: Signatory | null): string {
-  if (!signatory) return '';
-  return `${signatory.gender === 'FEMALE' ? 'Mme' : 'M.'} ${fullname(signatory)}`;
+function signature({ holder }: Signatory): string {
+  if (!holder) return '';
+  return `${holder.gender === 'FEMALE' ? 'Mme' : 'M.'} ${fullname(holder)}`;
 }
 
 const FORMATION = "de la formation compétente à l'égard des magistrats du siège";
 
 /** the deputy of the president gives their own title before the one they hold for the call */
-function sender(signatory: Signatory | null, presidentGender: GenderEnum | null): SafeHtml {
-  const female = signatory?.gender === 'FEMALE';
-  if (signatory?.title !== 'DEPUTY_PRESIDENT_SIEGE')
-    return html`${female ? 'La présidente' : 'Le président'} ${FORMATION}`;
-  if (!signatory.displayTitle)
+function sender({ holder, title }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
+  const female = holder?.gender === 'FEMALE';
+  if (title === 'PRESIDENT_SIEGE') return html`${female ? 'La présidente' : 'Le président'} ${FORMATION}`;
+  const displayTitle = holder?.displayTitle?.trim();
+  if (!displayTitle)
     return html`${female ? 'La présidente suppléante' : 'Le président suppléant'} ${FORMATION}`;
-  const article = requiresElision(signatory.displayTitle) ? "L'" : female ? 'La ' : 'Le ';
+  const article = requiresElision(displayTitle) ? "L'" : female ? 'La ' : 'Le ';
   const president = presidentGender === 'FEMALE' ? 'la présidente' : 'le président';
-  return html`${article}${signatory.displayTitle},<br />${female ? 'suppléante' : 'suppléant'} ${president}
+  return html`${article}${lowerFirst(displayTitle)},<br />${female ? 'suppléante' : 'suppléant'} ${president}
     ${FORMATION}`;
 }
 

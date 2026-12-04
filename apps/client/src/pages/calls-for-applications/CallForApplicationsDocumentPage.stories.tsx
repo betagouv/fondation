@@ -49,7 +49,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     lastUpdate: null,
     profiledPositions: [],
     publishedOn: { day: 7, month: 12, year: 2026 },
-    remindsGuidelinesAdaptation: false,
+    guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -118,10 +118,10 @@ function courtOfCassationOf(
     },
     heading: 'Appel à candidatures de la Cour de cassation',
     signatories: [
-      { id: 'PRESIDENT_SIEGE', label: 'Claire DUPONT, première présidente de la Cour de cassation' },
+      { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
       {
         id: 'DEPUTY_PRESIDENT_SIEGE',
-        label: 'Paul MARTIN, président de chambre honoraire à la Cour de cassation',
+        label: 'Président suppléant de la formation du siège : Paul MARTIN',
       },
     ],
     title,
@@ -191,7 +191,7 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedDates: ['date', 'deadline'],
+    printedFields: ['date', 'deadline', 'signatory'],
     signatory: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
