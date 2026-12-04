@@ -84,7 +84,8 @@ export class ApplicationsPublicController {
     type: SendApplicationRefusedDto,
   })
   @ZodResponse<any>({
-    description: 'The call no longer takes this application, or the application is withdrawn',
+    description:
+      'The call no longer takes this application, the application is withdrawn, or the file it cites has not come in',
     status: HttpStatus.CONFLICT,
     type: SendApplicationRefusedDto,
   })
@@ -99,6 +100,7 @@ export class ApplicationsPublicController {
   ): Promise<void> {
     // The body never goes to the request event: it names the magistrat, its family and its contacts
     const outcome = await this.callsForApplications.sendApplication({
+      attachment: body.attachment,
       callId: body.callForApplications.id,
       changedAt: new Date(body.changedAt),
       contact: body.contact,
@@ -126,7 +128,8 @@ export class ApplicationsPublicController {
   @ApiBody({
     description:
       `The content of the file, ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes (100 MiB) at most, with or without a ` +
-      '`Content-Length`. Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it. Proposed, ' +
+      '`Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application ' +
+      'that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, ' +
       'to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again',
     schema: { format: 'binary', type: 'string' },
   })

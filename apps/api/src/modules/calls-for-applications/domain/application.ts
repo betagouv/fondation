@@ -16,6 +16,8 @@ export type RelatedMagistrat = { firstName: string; lastName: string; relationsh
 
 /** what the site sends at each deposit, change or withdrawal of an application, the post as the site names it */
 export type SentApplication = {
+  /** a file the site sent before, under the name it carries in this version of the application */
+  attachment: { id: string; name: string } | null;
   callId: string;
   changedAt: Date;
   contact: { email: string; phone: string };
@@ -60,6 +62,8 @@ export type StoredApplication = {
 
 /** what Fondation knows when an application comes in */
 export type ApplicationReception = {
+  /** whether Fondation has the attachment the sending cites, if any */
+  attachmentReceived: boolean;
   call: CallForCandidates | null;
   magistratKnown: boolean;
   today: DateOnly;
@@ -75,6 +79,8 @@ export class DeadlinePassed extends Error {}
 export class ApplicationMismatch extends Error {}
 /** a withdrawal is final: a new deposit takes a new identifier */
 export class ApplicationWithdrawn extends Error {}
+/** the site sends the attachment before the application that cites it */
+export class MissingAttachment extends Error {}
 
 export class ApplicationReceived {
   constructor(readonly application: Omit<SentApplication, 'targetId'> & { target: ApplicationTarget }) {}
@@ -117,6 +123,7 @@ export class Application {
       }
       // whatever became of the call since the deposit, its deadline included: the magistrat can always step back
       if (sent.status === 'WITHDRAWN') {
+        checkAttachment(sent, reception);
         this.#messages.push(new ApplicationReplaced({ ...application, target }));
         return;
       }
@@ -131,6 +138,7 @@ export class Application {
     // on the day the site changed it, not the day it comes in: the site resends what Fondation could not take
     const changedOn = DateOnly.fromInstantInParis(sent.changedAt);
     if (sent.status === 'SUBMITTED' && periodOf(call, changedOn) === 'PAST') throw new DeadlinePassed();
+    checkAttachment(sent, reception);
 
     this.#messages.push(
       this.stored
@@ -138,6 +146,10 @@ export class Application {
         : new ApplicationReceived({ ...application, target }),
     );
   }
+}
+
+function checkAttachment(sent: SentApplication, reception: ApplicationReception): void {
+  if (sent.attachment && !reception.attachmentReceived) throw new MissingAttachment();
 }
 
 /** the post among those the call targets (none when it targets no such post) */

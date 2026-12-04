@@ -2,6 +2,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { errorAnswerShape } from '../../framework/exception';
+import { FILE_NAME_MAX_LENGTH } from '../../framework/files';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES } from '../domain/application-attachment';
 
@@ -72,7 +73,26 @@ export class SendApplicationDto extends createZodDto(
       .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH), endedOn: z.iso.date() })
       .nullable()
       .meta({ description: '`null` without a prior profession' }),
-    attachment: z.null().meta({ description: 'Always `null` until Fondation receives attachments' }),
+    attachment: z
+      .object({
+        id: z.uuid().meta({ description: 'The `attachmentId` the file was sent under' }),
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(FILE_NAME_MAX_LENGTH)
+          // nobody types them, and Postgres refuses the NUL byte
+          .regex(/^\P{Cc}*$/u)
+          .meta({ description: 'The name of the file, extension included, as the magistrat sees it' }),
+      })
+      .nullable()
+      .meta({
+        description:
+          'The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its ' +
+          'name comes with the application, not with the file: the last version of the application gives it. ' +
+          'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
+          '_Magistrat_: the site is trusted with it',
+      }),
   }),
 ) {}
 
@@ -87,6 +107,7 @@ export class SendApplicationRefusedDto extends createZodDto(
         'UNKNOWN_TARGET',
         'DEADLINE_PASSED',
         'APPLICATION_WITHDRAWN',
+        'MISSING_ATTACHMENT',
       ])
       .meta({
         description:
@@ -99,7 +120,10 @@ export class SendApplicationRefusedDto extends createZodDto(
           '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in ' +
           'Paris). Never for a withdrawal\n' +
           '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
-          'a new deposit takes a new identifier',
+          'a new deposit takes a new identifier\n' +
+          '- `MISSING_ATTACHMENT` (409): Fondation has not received the file the application cites, withdrawal ' +
+          'included: send the file, then the application again. Checked last, once the other refusals are ruled ' +
+          'out, and never for an ignored sending',
       }),
   }),
 ) {}

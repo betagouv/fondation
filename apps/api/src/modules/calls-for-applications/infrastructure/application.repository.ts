@@ -77,8 +77,10 @@ type ReceivedApplication = ApplicationReceived['application'];
 
 /** the columns a later sending replaces */
 function columnsOf(application: ReceivedApplication) {
-  const { priorProfession, spouse } = application;
+  const { attachment, priorProfession, spouse } = application;
   return {
+    attachmentId: attachment?.id ?? null,
+    attachmentName: attachment?.name ?? null,
     changedAt: application.changedAt,
     contactEmail: application.contact.email,
     contactPhone: application.contact.phone,
@@ -90,7 +92,7 @@ function columnsOf(application: ReceivedApplication) {
     spouseWorkplace: spouse?.workplace ?? null,
     status: application.status,
     submittedAt: application.submittedAt,
-  } satisfies Prisma.ApplicationUpdateInput;
+  } satisfies Prisma.ApplicationUncheckedUpdateInput;
 }
 
 function relatedMagistratsOf(application: ReceivedApplication) {

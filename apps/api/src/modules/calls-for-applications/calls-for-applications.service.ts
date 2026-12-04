@@ -255,6 +255,7 @@ export class CallsForApplicationsService {
     const application = await this.applications.find(sent);
     application.receive(sent, {
       ...(await this.callsForCandidates.find(sent)),
+      attachmentReceived: sent.attachment !== null && (await this.attachments.isReceived(sent.attachment)),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.applications.persist(application);

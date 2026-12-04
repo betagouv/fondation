@@ -9,6 +9,7 @@ import {
   ApplicationWithdrawn,
   type CallForCandidates,
   DeadlinePassed,
+  MissingAttachment,
   type SentApplication,
   type StoredApplication,
   UnknownCall,
@@ -36,6 +37,7 @@ const SPECIFIC_CALL: CallForCandidates = {
 };
 
 const DEPOSIT: SentApplication = {
+  attachment: null,
   callId: 'call-1',
   changedAt: new Date('2026-12-05T18:42:00+01:00'),
   contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
@@ -56,7 +58,13 @@ function received(
   stored: StoredApplication | null = null,
 ) {
   const application = Application.from(stored);
-  application.receive(sent, { call: SPECIFIC_CALL, magistratKnown: true, today: TODAY, ...reception });
+  application.receive(sent, {
+    attachmentReceived: false,
+    call: SPECIFIC_CALL,
+    magistratKnown: true,
+    today: TODAY,
+    ...reception,
+  });
   return application.messages;
 }
 
@@ -121,6 +129,37 @@ describe('Application', () => {
     expect(() => received({ ...DEPOSIT, targetId }, { call: { ...SPECIFIC_CALL, ...call } })).toThrow(
       UnknownTarget,
     );
+  });
+
+  describe('citing an attachment', () => {
+    const citing: SentApplication = {
+      ...DEPOSIT,
+      attachment: { id: 'attachment-1', name: 'Curriculum vitae.pdf' },
+    };
+
+    it('stores the deposit with the attachment received before it', () => {
+      const [message] = received(citing, { attachmentReceived: true });
+
+      expect(message?.application.attachment).toEqual({ id: 'attachment-1', name: 'Curriculum vitae.pdf' });
+    });
+
+    it.each<[string, Partial<ApplicationReception>, Partial<SentApplication>, new () => Error]>([
+      ['not received yet', {}, {}, MissingAttachment],
+      ['on an unknown call', { call: null }, {}, UnknownCall],
+      ['by an unknown magistrat', { magistratKnown: false }, {}, UnknownMagistrat],
+      ['on a post the call does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
+      [
+        'changed after the deadline',
+        {},
+        { changedAt: new Date('2027-01-01T00:10:00+01:00') },
+        DeadlinePassed,
+      ],
+      ['withdrawn, not received yet', {}, { status: 'WITHDRAWN' }, MissingAttachment],
+    ])('refuses a deposit citing an attachment %s', (_, reception, change, refusal) => {
+      expect(() => received({ ...citing, ...change }, { attachmentReceived: false, ...reception })).toThrow(
+        refusal,
+      );
+    });
   });
 
   it.each<[string, Partial<ApplicationReception>, Partial<SentApplication>, new () => Error]>([
@@ -217,6 +256,27 @@ describe('Application', () => {
       ).toStrictEqual([
         new ApplicationReplaced({ ...withdrawal, target: { id: 'TJ  LYON', type: 'COURT' } }),
       ]);
+    });
+
+    it('refuses its withdrawal citing an attachment not received yet', () => {
+      const withdrawal: SentApplication = {
+        ...DEPOSIT,
+        attachment: { id: 'attachment-1', name: 'Curriculum vitae.pdf' },
+        changedAt: new Date('2027-01-02T08:00:00+01:00'),
+        status: 'WITHDRAWN',
+      };
+
+      expect(() => received(withdrawal, { call: null }, STORED)).toThrow(MissingAttachment);
+    });
+
+    it('ignores an older sending citing an attachment not received, before checking it', () => {
+      const sending: SentApplication = {
+        ...DEPOSIT,
+        attachment: { id: 'attachment-1', name: 'Curriculum vitae.pdf' },
+        changedAt: new Date('2026-12-04T09:00:00+01:00'),
+      };
+
+      expect(received(sending, {}, STORED)).toEqual([]);
     });
 
     describe('once withdrawn', () => {

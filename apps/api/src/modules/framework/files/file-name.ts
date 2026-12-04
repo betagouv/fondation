@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
-const FILE_NAME_MAX_LENGTH = 255;
+export const FILE_NAME_MAX_LENGTH = 255;
 
 export class InvalidFileName extends BadRequestException {}
 

@@ -11,6 +11,7 @@ import {
   ApplicationMismatch,
   ApplicationWithdrawn,
   DeadlinePassed,
+  MissingAttachment,
   UnknownCall,
   UnknownMagistrat,
   UnknownTarget,
@@ -89,6 +90,7 @@ describe('ApplicationsFilter', () => {
     { error: 'UNKNOWN_TARGET', Refusal: UnknownTarget, status: 409 },
     { error: 'DEADLINE_PASSED', Refusal: DeadlinePassed, status: 409 },
     { error: 'APPLICATION_WITHDRAWN', Refusal: ApplicationWithdrawn, status: 409 },
+    { error: 'MISSING_ATTACHMENT', Refusal: MissingAttachment, status: 409 },
   ])('should answer $Refusal.name with $status and $error', async ({ error, Refusal, status }) => {
     sendApplication.mockRejectedValueOnce(new Refusal());
 

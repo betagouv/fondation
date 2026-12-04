@@ -3495,9 +3495,18 @@ export type SendApplicationDto = {
         endedOn: string;
     } | null;
     /**
-     * Always `null` until Fondation receives attachments
+     * The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it
      */
-    attachment: null;
+    attachment: {
+        /**
+         * The `attachmentId` the file was sent under
+         */
+        id: string;
+        /**
+         * The name of the file, extension included, as the magistrat sees it
+         */
+        name: string;
+    } | null;
 };
 
 export type SendApplicationRefusedDto = {
@@ -3520,8 +3529,9 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
      * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
+     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file the application cites, withdrawal included: send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending
      */
-    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN';
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'MISSING_ATTACHMENT';
 };
 
 export type SendAttachmentRefusedDto = {
@@ -7864,7 +7874,7 @@ export type SendApplicationErrors = {
      */
     404: SendApplicationRefusedDto;
     /**
-     * The call no longer takes this application, or the application is withdrawn
+     * The call no longer takes this application, the application is withdrawn, or the file it cites has not come in
      */
     409: SendApplicationRefusedDto;
     /**
@@ -7886,7 +7896,7 @@ export type SendApplicationResponse = SendApplicationResponses[keyof SendApplica
 
 export type SendAttachmentData = {
     /**
-     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again
+     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again
      */
     body: Blob | File;
     path: {

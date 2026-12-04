@@ -15,6 +15,7 @@ import {
   ApplicationMismatch,
   ApplicationWithdrawn,
   DeadlinePassed,
+  MissingAttachment,
   UnknownCall,
   UnknownMagistrat,
   UnknownTarget,
@@ -42,6 +43,7 @@ export class ApplicationsFilter implements NestInterceptor {
           if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');
           if (err instanceof DeadlinePassed) return refused(ConflictException, 'DEADLINE_PASSED');
           if (err instanceof ApplicationWithdrawn) return refused(ConflictException, 'APPLICATION_WITHDRAWN');
+          if (err instanceof MissingAttachment) return refused(ConflictException, 'MISSING_ATTACHMENT');
           if (err instanceof FileTooLarge) return refused(PayloadTooLargeException, 'FILE_TOO_LARGE');
           if (err instanceof UnsupportedFormat)
             return refused(UnsupportedMediaTypeException, 'UNSUPPORTED_FORMAT');

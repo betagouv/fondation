@@ -417,6 +417,116 @@ test.describe('public applications routes', () => {
     });
   });
 
+  test('should store two applications citing the same attachment, kept once', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const attachmentId = crypto.randomUUID();
+    const applicationIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-03T10:15:00+01:00',
+      changedAt: '2026-12-03T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [],
+      priorProfession: null,
+      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+    };
+
+    await sendAttachment({
+      baseUrl,
+      body: makePdf(1_024),
+      id: attachmentId,
+      token: site.token,
+      type: 'application/pdf',
+    });
+    const responses = [
+      await applications.sendApplication({
+        body: deposit,
+        client: site.http,
+        path: { applicationId: applicationIds[0] },
+      }),
+      await applications.sendApplication({
+        body: { ...deposit, target: { id: 'CA  LYON' } },
+        client: site.http,
+        path: { applicationId: applicationIds[1] },
+      }),
+    ];
+
+    const cited = await sql`
+      select attachment_id, attachment_name from nominations_context.application
+      where id in ${sql(applicationIds)}
+    `;
+    const files = await sql`select id from files_context.files where name = ${`${attachmentId}.pdf`}`;
+    expect({ cited, files: files.length, statuses: responses.map(({ response }) => response?.status) }).toEqual({
+      cited: [
+        { attachment_id: attachmentId, attachment_name: 'Curriculum vitae.pdf' },
+        { attachment_id: attachmentId, attachment_name: 'Curriculum vitae.pdf' },
+      ],
+      files: 1,
+      statuses: [204, 204],
+    });
+  });
+
+  test('should refuse an application citing an attachment Fondation has not received', async ({
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+
+    const { error, response } = await applications.sendApplication({
+      body: {
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'TJ  GRASSE' },
+        status: 'SUBMITTED',
+        submittedAt: '2026-12-03T10:15:00+01:00',
+        changedAt: '2026-12-03T10:15:00+01:00',
+        magistratStatus: 'VERIFIED',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+        spouse: null,
+        relatedMagistrats: [],
+        priorProfession: null,
+        attachment: { id: crypto.randomUUID(), name: 'Curriculum vitae.pdf' },
+      },
+      client: site.http,
+      path: { applicationId },
+    });
+
+    const stored = await sql`select id from nominations_context.application where id = ${applicationId}`;
+    expect({ error, status: response?.status, stored }).toEqual({
+      error: expect.objectContaining({ error: 'MISSING_ATTACHMENT' }),
+      status: 409,
+      stored: [],
+    });
+  });
+
   test('should withdraw an application after the deadline of its call, dated by its withdrawal', async ({
     apiClients,
     expect,
