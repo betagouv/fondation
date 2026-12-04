@@ -18,6 +18,8 @@ import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } fro
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
 import * as seed from './utils/seed.ts';
 
+type MagistratName = { firstName: string; lastName: string };
+
 export const test = base
   .extend('baseUrl', { scope: 'worker' }, () => inject('apiUrl') ?? process.env.API_URL ?? 'http://localhost:3000')
   // for what the API does not serve: a stored file, a recorded anomaly, a state the API cannot reach
@@ -52,39 +54,45 @@ export const test = base
   })
   .extend('apiClients', ({ baseUrl, sql }) => makeApiClientFixture({ baseUrl, sql }))
   .extend('lolfi', ({ admin, baseUrl }) => makeLolfiFixture({ admin, baseUrl }))
-  /** a magistrat LOLFI knows, who can apply to a call */
+  /**
+   * magistrats LOLFI knows, who can apply to a call, in the order of their names. One archive for all: each import
+   * resyncs every session the run created, a few in a row slow the test down
+   */
   .extend(
-    'knownMagistrat',
+    'knownMagistrats',
     ({ lolfi, sql }) =>
-      async (names: { firstName: string; lastName: string } = { firstName: 'ETIENNE', lastName: 'TREVOUX' }) => {
-        const email = `${crypto.randomUUID()}@justice.fr`;
-        await lolfi.ingest([
-          {
-            createdAt: '22/04/2026',
-            candidates: [
-              {
-                id: crypto.randomInt(1_000, 900_000),
-                ...names,
-                email,
-                position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
-                targetPosition: {
-                  grade: 'G3',
-                  jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
-                  function: seed.functions.PR,
-                },
-              },
-            ],
+      async <Names extends [MagistratName, ...MagistratName[]]>(
+        ...names: Names
+      ): Promise<{ [Index in keyof Names]: { externalId: string; id: string } }> => {
+        const firstId = crypto.randomInt(1_000, 900_000 - names.length);
+        const candidates = names.map((name, index) => ({
+          id: firstId + index,
+          ...name,
+          email: `${crypto.randomUUID()}@justice.fr`,
+          position: { grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
+          targetPosition: {
+            grade: 'G3' as const,
+            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            function: seed.functions.PR,
           },
-        ]);
-        const [magistrat] = await sql<{ externalId: string; id: string }[]>`
-          select external_id as "externalId", id
-          from data_administration_context.magistrat where professional_email = ${email}
+        }));
+        await lolfi.ingest([{ createdAt: '22/04/2026', candidates }]);
+        const magistrats = await sql<{ email: string; externalId: string; id: string }[]>`
+          select professional_email as email, external_id as "externalId", id
+          from data_administration_context.magistrat
+          where professional_email in ${sql(candidates.map(({ email }) => email))}
         `;
 
-        return magistrat!;
+        return candidates.map(({ email }) => {
+          const { externalId, id } = magistrats.find((magistrat) => magistrat.email === email)!;
+          return { externalId, id };
+        }) as { [Index in keyof Names]: { externalId: string; id: string } };
       },
   )
-  .extend('magistratId', async ({ knownMagistrat }) => (await knownMagistrat()).id)
+  .extend(
+    'magistratId',
+    async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
+  )
   /** the CSM website sends an application: what the test leaves out is that of a plain deposit */
   .extend('sendApplication', async ({ apiClients }) => {
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });

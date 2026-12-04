@@ -6,7 +6,7 @@ test.describe('Applications E2E', () => {
   test('should list the applications of a post, the latest deposits first, withdrawn and changed ones dated', async ({
     agent,
     expect,
-    knownMagistrat,
+    knownMagistrats,
     publishedCall,
     sendApplication,
   }) => {
@@ -16,9 +16,11 @@ test.describe('Applications E2E', () => {
       targetCourts: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
-    const zola = await knownMagistrat({ firstName: 'EMILE', lastName: 'ZOLA' });
-    const abel = await knownMagistrat({ firstName: 'ANNE', lastName: 'ABEL' });
-    const martin = await knownMagistrat({ firstName: 'CLAIRE', lastName: 'MARTIN' });
+    const [zola, abel, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
     const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
     const [changed, unverified, withdrawn] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
 
@@ -107,7 +109,7 @@ test.describe('Applications E2E', () => {
     admin,
     agent,
     expect,
-    knownMagistrat,
+    knownMagistrats,
     publishedCall,
     sendApplication,
   }) => {
@@ -118,7 +120,11 @@ test.describe('Applications E2E', () => {
       type: 'SPECIFIC' as const,
     };
     const callId = await publishedCall(form);
-    const [zola, abel, martin] = [await knownMagistrat(), await knownMagistrat(), await knownMagistrat()];
+    const [zola, abel, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
     const withdrawn = crypto.randomUUID();
     await sendApplication({
       applicationId: crypto.randomUUID(),
