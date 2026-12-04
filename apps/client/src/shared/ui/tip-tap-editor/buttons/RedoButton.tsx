@@ -20,7 +20,6 @@ export function RedoButton() {
     <EditorButton
       disabled={!!disabled}
       iconId="fr-icon-arrow-go-forward-line"
-      mark="redo"
       onClick={redoChanges}
       title={formatMessage({ defaultMessage: 'Rétablir' })}
     />

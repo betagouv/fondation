@@ -140,9 +140,12 @@ describe('CallForApplicationsDocumentTextPage', () => {
     const line = await screen.findByText('M. Paul MARTIN');
     expect(screen.getByRole('button', { name: 'Signature' })).toBeDisabled();
     act(() => line.closest<HTMLElement>('[contenteditable]')?.focus());
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'false');
     await user.click(screen.getByRole('button', { name: 'Signature' }));
 
     expect(screen.getByRole('heading', { level: 3, name: 'M. Paul MARTIN' })).toBeInTheDocument();
+    // a screen reader tells the line is already a signature
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('offers no heading for a template that styles none', async () => {

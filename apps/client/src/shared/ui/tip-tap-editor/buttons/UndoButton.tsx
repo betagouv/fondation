@@ -20,7 +20,6 @@ export function UndoButton() {
     <EditorButton
       disabled={!!disabled}
       iconId="fr-icon-arrow-go-back-line"
-      mark="undo"
       onClick={undoChanges}
       title={formatMessage({ defaultMessage: 'Annuler' })}
     />
