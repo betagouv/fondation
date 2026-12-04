@@ -13,7 +13,8 @@ import {
 import { makeDocsFixture } from './fixtures/docs.fixture.ts';
 import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
-import { CreateCallForApplicationsDto, RegisterUserDto } from './generated/api/types.ts';
+import { applications } from './generated/api/sdk.ts';
+import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
 import * as seed from './utils/seed.ts';
 
@@ -52,32 +53,65 @@ export const test = base
   .extend('apiClients', ({ baseUrl, sql }) => makeApiClientFixture({ baseUrl, sql }))
   .extend('lolfi', ({ admin, baseUrl }) => makeLolfiFixture({ admin, baseUrl }))
   /** a magistrat LOLFI knows, who can apply to a call */
-  .extend('magistratId', async ({ lolfi, sql }) => {
-    const email = `${crypto.randomUUID()}@justice.fr`;
-    await lolfi.ingest([
-      {
-        createdAt: '22/04/2026',
-        candidates: [
+  .extend(
+    'knownMagistrat',
+    ({ lolfi, sql }) =>
+      async (names: { firstName: string; lastName: string } = { firstName: 'ETIENNE', lastName: 'TREVOUX' }) => {
+        const email = `${crypto.randomUUID()}@justice.fr`;
+        await lolfi.ingest([
           {
-            id: crypto.randomInt(1_000, 900_000),
-            firstName: 'ETIENNE',
-            lastName: 'TREVOUX',
-            email,
-            position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
-            targetPosition: {
-              grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
-              function: seed.functions.PR,
-            },
+            createdAt: '22/04/2026',
+            candidates: [
+              {
+                id: crypto.randomInt(1_000, 900_000),
+                ...names,
+                email,
+                position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
+                targetPosition: {
+                  grade: 'G3',
+                  jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+                  function: seed.functions.PR,
+                },
+              },
+            ],
           },
-        ],
-      },
-    ]);
-    const [magistrat] = await sql<{ id: string }[]>`
-      select id from data_administration_context.magistrat where professional_email = ${email}
-    `;
+        ]);
+        const [magistrat] = await sql<{ externalId: string; id: string }[]>`
+          select external_id as "externalId", id
+          from data_administration_context.magistrat where professional_email = ${email}
+        `;
 
-    return magistrat!.id;
+        return magistrat!;
+      },
+  )
+  .extend('magistratId', async ({ knownMagistrat }) => (await knownMagistrat()).id)
+  /** the CSM website sends an application: what the test leaves out is that of a plain deposit */
+  .extend('sendApplication', async ({ apiClients }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+
+    return async ({
+      applicationId,
+      ...sent
+    }: Partial<SendApplicationDto> &
+      Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { applicationId: string }) => {
+      await applications.sendApplication({
+        body: {
+          status: 'SUBMITTED',
+          submittedAt: '2026-12-03T10:15:00+01:00',
+          changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
+          magistratStatus: 'VERIFIED',
+          contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+          spouse: null,
+          relatedMagistrats: [],
+          priorProfession: null,
+          attachment: null,
+          ...sent,
+        },
+        client: site.http,
+        path: { applicationId },
+        throwOnError: true,
+      });
+    };
   })
   .extend('sessions', ({ admin, lolfi }) => makeCreateSessionFixture(admin, lolfi))
   .extend('docs', ({ admin, agent, registerUser, sessions }) =>
