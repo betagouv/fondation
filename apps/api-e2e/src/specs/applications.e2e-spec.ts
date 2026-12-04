@@ -200,4 +200,54 @@ test.describe('Applications E2E', () => {
     });
     expect(data.items).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
+
+  test('should list and count the applications to a position of a call of the Cour de cassation', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+      type: 'CCASS',
+    });
+    const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const applicationId of counsellor) {
+      await sendApplication({
+        applicationId,
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'COUNSELLOR' },
+      });
+    }
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'FIRST_PRESIDENT' },
+    });
+
+    const applications = await agent.callsForApplications.listApplications({
+      path: { callId },
+      query: { postId: 'COUNSELLOR' },
+      throwOnError: true,
+    });
+    const posts = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect({
+      applications: applications.data.items.map(({ id }) => id).toSorted(),
+      posts: posts.data.items,
+    }).toEqual({
+      applications: counsellor.toSorted(),
+      posts: [
+        { applicationCount: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        { applicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' },
+      ],
+    });
+  });
 });
