@@ -3600,6 +3600,7 @@ export type ListedCallsForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;
@@ -3708,6 +3709,7 @@ export type FoundCallForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;
@@ -3810,6 +3812,10 @@ export type FoundCallForApplicationsDocumentDto = {
         month: number;
         day: number;
     };
+    headings: Array<{
+        label: string;
+        level: 2 | 3;
+    }>;
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;

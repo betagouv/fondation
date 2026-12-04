@@ -1,6 +1,7 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import Bold from '@tiptap/extension-bold';
 import Document from '@tiptap/extension-document';
+import HardBreak from '@tiptap/extension-hard-break';
 import Heading from '@tiptap/extension-heading';
 import Italic from '@tiptap/extension-italic';
 import { BulletList, ListItem, OrderedList } from '@tiptap/extension-list';
@@ -16,6 +17,8 @@ import { useDebouncedCallback } from 'use-debounce';
 import {
   BoldButton,
   BulletListButton,
+  HeadingButton,
+  type HeadingLevel,
   ItalicButton,
   RedoButton,
   UndoButton,
@@ -46,6 +49,8 @@ function useContentReinjector(originalHtml: string | undefined | null) {
 }
 
 export function DocumentHtmlEditor(props: {
+  /** the headings a template styles on its own that the toolbar lets an agent set back */
+  headings?: readonly { label: string; level: HeadingLevel }[];
   html: string | undefined | null;
   onHtmlChange: (fullHtml: string) => void;
   onPreview?: () => void;
@@ -63,6 +68,7 @@ export function DocumentHtmlEditor(props: {
       Paragraph,
       Text,
       Bold,
+      HardBreak,
       Italic,
       UndoRedo,
       BulletList,
@@ -82,6 +88,9 @@ export function DocumentHtmlEditor(props: {
           <BoldButton />
           <ItalicButton />
           <BulletListButton />
+          {props.headings?.map(({ label, level }) => (
+            <HeadingButton key={level} label={label} level={level} />
+          ))}
           <div className="fr-mx-1v w-px self-stretch bg-(--border-default-grey)" />
           <UndoButton />
           <RedoButton />

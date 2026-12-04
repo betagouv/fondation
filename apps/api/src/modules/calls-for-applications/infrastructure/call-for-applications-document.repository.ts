@@ -52,6 +52,7 @@ export class CallForApplicationsDocumentRepository {
         id: true,
         publishedOn: true,
         status: true,
+        type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
     });
@@ -64,6 +65,7 @@ export class CallForApplicationsDocumentRepository {
         id: call.id,
         publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
         status: call.status,
+        type: call.type,
       },
       document: document && {
         date: DateOnly.fromUtcDate(document.date),

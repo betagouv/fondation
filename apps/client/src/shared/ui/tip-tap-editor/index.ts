@@ -1,5 +1,7 @@
 export { BoldButton } from './buttons/BoldButton';
 export { BulletListButton } from './buttons/BulletListButton';
+export type { HeadingLevel } from './extensions/constant';
+export { HeadingButton } from './buttons/HeadingButton';
 export type { FilesUploader } from './extensions/editor-file-uploader';
 export { ItalicButton } from './buttons/ItalicButton';
 export { lowerTitles } from './lower-titles';

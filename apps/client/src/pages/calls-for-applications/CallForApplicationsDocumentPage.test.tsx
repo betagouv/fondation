@@ -32,6 +32,7 @@ const DRAFT: FoundCallForApplicationsDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  headings: [],
   isEdited: false,
   isOutdated: false,
   pdfUrl: null,

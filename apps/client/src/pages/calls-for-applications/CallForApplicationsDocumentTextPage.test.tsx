@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -21,6 +21,9 @@ class NoopObserver {
   unobserve() {}
 }
 vi.stubGlobal('ResizeObserver', NoopObserver);
+// jsdom cannot measure the caret the editor scrolls to
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 const PAGE = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
 
@@ -29,6 +32,10 @@ const EDITED: FoundCallForApplicationsDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  headings: [
+    { label: 'Date limite', level: 2 },
+    { label: 'Signature', level: 3 },
+  ],
   isEdited: true,
   isOutdated: false,
   pdfUrl: null,
@@ -113,6 +120,40 @@ describe('CallForApplicationsDocumentTextPage', () => {
     expect(await screen.findByText(/Unexpected Application Error/)).toBeInTheDocument();
   });
 
+  it('keeps the line breaks of the recipients and of the deadline', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+      data: '<html><body><div data-editable-content><p>Le président<br />à</p></div></body></html>',
+    } as never);
+    renderPage(EDITED);
+
+    expect((await screen.findByText(/Le président/)).querySelector('br')).toBeInTheDocument();
+  });
+
+  it('sets a line back as the signature that the template places', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+      data: '<html><body><div data-editable-content><p>M. Paul MARTIN</p></div></body></html>',
+    } as never);
+    renderPage(EDITED);
+    const user = userEvent.setup();
+
+    // a click in the text needs a layout that jsdom lacks: the focus puts the caret in the only line
+    const line = await screen.findByText('M. Paul MARTIN');
+    expect(screen.getByRole('button', { name: 'Signature' })).toBeDisabled();
+    act(() => line.closest<HTMLElement>('[contenteditable]')?.focus());
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Signature' }));
+
+    expect(screen.getByRole('heading', { level: 3, name: 'M. Paul MARTIN' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('offers no heading for a template that styles none', async () => {
+    renderPage({ ...EDITED, headings: [] });
+
+    expect(await screen.findByText('Texte réécrit')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Signature' })).not.toBeInTheDocument();
+  });
+
   it('sends a document deleted meanwhile back to its preview even when its page answers first', async () => {
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockImplementation(
       async () => httpAssert(new Response(null, { status: 404 })) as never,
@@ -125,7 +166,7 @@ describe('CallForApplicationsDocumentTextPage', () => {
   it('offers no way back for a text that still follows the call', async () => {
     renderPage({ ...EDITED, isEdited: false });
 
-    expect(await screen.findByRole('button', { name: 'Annuler les changements' })).toBeInTheDocument();
+    expect(await screen.findByText('Texte réécrit')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revenir au texte généré' })).not.toBeInTheDocument();
   });
 });

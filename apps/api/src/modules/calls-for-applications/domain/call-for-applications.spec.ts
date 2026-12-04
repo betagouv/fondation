@@ -22,6 +22,7 @@ import {
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
   targetLabelOf,
+  typeChangeDiscardsText,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
@@ -133,7 +134,7 @@ describe('CallForApplications', () => {
           'agent',
           { added: [], removed: [] },
           false,
-          false,
+          'KEPT',
           [
             { ...NO_VALUE, change: 'ADDED', dateAfter: new DateOnly(2027, 1, 15), field: 'DEADLINE' },
             { ...NO_VALUE, change: 'ADDED', field: 'COMMENT' },
@@ -249,12 +250,12 @@ describe('CallForApplications', () => {
     );
 
     it.each([
-      { changed: { deadline: new DateOnly(2027, 1, 20) }, documentOutdated: true },
-      { changed: { comment: 'Postes vacants' }, documentOutdated: false },
-      { changed: { publishedOn: new DateOnly(2026, 12, 8) }, documentOutdated: false },
-    ])(
+      { changed: { deadline: new DateOnly(2027, 1, 20) }, editedText: 'OUTDATED' },
+      { changed: { comment: 'Postes vacants' }, editedText: 'KEPT' },
+      { changed: { publishedOn: new DateOnly(2026, 12, 8) }, editedText: 'KEPT' },
+    ] as const)(
       'marks a text edited by hand outdated once what it prints changes: $changed',
-      ({ changed, documentOutdated }) => {
+      ({ changed, editedText }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({
           ...metadata,
@@ -267,9 +268,41 @@ describe('CallForApplications', () => {
 
         call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT });
 
-        expect(call.messages).toMatchObject([{ documentOutdated }]);
+        expect(call.messages).toMatchObject([{ editedText }]);
       },
     );
+
+    it('discards a text edited by hand for the template of another type and says so in the history', () => {
+      const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+      const call = CallForApplications.from({
+        ...metadata,
+        ...dates,
+        document: { isEdited: true, status: 'DRAFT' },
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+      });
+
+      call.update({
+        ...NO_KNOWN_COURT,
+        ...metadata,
+        ...dates,
+        actor: AGENT,
+        targetPositions: ['COUNSELLOR'],
+        type: 'CCASS',
+      });
+
+      expect(call.messages).toMatchObject([
+        {
+          editedText: 'DISCARDED',
+          fields: [
+            { field: 'TYPE' },
+            { field: 'TARGET_POSITIONS' },
+            { change: 'CHANGED', field: 'DOCUMENT_TEXT' },
+          ],
+        },
+      ]);
+    });
 
     it('keeps both dates of a call whose document prints them', () => {
       const call = CallForApplications.from({
@@ -863,6 +896,16 @@ describe('a change of a call', () => {
   it('asks for a confirmation only once the call is published', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('a change of type', () => {
+  it.each([
+    ['a text edited by hand', { isEdited: true }, true],
+    ['a text that follows the call', { isEdited: false }, false],
+    ['no document', null, false],
+  ] as const)('warns before it discards %s', (_text, document, warned) => {
+    expect(typeChangeDiscardsText(document)).toBe(warned);
   });
 });
 

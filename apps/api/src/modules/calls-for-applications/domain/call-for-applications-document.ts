@@ -7,9 +7,10 @@ import {
   type CallForApplicationsChangedField,
   type CallForApplicationsField,
   type CallForApplicationsStatus,
+  type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
-  PRINTED_FIELDS,
+  printedFieldsOf,
   PublishedCallLocked,
   valueChangeOf,
 } from './call-for-applications';
@@ -75,6 +76,7 @@ type Call = {
   id: string;
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
+  type: CallForApplicationsType;
 };
 
 type Document = { date: DateOnly; html: string | null; status: CallForApplicationsDocumentStatus };
@@ -134,10 +136,13 @@ const DATE_FIELDS = {
   publishedOn: 'PUBLISHED_ON',
 } as const satisfies Record<keyof DocumentDates, CallForApplicationsField>;
 
-/** the dates the document prints, which a text rewritten by hand gives way to */
-export const PRINTED_DATES = (Object.keys(DATE_FIELDS) as (keyof DocumentDates)[]).filter((date) =>
-  PRINTED_FIELDS.includes(DATE_FIELDS[date]),
-);
+/** the dates the template of each type prints, which a text rewritten by hand gives way to */
+export function printedDatesOf(type: CallForApplicationsType): readonly (keyof DocumentDates)[] {
+  return (Object.keys(DATE_FIELDS) as (keyof DocumentDates)[]).filter((date) =>
+    printedFieldsOf(type).includes(DATE_FIELDS[date]),
+  );
+}
+
 const TEXT_CHANGED: CallForApplicationsChangedField = {
   ...NO_TYPE,
   change: 'CHANGED',
@@ -240,7 +245,7 @@ export class CallForApplicationsDocument {
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
       ...this.callDateFields(metadata),
     ];
-    const printedChanged = fields.some(({ field }) => PRINTED_FIELDS.includes(field));
+    const printedChanged = fields.some(({ field }) => printedFieldsOf(this.call.type).includes(field));
     if (fields.length > 0)
       this.record(
         command.actor,

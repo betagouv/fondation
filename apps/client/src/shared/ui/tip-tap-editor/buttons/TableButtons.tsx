@@ -15,7 +15,6 @@ export function InsertTableButton() {
     <EditorButton
       disabled={!!disabled}
       iconId="fr-icon-table-line"
-      mark="table"
       onClick={() => editor?.chain().focus().insertTable({ cols: 3, rows: 3, withHeaderRow: true }).run()}
       title={formatMessage({ defaultMessage: 'Insérer un tableau' })}
     />

@@ -272,6 +272,7 @@ const meta = {
                         status: DOCUMENT_STATUSES[args.document],
                         summary:
                           args.document === 'DRAFT' ? 'Document en brouillon' : 'Document validé par le SG',
+                        typeChangeDiscardsText: false,
                       }
                     : null,
                 guidelinesAdaptations: [],
