@@ -27,6 +27,7 @@ import {
   signatoryChoicesOf,
   signatoryOf,
 } from './call-for-applications-document';
+import { RECIPIENT_OFFICES, type Recipient } from './call-for-applications-recipients';
 
 const TODAY = new DateOnly(2026, 12, 2);
 const PUBLISHED_ON = new DateOnly(2026, 12, 7);
@@ -46,6 +47,7 @@ type Call = {
 type Document = {
   date: DateOnly;
   html: string | null;
+  recipients: readonly Recipient[];
   signatory: CallForApplicationsSignatory;
   status: CallForApplicationsDocumentStatus;
 };
@@ -58,13 +60,27 @@ const CALL: Call = {
   status: 'UNPUBLISHED',
   type: 'SPECIFIC',
 };
-const DRAFT: Document = { date: TODAY, html: null, signatory: 'PRESIDENT_SIEGE', status: 'DRAFT' };
-const DATES = { date: TODAY, deadline: DEADLINE, precisions: [], publishedOn: PUBLISHED_ON, signatory: null };
+const RECIPIENTS: Recipient[] = RECIPIENT_OFFICES.map((office) => ({ gender: 'MALE', office }));
+const DRAFT: Document = {
+  date: TODAY,
+  html: null,
+  recipients: RECIPIENTS,
+  signatory: 'PRESIDENT_SIEGE',
+  status: 'DRAFT',
+};
+const DATES = {
+  date: TODAY,
+  deadline: DEADLINE,
+  precisions: [],
+  publishedOn: PUBLISHED_ON,
+  signatory: null,
+};
 const METADATA = {
   date: TODAY,
   deadline: DEADLINE,
   profiledPositions: [],
   publishedOn: PUBLISHED_ON,
+  recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
 };
 
@@ -72,6 +88,7 @@ function documentOf(props: { call?: Partial<Call>; document?: Partial<Document> 
   return CallForApplicationsDocument.from({
     call: { ...CALL, ...props.call },
     document: props.document === null ? null : { ...DRAFT, ...props.document },
+    proposedRecipients: RECIPIENTS,
   });
 }
 
@@ -100,8 +117,8 @@ describe('signatoryOf', () => {
 
 describe('printedMetadataOf', () => {
   it.each([
-    ['CCASS', ['date', 'deadline', 'precisions', 'signatory']],
-    ['GENERAL', ['date', 'deadline', 'signatory']],
+    ['CCASS', ['date', 'deadline', 'precisions', 'recipients', 'signatory']],
+    ['GENERAL', ['date', 'deadline', 'recipients', 'signatory']],
   ] as const)('tells the metadata the template of a %s call prints', (type, printed) => {
     expect(printedMetadataOf(type)).toEqual(printed);
   });
@@ -168,6 +185,14 @@ describe('CallForApplicationsDocument', () => {
           today: TODAY,
         }),
       ).toThrow(DeadlineBeforePublication);
+    });
+
+    it('prints the civilities changed last on a document', () => {
+      const document = documentOf({ document: null });
+
+      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+
+      expect(document.messages).toMatchObject([{ metadata: { recipients: RECIPIENTS } }]);
     });
 
     it('accepts a deadline on the day itself since candidates may still apply', () => {
@@ -436,6 +461,54 @@ describe('CallForApplicationsDocument', () => {
       document.editText({ actor: AGENT, html: '<p>Texte</p>' });
 
       expect(document.messages).toEqual([]);
+    });
+  });
+
+  describe('changeRecipients', () => {
+    const recipients = [{ gender: 'FEMALE', office: 'ENM_DIRECTOR' }] as const;
+    const changed = RECIPIENTS.map((recipient) =>
+      recipient.office === 'ENM_DIRECTOR' ? recipients[0] : recipient,
+    );
+
+    it('generates again a text edited by hand', () => {
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+
+      document.changeRecipients({ actor: AGENT, recipients });
+
+      expect(document.messages).toMatchObject([
+        {
+          fields: [{ field: 'DOCUMENT_RECIPIENTS' }, { field: 'DOCUMENT_TEXT' }],
+          html: null,
+          metadata: { recipients: changed },
+        },
+      ]);
+    });
+
+    it('keeps following the call with a generated text', () => {
+      const document = documentOf({});
+
+      document.changeRecipients({ actor: AGENT, recipients });
+
+      expect(document.messages).toMatchObject([
+        { fields: [{ field: 'DOCUMENT_RECIPIENTS' }], html: undefined, metadata: { recipients: changed } },
+      ]);
+    });
+
+    it('records nothing for the civilities the document already prints', () => {
+      const document = documentOf({});
+
+      document.changeRecipients({ actor: AGENT, recipients: RECIPIENTS });
+
+      expect(document.messages).toEqual([]);
+    });
+
+    // another document may have changed another office since
+    it('proposes to the next documents only the civility changed', () => {
+      const document = documentOf({});
+
+      document.changeRecipients({ actor: AGENT, recipients: changed });
+
+      expect(document.messages).toMatchObject([{ changedRecipients: recipients }]);
     });
   });
 

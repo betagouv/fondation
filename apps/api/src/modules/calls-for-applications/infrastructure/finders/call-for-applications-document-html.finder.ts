@@ -11,6 +11,7 @@ import {
   DocumentDatesRequired,
 } from '../../domain/call-for-applications';
 import { signatoryOf } from '../../domain/call-for-applications-document';
+import { printedRecipientsOf, proposedRecipientsOf } from '../../domain/call-for-applications-recipients';
 import { callForApplicationsDocumentHtml } from '../document/call-for-applications-document.html';
 import { CALL_SELECT, callOf } from '../queries/call-for-applications-item';
 
@@ -23,7 +24,15 @@ export class CallForApplicationsDocumentHtmlFinder {
     const row = await this.db.tx.callForApplications.findUnique({
       select: {
         ...CALL_SELECT,
-        document: { select: { date: true, html: true, pdfId: true, signatory: true } },
+        document: {
+          select: {
+            date: true,
+            html: true,
+            pdfId: true,
+            recipients: { select: { gender: true, office: true } },
+            signatory: true,
+          },
+        },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
     });
@@ -43,6 +52,9 @@ export class CallForApplicationsDocumentHtmlFinder {
       where: { title: { in: [title, 'PRESIDENT_SIEGE'] } },
     });
     const signatory = holders.find((holder) => holder.title === title);
+    const proposed = await this.db.tx.callForApplicationsRecipient.findMany({
+      select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
+    });
     const date = DateOnly.fromUtcDate(row.document.date);
     const heading = callForApplicationsHeadingOf(call.type);
     return {
@@ -55,6 +67,7 @@ export class CallForApplicationsDocumentHtmlFinder {
         guidelinesAdaptedPositions: call.guidelinesAdaptedPositions,
         presidentGender: holders.find((holder) => holder.title === 'PRESIDENT_SIEGE')?.gender ?? null,
         profiledPositions: call.profiledPositions,
+        recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
         signatory: { holder: signatory ?? null, title },
         targetCourts: call.courts,
         targetPositions: call.targetPositions,

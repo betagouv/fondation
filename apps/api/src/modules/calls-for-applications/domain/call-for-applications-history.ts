@@ -29,6 +29,7 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
   DEADLINE: always('la date limite'),
   DOCUMENT_DATE: always('la date du document'),
+  DOCUMENT_RECIPIENTS: always('la civilité des destinataires du document'),
   DOCUMENT_SIGNATORY: always('le signataire du document'),
   DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),

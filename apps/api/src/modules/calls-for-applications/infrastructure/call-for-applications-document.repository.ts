@@ -26,6 +26,11 @@ import {
   CallForApplicationsDocumentValidated,
   type DocumentActor,
 } from '../domain/call-for-applications-document';
+import {
+  printedRecipientsOf,
+  proposedRecipientsOf,
+  type Recipient,
+} from '../domain/call-for-applications-recipients';
 
 @Injectable()
 export class CallForApplicationsDocumentRepository {
@@ -52,7 +57,15 @@ export class CallForApplicationsDocumentRepository {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         deadline: true,
-        document: { select: { date: true, html: true, pdfId: true, signatory: true } },
+        document: {
+          select: {
+            date: true,
+            html: true,
+            pdfId: true,
+            recipients: { select: { gender: true, office: true } },
+            signatory: true,
+          },
+        },
         id: true,
         publishedOn: true,
         status: true,
@@ -62,6 +75,11 @@ export class CallForApplicationsDocumentRepository {
       where: { id: callId },
     });
     if (!call) throw new NotFoundException();
+    const proposedRecipients = proposedRecipientsOf(
+      await this.db.tx.callForApplicationsRecipient.findMany({
+        select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
+      }),
+    );
 
     const { document } = call;
     return CallForApplicationsDocument.from({
@@ -76,9 +94,11 @@ export class CallForApplicationsDocumentRepository {
       document: document && {
         date: DateOnly.fromUtcDate(document.date),
         html: document.html,
+        recipients: printedRecipientsOf(document.recipients, proposedRecipients),
         signatory: document.signatory,
         status: documentStatusOf(document.pdfId),
       },
+      proposedRecipients,
     });
   }
 
@@ -109,6 +129,7 @@ export class CallForApplicationsDocumentRepository {
       data: {
         callId: message.id,
         date: message.metadata.date.toDate(),
+        recipients: { create: [...message.metadata.recipients] },
         signatory: message.metadata.signatory,
       },
     });
@@ -135,6 +156,13 @@ export class CallForApplicationsDocumentRepository {
       where: { callId: message.id },
     });
     if (previous?.pdf) this.files.delete([previous.pdf]);
+    if (message.fields.some(({ field }) => field === 'DOCUMENT_RECIPIENTS')) {
+      await this.db.tx.callForApplicationsDocumentRecipient.deleteMany({ where: { callId: message.id } });
+      await this.db.tx.callForApplicationsDocumentRecipient.createMany({
+        data: message.metadata.recipients.map((recipient) => ({ ...recipient, callId: message.id })),
+      });
+      await this.proposeRecipients(message.changedRecipients);
+    }
 
     await this.journal('DOCUMENT_UPDATED', message);
   }
@@ -148,6 +176,20 @@ export class CallForApplicationsDocumentRepository {
     if (count === 0) throw new NotFoundException();
 
     await this.journal('DOCUMENT_VALIDATED', message);
+  }
+
+  /** the next generation proposes the civilities changed last: inserted once then updated in place since two saves may cross */
+  private async proposeRecipients(recipients: readonly Recipient[]) {
+    await this.db.tx.callForApplicationsRecipient.createMany({ data: [...recipients], skipDuplicates: true });
+    for (const gender of ['FEMALE', 'MALE'] as const)
+      await this.db.tx.callForApplicationsRecipient.updateMany({
+        data: { gender },
+        where: {
+          office: {
+            in: recipients.filter((recipient) => recipient.gender === gender).map(({ office }) => office),
+          },
+        },
+      });
   }
 
   private async updateCall(

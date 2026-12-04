@@ -22,6 +22,7 @@ import {
 } from './domain/call-for-applications';
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
+import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
@@ -302,6 +303,20 @@ export class CallsForApplicationsService {
     const { actor, callId, ...update } = command;
     const document = await this.documents.find({ callId });
     document.update({ ...update, actor: await this.documents.actorOf(actor) });
+    await this.documents.persist(document);
+  }
+
+  @Transactional()
+  async changeCallForApplicationsDocumentRecipients(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    recipients: readonly Recipient[];
+  }): Promise<void> {
+    const document = await this.documents.find(command);
+    document.changeRecipients({
+      actor: await this.documents.actorOf(command.actor),
+      recipients: command.recipients,
+    });
     await this.documents.persist(document);
   }
 

@@ -53,6 +53,10 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ],
     [{ change: 'ADDED', field: 'COMMENT' }, 'ajouté un commentaire'],
     [
+      { change: 'CHANGED', field: 'DOCUMENT_RECIPIENTS' },
+      'modifié la civilité des destinataires du document',
+    ],
+    [
       { change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' },
       "modifié l'adaptation aux lignes directrices de gestion sur la durée d'affectation du poste actuel",
     ],

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { generatePath } from 'react-router';
 
+import { RECIPIENTS } from '@/features/calls-for-applications/components/recipients.fixture';
 import { callForApplicationsDocument } from '@/features/documents/components/document.fixture';
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { PageStory } from '@/shared/storybook/PageStory';
@@ -191,7 +192,8 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedFields: ['date', 'deadline', 'signatory'],
+    printedFields: ['date', 'deadline', 'recipients', 'signatory'],
+    recipients: RECIPIENTS,
     signatory: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
@@ -268,6 +270,10 @@ const meta = {
         HttpResponse.json(documentOf(args)),
       ),
       http.put(
+        `*/api/calls-for-applications/v1/${CALL_ID}/document/recipients`,
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.put(
         `*/api/calls-for-applications/v1/${CALL_ID}/document/text`,
         () => new HttpResponse(null, { status: 204 }),
       ),
@@ -286,7 +292,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes.",
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime ou la civilité d'un destinataire génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes.",
       },
     },
     layout: 'fullscreen',

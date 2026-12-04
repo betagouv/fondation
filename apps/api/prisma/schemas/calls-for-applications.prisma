@@ -95,6 +95,7 @@ enum PrismaCallForApplicationsFieldEnum {
   COMMENT
   DEADLINE
   DOCUMENT_DATE
+  DOCUMENT_RECIPIENTS
   DOCUMENT_SIGNATORY
   DOCUMENT_TEXT
   GUIDELINES_ADAPTATION
@@ -151,10 +152,44 @@ model CallForApplicationsDocument {
   // only a call of the Cour de cassation may be signed by the deputy of the president
   signatory PrismaUserTitleEnum @default(PRESIDENT_SIEGE)
 
-  call CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  pdf  File?               @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  call       CallForApplications                    @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pdf        File?                                  @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  recipients CallForApplicationsDocumentRecipient[]
 
   @@map("call_for_applications_document")
+  @@schema("nominations_context")
+}
+
+// the civilities changed last on a document: the next generation proposes them
+model CallForApplicationsRecipient {
+  gender PrismaGenderEnum
+  office PrismaRecipientOfficeEnum @id
+
+  @@map("call_for_applications_recipient")
+  @@schema("nominations_context")
+}
+
+model CallForApplicationsDocumentRecipient {
+  callId String                    @map("call_id") @db.Uuid
+  gender PrismaGenderEnum
+  office PrismaRecipientOfficeEnum
+
+  document CallForApplicationsDocument @relation(fields: [callId], references: [callId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([callId, office], name: "primaryKey")
+  @@map("call_for_applications_document_recipient")
+  @@schema("nominations_context")
+}
+
+enum PrismaRecipientOfficeEnum {
+  ENG_DIRECTOR
+  ENM_DIRECTOR
+  INSPECTION_HEAD
+  JUDICIAL_SERVICES_DIRECTOR
+  PROSECUTOR_GENERAL
+  TSA_PRESIDENT
+
+  @@map("recipient_office_enum")
   @@schema("nominations_context")
 }
 

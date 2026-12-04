@@ -5,6 +5,7 @@ import { IntlProvider } from 'react-intl';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { RECIPIENTS } from '@/features/calls-for-applications/components/recipients.fixture';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -40,6 +41,7 @@ const EDITED: FoundCallForApplicationsDocumentDto = {
   isOutdated: false,
   pdfUrl: null,
   printedFields: ['deadline'],
+  recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },

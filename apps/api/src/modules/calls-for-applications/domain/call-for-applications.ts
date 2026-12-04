@@ -217,14 +217,16 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'DEADLINE',
   'COMMENT',
   'DOCUMENT_DATE',
+  'DOCUMENT_RECIPIENTS',
   'DOCUMENT_SIGNATORY',
   'DOCUMENT_TEXT',
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
 
-/** every template ends on the deadline then the date and the signatory */
+/** every template opens on its recipients and ends on the deadline then the date and the signatory */
 const LETTER_FIELDS: readonly CallForApplicationsField[] = [
   'TYPE',
+  'DOCUMENT_RECIPIENTS',
   'DEADLINE',
   'DOCUMENT_DATE',
   'DOCUMENT_SIGNATORY',
@@ -491,6 +493,7 @@ function changedFields(
     DEADLINE: dates(before.deadline, after.deadline),
     // the form of the call does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
+    DOCUMENT_RECIPIENTS: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNATORY: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: {
