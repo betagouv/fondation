@@ -8,6 +8,7 @@ import { DateOnly } from '../../../utils/date-only';
 import { makeId } from '../../../utils/id';
 import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
+import { Files } from '../../framework/files';
 import {
   type AddedAndRemoved,
   CallForApplications,
@@ -17,21 +18,26 @@ import {
   CallForApplicationsUpdated,
   CallHasApplications,
 } from '../domain/call-for-applications';
+import { documentStatusOf } from '../domain/call-for-applications-document';
 
 @Injectable()
 export class CallForApplicationsRepository {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly files: Files,
   ) {}
 
+  /** a validation of its document waits for the end of the transaction */
   @Transactional(Propagation.Mandatory)
   async find({ id }: { id: string }): Promise<CallForApplications> {
+    await this.db.tx.$queryRawTyped(lockCallForApplicationsRawQuery(id));
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         _count: { select: { applications: true } },
         comment: true,
         deadline: true,
+        document: { select: { html: true, pdfId: true } },
         id: true,
         publishedOn: true,
         status: true,
@@ -47,6 +53,10 @@ export class CallForApplicationsRepository {
     return CallForApplications.from({
       ...props,
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
+      document: call.document && {
+        isEdited: call.document.html !== null,
+        status: documentStatusOf(call.document.pdfId),
+      },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ courtId }) => courtId),
@@ -112,6 +122,12 @@ export class CallForApplicationsRepository {
       where: { id: message.id },
     });
     if (count === 0) throw new NotFoundException();
+    if (message.documentBackToDraft) await this.documentBackToDraft(message.id);
+    if (message.documentOutdated)
+      await this.db.tx.callForApplicationsDocument.update({
+        data: { outdated: true },
+        where: { callId: message.id },
+      });
 
     await this.db.tx.callForApplicationsTargetCourt.deleteMany({ where: { callId: message.id } });
     await this.db.tx.callForApplicationsTargetCourt.createMany({
@@ -166,6 +182,19 @@ export class CallForApplicationsRepository {
         })),
       },
     });
+    // the trace of the document dates its return to draft
+    if (message.documentBackToDraft) await this.journal('DOCUMENT_UPDATED', message);
+  }
+
+  private async documentBackToDraft(callId: string) {
+    const document = await this.db.tx.callForApplicationsDocument.findUnique({
+      select: {
+        pdf: { select: { id: true, path: true } },
+      } satisfies Prisma.CallForApplicationsDocumentSelect,
+      where: { callId },
+    });
+    await this.db.tx.callForApplicationsDocument.update({ data: { pdfId: null }, where: { callId } });
+    if (document?.pdf) this.files.delete([document.pdf]);
   }
 
   private async journal(

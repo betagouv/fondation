@@ -17,10 +17,16 @@ import {
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import { ApplicationRepository } from './infrastructure/application.repository';
+import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
+import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import {
+  FindCallForApplicationsDocumentQuery,
+  FoundCallForApplicationsDocumentDto,
+} from './infrastructure/queries/find-call-for-applications-document.query';
 import {
   FindCallForApplicationsFormQuery,
   FoundCallForApplicationsFormDto,
@@ -37,6 +43,7 @@ import {
   ListPublishedCallsForApplicationsQuery,
   ListedPublishedCallsForApplicationsDto,
 } from './infrastructure/queries/list-published-calls-for-applications.query';
+import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
 @Injectable()
 export class CallsForApplicationsService {
@@ -45,11 +52,15 @@ export class CallsForApplicationsService {
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
+    private readonly documents: CallForApplicationsDocumentRepository,
+    private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
+    private readonly html: CallForApplicationsDocumentHtmlFinder,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
+    private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
 
   @Transactional()
@@ -84,6 +95,16 @@ export class CallsForApplicationsService {
     await this.calls.persist(call);
   }
 
+  @Transactional()
+  async deleteCallForApplicationsDocument(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+  }): Promise<void> {
+    const document = await this.documents.find(command);
+    document.delete(await this.documents.actorOf(command.actor));
+    await this.documents.persist(document);
+  }
+
   findCallForApplications(query: {
     actor: { isAdmin: boolean };
     id: string;
@@ -91,8 +112,39 @@ export class CallsForApplicationsService {
     return this.findCallForApplicationsQuery.handle(query);
   }
 
+  findCallForApplicationsDocument(query: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+  }): Promise<FoundCallForApplicationsDocumentDto> {
+    return this.findCallForApplicationsDocumentQuery.handle(query);
+  }
+
+  /** its text sits in the element marked data-editable-content */
+  @Transactional()
+  async findCallForApplicationsDocumentHtml(query: { callId: string }): Promise<string> {
+    return (await this.html.find(query)).html;
+  }
+
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {
     return this.findCallForApplicationsFormQuery.handle();
+  }
+
+  @Transactional()
+  async generateCallForApplicationsDocument(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    date: DateOnly;
+    deadline: DateOnly | null;
+    publishedOn: DateOnly | null;
+  }): Promise<void> {
+    const { actor, callId, ...metadata } = command;
+    const document = await this.documents.find({ callId });
+    document.generate({
+      ...metadata,
+      actor: await this.documents.actorOf(actor),
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
+    await this.documents.persist(document);
   }
 
   listCallsForApplications(query: {
@@ -143,5 +195,37 @@ export class CallsForApplicationsService {
     const call = await this.calls.find({ id });
     call.update({ ...update, knownCourts: await this.knownCourts.among(command.targetCourts) });
     await this.calls.persist(call);
+  }
+
+  @Transactional()
+  async updateCallForApplicationsDocument(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    date: DateOnly;
+    deadline: DateOnly | null;
+    publishedOn: DateOnly | null;
+  }): Promise<void> {
+    const { actor, callId, ...update } = command;
+    const document = await this.documents.find({ callId });
+    document.update({ ...update, actor: await this.documents.actorOf(actor) });
+    await this.documents.persist(document);
+  }
+
+  @Transactional()
+  async updateCallForApplicationsDocumentText(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    html: string | null;
+  }): Promise<void> {
+    const document = await this.documents.find(command);
+    document.editText({ actor: await this.documents.actorOf(command.actor), html: command.html });
+    await this.documents.persist(document);
+  }
+
+  validateCallForApplicationsDocument(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+  }): Promise<void> {
+    return this.validateCallForApplicationsDocumentUseCase.handle(command);
   }
 }

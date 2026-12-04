@@ -1,4 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
+import clsx from 'clsx';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath } from 'react-router';
@@ -8,6 +9,7 @@ import { IconButton } from '@/shared/ui/icon-button';
 import { IconLink } from '@/shared/ui/icon-link';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { useToasts } from '@/shared/ui/toast';
+import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { ValidationError } from '@/utils/validation-error';
@@ -28,7 +30,8 @@ export function CallForApplicationsActions(props: {
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
   const remove = useDeleteCallForApplicationsMutation();
-  // the modal outlives the closing, for it to fade out with its content
+  const refusal = props.call.deletionRefusal;
+  // the modal outlives the closing to fade out with its content
   const [editing, setEditing] = useState<{ open: boolean } | null>(null);
   const [showingHistory, setShowingHistory] = useState<{ open: boolean } | null>(null);
   const named = {
@@ -86,11 +89,12 @@ export function CallForApplicationsActions(props: {
   };
 
   return (
-    <div className={props.withText ? 'flex flex-wrap gap-3' : 'flex gap-1'}>
+    <div className={props.withText ? 'flex gap-3' : 'flex gap-1'}>
       {props.withText ? (
         <>
           {props.call.canChange && (
             <Button
+              className="min-h-9! py-1.5!"
               iconId={ACTION_ICONS.edit}
               onClick={() => void startEditing()}
               priority="secondary"
@@ -100,6 +104,7 @@ export function CallForApplicationsActions(props: {
             </Button>
           )}
           <Button
+            className="min-h-9! py-1.5!"
             iconId={ACTION_ICONS.history}
             onClick={() => setShowingHistory({ open: true })}
             priority="tertiary"
@@ -107,16 +112,20 @@ export function CallForApplicationsActions(props: {
           >
             <FormattedMessage defaultMessage="Historique" />
           </Button>
-          {props.call.canDelete && (
-            <Button
-              disabled={remove.isPending}
-              iconId={ACTION_ICONS.delete}
-              onClick={() => void confirmDeletion()}
-              priority="tertiary"
-              size="small"
-            >
-              <FormattedMessage defaultMessage="Supprimer" />
-            </Button>
+          {(props.call.canDelete || refusal) && (
+            <Tooltip focusable={!!refusal} label={refusal}>
+              <Button
+                // a disabled button swallows the pointer and would never open the tooltip
+                className={clsx('min-h-9! py-1.5!', refusal && 'pointer-events-none')}
+                disabled={remove.isPending || !!refusal}
+                iconId={ACTION_ICONS.delete}
+                onClick={() => void confirmDeletion()}
+                priority="tertiary"
+                size="small"
+              >
+                <FormattedMessage defaultMessage="Supprimer" />
+              </Button>
+            </Tooltip>
           )}
         </>
       ) : (
@@ -141,9 +150,10 @@ export function CallForApplicationsActions(props: {
               small
             />
           )}
-          {props.call.canDelete && (
+          {(props.call.canDelete || refusal) && (
             <IconButton
               disabled={remove.isPending}
+              disabledReason={refusal}
               iconId={ACTION_ICONS.delete}
               label={formatMessage({ defaultMessage: "Supprimer l'appel à candidatures" })}
               onClick={() => void confirmDeletion()}

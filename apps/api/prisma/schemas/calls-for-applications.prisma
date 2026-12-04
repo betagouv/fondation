@@ -9,6 +9,7 @@ model CallForApplications {
   type        PrismaCallForApplicationsTypeEnum
 
   applications    Application[]
+  document        CallForApplicationsDocument?
   targetCourts    CallForApplicationsTargetCourt[]
   targetPositions CallForApplicationsTargetPosition[]
 
@@ -53,6 +54,10 @@ model CallForApplicationsChange {
 enum PrismaCallForApplicationsActionEnum {
   CREATED
   DELETED
+  DOCUMENT_DELETED
+  DOCUMENT_GENERATED
+  DOCUMENT_UPDATED
+  DOCUMENT_VALIDATED
   UPDATED
 
   @@map("call_for_applications_action_enum")
@@ -89,6 +94,8 @@ enum PrismaCallForApplicationsFieldChangeEnum {
 enum PrismaCallForApplicationsFieldEnum {
   COMMENT
   DEADLINE
+  DOCUMENT_DATE
+  DOCUMENT_TEXT
   GUIDELINES_ADAPTATION
   POSITION_PRECISION
   PROFILED_POSITIONS
@@ -127,6 +134,24 @@ model CallForApplicationsChangedPosition {
 
   @@id([changeId, field, position], name: "primaryKey")
   @@map("call_for_applications_changed_position")
+  @@schema("nominations_context")
+}
+
+// who did what to it lives in the journal of the call
+model CallForApplicationsDocument {
+  callId   String   @id @map("call_id") @db.Uuid
+  date     DateTime @db.Date
+  // null while the text follows the call
+  html     String?
+  // the call changed since its text was edited by hand
+  outdated Boolean  @default(false)
+  // a document with its pdf is validated
+  pdfId    String?  @unique @map("pdf_id") @db.Uuid
+
+  call CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pdf  File?               @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("call_for_applications_document")
   @@schema("nominations_context")
 }
 

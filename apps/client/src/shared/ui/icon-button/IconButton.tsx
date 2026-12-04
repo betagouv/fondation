@@ -14,21 +14,30 @@ export function iconButtonClassName(props: { className?: string; iconId: IconCla
 
 export function IconButton({
   className,
+  disabledReason,
   iconId,
   label,
   small,
   ...props
 }: ComponentProps<'button'> & {
+  /** the button stays in place greyed with the reason in its tooltip */
+  disabledReason?: string | null;
   iconId: IconClassName;
   label: string;
   small?: boolean;
 }) {
   return (
-    <Tooltip label={label}>
+    <Tooltip focusable={!!disabledReason} label={disabledReason ?? label}>
       <button
         {...props}
         aria-label={label}
-        className={iconButtonClassName({ className, iconId, small })}
+        // a disabled button swallows the pointer and would never open the tooltip
+        className={iconButtonClassName({
+          className: clsx(className, disabledReason && 'pointer-events-none'),
+          iconId,
+          small,
+        })}
+        disabled={props.disabled || !!disabledReason}
         type="button"
       />
     </Tooltip>

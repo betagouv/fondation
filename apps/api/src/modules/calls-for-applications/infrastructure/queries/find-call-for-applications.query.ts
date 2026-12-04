@@ -34,10 +34,11 @@ export class FindCallForApplicationsQuery {
       where: { callId: query.id },
     });
     const call = callOf(row);
+    const today = DateOnly.fromInstantInParis(this.clock.now());
     return {
-      call: callDtoOf({ actor: query.actor, call, changes }),
+      call: callDtoOf({ actor: query.actor, call, changes, today }),
       heading: callForApplicationsHeadingOf(call.type),
-      period: callForApplicationsPeriodOf(periodOf(call, DateOnly.fromInstantInParis(this.clock.now()))),
+      period: callForApplicationsPeriodOf(periodOf(call, today)),
       title: callForApplicationsTitleOf(call),
     };
   }

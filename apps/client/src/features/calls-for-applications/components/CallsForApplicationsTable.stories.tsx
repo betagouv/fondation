@@ -112,8 +112,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: true,
       canDelete: true,
+      canGenerateDocument: false,
       createdOn: { day: 24, month: 11, year: 2026 },
       deadline: { day: 31, month: 1, year: 2027 },
+      deletionRefusal: null,
+      document: null,
       history: [
         updated('2026-11-25T10:00:00.000Z', ME, [
           changed(ADDED, 'le président de chambre aux postes cibles'),
@@ -144,9 +147,12 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: true,
       canDelete: true,
+      canGenerateDocument: false,
       comment: 'Présidences vacantes au 1er mars',
       createdOn: { day: 23, month: 11, year: 2026 },
       deadline: { day: 22, month: 1, year: 2027 },
+      deletionRefusal: null,
+      document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
       guidelinesAdaptations: [COURTS['TJ  AUCH']],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
@@ -191,8 +197,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: true,
       canDelete: true,
+      canGenerateDocument: false,
       createdOn: { day: 20, month: 11, year: 2026 },
       deadline: null,
+      deletionRefusal: null,
+      document: null,
       history: [created('2026-11-20T09:30:00.000Z', ME)],
       id: 'call-draft',
       publishedOn: null,
@@ -200,9 +209,15 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: true,
-      canDelete: true,
+      canDelete: false,
+      canGenerateDocument: false,
       createdOn: { day: 3, month: 11, year: 2026 },
       deadline: { day: 15, month: 1, year: 2027 },
+      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+      document: {
+        status: { id: 'VALIDATED', label: 'Validé SG' },
+        summary: 'Document validé par le SG le 03/12/2026',
+      },
       history: [
         updated('2026-11-10T14:00:00.000Z', PAUL, [
           changed(CHANGED, "le type d'appel de Spécifique en Général"),
@@ -222,8 +237,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: false,
       canDelete: false,
+      canGenerateDocument: false,
       createdOn: { day: 2, month: 11, year: 2026 },
       deadline: { day: 20, month: 12, year: 2026 },
+      deletionRefusal: null,
+      document: null,
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
       id: 'call-published',
       publishedOn: { day: 15, month: 11, year: 2026 },
@@ -234,8 +252,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: false,
       canDelete: false,
+      canGenerateDocument: false,
       createdOn: { day: 2, month: 10, year: 2026 },
       deadline: { day: 15, month: 11, year: 2026 },
+      deletionRefusal: null,
+      document: null,
       history: [
         updated('2026-10-10T09:00:00.000Z', null, [changed(REMOVED, 'le commentaire')]),
         created('2026-10-02T14:00:00.000Z', null),
@@ -248,8 +269,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: false,
       canDelete: false,
+      canGenerateDocument: false,
       createdOn: { day: 1, month: 9, year: 2026 },
       deadline: { day: 30, month: 9, year: 2026 },
+      deletionRefusal: null,
+      document: null,
       history: [
         updated('2026-09-03T10:00:00.000Z', PAUL, [
           changed(REMOVED, 'le tribunal judiciaire de Créteil des juridictions cibles'),
@@ -268,8 +292,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     call({
       canChange: false,
       canDelete: false,
+      canGenerateDocument: false,
       createdOn: { day: 2, month: 6, year: 2026 },
       deadline: { day: 30, month: 6, year: 2026 },
+      deletionRefusal: null,
+      document: null,
       history: [
         // a change journaled before the values were: no date and no detail
         updated('2026-06-10T10:00:00.000Z', HELENE, [changed(CHANGED, 'la date limite')]),
@@ -468,7 +495,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés. Chaque ligne ouvre la fiche, la modification, la suppression ou l'historique. La cible montre cinq tags dans l'ordre protocolaire puis le nombre des autres. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. Seul un administrateur modifie un appel publié. La story ne filtre ni ne trie : l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés. Chaque ligne ouvre la fiche, la modification, la suppression ou l'historique. La cible montre cinq tags dans l'ordre protocolaire puis le nombre des autres. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. Sous le statut une icône donne l'état du document de l'appel. Seul un administrateur modifie un appel publié. Un appel dont le document est validé garde sa suppression grisée avec la raison. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

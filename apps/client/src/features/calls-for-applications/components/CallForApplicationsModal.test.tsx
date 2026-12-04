@@ -76,10 +76,13 @@ const FORM: FoundCallForApplicationsFormDto = {
 const SAVED = {
   canChange: true,
   canDelete: true,
+  canGenerateDocument: false,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
   deadline: null,
+  deletionRefusal: null,
+  document: null,
   guidelinesAdaptations: [],
   history: [],
   id: 'call-1',

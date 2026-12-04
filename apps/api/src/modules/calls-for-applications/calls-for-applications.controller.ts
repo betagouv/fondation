@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -10,10 +11,12 @@ import {
   Post,
   Put,
   Query,
+  UploadedFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
@@ -24,16 +27,30 @@ import { CallsForApplicationsService } from './calls-for-applications.service';
 import {
   CreateCallForApplicationsDto,
   CreatedCallForApplicationsDto,
+  GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsDto,
+  UpdateCallForApplicationsDocumentDto,
   UpdateCallForApplicationsDto,
 } from './infrastructure/call-for-applications.dto';
 import { CallsForApplicationsFilter } from './infrastructure/calls-for-applications.filter';
+import { editedContentOf } from './infrastructure/document/call-for-applications-document.html';
+import { FoundCallForApplicationsDocumentDto } from './infrastructure/queries/find-call-for-applications-document.query';
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
 
 function dateOf(date: string | null | undefined): DateOnly | null {
   return date ? DateOnly.fromString(date, 'yyyy-MM-dd') : null;
+}
+
+function documentMetadataOf(
+  body: GenerateCallForApplicationsDocumentDto | UpdateCallForApplicationsDocumentDto,
+) {
+  return {
+    date: DateOnly.fromString(body.date, 'yyyy-MM-dd'),
+    deadline: dateOf(body.deadline),
+    publishedOn: dateOf(body.publishedOn),
+  };
 }
 
 function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicationsDto) {
@@ -128,5 +145,124 @@ export class CallsForApplicationsController {
     @Body() body: UpdateCallForApplicationsDto,
   ): Promise<void> {
     await this.callsForApplications.updateCallForApplications({ ...metadataOf(body), actor, id: callId });
+  }
+
+  @Post('/:callId/document')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async generateCallForApplicationsDocument(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+    @Body() body: GenerateCallForApplicationsDocumentDto,
+  ): Promise<void> {
+    await this.callsForApplications.generateCallForApplicationsDocument({
+      ...documentMetadataOf(body),
+      actor,
+      callId,
+    });
+  }
+
+  @Get('/:callId/document.html')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ApiProduces('text/html')
+  @ApiResponse({ content: { 'text/html': {} } })
+  findCallForApplicationsDocumentHtml(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<string> {
+    return this.callsForApplications.findCallForApplicationsDocumentHtml({ callId });
+  }
+
+  @Get('/:callId/document')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: FoundCallForApplicationsDocumentDto })
+  findCallForApplicationsDocument(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<FoundCallForApplicationsDocumentDto> {
+    return this.callsForApplications.findCallForApplicationsDocument({ actor, callId });
+  }
+
+  @Put('/:callId/document')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async updateCallForApplicationsDocument(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+    @Body() body: UpdateCallForApplicationsDocumentDto,
+  ): Promise<void> {
+    await this.callsForApplications.updateCallForApplicationsDocument({
+      ...documentMetadataOf(body),
+      actor,
+      callId,
+    });
+  }
+
+  /** a file since the whole page with its style outgrows a json body */
+  @Put('/:callId/document/text')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          encoding: { html: { contentType: 'text/html' } },
+          schema: { properties: { html: { format: 'binary', type: 'string' } }, type: 'object' },
+        },
+      },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('html', {
+      fileFilter: (_req, file, cb) => cb(null, file.mimetype === 'text/html'),
+      limits: { fileSize: 5_242_880 /* 5 Mo */ },
+    }),
+  )
+  async updateCallForApplicationsDocumentText(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+    // a file of another type is left out by the filter
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<void> {
+    // going back to the generated text has its own route
+    const html = file && editedContentOf(file.buffer.toString('utf8'));
+    if (!html)
+      throw new BadRequestException({
+        validationError:
+          'Le texte du document ne peut pas être vide. Pour repartir du texte généré, utilisez « Revenir au texte généré »',
+      });
+    await this.callsForApplications.updateCallForApplicationsDocumentText({ actor, callId, html });
+  }
+
+  @Delete('/:callId/document/text')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetCallForApplicationsDocumentText(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+  ): Promise<void> {
+    await this.callsForApplications.updateCallForApplicationsDocumentText({ actor, callId, html: null });
+  }
+
+  @Post('/:callId/document/validation')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async validateCallForApplicationsDocument(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+  ): Promise<void> {
+    await this.callsForApplications.validateCallForApplicationsDocument({ actor, callId });
+  }
+
+  @Delete('/:callId/document')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteCallForApplicationsDocument(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+  ): Promise<void> {
+    await this.callsForApplications.deleteCallForApplicationsDocument({ actor, callId });
   }
 }

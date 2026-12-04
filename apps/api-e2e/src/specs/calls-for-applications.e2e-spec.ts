@@ -35,10 +35,13 @@ test.describe('Calls for applications E2E', () => {
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
       canChange: true,
       canDelete: true,
+      canGenerateDocument: true,
       changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
       createdOn: todayInParis(),
       deadline: { day: 15, month: 1, year: 2100 },
+      deletionRefusal: null,
+      document: null,
       guidelinesAdaptations: [],
       history: [
         {
@@ -572,5 +575,393 @@ test.describe('Calls for applications E2E', () => {
     expect(data.items.map(({ type }) => type.id)).toEqual(data.items.map(() => 'CCASS'));
     expect(data.items.map(({ id }) => id)).toContain(ccass.id);
     expect(data.items.map(({ id }) => id)).not.toContain(general.id);
+  });
+
+  test('should generate the document of a call with the dates it confirms as a draft', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call).toMatchObject({
+      canGenerateDocument: false,
+      deadline: { day: 15, month: 1, year: 2100 },
+      document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+    });
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({
+      date: { day: 20, month: 11, year: 2099 },
+      trace: {
+        generated: { at: expect.any(String), by: { id: agent['@user']!.id } },
+        updated: null,
+        validated: null,
+      },
+      isEdited: false,
+      pdfUrl: null,
+      status: { id: 'DRAFT', label: 'Brouillon' },
+    });
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(documentHtml).toContain('15 janvier 2100');
+  });
+
+  test('should keep the text edited by hand until it follows the call again', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: edited } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(edited.isEdited).toBe(true);
+    const { data: editedHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(editedHtml).toContain('<p>Texte réécrit</p>');
+
+    await agent.callsForApplications.resetCallForApplicationsDocumentText({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: reset } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(reset.isEdited).toBe(false);
+    const { data: resetHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(resetHtml).toContain('15 janvier 2100');
+  });
+
+  test('should generate again a text edited by hand once the metadata of the document change', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-20', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: false, isOutdated: false });
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(documentHtml).toContain('20 janvier 2100');
+  });
+
+  test('should keep a text edited by hand and mark it outdated once its call changes', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: true, isOutdated: true });
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(documentHtml).toContain('<p>Texte réécrit</p>');
+  });
+
+  test('should keep the last update of the call once its document is generated', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { comment: 'Postes vacants', deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.history.map(({ action }) => action)).toEqual(['DOCUMENT_GENERATED', 'UPDATED', 'CREATED']);
+    expect(data.call.lastUpdate).toEqual({ at: data.call.history[1]?.at, by: data.call.history[1]?.by });
+  });
+
+  test('should stay outdated when only the date of its document changes', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-25', deadline: '2100-01-20', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: true, isOutdated: true });
+  });
+
+  test('should no longer be outdated once its text follows the call again', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.resetCallForApplicationsDocumentText({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: false, isOutdated: false });
+  });
+
+  test('should let the SGA validate a rewritten document that its call outdated as a notice', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await sga.callsForApplications.validateCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await sga.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isOutdated: true, status: { id: 'VALIDATED' } });
+  });
+
+  test('should let the SGA validate the document with its pdf then send it back to draft once the call changes', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await sga.callsForApplications.validateCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: validated } = await sga.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(validated).toMatchObject({
+      canDelete: false,
+      canValidate: false,
+      pdfUrl: expect.any(String),
+      status: { id: 'VALIDATED', label: 'Validé SG' },
+      trace: {
+        generated: { by: { id: agent['@user']!.id } },
+        validated: { at: expect.any(String), by: { id: sga['@user']!.id } },
+      },
+    });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call).toMatchObject({
+      canDelete: false,
+      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: draft } = await sga.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(draft).toMatchObject({
+      canValidate: true,
+      pdfUrl: null,
+      status: { id: 'DRAFT' },
+      trace: { updated: { by: { id: agent['@user']!.id } }, validated: null },
+    });
+  });
+
+  test('should delete a draft document and let the call generate another', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.deleteCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call).toMatchObject({ canGenerateDocument: true, document: null });
   });
 });

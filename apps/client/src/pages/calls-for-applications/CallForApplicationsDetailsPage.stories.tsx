@@ -156,12 +156,18 @@ const FORM: FoundCallForApplicationsFormDto = {
   ],
 };
 
+const DOCUMENT_STATUSES = {
+  DRAFT: { id: 'DRAFT', label: 'Brouillon' },
+  VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
+} as const;
+
 type StoryArgs = {
   canChange: boolean;
   canDelete: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
+  document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED';
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
   status: Call['status']['id'];
@@ -190,6 +196,7 @@ const meta = {
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
+    document: 'TO_GENERATE',
     found: true,
     period: 'ONGOING',
     status: 'UNPUBLISHED',
@@ -213,6 +220,12 @@ const meta = {
         "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
       options: [3, 50],
     },
+    document: {
+      control: 'inline-radio',
+      description:
+        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon ou validé par le SG.",
+      options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED'],
+    },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
     status: { control: 'inline-radio', options: ['UNPUBLISHED', 'PUBLISHED'] },
@@ -223,16 +236,44 @@ const meta = {
     const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
     msw.use(
       http.get('*/api/calls-for-applications/v1/form', () => HttpResponse.json(FORM)),
+      http.get('*/api/calls-for-applications/v1/:callId/document', () =>
+        HttpResponse.json({
+          canDelete: args.document === 'DRAFT',
+          pdfUrl: args.document === 'VALIDATED' ? 'https://example.com/appel-a-candidatures.pdf' : null,
+          trace: {
+            generated: { at: '2026-12-02T09:12:00.000Z', by: { id: 'user-2', name: 'Lucas BERNARD' } },
+            updated: null,
+            validated:
+              args.document === 'VALIDATED'
+                ? { at: '2026-12-03T14:05:00.000Z', by: { id: 'user-3', name: 'Claire DUPONT' } }
+                : null,
+          },
+        }),
+      ),
       http.get('*/api/calls-for-applications/v1/:callId', () =>
         args.found
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
-                canDelete: args.canDelete,
+                canDelete: args.canDelete && args.canChange && args.document !== 'VALIDATED',
+                canGenerateDocument: args.document === 'TO_GENERATE',
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },
                 deadline: { day: 15, month: 1, year: 2027 },
+                deletionRefusal: !args.canDelete
+                  ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
+                  : args.canChange && args.document === 'VALIDATED'
+                    ? 'Un appel dont le document est validé ne peut plus être supprimé'
+                    : null,
+                document:
+                  args.document === 'DRAFT' || args.document === 'VALIDATED'
+                    ? {
+                        status: DOCUMENT_STATUSES[args.document],
+                        summary:
+                          args.document === 'DRAFT' ? 'Document en brouillon' : 'Document validé par le SG',
+                      }
+                    : null,
                 guidelinesAdaptations: [],
                 history: [
                   ...(args.updated
@@ -289,7 +330,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible puis les documents et les candidatures à venir. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible puis le document de l'appel et les candidatures à venir. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
       },
     },
     layout: 'fullscreen',

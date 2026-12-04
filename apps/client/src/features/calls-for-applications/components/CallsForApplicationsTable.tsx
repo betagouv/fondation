@@ -18,6 +18,7 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsDocumentIcon } from './CallForApplicationsDocumentIcon';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
 import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
 
@@ -81,7 +82,7 @@ function useCallsForApplicationsColumns(props: {
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Cible' }),
         id: 'target',
-        size: 340,
+        size: 325,
       }),
       h.accessor('createdOn', {
         cell: ({ getValue, row }) => {
@@ -101,7 +102,7 @@ function useCallsForApplicationsColumns(props: {
         },
         header: formatMessage({ defaultMessage: 'Date de création' }),
         id: 'createdOn',
-        size: 130,
+        size: 145,
       }),
       h.accessor('publishedOn', {
         cell: ({ getValue }) => {
@@ -122,7 +123,13 @@ function useCallsForApplicationsColumns(props: {
         size: 105,
       }),
       h.accessor('status', {
-        cell: ({ getValue }) => <CallForApplicationsStatusBadge status={getValue()} />,
+        cell: ({ getValue, row }) => (
+          // a div since the tooltip of the icon renders one
+          <div className="flex w-fit flex-col items-center gap-1">
+            <CallForApplicationsStatusBadge status={getValue()} />
+            <CallForApplicationsDocumentIcon document={row.original.document} />
+          </div>
+        ),
         header: formatMessage({ defaultMessage: 'Statut' }),
         id: 'status',
         meta: {

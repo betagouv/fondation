@@ -1,0 +1,299 @@
+import { DateOnly } from '../../../utils/date-only';
+
+import {
+  type CallForApplicationsStatus,
+  DeadlineBeforePublication,
+  DocumentDatesRequired,
+  PublishedCallLocked,
+} from './call-for-applications';
+import {
+  CallForApplicationsDocument,
+  CallForApplicationsDocumentDeleted,
+  type CallForApplicationsDocumentStatus,
+  callForApplicationsDocumentSummaryOf,
+  canGenerateDocument,
+  CallForApplicationsDocumentValidated,
+  DocumentAlreadyGenerated,
+  DocumentLocked,
+  documentTraceOf,
+  DocumentValidationRefused,
+  MissingDocument,
+  PastCallDocument,
+} from './call-for-applications-document';
+
+const TODAY = new DateOnly(2026, 12, 2);
+const PUBLISHED_ON = new DateOnly(2026, 12, 7);
+const DEADLINE = new DateOnly(2027, 1, 15);
+const NO_TYPE = { typeAfter: null, typeBefore: null };
+const AGENT = { duty: 'OFFICER', id: 'agent', isAdmin: false } as const;
+const SGA = { duty: 'SECRETARY', id: 'sga', isAdmin: false } as const;
+const ADMIN = { duty: null, id: 'admin', isAdmin: true } as const;
+type Call = {
+  deadline: DateOnly | null;
+  id: string;
+  publishedOn: DateOnly | null;
+  status: CallForApplicationsStatus;
+};
+type Document = { date: DateOnly; html: string | null; status: CallForApplicationsDocumentStatus };
+
+const CALL: Call = { deadline: DEADLINE, id: 'call', publishedOn: PUBLISHED_ON, status: 'UNPUBLISHED' };
+const DRAFT: Document = { date: TODAY, html: null, status: 'DRAFT' };
+const DATES = { date: TODAY, deadline: DEADLINE, publishedOn: PUBLISHED_ON };
+
+function documentOf(props: { call?: Partial<Call>; document?: Partial<Document> | null }) {
+  return CallForApplicationsDocument.from({
+    call: { ...CALL, ...props.call },
+    document: props.document === null ? null : { ...DRAFT, ...props.document },
+  });
+}
+
+describe('canGenerateDocument', () => {
+  it.each([
+    { call: CALL, document: null, expected: true },
+    { call: { ...CALL, status: 'PUBLISHED' }, document: null, expected: false },
+    { call: CALL, document: { status: 'DRAFT' }, expected: false },
+  ] as const)(
+    'offers to generate a document for an ongoing unpublished call without one: $call.status $document',
+    ({ call, document, expected }) => {
+      expect(canGenerateDocument(call, document, TODAY)).toBe(expected);
+    },
+  );
+});
+
+describe('CallForApplicationsDocument', () => {
+  describe('generate', () => {
+    it('confirms the dates of the call that the document prints', () => {
+      const document = documentOf({ call: { deadline: null }, document: null });
+
+      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+
+      expect(document.messages).toMatchObject([
+        {
+          authorId: 'agent',
+          fields: [{ ...NO_TYPE, change: 'ADDED', dateAfter: DEADLINE, dateBefore: null, field: 'DEADLINE' }],
+          metadata: DATES,
+        },
+      ]);
+    });
+
+    it.each([
+      { deadline: null, publishedOn: PUBLISHED_ON },
+      { deadline: DEADLINE, publishedOn: null },
+    ])('requires both dates of the call: %o', (dates) => {
+      expect(() =>
+        documentOf({ document: null }).generate({ ...DATES, ...dates, actor: AGENT, today: TODAY }),
+      ).toThrow(DocumentDatesRequired);
+    });
+
+    it('refuses a deadline before the publication', () => {
+      expect(() =>
+        documentOf({ document: null }).generate({
+          ...DATES,
+          actor: AGENT,
+          deadline: new DateOnly(2026, 12, 6),
+          today: TODAY,
+        }),
+      ).toThrow(DeadlineBeforePublication);
+    });
+
+    it('accepts a deadline on the day itself since candidates may still apply', () => {
+      const document = documentOf({ document: null });
+
+      document.generate({
+        actor: AGENT,
+        date: TODAY,
+        deadline: TODAY,
+        publishedOn: new DateOnly(2026, 11, 20),
+        today: TODAY,
+      });
+
+      expect(document.messages).toHaveLength(1);
+    });
+
+    it('refuses a deadline already over', () => {
+      expect(() =>
+        documentOf({ document: null }).generate({
+          actor: AGENT,
+          date: TODAY,
+          deadline: new DateOnly(2026, 12, 1),
+          publishedOn: new DateOnly(2026, 11, 20),
+          today: TODAY,
+        }),
+      ).toThrow(PastCallDocument);
+    });
+
+    it('refuses a published call', () => {
+      expect(() =>
+        documentOf({ call: { status: 'PUBLISHED' }, document: null }).generate({
+          ...DATES,
+          actor: AGENT,
+          today: TODAY,
+        }),
+      ).toThrow(PublishedCallLocked);
+    });
+
+    it('refuses a call that already has its document', () => {
+      expect(() => documentOf({}).generate({ ...DATES, actor: AGENT, today: TODAY })).toThrow(
+        DocumentAlreadyGenerated,
+      );
+    });
+  });
+
+  describe('update', () => {
+    it('keeps the history quiet when nothing changes', () => {
+      const document = documentOf({});
+
+      document.update({ ...DATES, actor: AGENT });
+
+      expect(document.messages).toEqual([]);
+    });
+
+    it('records the date of the document and keeps a text that follows the call', () => {
+      const document = documentOf({});
+      const date = new DateOnly(2026, 12, 3);
+
+      document.update({ ...DATES, actor: AGENT, date });
+
+      expect(document.messages).toMatchObject([
+        {
+          fields: [{ change: 'CHANGED', dateAfter: date, dateBefore: TODAY, field: 'DOCUMENT_DATE' }],
+          html: undefined,
+        },
+      ]);
+    });
+
+    it('generates again a text edited by hand with the new metadata', () => {
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+
+      document.update({ ...DATES, actor: AGENT, deadline: new DateOnly(2027, 1, 20) });
+
+      expect(document.messages).toMatchObject([
+        { fields: [{ field: 'DEADLINE' }, { field: 'DOCUMENT_TEXT' }], html: null },
+      ]);
+    });
+
+    it('keeps a text edited by hand when a date it does not print changes', () => {
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+
+      document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
+
+      expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_DATE' }], html: undefined }]);
+    });
+
+    it('refuses a published call', () => {
+      expect(() => documentOf({ call: { status: 'PUBLISHED' } }).update({ ...DATES, actor: ADMIN })).toThrow(
+        PublishedCallLocked,
+      );
+    });
+
+    it('refuses a call without document', () => {
+      expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT })).toThrow(
+        MissingDocument,
+      );
+    });
+  });
+
+  describe('editText', () => {
+    it('records the text edited by hand with the dates as they are', () => {
+      const document = documentOf({});
+
+      document.editText({ actor: AGENT, html: '<p>Texte</p>' });
+
+      expect(document.messages).toMatchObject([
+        { fields: [{ field: 'DOCUMENT_TEXT' }], html: '<p>Texte</p>', metadata: DATES },
+      ]);
+    });
+
+    it('lets the text follow the call again', () => {
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+
+      document.editText({ actor: AGENT, html: null });
+
+      expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_TEXT' }], html: null }]);
+    });
+
+    it('keeps the history quiet for the same text', () => {
+      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+
+      document.editText({ actor: AGENT, html: '<p>Texte</p>' });
+
+      expect(document.messages).toEqual([]);
+    });
+  });
+
+  describe('validate', () => {
+    it.each([SGA, ADMIN])('lets a secretary or an administrator validate: $id', (actor) => {
+      const document = documentOf({});
+
+      document.validate({ actor, pdfId: 'pdf' });
+
+      expect(document.messages).toEqual([new CallForApplicationsDocumentValidated(actor.id, 'call', 'pdf')]);
+    });
+
+    it('refuses an agent of the pôle nominations', () => {
+      expect(() => documentOf({}).validate({ actor: AGENT, pdfId: 'pdf' })).toThrow(
+        DocumentValidationRefused,
+      );
+    });
+
+    it('refuses a document already validated', () => {
+      expect(() =>
+        documentOf({ document: { status: 'VALIDATED' } }).validate({ actor: SGA, pdfId: 'pdf' }),
+      ).toThrow(DocumentValidationRefused);
+    });
+  });
+
+  describe('delete', () => {
+    it('deletes a draft', () => {
+      const document = documentOf({});
+
+      document.delete(AGENT);
+
+      expect(document.messages).toEqual([new CallForApplicationsDocumentDeleted('agent', 'call')]);
+    });
+
+    it('refuses a validated document', () => {
+      expect(() => documentOf({ document: { status: 'VALIDATED' } }).delete(ADMIN)).toThrow(DocumentLocked);
+    });
+  });
+});
+
+describe('documentTraceOf', () => {
+  const GENERATED = { action: 'DOCUMENT_GENERATED', at: '1' } as const;
+  const UPDATED = { action: 'DOCUMENT_UPDATED', at: '2' } as const;
+  const VALIDATED = { action: 'DOCUMENT_VALIDATED', at: '3' } as const;
+
+  it('reads the generation and the latest update and validation of the document', () => {
+    const changed = { action: 'DOCUMENT_UPDATED', at: '4' } as const;
+
+    expect(documentTraceOf([changed, VALIDATED, UPDATED, GENERATED])).toEqual({
+      generated: GENERATED,
+      updated: changed,
+      validated: VALIDATED,
+    });
+  });
+
+  it('starts again with a document generated after a deletion', () => {
+    const again = { action: 'DOCUMENT_GENERATED', at: '5' } as const;
+
+    expect(documentTraceOf([again, { action: 'DOCUMENT_DELETED', at: '4' }, VALIDATED, GENERATED])).toEqual({
+      generated: again,
+      updated: null,
+      validated: null,
+    });
+  });
+});
+
+describe('callForApplicationsDocumentSummaryOf', () => {
+  it.each([
+    { expected: 'Document en brouillon', id: 'DRAFT', validatedOn: null },
+    {
+      expected: 'Document validé par le SG le 03/12/2026',
+      id: 'VALIDATED',
+      validatedOn: new DateOnly(2026, 12, 3),
+    },
+    { expected: 'Document validé par le SG', id: 'VALIDATED', validatedOn: null },
+  ] as const)('names the document $id for the list', ({ expected, id, validatedOn }) => {
+    expect(callForApplicationsDocumentSummaryOf(id, validatedOn)).toBe(expected);
+  });
+});

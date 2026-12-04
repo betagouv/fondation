@@ -13,7 +13,7 @@ type Trace = { at: string; by: Writer };
 type Presentation = { by: Writer; date: PlainDateOnly; endTime: PlainTimeOnly | null };
 
 export function DocumentValidatedBanner(props: {
-  kind: 'agenda' | 'notice' | 'officialReport';
+  kind: 'agenda' | 'callForApplications' | 'notice' | 'officialReport';
   presentation?: Presentation | null;
   validation: Trace | null;
 }) {
@@ -40,6 +40,12 @@ export function DocumentValidatedBanner(props: {
               defaultMessage="{kind, select, notice {Validée} other {Validé}} le {date} à {time}{who, select, self { par vous} someone { par {writer}} other {}}"
               values={{ ...dateAndTime(validation.at), ...authorship(validation.by) }}
             />
+          )}
+          {validation && kind === 'callForApplications' && (
+            <>
+              <br />
+              <FormattedMessage defaultMessage="Vous pouvez l'imprimer et le transmettre au président de formation ou à son suppléant pour signature" />
+            </>
           )}
           {validation && presentation && ' - '}
           {presentation && (

@@ -32,6 +32,22 @@ describe('IconButton', () => {
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Télécharger le fichier');
   });
 
+  it('should stay in place greyed with the reason it is not offered in its tooltip', () => {
+    render(
+      <IconButton
+        disabledReason="Un appel dont le document est validé ne peut plus être supprimé"
+        iconId={ACTION_ICONS.delete}
+        label="Supprimer l'appel à candidatures"
+        onClick={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" })).toBeDisabled();
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent(
+      'Un appel dont le document est validé ne peut plus être supprimé',
+    );
+  });
+
   it('should keep the class names given on top of its own', () => {
     render(
       <IconButton

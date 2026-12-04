@@ -1,6 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
+  CALL_WITH_APPLICATIONS_KEPT,
   CallForApplications,
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
@@ -11,6 +12,8 @@ import {
   canDelete,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
+  deletionRefusalOf,
+  DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
   positionPrecisionLabelOf,
@@ -21,6 +24,8 @@ import {
   targetLabelOf,
   UnprofilablePosition,
   UntargetableCourt,
+  VALIDATED_DOCUMENT_KEEPS_CALL,
+  ValidatedDocumentLocked,
   type KnownCourt,
 } from './call-for-applications';
 
@@ -47,7 +52,13 @@ const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
 function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED') {
-  return CallForApplications.from({ ...metadata, hasApplications: false, id: 'call', status });
+  return CallForApplications.from({
+    ...metadata,
+    document: null,
+    hasApplications: false,
+    id: 'call',
+    status,
+  });
 }
 
 describe('CallForApplications', () => {
@@ -121,6 +132,8 @@ describe('CallForApplications', () => {
           { added: [], removed: [] },
           'agent',
           { added: [], removed: [] },
+          false,
+          false,
           [
             { ...NO_VALUE, change: 'ADDED', dateAfter: new DateOnly(2027, 1, 15), field: 'DEADLINE' },
             { ...NO_VALUE, change: 'ADDED', field: 'COMMENT' },
@@ -136,6 +149,7 @@ describe('CallForApplications', () => {
 
     it('tells a field emptied from a field given another value', () => {
       const call = CallForApplications.from({
+        document: null,
         ...metadata,
         comment: 'Postes vacants',
         deadline: new DateOnly(2027, 1, 15),
@@ -189,9 +203,122 @@ describe('CallForApplications', () => {
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
     });
+
+    it.each([
+      {
+        actor: AGENT,
+        changed: { deadline: new DateOnly(2027, 1, 20) },
+        documentBackToDraft: true,
+        status: 'UNPUBLISHED',
+      },
+      {
+        actor: AGENT,
+        changed: { comment: 'Postes vacants' },
+        documentBackToDraft: false,
+        status: 'UNPUBLISHED',
+      },
+      {
+        actor: AGENT,
+        changed: { publishedOn: new DateOnly(2026, 12, 8) },
+        documentBackToDraft: false,
+        status: 'UNPUBLISHED',
+      },
+      {
+        actor: ADMIN,
+        changed: { deadline: new DateOnly(2027, 1, 20) },
+        documentBackToDraft: false,
+        status: 'PUBLISHED',
+      },
+    ] as const)(
+      'sends a validated document back to draft once what it prints changes unless the call is published: $changed $status',
+      ({ actor, changed, documentBackToDraft, status }) => {
+        const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+        const call = CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: false, status: 'VALIDATED' },
+          hasApplications: false,
+          id: 'call',
+          status,
+        });
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor });
+
+        expect(call.messages).toMatchObject([{ documentBackToDraft }]);
+      },
+    );
+
+    it.each([
+      { changed: { deadline: new DateOnly(2027, 1, 20) }, documentOutdated: true },
+      { changed: { comment: 'Postes vacants' }, documentOutdated: false },
+      { changed: { publishedOn: new DateOnly(2026, 12, 8) }, documentOutdated: false },
+    ])(
+      'marks a text edited by hand outdated once what it prints changes: $changed',
+      ({ changed, documentOutdated }) => {
+        const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+        const call = CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: true, status: 'DRAFT' },
+          hasApplications: false,
+          id: 'call',
+          status: 'UNPUBLISHED',
+        });
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT });
+
+        expect(call.messages).toMatchObject([{ documentOutdated }]);
+      },
+    );
+
+    it('keeps both dates of a call whose document prints them', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        deadline: new DateOnly(2027, 1, 15),
+        document: { isEdited: false, status: 'DRAFT' },
+        hasApplications: false,
+        id: 'call',
+        publishedOn: new DateOnly(2026, 12, 7),
+        status: 'UNPUBLISHED',
+      });
+
+      expect(() =>
+        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, publishedOn: new DateOnly(2026, 12, 7) }),
+      ).toThrow(DocumentDatesRequired);
+    });
+  });
+
+  describe('deletionRefusalOf', () => {
+    it.each([
+      {
+        actor: AGENT,
+        documentStatus: 'VALIDATED',
+        refusal: VALIDATED_DOCUMENT_KEEPS_CALL,
+        status: 'UNPUBLISHED',
+      },
+      { actor: AGENT, documentStatus: 'DRAFT', refusal: null, status: 'UNPUBLISHED' },
+      { actor: AGENT, documentStatus: 'VALIDATED', refusal: null, status: 'PUBLISHED' },
+    ] as const)(
+      'explains a deletion refused to someone who may change the call: $documentStatus $status',
+      ({ actor, documentStatus, refusal, status }) => {
+        expect(deletionRefusalOf({ documentStatus, hasApplications: false, status }, actor)).toBe(refusal);
+      },
+    );
   });
 
   describe('delete', () => {
+    it('refuses even an administrator once the SG validated the document of the call', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        document: { isEdited: false, status: 'VALIDATED' },
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+      });
+
+      expect(() => call.delete(ADMIN)).toThrow(ValidatedDocumentLocked);
+    });
+
     it('deletes an unpublished call', () => {
       const call = saved();
 
@@ -216,6 +343,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...metadata,
         hasApplications: true,
+        document: null,
         id: 'call',
         status: 'PUBLISHED',
       });
@@ -252,6 +380,7 @@ describe('CallForApplications', () => {
 
     it('notes nothing when the positions read come back in another order', () => {
       const call = CallForApplications.from({
+        document: null,
         ...ccass,
         hasApplications: false,
         id: 'call',
@@ -271,6 +400,7 @@ describe('CallForApplications', () => {
 
     it('names the positions an update changed', () => {
       const call = CallForApplications.from({
+        document: null,
         ...ccass,
         hasApplications: false,
         id: 'call',
@@ -328,6 +458,7 @@ describe('CallForApplications', () => {
 
       it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
         const call = CallForApplications.from({
+          document: null,
           ...ccass,
           hasApplications: false,
           id: 'call',
@@ -389,6 +520,7 @@ describe('CallForApplications', () => {
           ];
           const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
           const call = CallForApplications.from({
+            document: null,
             ...ccass,
             hasApplications: false,
             id: 'call',
@@ -434,6 +566,7 @@ describe('CallForApplications', () => {
 
     it('carries the courts added to the adaptation and removed from it for the journal', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
         hasApplications: false,
@@ -459,6 +592,7 @@ describe('CallForApplications', () => {
 
     it('drops from the adaptation a court removed from the targets', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
         hasApplications: false,
@@ -507,6 +641,7 @@ describe('CallForApplications', () => {
 
     it('keeps a court removed since the call targeted it', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         hasApplications: false,
         id: 'call',
@@ -533,6 +668,7 @@ describe('CallForApplications', () => {
 
     it('notes nothing when the courts read come back in another order', () => {
       const call = CallForApplications.from({
+        document: null,
         ...specific,
         hasApplications: false,
         id: 'call',
@@ -573,6 +709,7 @@ describe('the changes of a list of courts', () => {
   } as const;
   const updated = (before: string[], after: string[]) => {
     const call = CallForApplications.from({
+      document: null,
       ...specific,
       hasApplications: false,
       id: 'call',
@@ -730,19 +867,35 @@ describe('a change of a call', () => {
 });
 
 describe('the deletion of a call', () => {
+  const unpublished = { documentStatus: null, hasApplications: false, status: 'UNPUBLISHED' } as const;
+  const published = { ...unpublished, status: 'PUBLISHED' } as const;
+
   it.each([
-    ['an agent', 'an unpublished call', AGENT, { hasApplications: false, status: 'UNPUBLISHED' }, true],
-    ['an agent', 'a published call', AGENT, { hasApplications: false, status: 'PUBLISHED' }, false],
-    ['an administrator', 'a published call', ADMIN, { hasApplications: false, status: 'PUBLISHED' }, true],
+    ['an agent', 'an unpublished call', AGENT, unpublished, true],
+    ['an agent', 'a published call', AGENT, published, false],
+    ['an administrator', 'a published call', ADMIN, published, true],
     [
       'an administrator',
       'a call that received an application',
       ADMIN,
-      { hasApplications: true, status: 'UNPUBLISHED' },
+      { ...unpublished, hasApplications: true },
+      false,
+    ],
+    [
+      'an administrator',
+      'a call whose document is validated',
+      ADMIN,
+      { ...unpublished, documentStatus: 'VALIDATED' },
       false,
     ],
   ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {
     expect(canDelete(call, actor)).toBe(allowed);
+  });
+
+  it('explains to an agent that a call which received an application stays', () => {
+    expect(deletionRefusalOf({ ...unpublished, hasApplications: true }, AGENT)).toBe(
+      CALL_WITH_APPLICATIONS_KEPT,
+    );
   });
 });
 

@@ -3583,6 +3583,7 @@ export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
         canDelete: boolean;
+        canGenerateDocument: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3595,13 +3596,21 @@ export type ListedCallsForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        deletionRefusal: string | null;
+        document: {
+            status: {
+                id: 'DRAFT' | 'VALIDATED';
+                label: string;
+            };
+            summary: string;
+        } | null;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED';
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
             at: string;
             by: {
                 id: string;
@@ -3682,6 +3691,7 @@ export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
         canDelete: boolean;
+        canGenerateDocument: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3694,13 +3704,21 @@ export type FoundCallForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        deletionRefusal: string | null;
+        document: {
+            status: {
+                id: 'DRAFT' | 'VALIDATED';
+                label: string;
+            };
+            summary: string;
+        } | null;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED';
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
             at: string;
             by: {
                 id: string;
@@ -3778,6 +3796,60 @@ export type UpdateCallForApplicationsDto = {
     targetCourts?: Array<string> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+};
+
+export type GenerateCallForApplicationsDocumentDto = {
+    date: string;
+    deadline?: string | null;
+    publishedOn?: string | null;
+};
+
+export type FoundCallForApplicationsDocumentDto = {
+    canDelete: boolean;
+    canEdit: boolean;
+    canValidate: boolean;
+    date: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    isEdited: boolean;
+    isOutdated: boolean;
+    pdfUrl: string | null;
+    printedDates: Array<'date' | 'deadline' | 'publishedOn'>;
+    status: {
+        id: 'DRAFT' | 'VALIDATED';
+        label: string;
+    };
+    trace: {
+        generated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        updated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        validated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+    };
+};
+
+export type UpdateCallForApplicationsDocumentDto = {
+    date: string;
+    deadline?: string | null;
+    publishedOn?: string | null;
 };
 
 export type ListedPublishedCallsForApplicationsDto = {
@@ -7795,6 +7867,126 @@ export type FindCallForApplicationsFormResponses = {
 };
 
 export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
+
+export type DeleteCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document';
+};
+
+export type DeleteCallForApplicationsDocumentResponses = {
+    204: void;
+};
+
+export type DeleteCallForApplicationsDocumentResponse = DeleteCallForApplicationsDocumentResponses[keyof DeleteCallForApplicationsDocumentResponses];
+
+export type FindCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document';
+};
+
+export type FindCallForApplicationsDocumentResponses = {
+    200: FoundCallForApplicationsDocumentDto;
+};
+
+export type FindCallForApplicationsDocumentResponse = FindCallForApplicationsDocumentResponses[keyof FindCallForApplicationsDocumentResponses];
+
+export type GenerateCallForApplicationsDocumentData = {
+    body: GenerateCallForApplicationsDocumentDto;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document';
+};
+
+export type GenerateCallForApplicationsDocumentResponses = {
+    204: void;
+};
+
+export type GenerateCallForApplicationsDocumentResponse = GenerateCallForApplicationsDocumentResponses[keyof GenerateCallForApplicationsDocumentResponses];
+
+export type UpdateCallForApplicationsDocumentData = {
+    body: UpdateCallForApplicationsDocumentDto;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document';
+};
+
+export type UpdateCallForApplicationsDocumentResponses = {
+    204: void;
+};
+
+export type UpdateCallForApplicationsDocumentResponse = UpdateCallForApplicationsDocumentResponses[keyof UpdateCallForApplicationsDocumentResponses];
+
+export type FindCallForApplicationsDocumentHtmlData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document.html';
+};
+
+export type FindCallForApplicationsDocumentHtmlResponses = {
+    default: unknown;
+};
+
+export type ResetCallForApplicationsDocumentTextData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document/text';
+};
+
+export type ResetCallForApplicationsDocumentTextResponses = {
+    204: void;
+};
+
+export type ResetCallForApplicationsDocumentTextResponse = ResetCallForApplicationsDocumentTextResponses[keyof ResetCallForApplicationsDocumentTextResponses];
+
+export type UpdateCallForApplicationsDocumentTextData = {
+    body?: {
+        html?: Blob | File;
+    };
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document/text';
+};
+
+export type UpdateCallForApplicationsDocumentTextResponses = {
+    204: void;
+};
+
+export type UpdateCallForApplicationsDocumentTextResponse = UpdateCallForApplicationsDocumentTextResponses[keyof UpdateCallForApplicationsDocumentTextResponses];
+
+export type ValidateCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document/validation';
+};
+
+export type ValidateCallForApplicationsDocumentResponses = {
+    204: void;
+};
+
+export type ValidateCallForApplicationsDocumentResponse = ValidateCallForApplicationsDocumentResponses[keyof ValidateCallForApplicationsDocumentResponses];
 
 export type ListPublishedCallsForApplicationsData = {
     body?: never;

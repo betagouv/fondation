@@ -5,18 +5,31 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  NotFoundException,
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
+  CALL_WITH_APPLICATIONS_KEPT,
   CallHasApplications,
   DeadlineBeforePublication,
+  DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
   PublishedCallLocked,
   UnprofilablePosition,
   UntargetableCourt,
+  VALIDATED_DOCUMENT_KEEPS_CALL,
+  ValidatedDocumentLocked,
 } from '../domain/call-for-applications';
+import {
+  DocumentAlreadyGenerated,
+  DocumentChangedWhileValidated,
+  DocumentLocked,
+  DocumentValidationRefused,
+  MissingDocument,
+  PastCallDocument,
+} from '../domain/call-for-applications-document';
 
 @Injectable()
 export class CallsForApplicationsFilter implements NestInterceptor {
@@ -41,13 +54,38 @@ export class CallsForApplicationsFilter implements NestInterceptor {
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
             });
           if (err instanceof CallHasApplications)
-            return new ConflictException({
-              validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
-            });
+            return new ConflictException({ validationError: CALL_WITH_APPLICATIONS_KEPT });
           if (err instanceof PublishedCallLocked)
             return new ConflictException({
               validationError: 'Seul un administrateur peut modifier ou supprimer un appel publié',
             });
+          if (err instanceof DocumentDatesRequired)
+            return new BadRequestException({
+              validationError: 'Renseignez la date de publication et la date limite, que le document imprime',
+            });
+          if (err instanceof ValidatedDocumentLocked)
+            return new ConflictException({ validationError: VALIDATED_DOCUMENT_KEEPS_CALL });
+          if (err instanceof DocumentAlreadyGenerated)
+            return new ConflictException({ validationError: 'Le document de cet appel est déjà généré' });
+          if (err instanceof PastCallDocument)
+            return new ConflictException({
+              validationError:
+                'La date limite de cet appel est passée. Son document ne peut plus être généré',
+            });
+          if (err instanceof DocumentLocked)
+            return new ConflictException({
+              validationError: 'Un document validé ne peut plus être supprimé',
+            });
+          if (err instanceof DocumentValidationRefused)
+            return new ConflictException({
+              validationError: 'Seuls le secrétaire général et son adjoint valident un document en brouillon',
+            });
+          if (err instanceof DocumentChangedWhileValidated)
+            return new ConflictException({
+              validationError:
+                'Le document a changé pendant sa validation. Relisez-le puis validez-le de nouveau',
+            });
+          if (err instanceof MissingDocument) return new NotFoundException();
 
           return err;
         }),

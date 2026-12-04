@@ -49,6 +49,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           attachedToSessions: { none: {} },
           attachedToSummaries: { none: {} },
           bucket: this.config.s3.bucket,
+          callForApplicationsDocumentPdf: { is: null },
           // an upload stays unattached for a moment before its attachment is written
           createdAt: { lt: new Date(this.clock.now().getTime() - time.DAYS) },
           includedInHelpPagesContent: { none: embedding },

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { ACTION_ICONS } from '@/shared/ui/icons';
 import { ToastProvider } from '@/shared/ui/toast';
 import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -41,10 +42,13 @@ const FOUND: FoundCallForApplicationsDto = {
   call: {
     canChange: true,
     canDelete: true,
+    canGenerateDocument: false,
     changeNeedsConfirmation: false,
     comment: null,
     createdOn: { day: 20, month: 11, year: 2026 },
     deadline: null,
+    deletionRefusal: null,
+    document: null,
     guidelinesAdaptations: [AUCH],
     history: [CREATION],
     id: 'call-1',
@@ -344,5 +348,176 @@ describe('CallForApplicationsDetailsPage', () => {
       expect(screen.getByRole('heading', { level: 1, name: 'Appels à candidatures' })).toHaveFocus(),
     );
     expect(screen.getByTestId('location')).toHaveTextContent(list);
+  });
+
+  it('generates the document with the dates of the call then opens it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2));
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        canGenerateDocument: true,
+        deadline: { day: 15, month: 1, year: 2027 },
+        publishedOn: { day: 7, month: 12, year: 2026 },
+      },
+      period: { id: 'ONGOING', label: 'En cours' },
+    });
+    const generate = vi
+      .spyOn($api.callsForApplications, 'generateCallForApplicationsDocument')
+      .mockResolvedValue({ data: undefined } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Générer le document' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Générer le document' }),
+    );
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(`${DETAILS}/document`));
+    expect(generate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { date: '2026-12-02', deadline: '2027-01-15', publishedOn: '2026-12-07' },
+      }),
+    );
+    vi.useRealTimers();
+  });
+
+  it('opens the pdf of a validated document from its name beside its state and who created and validated it', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+      },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+      data: {
+        canDelete: false,
+        pdfUrl: 'https://stockage.example/document.pdf',
+        trace: {
+          generated: { at: '2026-12-02T09:12:00.000Z', by: { id: 'anne', name: 'Anne ROY' } },
+          updated: null,
+          validated: { at: '2026-12-03T14:05:00.000Z', by: { id: 'sga', name: 'Claire DUPONT' } },
+        },
+      },
+    } as never);
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: FOUND.heading }));
+
+    expect(open).toHaveBeenCalledWith('https://stockage.example/document.pdf', '_blank', 'noopener');
+    expect(screen.getByText(/Créé le 02\/12\/2026 à .+ par Anne ROY/)).toBeInTheDocument();
+    expect(screen.getByText(/Validé le 03\/12\/2026 à .+ par Claire DUPONT/)).toBeInTheDocument();
+    expect(screen.getByText('Validé SG')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Modifier ${FOUND.heading}` })).toHaveAttribute(
+      'href',
+      `${DETAILS}/document`,
+    );
+    expect(screen.queryByRole('button', { name: `Supprimer ${FOUND.heading}` })).not.toBeInTheDocument();
+  });
+
+  it('opens a document that can no longer be edited to read it', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+      },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+      data: {
+        canDelete: false,
+        canEdit: false,
+        pdfUrl: null,
+        trace: { generated: null, updated: null, validated: null },
+      },
+    } as never);
+    renderPage();
+
+    const view = await screen.findByRole('link', { name: `Voir ${FOUND.heading}` });
+    expect(view).toHaveAttribute('href', `${DETAILS}/document`);
+    expect(view).toHaveClass(ACTION_ICONS.details);
+  });
+
+  it.each([
+    { canGenerateDocument: true, focused: () => screen.getByRole('button', { name: 'Générer le document' }) },
+    {
+      canGenerateDocument: false,
+      focused: () => screen.getByText("Le document se génère tant que l'appel est en cours et non publié"),
+    },
+  ])(
+    'brings the focus after the deletion of the draft to what replaces it: generation $canGenerateDocument',
+    async ({ canGenerateDocument, focused }) => {
+      const withDraft = {
+        ...FOUND,
+        call: {
+          ...FOUND.call,
+          canGenerateDocument,
+          document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+        },
+      } as const;
+      vi.spyOn($api.callsForApplications, 'findCallForApplications')
+        .mockResolvedValueOnce({ data: withDraft } as never)
+        .mockResolvedValue({ data: { ...withDraft, call: { ...withDraft.call, document: null } } } as never);
+      vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+        data: { canDelete: true, pdfUrl: null, trace: { generated: null, updated: null, validated: null } },
+      } as never);
+      vi.spyOn($api.callsForApplications, 'deleteCallForApplicationsDocument').mockResolvedValue({
+        data: undefined,
+      } as never);
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Supprimer ${FOUND.heading}` }));
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+
+      await waitFor(() => expect(focused()).toHaveFocus());
+    },
+  );
+
+  it('says the document could not be loaded instead of tracing it', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+      },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(
+      new Error('500'),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Le document n'a pas pu être chargé");
+  });
+
+  it('keeps the name of a draft closed until the SG validates it', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+      },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+      data: { canDelete: true, pdfUrl: null },
+    } as never);
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: `Supprimer ${FOUND.heading}` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: FOUND.heading })).toBeDisabled();
+  });
+
+  it('tells why a call without document cannot generate one', async () => {
+    found();
+    renderPage();
+
+    expect(
+      await screen.findByText("Le document se génère tant que l'appel est en cours et non publié"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Générer le document' })).not.toBeInTheDocument();
   });
 });

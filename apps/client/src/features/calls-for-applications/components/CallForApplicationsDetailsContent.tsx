@@ -1,10 +1,12 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { PinnedHeader } from '@/shared/components/pinned-header';
+import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
+import { useSecondBreadcrumbLinkOffset } from '@/shared/hooks/useSecondBreadcrumbLinkOffset';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Collapse } from '@/shared/ui/collapse';
 import { ExpandableText } from '@/shared/ui/expandable-text';
@@ -15,6 +17,7 @@ import type { FoundCallForApplicationsDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
 import { PositionPrecision } from './ProfiledPositionBadge';
 import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
@@ -92,32 +95,31 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
   );
 }
 
-function CallForApplicationsHeader(props: { found: FoundCallForApplicationsDto; list: string }) {
-  const location = useLocation();
+function CallForApplicationsHeader(props: {
+  found: FoundCallForApplicationsDto;
+  list: string;
+  titleOffset: number;
+}) {
   const navigate = useNavigate();
+  const { onBackLinkClick } = useBackThroughHistory();
   const { call, heading, title } = props.found;
 
-  // back through the history when there is one so the list keeps its filters and its scroll
-  const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (location.key === 'default') return;
-    event.preventDefault();
-    void navigate(-1);
-  };
-
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      <Link
-        className="fr-link fr-link--icon-left fr-icon-arrow-left-line shrink-0"
-        onClick={goBack}
-        to={props.list}
-      >
-        <FormattedMessage defaultMessage="Retour" />
-      </Link>
+    <div className="flex items-start">
+      <div className="fr-pr-8v min-w-fit shrink-0" style={{ width: props.titleOffset || undefined }}>
+        <Link
+          className="fr-link fr-link--icon-left fr-icon-arrow-left-line"
+          onClick={onBackLinkClick}
+          to={props.list}
+        >
+          <FormattedMessage defaultMessage="Retour" />
+        </Link>
+      </div>
       <div className="flex min-w-0 flex-1 basis-80 flex-col">
         <Collapse>
           <p className="fr-mb-0 fr-text--lg pb-3 font-medium text-(--text-title-blue-france)">{heading}</p>
         </Collapse>
-        <h1 className="fr-h5 fr-mb-0 max-w-3xl">{title}</h1>
+        <h1 className="fr-h4 fr-mb-0 max-w-3xl">{title}</h1>
         {call.comment && (
           <Collapse>
             <div className="pt-3">
@@ -126,7 +128,7 @@ function CallForApplicationsHeader(props: { found: FoundCallForApplicationsDto; 
           </Collapse>
         )}
       </div>
-      <div className="max-w-full">
+      <div className="ml-6 shrink-0">
         <CallForApplicationsActions
           call={call}
           onDeleted={() => void navigate(props.list, { replace: true, state: { focusTitle: true } })}
@@ -214,6 +216,8 @@ function Upcoming() {
 export function CallForApplicationsDetailsContent(props: { found: FoundCallForApplicationsDto }) {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
+  const barRef = useRef<HTMLDivElement>(null);
+  const titleOffset = useSecondBreadcrumbLinkOffset(barRef);
   const { call, period, title } = props.found;
   const list =
     period.id === 'PAST'
@@ -223,7 +227,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
   return (
     <PinnedHeader
       bar={
-        <div className="fr-container fr-pt-8v fr-pb-6v flex flex-col">
+        <div className="fr-container fr-pt-8v fr-pb-6v flex flex-col" ref={barRef}>
           <Collapse>
             <div className="pb-6">
               <Breadcrumb
@@ -240,7 +244,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
               />
             </div>
           </Collapse>
-          <CallForApplicationsHeader found={props.found} list={list} />
+          <CallForApplicationsHeader found={props.found} list={list} titleOffset={titleOffset} />
           <div className="pt-6">
             <CallForApplicationsSummary found={props.found} />
           </div>
@@ -252,7 +256,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
       <div className="fr-container fr-pt-4v fr-pb-8v grid gap-6 lg:grid-cols-2">
         <CallForApplicationsTargets call={call} />
         <CallForApplicationsCard title={<FormattedMessage defaultMessage="Documents" />}>
-          <Upcoming />
+          <CallForApplicationsDocumentSection call={call} name={props.found.heading} />
         </CallForApplicationsCard>
         <CallForApplicationsCard
           className="lg:col-span-2"

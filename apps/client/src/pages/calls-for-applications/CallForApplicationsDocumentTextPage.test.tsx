@@ -1,0 +1,131 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
+import type { FoundCallForApplicationsDocumentDto } from '@api/types';
+
+import { CallForApplicationsDocumentTextPage } from './CallForApplicationsDocumentTextPage';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('ResizeObserver', NoopObserver);
+
+const PAGE = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+
+const EDITED: FoundCallForApplicationsDocumentDto = {
+  canDelete: true,
+  canEdit: true,
+  canValidate: false,
+  date: { day: 2, month: 12, year: 2026 },
+  isEdited: true,
+  isOutdated: false,
+  pdfUrl: null,
+  printedDates: ['deadline'],
+  status: { id: 'DRAFT', label: 'Brouillon' },
+  trace: { generated: null, updated: null, validated: null },
+};
+
+function renderPage(document: FoundCallForApplicationsDocumentDto) {
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
+  });
+  vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+    data: document,
+  } as never);
+  if (!vi.isMockFunction($api.callsForApplications.findCallForApplicationsDocumentHtml))
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+      data: PAGE,
+    } as never);
+
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <ConfirmModalProvider>
+            {/** a data router since the guard of the unsaved changes blocks the navigation */}
+            <RouterProvider
+              router={createMemoryRouter(
+                [
+                  {
+                    element: <CallForApplicationsDocumentTextPage />,
+                    path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT,
+                  },
+                  {
+                    element: <p>Aperçu du document</p>,
+                    path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT,
+                  },
+                ],
+                { initialEntries: ['/secretariat-general/csm/appels-a-candidature/call-1/document/texte'] },
+              )}
+            />
+          </ConfirmModalProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+describe('CallForApplicationsDocumentTextPage', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('brings back the text generated from the call once confirmed', async () => {
+    const reset = vi
+      .spyOn($api.callsForApplications, 'resetCallForApplicationsDocumentText')
+      .mockResolvedValue({ data: undefined } as never);
+    renderPage(EDITED);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Revenir au texte généré' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Revenir au texte généré' }),
+    );
+
+    expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+    expect(reset).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+  });
+
+  it('sends a document that can no longer be edited back to its preview', async () => {
+    renderPage({ ...EDITED, canEdit: false });
+
+    expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+  });
+
+  it('leaves to the error page a document whose page cannot be rendered', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockRejectedValue(
+      new Error('500'),
+    );
+    renderPage(EDITED);
+
+    expect(await screen.findByText(/Unexpected Application Error/)).toBeInTheDocument();
+  });
+
+  it('sends a document deleted meanwhile back to its preview even when its page answers first', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPage(EDITED);
+
+    expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+  });
+
+  it('offers no way back for a text that still follows the call', async () => {
+    renderPage({ ...EDITED, isEdited: false });
+
+    expect(await screen.findByRole('button', { name: 'Annuler les changements' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revenir au texte généré' })).not.toBeInTheDocument();
+  });
+});

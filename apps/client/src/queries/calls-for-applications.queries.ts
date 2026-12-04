@@ -10,8 +10,10 @@ import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
   CreateCallForApplicationsDto,
+  GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsData,
   ListedCallsForApplicationsDto,
+  UpdateCallForApplicationsDocumentDto,
   UpdateCallForApplicationsDto,
 } from '@api/types';
 
@@ -49,6 +51,9 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
 const callsForApplicationsKeys = {
   details: () => ['callsForApplications', 'details'] as const,
   detailsOf: (callId: string) => ['callsForApplications', 'details', callId] as const,
+  documentHtmlOf: (callId: string) => ['callsForApplications', 'document', callId, 'html'] as const,
+  documentOf: (callId: string) => ['callsForApplications', 'document', callId] as const,
+  documents: () => ['callsForApplications', 'document'] as const,
   form: () => ['callsForApplications', 'form'] as const,
   list: () => ['callsForApplications', 'list'] as const,
   listOf: (props: CallsForApplicationsList) => ['callsForApplications', 'list', props] as const,
@@ -122,6 +127,8 @@ function useInvalidatingCalls() {
   return () => {
     void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.list() });
     void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.details() });
+    // a change of the call sends its validated document back to draft
+    void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.documents() });
   };
 }
 
@@ -154,6 +161,106 @@ export function useDeleteCallForApplicationsMutation() {
     mutationFn: (callId: string) =>
       withValidationError(() =>
         $api.callsForApplications.deleteCallForApplications({ path: { callId }, throwOnError: true }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useCallForApplicationsDocumentQuery(callId: string) {
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.findCallForApplicationsDocument({
+        path: { callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.documentOf(callId),
+  });
+}
+
+export function useCallForApplicationsDocumentHtmlQuery(callId: string) {
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.findCallForApplicationsDocumentHtml({
+        path: { callId },
+        throwOnError: true,
+      });
+      return data as string;
+    },
+    queryKey: callsForApplicationsKeys.documentHtmlOf(callId),
+  });
+}
+
+export function useGenerateCallForApplicationsDocumentMutation(callId: string) {
+  return useMutation({
+    mutationFn: (body: GenerateCallForApplicationsDocumentDto) =>
+      withValidationError(() =>
+        $api.callsForApplications.generateCallForApplicationsDocument({
+          body,
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useUpdateCallForApplicationsDocumentMutation(callId: string) {
+  return useMutation({
+    mutationFn: (body: UpdateCallForApplicationsDocumentDto) =>
+      withValidationError(() =>
+        $api.callsForApplications.updateCallForApplicationsDocument({
+          body,
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+/** null follows the call again */
+export function useUpdateCallForApplicationsDocumentTextMutation(callId: string) {
+  return useMutation({
+    mutationFn: (html: string | null) =>
+      withValidationError(() =>
+        html === null
+          ? $api.callsForApplications.resetCallForApplicationsDocumentText({
+              path: { callId },
+              throwOnError: true,
+            })
+          : $api.callsForApplications.updateCallForApplicationsDocumentText({
+              body: { html: new Blob([html], { type: 'text/html' }) },
+              path: { callId },
+              throwOnError: true,
+            }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useValidateCallForApplicationsDocumentMutation(callId: string) {
+  return useMutation({
+    mutationFn: () =>
+      withValidationError(() =>
+        $api.callsForApplications.validateCallForApplicationsDocument({
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useDeleteCallForApplicationsDocumentMutation(callId: string) {
+  return useMutation({
+    mutationFn: () =>
+      withValidationError(() =>
+        $api.callsForApplications.deleteCallForApplicationsDocument({
+          path: { callId },
+          throwOnError: true,
+        }),
       ),
     onSettled: useInvalidatingCalls(),
   });
