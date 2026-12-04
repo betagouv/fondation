@@ -16,7 +16,10 @@ import {
   canValidateDocument,
   DOCUMENT_ACTIONS,
   documentTraceOf,
-  printedDatesOf,
+  CALL_FOR_APPLICATIONS_SIGNATORIES,
+  DOCUMENT_METADATA,
+  printedMetadataOf,
+  signatoryOf,
 } from '../../domain/call-for-applications-document';
 import { callForApplicationsDocumentStatusSchema } from '../call-for-applications.dto';
 import { CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS } from '../document/call-for-applications-document.html';
@@ -35,7 +38,7 @@ export class FindCallForApplicationsDocumentQuery {
   }): Promise<FoundCallForApplicationsDocumentDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
-        document: { select: { date: true, html: true, outdated: true, pdfId: true } },
+        document: { select: { date: true, html: true, outdated: true, pdfId: true, signatory: true } },
         status: true,
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
@@ -75,7 +78,8 @@ export class FindCallForApplicationsDocumentQuery {
       isEdited: call.document.html !== null,
       isOutdated: call.document.outdated,
       pdfUrl: pdfUrl?.toString() ?? null,
-      printedDates: [...printedDatesOf(call.type)],
+      printedFields: [...printedMetadataOf(call.type)],
+      signatory: signatoryOf(call.type, call.document.signatory),
       status: callForApplicationsDocumentStatusOf(document.status),
       trace: {
         generated: traced(trace.generated),
@@ -99,7 +103,8 @@ export class FoundCallForApplicationsDocumentDto extends createZodDto(
     isOutdated: z.boolean(),
     pdfUrl: z.url().nullable(),
     /** changing one of them replaces a text rewritten by hand */
-    printedDates: z.array(z.enum(['date', 'deadline', 'publishedOn'])),
+    printedFields: z.array(z.enum(DOCUMENT_METADATA)),
+    signatory: z.enum(CALL_FOR_APPLICATIONS_SIGNATORIES),
     status: callForApplicationsDocumentStatusSchema,
     trace: z.object({
       generated: lastChangeSchema.nullable(),

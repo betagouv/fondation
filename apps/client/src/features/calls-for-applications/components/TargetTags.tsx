@@ -17,21 +17,31 @@ export const TARGETS_SHOWN = 5;
 export function callTargetsOf(
   call: Pick<
     CallForApplications,
-    'guidelinesAdaptations' | 'profiledPositions' | 'targetCourts' | 'targetLabel' | 'targetPositions'
+    | 'guidelinesAdaptations'
+    | 'guidelinesAdaptedPositions'
+    | 'profiledPositions'
+    | 'targetCourts'
+    | 'targetLabel'
+    | 'targetPositions'
   >,
   options: { precisionsInBadges: boolean },
 ): Target[] {
   if (call.targetPositions.length > 0)
     return call.targetPositions.map(({ id, label }) => {
       const profiled = call.profiledPositions.find(({ position }) => position.id === id);
+      const adapted = call.guidelinesAdaptedPositions.some((position) => position.id === id);
       return {
-        badge:
-          profiled &&
-          (options.precisionsInBadges ? (
-            <ProfiledPositionBadge precision={profiled.precision} />
-          ) : (
-            <ProfiledBadge />
-          )),
+        badge: (adapted || profiled) && (
+          <>
+            {adapted && <GuidelinesAdaptationBadge />}
+            {profiled &&
+              (options.precisionsInBadges ? (
+                <ProfiledPositionBadge precision={profiled.precision} />
+              ) : (
+                <ProfiledBadge />
+              ))}
+          </>
+        ),
         id,
         label,
       };

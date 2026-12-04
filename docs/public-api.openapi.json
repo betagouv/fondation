@@ -526,6 +526,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "adaptsGuidelines": {
+                            "type": "boolean",
+                            "description": "whether the call waives, for this position, the time on the current post the management guidelines ask"
+                          },
                           "id": {
                             "type": "string",
                             "enum": [
@@ -539,7 +543,7 @@
                           },
                           "label": { "type": "string" }
                         },
-                        "required": ["id", "label"],
+                        "required": ["adaptsGuidelines", "id", "label"],
                         "additionalProperties": false
                       },
                       "description": "the positions of the Cour de cassation a `CCASS` call targets, none for another call"

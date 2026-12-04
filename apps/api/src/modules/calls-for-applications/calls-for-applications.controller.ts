@@ -49,7 +49,9 @@ function documentMetadataOf(
   return {
     date: DateOnly.fromString(body.date, 'yyyy-MM-dd'),
     deadline: dateOf(body.deadline),
+    precisions: body.precisions ?? [],
     publishedOn: dateOf(body.publishedOn),
+    signatory: body.signatory ?? null,
   };
 }
 
@@ -58,6 +60,7 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     comment: body.comment ?? null,
     deadline: dateOf(body.deadline),
     guidelinesAdaptations: body.guidelinesAdaptations ?? [],
+    guidelinesAdaptedPositions: body.guidelinesAdaptedPositions ?? [],
     profiledPositions: (body.profiledPositions ?? []).map(({ position, precision }) => ({
       position,
       precision: precision ?? null,

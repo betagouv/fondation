@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../utils/date-only';
+import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 
 import { callForApplicationsDocumentHtml } from './call-for-applications-document.html';
 
@@ -9,9 +10,20 @@ const GENERAL = {
   deadline: new DateOnly(2027, 1, 15),
   edited: null,
   guidelinesAdaptations: [],
-  heading: 'Appel à candidatures général',
-  president: { firstName: 'Claire', gender: 'FEMALE', lastName: 'Dupont' },
+  guidelinesAdaptedPositions: [],
+  presidentGender: 'FEMALE',
+  profiledPositions: [],
+  signatory: {
+    holder: {
+      displayTitle: 'première présidente de la Cour de cassation',
+      firstName: 'Claire',
+      gender: 'FEMALE',
+      lastName: 'Dupont',
+    },
+    title: 'PRESIDENT_SIEGE',
+  },
   targetCourts: [],
+  targetPositions: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
 } as const;
@@ -56,9 +68,74 @@ describe('callForApplicationsDocumentHtml', () => {
     });
 
     it('speaks of the president while no one holds the title', () => {
-      const vacant = load(callForApplicationsDocumentHtml({ ...GENERAL, president: null }));
+      const vacant = load(
+        callForApplicationsDocumentHtml({
+          ...GENERAL,
+          signatory: { holder: null, title: 'PRESIDENT_SIEGE' },
+        }),
+      );
 
       expect(vacant('.content > p').eq(1).text()).toMatch(/^\s*Le président de la formation/);
+      expect(vacant('.content > h3').text()).toBe('');
+    });
+
+    it.each([
+      [
+        'présidente de chambre honoraire à la Cour de cassation',
+        'MALE',
+        [
+          'La présidente de chambre honoraire à la Cour de cassation,',
+          "suppléante le président de la formation compétente à l'égard des magistrats du siège,",
+        ],
+      ],
+      [
+        'avocate générale honoraire à la Cour de cassation',
+        'FEMALE',
+        [
+          "L'avocate générale honoraire à la Cour de cassation,",
+          "suppléante la présidente de la formation compétente à l'égard des magistrats du siège,",
+        ],
+      ],
+      [
+        '  Présidente de chambre honoraire à la Cour de cassation ',
+        'FEMALE',
+        [
+          'La présidente de chambre honoraire à la Cour de cassation,',
+          "suppléante la présidente de la formation compétente à l'égard des magistrats du siège,",
+        ],
+      ],
+      [
+        null,
+        null,
+        ["La présidente suppléante de la formation compétente à l'égard des magistrats du siège,"],
+      ],
+    ] as const)(
+      'sends it from the deputy by the title %s who replaces a president of gender %s',
+      (displayTitle, presidentGender, sender) => {
+        const deputy = load(
+          callForApplicationsDocumentHtml({
+            ...GENERAL,
+            presidentGender,
+            signatory: {
+              holder: { ...GENERAL.signatory.holder, displayTitle },
+              title: 'DEPUTY_PRESIDENT_SIEGE',
+            },
+          }),
+        );
+
+        expect(linesOf(deputy('.content > p').eq(1).html()).slice(0, sender.length)).toEqual(sender);
+        expect(deputy('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);
+      },
+    );
+    it('sends it from the deputy picked even while no account holds the title', () => {
+      const vacant = load(
+        callForApplicationsDocumentHtml({
+          ...GENERAL,
+          signatory: { holder: null, title: 'DEPUTY_PRESIDENT_SIEGE' },
+        }),
+      );
+
+      expect(vacant('.content > p').eq(1).text()).toMatch(/^\s*Le président suppléant de la formation/);
       expect(vacant('.content > h3').text()).toBe('');
     });
   });
@@ -169,11 +246,90 @@ describe('callForApplicationsDocumentHtml', () => {
     });
   });
 
-  it('keeps the minimal text for a call of the Court of cassation until its own template', () => {
-    const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, type: 'CCASS' }));
+  describe('of a call of the Cour de cassation', () => {
+    const textOf = (call: {
+      guidelinesAdaptedPositions?: CourtOfCassationPosition[];
+      profiledPositions?: { position: CourtOfCassationPosition; precision: string | null }[];
+      targetPositions: CourtOfCassationPosition[];
+    }) => {
+      const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, ...call, type: 'CCASS' }));
+      return $('.content > p')
+        .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
+        .get();
+    };
 
-    expect($('.content > h1').text()).toBe('Appel à candidatures général');
-    expect($('.content').text()).not.toContain('Paris, le');
+    it('speaks of one post that may become vacant', () => {
+      expect(textOf({ targetPositions: ['COUNSELLOR'] }).slice(2)).toEqual([
+        'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - conseiller à la Cour de cassation',
+        "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de conseiller à la Cour de cassation, poste susceptible de devenir vacant.",
+        'Il appartient aux personnes souhaitant se porter candidates à cette fonction de le faire avant le :',
+        expect.stringContaining('portail magistrature'),
+      ]);
+    });
+
+    it('speaks of several posts with the grades of the auditors', () => {
+      const text = textOf({ targetPositions: ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'] });
+
+      expect(text[2]).toContain('pour les postes relevant');
+      expect(text[3]).toContain(
+        "des propositions de nomination aux fonctions d'auditeur (G1 et G2) à la Cour de cassation, postes susceptibles de devenir vacants.",
+      );
+      expect(text[4]).toContain('à ces fonctions de le faire');
+    });
+
+    it('details a profiled post without saying it may become vacant', () => {
+      const text = textOf({
+        profiledPositions: [
+          { position: 'REFERENDARY_COUNSELLOR', precision: 'affecté au secrétariat général' },
+        ],
+        targetPositions: ['REFERENDARY_COUNSELLOR'],
+      });
+
+      expect(text[2]).toMatch(
+        /conseiller référendaire - affecté au secrétariat général à la Cour de cassation$/,
+      );
+      expect(text[3]).toMatch(
+        /à la fonction de conseiller référendaire - affecté au secrétariat général à la Cour de cassation\.$/,
+      );
+    });
+
+    it('says no post may become vacant once one of them is profiled', () => {
+      const text = textOf({
+        profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
+        targetPositions: ['CHAMBER_PRESIDENT', 'COUNSELLOR'],
+      });
+
+      expect(text[3]).toMatch(
+        /aux fonctions de président de chambre et de conseiller - chargé de mission à la Cour de cassation\.$/,
+      );
+    });
+
+    it('adapts the guidelines for both grades of auditor as two movements', () => {
+      const text = textOf({
+        guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
+        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
+      });
+
+      expect(text[4]).toBe(
+        "Au regard du nombre limité de candidatures aux fonctions d'auditeur (G1 et G2) à la Cour de cassation, le Conseil se réserve la possibilité, pour l'examen de ces mouvements, d'adapter ses lignes directrices de gestion, notamment celle tenant à la durée d'affectation dans le poste actuel.",
+      );
+    });
+
+    it('adapts the guidelines for a single post with its precision', () => {
+      const text = textOf({
+        guidelinesAdaptedPositions: ['COUNSELLOR'],
+        profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
+        targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+      });
+
+      expect(text[4]).toMatch(
+        /^Au regard du nombre limité de candidatures à la fonction de conseiller - chargé de mission à la Cour de cassation, .* pour l'examen de ce mouvement,/,
+      );
+    });
+
+    it('leaves the guidelines alone without a position to adapt them for', () => {
+      expect(textOf({ targetPositions: ['COUNSELLOR'] }).join()).not.toContain('lignes directrices');
+    });
   });
 
   it('shows the text rewritten by hand in place of the generated one', () => {

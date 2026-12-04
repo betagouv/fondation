@@ -42,7 +42,9 @@ test.describe('Calls for applications E2E', () => {
       deadline: { day: 15, month: 1, year: 2100 },
       deletionRefusal: null,
       document: null,
+      documentMetadataRequired: false,
       guidelinesAdaptations: [],
+      guidelinesAdaptedPositions: [],
       history: [
         {
           action: 'CREATED',
@@ -55,6 +57,7 @@ test.describe('Calls for applications E2E', () => {
       lastUpdate: null,
       profiledPositions: [],
       publishedOn: { day: 1, month: 12, year: 2099 },
+      guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -174,6 +177,60 @@ test.describe('Calls for applications E2E', () => {
       {
         change: { id: 'ADDED', label: 'ajouté' },
         label: "la cour d'appel de Lyon à l'adaptation aux lignes directrices de gestion",
+        targets: null,
+      },
+    ]);
+  });
+
+  test('should note in the history of a call of the Cour de cassation the positions moved in the adaptation of the guidelines', async ({
+    agent,
+    expect,
+  }) => {
+    const form = {
+      publishedOn: '2084-02-01',
+      targetPositions: [
+        'CHAMBER_PRESIDENT' as const,
+        'COUNSELLOR' as const,
+        'REFERENDARY_COUNSELLOR' as const,
+        'AUDITOR_SECOND_GRADE' as const,
+        'AUDITOR_FIRST_GRADE' as const,
+      ],
+      type: 'CCASS' as const,
+    };
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { ...form, guidelinesAdaptedPositions: ['COUNSELLOR'] },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: {
+        ...form,
+        guidelinesAdaptedPositions: [
+          'CHAMBER_PRESIDENT',
+          'REFERENDARY_COUNSELLOR',
+          'AUDITOR_SECOND_GRADE',
+          'AUDITOR_FIRST_GRADE',
+        ],
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const adapted = ['Président de chambre', 'Conseiller référendaire', 'Auditeur 2e grade', 'Auditeur 1er grade'];
+    expect(data.call.guidelinesAdaptedPositions.map(({ label }) => label)).toEqual(adapted);
+    expect(data.call.history[0]?.changes).toEqual([
+      {
+        change: { id: 'ADDED', label: 'ajouté' },
+        label: "4 postes pour l'adaptation aux lignes directrices de gestion",
+        targets: adapted.map((label) => ({ label })),
+      },
+      {
+        change: { id: 'REMOVED', label: 'retiré' },
+        label: "le conseiller de l'adaptation aux lignes directrices de gestion",
         targets: null,
       },
     ]);
@@ -615,7 +672,7 @@ test.describe('Calls for applications E2E', () => {
         { label: 'Date limite', level: 2 },
         { label: 'Signature', level: 3 },
       ],
-      printedDates: ['date', 'deadline'],
+      printedFields: ['date', 'deadline', 'signatory'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
@@ -624,6 +681,226 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(documentHtml).toContain('Paris, le 20 novembre 2099');
     expect(documentHtml).toContain('15 janvier 2100');
+  });
+
+  test('should generate the document of a call of the Cour de cassation from its profiled and adapted positions', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: {
+        guidelinesAdaptedPositions: ['COUNSELLOR'],
+        profiledPositions: [{ position: 'AUDITOR_FIRST_GRADE', precision: 'chargé de mission' }],
+        publishedOn: '2099-12-01',
+        targetPositions: ['AUDITOR_FIRST_GRADE', 'COUNSELLOR'],
+        type: 'CCASS',
+      },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(String(documentHtml).replace(/\s+/g, ' ')).toContain(
+      'aux fonctions de conseiller et d&#39;auditeur (G1) - chargé de mission à la Cour de cassation.',
+    );
+    expect(String(documentHtml).replace(/\s+/g, ' ')).toContain(
+      'candidatures à la fonction de conseiller à la Cour de cassation, le Conseil se réserve',
+    );
+  });
+
+  test('should confirm at the generation of the document the precision of a profiled position', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: {
+        profiledPositions: [{ position: 'COUNSELLOR' }],
+        publishedOn: '2099-12-01',
+        targetPositions: ['COUNSELLOR'],
+        type: 'CCASS',
+      },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: {
+        date: '2099-11-20',
+        deadline: '2100-01-15',
+        precisions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
+        publishedOn: '2099-12-01',
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.profiledPositions).toMatchObject([{ precision: 'chargé de mission' }]);
+    expect(data.call.history[0]).toMatchObject({
+      action: 'DOCUMENT_GENERATED',
+      changes: [expect.objectContaining({ label: expect.stringContaining('la précision du conseiller') })],
+    });
+  });
+
+  test('should keep the precision of a profiled position once the document prints it', async ({ agent, expect }) => {
+    const form = {
+      deadline: '2100-01-15',
+      publishedOn: '2099-12-01',
+      targetPositions: ['COUNSELLOR' as const],
+      type: 'CCASS' as const,
+    };
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { ...form, profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }] },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: form.deadline, publishedOn: form.publishedOn },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.documentMetadataRequired).toBe(true);
+
+    const refused = await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, profiledPositions: [{ position: 'COUNSELLOR', precision: '' }] },
+      path: { callId: created.id },
+    });
+
+    expect(refused.error).toMatchObject({
+      validationError: 'Renseignez la précision de chaque poste profilé, que le document imprime',
+    });
+  });
+
+  test('should remind to check a call of the Cour de cassation that adapts no guidelines before its document', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    expect(data.call.guidelinesAdaptationCheckRequired).toBe(true);
+  });
+
+  test('should sign the document of a call of the Cour de cassation by the deputy of the president', async ({
+    admin,
+    agent,
+    expect,
+    registerUser,
+  }) => {
+    const president = await registerUser({ gender: 'FEMALE', role: 'MEMBRE_DU_SIEGE' });
+    await admin.administration.updateRole({
+      body: { role: 'PRESIDENT_SIEGE' },
+      path: { userId: president.id },
+      throwOnError: true,
+    });
+    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
+    await admin.administration.updateRole({
+      body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { userId: deputy.id },
+      throwOnError: true,
+    });
+    await admin.administration.updateDisplayTitle({
+      body: { displayTitle: 'président de chambre honoraire à la Cour de cassation' },
+      path: { userId: deputy.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      throwOnError: true,
+    });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.signatories).toContainEqual({
+      id: 'DEPUTY_PRESIDENT_SIEGE',
+      label: expect.stringContaining(deputy.lastName.toUpperCase()),
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: {
+        date: '2099-11-20',
+        deadline: '2100-01-15',
+        publishedOn: '2099-12-01',
+        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
+    expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
+    expect(String(documentHtml)).toContain('suppléant la présidente');
+  });
+
+  test('should hand the signature of a generated document over to the deputy of the president', async ({
+    admin,
+    agent,
+    expect,
+    registerUser,
+  }) => {
+    const deputy = await registerUser({ gender: 'MALE', role: 'MEMBRE_DU_SIEGE' });
+    await admin.administration.updateRole({
+      body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { userId: deputy.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      throwOnError: true,
+    });
+    const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { ...dates, signatory: 'PRESIDENT_SIEGE' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { ...dates, signatory: 'DEPUTY_PRESIDENT_SIEGE' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
   });
 
   test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {

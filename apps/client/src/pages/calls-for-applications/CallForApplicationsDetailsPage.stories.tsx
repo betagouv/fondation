@@ -10,6 +10,14 @@ import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage
 
 type Call = FoundCallForApplicationsDto['call'];
 
+const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
+  { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
+  {
+    id: 'DEPUTY_PRESIDENT_SIEGE',
+    label: 'Président suppléant de la formation du siège : Paul MARTIN',
+  },
+];
+
 const AGEN = { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' } as const;
 const AUCH = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
 const CAHORS = { id: 'TJ  CAHORS', label: 'Tribunal judiciaire de Cahors', type: 'JUDICIAL_COURT' } as const;
@@ -70,6 +78,7 @@ const MANY_COURTS = [
 const TARGETS = {
   CCASS: {
     call: {
+      guidelinesAdaptedPositions: [{ id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' }],
       profiledPositions: [
         {
           position: { id: 'COUNSELLOR', label: 'Conseiller' },
@@ -102,6 +111,7 @@ const TARGETS = {
   SPECIFIC: {
     call: {
       guidelinesAdaptations: [AUCH],
+      guidelinesAdaptedPositions: [],
       targetCourts: [AGEN, AUCH, CAHORS],
       targetLabel: `${AGEN.label}, ${AUCH.label} et ${CAHORS.label}`,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -275,7 +285,9 @@ const meta = {
                         typeChangeDiscardsText: false,
                       }
                     : null,
+                documentMetadataRequired: args.document === 'DRAFT' || args.document === 'VALIDATED',
                 guidelinesAdaptations: [],
+                guidelinesAdaptedPositions: [],
                 history: [
                   ...(args.updated
                     ? [
@@ -306,6 +318,7 @@ const meta = {
                   : null,
                 profiledPositions: [],
                 publishedOn: { day: 1, month: 12, year: 2026 },
+                guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],
@@ -319,6 +332,7 @@ const meta = {
               },
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
+              signatories: args.type === 'CCASS' ? COURT_OF_CASSATION_SIGNATORIES : [],
               title: target.title,
             })
           : new HttpResponse(null, { status: 404 }),

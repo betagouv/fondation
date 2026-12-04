@@ -1,6 +1,10 @@
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
+import {
+  type CourtOfCassationPosition,
+  COURT_OF_CASSATION_POSITION_TITLES,
+} from '../../shared/court-of-cassation-position.enum';
 
-import type { LolfiCourt } from './call-for-applications';
+import type { LolfiCourt, ProfiledPosition } from './call-for-applications';
 
 export const HEAD_FUNCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
 export type HeadFunction = (typeof HEAD_FUNCTIONS)[number];
@@ -97,7 +101,50 @@ export function targetPostsOf(courts: readonly Court[]): string[] {
   });
 }
 
-/** "premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire de Tarbes" */
+/** "de premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire de Tarbes" */
 export function postsInSentence(posts: readonly string[]): string {
-  return list.format(posts.map((post, index) => (index === 0 ? post : `de ${post}`)));
+  return list.format(posts.map((post) => `${requiresElision(post) ? "d'" : 'de '}${post}`));
+}
+
+const AUDITOR_GRADES = { AUDITOR_FIRST_GRADE: 'G1', AUDITOR_SECOND_GRADE: 'G2' } as const;
+
+type Auditor = keyof typeof AUDITOR_GRADES;
+
+function isAuditor(position: CourtOfCassationPosition): position is Auditor {
+  return position in AUDITOR_GRADES;
+}
+
+/**
+ * the posts of the Cour de cassation with the precision of the profiled ones: the hierarchy then the auditors
+ * whose two grades make one post "auditeur (G1 et G2)" while they share their precision
+ */
+export function courtOfCassationPostsOf(
+  positions: readonly CourtOfCassationPosition[],
+  profiled: readonly ProfiledPosition[],
+): string[] {
+  const precisionOf = (position: CourtOfCassationPosition) =>
+    profiled.find((item) => item.position === position)?.precision ?? null;
+  const withPrecision = (post: string, precision: string | null) =>
+    precision ? `${post} - ${precision}` : post;
+  const auditors = (['AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'] as const).filter((position) =>
+    positions.includes(position),
+  );
+  const auditorsTogether = new Set(auditors.map(precisionOf)).size === 1;
+  return [
+    ...positions
+      .filter((position) => !isAuditor(position))
+      .map((position) =>
+        withPrecision(lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[position].man), precisionOf(position)),
+      ),
+    ...(auditorsTogether
+      ? [
+          withPrecision(
+            `auditeur (${list.format(auditors.map((auditor) => AUDITOR_GRADES[auditor]))})`,
+            precisionOf(auditors[0]!),
+          ),
+        ]
+      : auditors.map((auditor) =>
+          withPrecision(`auditeur (${AUDITOR_GRADES[auditor]})`, precisionOf(auditor)),
+        )),
+  ];
 }

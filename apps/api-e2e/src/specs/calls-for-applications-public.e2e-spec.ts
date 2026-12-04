@@ -78,10 +78,11 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
-    'should list a call of the Cour de cassation with the positions it targets',
+    'should list a call of the Cour de cassation with the positions it targets and their adaptation',
     async ({ expect, listPublished, publishedCall }) => {
       const id = await publishedCall({
         deadline: '2100-01-15',
+        guidelinesAdaptedPositions: ['COUNSELLOR'],
         publishedOn: '2020-01-06',
         targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
         type: 'CCASS',
@@ -93,8 +94,8 @@ publicTest.describe('public calls for applications routes', () => {
         courts: [],
         label: 'Premier président et Conseiller',
         positions: [
-          { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-          { id: 'COUNSELLOR', label: 'Conseiller' },
+          { adaptsGuidelines: false, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+          { adaptsGuidelines: true, id: 'COUNSELLOR', label: 'Conseiller' },
         ],
       });
     },

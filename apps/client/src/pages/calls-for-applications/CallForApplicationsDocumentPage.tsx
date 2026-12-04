@@ -219,6 +219,7 @@ export function CallForApplicationsDocumentPage() {
           onClosed={() => setEditingDates(null)}
           onSaved={() => setEditingDates({ open: false })}
           open={editingDates.open}
+          signatories={found.data.signatories}
         />
       )}
     </DocumentScreen>

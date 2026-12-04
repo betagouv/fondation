@@ -15,7 +15,10 @@ import {
   POSITION_PRECISION_MAX_LENGTH,
   TARGET_COURT_TYPES,
 } from '../domain/call-for-applications';
-import { CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES } from '../domain/call-for-applications-document';
+import {
+  CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES,
+  CALL_FOR_APPLICATIONS_SIGNATORIES,
+} from '../domain/call-for-applications-document';
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
 
@@ -69,8 +72,12 @@ export const callForApplicationsSchema = z.object({
       typeChangeDiscardsText: z.boolean(),
     })
     .nullable(),
+  /** the form of an update requires both dates and the precision of each profiled position */
+  documentMetadataRequired: z.boolean(),
   /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */
   guidelinesAdaptations: z.array(targetCourtSchema),
+  /** the targeted positions for which a call of the Cour de cassation adapts the guidelines */
+  guidelinesAdaptedPositions: z.array(targetPositionSchema),
   /** what was done to the call, the latest first: never empty, it holds at least the creation */
   history: z.array(
     z.object({
@@ -101,6 +108,8 @@ export const callForApplicationsSchema = z.object({
     }),
   ),
   publishedOn: dateOnlyJsonSchema.nullable(),
+  /** the generation of the document reminds to check the call that adapts no guidelines */
+  guidelinesAdaptationCheckRequired: z.boolean(),
   status: callForApplicationsStatusSchema,
   /** the courts picked to fill the form of an update */
   targetCourts: z.array(targetCourtSchema),
@@ -119,6 +128,11 @@ const callForApplicationsForm = z.object({
   deadline: typedDateSchema.nullish(),
   /** the targeted courts of a specific call for which it waives the time in post the management guidelines ask */
   guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
+  /** the targeted positions of a call of the Cour de cassation for which it adapts the guidelines */
+  guidelinesAdaptedPositions: z
+    .array(z.enum(COURT_OF_CASSATION_POSITIONS))
+    .max(COURT_OF_CASSATION_POSITIONS.length)
+    .nullish(),
   /** the targeted positions whose duties the call details */
   profiledPositions: z
     .array(
@@ -164,7 +178,19 @@ export class CreatedCallForApplicationsDto extends createZodDto(z.object({ id: z
 const callForApplicationsDocumentForm = z.object({
   date: typedDateSchema,
   deadline: typedDateSchema.nullish(),
+  /** the precision of the profiled positions that the document prints: those left out keep their own */
+  precisions: z
+    .array(
+      z.object({
+        position: z.enum(COURT_OF_CASSATION_POSITIONS),
+        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH),
+      }),
+    )
+    .max(COURT_OF_CASSATION_POSITIONS.length)
+    .nullish(),
   publishedOn: typedDateSchema.nullish(),
+  /** the president by default: only a call of the Cour de cassation offers another */
+  signatory: z.enum(CALL_FOR_APPLICATIONS_SIGNATORIES).nullish(),
 });
 
 export class GenerateCallForApplicationsDocumentDto extends createZodDto(callForApplicationsDocumentForm) {}

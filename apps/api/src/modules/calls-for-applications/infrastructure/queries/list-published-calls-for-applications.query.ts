@@ -8,6 +8,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation-position.enum';
 import { callForApplicationsTypeOf, targetLabelOf } from '../../domain/call-for-applications';
 import {
   CALL_FOR_APPLICATIONS_PERIODS,
@@ -17,7 +18,7 @@ import {
 } from '../../domain/call-for-applications-period';
 import { HEAD_FUNCTIONS } from '../../domain/call-for-applications-posts';
 import { targetedPostsOf } from '../../domain/targeted-posts';
-import { callForApplicationsTypeSchema, targetPositionSchema } from '../call-for-applications.dto';
+import { callForApplicationsTypeSchema } from '../call-for-applications.dto';
 
 import { CALL_SELECT, callOf } from './call-for-applications-item';
 
@@ -139,10 +140,21 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                   'LOLFI',
               }),
             label: z.string().meta({ description: 'what the call targets, ready to show' }),
-            positions: z.array(targetPositionSchema).meta({
-              description:
-                'the positions of the Cour de cassation a `CCASS` call targets, none for another call',
-            }),
+            positions: z
+              .array(
+                z.object({
+                  adaptsGuidelines: z.boolean().meta({
+                    description:
+                      'whether the call waives, for this position, the time on the current post the management guidelines ask',
+                  }),
+                  id: z.enum(COURT_OF_CASSATION_POSITIONS),
+                  label: z.string(),
+                }),
+              )
+              .meta({
+                description:
+                  'the positions of the Cour de cassation a `CCASS` call targets, none for another call',
+              }),
           }),
           type: callForApplicationsTypeSchema,
           updatedAt: z.iso.datetime().meta({

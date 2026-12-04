@@ -12,6 +12,7 @@ import { useToasts } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { whoWrote } from '@/utils/user.utils';
 import { ValidationError } from '@/utils/validation-error';
+import type { FoundCallForApplicationsDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
 import {
   type CallForApplications,
@@ -22,7 +23,16 @@ import {
 import { CallForApplicationsDocumentModal } from './CallForApplicationsDocumentModal';
 import { CallForApplicationsDocumentStatusBadge } from './CallForApplicationsDocumentStatusBadge';
 
-type Call = Pick<CallForApplications, 'canGenerateDocument' | 'deadline' | 'document' | 'id' | 'publishedOn'>;
+type Call = Pick<
+  CallForApplications,
+  | 'canGenerateDocument'
+  | 'deadline'
+  | 'document'
+  | 'id'
+  | 'profiledPositions'
+  | 'publishedOn'
+  | 'guidelinesAdaptationCheckRequired'
+>;
 
 type Change = { at: string; by: { id: string; name: string } | null };
 
@@ -141,7 +151,11 @@ function CallForApplicationsDocumentRow(props: {
   );
 }
 
-export function CallForApplicationsDocumentSection(props: { call: Call; name: string }) {
+export function CallForApplicationsDocumentSection(props: {
+  call: Call;
+  name: string;
+  signatories: FoundCallForApplicationsDto['signatories'];
+}) {
   const { call } = props;
   const navigate = useNavigate();
   // the modal outlives the closing to fade out with its content
@@ -201,6 +215,7 @@ export function CallForApplicationsDocumentSection(props: { call: Call; name: st
             )
           }
           open={generating.open}
+          signatories={props.signatories}
         />
       )}
     </div>

@@ -19,7 +19,9 @@ import {
   canDelete,
   changeNeedsConfirmation,
   deletionRefusalOf,
+  documentMetadataRequired,
   positionPrecisionLabelOf,
+  guidelinesAdaptationCheckRequired,
   sortedByHierarchy,
   sortedCourts,
   targetCourtOf,
@@ -35,6 +37,7 @@ import {
   documentTraceOf,
 } from '../../domain/call-for-applications-document';
 import {
+  type ChangedItem,
   type ChangedItems,
   callForApplicationsHistoryChangesOf,
   lastUpdateOf,
@@ -56,7 +59,7 @@ export const CALL_SELECT = {
       court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
-  targetPositions: { select: { position: true, precision: true, profiled: true } },
+  targetPositions: { select: { adaptsGuidelines: true, position: true, precision: true, profiled: true } },
   type: true,
 } satisfies Prisma.CallForApplicationsSelect;
 
@@ -88,11 +91,11 @@ export const CHANGE_SELECT = {
 type CallRow = Prisma.CallForApplicationsGetPayload<{ select: typeof CALL_SELECT }>;
 type ChangeRow = Prisma.CallForApplicationsChangeGetPayload<{ select: typeof CHANGE_SELECT }>;
 
-type JournaledItem = { fieldChange: CallForApplicationsFieldChange; label: string };
+type JournaledItem = ChangedItem & { fieldChange: CallForApplicationsFieldChange };
 
 function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems {
   const labelsWith = (change: CallForApplicationsFieldChange) =>
-    items.filter(({ fieldChange }) => fieldChange === change).map(({ label }) => ({ label }));
+    items.filter(({ fieldChange }) => fieldChange === change).map(({ kind, label }) => ({ kind, label }));
   return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
 }
 
@@ -112,23 +115,27 @@ function changedItemsOf(
     }[];
   },
 ): ChangedItems {
-  if (field === 'TARGET_COURTS' || field === 'GUIDELINES_ADAPTATION')
-    return changedItemsByGestureOf(
-      sortedCourts(
-        change.changedCourts
-          .filter((changed) => changed.field === field)
-          .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
-      ).map((court) => ({ fieldChange: court.fieldChange, label: targetCourtOf(court).label })),
-    );
-  if (field === 'TARGET_POSITIONS' || field === 'PROFILED_POSITIONS' || field === 'POSITION_PRECISION')
-    return changedItemsByGestureOf(
-      COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
-        change.changedPositions
-          .filter((changed) => changed.field === field && changed.position === position)
-          .map(({ fieldChange }) => ({ fieldChange, label: targetPositionOf(position).label })),
-      ),
-    );
-  return { added: [], changed: [], removed: [] };
+  // an adaptation of the guidelines journals courts or positions after the type of its call
+  return changedItemsByGestureOf([
+    ...sortedCourts(
+      change.changedCourts
+        .filter((changed) => changed.field === field)
+        .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
+    ).map((court) => ({
+      fieldChange: court.fieldChange,
+      kind: 'COURT' as const,
+      label: targetCourtOf(court).label,
+    })),
+    ...COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
+      change.changedPositions
+        .filter((changed) => changed.field === field && changed.position === position)
+        .map(({ fieldChange }) => ({
+          fieldChange,
+          kind: 'POSITION' as const,
+          label: targetPositionOf(position).label,
+        })),
+    ),
+  ]);
 }
 
 /** the dates and the targets in the order the domain sorts and filters them */
@@ -146,6 +153,9 @@ export function callOf({ _count, ...row }: CallRow) {
       status: documentStatusOf(row.document.pdfId),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    guidelinesAdaptedPositions: sortedByHierarchy(
+      row.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(({ position }) => position),
+    ),
     // a withdrawn one included
     hasApplications: _count.applications > 0,
     profiledPositions: sortedByHierarchy(
@@ -192,7 +202,9 @@ export function callDtoOf(command: {
       ),
       typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isDocumentEdited }),
     },
+    documentMetadataRequired: documentMetadataRequired(call),
     guidelinesAdaptations: call.guidelinesAdaptations,
+    guidelinesAdaptedPositions: call.guidelinesAdaptedPositions.map(targetPositionOf),
     history: command.changes.map((change) => ({
       action: change.action,
       at: change.at.toISOString(),
@@ -220,6 +232,7 @@ export function callDtoOf(command: {
       precisionLabel: positionPrecisionLabelOf(position),
     })),
     publishedOn: call.publishedOn?.toJson() ?? null,
+    guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),
     status: callForApplicationsStatusOf(call.status),
     targetCourts: call.targetCourts,
     targetLabel: targetLabelOf(call),

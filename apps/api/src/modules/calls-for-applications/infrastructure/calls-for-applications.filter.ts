@@ -16,6 +16,7 @@ import {
   DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
+  PrecisionRequired,
   PublishedCallLocked,
   UnprofilablePosition,
   UntargetableCourt,
@@ -29,6 +30,7 @@ import {
   DocumentValidationRefused,
   MissingDocument,
   PastCallDocument,
+  SignatoryRefused,
 } from '../domain/call-for-applications-document';
 
 @Injectable()
@@ -84,6 +86,15 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError:
                 'Le document a changé pendant sa validation. Relisez-le puis validez-le de nouveau',
+            });
+          if (err instanceof PrecisionRequired)
+            return new BadRequestException({
+              validationError: 'Renseignez la précision de chaque poste profilé, que le document imprime',
+            });
+          if (err instanceof SignatoryRefused)
+            return new ConflictException({
+              validationError:
+                'Seul un appel de la Cour de cassation peut être signé par le président suppléant',
             });
           if (err instanceof MissingDocument) return new NotFoundException();
 

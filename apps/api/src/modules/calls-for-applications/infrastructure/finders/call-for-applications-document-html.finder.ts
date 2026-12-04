@@ -10,6 +10,7 @@ import {
   callForApplicationsTitleOf,
   DocumentDatesRequired,
 } from '../../domain/call-for-applications';
+import { signatoryOf } from '../../domain/call-for-applications-document';
 import { callForApplicationsDocumentHtml } from '../document/call-for-applications-document.html';
 import { CALL_SELECT, callOf } from '../queries/call-for-applications-item';
 
@@ -22,18 +23,26 @@ export class CallForApplicationsDocumentHtmlFinder {
     const row = await this.db.tx.callForApplications.findUnique({
       select: {
         ...CALL_SELECT,
-        document: { select: { date: true, html: true, pdfId: true } },
+        document: { select: { date: true, html: true, pdfId: true, signatory: true } },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
     });
     if (!row?.document) throw new NotFoundException();
     if (!row.deadline) throw new DocumentDatesRequired();
 
-    const president = await this.db.tx.user.findUnique({
-      select: { firstName: true, gender: true, lastName: true } satisfies Prisma.UserSelect,
-      where: { title: 'PRESIDENT_SIEGE' },
-    });
     const call = callOf(row);
+    const title = signatoryOf(call.type, row.document.signatory);
+    const holders = await this.db.tx.user.findMany({
+      select: {
+        displayTitle: true,
+        firstName: true,
+        gender: true,
+        lastName: true,
+        title: true,
+      } satisfies Prisma.UserSelect,
+      where: { title: { in: [title, 'PRESIDENT_SIEGE'] } },
+    });
+    const signatory = holders.find((holder) => holder.title === title);
     const date = DateOnly.fromUtcDate(row.document.date);
     const heading = callForApplicationsHeadingOf(call.type);
     return {
@@ -43,9 +52,12 @@ export class CallForApplicationsDocumentHtmlFinder {
         deadline: DateOnly.fromUtcDate(row.deadline),
         edited: row.document.html,
         guidelinesAdaptations: call.courts.filter(({ adaptsGuidelines }) => adaptsGuidelines),
-        heading,
-        president,
+        guidelinesAdaptedPositions: call.guidelinesAdaptedPositions,
+        presidentGender: holders.find((holder) => holder.title === 'PRESIDENT_SIEGE')?.gender ?? null,
+        profiledPositions: call.profiledPositions,
+        signatory: { holder: signatory ?? null, title },
         targetCourts: call.courts,
+        targetPositions: call.targetPositions,
         title: callForApplicationsTitleOf(call),
         type: call.type,
       }),

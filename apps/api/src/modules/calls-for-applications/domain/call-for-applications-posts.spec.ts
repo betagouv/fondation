@@ -1,4 +1,9 @@
-import { headOfCourtTitlesOf, postsInSentence, targetPostsOf } from './call-for-applications-posts';
+import {
+  courtOfCassationPostsOf,
+  headOfCourtTitlesOf,
+  postsInSentence,
+  targetPostsOf,
+} from './call-for-applications-posts';
 
 const court = (typeJur: string, libelle: string | null, ville_jur: string | null = null) => ({
   codejur: `${typeJur}  ${ville_jur ?? 'X'}`,
@@ -69,12 +74,60 @@ describe('headOfCourtTitlesOf', () => {
 });
 
 describe('postsInSentence', () => {
-  it('repeats "de" before each post after the first', () => {
+  it('puts "de" before each post and elides it before a vowel', () => {
+    expect(postsInSentence(['conseiller', 'auditeur (G1)'])).toBe("de conseiller et d'auditeur (G1)");
+  });
+});
+
+describe('courtOfCassationPostsOf', () => {
+  it('names the positions in the order of the hierarchy', () => {
+    expect(courtOfCassationPostsOf(['FIRST_PRESIDENT', 'COUNSELLOR'], [])).toEqual([
+      'premier président',
+      'conseiller',
+    ]);
+  });
+
+  it.each([
+    [['AUDITOR_FIRST_GRADE'], ['auditeur (G1)']],
+    [['AUDITOR_SECOND_GRADE'], ['auditeur (G2)']],
+    [['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'], ['auditeur (G1 et G2)']],
+  ] as const)('gives the grades of the auditors %j', (positions, posts) => {
+    expect(courtOfCassationPostsOf(positions, [])).toEqual(posts);
+  });
+
+  it('adds the precision of a profiled post', () => {
     expect(
-      postsInSentence([
-        "premier président de la cour d'appel de Grenoble",
-        'président du tribunal judiciaire',
-      ]),
-    ).toBe("premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire");
+      courtOfCassationPostsOf(
+        ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+        [{ position: 'REFERENDARY_COUNSELLOR', precision: 'affecté au secrétariat général' }],
+      ),
+    ).toEqual(['conseiller', 'conseiller référendaire - affecté au secrétariat général']);
+  });
+
+  it('keeps both grades of auditor together while they share their precision', () => {
+    expect(
+      courtOfCassationPostsOf(
+        ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'],
+        [
+          { position: 'AUDITOR_FIRST_GRADE', precision: 'chargé de mission' },
+          { position: 'AUDITOR_SECOND_GRADE', precision: 'chargé de mission' },
+        ],
+      ),
+    ).toEqual(['auditeur (G1 et G2) - chargé de mission']);
+  });
+
+  it('splits the grades of auditor once their precisions differ', () => {
+    expect(
+      courtOfCassationPostsOf(
+        ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'],
+        [{ position: 'AUDITOR_FIRST_GRADE', precision: 'chargé de mission' }],
+      ),
+    ).toEqual(['auditeur (G1) - chargé de mission', 'auditeur (G2)']);
+  });
+
+  it('names a profiled post without precision by its title alone', () => {
+    expect(courtOfCassationPostsOf(['COUNSELLOR'], [{ position: 'COUNSELLOR', precision: null }])).toEqual([
+      'conseiller',
+    ]);
   });
 });

@@ -39,6 +39,7 @@ export type ApplicationTarget =
 /** the call an application names, as the candidates see it */
 export type CallForCandidates = {
   deadline: DateOnly | null;
+  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   /** for a general call, the court the application targets while it is open, none otherwise */
   openCourts: readonly LolfiCourt[];
   publishedOn: DateOnly | null;

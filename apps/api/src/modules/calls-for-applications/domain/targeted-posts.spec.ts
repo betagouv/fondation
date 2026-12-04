@@ -9,7 +9,7 @@ const MAMOUDZOU = {
   typeJur: 'TSA',
   ville_jur: 'MAMOUDZOU',
 };
-const NO_TARGET = { targetCourts: [], targetPositions: [] };
+const NO_TARGET = { guidelinesAdaptedPositions: [], targetCourts: [], targetPositions: [] };
 
 describe('headFunctionOf', () => {
   it('makes a first president the head of a court of appeal', () => {
@@ -62,9 +62,10 @@ describe('targetedPostsOf', () => {
     });
   });
 
-  it('targets the positions picked for a call of the Cour de cassation, from the highest', () => {
+  it('targets the positions picked for a call of the Cour de cassation, from the highest, with their adaptation', () => {
     const call = {
       ...NO_TARGET,
+      guidelinesAdaptedPositions: ['COUNSELLOR'] as const,
       targetPositions: ['COUNSELLOR', 'CHAMBER_PRESIDENT'] as const,
       type: 'CCASS' as const,
     };
@@ -72,8 +73,8 @@ describe('targetedPostsOf', () => {
     expect(targetedPostsOf(call, [AGEN])).toEqual({
       courts: [],
       positions: [
-        { id: 'CHAMBER_PRESIDENT', label: expect.any(String) },
-        { id: 'COUNSELLOR', label: expect.any(String) },
+        { adaptsGuidelines: false, id: 'CHAMBER_PRESIDENT', label: expect.any(String) },
+        { adaptsGuidelines: true, id: 'COUNSELLOR', label: expect.any(String) },
       ],
     });
   });

@@ -3525,6 +3525,7 @@ export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
+    guidelinesAdaptedPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     profiledPositions?: Array<{
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
@@ -3602,10 +3603,15 @@ export type ListedCallsForApplicationsDto = {
             summary: string;
             typeChangeDiscardsText: boolean;
         } | null;
+        documentMetadataRequired: boolean;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        guidelinesAdaptedPositions: Array<{
+            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            label: string;
         }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
@@ -3646,6 +3652,7 @@ export type ListedCallsForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3711,10 +3718,15 @@ export type FoundCallForApplicationsDto = {
             summary: string;
             typeChangeDiscardsText: boolean;
         } | null;
+        documentMetadataRequired: boolean;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        guidelinesAdaptedPositions: Array<{
+            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            label: string;
         }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
@@ -3755,6 +3767,7 @@ export type FoundCallForApplicationsDto = {
             month: number;
             day: number;
         } | null;
+        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3780,6 +3793,10 @@ export type FoundCallForApplicationsDto = {
         id: 'ONGOING' | 'PAST';
         label: string;
     };
+    signatories: Array<{
+        id: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
+        label: string;
+    }>;
     title: string;
 };
 
@@ -3787,6 +3804,7 @@ export type UpdateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
+    guidelinesAdaptedPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     profiledPositions?: Array<{
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
@@ -3800,7 +3818,12 @@ export type UpdateCallForApplicationsDto = {
 export type GenerateCallForApplicationsDocumentDto = {
     date: string;
     deadline?: string | null;
+    precisions?: Array<{
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision: string;
+    }> | null;
     publishedOn?: string | null;
+    signatory?: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | null;
 };
 
 export type FoundCallForApplicationsDocumentDto = {
@@ -3819,7 +3842,8 @@ export type FoundCallForApplicationsDocumentDto = {
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;
-    printedDates: Array<'date' | 'deadline' | 'publishedOn'>;
+    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'signatory'>;
+    signatory: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
     status: {
         id: 'DRAFT' | 'VALIDATED';
         label: string;
@@ -3852,7 +3876,12 @@ export type FoundCallForApplicationsDocumentDto = {
 export type UpdateCallForApplicationsDocumentDto = {
     date: string;
     deadline?: string | null;
+    precisions?: Array<{
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision: string;
+    }> | null;
     publishedOn?: string | null;
+    signatory?: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | null;
 };
 
 export type ListedPublishedCallsForApplicationsDto = {
@@ -3925,6 +3954,10 @@ export type ListedPublishedCallsForApplicationsDto = {
              * the positions of the Cour de cassation a `CCASS` call targets, none for another call
              */
             positions: Array<{
+                /**
+                 * whether the call waives, for this position, the time on the current post the management guidelines ask
+                 */
+                adaptsGuidelines: boolean;
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
             }>;

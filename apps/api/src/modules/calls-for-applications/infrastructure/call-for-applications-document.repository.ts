@@ -2,7 +2,10 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
-import { lockCallForApplicationsRawQuery } from '../../../generated/prisma/sql';
+import {
+  lockCallForApplicationsRawQuery,
+  updateCallForApplicationsPrecisionsRawQuery,
+} from '../../../generated/prisma/sql';
 import { assertNever } from '../../../utils/assert-never';
 import { DateOnly } from '../../../utils/date-only';
 import { makeId } from '../../../utils/id';
@@ -12,6 +15,7 @@ import { Files } from '../../framework/files';
 import type {
   CallForApplicationsAction,
   CallForApplicationsChangedField,
+  PrecisionChange,
 } from '../domain/call-for-applications';
 import {
   documentStatusOf,
@@ -48,10 +52,11 @@ export class CallForApplicationsDocumentRepository {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         deadline: true,
-        document: { select: { date: true, html: true, pdfId: true } },
+        document: { select: { date: true, html: true, pdfId: true, signatory: true } },
         id: true,
         publishedOn: true,
         status: true,
+        targetPositions: { select: { position: true, precision: true }, where: { profiled: true } },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
@@ -63,6 +68,7 @@ export class CallForApplicationsDocumentRepository {
       call: {
         deadline: DateOnly.fromOptionalUtcDate(call.deadline),
         id: call.id,
+        profiledPositions: call.targetPositions,
         publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
         status: call.status,
         type: call.type,
@@ -70,6 +76,7 @@ export class CallForApplicationsDocumentRepository {
       document: document && {
         date: DateOnly.fromUtcDate(document.date),
         html: document.html,
+        signatory: document.signatory,
         status: documentStatusOf(document.pdfId),
       },
     });
@@ -97,15 +104,19 @@ export class CallForApplicationsDocumentRepository {
   }
 
   private async persistGenerated(message: CallForApplicationsDocumentGenerated) {
-    await this.updateCallDates(message);
+    await this.updateCall(message);
     await this.db.tx.callForApplicationsDocument.create({
-      data: { callId: message.id, date: message.metadata.date.toDate() },
+      data: {
+        callId: message.id,
+        date: message.metadata.date.toDate(),
+        signatory: message.metadata.signatory,
+      },
     });
     await this.journal('DOCUMENT_GENERATED', message);
   }
 
   private async persistUpdated(message: CallForApplicationsDocumentUpdated) {
-    await this.updateCallDates(message);
+    await this.updateCall(message);
     const previous = await this.db.tx.callForApplicationsDocument.findUnique({
       select: {
         pdf: { select: { id: true, path: true } },
@@ -119,6 +130,7 @@ export class CallForApplicationsDocumentRepository {
         // a text edited or generated again catches up with its call while a kept one stays behind
         ...(message.html !== undefined && { outdated: false }),
         pdfId: null,
+        signatory: message.metadata.signatory,
       },
       where: { callId: message.id },
     });
@@ -138,7 +150,7 @@ export class CallForApplicationsDocumentRepository {
     await this.journal('DOCUMENT_VALIDATED', message);
   }
 
-  private async updateCallDates(
+  private async updateCall(
     message: CallForApplicationsDocumentGenerated | CallForApplicationsDocumentUpdated,
   ) {
     // a deletion may have gone first since the call was read
@@ -150,11 +162,30 @@ export class CallForApplicationsDocumentRepository {
       where: { id: message.id },
     });
     if (count === 0) throw new NotFoundException();
+
+    const changed = message.metadata.profiledPositions.flatMap(({ position, precision }) =>
+      precision !== null && message.precisions.some((change) => change.position === position)
+        ? [{ position, precision }]
+        : [],
+    );
+    if (changed.length > 0)
+      await this.db.tx.$queryRawTyped(
+        updateCallForApplicationsPrecisionsRawQuery(
+          message.id,
+          changed.map(({ position }) => position),
+          changed.map(({ precision }) => precision),
+        ),
+      );
   }
 
   private async journal(
     action: CallForApplicationsAction,
-    message: { authorId: string; fields?: readonly CallForApplicationsChangedField[]; id: string },
+    message: {
+      authorId: string;
+      fields?: readonly CallForApplicationsChangedField[];
+      id: string;
+      precisions?: readonly PrecisionChange[];
+    },
   ) {
     await this.db.tx.callForApplicationsChange.create({
       data: {
@@ -162,6 +193,13 @@ export class CallForApplicationsDocumentRepository {
         at: this.clock.now(),
         authorId: message.authorId,
         callId: message.id,
+        changedPositions: {
+          create: (message.precisions ?? []).map(({ change, position }) => ({
+            field: 'POSITION_PRECISION' as const,
+            fieldChange: change,
+            position,
+          })),
+        },
         fields: {
           create: (message.fields ?? []).map(({ change, dateAfter, dateBefore, field }) => ({
             dateAfter: dateAfter?.toDate() ?? null,

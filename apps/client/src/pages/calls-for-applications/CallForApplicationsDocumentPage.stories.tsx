@@ -7,13 +7,23 @@ import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixt
 import { PageStory } from '@/shared/storybook/PageStory';
 import { STORY_AUTHORS } from '@/shared/storybook/story-users';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { FoundCallForApplicationsDocumentDto, FoundCallForApplicationsDto } from '@api/types';
+import type {
+  FoundCallForApplicationsDocumentDto,
+  FoundCallForApplicationsDto,
+  FoundCallForApplicationsFormDto,
+} from '@api/types';
 
 import { CallForApplicationsDocumentPage } from './CallForApplicationsDocumentPage';
 import { CallForApplicationsDocumentTextPage } from './CallForApplicationsDocumentTextPage';
 
 const CALL_ID = 'call-1';
-const CALLS = ['GENERAL', 'SPECIFIC_ONE_POST', 'SPECIFIC_SEVERAL_POSTS'] as const;
+const CALLS = [
+  'GENERAL',
+  'SPECIFIC_ONE_POST',
+  'SPECIFIC_SEVERAL_POSTS',
+  'COURT_OF_CASSATION',
+  'COURT_OF_CASSATION_PROFILED',
+] as const;
 const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
@@ -31,12 +41,15 @@ const GENERAL: FoundCallForApplicationsDto = {
     deadline: { day: 15, month: 1, year: 2027 },
     deletionRefusal: null,
     document: { status: STATUSES.DRAFT, summary: 'Document en brouillon', typeChangeDiscardsText: false },
+    documentMetadataRequired: true,
     guidelinesAdaptations: [],
+    guidelinesAdaptedPositions: [],
     history: [],
     id: CALL_ID,
     lastUpdate: null,
     profiledPositions: [],
     publishedOn: { day: 7, month: 12, year: 2026 },
+    guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -46,6 +59,7 @@ const GENERAL: FoundCallForApplicationsDto = {
   },
   heading: 'Appel à candidatures général',
   period: { id: 'ONGOING', label: 'En cours' },
+  signatories: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
@@ -80,7 +94,64 @@ function specificOf(
   };
 }
 
+const AUDITORS: FoundCallForApplicationsDto['call']['targetPositions'] = [
+  { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+  { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+];
+const REFERENDARY_COUNSELLOR = { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' } as const;
+
+function courtOfCassationOf(
+  call: Pick<
+    FoundCallForApplicationsDto['call'],
+    'guidelinesAdaptedPositions' | 'profiledPositions' | 'targetPositions'
+  >,
+  title: string,
+): FoundCallForApplicationsDto {
+  return {
+    ...GENERAL,
+    call: {
+      ...GENERAL.call,
+      ...call,
+      targetLabel: title,
+      type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
+    },
+    heading: 'Appel à candidatures de la Cour de cassation',
+    signatories: [
+      { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
+      {
+        id: 'DEPUTY_PRESIDENT_SIEGE',
+        label: 'Président suppléant de la formation du siège : Paul MARTIN',
+      },
+    ],
+    title,
+  };
+}
+
 const FOUND = {
+  COURT_OF_CASSATION: courtOfCassationOf(
+    {
+      guidelinesAdaptedPositions: AUDITORS,
+      profiledPositions: [],
+      targetPositions: AUDITORS,
+    },
+    'Auditeur 2e grade et auditeur 1er grade',
+  ),
+  COURT_OF_CASSATION_PROFILED: courtOfCassationOf(
+    {
+      guidelinesAdaptedPositions: [],
+      profiledPositions: [
+        {
+          position: REFERENDARY_COUNSELLOR,
+          precision:
+            'affecté au secrétariat général de la première présidence de la Cour de cassation, en qualité de secrétaire général adjoint',
+          precisionLabel: 'Précision du poste profilé de conseiller référendaire',
+        },
+      ],
+      targetPositions: [REFERENDARY_COUNSELLOR],
+    },
+    'Conseiller référendaire',
+  ),
   GENERAL,
   SPECIFIC_ONE_POST: specificOf(
     { guidelinesAdaptations: [], targetCourts: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
@@ -112,7 +183,7 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
     canDelete: !validated,
     canEdit: true,
     canValidate: args.canValidate && !validated,
-    date: { day: 2, month: 12, year: 2026 },
+    date: { day: 3, month: 12, year: 2026 },
     headings: [
       { label: 'Date limite', level: 2 },
       { label: 'Signature', level: 3 },
@@ -120,11 +191,12 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedDates: ['date', 'deadline'],
+    printedFields: ['date', 'deadline', 'signatory'],
+    signatory: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
-      generated: { at: '2026-12-02T09:12:00.000Z', by: STORY_AUTHORS.sg },
-      updated: args.isEdited ? { at: '2026-12-02T10:40:00.000Z', by: STORY_AUTHORS.sg } : null,
+      generated: { at: '2026-12-03T09:12:00.000Z', by: STORY_AUTHORS.sg },
+      updated: args.isEdited ? { at: '2026-12-03T10:40:00.000Z', by: STORY_AUTHORS.sg } : null,
       validated: validated ? { ...DOCUMENT_VALIDATION, at: '2026-12-03T14:05:00.000Z' } : null,
     },
   };
@@ -162,7 +234,7 @@ const meta = {
     call: {
       control: 'inline-radio',
       description:
-        "L'appel général ou un appel spécifique à un poste ou à plusieurs. Avec plusieurs postes l'adaptation des lignes directrices vise les tribunaux judiciaires.",
+        "Le type d'appel et ses postes. Avec plusieurs postes l'appel spécifique adapte les lignes directrices pour les tribunaux judiciaires. L'appel profilé de la Cour de cassation précise les fonctions du poste.",
       options: CALLS,
     },
     canValidate: {
@@ -183,6 +255,11 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
+      http.get('*/api/calls-for-applications/v1/form', () =>
+        HttpResponse.json({
+          positionPrecisionMaxLength: 500,
+        } satisfies Partial<FoundCallForApplicationsFormDto>),
+      ),
       http.get(`*/api/calls-for-applications/v1/${CALL_ID}`, () => HttpResponse.json(FOUND[args.call])),
       http.get(`*/api/calls-for-applications/v1/${CALL_ID}/document.html`, () =>
         HttpResponse.html(callForApplicationsDocument(args.call)),
@@ -209,7 +286,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique accorde son texte au nombre de postes et de juridictions.",
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes.",
       },
     },
     layout: 'fullscreen',

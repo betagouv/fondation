@@ -256,7 +256,11 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
       <div className="fr-container fr-pt-4v fr-pb-8v grid gap-6 lg:grid-cols-2">
         <CallForApplicationsTargets call={call} />
         <CallForApplicationsCard title={<FormattedMessage defaultMessage="Documents" />}>
-          <CallForApplicationsDocumentSection call={call} name={props.found.heading} />
+          <CallForApplicationsDocumentSection
+            call={call}
+            name={props.found.heading}
+            signatories={props.found.signatories}
+          />
         </CallForApplicationsCard>
         <CallForApplicationsCard
           className="lg:col-span-2"

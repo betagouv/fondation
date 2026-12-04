@@ -42,7 +42,9 @@ export class CallForApplicationsRepository {
         publishedOn: true,
         status: true,
         targetCourts: { select: { adaptsGuidelines: true, courtId: true } },
-        targetPositions: { select: { position: true, precision: true, profiled: true } },
+        targetPositions: {
+          select: { adaptsGuidelines: true, position: true, precision: true, profiled: true },
+        },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id },
@@ -60,6 +62,9 @@ export class CallForApplicationsRepository {
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ courtId }) => courtId),
+      guidelinesAdaptedPositions: call.targetPositions
+        .filter(({ adaptsGuidelines }) => adaptsGuidelines)
+        .map(({ position }) => position),
       // a withdrawn one included
       hasApplications: _count.applications > 0,
       profiledPositions: call.targetPositions
@@ -164,6 +169,11 @@ export class CallForApplicationsRepository {
             fieldChange,
             position: item,
           })),
+          ...itemChangesOf(message.adaptedPositions).map(({ fieldChange, item }) => ({
+            field: 'GUIDELINES_ADAPTATION' as const,
+            fieldChange,
+            position: item,
+          })),
           ...message.precisions.map(({ change, position }) => ({
             field: 'POSITION_PRECISION' as const,
             fieldChange: change,
@@ -235,7 +245,12 @@ function targetCourtsOf(metadata: CallForApplicationsCreated['metadata']) {
 function targetPositionsOf(metadata: CallForApplicationsCreated['metadata']) {
   return metadata.targetPositions.map((position) => {
     const profiled = metadata.profiledPositions.find((item) => item.position === position);
-    return { position, precision: profiled?.precision ?? null, profiled: profiled !== undefined };
+    return {
+      adaptsGuidelines: metadata.guidelinesAdaptedPositions.includes(position),
+      position,
+      precision: profiled?.precision ?? null,
+      profiled: profiled !== undefined,
+    };
   });
 }
 

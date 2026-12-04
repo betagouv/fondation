@@ -49,12 +49,15 @@ const FOUND: FoundCallForApplicationsDto = {
     deadline: null,
     deletionRefusal: null,
     document: null,
+    documentMetadataRequired: false,
     guidelinesAdaptations: [AUCH],
+    guidelinesAdaptedPositions: [],
     history: [CREATION],
     id: 'call-1',
     lastUpdate: null,
     profiledPositions: [],
     publishedOn: null,
+    guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [AUCH, CAHORS],
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
@@ -64,6 +67,7 @@ const FOUND: FoundCallForApplicationsDto = {
   },
   heading: 'Appel à candidatures spécifique',
   period: { id: 'PAST', label: 'Passé' },
+  signatories: [],
   title: 'Président de tribunal judiciaire',
 };
 
@@ -205,6 +209,7 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
+        guidelinesAdaptedPositions: [],
         targetCourts: [],
         targetLabel: "Cours d'appel et tribunaux judiciaires",
         type: { id: 'GENERAL', label: 'Général' },
@@ -270,6 +275,7 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
+        guidelinesAdaptedPositions: [],
         profiledPositions: [
           {
             position: COUNSELLOR,
@@ -377,7 +383,13 @@ describe('CallForApplicationsDetailsPage', () => {
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(`${DETAILS}/document`));
     expect(generate).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: { date: '2026-12-02', deadline: '2027-01-15', publishedOn: '2026-12-07' },
+        body: {
+          date: '2026-12-02',
+          deadline: '2027-01-15',
+          precisions: [],
+          publishedOn: '2026-12-07',
+          signatory: null,
+        },
       }),
     );
     vi.useRealTimers();
@@ -393,6 +405,7 @@ describe('CallForApplicationsDetailsPage', () => {
           summary: 'Document validé par le SG',
           typeChangeDiscardsText: false,
         },
+        documentMetadataRequired: true,
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
@@ -495,11 +508,13 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
+        canGenerateDocument: true,
         document: {
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: 'Document en brouillon',
           typeChangeDiscardsText: false,
         },
+        documentMetadataRequired: true,
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(
@@ -520,6 +535,7 @@ describe('CallForApplicationsDetailsPage', () => {
           summary: 'Document en brouillon',
           typeChangeDiscardsText: false,
         },
+        documentMetadataRequired: true,
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({

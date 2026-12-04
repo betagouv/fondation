@@ -83,12 +83,15 @@ const SAVED = {
   deadline: null,
   deletionRefusal: null,
   document: null,
+  documentMetadataRequired: false,
   guidelinesAdaptations: [],
+  guidelinesAdaptedPositions: [],
   history: [],
   id: 'call-1',
   lastUpdate: null,
   profiledPositions: [],
   publishedOn: null,
+  guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
@@ -156,6 +159,7 @@ describe('CallForApplicationsModal', () => {
           comment: null,
           deadline: null,
           guidelinesAdaptations: [],
+          guidelinesAdaptedPositions: [],
           profiledPositions: [],
           publishedOn: null,
           targetCourts: [],
@@ -217,6 +221,7 @@ describe('CallForApplicationsModal', () => {
           comment: 'Postes vacants et créés',
           deadline: '2027-01-15',
           guidelinesAdaptations: [],
+          guidelinesAdaptedPositions: [],
           profiledPositions: [],
           publishedOn: '2026-12-01',
           targetCourts: [],
@@ -435,6 +440,7 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
+      guidelinesAdaptedPositions: [],
       targetCourts: [agen, auch],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -460,6 +466,7 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
+      guidelinesAdaptedPositions: [],
       targetCourts: [auch],
       targetLabel: "Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -562,6 +569,64 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
+  it('adapts the guidelines for a position picked and drops the adaptation of a position unchecked', async () => {
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await user.click(screen.getByRole('checkbox', { name: 'Premier président' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Auditeur 1er grade' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Conseiller lignes directrices de gestion adaptées' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Auditeur 1er grade lignes directrices de gestion adaptées' }),
+    );
+    await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE'],
+          targetPositions: ['FIRST_PRESIDENT', 'AUDITOR_FIRST_GRADE'],
+        }),
+      }),
+    );
+  });
+
+  it('opens a call on the positions it adapts the guidelines for and saves one no longer adapted', async () => {
+    const update = vi
+      .spyOn($api.callsForApplications, 'updateCallForApplications')
+      .mockResolvedValue({ data: undefined } as never);
+    const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
+    renderModal({
+      ...SAVED,
+      guidelinesAdaptedPositions: [counsellor],
+      targetLabel: 'Conseiller',
+      targetPositions: [counsellor],
+      type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
+    });
+
+    const user = userEvent.setup();
+    const adapted = await screen.findByRole('button', {
+      name: 'Conseiller lignes directrices de gestion adaptées',
+    });
+
+    expect(adapted).toHaveAttribute('aria-pressed', 'true');
+    await user.click(adapted);
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ guidelinesAdaptedPositions: [] }) }),
+    );
+  });
+
   it('opens a call on the positions it profiles and saves one no longer profiled', async () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
@@ -595,6 +660,39 @@ describe('CallForApplicationsModal', () => {
       expect.objectContaining({ body: expect.objectContaining({ profiledPositions: [] }) }),
     );
   });
+
+  it.each([true, false])(
+    'requires the dates and each precision only while the document prints them: %s',
+    async (documentMetadataRequired) => {
+      const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
+      renderModal({
+        ...SAVED,
+        documentMetadataRequired,
+        profiledPositions: [
+          {
+            position: counsellor,
+            precision: null,
+            precisionLabel: 'Précision du poste profilé de conseiller',
+          },
+        ],
+        targetLabel: 'Conseiller',
+        targetPositions: [counsellor],
+        type: { id: 'CCASS', label: 'Cour de cassation' },
+        typeInSentence: 'de la Cour de cassation',
+      });
+      const fields = [
+        await screen.findByRole('textbox', { name: /^Précision du poste ?Conseiller/ }),
+        screen.getByLabelText(/Date de publication/),
+        screen.getByLabelText(/Date limite/),
+      ];
+
+      expect(fields.map((field) => field.hasAttribute('required'))).toEqual([
+        documentMetadataRequired,
+        documentMetadataRequired,
+        documentMetadataRequired,
+      ]);
+    },
+  );
 
   it('gives back the precision of a position profiled again after a click by mistake', async () => {
     renderModal();
