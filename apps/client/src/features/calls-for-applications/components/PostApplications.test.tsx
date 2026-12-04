@@ -64,7 +64,7 @@ function foundApplication() {
     data: {
       attachment: null,
       contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-      magistrat: { id: 'magistrat-1', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+      magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
       magistratStatus: ACTIVE.magistratStatus,
       modifiedOn: null,
       priorProfession: null,

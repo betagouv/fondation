@@ -59,7 +59,7 @@ test.describe('Applications E2E', () => {
     expect(data).toEqual({
       attachment: { name: 'Curriculum vitæ.pdf' },
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
-      magistrat: { id: zola.id, name: 'ZOLA Emile' },
+      magistrat: { name: 'ZOLA Emile' },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
       modifiedOn: { day: 5, month: 12, year: 2026 },
       priorProfession: {

@@ -3874,7 +3874,6 @@ export type ListedApplicationsDto = {
 
 export type FoundApplicationDto = {
     magistrat: {
-        id: string;
         name: string;
     };
     magistratStatus: {
