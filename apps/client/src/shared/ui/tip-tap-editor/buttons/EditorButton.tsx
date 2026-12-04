@@ -8,7 +8,7 @@ import { useMarkPriority } from '../hooks/useMarkPriority';
 type EditorButtonProps = {
   attributes?: Record<string, unknown>;
   disabled: boolean;
-  /** what the button toggles: a screen reader then tells whether the selection already holds it */
+  /** only for a button that toggles a format: a screen reader then tells whether it is pressed */
   mark?: string;
   onClick: () => void;
   style?: CSSProperties;
@@ -31,7 +31,7 @@ export function EditorButton(props: EditorButtonProps) {
 
   const common = {
     disabled: isBlurred || disabled,
-    nativeButtonProps: { 'aria-pressed': isPressed },
+    nativeButtonProps: { 'aria-pressed': isPressed ?? undefined },
     onClick,
     priority: markPriority,
     size: 'small',

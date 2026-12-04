@@ -144,7 +144,6 @@ describe('CallForApplicationsDocumentTextPage', () => {
     await user.click(screen.getByRole('button', { name: 'Signature' }));
 
     expect(screen.getByRole('heading', { level: 3, name: 'M. Paul MARTIN' })).toBeInTheDocument();
-    // a screen reader tells the line is already a signature
     expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'true');
   });
 
