@@ -5,6 +5,7 @@ import { generatePath } from 'react-router';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
+  FoundApplicationDto,
   FoundCallForApplicationsDto,
   FoundCallForApplicationsFormDto,
   ListedApplicationsDto,
@@ -212,7 +213,48 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
   },
 ];
 
+const FOUND_APPLICATIONS = {
+  COMPLETE: {
+    magistrat: { id: 'magistrat-1', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    status: { id: 'ACTIVE', label: 'Actif' },
+    submittedOn: { day: 2, month: 12, year: 2026 },
+    modifiedOn: { day: 4, month: 12, year: 2026 },
+    withdrawnOn: null,
+    contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
+    spouse: { profession: 'Avocate', workplace: 'Barreau de Toulouse' },
+    relatedMagistrats: [
+      { firstName: 'Paul', lastName: 'Martin', relationship: 'Beau-frère' },
+      {
+        firstName: 'Claire',
+        lastName: 'Gauthier',
+        relationship: 'Sœur, juge au tribunal judiciaire de Cahors',
+      },
+    ],
+    priorProfession: {
+      profession: 'Greffière',
+      workplace: "Tribunal judiciaire d'Auch",
+      endedOn: { day: 31, month: 8, year: 2010 },
+    },
+    attachment: { name: 'Curriculum vitae.pdf' },
+  },
+  NOTHING_DECLARED: {
+    magistrat: { id: 'magistrat-2', name: 'MARTIN Paul' },
+    magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+    status: { id: 'INACTIVE', label: 'Inactif' },
+    submittedOn: { day: 1, month: 12, year: 2026 },
+    modifiedOn: null,
+    withdrawnOn: { day: 3, month: 12, year: 2026 },
+    contact: { email: 'paul.martin@example.fr', phone: '+33 5 61 00 00 00' },
+    spouse: null,
+    relatedMagistrats: [],
+    priorProfession: null,
+    attachment: null,
+  },
+} satisfies Record<string, FoundApplicationDto>;
+
 type StoryArgs = {
+  application: keyof typeof FOUND_APPLICATIONS | 'NOT_FOUND';
   applications: 'NONE' | 'SEVERAL';
   canChange: boolean;
   canDelete: boolean;
@@ -244,6 +286,7 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 
 const meta = {
   args: {
+    application: 'COMPLETE',
     applications: 'SEVERAL',
     canChange: true,
     canDelete: true,
@@ -259,6 +302,12 @@ const meta = {
     updated: true,
   },
   argTypes: {
+    application: {
+      control: 'inline-radio',
+      description:
+        'La candidature ouverte par « Voir la candidature », la même quelle que soit la ligne : complète et modifiée depuis son dépôt, retirée sans rien de déclaré, ou introuvable.',
+      options: ['COMPLETE', 'NOTHING_DECLARED', 'NOT_FOUND'],
+    },
     applications: {
       control: 'inline-radio',
       description:
@@ -406,6 +455,11 @@ const meta = {
           totalCount: items.length,
         });
       }),
+      http.get('*/api/calls-for-applications/v1/:callId/applications/:applicationId', () =>
+        args.application === 'NOT_FOUND'
+          ? new HttpResponse(null, { status: 404 })
+          : HttpResponse.json<FoundApplicationDto>(FOUND_APPLICATIONS[args.application]),
+      ),
     );
   },
   component: CallForApplicationsDetailsPageStory,
@@ -413,7 +467,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
       },
     },
     layout: 'fullscreen',

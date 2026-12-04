@@ -1,4 +1,4 @@
-import Badge from '@codegouvfr/react-dsfr/Badge';
+import Button from '@codegouvfr/react-dsfr/Button';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -11,14 +11,13 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import { type PostApplication, usePostApplicationsQuery } from '@queries/calls-for-applications.queries';
 
+import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
+import { APPLICATION_SIDE_PANEL_ID } from './ApplicationSidePanel';
+
 const h = createColumnHelper<PostApplication>();
 
-function ApplicationStatusBadge(props: Pick<PostApplication, 'status' | 'withdrawnOn'>) {
-  const badge = (
-    <Badge as="span" noIcon severity={props.status.id === 'ACTIVE' ? 'success' : undefined} small>
-      {props.status.label}
-    </Badge>
-  );
+function ApplicationStatusCell(props: Pick<PostApplication, 'status' | 'withdrawnOn'>) {
+  const badge = <ApplicationStatusBadge status={props.status} />;
   if (!props.withdrawnOn) return badge;
 
   return (
@@ -36,7 +35,8 @@ function ApplicationStatusBadge(props: Pick<PostApplication, 'status' | 'withdra
   );
 }
 
-function usePostApplicationsColumns() {
+/** @warning onOpen must stay stable: the columns are built again when it changes */
+function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
   const { formatMessage } = useIntl();
 
   return useMemo(
@@ -58,12 +58,7 @@ function usePostApplicationsColumns() {
                 {getValue()}
               </Link>
             </span>
-            {/* a verified status is the usual case: only the one to check stands out */}
-            {row.original.magistratStatus.id === 'UNVERIFIED' && (
-              <Badge as="span" noIcon severity="warning" small>
-                {row.original.magistratStatus.label}
-              </Badge>
-            )}
+            <UnverifiedMagistratBadge magistratStatus={row.original.magistratStatus} />
           </div>
         ),
         header: formatMessage({ defaultMessage: 'Magistrat' }),
@@ -90,18 +85,46 @@ function usePostApplicationsColumns() {
       }),
       h.accessor('status', {
         cell: ({ getValue, row }) => (
-          <ApplicationStatusBadge status={getValue()} withdrawnOn={row.original.withdrawnOn} />
+          <ApplicationStatusCell status={getValue()} withdrawnOn={row.original.withdrawnOn} />
         ),
         header: formatMessage({ defaultMessage: 'Statut' }),
         id: 'status',
         size: 120,
       }),
+      h.display({
+        cell: ({ row }) => (
+          <Button
+            // a click on another row while the panel is open moves it rather than closing it
+            aria-controls={APPLICATION_SIDE_PANEL_ID}
+            nativeButtonProps={{
+              'aria-label': formatMessage(
+                { defaultMessage: 'Voir la candidature de {name}' },
+                { name: row.original.magistrat.name },
+              ),
+            }}
+            onClick={() => onOpen(row.original.id)}
+            priority="tertiary no outline"
+            size="small"
+          >
+            <FormattedMessage defaultMessage="Voir la candidature" />
+          </Button>
+        ),
+        header: formatMessage({ defaultMessage: 'Actions' }),
+        id: 'actions',
+        size: 180,
+      }),
     ],
-    [formatMessage],
+    [formatMessage, onOpen],
   );
 }
 
-export function PostApplicationsTable(props: { callId: string; postId: string; postLabel: string }) {
+export function PostApplicationsTable(props: {
+  callId: string;
+  /** @warning must stay stable: the columns are built again when it changes */
+  onOpenApplication: (applicationId: string) => void;
+  postId: string;
+  postLabel: string;
+}) {
   const { formatMessage } = useIntl();
   const {
     data,
@@ -118,7 +141,7 @@ export function PostApplicationsTable(props: { callId: string; postId: string; p
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
   const table = useReactTable({
-    columns: usePostApplicationsColumns(),
+    columns: usePostApplicationsColumns(props.onOpenApplication),
     data: useMemo(() => data?.items ?? [], [data]),
     enableSorting: false,
     getCoreRowModel: getCoreRowModel(),

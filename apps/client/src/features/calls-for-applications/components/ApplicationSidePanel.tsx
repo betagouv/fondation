@@ -1,0 +1,209 @@
+import { type ReactNode, useId } from 'react';
+import { FormattedMessage } from 'react-intl';
+
+import { LoadFailure } from '@/shared/ui/load-failure';
+import { SidePanel } from '@/shared/ui/side-panel';
+import { formatDateOnly } from '@/utils/date-only.util';
+import { isNotFound } from '@/utils/http-exception';
+import type { FoundApplicationDto } from '@api/types';
+import { useApplicationQuery } from '@queries/calls-for-applications.queries';
+
+import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
+
+export const APPLICATION_SIDE_PANEL_ID = 'application-side-panel';
+const APPLICATION_TITLE_ID = 'application-side-panel-title';
+
+/** what the magistrat typed on the website of the CSM, as they typed it */
+export function ApplicationSidePanel(props: {
+  applicationId: string | null;
+  callId: string;
+  onClose: () => void;
+}) {
+  return (
+    <SidePanel
+      ariaLabelledBy={APPLICATION_TITLE_ID}
+      id={APPLICATION_SIDE_PANEL_ID}
+      onClose={props.onClose}
+      open={!!props.applicationId}
+    >
+      {props.applicationId && (
+        <ApplicationSidePanelContent applicationId={props.applicationId} callId={props.callId} />
+      )}
+    </SidePanel>
+  );
+}
+
+function ApplicationSidePanelContent(props: { applicationId: string; callId: string }) {
+  const { data, error, isFetching, refetch } = useApplicationQuery(props);
+
+  if (!data) {
+    // a link kept from an application since gone, or from another call
+    if (isNotFound(error))
+      return <ApplicationHeading title={<FormattedMessage defaultMessage="Candidature introuvable" />} />;
+
+    return (
+      <div className="flex flex-col gap-8">
+        <ApplicationHeading title={<FormattedMessage defaultMessage="Candidature" />} />
+        {error && (
+          <LoadFailure
+            isRetrying={isFetching}
+            message={<FormattedMessage defaultMessage="La candidature n'a pas pu être chargée" />}
+            onRetry={() => void refetch()}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <ApplicationHeading title={data.magistrat.name}>
+        <div className="flex flex-wrap gap-2">
+          <ApplicationStatusBadge status={data.status} />
+          <UnverifiedMagistratBadge magistratStatus={data.magistratStatus} />
+        </div>
+        <ApplicationDates application={data} />
+      </ApplicationHeading>
+
+      <ApplicationSection
+        title={<FormattedMessage defaultMessage="Coordonnées saisies sur le site du CSM" />}
+      >
+        <ApplicationFields
+          fields={[
+            [<FormattedMessage defaultMessage="Courriel" key="email" />, data.contact.email],
+            [<FormattedMessage defaultMessage="Téléphone" key="phone" />, data.contact.phone],
+          ]}
+        />
+      </ApplicationSection>
+
+      <ApplicationSection title={<FormattedMessage defaultMessage="Conjoint" />}>
+        {data.spouse ? (
+          <ApplicationFields
+            fields={[
+              [<FormattedMessage defaultMessage="Profession" key="profession" />, data.spouse.profession],
+              [<FormattedMessage defaultMessage="Lieu d'exercice" key="workplace" />, data.spouse.workplace],
+            ]}
+          />
+        ) : (
+          <NothingDeclared>
+            <FormattedMessage defaultMessage="Aucun conjoint déclaré" />
+          </NothingDeclared>
+        )}
+      </ApplicationSection>
+
+      <ApplicationSection title={<FormattedMessage defaultMessage="Magistrats parents ou alliés" />}>
+        {data.relatedMagistrats.length > 0 ? (
+          <ul className="fr-m-0 fr-p-0 flex list-none flex-col gap-3">
+            {data.relatedMagistrats.map((related, index) => (
+              <li className="fr-p-0" key={index}>
+                <span className="block font-medium">
+                  {related.lastName} {related.firstName}
+                </span>
+                <span className="block text-sm text-(--text-mention-grey)">{related.relationship}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <NothingDeclared>
+            <FormattedMessage defaultMessage="Aucun magistrat parent ou allié déclaré" />
+          </NothingDeclared>
+        )}
+      </ApplicationSection>
+
+      <ApplicationSection title={<FormattedMessage defaultMessage="Profession antérieure" />}>
+        {data.priorProfession ? (
+          <ApplicationFields
+            fields={[
+              [
+                <FormattedMessage defaultMessage="Profession" key="profession" />,
+                data.priorProfession.profession,
+              ],
+              [
+                <FormattedMessage defaultMessage="Lieu d'exercice" key="workplace" />,
+                data.priorProfession.workplace,
+              ],
+              [
+                <FormattedMessage defaultMessage="Date de fin" key="endedOn" />,
+                formatDateOnly(data.priorProfession.endedOn),
+              ],
+            ]}
+          />
+        ) : (
+          <NothingDeclared>
+            <FormattedMessage defaultMessage="Aucune profession antérieure déclarée" />
+          </NothingDeclared>
+        )}
+      </ApplicationSection>
+    </div>
+  );
+}
+
+function ApplicationHeading(props: { children?: ReactNode; title: ReactNode }) {
+  return (
+    <div className="-mx-8 -mt-8 flex flex-col gap-3 bg-(--background-alt-blue-france) px-8 py-6">
+      <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id={APPLICATION_TITLE_ID}>
+        {props.title}
+      </h2>
+      {props.children}
+    </div>
+  );
+}
+
+function ApplicationDates(props: { application: FoundApplicationDto }) {
+  const { modifiedOn, submittedOn, withdrawnOn } = props.application;
+
+  return (
+    <p className="fr-mb-0 flex flex-col text-sm">
+      <span>
+        <FormattedMessage defaultMessage="Déposée le {date}" values={{ date: formatDateOnly(submittedOn) }} />
+      </span>
+      {modifiedOn && (
+        <span>
+          <FormattedMessage
+            defaultMessage="Modifiée le {date}"
+            values={{ date: formatDateOnly(modifiedOn) }}
+          />
+        </span>
+      )}
+      {withdrawnOn && (
+        <span>
+          <FormattedMessage
+            defaultMessage="Retirée le {date}"
+            values={{ date: formatDateOnly(withdrawnOn) }}
+          />
+        </span>
+      )}
+    </p>
+  );
+}
+
+function ApplicationSection(props: { children: ReactNode; title: ReactNode }) {
+  const titleId = useId();
+
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)" id={titleId}>
+        {props.title}
+      </h3>
+      {props.children}
+    </section>
+  );
+}
+
+/** typed by the magistrat: shown as is, neither formatted nor turned into links */
+function ApplicationFields(props: { fields: [label: ReactNode, value: string][] }) {
+  return (
+    <dl className="m-0 flex flex-col gap-3">
+      {props.fields.map(([label, value], index) => (
+        <div key={index}>
+          <dt className="text-sm text-(--text-mention-grey)">{label}</dt>
+          <dd className="m-0 p-0 font-medium break-words whitespace-pre-line">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function NothingDeclared(props: { children: ReactNode }) {
+  return <p className="fr-mb-0 text-sm text-(--text-mention-grey)">{props.children}</p>;
+}
