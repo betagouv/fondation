@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
@@ -61,6 +61,7 @@ function renderPostApplications(searchParams = '') {
       </QueryClientProvider>
     </IntlProvider>,
   );
+  return client;
 }
 
 describe('PostApplications', () => {
@@ -85,6 +86,22 @@ describe('PostApplications', () => {
         query: expect.objectContaining({ postId: 'TJ  GRASSE' }),
       }),
     );
+  });
+
+  it('keeps the posts and the applications loaded when a refresh of the posts fails', async () => {
+    const load = posts([NICE, GRASSE]);
+    applications([ACTIVE]);
+    const client = renderPostApplications('?poste=TJ++GRASSE');
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+
+    load.mockRejectedValue(new Error('refresh failed'));
+    await act(() => client.refetchQueries());
+
+    expect(screen.getByRole('combobox', { name: 'Poste' })).toHaveValue(
+      'Président – Tribunal judiciaire de Grasse',
+    );
+    expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+    expect(screen.queryByText(/n'ont pas pu être chargés/)).not.toBeInTheDocument();
   });
 
   it('asks for a post before listing applications', async () => {

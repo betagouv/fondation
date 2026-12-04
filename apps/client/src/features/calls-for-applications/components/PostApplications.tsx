@@ -64,7 +64,8 @@ export function PostApplications(props: { callId: string }) {
   // an address can name a post the call no longer has: nothing is chosen then
   const selected = posts.length === 1 ? posts[0]! : (posts.find((post) => post.id === postId) ?? null);
 
-  if (isError) {
+  // a failed refresh keeps the posts already loaded
+  if (isError && !data) {
     return (
       <p className="fr-mb-0 text-sm text-(--text-default-error)">
         <FormattedMessage defaultMessage="Les postes de l'appel n'ont pas pu être chargés. Réessayez plus tard." />
