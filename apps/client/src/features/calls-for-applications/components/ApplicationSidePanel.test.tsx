@@ -1,14 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
+import { saveBlob } from '@/utils/file.utils';
 import { httpAssert } from '@/utils/http-exception';
 import * as $api from '@api/sdk';
 import type { FoundApplicationDto } from '@api/types';
 
 import { ApplicationSidePanel } from './ApplicationSidePanel';
+
+vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn() }) }));
+vi.mock('@/utils/file.utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/file.utils')>()),
+  saveBlob: vi.fn(),
+}));
 
 const COMPLETE: FoundApplicationDto = {
   magistrat: { id: 'magistrat-1', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
@@ -107,6 +115,34 @@ describe('ApplicationSidePanel', () => {
     expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
     expect(screen.getByText('Modifiée le 04/12/2026')).toBeInTheDocument();
     expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
+  });
+
+  it('downloads the attachment under the name the application gives it', async () => {
+    application(COMPLETE);
+    const file = new Blob(['%PDF']);
+    const download = vi
+      .spyOn($api.callsForApplications, 'findApplicationAttachment')
+      .mockResolvedValue({ data: file, response: new Response() } as never);
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    expect(download).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        parseAs: 'blob',
+        path: { applicationId: 'application-1', callId: 'call-1' },
+      }),
+    );
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'Curriculum vitae.pdf');
+  });
+
+  it('offers no download for an application without attachment', async () => {
+    application({ ...COMPLETE, attachment: null });
+    renderPanel();
+
+    await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+    expect(screen.queryByRole('button', { name: /Curriculum vitae/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pièce jointe' })).not.toBeInTheDocument();
   });
 
   it('says an application the call does not hold is not found', async () => {
