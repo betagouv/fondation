@@ -20,6 +20,7 @@ export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
  */
 export function targetedPostsOf(
   call: {
+    guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
     targetCourts: readonly TargetedCourt[];
     targetPositions: readonly CourtOfCassationPosition[];
     type: CallForApplicationsType;
@@ -41,6 +42,12 @@ export function targetedPostsOf(
       id: court.codejur,
       label: targetCourtOf(court).label,
     })),
-    positions: pick === 'POSITIONS' ? sortedByHierarchy(call.targetPositions).map(targetPositionOf) : [],
+    positions:
+      pick === 'POSITIONS'
+        ? sortedByHierarchy(call.targetPositions).map((position) => ({
+            ...targetPositionOf(position),
+            adaptsGuidelines: call.guidelinesAdaptedPositions.includes(position),
+          }))
+        : [],
   };
 }

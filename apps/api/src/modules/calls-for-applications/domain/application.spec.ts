@@ -26,6 +26,7 @@ const TODAY = new DateOnly(2026, 12, 5);
 
 const SPECIFIC_CALL: CallForCandidates = {
   deadline: new DateOnly(2026, 12, 31),
+  guidelinesAdaptedPositions: [],
   openCourts: [],
   publishedOn: new DateOnly(2026, 12, 1),
   status: 'PUBLISHED',

@@ -3954,6 +3954,10 @@ export type ListedPublishedCallsForApplicationsDto = {
              * the positions of the Cour de cassation a `CCASS` call targets, none for another call
              */
             positions: Array<{
+                /**
+                 * whether the call waives, for this position, the time on the current post the management guidelines ask
+                 */
+                adaptsGuidelines: boolean;
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
             }>;
