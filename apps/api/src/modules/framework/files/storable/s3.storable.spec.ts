@@ -1,4 +1,6 @@
 // oxlint-disable typescript/unbound-method
+import { Readable } from 'node:stream';
+
 import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
@@ -103,6 +105,40 @@ describe('S3Storage', () => {
         byteSize: 0,
       });
       expect(logger.error).toHaveBeenCalledWith(expect.stringContaining(object.id), error);
+    });
+
+    it('fails a content that fails midway, once the upload has aborted its parts', async () => {
+      let abortParts!: () => void;
+      const partsAborted = new Promise<void>((resolve) => (abortParts = resolve));
+      vi.mocked(Upload).mockImplementation(function (options) {
+        return {
+          // as the SDK: reads the body, and aborts the parts it sent once the body fails
+          done: async () => {
+            try {
+              for await (const _chunk of options.params.Body as Readable);
+            } catch (error) {
+              await partsAborted;
+              throw error;
+            }
+          },
+        } as never;
+      });
+      const content = new Readable({ read: noop });
+      content.push(Buffer.from('%PDF-1.7\n'));
+      const settled = vi.fn();
+
+      const put = storage.put([{ ...object, content }]).then(settled);
+      content.destroy(new Error('the client went away'));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const settledBeforeAbort = settled.mock.calls.length > 0;
+      abortParts();
+      await vi.waitFor(() => expect(settled).toHaveBeenCalled(), { timeout: 1_000 });
+      await put;
+
+      expect({ settledBeforeAbort, success: settled.mock.calls[0]?.[0].success }).toEqual({
+        settledBeforeAbort: false,
+        success: false,
+      });
     });
 
     it('does not call s3 when rolling back without any uploaded object', async () => {
