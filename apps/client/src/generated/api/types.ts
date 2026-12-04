@@ -3803,6 +3803,48 @@ export type FoundCallForApplicationsDto = {
     title: string;
 };
 
+export type ListedApplicationsDto = {
+    items: Array<{
+        id: string;
+        magistrat: {
+            id: string;
+            lolfiId: string;
+            name: string;
+        };
+        magistratStatus: {
+            id: 'VERIFIED' | 'UNVERIFIED';
+            label: string;
+        };
+        modifiedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        status: {
+            id: 'ACTIVE' | 'INACTIVE';
+            label: string;
+        };
+        submittedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        withdrawnOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
 export type ListedCallForApplicationsPostsDto = {
     /**
      * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
@@ -7918,6 +7960,40 @@ export type FindCallForApplicationsFormResponses = {
 
 export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
 
+export type ListApplicationsData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query: {
+        postId: string;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/calls-for-applications/v1/{callId}/applications';
+};
+
+export type ListApplicationsResponses = {
+    200: ListedApplicationsDto;
+};
+
+export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
+
+export type ListCallForApplicationsPostsData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/posts';
+};
+
+export type ListCallForApplicationsPostsResponses = {
+    200: ListedCallForApplicationsPostsDto;
+};
+
+export type ListCallForApplicationsPostsResponse = ListCallForApplicationsPostsResponses[keyof ListCallForApplicationsPostsResponses];
+
 export type DeleteCallForApplicationsDocumentData = {
     body?: never;
     path: {
@@ -8037,21 +8113,6 @@ export type ValidateCallForApplicationsDocumentResponses = {
 };
 
 export type ValidateCallForApplicationsDocumentResponse = ValidateCallForApplicationsDocumentResponses[keyof ValidateCallForApplicationsDocumentResponses];
-
-export type ListCallForApplicationsPostsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/posts';
-};
-
-export type ListCallForApplicationsPostsResponses = {
-    200: ListedCallForApplicationsPostsDto;
-};
-
-export type ListCallForApplicationsPostsResponse = ListCallForApplicationsPostsResponses[keyof ListCallForApplicationsPostsResponses];
 
 export type ListPublishedCallsForApplicationsData = {
     body?: never;
