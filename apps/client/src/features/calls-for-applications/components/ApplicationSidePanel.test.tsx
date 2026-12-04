@@ -207,7 +207,7 @@ describe('ApplicationSidePanel', () => {
     );
   });
 
-  it('keeps the focus in the panel when the attachment being downloaded disappears, and tells the download failed', async () => {
+  it('keeps the focus in the panel when the attachment being downloaded disappears, and tells the magistrat removed it', async () => {
     vi.spyOn($api.callsForApplications, 'findApplication')
       .mockResolvedValueOnce({ data: COMPLETE } as never)
       .mockResolvedValue({ data: { ...COMPLETE, attachment: null } } as never);
@@ -221,8 +221,50 @@ describe('ApplicationSidePanel', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 2, name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveFocus(),
     );
-    expect(errorToast).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ title: 'Le téléchargement de "Curriculum vitae.pdf" a échoué' }),
+    expect(errorToast).toHaveBeenCalledExactlyOnceWith({
+      description: '"Curriculum vitae.pdf" ne fait plus partie de sa candidature.',
+      title: 'Le magistrat a retiré sa pièce jointe',
+    });
+  });
+
+  it('tells the magistrat removed the attachment even when its button is gone before the download ends', async () => {
+    const { promise: lastReload, resolve } = Promise.withResolvers<unknown>();
+    vi.spyOn($api.callsForApplications, 'findApplication')
+      .mockResolvedValueOnce({ data: COMPLETE } as never)
+      .mockResolvedValueOnce({ data: { ...COMPLETE, attachment: null } } as never)
+      .mockReturnValue(lastReload as never);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Pièce jointe' })).not.toBeInTheDocument(),
+    );
+    resolve({ data: { ...COMPLETE, attachment: null } });
+
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ title: 'Le magistrat a retiré sa pièce jointe' }),
+      ),
+    );
+  });
+
+  it('sends to the support an attachment the application still has but the server cannot find', async () => {
+    application(COMPLETE);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenCalledExactlyOnceWith({
+        description: 'La pièce jointe est introuvable. Prévenez le support (code 404).',
+        title: 'Le téléchargement de "Curriculum vitae.pdf" a échoué',
+      }),
     );
   });
 

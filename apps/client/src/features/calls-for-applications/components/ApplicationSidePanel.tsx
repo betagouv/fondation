@@ -1,14 +1,16 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { SidePanel } from '@/shared/ui/side-panel';
+import { useToasts } from '@/shared/ui/toast';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { isNotFound } from '@/utils/http-exception';
 import type { FoundApplicationDto } from '@api/types';
 import {
+  ApplicationAttachmentRemovedError,
   useApplicationQuery,
   useDownloadApplicationAttachmentMutation,
 } from '@queries/calls-for-applications.queries';
@@ -164,6 +166,22 @@ function useFocusTitleWhenAttachmentRemoved(hasAttachment: boolean) {
 function ApplicationAttachmentButton(props: { applicationId: string; callId: string; name: string }) {
   const download = useDownloadApplicationAttachmentMutation();
   const notifyFailure = useAttachmentFailureToast();
+  const { formatMessage } = useIntl();
+  const toasts = useToasts();
+
+  // only a file lost in storage is for the support
+  function notifyDownloadFailure(error: unknown) {
+    if (!(error instanceof ApplicationAttachmentRemovedError))
+      return notifyFailure('download', props.name, error);
+
+    toasts.error({
+      description: formatMessage(
+        { defaultMessage: '"{name}" ne fait plus partie de sa candidature.' },
+        { name: props.name },
+      ),
+      title: formatMessage({ defaultMessage: 'Le magistrat a retiré sa pièce jointe' }),
+    });
+  }
 
   // aria-disabled rather than disabled: a disabled button loses the focus, which then falls out of the panel
   return (
@@ -174,7 +192,8 @@ function ApplicationAttachmentButton(props: { applicationId: string; callId: str
       nativeButtonProps={download.isPending ? { 'aria-disabled': true } : undefined}
       onClick={() => {
         if (download.isPending) return;
-        download.mutate(props, { onError: (error) => notifyFailure('download', props.name, error) });
+        // the promise rather than the onError of mutate, which TanStack skips once the attachment and its button are gone
+        download.mutateAsync(props).catch(notifyDownloadFailure);
       }}
       priority="tertiary"
       size="small"
