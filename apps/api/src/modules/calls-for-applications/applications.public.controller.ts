@@ -130,13 +130,17 @@ export class ApplicationsPublicController {
       `The content of the file, ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes (100 MiB) at most, with or without a ` +
       '`Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application ' +
       'that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, ' +
-      'to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again',
+      'to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; ' +
+      'and it deletes a file no application cites 7 days after its reception, after which an application citing ' +
+      'it is refused (`MISSING_ATTACHMENT`) until the file is sent again',
     schema: { format: 'binary', type: 'string' },
   })
   @ApiNoContentResponse({
     description:
       'Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first ' +
-      'content it received, without reading nor comparing the new one',
+      'content it received, without reading nor comparing the new one. Its `Content-Type` and its ' +
+      '`Content-Length` are checked before, even then: a file sent again in another format or over the limit is ' +
+      'refused (415 or 413)',
   })
   @ApiBadRequestResponse({ description: 'The identifier is not a UUID', type: InvalidApplicationDto })
   @ZodResponse<any>({

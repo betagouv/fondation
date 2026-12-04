@@ -124,8 +124,9 @@ export class SendApplicationRefusedDto extends createZodDto(
           'Paris). Never for a withdrawal\n' +
           '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
           'a new deposit takes a new identifier\n' +
-          '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites: send the ' +
-          'file, then the application again. Checked last, once the other refusals are ruled out, and never for an ' +
+          '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted ' +
+          'it since, no application citing it 7 days after its reception (proposed): send the file, then the ' +
+          'application again. Checked last, once the other refusals are ruled out, and never for an ' +
           'ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored ' +
           'with the file the application already had, if any',
       }),

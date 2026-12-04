@@ -3529,7 +3529,7 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
      * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
-     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites: send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
+     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
      */
     error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'MISSING_ATTACHMENT';
 };
@@ -7896,7 +7896,7 @@ export type SendApplicationResponse = SendApplicationResponses[keyof SendApplica
 
 export type SendAttachmentData = {
     /**
-     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again
+     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no application cites 7 days after its reception, after which an application citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again
      */
     body: Blob | File;
     path: {
@@ -7937,7 +7937,7 @@ export type SendAttachmentError = SendAttachmentErrors[keyof SendAttachmentError
 
 export type SendAttachmentResponses = {
     /**
-     * Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one
+     * Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one. Its `Content-Type` and its `Content-Length` are checked before, even then: a file sent again in another format or over the limit is refused (415 or 413)
      */
     204: void;
 };
