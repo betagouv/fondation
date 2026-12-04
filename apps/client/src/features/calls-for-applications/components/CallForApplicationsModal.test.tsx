@@ -234,6 +234,26 @@ describe('CallForApplicationsModal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('warns under the type that another one discards the text of the document edited by hand', async () => {
+    const warning = 'Le texte réécrit du document sera remplacé par le texte généré pour ce type';
+    renderModal({
+      ...SAVED,
+      document: {
+        status: { id: 'DRAFT', label: 'Brouillon' },
+        summary: 'Brouillon',
+        typeChangeDiscardsText: true,
+      },
+    });
+    const user = userEvent.setup();
+    const type = await screen.findByRole('combobox', { name: /Type d'appel/ });
+
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+    await user.selectOptions(type, 'SPECIFIC');
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    await user.selectOptions(type, 'GENERAL');
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+  });
+
   it('saves nothing while the form still holds the values saved', async () => {
     renderModal(SAVED);
     const user = userEvent.setup();

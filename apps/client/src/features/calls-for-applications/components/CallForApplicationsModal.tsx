@@ -5,6 +5,7 @@ import Select from '@codegouvfr/react-dsfr/Select';
 import { useId, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { AlertBanner } from '@/shared/ui/alert-banner';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
@@ -158,6 +159,7 @@ function TargetCourtsFields(props: {
 
 function CallForApplicationsFields(props: {
   draft: Draft;
+  discardsText: boolean;
   form: FoundCallForApplicationsFormDto;
   /** the document of the call prints its dates and its precisions */
   metadataRequired: boolean;
@@ -208,6 +210,15 @@ function CallForApplicationsFields(props: {
               </option>
             ))}
           </Select>
+          {props.discardsText && (
+            <AlertBanner
+              className="fr-mt-2v p-3"
+              message={
+                <FormattedMessage defaultMessage="Le texte réécrit du document sera remplacé par le texte généré pour ce type" />
+              }
+              tone="warning"
+            />
+          )}
         </div>
       </div>
       {type?.targetPick === 'COURTS' && (
@@ -378,6 +389,7 @@ export function CallForApplicationsModal(props: {
             </p>
           )}
           <CallForApplicationsFields
+            discardsText={!!props.edited?.document?.typeChangeDiscardsText && shown.type !== initial.type}
             draft={shown}
             form={form.data}
             metadataRequired={props.edited?.documentMetadataRequired ?? false}

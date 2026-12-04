@@ -18,6 +18,7 @@ import type {
   PrecisionChange,
 } from '../domain/call-for-applications';
 import {
+  documentStatusOf,
   CallForApplicationsDocument,
   CallForApplicationsDocumentDeleted,
   CallForApplicationsDocumentGenerated,
@@ -76,7 +77,7 @@ export class CallForApplicationsDocumentRepository {
         date: DateOnly.fromUtcDate(document.date),
         html: document.html,
         signatory: document.signatory,
-        status: document.pdfId ? 'VALIDATED' : 'DRAFT',
+        status: documentStatusOf(document.pdfId),
       },
     });
   }
@@ -123,11 +124,11 @@ export class CallForApplicationsDocumentRepository {
       where: { callId: message.id },
     });
     await this.db.tx.callForApplicationsDocument.update({
-      // a text edited or generated again catches up with its call
       data: {
         date: message.metadata.date.toDate(),
         html: message.html,
-        outdated: false,
+        // a text edited or generated again catches up with its call while a kept one stays behind
+        ...(message.html !== undefined && { outdated: false }),
         pdfId: null,
         signatory: message.metadata.signatory,
       },

@@ -173,6 +173,7 @@ const DOCUMENT_STATUSES = {
 
 type StoryArgs = {
   canChange: boolean;
+  canDelete: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
@@ -201,6 +202,7 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 const meta = {
   args: {
     canChange: true,
+    canDelete: true,
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
@@ -212,7 +214,11 @@ const meta = {
     updated: true,
   },
   argTypes: {
-    canChange: { control: 'boolean', description: "L'utilisateur peut modifier et supprimer l'appel." },
+    canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
+    canDelete: {
+      control: 'boolean',
+      description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
+    },
     changeNeedsConfirmation: {
       control: 'boolean',
       description: 'Une modification demande une confirmation.',
@@ -259,14 +265,15 @@ const meta = {
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
-                canDelete: args.canChange && args.document !== 'VALIDATED',
+                canDelete: args.canDelete && args.canChange && args.document !== 'VALIDATED',
                 canGenerateDocument: args.document === 'TO_GENERATE',
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },
                 deadline: { day: 15, month: 1, year: 2027 },
-                deletionRefusal:
-                  args.canChange && args.document === 'VALIDATED'
+                deletionRefusal: !args.canDelete
+                  ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
+                  : args.canChange && args.document === 'VALIDATED'
                     ? 'Un appel dont le document est validé ne peut plus être supprimé'
                     : null,
                 document:
@@ -275,6 +282,7 @@ const meta = {
                         status: DOCUMENT_STATUSES[args.document],
                         summary:
                           args.document === 'DRAFT' ? 'Document en brouillon' : 'Document validé par le SG',
+                        typeChangeDiscardsText: false,
                       }
                     : null,
                 documentMetadataRequired: args.document === 'DRAFT' || args.document === 'VALIDATED',

@@ -7,6 +7,7 @@ import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
+import type { SentApplication } from './domain/application';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -16,10 +17,12 @@ import {
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import { ApplicationRepository } from './infrastructure/application.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
+import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import {
   FindCallForApplicationsDocumentQuery,
@@ -46,7 +49,9 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
 @Injectable()
 export class CallsForApplicationsService {
   constructor(
+    private readonly applications: ApplicationRepository,
     private readonly calls: CallForApplicationsRepository,
+    private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
     private readonly documents: CallForApplicationsDocumentRepository,
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
@@ -160,6 +165,21 @@ export class CallsForApplicationsService {
 
   listPublishedCallsForApplications(): Promise<ListedPublishedCallsForApplicationsDto> {
     return this.listPublishedCallsForApplicationsQuery.handle();
+  }
+
+  /** whether the application was stored or ignored, for the request event */
+  @Transactional()
+  async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
+    // before reading the application: of two sendings close together, the second one reads what the first stored
+    await this.calls.lock({ id: sent.callId });
+    const application = await this.applications.find(sent);
+    application.receive(sent, {
+      ...(await this.callsForCandidates.find(sent)),
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
+    await this.applications.persist(application);
+
+    return application.messages.length > 0 ? 'STORED' : 'IGNORED';
   }
 
   @Transactional()

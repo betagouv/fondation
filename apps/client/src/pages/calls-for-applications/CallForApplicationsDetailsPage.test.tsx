@@ -400,7 +400,11 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+        document: {
+          status: { id: 'VALIDATED', label: 'Validé SG' },
+          summary: 'Document validé par le SG',
+          typeChangeDiscardsText: false,
+        },
         documentMetadataRequired: true,
       },
     });
@@ -437,7 +441,11 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+        document: {
+          status: { id: 'VALIDATED', label: 'Validé SG' },
+          summary: 'Document validé par le SG',
+          typeChangeDiscardsText: false,
+        },
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
@@ -455,32 +463,66 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(view).toHaveClass(ACTION_ICONS.details);
   });
 
-  it('brings the focus to the generation once the draft is deleted', async () => {
-    const withDraft = {
+  it.each([
+    { canGenerateDocument: true, focused: () => screen.getByRole('button', { name: 'Générer le document' }) },
+    {
+      canGenerateDocument: false,
+      focused: () => screen.getByText("Le document se génère tant que l'appel est en cours et non publié"),
+    },
+  ])(
+    'brings the focus after the deletion of the draft to what replaces it: generation $canGenerateDocument',
+    async ({ canGenerateDocument, focused }) => {
+      const withDraft = {
+        ...FOUND,
+        call: {
+          ...FOUND.call,
+          canGenerateDocument,
+          document: {
+            status: { id: 'DRAFT', label: 'Brouillon' },
+            summary: 'Document en brouillon',
+            typeChangeDiscardsText: false,
+          },
+        },
+      } as const;
+      vi.spyOn($api.callsForApplications, 'findCallForApplications')
+        .mockResolvedValueOnce({ data: withDraft } as never)
+        .mockResolvedValue({ data: { ...withDraft, call: { ...withDraft.call, document: null } } } as never);
+      vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
+        data: { canDelete: true, pdfUrl: null, trace: { generated: null, updated: null, validated: null } },
+      } as never);
+      vi.spyOn($api.callsForApplications, 'deleteCallForApplicationsDocument').mockResolvedValue({
+        data: undefined,
+      } as never);
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Supprimer ${FOUND.heading}` }));
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+
+      await waitFor(() => expect(focused()).toHaveFocus());
+    },
+  );
+
+  it('says the document could not be loaded instead of tracing it', async () => {
+    found({
       ...FOUND,
       call: {
         ...FOUND.call,
         canGenerateDocument: true,
-        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+        document: {
+          status: { id: 'DRAFT', label: 'Brouillon' },
+          summary: 'Document en brouillon',
+          typeChangeDiscardsText: false,
+        },
         documentMetadataRequired: true,
       },
-    } as const;
-    vi.spyOn($api.callsForApplications, 'findCallForApplications')
-      .mockResolvedValueOnce({ data: withDraft } as never)
-      .mockResolvedValue({ data: { ...withDraft, call: { ...withDraft.call, document: null } } } as never);
-    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
-      data: { canDelete: true, pdfUrl: null, trace: { generated: null, updated: null, validated: null } },
-    } as never);
-    vi.spyOn($api.callsForApplications, 'deleteCallForApplicationsDocument').mockResolvedValue({
-      data: undefined,
-    } as never);
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(
+      new Error('500'),
+    );
     renderPage();
-    const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: `Supprimer ${FOUND.heading}` }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
-
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Générer le document' })).toHaveFocus());
+    expect(await screen.findByRole('alert')).toHaveTextContent("Le document n'a pas pu être chargé");
   });
 
   it('keeps the name of a draft closed until the SG validates it', async () => {
@@ -488,7 +530,11 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+        document: {
+          status: { id: 'DRAFT', label: 'Brouillon' },
+          summary: 'Document en brouillon',
+          typeChangeDiscardsText: false,
+        },
         documentMetadataRequired: true,
       },
     });

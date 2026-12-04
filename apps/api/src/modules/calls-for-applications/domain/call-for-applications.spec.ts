@@ -1,12 +1,15 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
+  CALL_WITH_APPLICATIONS_KEPT,
   CallForApplications,
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
   callForApplicationsHeadingOf,
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
+  CallHasApplications,
+  canDelete,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   deletionRefusalOf,
@@ -21,6 +24,7 @@ import {
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
   targetLabelOf,
+  typeChangeDiscardsText,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
@@ -52,7 +56,13 @@ const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
 function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED') {
-  return CallForApplications.from({ ...metadata, document: null, id: 'call', status });
+  return CallForApplications.from({
+    ...metadata,
+    document: null,
+    hasApplications: false,
+    id: 'call',
+    status,
+  });
 }
 
 describe('CallForApplications', () => {
@@ -148,6 +158,7 @@ describe('CallForApplications', () => {
         ...metadata,
         comment: 'Postes vacants',
         deadline: new DateOnly(2027, 1, 15),
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
       });
@@ -212,19 +223,26 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       },
       {
+        actor: AGENT,
+        changed: { publishedOn: new DateOnly(2026, 12, 8) },
+        documentBackToDraft: false,
+        status: 'UNPUBLISHED',
+      },
+      {
         actor: ADMIN,
         changed: { deadline: new DateOnly(2027, 1, 20) },
         documentBackToDraft: false,
         status: 'PUBLISHED',
       },
     ] as const)(
-      'sends a validated document back to draft unless only the comment changes or the call is published: $changed $status',
+      'sends a validated document back to draft once what it prints changes unless the call is published: $changed $status',
       ({ actor, changed, documentBackToDraft, status }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({
           ...metadata,
           ...dates,
           document: { isEdited: false, status: 'VALIDATED' },
+          hasApplications: false,
           id: 'call',
           status,
         });
@@ -238,14 +256,16 @@ describe('CallForApplications', () => {
     it.each([
       { changed: { deadline: new DateOnly(2027, 1, 20) }, editedText: 'OUTDATED' },
       { changed: { comment: 'Postes vacants' }, editedText: 'KEPT' },
+      { changed: { publishedOn: new DateOnly(2026, 12, 8) }, editedText: 'KEPT' },
     ] as const)(
-      'marks a text edited by hand outdated unless only the comment changes: $changed',
+      'marks a text edited by hand outdated once what it prints changes: $changed',
       ({ changed, editedText }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({
           ...metadata,
           ...dates,
           document: { isEdited: true, status: 'DRAFT' },
+          hasApplications: false,
           id: 'call',
           status: 'UNPUBLISHED',
         });
@@ -262,6 +282,7 @@ describe('CallForApplications', () => {
         ...metadata,
         ...dates,
         document: { isEdited: true, status: 'DRAFT' },
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
       });
@@ -292,6 +313,7 @@ describe('CallForApplications', () => {
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
         document: { isEdited: false, status: 'DRAFT' },
+        hasApplications: false,
         id: 'call',
         publishedOn: new DateOnly(2026, 12, 7),
         status: 'UNPUBLISHED',
@@ -337,7 +359,7 @@ describe('CallForApplications', () => {
     ] as const)(
       'explains a deletion refused to someone who may change the call: $documentStatus $status',
       ({ actor, documentStatus, refusal, status }) => {
-        expect(deletionRefusalOf({ documentStatus, status }, actor)).toBe(refusal);
+        expect(deletionRefusalOf({ documentStatus, hasApplications: false, status }, actor)).toBe(refusal);
       },
     );
   });
@@ -347,6 +369,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...metadata,
         document: { isEdited: false, status: 'VALIDATED' },
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
       });
@@ -372,6 +395,18 @@ describe('CallForApplications', () => {
       call.delete(ADMIN);
 
       expect(call.messages).toEqual([new CallForApplicationsDeleted('admin', 'call')]);
+    });
+
+    it('refuses even an administrator once the call received an application', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        hasApplications: true,
+        document: null,
+        id: 'call',
+        status: 'PUBLISHED',
+      });
+
+      expect(() => call.delete(ADMIN)).toThrow(CallHasApplications);
     });
   });
 
@@ -405,6 +440,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         document: null,
         ...ccass,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
@@ -424,6 +460,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         document: null,
         ...ccass,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetPositions: ['COUNSELLOR'],
@@ -457,6 +494,7 @@ describe('CallForApplications', () => {
         document: null,
         ...ccass,
         guidelinesAdaptedPositions: ['COUNSELLOR'],
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
@@ -512,6 +550,7 @@ describe('CallForApplications', () => {
             ...ccass,
             ...dates,
             document: { isEdited: false, status: 'DRAFT' },
+            hasApplications: false,
             id: 'call',
             profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
             status: 'UNPUBLISHED',
@@ -539,6 +578,35 @@ describe('CallForApplications', () => {
         it('profiles a new position with its precision', () => {
           expect(() => printed().update(profiling(SRI, SRI))).not.toThrow();
         });
+
+        it.each([
+          [
+            'a position',
+            { targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR', 'AUDITOR_FIRST_GRADE'] },
+          ],
+          ['a profiled position', { profiledPositions: [] }],
+          ['a precision', { profiledPositions: [{ position: 'COUNSELLOR', precision: 'Autre précision' }] }],
+          ['an adapted position', { guidelinesAdaptedPositions: ['COUNSELLOR'] }],
+        ] as const)('outdates a text edited by hand once %s changes', (_, changed) => {
+          const call = CallForApplications.from({
+            ...ccass,
+            ...dates,
+            document: { isEdited: true, status: 'DRAFT' },
+            hasApplications: false,
+            id: 'call',
+            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
+            status: 'UNPUBLISHED',
+            targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+          });
+
+          call.update({
+            ...profiling(SRI, null),
+            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
+            ...changed,
+          });
+
+          expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
+        });
       });
 
       it('refuses to profile a position other than an auditor or a counsellor', () => {
@@ -556,6 +624,7 @@ describe('CallForApplications', () => {
         const call = CallForApplications.from({
           document: null,
           ...ccass,
+          hasApplications: false,
           id: 'call',
           profiledPositions: [{ position: 'COUNSELLOR', precision: null }],
           status: 'UNPUBLISHED',
@@ -617,6 +686,7 @@ describe('CallForApplications', () => {
           const call = CallForApplications.from({
             document: null,
             ...ccass,
+            hasApplications: false,
             id: 'call',
             profiledPositions: profiledOf(before),
             status: 'UNPUBLISHED',
@@ -663,6 +733,7 @@ describe('CallForApplications', () => {
         document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['CA  AGEN', 'TJ  AUCH'],
@@ -683,11 +754,33 @@ describe('CallForApplications', () => {
       ]);
     });
 
+    it.each([
+      ['the courts', { guidelinesAdaptations: [], targetCourts: ['TJ  AUCH', 'TJ  CAHORS'] }],
+      ['the adaptation', { guidelinesAdaptations: ['TJ  AUCH'], targetCourts: ['TJ  AUCH'] }],
+    ] as const)('marks a text edited by hand outdated once %s it prints change', (_, changed) => {
+      const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+      const call = CallForApplications.from({
+        ...specific,
+        ...dates,
+        document: { isEdited: true, status: 'DRAFT' },
+        guidelinesAdaptations: [],
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+        targetCourts: ['TJ  AUCH'],
+      });
+
+      call.update({ ...specific, ...dates, ...changed, actor: AGENT });
+
+      expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
+    });
+
     it('drops from the adaptation a court removed from the targets', () => {
       const call = CallForApplications.from({
         document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['CA  AGEN', 'TJ  AUCH'],
@@ -735,6 +828,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         document: null,
         ...specific,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['TSA MAMOUDZOU'],
@@ -761,6 +855,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         document: null,
         ...specific,
+        hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
         targetCourts: ['TJ  AUCH', 'CA  AGEN'],
@@ -801,6 +896,7 @@ describe('the changes of a list of courts', () => {
     const call = CallForApplications.from({
       document: null,
       ...specific,
+      hasApplications: false,
       id: 'call',
       status: 'UNPUBLISHED',
       targetCourts: before,
@@ -920,20 +1016,16 @@ describe('a type of court', () => {
 describe('the title of the page of a call', () => {
   it.each([
     [
-      { targetCourts: [], targetPositions: [], type: 'GENERAL' },
+      { courts: [], targetPositions: [], type: 'GENERAL' },
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { targetCourts: [{ label: 'Tribunal judiciaire de Tarbes' }], targetPositions: [], type: 'SPECIFIC' },
+      { courts: [{ typeJur: 'TJ' }], targetPositions: [], type: 'SPECIFIC' },
       'Président de tribunal judiciaire',
     ],
     [
       {
-        targetCourts: [
-          { label: 'Tribunal judiciaire de Tarbes' },
-          { label: "Cour d'appel de Lyon" },
-          { label: 'Tribunal judiciaire de Grasse' },
-        ],
+        courts: [{ typeJur: 'TJ' }, { typeJur: 'CA' }, { typeJur: 'TJ' }],
         targetPositions: [],
         type: 'SPECIFIC',
       },
@@ -941,25 +1033,18 @@ describe('the title of the page of a call', () => {
     ],
     [
       {
-        targetCourts: [
-          { label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon" },
-          { label: 'Tribunal de première instance de Nouméa' },
-        ],
+        courts: [{ typeJur: 'TSA' }, { typeJur: 'TPI' }],
         targetPositions: [],
         type: 'SPECIFIC',
       },
       "Président de tribunal supérieur d'appel et président de tribunal de première instance",
     ],
     [
-      { targetCourts: [{ label: 'T1234' }], targetPositions: [], type: 'SPECIFIC' },
-      'Président de juridiction',
-    ],
-    [
-      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
+      { courts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
     [
-      { targetCourts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
+      { courts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
   ] as const)('names the positions of %j as %j', (call, title) => {
@@ -971,6 +1056,49 @@ describe('a change of a call', () => {
   it('asks for a confirmation only once the call is published', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('a change of type', () => {
+  it.each([
+    ['a text edited by hand', { isEdited: true }, true],
+    ['a text that follows the call', { isEdited: false }, false],
+    ['no document', null, false],
+  ] as const)('warns before it discards %s', (_text, document, warned) => {
+    expect(typeChangeDiscardsText(document)).toBe(warned);
+  });
+});
+
+describe('the deletion of a call', () => {
+  const unpublished = { documentStatus: null, hasApplications: false, status: 'UNPUBLISHED' } as const;
+  const published = { ...unpublished, status: 'PUBLISHED' } as const;
+
+  it.each([
+    ['an agent', 'an unpublished call', AGENT, unpublished, true],
+    ['an agent', 'a published call', AGENT, published, false],
+    ['an administrator', 'a published call', ADMIN, published, true],
+    [
+      'an administrator',
+      'a call that received an application',
+      ADMIN,
+      { ...unpublished, hasApplications: true },
+      false,
+    ],
+    [
+      'an administrator',
+      'a call whose document is validated',
+      ADMIN,
+      { ...unpublished, documentStatus: 'VALIDATED' },
+      false,
+    ],
+  ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {
+    expect(canDelete(call, actor)).toBe(allowed);
+  });
+
+  it('explains to an agent that a call which received an application stays', () => {
+    expect(deletionRefusalOf({ ...unpublished, hasApplications: true }, AGENT)).toBe(
+      CALL_WITH_APPLICATIONS_KEPT,
+    );
   });
 });
 

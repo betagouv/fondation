@@ -15,7 +15,8 @@ import {
   isVisibleToCandidates,
   periodOf,
 } from '../../domain/call-for-applications-period';
-import { HEAD_FUNCTIONS, targetedPostsOf } from '../../domain/targeted-posts';
+import { HEAD_FUNCTIONS } from '../../domain/call-for-applications-posts';
+import { targetedPostsOf } from '../../domain/targeted-posts';
 import { callForApplicationsTypeSchema, targetPositionSchema } from '../call-for-applications.dto';
 
 import { CALL_SELECT, callOf } from './call-for-applications-item';
@@ -41,13 +42,7 @@ export class ListPublishedCallsForApplicationsQuery {
       orderBy: [{ publishedOn: 'desc' }, { id: 'asc' }],
       select: CALL_SELECT satisfies Prisma.CallForApplicationsSelect,
     });
-    // the call as Fondation shows it, its label included, and the courts it targets with their type for their head
-    const calls = rows
-      .map((row) => ({
-        ...callOf(row),
-        courts: row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
-      }))
-      .filter((call) => isVisibleToCandidates(call, today));
+    const calls = rows.map(callOf).filter((call) => isVisibleToCandidates(call, today));
     const openCourts = calls.some(({ type }) => type === 'GENERAL')
       ? (
           await this.db.tx.jurisdiction.findMany({

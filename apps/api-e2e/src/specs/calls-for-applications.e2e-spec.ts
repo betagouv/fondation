@@ -1,4 +1,7 @@
+import * as crypto from 'node:crypto';
+
 import { test } from '../fixtures.ts';
+import { applications } from '../generated/api/sdk.ts';
 import { jurisdictions } from '../utils/seed.ts';
 
 /** the day in Paris, which the API gives as the creation date */
@@ -345,6 +348,62 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.map(({ id }) => id)).not.toContain(created.id);
+  });
+
+  test('should keep a call for applications that received an application and tell why', async ({
+    admin,
+    agent,
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    await applications.sendApplication({
+      body: {
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'TJ  GRASSE' },
+        status: 'SUBMITTED',
+        submittedAt: '2026-12-03T10:15:00+01:00',
+        changedAt: '2026-12-03T10:15:00+01:00',
+        magistratStatus: 'VERIFIED',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+        spouse: null,
+        relatedMagistrats: [],
+        priorProfession: null,
+        attachment: null,
+      },
+      client: site.http,
+      path: { applicationId: crypto.randomUUID() },
+      throwOnError: true,
+    });
+
+    // the agent may no longer delete a published call either: only the reason given proves the rule on applications
+    const refused = await agent.callsForApplications.deleteCallForApplications({ path: { callId } });
+
+    // an administrator could delete a published call without applications
+    const { data: found } = await admin.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect({
+      canDelete: found.call.canDelete,
+      error: refused.error,
+      status: refused.response?.status,
+    }).toEqual({
+      canDelete: false,
+      error: expect.objectContaining({
+        validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
+      }),
+      status: 409,
+    });
   });
 
   test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {
@@ -950,6 +1009,43 @@ test.describe('Calls for applications E2E', () => {
     expect(documentHtml).toContain('<p>Texte réécrit</p>');
   });
 
+  test('should warn that a change of type would discard the text edited by hand', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call.document?.typeChangeDiscardsText).toBe(true);
+    const { data: listed } = await agent.callsForApplications.listCallsForApplications({
+      query: {
+        limit: 200,
+        period: 'ONGOING',
+        sortBy: 'createdOn',
+        sortDesc: 'true',
+        types: ['GENERAL'],
+        years: ['2099'],
+      },
+      throwOnError: true,
+    });
+    expect(listed.items.find(({ id }) => id === created.id)?.document?.typeChangeDiscardsText).toBe(true);
+  });
+
   test('should generate again a text edited by hand once its call changes type', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
@@ -978,6 +1074,66 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(document).toMatchObject({ isEdited: false, isOutdated: false });
+  });
+
+  test('should keep the last update of the call once its document is generated', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { comment: 'Postes vacants', deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.history.map(({ action }) => action)).toEqual(['DOCUMENT_GENERATED', 'UPDATED', 'CREATED']);
+    expect(data.call.lastUpdate).toEqual({ at: data.call.history[1]?.at, by: data.call.history[1]?.by });
+  });
+
+  test('should stay outdated when its document changes only what it does not print', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-20', publishedOn: '2099-12-02' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ isEdited: true, isOutdated: true });
   });
 
   test('should no longer be outdated once its text follows the call again', async ({ agent, expect }) => {
@@ -1117,7 +1273,12 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(draft).toMatchObject({ canValidate: true, pdfUrl: null, status: { id: 'DRAFT' } });
+    expect(draft).toMatchObject({
+      canValidate: true,
+      pdfUrl: null,
+      status: { id: 'DRAFT' },
+      trace: { updated: { by: { id: agent['@user']!.id } }, validated: null },
+    });
   });
 
   test('should delete a draft document and let the call generate another', async ({ agent, expect }) => {

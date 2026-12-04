@@ -41,6 +41,12 @@ export function DocumentValidatedBanner(props: {
               values={{ ...dateAndTime(validation.at), ...authorship(validation.by) }}
             />
           )}
+          {validation && kind === 'callForApplications' && (
+            <>
+              <br />
+              <FormattedMessage defaultMessage="Vous pouvez l'imprimer et le transmettre au président de formation ou à son suppléant pour signature" />
+            </>
+          )}
           {validation && presentation && ' - '}
           {presentation && (
             <FormattedMessage

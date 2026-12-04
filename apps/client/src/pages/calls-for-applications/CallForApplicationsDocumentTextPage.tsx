@@ -105,7 +105,7 @@ export function CallForApplicationsDocumentTextPage() {
   };
 
   const data = document.data;
-  if (isNotFound(document.error)) return <Navigate replace to={documentPath} />;
+  if (isNotFound(document.error) || isNotFound(html.error)) return <Navigate replace to={documentPath} />;
   if (document.error && !data) throw document.error;
   if (html.error && !html.data) throw html.error;
   if (data && !data.canEdit) return <Navigate replace to={documentPath} />;

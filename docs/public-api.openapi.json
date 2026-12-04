@@ -133,6 +133,64 @@
         "tags": ["Magistrats"]
       }
     },
+    "/api/public/v1/applications/{applicationId}": {
+      "put": {
+        "operationId": "sendApplication",
+        "parameters": [
+          { "name": "applicationId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationDto" } }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way"
+          },
+          "400": {
+            "description": "Two forms, told apart by `error`:\n- `{ error: \"APPLICATION_MISMATCH\" }`: the sending changes the call, the post or the _Magistrat_ of the application\n- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/SendApplicationRefusedDto" },
+                    { "$ref": "#/components/schemas/InvalidApplicationDto" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "404": {
+            "description": "The call or the _Magistrat_ is unknown",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+            }
+          },
+          "409": {
+            "description": "The call no longer takes this application, or the application is withdrawn",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+            }
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Applications"]
+      }
+    },
     "/api/public/v1/calls-for-applications": {
       "get": {
         "operationId": "listPublishedCallsForApplications",
@@ -270,6 +328,46 @@
           }
         },
         "required": ["email"]
+      },
+      "InvalidApplicationDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "message": {
+            "type": "string",
+            "description": "`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier"
+          },
+          "errors": {
+            "description": "For the body only: each field that does not follow its schema",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "path": {
+                  "type": "array",
+                  "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+                }
+              },
+              "required": ["code", "message", "path"],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": ["statusCode", "timestamp", "path", "message"]
       },
       "InvalidMagistratEmailDto": {
         "type": "object",
@@ -482,6 +580,169 @@
           }
         },
         "required": ["items"],
+        "additionalProperties": false
+      },
+      "SendApplicationDto": {
+        "type": "object",
+        "properties": {
+          "callForApplications": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": ["id"],
+            "description": "The call the application came in through: the same at each sending"
+          },
+          "magistrat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": ["id"],
+            "description": "Its identifier in Fondation: its name does not travel, Fondation knows it already"
+          },
+          "target": {
+            "type": "object",
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "description": "The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SUBMITTED", "WITHDRAWN"],
+            "description": "- `SUBMITTED`: a deposit or a change\n- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When the magistrat first deposited it on the site, the same at each sending"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in"
+          },
+          "magistratStatus": {
+            "type": "string",
+            "enum": ["VERIFIED", "UNVERIFIED"],
+            "description": "- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route"
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string", "minLength": 1, "maxLength": 254 },
+              "phone": { "type": "string", "minLength": 1, "maxLength": 30 }
+            },
+            "required": ["email", "phone"],
+            "description": "Typed at the deposit: they can differ from those Fondation knows"
+          },
+          "spouse": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "profession": { "type": "string", "maxLength": 200 },
+                  "workplace": { "type": "string", "maxLength": 200 }
+                },
+                "required": ["profession", "workplace"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a spouse"
+          },
+          "relatedMagistrats": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lastName": { "type": "string", "maxLength": 200 },
+                "firstName": { "type": "string", "maxLength": 200 },
+                "relationship": { "type": "string", "maxLength": 200, "description": "Free text" }
+              },
+              "required": ["lastName", "firstName", "relationship"]
+            },
+            "description": "The magistrats related to the applicant, 20 at most: empty without any"
+          },
+          "priorProfession": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "profession": { "type": "string", "maxLength": 200 },
+                  "workplace": { "type": "string", "maxLength": 200 },
+                  "endedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": ["profession", "workplace", "endedOn"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a prior profession"
+          },
+          "attachment": {
+            "type": "null",
+            "description": "Always `null` until Fondation receives attachments"
+          }
+        },
+        "required": [
+          "callForApplications",
+          "magistrat",
+          "target",
+          "status",
+          "submittedAt",
+          "changedAt",
+          "magistratStatus",
+          "contact",
+          "spouse",
+          "relatedMagistrats",
+          "priorProfession",
+          "attachment"
+        ]
+      },
+      "SendApplicationRefusedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "error": {
+            "type": "string",
+            "enum": [
+              "APPLICATION_MISMATCH",
+              "UNKNOWN_CALL",
+              "UNKNOWN_MAGISTRAT",
+              "UNKNOWN_TARGET",
+              "DEADLINE_PASSED",
+              "APPLICATION_WITHDRAWN"
+            ],
+            "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier"
+          }
+        },
+        "required": ["statusCode", "timestamp", "path", "error"],
         "additionalProperties": false
       }
     },

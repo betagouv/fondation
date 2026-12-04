@@ -15,14 +15,18 @@ import {
 } from '../../../docs/shared/infrastructure/services/renderers/safe-html';
 import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 import type { GenderEnum } from '../../../shared/gender.enum';
-import type { CallForApplicationsType, ProfiledPosition } from '../../domain/call-for-applications';
+import type {
+  CallForApplicationsType,
+  LolfiCourt,
+  ProfiledPosition,
+} from '../../domain/call-for-applications';
 import type { CallForApplicationsSignatory } from '../../domain/call-for-applications-document';
 import {
   courtOfCassationPostsOf,
   postsInSentence,
   targetPostsOf,
 } from '../../domain/call-for-applications-posts';
-import { callForApplicationsRecipients } from '../../domain/call-for-applications-recipients';
+import { CALL_FOR_APPLICATIONS_RECIPIENTS } from '../../domain/call-for-applications-recipients';
 
 type Signatory = {
   displayTitle: string | null;
@@ -32,7 +36,7 @@ type Signatory = {
   title: CallForApplicationsSignatory;
 };
 
-type Court = { label: string };
+type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
 type Context = {
   date: DateOnly;
@@ -136,7 +140,7 @@ function opening(ctx: Context): SafeHtml {
     <p>
       ${sender(ctx.signatory, ctx.presidentGender)},<br />à<br />
       ${SafeHtml.join(
-        callForApplicationsRecipients().map((recipient) => html`${recipient}`),
+        CALL_FOR_APPLICATIONS_RECIPIENTS.map((recipient) => html`${recipient}`),
         '<br />',
       )}
     </p>

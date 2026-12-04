@@ -209,12 +209,33 @@ describe('callForApplicationsHistoryChangesOf', () => {
 });
 
 describe('lastUpdateOf', () => {
-  it('gives the latest change when it updated the call', () => {
-    const update = { action: 'UPDATED', at: '2026-11-25' } as const;
-    expect(lastUpdateOf([update, { action: 'CREATED', at: '2026-11-20' }])).toBe(update);
+  const CREATED = { action: 'CREATED', fields: [] } as const;
+  const UPDATED = { action: 'UPDATED', fields: [{ field: 'COMMENT' }] } as const;
+
+  it('gives the latest update of the call', () => {
+    expect(lastUpdateOf([UPDATED, CREATED])).toBe(UPDATED);
+  });
+
+  it('keeps the update of the call once its document is generated then validated', () => {
+    const generated = { action: 'DOCUMENT_GENERATED', fields: [] } as const;
+    const validated = { action: 'DOCUMENT_VALIDATED', fields: [] } as const;
+    expect(lastUpdateOf([validated, generated, UPDATED, CREATED])).toBe(UPDATED);
+  });
+
+  it('keeps the update of the call once only the date or the text of its document changes', () => {
+    const document = {
+      action: 'DOCUMENT_UPDATED',
+      fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }],
+    } as const;
+    expect(lastUpdateOf([document, UPDATED])).toBe(UPDATED);
+  });
+
+  it('gives the change of the document that moved the dates of the call', () => {
+    const document = { action: 'DOCUMENT_UPDATED', fields: [{ field: 'DEADLINE' }] } as const;
+    expect(lastUpdateOf([document, UPDATED])).toBe(document);
   });
 
   it('gives nothing for a call only created', () => {
-    expect(lastUpdateOf([{ action: 'CREATED', at: '2026-11-20' }])).toBeNull();
+    expect(lastUpdateOf([CREATED])).toBeNull();
   });
 });

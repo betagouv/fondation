@@ -248,7 +248,11 @@ describe('CallsForApplicationsTable', () => {
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
       deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
-      document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+      document: {
+        status: { id: 'VALIDATED', label: 'Validé SG' },
+        summary: 'Document validé par le SG',
+        typeChangeDiscardsText: false,
+      },
       documentMetadataRequired: true,
       guidelinesAdaptations: [],
       guidelinesAdaptedPositions: [],

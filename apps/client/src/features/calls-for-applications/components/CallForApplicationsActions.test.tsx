@@ -72,6 +72,15 @@ describe('CallForApplicationsActions', () => {
     ]);
   });
 
+  it('offers no deletion of a call the user may still change but no longer delete', () => {
+    renderActions({ ...CALL, canDelete: false });
+
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      "Voir l'historique de l'appel à candidatures",
+      "Modifier l'appel à candidatures",
+    ]);
+  });
+
   it('asks for a confirmation before changing a published call', async () => {
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockReturnValue(
       new Promise(() => {}) as never,

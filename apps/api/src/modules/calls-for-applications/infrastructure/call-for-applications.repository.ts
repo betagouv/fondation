@@ -16,7 +16,9 @@ import {
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
   CallForApplicationsUpdated,
+  CallHasApplications,
 } from '../domain/call-for-applications';
+import { documentStatusOf } from '../domain/call-for-applications-document';
 
 @Injectable()
 export class CallForApplicationsRepository {
@@ -32,6 +34,7 @@ export class CallForApplicationsRepository {
     await this.db.tx.$queryRawTyped(lockCallForApplicationsRawQuery(id));
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
+        _count: { select: { applications: true } },
         comment: true,
         deadline: true,
         document: { select: { html: true, pdfId: true } },
@@ -47,13 +50,14 @@ export class CallForApplicationsRepository {
       where: { id },
     });
     if (!call) throw new NotFoundException();
+    const { _count, ...props } = call;
 
     return CallForApplications.from({
-      ...call,
+      ...props,
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       document: call.document && {
         isEdited: call.document.html !== null,
-        status: call.document.pdfId ? 'VALIDATED' : 'DRAFT',
+        status: documentStatusOf(call.document.pdfId),
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -61,6 +65,8 @@ export class CallForApplicationsRepository {
       guidelinesAdaptedPositions: call.targetPositions
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ position }) => position),
+      // a withdrawn one included
+      hasApplications: _count.applications > 0,
       profiledPositions: call.targetPositions
         .filter(({ profiled }) => profiled)
         .map(({ position, precision }) => ({ position, precision })),
@@ -68,6 +74,12 @@ export class CallForApplicationsRepository {
       targetCourts: call.targetCourts.map(({ courtId }) => courtId),
       targetPositions: call.targetPositions.map(({ position }) => position),
     });
+  }
+
+  /** until the transaction ends, the other sendings under the call, its update and its deletion wait */
+  @Transactional(Propagation.Mandatory)
+  async lock({ id }: { id: string }): Promise<void> {
+    await this.db.tx.$queryRawTyped(lockCallForApplicationsRawQuery(id));
   }
 
   @Transactional(Propagation.Mandatory)
@@ -94,8 +106,15 @@ export class CallForApplicationsRepository {
   }
 
   private async persistDeleted(message: CallForApplicationsDeleted) {
-    // another deletion may have gone first since the call was read
-    const { count } = await this.db.tx.callForApplications.deleteMany({ where: { id: message.id } });
+    // since the call was read, another deletion may have gone first, or a sending stored an application
+    // (it held the lock on the call: this deletion waited for it, then the foreign key refuses it)
+    const { count } = await this.db.tx.callForApplications
+      .deleteMany({ where: { id: message.id } })
+      .catch((err: unknown) => {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003')
+          throw new CallHasApplications();
+        throw err;
+      });
     if (count === 0) throw new NotFoundException();
 
     await this.journal('DELETED', message);
@@ -173,6 +192,8 @@ export class CallForApplicationsRepository {
         })),
       },
     });
+    // the trace of the document dates its return to draft
+    if (message.documentBackToDraft) await this.journal('DOCUMENT_UPDATED', message);
   }
 
   private async documentBackToDraft(callId: string) {
