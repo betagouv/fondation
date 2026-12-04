@@ -2,11 +2,13 @@ import Badge from '@codegouvfr/react-dsfr/Badge';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { Link } from 'react-router';
 
 import { DataTable, loadFailureOf } from '@/shared/ui/data-table';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { formatDateOnly } from '@/utils/date-only.util';
+import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import { type PostApplication, usePostApplicationsQuery } from '@queries/calls-for-applications.queries';
 
 const h = createColumnHelper<PostApplication>();
@@ -46,15 +48,23 @@ function usePostApplicationsColumns() {
       }),
       h.accessor('magistrat.name', {
         cell: ({ getValue, row }) => (
-          <span className="flex flex-col items-start gap-1">
-            {getValue()}
+          <div className="flex flex-col items-start gap-1 leading-6">
+            {/* the span keeps the link inline: as a flex item it would draw the DSFR underline under its last line only */}
+            <span>
+              <Link
+                className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone"
+                to={getMagistratDetailsPath({ context: 'sg', magistratId: row.original.magistrat.id })}
+              >
+                {getValue()}
+              </Link>
+            </span>
             {/* a verified status is the usual case: only the one to check stands out */}
             {row.original.magistratStatus.id === 'UNVERIFIED' && (
               <Badge as="span" noIcon severity="warning" small>
                 {row.original.magistratStatus.label}
               </Badge>
             )}
-          </span>
+          </div>
         ),
         header: formatMessage({ defaultMessage: 'Magistrat' }),
         id: 'magistrat',

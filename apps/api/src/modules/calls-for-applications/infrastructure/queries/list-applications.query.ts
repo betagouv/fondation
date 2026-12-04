@@ -33,7 +33,9 @@ export class ListApplicationsQuery {
           select: {
             changedAt: true,
             id: true,
-            magistrat: { select: { externalId: true, firstName: true, lastName: true, marriedName: true } },
+            magistrat: {
+              select: { externalId: true, firstName: true, id: true, lastName: true, marriedName: true },
+            },
             magistratStatus: true,
             status: true,
             submittedAt: true,
@@ -53,6 +55,7 @@ export class ListApplicationsQuery {
         return {
           id: application.id,
           magistrat: {
+            id: application.magistrat.id,
             lolfiId: application.magistrat.externalId,
             name: magistratFullName(application.magistrat),
           },
@@ -73,7 +76,7 @@ export class ListApplicationsQuery {
 export class ListedApplicationsDto extends createPaginatedZodDto(
   z.object({
     id: z.uuid(),
-    magistrat: z.object({ lolfiId: z.string(), name: z.string() }),
+    magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
     /** whether the site checked that the magistrat was active when it deposited the application */
     magistratStatus: z.object({ id: z.enum(APPLICATION_MAGISTRAT_STATUSES), label: z.string() }),
     /** the day of the last change of an active application, null while it is as deposited */

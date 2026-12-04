@@ -75,7 +75,7 @@ test.describe('Applications E2E', () => {
       items: [
         {
           id: withdrawn,
-          magistrat: { lolfiId: martin.externalId, name: 'MARTIN Claire' },
+          magistrat: { id: martin.id, lolfiId: martin.externalId, name: 'MARTIN Claire' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           status: { id: 'INACTIVE', label: 'Inactif' },
@@ -84,7 +84,7 @@ test.describe('Applications E2E', () => {
         },
         {
           id: unverified,
-          magistrat: { lolfiId: abel.externalId, name: 'ABEL Anne' },
+          magistrat: { id: abel.id, lolfiId: abel.externalId, name: 'ABEL Anne' },
           magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
           modifiedOn: null,
           status: { id: 'ACTIVE', label: 'Actif' },
@@ -93,7 +93,7 @@ test.describe('Applications E2E', () => {
         },
         {
           id: changed,
-          magistrat: { lolfiId: zola.externalId, name: 'ZOLA Emile' },
+          magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: { day: 5, month: 12, year: 2026 },
           status: { id: 'ACTIVE', label: 'Actif' },

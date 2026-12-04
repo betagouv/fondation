@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
@@ -30,7 +31,7 @@ const NICE: Post = { applicationCount: 0, id: 'TJ  NICE', label: 'Président –
 
 const ACTIVE: Application = {
   id: 'application-1',
-  magistrat: { lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
   status: { id: 'ACTIVE', label: 'Actif' },
@@ -56,7 +57,9 @@ function renderPostApplications(searchParams = '') {
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory searchParams={searchParams}>
-          <PostApplications callId="call-1" />
+          <MemoryRouter>
+            <PostApplications callId="call-1" />
+          </MemoryRouter>
         </NuqsTestingAdapter>
       </QueryClientProvider>
     </IntlProvider>,
@@ -189,6 +192,8 @@ describe('PostApplications', () => {
     const user = userEvent.setup();
 
     const inactive = (await screen.findByText('Inactif')).closest('[tabindex="0"]');
+    // the link to the magistrat comes first in the row
+    await user.tab();
     await user.tab();
 
     expect(inactive).toHaveFocus();
@@ -202,7 +207,7 @@ describe('PostApplications', () => {
       {
         ...ACTIVE,
         id: 'application-2',
-        magistrat: { lolfiId: '67890', name: 'MARTIN Paul' },
+        magistrat: { id: 'magistrat-2', lolfiId: '67890', name: 'MARTIN Paul' },
         magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
       },
     ]);
@@ -212,6 +217,17 @@ describe('PostApplications', () => {
     expect(unverified).toHaveTextContent('Statut non vérifié');
     expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)').closest('[role="row"]')).not.toHaveTextContent(
       /Statut/,
+    );
+  });
+
+  it('links each applicant to the page of the magistrat', async () => {
+    posts([GRASSE]);
+    applications([ACTIVE]);
+    renderPostApplications();
+
+    expect(await screen.findByRole('link', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/magistrats/magistrat-1',
     );
   });
 
