@@ -13,6 +13,7 @@
     "format:check": "oxfmt --check",
     "start": "tsc -p tsconfig.build.json && dotenvx run -- node dist/main.js",
     "start:e2e": "env -u NODE_V8_COVERAGE tsc -p tsconfig.build.json && dotenvx run -f .env.e2e -f .env -- node dist/main.e2e.js",
+    "cli:e2e": "dotenvx run -f .env.e2e -f .env -- node dist/cli.js",
     "predev": "pnpm prisma:generate",
     "dev": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json -w --preserveWatchOutput & dotenvx run -- node --watch dist/main.js)",
     "start:debug": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json -w --preserveWatchOutput & dotenvx run -- node --inspect --watch dist/main.js)",

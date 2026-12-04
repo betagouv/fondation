@@ -8,6 +8,7 @@ import { Clock } from '../clock';
 import { API_CONFIG_TOKEN, type ApiConfig } from '../config';
 import { Db } from '../database';
 
+import { purgeUncitedAttachmentsBefore } from './application-attachments';
 import { purgeDetachedBefore } from './embedded-screenshots';
 import { Files } from './files';
 
@@ -41,7 +42,14 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
         select: { createdAt: true, id: true, path: true } satisfies Prisma.FileSelect,
         where: {
           agendaPdf: { none: {} },
-          attachedToApplications: { none: {} },
+          attachedToApplications: {
+            none: {
+              OR: [
+                { applications: { some: {} } },
+                { receivedAt: { gt: purgeUncitedAttachmentsBefore(this.clock) } },
+              ],
+            },
+          },
           attachedToNominationFiles: { none: {} },
           attachedToObservationMemberComments: { none: embedding },
           attachedToObservations: { none: {} },

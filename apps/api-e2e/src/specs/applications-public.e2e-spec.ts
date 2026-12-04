@@ -6,6 +6,7 @@ import type { Sql } from 'postgres';
 import { test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
+import { runCli } from '../utils/cli.ts';
 import { objectKeys } from '../utils/storage.ts';
 
 const ATTACHMENTS = 'applications/attachments/';
@@ -567,5 +568,88 @@ test.describe('public applications routes', () => {
       select changed_at, status from nominations_context.application where id = ${applicationId}
     `;
     expect(stored).toEqual([{ changed_at: withdrawnAt, status: 'WITHDRAWN' }]);
+  });
+});
+
+test.describe('purge of the unused files', () => {
+  test('should delete an attachment no application cites 7 days after its reception, and keep the others', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const uncited = crypto.randomUUID();
+    const cited = crypto.randomUUID();
+    const recent = crypto.randomUUID();
+    const ids = [uncited, cited, recent];
+
+    for (const id of ids) {
+      await sendAttachment({ baseUrl, body: makePdf(1_024), id, token: site.token, type: 'application/pdf' });
+    }
+    await applications.sendApplication({
+      body: {
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'TJ  GRASSE' },
+        status: 'SUBMITTED',
+        submittedAt: '2026-12-03T10:15:00+01:00',
+        changedAt: '2026-12-03T10:15:00+01:00',
+        magistratStatus: 'VERIFIED',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+        spouse: null,
+        relatedMagistrats: [],
+        priorProfession: null,
+        attachment: { id: cited, name: 'Curriculum vitae.pdf' },
+      },
+      client: site.http,
+      path: { applicationId: crypto.randomUUID() },
+    });
+    // past the day during which the purge keeps any new file, attached or not
+    await sql`
+      update files_context.files f set created_at = now() - interval '8 days'
+      from nominations_context.application_attachment a
+      where a.file_id = f.id and a.id in ${sql(ids)}
+    `;
+    await sql`
+      update nominations_context.application_attachment
+      set received_at = now() - case when id = ${recent} then interval '6 days' else interval '8 days' end
+      where id in ${sql(ids)}
+    `;
+    const paths = await sql<{ id: string; path: string[] }[]>`
+      select a.id, f.path
+      from nominations_context.application_attachment a join files_context.files f on f.id = a.file_id
+      where a.id in ${sql(ids)}
+    `;
+
+    await runCli('delete-unused-files', '--delete');
+
+    const attachments = await sql<{ id: string }[]>`
+      select id from nominations_context.application_attachment where id in ${sql(ids)}
+    `;
+    const files = await sql<{ name: string }[]>`
+      select name from files_context.files where name in ${sql(ids.map((id) => `${id}.pdf`))}
+    `;
+    const { objects } = await objectKeys(ATTACHMENTS);
+    expect({
+      attachments: attachments.map(({ id }) => id).toSorted(),
+      files: files.map(({ name }) => name).toSorted(),
+      inStorage: paths
+        .filter(({ path }) => objects.includes(path.join('/')))
+        .map(({ id }) => id)
+        .toSorted(),
+    }).toEqual({
+      attachments: [cited, recent].toSorted(),
+      files: [`${cited}.pdf`, `${recent}.pdf`].toSorted(),
+      inStorage: [cited, recent].toSorted(),
+    });
   });
 });
