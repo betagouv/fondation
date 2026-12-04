@@ -19,6 +19,7 @@ import { useUser } from '@queries/auth.queries';
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
+import { PostApplications } from './PostApplications';
 import { PositionPrecision } from './ProfiledPositionBadge';
 import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
 
@@ -83,14 +84,6 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
           <dd className="m-0 p-0 font-medium">{value}</dd>
         </div>
       ))}
-      <div className="ml-auto text-right">
-        <dt className="text-sm text-(--text-mention-grey)">
-          <FormattedMessage defaultMessage="Candidatures" />
-        </dt>
-        <dd className="m-0 p-0 text-sm leading-7 text-(--text-mention-grey)">
-          <FormattedMessage defaultMessage="À venir" />
-        </dd>
-      </div>
     </dl>
   );
 }
@@ -205,14 +198,6 @@ function CallForApplicationsTargets(props: { call: Call }) {
   );
 }
 
-function Upcoming() {
-  return (
-    <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
-      <FormattedMessage defaultMessage="À venir" />
-    </p>
-  );
-}
-
 export function CallForApplicationsDetailsContent(props: { found: FoundCallForApplicationsDto }) {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
@@ -266,7 +251,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           className="lg:col-span-2"
           title={<FormattedMessage defaultMessage="Candidatures reçues" />}
         >
-          <Upcoming />
+          <PostApplications callId={call.id} />
         </CallForApplicationsCard>
       </div>
     </PinnedHeader>

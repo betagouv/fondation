@@ -4,7 +4,12 @@ import { generatePath } from 'react-router';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { FoundCallForApplicationsDto, FoundCallForApplicationsFormDto } from '@api/types';
+import type {
+  FoundCallForApplicationsDto,
+  FoundCallForApplicationsFormDto,
+  ListedApplicationsDto,
+  ListedCallForApplicationsPostsDto,
+} from '@api/types';
 
 import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage';
 
@@ -171,7 +176,44 @@ const DOCUMENT_STATUSES = {
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
 
+const POSTS: ListedCallForApplicationsPostsDto['items'] = [
+  { activeApplicationCount: 2, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
+  { activeApplicationCount: 0, id: 'TJ  CAHORS', label: 'Président – Tribunal judiciaire de Cahors' },
+  { activeApplicationCount: 1, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+];
+
+const APPLICATIONS: ListedApplicationsDto['items'] = [
+  {
+    id: 'application-1',
+    magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    modifiedOn: null,
+    status: { id: 'ACTIVE', label: 'Actif' },
+    submittedOn: { day: 3, month: 12, year: 2026 },
+    withdrawnOn: null,
+  },
+  {
+    id: 'application-2',
+    magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
+    magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+    modifiedOn: { day: 4, month: 12, year: 2026 },
+    status: { id: 'ACTIVE', label: 'Actif' },
+    submittedOn: { day: 2, month: 12, year: 2026 },
+    withdrawnOn: null,
+  },
+  {
+    id: 'application-3',
+    magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    modifiedOn: null,
+    status: { id: 'INACTIVE', label: 'Inactif' },
+    submittedOn: { day: 1, month: 12, year: 2026 },
+    withdrawnOn: { day: 3, month: 12, year: 2026 },
+  },
+];
+
 type StoryArgs = {
+  applications: 'NONE' | 'SEVERAL';
   canChange: boolean;
   canDelete: boolean;
   changeNeedsConfirmation: boolean;
@@ -180,6 +222,7 @@ type StoryArgs = {
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED';
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
+  singlePost: boolean;
   status: Call['status']['id'];
   type: Call['type']['id'];
   updated: boolean;
@@ -201,6 +244,7 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 
 const meta = {
   args: {
+    applications: 'SEVERAL',
     canChange: true,
     canDelete: true,
     changeNeedsConfirmation: false,
@@ -209,11 +253,18 @@ const meta = {
     document: 'TO_GENERATE',
     found: true,
     period: 'ONGOING',
+    singlePost: false,
     status: 'UNPUBLISHED',
     type: 'CCASS',
     updated: true,
   },
   argTypes: {
+    applications: {
+      control: 'inline-radio',
+      description:
+        'Les candidatures reçues pour le poste choisi, les mêmes quel que soit le poste : une active, une au statut non vérifié modifiée depuis son dépôt, une retirée.',
+      options: ['NONE', 'SEVERAL'],
+    },
     canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
     canDelete: {
       control: 'boolean',
@@ -238,6 +289,10 @@ const meta = {
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
+    singlePost: {
+      control: 'boolean',
+      description: "L'appel n'a qu'un poste : ses candidatures s'affichent sans sélecteur.",
+    },
     status: { control: 'inline-radio', options: ['UNPUBLISHED', 'PUBLISHED'] },
     type: { control: 'inline-radio', options: ['GENERAL', 'SPECIFIC', 'CCASS'] },
     updated: { control: 'boolean', description: "L'appel a été modifié après sa création." },
@@ -338,6 +393,19 @@ const meta = {
           : new HttpResponse(null, { status: 404 }),
       ),
       http.delete('*/api/calls-for-applications/v1/:callId', () => new HttpResponse(null, { status: 204 })),
+      http.get('*/api/calls-for-applications/v1/:callId/posts', () =>
+        HttpResponse.json<ListedCallForApplicationsPostsDto>({
+          items: args.singlePost ? POSTS.slice(0, 1) : POSTS,
+        }),
+      ),
+      http.get('*/api/calls-for-applications/v1/:callId/applications', () => {
+        const items = args.applications === 'SEVERAL' ? APPLICATIONS : [];
+        return HttpResponse.json<ListedApplicationsDto>({
+          currentPageIndex: 1,
+          items,
+          totalCount: items.length,
+        });
+      }),
     );
   },
   component: CallForApplicationsDetailsPageStory,
@@ -345,7 +413,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible puis le document de l'appel et les candidatures à venir. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
       },
     },
     layout: 'fullscreen',

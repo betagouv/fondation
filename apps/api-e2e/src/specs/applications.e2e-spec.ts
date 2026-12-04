@@ -1,0 +1,255 @@
+import * as crypto from 'node:crypto';
+
+import { test } from '../fixtures.ts';
+
+test.describe('Applications E2E', () => {
+  test('should list the applications of a post, the latest deposits first, withdrawn and changed ones dated', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const [zola, abel, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
+    const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
+    const [changed, unverified, withdrawn] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+
+    await sendApplication({
+      ...grasse,
+      applicationId: changed,
+      magistrat: { id: zola.id },
+      submittedAt: '2026-12-03T15:00:00+01:00',
+    });
+    await sendApplication({
+      ...grasse,
+      applicationId: changed,
+      changedAt: '2026-12-05T18:42:00+01:00',
+      magistrat: { id: zola.id },
+      submittedAt: '2026-12-03T15:00:00+01:00',
+    });
+    // deposited earlier the same day, listed first by name; a first sending changed after its deposit is not a change
+    await sendApplication({
+      ...grasse,
+      applicationId: unverified,
+      changedAt: '2026-12-03T10:00:00.250+01:00',
+      magistrat: { id: abel.id },
+      magistratStatus: 'UNVERIFIED',
+      submittedAt: '2026-12-03T10:00:00+01:00',
+    });
+    await sendApplication({
+      ...grasse,
+      applicationId: withdrawn,
+      magistrat: { id: martin.id },
+      submittedAt: '2026-12-04T09:00:00+01:00',
+    });
+    await sendApplication({
+      ...grasse,
+      applicationId: withdrawn,
+      changedAt: '2026-12-06T00:30:00+01:00',
+      magistrat: { id: martin.id },
+      status: 'WITHDRAWN',
+      submittedAt: '2026-12-04T09:00:00+01:00',
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: abel.id },
+      target: { id: 'CA  LYON' },
+    });
+
+    const { data } = await agent.callsForApplications.listApplications({
+      path: { callId },
+      query: { postId: 'TJ  GRASSE' },
+      throwOnError: true,
+    });
+    expect({ items: data.items, totalCount: data.totalCount }).toEqual({
+      items: [
+        {
+          id: withdrawn,
+          magistrat: { id: martin.id, lolfiId: martin.externalId, name: 'MARTIN Claire' },
+          magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+          modifiedOn: null,
+          status: { id: 'INACTIVE', label: 'Inactif' },
+          submittedOn: { day: 4, month: 12, year: 2026 },
+          withdrawnOn: { day: 6, month: 12, year: 2026 },
+        },
+        {
+          id: unverified,
+          magistrat: { id: abel.id, lolfiId: abel.externalId, name: 'ABEL Anne' },
+          magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+          modifiedOn: null,
+          status: { id: 'ACTIVE', label: 'Actif' },
+          submittedOn: { day: 3, month: 12, year: 2026 },
+          withdrawnOn: null,
+        },
+        {
+          id: changed,
+          magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
+          magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+          modifiedOn: { day: 5, month: 12, year: 2026 },
+          status: { id: 'ACTIVE', label: 'Actif' },
+          submittedOn: { day: 3, month: 12, year: 2026 },
+          withdrawnOn: null,
+        },
+      ],
+      totalCount: 3,
+    });
+  });
+
+  test('should list the posts of a specific call with their applications, then a court removed from the call since', async ({
+    admin,
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const form = {
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'TJ  TOULON', 'CA  LYON'],
+      type: 'SPECIFIC' as const,
+    };
+    const callId = await publishedCall(form);
+    const [zola, abel, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
+    const withdrawn = crypto.randomUUID();
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      magistrat: { id: abel.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      changedAt: '2026-12-04T10:00:00+01:00',
+      magistrat: { id: abel.id },
+      status: 'WITHDRAWN',
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'CA  LYON' },
+    });
+    await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetCourts: ['TJ  GRASSE', 'TJ  TOULON'] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.items).toEqual([
+      // the withdrawn application of ABEL is not counted
+      { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
+      { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+      { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
+    ]);
+  });
+
+  test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'CA  LYON' },
+    });
+
+    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.items).toContainEqual({
+      activeApplicationCount: 1,
+      id: 'CA  LYON',
+      label: "Premier président – Cour d'appel de Lyon",
+    });
+    expect(data.items).toContainEqual({
+      activeApplicationCount: 0,
+      id: 'TJ  GRASSE',
+      label: 'Président – Tribunal judiciaire de Grasse',
+    });
+    expect(data.items).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
+  });
+
+  test('should list and count the applications to a position of a call of the Cour de cassation', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+      type: 'CCASS',
+    });
+    const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const applicationId of counsellor) {
+      await sendApplication({
+        applicationId,
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'COUNSELLOR' },
+      });
+    }
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'FIRST_PRESIDENT' },
+    });
+
+    const applications = await agent.callsForApplications.listApplications({
+      path: { callId },
+      query: { postId: 'COUNSELLOR' },
+      throwOnError: true,
+    });
+    const posts = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect({
+      applications: applications.data.items.map(({ id }) => id).toSorted(),
+      posts: posts.data.items,
+    }).toEqual({
+      applications: counsellor.toSorted(),
+      posts: [
+        { activeApplicationCount: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        { activeApplicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' },
+      ],
+    });
+  });
+});

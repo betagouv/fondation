@@ -1,5 +1,5 @@
 import { headFunctionOf } from './call-for-applications-posts';
-import { targetedPostsOf } from './targeted-posts';
+import { callPostsOf, targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
 const AUCH = { codejur: 'TJ  AUCH', libelle: 'Tribunal judiciaire d’Auch', typeJur: 'TJ', ville_jur: 'AUCH' };
@@ -77,5 +77,51 @@ describe('targetedPostsOf', () => {
         { adaptsGuidelines: true, id: 'COUNSELLOR', label: expect.any(String) },
       ],
     });
+  });
+});
+
+describe('callPostsOf', () => {
+  const BASTIA = {
+    codejur: 'CA  BASTIA',
+    libelle: 'Cour d’appel de Bastia',
+    typeJur: 'CA',
+    ville_jur: 'BASTIA',
+  };
+
+  it('counts the applications to the head of each open court of a general call, then to a court closed since', () => {
+    const applied = {
+      courts: [
+        { ...AUCH, activeApplicationCount: 2 },
+        { ...BASTIA, activeApplicationCount: 1 },
+      ],
+      positions: [],
+    };
+
+    expect(callPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN], applied)).toEqual([
+      { activeApplicationCount: 0, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+      { activeApplicationCount: 2, id: 'TJ  AUCH', label: 'Président – Tribunal judiciaire d’Auch' },
+      { activeApplicationCount: 1, id: 'CA  BASTIA', label: 'Premier président – Cour d’appel de Bastia' },
+    ]);
+  });
+
+  it('keeps a court closed since whose applications were all withdrawn, so that they stay listed', () => {
+    const applied = { courts: [{ ...BASTIA, activeApplicationCount: 0 }], positions: [] };
+
+    expect(callPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [], applied)).toEqual([
+      { activeApplicationCount: 0, id: 'CA  BASTIA', label: 'Premier président – Cour d’appel de Bastia' },
+    ]);
+  });
+
+  it('counts the applications to each position of a call of the Cour de cassation, then to a position removed since', () => {
+    const call = { ...NO_TARGET, targetPositions: ['COUNSELLOR'] as const, type: 'CCASS' as const };
+    const applied = {
+      courts: [],
+      positions: [{ activeApplicationCount: 3, id: 'FIRST_PRESIDENT' as const }],
+    };
+
+    expect(callPostsOf(call, [AGEN], applied)).toEqual([
+      { activeApplicationCount: 0, id: 'COUNSELLOR', label: 'Conseiller' },
+      { activeApplicationCount: 3, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+    ]);
   });
 });

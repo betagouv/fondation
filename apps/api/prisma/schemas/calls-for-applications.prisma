@@ -216,6 +216,9 @@ model Application {
   priorProfession        String?                              @map("prior_profession")
   priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date
   priorWorkplace         String?                              @map("prior_workplace")
+  // the change of the latest sending that replaced the one Fondation had, a withdrawal included; none while the
+  // application is as Fondation first received it
+  replacedAt             DateTime?                            @map("replaced_at") @db.Timestamp(3)
   spouseProfession       String?                              @map("spouse_profession")
   spouseWorkplace        String?                              @map("spouse_workplace")
   status                 PrismaApplicationStatusEnum
