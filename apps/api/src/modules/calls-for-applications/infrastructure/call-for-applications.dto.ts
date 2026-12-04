@@ -50,7 +50,9 @@ export const callForApplicationsDocumentStatusSchema = z.object({
   label: z.string(),
 });
 export const callForApplicationsSchema = z.object({
+  /** whether the user may update the call */
   canChange: z.boolean(),
+  /** whether the user may delete the call: never once it received an application or its document is validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
@@ -64,6 +66,7 @@ export const callForApplicationsSchema = z.object({
     .object({
       status: callForApplicationsDocumentStatusSchema,
       summary: z.string(),
+      typeChangeDiscardsText: z.boolean(),
     })
     .nullable(),
   /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */

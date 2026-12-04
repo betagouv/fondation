@@ -15,6 +15,7 @@ import {
 import { CLIENT_SELECT, ApiClientRepository } from '../api-client.repository';
 
 const SCOPE_LABELS = {
+  'applications:write': 'Envoyer les candidatures déposées sur le site',
   'calls-for-applications:read': 'Lire les appels à candidatures publiés',
   'magistrats:identification': 'Identifier un magistrat par son adresse professionnelle',
   'magistrats:status': "Relire le statut d'un magistrat",

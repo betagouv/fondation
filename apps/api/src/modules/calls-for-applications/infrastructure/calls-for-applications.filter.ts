@@ -10,6 +10,8 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
+  CALL_WITH_APPLICATIONS_KEPT,
+  CallHasApplications,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   MissingTargetCourt,
@@ -51,6 +53,8 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
             });
+          if (err instanceof CallHasApplications)
+            return new ConflictException({ validationError: CALL_WITH_APPLICATIONS_KEPT });
           if (err instanceof PublishedCallLocked)
             return new ConflictException({
               validationError: 'Seul un administrateur peut modifier ou supprimer un appel publié',

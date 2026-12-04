@@ -30,7 +30,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     createdOn: { day: 20, month: 11, year: 2026 },
     deadline: { day: 15, month: 1, year: 2027 },
     deletionRefusal: null,
-    document: { status: STATUSES.DRAFT, summary: 'Document en brouillon' },
+    document: { status: STATUSES.DRAFT, summary: 'Document en brouillon', typeChangeDiscardsText: false },
     guidelinesAdaptations: [],
     history: [],
     id: CALL_ID,

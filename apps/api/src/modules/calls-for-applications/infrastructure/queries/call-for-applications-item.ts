@@ -25,8 +25,10 @@ import {
   targetCourtOf,
   targetLabelOf,
   targetPositionOf,
+  typeChangeDiscardsText,
 } from '../../domain/call-for-applications';
 import {
+  documentStatusOf,
   callForApplicationsDocumentStatusOf,
   callForApplicationsDocumentSummaryOf,
   canGenerateDocument,
@@ -40,6 +42,7 @@ import {
 import type { callForApplicationsSchema } from '../call-for-applications.dto';
 
 export const CALL_SELECT = {
+  _count: { select: { applications: true } },
   comment: true,
   createdOn: true,
   deadline: true,
@@ -129,7 +132,7 @@ function changedItemsOf(
 }
 
 /** the dates and the targets in the order the domain sorts and filters them */
-export function callOf(row: CallRow) {
+export function callOf({ _count, ...row }: CallRow) {
   const courts = sortedCourts(
     row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
   );
@@ -138,9 +141,11 @@ export function callOf(row: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {
-      status: row.document.pdfId ? ('VALIDATED' as const) : ('DRAFT' as const),
+      status: documentStatusOf(row.document.pdfId),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    // a withdrawn one included
+    hasApplications: _count.applications > 0,
     profiledPositions: sortedByHierarchy(
       row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
     ).map((position) => ({
@@ -162,31 +167,28 @@ export function callDtoOf(command: {
   call: ReturnType<typeof callOf>;
   /** its changes the latest first */
   changes: readonly ChangeRow[];
+  isDocumentEdited: boolean;
   today: DateOnly;
 }): z.infer<typeof callForApplicationsSchema> {
   const { call } = command;
   const lastUpdate = lastUpdateOf(command.changes);
+  const deletable = { ...call, documentStatus: call.document?.status ?? null };
   return {
     canChange: canChange(call, command.actor),
-    canDelete: canDelete(
-      { documentStatus: call.document?.status ?? null, status: call.status },
-      command.actor,
-    ),
+    canDelete: canDelete(deletable, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),
     deadline: call.deadline?.toJson() ?? null,
-    deletionRefusal: deletionRefusalOf(
-      { documentStatus: call.document?.status ?? null, status: call.status },
-      command.actor,
-    ),
+    deletionRefusal: deletionRefusalOf(deletable, command.actor),
     document: call.document && {
       status: callForApplicationsDocumentStatusOf(call.document.status),
       summary: callForApplicationsDocumentSummaryOf(
         call.document.status,
         validatedOnOf(documentTraceOf(command.changes).validated),
       ),
+      typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isDocumentEdited }),
     },
     guidelinesAdaptations: call.guidelinesAdaptations,
     history: command.changes.map((change) => ({

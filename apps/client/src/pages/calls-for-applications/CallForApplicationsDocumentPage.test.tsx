@@ -133,6 +133,11 @@ describe('CallForApplicationsDocumentPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`)));
     expect(validate).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+    expect(
+      screen.getByText(
+        "Vous pouvez l'imprimer et le transmettre au président de formation ou à son suppléant pour signature",
+      ),
+    ).toBeInTheDocument();
   });
 
   it('tells an agent who generated and changed the draft and when', async () => {
@@ -154,7 +159,7 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.queryByRole('button', { name: 'Valider le document' })).not.toBeInTheDocument();
   });
 
-  it('tells who validated the document and when', async () => {
+  it('tells who validated the document and when then that it may be printed for signature', async () => {
     found({
       ...DRAFT,
       canDelete: false,
@@ -169,6 +174,11 @@ describe('CallForApplicationsDocumentPage', () => {
     renderPage();
 
     expect(await screen.findByText(/Validé le 03\/12\/2026 à .+ par Claire DUPONT/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Vous pouvez l'imprimer et le transmettre au président de formation .+ pour signature/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('offers to update a document whose call changed since its text was rewritten', async () => {
@@ -219,10 +229,19 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(await screen.findByText('Erreur')).toBeInTheDocument();
   });
 
-  it('sends a call without document back to its page', async () => {
-    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(notFound());
-    renderPage();
+  it.each([
+    { first: 'findCallForApplicationsDocument', pending: 'findCallForApplicationsDocumentHtml' },
+    { first: 'findCallForApplicationsDocumentHtml', pending: 'findCallForApplicationsDocument' },
+  ] as const)(
+    'sends a call without document back to its page whichever 404 comes first: $first',
+    async ({ first, pending }) => {
+      vi.spyOn($api.callsForApplications, first).mockRejectedValue(notFound());
+      vi.spyOn($api.callsForApplications, pending).mockReturnValue(new Promise(() => {}) as never);
+      renderPage();
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`)));
-  });
+      await waitFor(() =>
+        expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`)),
+      );
+    },
+  );
 });

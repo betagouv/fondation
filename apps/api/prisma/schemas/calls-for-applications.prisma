@@ -8,6 +8,7 @@ model CallForApplications {
   status      PrismaCallForApplicationsStatusEnum @default(UNPUBLISHED)
   type        PrismaCallForApplicationsTypeEnum
 
+  applications    Application[]
   document        CallForApplicationsDocument?
   targetCourts    CallForApplicationsTargetCourt[]
   targetPositions CallForApplicationsTargetPosition[]
@@ -191,5 +192,70 @@ enum PrismaCourtOfCassationPositionEnum {
   REFERENDARY_COUNSELLOR
 
   @@map("court_of_cassation_position_enum")
+  @@schema("nominations_context")
+}
+
+// an application the CSM website sent for one post of a call, in its last version only. Its post is the head of a court
+// or a position of the Cour de cassation, never both. Withdrawn, it is dated by changedAt
+model Application {
+  callId                 String                               @map("call_id") @db.Uuid
+  // the change on the website the application carries: the latest one wins, whatever the order it comes in
+  changedAt              DateTime                             @map("changed_at") @db.Timestamp(3)
+  contactEmail           String                               @map("contact_email")
+  contactPhone           String                               @map("contact_phone")
+  courtId                String?                              @map("court_id")
+  // chosen by the website, the same for the deposit, each change and the withdrawal
+  id                     String                               @id @db.Uuid
+  magistratId            String                               @map("magistrat_id") @db.Uuid
+  magistratStatus        PrismaApplicationMagistratStatusEnum @map("magistrat_status")
+  position               PrismaCourtOfCassationPositionEnum?
+  priorProfession        String?                              @map("prior_profession")
+  priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date
+  priorWorkplace         String?                              @map("prior_workplace")
+  spouseProfession       String?                              @map("spouse_profession")
+  spouseWorkplace        String?                              @map("spouse_workplace")
+  status                 PrismaApplicationStatusEnum
+  submittedAt            DateTime                             @map("submitted_at") @db.Timestamp(3)
+
+  call              CallForApplications           @relation(fields: [callId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  court             Jurisdiction?                 @relation(fields: [courtId], references: [codejur], onDelete: Restrict, onUpdate: NoAction)
+  magistrat         Magistrat                     @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  relatedMagistrats ApplicationRelatedMagistrat[]
+
+  // each listed call counts its applications, and deleting a call checks it has none
+  @@index([callId])
+  @@map("application")
+  @@schema("nominations_context")
+}
+
+enum PrismaApplicationStatusEnum {
+  SUBMITTED
+  WITHDRAWN
+
+  @@map("application_status_enum")
+  @@schema("nominations_context")
+}
+
+// whether the website checked that the magistrat was active when it deposited the application
+enum PrismaApplicationMagistratStatusEnum {
+  UNVERIFIED
+  VERIFIED
+
+  @@map("application_magistrat_status_enum")
+  @@schema("nominations_context")
+}
+
+// the magistrats an applicant names as relatives or in-laws, in the order the website sent them
+model ApplicationRelatedMagistrat {
+  applicationId String @map("application_id") @db.Uuid
+  firstName     String @map("first_name")
+  lastName      String @map("last_name")
+  rank          Int    @db.SmallInt
+  relationship  String
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([applicationId, rank], name: "primaryKey")
+  @@map("application_related_magistrat")
   @@schema("nominations_context")
 }

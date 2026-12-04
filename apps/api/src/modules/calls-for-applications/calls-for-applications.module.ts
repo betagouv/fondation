@@ -2,12 +2,15 @@ import { Module } from '@nestjs/common';
 
 import { ApiClientsModule } from '../api-clients';
 
+import { ApplicationsPublicController } from './applications.public.controller';
 import { CallsForApplicationsController } from './calls-for-applications.controller';
 import { CallsForApplicationsPublicController } from './calls-for-applications.public.controller';
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { ApplicationRepository } from './infrastructure/application.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
+import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/find-call-for-applications-document.query';
 import { FindCallForApplicationsFormQuery } from './infrastructure/queries/find-call-for-applications-form.query';
@@ -17,12 +20,18 @@ import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
 @Module({
-  controllers: [CallsForApplicationsController, CallsForApplicationsPublicController],
+  controllers: [
+    ApplicationsPublicController,
+    CallsForApplicationsController,
+    CallsForApplicationsPublicController,
+  ],
   imports: [ApiClientsModule],
   providers: [
+    ApplicationRepository,
     CallForApplicationsDocumentHtmlFinder,
     CallForApplicationsDocumentRepository,
     CallForApplicationsRepository,
+    CallForCandidatesFinder,
     CallsForApplicationsService,
     FindCallForApplicationsDocumentQuery,
     FindCallForApplicationsFormQuery,

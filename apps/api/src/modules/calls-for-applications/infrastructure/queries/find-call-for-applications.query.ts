@@ -33,10 +33,13 @@ export class FindCallForApplicationsQuery {
       select: CHANGE_SELECT satisfies Prisma.CallForApplicationsChangeSelect,
       where: { callId: query.id },
     });
+    const edited = await this.db.tx.callForApplicationsDocument.count({
+      where: { callId: query.id, html: { not: null } },
+    });
     const call = callOf(row);
     const today = DateOnly.fromInstantInParis(this.clock.now());
     return {
-      call: callDtoOf({ actor: query.actor, call, changes, today }),
+      call: callDtoOf({ actor: query.actor, call, changes, isDocumentEdited: edited > 0, today }),
       heading: callForApplicationsHeadingOf(call.type),
       period: callForApplicationsPeriodOf(periodOf(call, today)),
       title: callForApplicationsTitleOf(call),

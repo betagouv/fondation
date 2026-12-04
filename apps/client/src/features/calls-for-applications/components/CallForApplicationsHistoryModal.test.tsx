@@ -63,6 +63,18 @@ describe('CallForApplicationsHistoryModal', () => {
   it('tells what was done to the document with the dates its generation confirmed', () => {
     renderHistory([
       {
+        action: 'DOCUMENT_UPDATED',
+        at: '2026-12-04T10:00:00.000Z',
+        by: { id: 'paul', name: 'Paul MARTIN' },
+        changes: [],
+      },
+      {
+        action: 'DOCUMENT_UPDATED',
+        at: '2026-12-03T11:00:00.000Z',
+        by: { id: 'paul', name: 'Paul MARTIN' },
+        changes: [{ change: CHANGED, label: 'la date du document', targets: null }],
+      },
+      {
         action: 'DOCUMENT_VALIDATED',
         at: '2026-12-03T10:00:00.000Z',
         by: { id: 'paul', name: 'Paul MARTIN' },
@@ -76,6 +88,8 @@ describe('CallForApplicationsHistoryModal', () => {
       },
     ]);
 
+    expect(screen.getByText('Paul MARTIN a remis le document en brouillon')).toBeInTheDocument();
+    expect(screen.getByText('Paul MARTIN a modifié la date du document')).toBeInTheDocument();
     expect(screen.getByText('Paul MARTIN a validé le document')).toBeInTheDocument();
     expect(
       screen.getByText('Vous avez généré le document et ajouté la date limite du 15/01/2027'),

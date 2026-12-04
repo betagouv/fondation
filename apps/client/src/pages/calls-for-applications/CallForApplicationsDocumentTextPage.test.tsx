@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundCallForApplicationsDocumentDto } from '@api/types';
@@ -139,9 +140,11 @@ describe('CallForApplicationsDocumentTextPage', () => {
     const line = await screen.findByText('M. Paul MARTIN');
     expect(screen.getByRole('button', { name: 'Signature' })).toBeDisabled();
     act(() => line.closest<HTMLElement>('[contenteditable]')?.focus());
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'false');
     await user.click(screen.getByRole('button', { name: 'Signature' }));
 
     expect(screen.getByRole('heading', { level: 3, name: 'M. Paul MARTIN' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Signature' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('offers no heading for a template that styles none', async () => {
@@ -149,6 +152,15 @@ describe('CallForApplicationsDocumentTextPage', () => {
 
     expect(await screen.findByText('Texte réécrit')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Signature' })).not.toBeInTheDocument();
+  });
+
+  it('sends a document deleted meanwhile back to its preview even when its page answers first', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPage(EDITED);
+
+    expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
   });
 
   it('offers no way back for a text that still follows the call', async () => {

@@ -10,6 +10,7 @@ import {
   type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  printedFieldsOf,
   PublishedCallLocked,
   valueChangeOf,
 } from './call-for-applications';
@@ -17,6 +18,11 @@ import { periodOf } from './call-for-applications-period';
 
 export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
+
+/** a document is validated once its pdf is rendered */
+export function documentStatusOf(pdfId: string | null): CallForApplicationsDocumentStatus {
+  return pdfId ? 'VALIDATED' : 'DRAFT';
+}
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {
   DRAFT: 'Brouillon',
@@ -130,15 +136,11 @@ const DATE_FIELDS = {
   publishedOn: 'PUBLISHED_ON',
 } as const satisfies Record<keyof DocumentDates, CallForApplicationsField>;
 
-/** the dates the template of each type prints: a change of one replaces a text rewritten by hand */
-const PRINTED_DATES: Record<CallForApplicationsType, readonly (keyof DocumentDates)[]> = {
-  CCASS: ['deadline'],
-  GENERAL: ['date', 'deadline'],
-  SPECIFIC: ['date', 'deadline'],
-};
-
+/** the dates the template of each type prints, which a text rewritten by hand gives way to */
 export function printedDatesOf(type: CallForApplicationsType): readonly (keyof DocumentDates)[] {
-  return PRINTED_DATES[type];
+  return (Object.keys(DATE_FIELDS) as (keyof DocumentDates)[]).filter((date) =>
+    printedFieldsOf(type).includes(DATE_FIELDS[date]),
+  );
 }
 
 const TEXT_CHANGED: CallForApplicationsChangedField = {
@@ -243,9 +245,7 @@ export class CallForApplicationsDocument {
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
       ...this.callDateFields(metadata),
     ];
-    const printedChanged = fields.some(({ field }) =>
-      printedDatesOf(this.call.type).some((date) => DATE_FIELDS[date] === field),
-    );
+    const printedChanged = fields.some(({ field }) => printedFieldsOf(this.call.type).includes(field));
     if (fields.length > 0)
       this.record(
         command.actor,

@@ -117,7 +117,7 @@ export type ListedApiClientsDto = {
      * The routes a client may be given
      */
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
         label: string;
         /**
          * The limit a client gets when the route is opened to it
@@ -146,7 +146,7 @@ export type CreateApiClientDto = {
         ip: string;
     }>;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
     }>;
 };
 
@@ -188,7 +188,7 @@ export type UpdateApiClientDto = {
     }>;
     authLimitPerMinute: number;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read';
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
         limitPerMinute: number;
     }>;
 };
@@ -3393,6 +3393,134 @@ export type ChangeFeedbackStatusDto = {
     status: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
 };
 
+export type InvalidApplicationDto = {
+    /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
+     * `Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier
+     */
+    message: string;
+    /**
+     * For the body only: each field that does not follow its schema
+     */
+    errors?: Array<{
+        code: string;
+        message: string;
+        path: Array<string | number>;
+        [key: string]: unknown;
+    }>;
+};
+
+export type SendApplicationDto = {
+    /**
+     * The call the application came in through: the same at each sending
+     */
+    callForApplications: {
+        id: string;
+    };
+    /**
+     * Its identifier in Fondation: its name does not travel, Fondation knows it already
+     */
+    magistrat: {
+        id: string;
+    };
+    /**
+     * The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`
+     */
+    target: {
+        id: string;
+    };
+    /**
+     * - `SUBMITTED`: a deposit or a change
+     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
+     */
+    status: 'SUBMITTED' | 'WITHDRAWN';
+    /**
+     * When the magistrat first deposited it on the site, the same at each sending
+     */
+    submittedAt: string;
+    /**
+     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
+     */
+    changedAt: string;
+    /**
+     * - `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old
+     * - `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route
+     */
+    magistratStatus: 'VERIFIED' | 'UNVERIFIED';
+    /**
+     * Typed at the deposit: they can differ from those Fondation knows
+     */
+    contact: {
+        email: string;
+        phone: string;
+    };
+    /**
+     * `null` without a spouse
+     */
+    spouse: {
+        profession: string;
+        workplace: string;
+    } | null;
+    /**
+     * The magistrats related to the applicant, 20 at most: empty without any
+     */
+    relatedMagistrats: Array<{
+        lastName: string;
+        firstName: string;
+        /**
+         * Free text
+         */
+        relationship: string;
+    }>;
+    /**
+     * `null` without a prior profession
+     */
+    priorProfession: {
+        profession: string;
+        workplace: string;
+        endedOn: string;
+    } | null;
+    /**
+     * Always `null` until Fondation receives attachments
+     */
+    attachment: null;
+};
+
+export type SendApplicationRefusedDto = {
+    /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
+     * - `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change
+     * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
+     * - `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier
+     * - `UNKNOWN_TARGET` (409): the call no longer targets this post
+     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
+     * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
+     */
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN';
+};
+
 export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
@@ -3472,6 +3600,7 @@ export type ListedCallsForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;
@@ -3580,6 +3709,7 @@ export type FoundCallForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;
@@ -7595,6 +7725,55 @@ export type ChangeFeedbackStatusResponses = {
 };
 
 export type ChangeFeedbackStatusResponse = ChangeFeedbackStatusResponses[keyof ChangeFeedbackStatusResponses];
+
+export type SendApplicationData = {
+    body: SendApplicationDto;
+    path: {
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/applications/{applicationId}';
+};
+
+export type SendApplicationErrors = {
+    /**
+     * Two forms, told apart by `error`:
+     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
+     * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
+     */
+    400: SendApplicationRefusedDto | InvalidApplicationDto;
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The call or the _Magistrat_ is unknown
+     */
+    404: SendApplicationRefusedDto;
+    /**
+     * The call no longer takes this application, or the application is withdrawn
+     */
+    409: SendApplicationRefusedDto;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type SendApplicationError = SendApplicationErrors[keyof SendApplicationErrors];
+
+export type SendApplicationResponses = {
+    /**
+     * Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way
+     */
+    204: void;
+};
+
+export type SendApplicationResponse = SendApplicationResponses[keyof SendApplicationResponses];
 
 export type ListCallsForApplicationsData = {
     body?: never;

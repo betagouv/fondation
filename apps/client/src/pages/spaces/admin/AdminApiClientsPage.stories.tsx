@@ -24,6 +24,11 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
     id: 'calls-for-applications:read',
     label: 'Lire les appels à candidatures publiés',
   },
+  {
+    defaultLimitPerMinute: 60,
+    id: 'applications:write',
+    label: 'Envoyer les candidatures déposées sur le site',
+  },
 ];
 
 const CLIENTS: ListedApiClientsDto['items'] = [
@@ -41,6 +46,7 @@ const CLIENTS: ListedApiClientsDto['items'] = [
       { limitPerMinute: 20, scope: SCOPES[0]! },
       { limitPerMinute: 300, scope: SCOPES[1]! },
       { limitPerMinute: 60, scope: SCOPES[2]! },
+      { limitPerMinute: 60, scope: SCOPES[3]! },
     ],
     status: { value: 'ACTIVE' },
   },
