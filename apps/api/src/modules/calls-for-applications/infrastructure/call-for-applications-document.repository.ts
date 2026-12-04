@@ -26,7 +26,11 @@ import {
   CallForApplicationsDocumentValidated,
   type DocumentActor,
 } from '../domain/call-for-applications-document';
-import { printedRecipientsOf, type Recipient } from '../domain/call-for-applications-recipients';
+import {
+  printedRecipientsOf,
+  proposedRecipientsOf,
+  type Recipient,
+} from '../domain/call-for-applications-recipients';
 
 @Injectable()
 export class CallForApplicationsDocumentRepository {
@@ -71,9 +75,11 @@ export class CallForApplicationsDocumentRepository {
       where: { id: callId },
     });
     if (!call) throw new NotFoundException();
-    const proposedRecipients = await this.db.tx.callForApplicationsRecipient.findMany({
-      select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
-    });
+    const proposedRecipients = proposedRecipientsOf(
+      await this.db.tx.callForApplicationsRecipient.findMany({
+        select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
+      }),
+    );
 
     const { document } = call;
     return CallForApplicationsDocument.from({
@@ -172,8 +178,9 @@ export class CallForApplicationsDocumentRepository {
     await this.journal('DOCUMENT_VALIDATED', message);
   }
 
-  /** the next generation proposes the civilities changed last: updated in place since two saves may cross */
+  /** the next generation proposes the civilities changed last: inserted once then updated in place since two saves may cross */
   private async proposeRecipients(recipients: readonly Recipient[]) {
+    await this.db.tx.callForApplicationsRecipient.createMany({ data: [...recipients], skipDuplicates: true });
     for (const gender of ['FEMALE', 'MALE'] as const)
       await this.db.tx.callForApplicationsRecipient.updateMany({
         data: { gender },

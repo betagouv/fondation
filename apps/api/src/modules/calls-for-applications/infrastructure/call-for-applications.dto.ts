@@ -204,6 +204,10 @@ export class ChangeCallForApplicationsDocumentRecipientsDto extends createZodDto
     /** the offices left out keep their civility */
     recipients: z
       .array(z.object({ civility: z.enum(GenderEnum), office: z.enum(RECIPIENT_OFFICES) }))
-      .max(RECIPIENT_OFFICES.length),
+      .max(RECIPIENT_OFFICES.length)
+      .refine(
+        (recipients) => new Set(recipients.map(({ office }) => office)).size === recipients.length,
+        "Une fonction ne peut figurer qu'une fois",
+      ),
   }),
 ) {}

@@ -11,7 +11,7 @@ import {
   DocumentDatesRequired,
 } from '../../domain/call-for-applications';
 import { signatoryOf } from '../../domain/call-for-applications-document';
-import { printedRecipientsOf } from '../../domain/call-for-applications-recipients';
+import { printedRecipientsOf, proposedRecipientsOf } from '../../domain/call-for-applications-recipients';
 import { callForApplicationsDocumentHtml } from '../document/call-for-applications-document.html';
 import { CALL_SELECT, callOf } from '../queries/call-for-applications-item';
 
@@ -67,7 +67,7 @@ export class CallForApplicationsDocumentHtmlFinder {
         guidelinesAdaptedPositions: call.guidelinesAdaptedPositions,
         presidentGender: holders.find((holder) => holder.title === 'PRESIDENT_SIEGE')?.gender ?? null,
         profiledPositions: call.profiledPositions,
-        recipients: printedRecipientsOf(row.document.recipients, proposed),
+        recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
         signatory: { holder: signatory ?? null, title },
         targetCourts: call.courts,
         targetPositions: call.targetPositions,

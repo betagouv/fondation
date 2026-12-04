@@ -32,6 +32,7 @@ async function truncate() {
     -- the users, the jurisdictions and the magistrats above take with them the journal, the targets and the
     -- applications of the calls, not the calls
     truncate "nominations_context"."call_for_applications" cascade;
+    truncate "nominations_context"."call_for_applications_recipient";
 
     truncate "reports_context"."reports" cascade;
   
@@ -45,12 +46,6 @@ async function truncate() {
     -- truncating the users takes the help pages along, which the migration created once
     insert into "nominations_context"."help_pages" ("content", "page", "updated_at")
     values ('', 'MEMBRE', now()), ('', 'SECRETARIAT_GENERAL', now());
-
-    -- the civilities the next document of a call proposes: the migration seeded them once
-    truncate "nominations_context"."call_for_applications_recipient";
-    insert into "nominations_context"."call_for_applications_recipient" ("gender", "office")
-    values ('MALE', 'PROSECUTOR_GENERAL'), ('MALE', 'INSPECTION_HEAD'), ('MALE', 'TSA_PRESIDENT'),
-      ('MALE', 'JUDICIAL_SERVICES_DIRECTOR'), ('FEMALE', 'ENM_DIRECTOR'), ('FEMALE', 'ENG_DIRECTOR');
   `.simple();
 
   await sql.end();

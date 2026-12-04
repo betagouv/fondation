@@ -23,10 +23,11 @@ export function CallForApplicationsRecipientsModal(props: {
   const formId = useId();
   const change = useChangeCallForApplicationsDocumentRecipientsMutation(props.callId);
   const offices = props.document.recipients;
-  const [recipients, setRecipients] = useState(() =>
-    offices.map(({ civility, id }) => ({ civility, office: id })),
-  );
-  const isUnchanged = recipients.every(({ civility }, index) => civility === offices[index]?.civility);
+  // those of the opening: the page reloads them when another person changes one
+  const [opened] = useState(() => offices.map(({ civility, id }) => ({ civility, office: id })));
+  const [recipients, setRecipients] = useState(opened);
+  const changed = recipients.filter(({ civility }, index) => civility !== opened[index]?.civility);
+  const isUnchanged = changed.length === 0;
   const refusal = ValidationError.messageOf(change.error);
 
   const segmentOf = (index: number, { id, label }: Civility) => ({
@@ -46,7 +47,7 @@ export function CallForApplicationsRecipientsModal(props: {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    change.mutate({ recipients }, { onSuccess: props.onSaved });
+    change.mutate({ recipients: changed }, { onSuccess: props.onSaved });
   };
 
   return (
@@ -88,7 +89,7 @@ export function CallForApplicationsRecipientsModal(props: {
           />
         ) : (
           <p className="fr-mb-0 leading-7">
-            <FormattedMessage defaultMessage="Le document s'adresse à ces personnes. Les prochains documents reprendront ces civilités" />
+            <FormattedMessage defaultMessage="Le document s'adresse à ces personnes. Les prochains documents reprendront les civilités que vous modifiez ici" />
           </p>
         )}
         <ul className="fr-p-0 m-0 list-none">

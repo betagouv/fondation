@@ -890,6 +890,11 @@ test.describe('Calls for applications E2E', () => {
       });
 
     await change(changedId, 'FEMALE');
+    const { data: untouched } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: otherId },
+      throwOnError: true,
+    });
+    expect(String(untouched)).toContain('Monsieur le directeur des services judiciaires');
     await change(otherId, 'FEMALE');
     await change(otherId, 'MALE');
 

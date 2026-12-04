@@ -11,28 +11,34 @@ import { RECIPIENTS } from './recipients.fixture';
 
 const PROSECUTOR = RECIPIENTS[0]!;
 
-function renderModal(isEdited: boolean, onSaved = vi.fn()) {
-  render(
+const queryClient = new QueryClient();
+
+function modalOf(isEdited: boolean, recipients = RECIPIENTS, onSaved = vi.fn()) {
+  return (
     <IntlProvider defaultLocale="fr" locale="fr">
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <CallForApplicationsRecipientsModal
           callId="call-1"
-          document={{ isEdited, printedFields: ['date', 'recipients'], recipients: RECIPIENTS }}
+          document={{ isEdited, printedFields: ['date', 'recipients'], recipients }}
           onClose={vi.fn()}
           onClosed={vi.fn()}
           onSaved={onSaved}
           open
         />
       </QueryClientProvider>
-    </IntlProvider>,
+    </IntlProvider>
   );
+}
+
+function renderModal(isEdited: boolean, onSaved = vi.fn()) {
+  render(modalOf(isEdited, RECIPIENTS, onSaved));
   return within(screen.getByRole('group', { name: PROSECUTOR.name, hidden: true }));
 }
 
 describe('CallForApplicationsRecipientsModal', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('saves the civility changed with those the document prints', async () => {
+  it('saves only the civility changed so that another person keeps the ones they changed', async () => {
     const change = vi
       .spyOn($api.callsForApplications, 'changeCallForApplicationsDocumentRecipients')
       .mockResolvedValue({} as never);
@@ -48,16 +54,33 @@ describe('CallForApplicationsRecipientsModal', () => {
     await user.click(save);
 
     expect(change).toHaveBeenCalledWith(
-      expect.objectContaining({
-        body: {
-          recipients: RECIPIENTS.map(({ civility, id }) => ({
-            civility: id === PROSECUTOR.id ? 'FEMALE' : civility,
-            office: id,
-          })),
-        },
-      }),
+      expect.objectContaining({ body: { recipients: [{ civility: 'FEMALE', office: PROSECUTOR.id }] } }),
     );
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('keeps a civility another person changed while the modal stays open', async () => {
+    const change = vi
+      .spyOn($api.callsForApplications, 'changeCallForApplicationsDocumentRecipients')
+      .mockResolvedValue({} as never);
+    const { rerender } = render(modalOf(false));
+    const prosecutor = within(screen.getByRole('group', { name: PROSECUTOR.name, hidden: true }));
+    const user = userEvent.setup();
+
+    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    rerender(
+      modalOf(
+        false,
+        RECIPIENTS.map((recipient) =>
+          recipient.id === 'ENM_DIRECTOR' ? { ...recipient, civility: 'MALE' } : recipient,
+        ),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true }));
+
+    expect(change).toHaveBeenCalledWith(
+      expect.objectContaining({ body: { recipients: [{ civility: 'FEMALE', office: PROSECUTOR.id }] } }),
+    );
   });
 
   it('keeps the save unavailable while it runs', async () => {

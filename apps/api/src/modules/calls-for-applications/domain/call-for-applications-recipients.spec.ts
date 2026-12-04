@@ -1,5 +1,6 @@
 import {
   printedRecipientsOf,
+  proposedRecipientsOf,
   RECIPIENT_OFFICES,
   recipientLinesOf,
   recipientOfficeOf,
@@ -74,5 +75,25 @@ describe('printedRecipientsOf', () => {
 
   it('prints the proposed ones for a document generated without any', () => {
     expect(printedRecipientsOf([], proposed)).toBe(proposed);
+  });
+});
+
+describe('proposedRecipientsOf', () => {
+  it('proposes the header of the template while no civility changed', () => {
+    expect(proposedRecipientsOf([])).toEqual([
+      { gender: 'MALE', office: 'PROSECUTOR_GENERAL' },
+      { gender: 'MALE', office: 'INSPECTION_HEAD' },
+      { gender: 'MALE', office: 'TSA_PRESIDENT' },
+      { gender: 'MALE', office: 'JUDICIAL_SERVICES_DIRECTOR' },
+      { gender: 'FEMALE', office: 'ENM_DIRECTOR' },
+      { gender: 'FEMALE', office: 'ENG_DIRECTOR' },
+    ]);
+  });
+
+  it('proposes the civility changed last over the one of the template', () => {
+    expect(proposedRecipientsOf([{ gender: 'FEMALE', office: 'TSA_PRESIDENT' }])).toContainEqual({
+      gender: 'FEMALE',
+      office: 'TSA_PRESIDENT',
+    });
   });
 });

@@ -24,6 +24,7 @@ import {
 } from '../../domain/call-for-applications-document';
 import {
   printedRecipientsOf,
+  proposedRecipientsOf,
   RECIPIENT_OFFICES,
   recipientOfficeOf,
 } from '../../domain/call-for-applications-recipients';
@@ -81,7 +82,7 @@ export class FindCallForApplicationsDocumentQuery {
     const proposed = await this.db.tx.callForApplicationsRecipient.findMany({
       select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
     });
-    const recipients = printedRecipientsOf(call.document.recipients, proposed);
+    const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
     const document = { status: documentStatusOf(pdfId) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
