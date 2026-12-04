@@ -9,6 +9,9 @@ import { APPLICATION_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/app
 // Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
 const text = (max: number) => z.string().trim().max(max);
 const TEXT_MAX_LENGTH = 200;
+// Any UUID, whatever its version, as ParseUUIDPipe takes one on the routes of the public API: z.uuid() would refuse
+// in a body an identifier a route took, as the `attachmentId` of a file
+const identifier = () => z.guid();
 // Replaced at each sending under the lock of the call: a bound keeps that short
 const RELATED_MAGISTRATS_MAX = 20;
 
@@ -16,9 +19,9 @@ const RELATED_MAGISTRATS_MAX = 20;
 export class SendApplicationDto extends createZodDto(
   z.object({
     callForApplications: z
-      .object({ id: z.uuid() })
+      .object({ id: identifier() })
       .meta({ description: 'The call the application came in through: the same at each sending' }),
-    magistrat: z.object({ id: z.uuid() }).meta({
+    magistrat: z.object({ id: identifier() }).meta({
       description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
     }),
     target: z.object({ id: z.string() }).meta({
@@ -75,8 +78,7 @@ export class SendApplicationDto extends createZodDto(
       .meta({ description: '`null` without a prior profession' }),
     attachment: z
       .object({
-        // as ParseUUIDPipe took it on the route of the file: any UUID, whatever its version
-        id: z.guid().meta({ description: 'The `attachmentId` the file was sent under' }),
+        id: identifier().meta({ description: 'The `attachmentId` the file was sent under' }),
         name: z
           .string()
           .trim()

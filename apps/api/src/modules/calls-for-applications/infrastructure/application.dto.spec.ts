@@ -24,4 +24,13 @@ describe('SendApplicationDto', () => {
 
     expect(SendApplicationDto.schema.safeParse(body).error).toBeUndefined();
   });
+
+  it.each(['callForApplications', 'magistrat'] as const)(
+    'should take the identifier of its %s as the routes of the public API take one',
+    (field) => {
+      const body = { ...DEPOSIT, [field]: { id: UNVERSIONED_ID } };
+
+      expect(SendApplicationDto.schema.safeParse(body).error).toBeUndefined();
+    },
+  );
 });
