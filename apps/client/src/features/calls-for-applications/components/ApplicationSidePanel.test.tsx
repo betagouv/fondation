@@ -157,6 +157,23 @@ describe('ApplicationSidePanel', () => {
     expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'Curriculum vitae.pdf');
   });
 
+  it('keeps the focus on the attachment while it downloads, without downloading it twice', async () => {
+    application(COMPLETE);
+    const download = vi
+      .spyOn($api.callsForApplications, 'findApplicationAttachment')
+      .mockReturnValue(new Promise(() => {}) as never);
+    renderPanel();
+    const button = await screen.findByRole('button', { name: 'Curriculum vitae.pdf' });
+    button.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'));
+    await userEvent.keyboard('{Enter}');
+
+    expect(button).toHaveFocus();
+    expect(download).toHaveBeenCalledOnce();
+  });
+
   it('tells the download of the attachment failed', async () => {
     application(COMPLETE);
     vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(

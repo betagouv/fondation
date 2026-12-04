@@ -165,15 +165,17 @@ function ApplicationAttachmentButton(props: { applicationId: string; callId: str
   const download = useDownloadApplicationAttachmentMutation();
   const notifyFailure = useAttachmentFailureToast();
 
+  // aria-disabled rather than disabled: a disabled button loses the focus, which then falls out of the panel
   return (
     <Button
-      className="self-start"
-      disabled={download.isPending}
+      className="self-start aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey) aria-disabled:shadow-[inset_0_0_0_1px_var(--border-disabled-grey)]"
       iconId="fr-icon-download-line"
       iconPosition="left"
-      onClick={() =>
-        download.mutate(props, { onError: (error) => notifyFailure('download', props.name, error) })
-      }
+      nativeButtonProps={download.isPending ? { 'aria-disabled': true } : undefined}
+      onClick={() => {
+        if (download.isPending) return;
+        download.mutate(props, { onError: (error) => notifyFailure('download', props.name, error) });
+      }}
       priority="tertiary"
       size="small"
     >
