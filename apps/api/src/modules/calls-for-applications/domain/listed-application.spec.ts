@@ -11,24 +11,25 @@ const ids = (applications: readonly { id: string }[]) => applications.map(({ id 
 describe('sortedApplications', () => {
   it('lists the latest day of deposit in Paris first, whatever the hour', () => {
     const applications = [
-      applicationOf('december-1-morning', '2026-12-01T08:00:00Z', 'ZOLA'),
-      applicationOf('december-1-night', '2026-12-01T22:30:00Z', 'ABEL'),
+      // deposited earlier the same day than ZOLA: listed before by name, not after by hour
+      applicationOf('december-1-morning', '2026-12-01T08:00:00Z', 'ABEL'),
+      applicationOf('december-1-night', '2026-12-01T22:30:00Z', 'ZOLA'),
       // already December 2 in Paris
       applicationOf('december-2', '2026-12-01T23:30:00Z', 'ZOLA'),
     ];
 
     expect(ids(sortedApplications(applications))).toEqual([
       'december-2',
-      'december-1-night',
       'december-1-morning',
+      'december-1-night',
     ]);
   });
 
   it('lists the deposits of the same day by last name then first name, accents read as in French', () => {
     const applications = [
-      applicationOf('ezra', '2026-12-01T09:00:00Z', 'EZRA'),
+      applicationOf('ezra', '2026-12-01T11:00:00Z', 'EZRA'),
       applicationOf('eluard-paul', '2026-12-01T10:00:00Z', 'ÉLUARD', 'Paul'),
-      applicationOf('eluard-nush', '2026-12-01T11:00:00Z', 'Eluard', 'Nush'),
+      applicationOf('eluard-nush', '2026-12-01T09:00:00Z', 'Eluard', 'Nush'),
     ];
 
     expect(ids(sortedApplications(applications))).toEqual(['eluard-nush', 'eluard-paul', 'ezra']);
@@ -36,8 +37,8 @@ describe('sortedApplications', () => {
 
   it('keeps the same order from one page to the next between namesakes deposited the same day', () => {
     const applications = [
-      applicationOf('b', '2026-12-01T09:00:00Z'),
-      applicationOf('a', '2026-12-01T10:00:00Z'),
+      applicationOf('b', '2026-12-01T10:00:00Z'),
+      applicationOf('a', '2026-12-01T09:00:00Z'),
     ];
 
     expect(ids(sortedApplications(applications))).toEqual(['a', 'b']);
