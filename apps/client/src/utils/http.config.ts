@@ -15,7 +15,6 @@ export const LONG_RUNNING_ROUTES = [
   '/api/docs/v1/presentation-plans/{planId}/url',
   '/api/docs/v1/sessions/{sessionId}/agendas/{agendaId}',
   '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}',
-  '/api/files/v1/{fileUrlId}',
   '/api/observations/v1/export.xlsx',
   '/api/sessions/v2/{sessionId}/files.xlsx',
   '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx',
@@ -44,6 +43,7 @@ export const UPLOAD_ROUTES = [
 /** the timeout also aborts the reading of the body: a large file takes minutes on a slow line */
 export const DOWNLOAD_ROUTES = [
   '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment',
+  '/api/files/v1/{fileUrlId}',
 ] as const;
 
 const LONG_RUNNING_PATTERNS = LONG_RUNNING_ROUTES.map(routeToPattern);

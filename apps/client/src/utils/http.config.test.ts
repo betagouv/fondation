@@ -30,7 +30,7 @@ describe('createClientConfig', () => {
 describe('timeoutFor', () => {
   it('gives a reading ten seconds, a writing a minute and an upload five minutes', () => {
     expect(timeoutFor(new Request('https://api.dev/api/sessions/v2/s1/files'))).toBe(10_000);
-    expect(timeoutFor(new Request('https://api.dev/api/files/v1/f1'))).toBe(60_000);
+    expect(timeoutFor(new Request('https://api.dev/api/sessions/v2/s1/files.xlsx'))).toBe(60_000);
     expect(
       timeoutFor(new Request('https://api.dev/api/help/v1/pages/MEMBRE/content', { method: 'PUT' })),
     ).toBe(60_000);
@@ -43,6 +43,10 @@ describe('timeoutFor', () => {
     expect(
       timeoutFor(new Request('https://api.dev/api/calls-for-applications/v1/c1/applications/a1/attachment')),
     ).toBe(300_000);
+  });
+
+  it('gives five minutes to the download of a stored file, up to 50 MiB', () => {
+    expect(timeoutFor(new Request('https://api.dev/api/files/v1/f1?download='))).toBe(300_000);
   });
 
   it('gives five minutes to the upload of an attachment, not to its listing nor its removal', () => {
@@ -77,6 +81,15 @@ describe('DOWNLOAD_ROUTES', () => {
   it.each(DOWNLOAD_ROUTES)('%s still exists in the generated sdk', (route) => {
     expect(sdk).toContain(`url: '${route}'`);
   });
+
+  it.each([
+    ['/api/files/v1/f1', true],
+    ['https://api.dev/api/files/v1/f1?download=', true],
+    ['/api/files/v1/f1/metadata', false],
+  ])('matches %s: %s', (url, expected) => {
+    const patterns = DOWNLOAD_ROUTES.map(routeToPattern);
+    expect(patterns.some((pattern) => pattern.test(url))).toBe(expected);
+  });
 });
 
 describe('LONG_RUNNING_ROUTES', () => {
@@ -92,8 +105,6 @@ describe('LONG_RUNNING_ROUTES', () => {
     ['/api/docs/v1/sessions/s1/new-official-reports/agendas', false],
     ['/api/docs/v1/agendas/a1', false],
     ['/api/docs/v1/presentation-plans/p1/html', false],
-    ['/api/files/v1/f1', true],
-    ['https://api.dev/api/files/v1/f1?download=', true],
     ['/api/sessions/v2/s1/files.xlsx', true],
     ['/api/sessions/v2/s1/files/missing-evaluations.xlsx', true],
     ['/api/sessions/v2/s1/files', false],
