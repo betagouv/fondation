@@ -65,6 +65,14 @@ describe('DbStorage', () => {
       expect(tx.file.createMany).toHaveBeenCalledOnce();
     });
 
+    it('passes the options of the upload on to the storage', async () => {
+      s3.put.mockResolvedValue(storageResult({ success: true, successes: [] }));
+
+      await storage.put([object], { queueSize: 1 });
+
+      expect(s3.put).toHaveBeenCalledWith([object], { queueSize: 1 });
+    });
+
     it('records who uploaded each file', async () => {
       const uploaded = { ...object, createdById: 'user-id' };
       s3.put.mockResolvedValue(

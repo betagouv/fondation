@@ -17,7 +17,7 @@ import { API_CONFIG_TOKEN, ApiConfig } from '../../config';
 
 import { StorageResult } from './result.storable';
 import { S3Client } from './s3';
-import type { Storable, StorablePath, Storage, Stored } from './storable.types';
+import type { PutOptions, Storable, StorablePath, Storage, Stored } from './storable.types';
 
 @Injectable()
 export class S3Storage implements Storage {
@@ -33,11 +33,11 @@ export class S3Storage implements Storage {
     this.expiresInSeconds = config.s3.signedUrlDurationSeconds;
   }
 
-  async put(objects: readonly Storable[]): Promise<StorageResult<Stored>> {
+  async put(objects: readonly Storable[], options: PutOptions = {}): Promise<StorageResult<Stored>> {
     const r = new StorageResult<Stored>(this.logger, ({ successes }) => this.innerDelete(successes));
 
     for (const storable of objects) {
-      await this.innerUpload(storable).then(
+      await this.innerUpload(storable, options).then(
         ({ Bucket, contentByteSize }) =>
           r.succeed({ ...storable, bucket: Bucket!, byteSize: contentByteSize }),
 
@@ -145,6 +145,7 @@ export class S3Storage implements Storage {
 
   private async innerUpload(
     storable: Storable,
+    { queueSize }: PutOptions,
   ): Promise<CompleteMultipartUploadCommandOutput & { contentByteSize: number }> {
     const { content, promise: sizePromise } = withSize(storable.content);
     const responsePromise = this.s3
@@ -152,6 +153,7 @@ export class S3Storage implements Storage {
         ({ command, key }) =>
           new Upload({
             client: this.s3.client,
+            queueSize,
             params: {
               ...command,
 

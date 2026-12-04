@@ -222,15 +222,20 @@ export class CallsForApplicationsService {
     const file = { id: fileId, path: ['applications', 'attachments', `${fileId}.${format}`] };
     const checked = checkedContent(format, APPLICATION_ATTACHMENT_MAX_BYTES);
     await this.objects
-      .put([
-        {
-          ...file,
-          // destroys the request on a refusal, but leaves its connection open for the answer
-          content: pipeline(sent.content, checked, noop),
-          mime: FILE_MIME_TYPES[format],
-          name: `${sent.id}.${format}`,
-        },
-      ])
+      .put(
+        [
+          {
+            ...file,
+            // destroys the request on a refusal, but leaves its connection open for the answer
+            content: pipeline(sent.content, checked, noop),
+            mime: FILE_MIME_TYPES[format],
+            name: `${sent.id}.${format}`,
+          },
+        ],
+        // one part of 5 MiB in memory at a time, rather than 4: twenty sendings at once hold about 100 MiB, not 400
+        // (slower: the next part waits for the previous one)
+        { queueSize: 1 },
+      )
       .catch((error: unknown) => {
         // the storage fails without telling why
         throw checked.refusal ?? error;

@@ -107,6 +107,17 @@ describe('S3Storage', () => {
       expect(logger.error).toHaveBeenCalledWith(expect.stringContaining(object.id), error);
     });
 
+    it('holds as many parts in memory as the caller asks, the default of the SDK otherwise', async () => {
+      vi.mocked(Upload)
+        .mockClear()
+        .mockReturnValue({ done: () => Promise.resolve({ Bucket: 'reports' }) } as never);
+
+      await storage.put([object], { queueSize: 1 });
+      await storage.put([object]);
+
+      expect(vi.mocked(Upload).mock.calls.map(([options]) => options.queueSize)).toEqual([1, undefined]);
+    });
+
     it('fails a content that fails midway, once the upload has aborted its parts', async () => {
       let abortParts!: () => void;
       const partsAborted = new Promise<void>((resolve) => (abortParts = resolve));

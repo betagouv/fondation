@@ -74,6 +74,12 @@ describe('CallsForApplicationsService', () => {
       });
     });
 
+    it('should hold a single part of the attachment in memory at a time', async () => {
+      await service.receiveAttachment(sending());
+
+      expect(objects.put).toHaveBeenCalledWith(expect.anything(), { queueSize: 1 });
+    });
+
     it('should ignore an attachment already received, without storing it again', async () => {
       attachments.isReceived.mockResolvedValue(true);
 

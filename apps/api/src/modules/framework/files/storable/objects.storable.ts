@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 
-import { makeStorablePath, Storable, Storage, Stored } from './storable.types';
+import { makeStorablePath, type PutOptions, Storable, Storage, Stored } from './storable.types';
 
 type PutObject = Omit<Storable, 'path'> & { path: string | readonly string[] };
 
@@ -10,9 +10,10 @@ export class Objects {
 
   constructor(private readonly storage: Storage) {}
 
-  async put(objects: readonly PutObject[]): Promise<Stored[]> {
+  async put(objects: readonly PutObject[], options?: PutOptions): Promise<Stored[]> {
     const result = await this.storage.put(
       objects.map(({ path, ...o }) => ({ ...o, path: makeStorablePath(path) })),
+      options,
     );
 
     if (!result.success) {
