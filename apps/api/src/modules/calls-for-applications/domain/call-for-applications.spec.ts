@@ -208,13 +208,19 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       },
       {
+        actor: AGENT,
+        changed: { publishedOn: new DateOnly(2026, 12, 8) },
+        documentBackToDraft: false,
+        status: 'UNPUBLISHED',
+      },
+      {
         actor: ADMIN,
         changed: { deadline: new DateOnly(2027, 1, 20) },
         documentBackToDraft: false,
         status: 'PUBLISHED',
       },
     ] as const)(
-      'sends a validated document back to draft unless only the comment changes or the call is published: $changed $status',
+      'sends a validated document back to draft once what it prints changes unless the call is published: $changed $status',
       ({ actor, changed, documentBackToDraft, status }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({
@@ -234,8 +240,9 @@ describe('CallForApplications', () => {
     it.each([
       { changed: { deadline: new DateOnly(2027, 1, 20) }, documentOutdated: true },
       { changed: { comment: 'Postes vacants' }, documentOutdated: false },
+      { changed: { publishedOn: new DateOnly(2026, 12, 8) }, documentOutdated: false },
     ])(
-      'marks a text edited by hand outdated unless only the comment changes: $changed',
+      'marks a text edited by hand outdated once what it prints changes: $changed',
       ({ changed, documentOutdated }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({

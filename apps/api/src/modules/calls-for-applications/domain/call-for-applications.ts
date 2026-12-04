@@ -227,6 +227,17 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
 
+/**
+ * what the document of a call prints: from the call a change of one outdates a text rewritten by hand and sends a
+ * validated document back to draft while from the document it generates the text again
+ */
+export const PRINTED_FIELDS: readonly CallForApplicationsField[] = [
+  'TYPE',
+  'TARGET_COURTS',
+  'TARGET_POSITIONS',
+  'DEADLINE',
+];
+
 /** what an update did to a field: the ones changed before this distinction read as CHANGED */
 export const CALL_FOR_APPLICATIONS_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type CallForApplicationsFieldChange = (typeof CALL_FOR_APPLICATIONS_FIELD_CHANGES)[number];
@@ -561,8 +572,7 @@ export class CallForApplications {
       precisions,
       profiled,
     });
-    // the comment is not printed
-    const printed = fields.some(({ field }) => field !== 'COMMENT');
+    const printed = fields.some(({ field }) => PRINTED_FIELDS.includes(field));
     if (fields.length > 0)
       this.#messages.push(
         new CallForApplicationsUpdated(

@@ -9,6 +9,7 @@ import {
   type CallForApplicationsStatus,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  PRINTED_FIELDS,
   PublishedCallLocked,
   valueChangeOf,
 } from './call-for-applications';
@@ -16,6 +17,11 @@ import { periodOf } from './call-for-applications-period';
 
 export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
+
+/** a document is validated once its pdf is rendered */
+export function documentStatusOf(pdfId: string | null): CallForApplicationsDocumentStatus {
+  return pdfId ? 'VALIDATED' : 'DRAFT';
+}
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {
   DRAFT: 'Brouillon',
@@ -128,11 +134,10 @@ const DATE_FIELDS = {
   publishedOn: 'PUBLISHED_ON',
 } as const satisfies Record<keyof DocumentDates, CallForApplicationsField>;
 
-/**
- * the dates the starting text prints, which a text rewritten by hand gives way to: the template of each type adds its
- * own (the date of the document, the publication)
- */
-export const PRINTED_DATES: readonly (keyof DocumentDates)[] = ['deadline'];
+/** the dates the document prints, which a text rewritten by hand gives way to */
+export const PRINTED_DATES = (Object.keys(DATE_FIELDS) as (keyof DocumentDates)[]).filter((date) =>
+  PRINTED_FIELDS.includes(DATE_FIELDS[date]),
+);
 const TEXT_CHANGED: CallForApplicationsChangedField = {
   ...NO_TYPE,
   change: 'CHANGED',
@@ -235,9 +240,7 @@ export class CallForApplicationsDocument {
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
       ...this.callDateFields(metadata),
     ];
-    const printedChanged = fields.some(({ field }) =>
-      PRINTED_DATES.some((date) => DATE_FIELDS[date] === field),
-    );
+    const printedChanged = fields.some(({ field }) => PRINTED_FIELDS.includes(field));
     if (fields.length > 0)
       this.record(
         command.actor,

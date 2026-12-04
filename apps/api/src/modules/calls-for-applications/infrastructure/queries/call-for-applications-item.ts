@@ -27,6 +27,7 @@ import {
   targetPositionOf,
 } from '../../domain/call-for-applications';
 import {
+  documentStatusOf,
   callForApplicationsDocumentStatusOf,
   callForApplicationsDocumentSummaryOf,
   canGenerateDocument,
@@ -138,7 +139,7 @@ export function callOf(row: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {
-      status: row.document.pdfId ? ('VALIDATED' as const) : ('DRAFT' as const),
+      status: documentStatusOf(row.document.pdfId),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     profiledPositions: sortedByHierarchy(

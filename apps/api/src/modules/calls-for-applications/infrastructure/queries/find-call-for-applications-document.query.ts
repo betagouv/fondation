@@ -9,6 +9,7 @@ import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
 import {
+  documentStatusOf,
   callForApplicationsDocumentStatusOf,
   canDeleteDocument,
   canEditDocument,
@@ -58,7 +59,7 @@ export class FindCallForApplicationsDocumentQuery {
       change && { at: change.at.toISOString(), by: writerOf(change.author) };
 
     const { pdfId } = call.document;
-    const document = { status: pdfId ? ('VALIDATED' as const) : ('DRAFT' as const) };
+    const document = { status: documentStatusOf(pdfId) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
     return {
       canDelete: canDeleteDocument(call, document),

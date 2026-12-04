@@ -60,7 +60,7 @@ publicTest.describe('public calls for applications routes', () => {
                 label: 'Tribunal judiciaire de Grasse',
               },
             ],
-            // as Fondation shows it: the courts that adapt the guidelines first
+            // as Fondation shows it: in the protocol order
             label: "Cour d'appel de Lyon et Tribunal judiciaire de Grasse",
             positions: [],
           },

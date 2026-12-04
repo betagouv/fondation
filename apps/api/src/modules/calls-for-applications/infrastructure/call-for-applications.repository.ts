@@ -17,6 +17,7 @@ import {
   CallForApplicationsDeleted,
   CallForApplicationsUpdated,
 } from '../domain/call-for-applications';
+import { documentStatusOf } from '../domain/call-for-applications-document';
 
 @Injectable()
 export class CallForApplicationsRepository {
@@ -51,7 +52,7 @@ export class CallForApplicationsRepository {
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       document: call.document && {
         isEdited: call.document.html !== null,
-        status: call.document.pdfId ? 'VALIDATED' : 'DRAFT',
+        status: documentStatusOf(call.document.pdfId),
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -163,6 +164,8 @@ export class CallForApplicationsRepository {
         })),
       },
     });
+    // the trace of the document dates its return to draft
+    if (message.documentBackToDraft) await this.journal('DOCUMENT_UPDATED', message);
   }
 
   private async documentBackToDraft(callId: string) {
