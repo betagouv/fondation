@@ -174,6 +174,42 @@ describe('ApplicationSidePanel', () => {
     expect(download).toHaveBeenCalledOnce();
   });
 
+  it('lets another application download its attachment while the one of the previous application downloads', async () => {
+    vi.spyOn($api.callsForApplications, 'findApplication').mockImplementation(
+      async (options) =>
+        ({
+          data:
+            options.path.applicationId === 'application-1'
+              ? COMPLETE
+              : { ...COMPLETE, attachment: { name: 'Lettre de motivation.pdf' } },
+        }) as never,
+    );
+    const download = vi
+      .spyOn($api.callsForApplications, 'findApplicationAttachment')
+      .mockReturnValue(new Promise(() => {}) as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const panel = (applicationId: string) => (
+      <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+        <QueryClientProvider client={client}>
+          <ApplicationSidePanel applicationId={applicationId} callId="call-1" onClose={vi.fn()} />
+        </QueryClientProvider>
+      </IntlProvider>
+    );
+    const { rerender } = render(panel('application-2'));
+    await screen.findByRole('button', { name: 'Lettre de motivation.pdf' });
+    rerender(panel('application-1'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    rerender(panel('application-2'));
+    const button = await screen.findByRole('button', { name: 'Lettre de motivation.pdf' });
+    expect(button).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(button);
+
+    expect(download).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: { applicationId: 'application-2', callId: 'call-1' } }),
+    );
+  });
+
   it('tells the download of the attachment failed', async () => {
     application(COMPLETE);
     vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
