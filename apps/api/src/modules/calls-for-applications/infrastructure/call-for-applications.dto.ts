@@ -50,7 +50,9 @@ export const callForApplicationsDocumentStatusSchema = z.object({
   label: z.string(),
 });
 export const callForApplicationsSchema = z.object({
+  /** whether the user may update the call */
   canChange: z.boolean(),
+  /** whether the user may delete the call: never once it received an application or its document is validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
   changeNeedsConfirmation: z.boolean(),

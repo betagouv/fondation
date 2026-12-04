@@ -1,4 +1,7 @@
+import * as crypto from 'node:crypto';
+
 import { test } from '../fixtures.ts';
+import { applications } from '../generated/api/sdk.ts';
 import { jurisdictions } from '../utils/seed.ts';
 
 /** the day in Paris, which the API gives as the creation date */
@@ -288,6 +291,62 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.map(({ id }) => id)).not.toContain(created.id);
+  });
+
+  test('should keep a call for applications that received an application and tell why', async ({
+    admin,
+    agent,
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    await applications.sendApplication({
+      body: {
+        callForApplications: { id: callId },
+        magistrat: { id: magistratId },
+        target: { id: 'TJ  GRASSE' },
+        status: 'SUBMITTED',
+        submittedAt: '2026-12-03T10:15:00+01:00',
+        changedAt: '2026-12-03T10:15:00+01:00',
+        magistratStatus: 'VERIFIED',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+        spouse: null,
+        relatedMagistrats: [],
+        priorProfession: null,
+        attachment: null,
+      },
+      client: site.http,
+      path: { applicationId: crypto.randomUUID() },
+      throwOnError: true,
+    });
+
+    // the agent may no longer delete a published call either: only the reason given proves the rule on applications
+    const refused = await agent.callsForApplications.deleteCallForApplications({ path: { callId } });
+
+    // an administrator could delete a published call without applications
+    const { data: found } = await admin.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect({
+      canDelete: found.call.canDelete,
+      error: refused.error,
+      status: refused.response?.status,
+    }).toEqual({
+      canDelete: false,
+      error: expect.objectContaining({
+        validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
+      }),
+      status: 409,
+    });
   });
 
   test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {

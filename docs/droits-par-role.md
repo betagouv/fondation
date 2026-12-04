@@ -27,6 +27,7 @@ La colonne Journal des actions de l'API dit ce que chacune écrit dans le journa
   - _lecteur de la synthèse_ : l'utilisateur en est l'auteur ou un lecteur. Tout le Secrétariat général la lit tant qu'elle n'a pas d'auteur ;
   - _ses propres données_ : l'utilisateur de l'URL est celui qui est connecté ;
   - _appel non publié_ : l'appel à candidatures n'est pas encore publié. Seul l'Administrateur le modifie ou le supprime une fois publié ;
+  - _appel sans candidature_ : l'appel n'a reçu aucune candidature du site du CSM, même retirée depuis. Passé sa première candidature, personne ne le supprime ;
   - _comptes actifs_ : la liste ne montre que les comptes actifs. Les comptes désactivés sont réservés à l'Administrateur ;
   - _page de l'espace membre_ : la page d'aide demandée est celle de l'espace membre ;
   - _compte technique_ : l'Administrateur est un compte technique.
@@ -354,22 +355,22 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 
 ### Appels à candidatures
 
-| Action                                   | Endpoint                                                      | Membre | Secrétariat général                          | Administrateur                     | Journal |
-| ---------------------------------------- | ------------------------------------------------------------- | ------ | -------------------------------------------- | ---------------------------------- | ------- |
-| Lister les appels à candidatures         | `GET /calls-for-applications/v1`                              | —      | ✓                                            | ✓                                  | —       |
-| Voir un appel à candidatures             | `GET /calls-for-applications/v1/:callId`                      | —      | ✓                                            | ✓                                  | —       |
-| Créer un appel à candidatures            | `POST /calls-for-applications/v1`                             | —      | ✓                                            | ✓                                  | —       |
-| Modifier un appel à candidatures         | `PUT /calls-for-applications/v1/:callId`                      | —      | ✓ si appel non publié                        | ✓                                  | —       |
-| Supprimer un appel à candidatures        | `DELETE /calls-for-applications/v1/:callId`                   | —      | ✓ si appel non publié et document non validé | ✓ si document non validé           | —       |
-| Voir les choix du formulaire de création | `GET /calls-for-applications/v1/form`                         | —      | ✓                                            | ✓                                  | —       |
-| Générer le document d'un appel           | `POST /calls-for-applications/v1/:callId/document`            | —      | ✓ si appel en cours et non publié            | ✓ si appel en cours et non publié  | —       |
-| Voir le document d'un appel              | `GET /calls-for-applications/v1/:callId/document`             | —      | ✓                                            | ✓                                  | —       |
-| Voir la page rendue du document          | `GET /calls-for-applications/v1/:callId/document.html`        | —      | ✓                                            | ✓                                  | —       |
-| Modifier les dates du document           | `PUT /calls-for-applications/v1/:callId/document`             | —      | ✓ si appel non publié                        | ✓ si appel non publié              | —       |
-| Modifier le texte du document            | `PUT /calls-for-applications/v1/:callId/document/text`        | —      | ✓ si appel non publié                        | ✓ si appel non publié              | —       |
-| Revenir au texte généré                  | `DELETE /calls-for-applications/v1/:callId/document/text`     | —      | ✓ si appel non publié                        | ✓ si appel non publié              | —       |
-| Valider le document                      | `POST /calls-for-applications/v1/:callId/document/validation` | —      | ✓ SG et SGA si appel non publié et brouillon | ✓ si appel non publié et brouillon | —       |
-| Supprimer le document                    | `DELETE /calls-for-applications/v1/:callId/document`          | —      | ✓ si appel non publié et brouillon           | ✓ si appel non publié et brouillon | —       |
+| Action                                   | Endpoint                                                      | Membre | Secrétariat général                                            | Administrateur                                     | Journal |
+| ---------------------------------------- | ------------------------------------------------------------- | ------ | -------------------------------------------------------------- | -------------------------------------------------- | ------- |
+| Lister les appels à candidatures         | `GET /calls-for-applications/v1`                              | —      | ✓                                                              | ✓                                                  | —       |
+| Voir un appel à candidatures             | `GET /calls-for-applications/v1/:callId`                      | —      | ✓                                                              | ✓                                                  | —       |
+| Créer un appel à candidatures            | `POST /calls-for-applications/v1`                             | —      | ✓                                                              | ✓                                                  | —       |
+| Modifier un appel à candidatures         | `PUT /calls-for-applications/v1/:callId`                      | —      | ✓ si appel non publié                                          | ✓                                                  | —       |
+| Supprimer un appel à candidatures        | `DELETE /calls-for-applications/v1/:callId`                   | —      | ✓ si appel non publié, sans candidature et document non validé | ✓ si appel sans candidature et document non validé | —       |
+| Voir les choix du formulaire de création | `GET /calls-for-applications/v1/form`                         | —      | ✓                                                              | ✓                                                  | —       |
+| Générer le document d'un appel           | `POST /calls-for-applications/v1/:callId/document`            | —      | ✓ si appel en cours et non publié                              | ✓ si appel en cours et non publié                  | —       |
+| Voir le document d'un appel              | `GET /calls-for-applications/v1/:callId/document`             | —      | ✓                                                              | ✓                                                  | —       |
+| Voir la page rendue du document          | `GET /calls-for-applications/v1/:callId/document.html`        | —      | ✓                                                              | ✓                                                  | —       |
+| Modifier les dates du document           | `PUT /calls-for-applications/v1/:callId/document`             | —      | ✓ si appel non publié                                          | ✓ si appel non publié                              | —       |
+| Modifier le texte du document            | `PUT /calls-for-applications/v1/:callId/document/text`        | —      | ✓ si appel non publié                                          | ✓ si appel non publié                              | —       |
+| Revenir au texte généré                  | `DELETE /calls-for-applications/v1/:callId/document/text`     | —      | ✓ si appel non publié                                          | ✓ si appel non publié                              | —       |
+| Valider le document                      | `POST /calls-for-applications/v1/:callId/document/validation` | —      | ✓ SG et SGA si appel non publié et brouillon                   | ✓ si appel non publié et brouillon                 | —       |
+| Supprimer le document                    | `DELETE /calls-for-applications/v1/:callId/document`          | —      | ✓ si appel non publié et brouillon                             | ✓ si appel non publié et brouillon                 | —       |
 
 ### Documents de séance : préparation
 
@@ -507,6 +508,7 @@ Ces endpoints ne passent par aucun rôle. Ils sont publics ou réservés à d'au
 | Identifier un magistrat actif   | `POST /public/v1/magistrats/identification`     | client API                | Site du CSM, première connexion d'un magistrat            |
 | Relire le statut d'un magistrat | `GET /public/v1/magistrats/:magistratId/status` | client API                | Site du CSM, une fois par jour au plus pour un magistrat  |
 | Lire les appels publiés         | `GET /public/v1/calls-for-applications`         | client API                | Site du CSM, toutes les 5 minutes                         |
+| Envoyer une candidature         | `PUT /public/v1/applications/:applicationId`    | client API                | Site du CSM, à chaque dépôt, modification ou retrait      |
 | Importer une archive Lolfi      | `POST /ingest/v1/lolfi`                         | machine ou Administrateur | Dépôt automatique des archives Lolfi, ou import à la main |
 
 ### Hors spécification OpenAPI
