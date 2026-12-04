@@ -1,0 +1,98 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { createZodDto } from 'nestjs-zod';
+import z from 'zod';
+
+import { Prisma } from '../../../../generated/prisma/client';
+import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { Db } from '../../../framework/database';
+import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
+import { APPLICATION_MAGISTRAT_STATUSES } from '../../domain/application';
+import { APPLICATION_STATES, applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
+
+@Injectable()
+export class FindApplicationQuery {
+  constructor(private readonly db: Db) {}
+
+  async handle(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
+    const application = await this.db.tx.application.findUnique({
+      select: {
+        attachmentName: true,
+        changedAt: true,
+        contactEmail: true,
+        contactPhone: true,
+        magistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+        magistratStatus: true,
+        priorProfession: true,
+        priorProfessionEndedOn: true,
+        priorWorkplace: true,
+        relatedMagistrats: {
+          orderBy: { rank: 'asc' },
+          select: { firstName: true, lastName: true, relationship: true },
+        },
+        replacedAt: true,
+        spouseProfession: true,
+        spouseWorkplace: true,
+        status: true,
+        submittedAt: true,
+      } satisfies Prisma.ApplicationSelect,
+      // an application of another call is not found, as if the address were typed by hand
+      where: { callId: query.callId, id: query.applicationId },
+    });
+    if (!application) throw new NotFoundException();
+    const { modifiedOn, status, withdrawnOn } = applicationStateOf(application);
+    // the table holds each of them whole or not at all
+    const { priorProfession, priorProfessionEndedOn, priorWorkplace, spouseProfession, spouseWorkplace } =
+      application;
+
+    return {
+      magistrat: { name: magistratFullName(application.magistrat) },
+      magistratStatus: magistratStatusOf(application.magistratStatus),
+      status,
+      submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
+      modifiedOn: modifiedOn?.toJson() ?? null,
+      withdrawnOn: withdrawnOn?.toJson() ?? null,
+      contact: { email: application.contactEmail, phone: application.contactPhone },
+      spouse:
+        spouseProfession !== null && spouseWorkplace !== null
+          ? { profession: spouseProfession, workplace: spouseWorkplace }
+          : null,
+      relatedMagistrats: application.relatedMagistrats,
+      priorProfession:
+        priorProfession !== null && priorWorkplace !== null && priorProfessionEndedOn !== null
+          ? {
+              profession: priorProfession,
+              workplace: priorWorkplace,
+              endedOn: DateOnly.fromUtcDate(priorProfessionEndedOn).toJson(),
+            }
+          : null,
+      attachment: application.attachmentName === null ? null : { name: application.attachmentName },
+    };
+  }
+}
+
+/** the last version of an application, as the magistrat typed it on the CSM website */
+export class FoundApplicationDto extends createZodDto(
+  z.object({
+    magistrat: z.object({ name: z.string() }),
+    /** whether the site checked that the magistrat was active when it deposited the application */
+    magistratStatus: z.object({ id: z.enum(APPLICATION_MAGISTRAT_STATUSES), label: z.string() }),
+    status: z.object({ id: z.enum(APPLICATION_STATES), label: z.string() }),
+    submittedOn: dateOnlyJsonSchema,
+    /** the day of the last change of an active application, null while it is as Fondation first received it */
+    modifiedOn: dateOnlyJsonSchema.nullable(),
+    /** the day of the withdrawal of an inactive application, null for an active one */
+    withdrawnOn: dateOnlyJsonSchema.nullable(),
+    /** typed at the deposit: they can differ from those Fondation knows */
+    contact: z.object({ email: z.string(), phone: z.string() }),
+    spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),
+    /** in the order the magistrat typed them */
+    relatedMagistrats: z.array(
+      z.object({ firstName: z.string(), lastName: z.string(), relationship: z.string() }),
+    ),
+    priorProfession: z
+      .object({ profession: z.string(), workplace: z.string(), endedOn: dateOnlyJsonSchema })
+      .nullable(),
+    /** the name the last version gives the file, null without any */
+    attachment: z.object({ name: z.string() }).nullable(),
+  }),
+) {}

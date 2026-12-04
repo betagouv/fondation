@@ -64,6 +64,13 @@ en mémoire : vingt envois simultanés de 100 Mio ne tiennent pas dans un conten
   candidature ne cite, 7 jours après sa réception (`purgeUncitedAttachmentsBefore`), comme elle le
   fait déjà pour les autres fichiers sans lien. Les 7 jours et les 120 s sont écrits au contrat
   comme des propositions.
+- **Lecture** : le pôle des nominations télécharge la pièce par la candidature,
+  `GET /api/calls-for-applications/v1/:callId/applications/:applicationId/attachment` (FON-915).
+  Le nom de téléchargement est `attachment_name` de la candidature, pas `files.name`, qui vaut
+  `<attachmentId>.<format>` ; le type MIME est celui du format vérifié à la réception, écrit dans
+  le chemin de l'objet, pas celui de l'extension que le magistrat a saisie. Le fichier part en flux
+  depuis S3, hors transaction. Absent du stockage, il répond le 404 JSON de
+  `FileMissingFromStorage`, sans la page HTML de `/api/files/v1` : le client le télécharge en blob.
 
 ### Écarté
 
@@ -77,6 +84,9 @@ en mémoire : vingt envois simultanés de 100 Mio ne tiennent pas dans un conten
 - Une commande de purge à part : `delete-unused-files` doit de toute façon connaître la relation,
   sans quoi elle supprimerait une pièce citée au bout d'un jour ; deux commandes tiendraient deux
   inventaires des fichiers sans lien.
+- Une adresse publique (`Files.getPublicUrls`) servie par `/api/files/v1` pour la lecture : elle
+  nomme le fichier d'après `files.name`, commun à toutes les candidatures qui le citent, alors que
+  chacune lui donne son propre nom, et le renommer pour l'une le renommerait pour les autres.
 - Nettoyer le fichier par ghostscript à la réception : le `Sanitizer` lit tout en mémoire ;
   décidé avec FON-915.
 

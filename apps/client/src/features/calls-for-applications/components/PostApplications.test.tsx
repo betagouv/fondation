@@ -1,14 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import * as $api from '@api/sdk';
-import type { ListedApplicationsDto, ListedCallForApplicationsPostsDto } from '@api/types';
+import type {
+  FoundApplicationDto,
+  ListedApplicationsDto,
+  ListedCallForApplicationsPostsDto,
+} from '@api/types';
 
 import { PostApplications } from './PostApplications';
 
@@ -55,12 +59,30 @@ function applications(items: Application[]) {
   } as never);
 }
 
-function renderPostApplications(searchParams = '') {
+function foundApplication() {
+  return vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
+    data: {
+      attachment: null,
+      contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
+      magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+      magistratStatus: ACTIVE.magistratStatus,
+      modifiedOn: null,
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
+      status: ACTIVE.status,
+      submittedOn: ACTIVE.submittedOn,
+      withdrawnOn: null,
+    } satisfies FoundApplicationDto,
+  } as never);
+}
+
+function renderPostApplications(searchParams = '', onUrlUpdate?: OnUrlUpdateFunction) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
-        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+        <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate} searchParams={searchParams}>
           <MemoryRouter>
             <PostApplications callId="call-1" />
           </MemoryRouter>
@@ -245,6 +267,54 @@ describe('PostApplications', () => {
     expect((await screen.findByText('02/12/2026')).closest('[role="cell"]')).toHaveTextContent(
       '02/12/2026Modifiée le 04/12/2026',
     );
+  });
+
+  it('opens an application in a panel named in the address', async () => {
+    posts([GRASSE]);
+    applications([ACTIVE]);
+    const find = foundApplication();
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPostApplications('', onUrlUpdate);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT)' }),
+    );
+
+    expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
+    expect(find).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
+    );
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('candidature')).toBe('application-1');
+  });
+
+  it('opens again the application named in the address', async () => {
+    posts([NICE, GRASSE]);
+    applications([ACTIVE]);
+    foundApplication();
+    renderPostApplications('?poste=TJ++GRASSE&candidature=application-1');
+
+    expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
+  });
+
+  it('closes the application once another post is chosen', async () => {
+    posts([NICE, GRASSE]);
+    applications([ACTIVE]);
+    foundApplication();
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPostApplications('?poste=TJ++GRASSE&candidature=application-1', onUrlUpdate);
+    const user = userEvent.setup();
+    await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+
+    // by keyboard: a click outside the panel would close it on its own
+    act(() => screen.getByRole('combobox', { name: 'Poste' }).focus());
+    await user.keyboard('{Control>}a{/Control}Nice');
+    await screen.findByRole('option', { name: /Tribunal judiciaire de Nice/ });
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(screen.queryByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).not.toBeInTheDocument();
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('poste')).toBe('TJ  NICE');
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.has('candidature')).toBe(false);
   });
 
   it('says a post received no application', async () => {
