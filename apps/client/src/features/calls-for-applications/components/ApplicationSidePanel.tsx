@@ -33,8 +33,13 @@ export function ApplicationSidePanel(props: {
       onClose={props.onClose}
       open={!!props.applicationId}
     >
+      {/* keyed so that another application starts with its own download and focus state */}
       {props.applicationId && (
-        <ApplicationSidePanelContent applicationId={props.applicationId} callId={props.callId} />
+        <ApplicationSidePanelContent
+          applicationId={props.applicationId}
+          callId={props.callId}
+          key={props.applicationId}
+        />
       )}
     </SidePanel>
   );
