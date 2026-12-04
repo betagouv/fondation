@@ -155,7 +155,6 @@ function TargetCourtsFields(props: {
 
 function CallForApplicationsFields(props: {
   draft: Draft;
-  /** the type changed would lose the text of its document edited by hand */
   discardsText: boolean;
   form: FoundCallForApplicationsFormDto;
   onChange: (changes: Draft) => void;

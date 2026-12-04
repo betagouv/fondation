@@ -70,7 +70,6 @@ export class ListCallsForApplicationsQuery {
       select: CHANGE_SELECT satisfies Prisma.CallForApplicationsChangeSelect,
       where: { callId: { in: page.map(({ id }) => id) } },
     });
-    // the texts themselves are not loaded
     const edited = await this.db.tx.callForApplicationsDocument.findMany({
       select: { callId: true } satisfies Prisma.CallForApplicationsDocumentSelect,
       where: { callId: { in: page.map(({ id }) => id) }, html: { not: null } },
@@ -83,7 +82,7 @@ export class ListCallsForApplicationsQuery {
             actor: query.actor,
             call,
             changes: changes.filter(({ callId }) => callId === call.id),
-            isEdited: edited.some(({ callId }) => callId === call.id),
+            isDocumentEdited: edited.some(({ callId }) => callId === call.id),
             today,
           }),
         ),
