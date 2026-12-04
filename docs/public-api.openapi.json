@@ -191,6 +191,51 @@
         "tags": ["Applications"]
       }
     },
+    "/api/public/v1/attachments/{attachmentId}": {
+      "put": {
+        "operationId": "sendAttachment",
+        "parameters": [
+          { "name": "attachmentId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it",
+          "content": {
+            "application/msword": { "schema": { "format": "binary", "type": "string" } },
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+              "schema": { "format": "binary", "type": "string" }
+            },
+            "application/pdf": { "schema": { "format": "binary", "type": "string" } },
+            "text/plain": { "schema": { "format": "binary", "type": "string" } }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one"
+          },
+          "400": {
+            "description": "The identifier is not a UUID",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvalidApplicationDto" } }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Applications"]
+      }
+    },
     "/api/public/v1/calls-for-applications": {
       "get": {
         "operationId": "listPublishedCallsForApplications",

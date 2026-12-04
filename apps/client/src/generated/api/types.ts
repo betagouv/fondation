@@ -7864,6 +7864,48 @@ export type SendApplicationResponses = {
 
 export type SendApplicationResponse = SendApplicationResponses[keyof SendApplicationResponses];
 
+export type SendAttachmentData = {
+    /**
+     * The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it
+     */
+    body: Blob | File;
+    path: {
+        attachmentId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/attachments/{attachmentId}';
+};
+
+export type SendAttachmentErrors = {
+    /**
+     * The identifier is not a UUID
+     */
+    400: InvalidApplicationDto;
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type SendAttachmentError = SendAttachmentErrors[keyof SendAttachmentErrors];
+
+export type SendAttachmentResponses = {
+    /**
+     * Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one
+     */
+    204: void;
+};
+
+export type SendAttachmentResponse = SendAttachmentResponses[keyof SendAttachmentResponses];
+
 export type ListCallsForApplicationsData = {
     body?: never;
     path?: never;

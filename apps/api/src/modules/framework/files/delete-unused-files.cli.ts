@@ -41,6 +41,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
         select: { createdAt: true, id: true, path: true } satisfies Prisma.FileSelect,
         where: {
           agendaPdf: { none: {} },
+          attachedToApplications: { none: {} },
           attachedToNominationFiles: { none: {} },
           attachedToObservationMemberComments: { none: embedding },
           attachedToObservations: { none: {} },

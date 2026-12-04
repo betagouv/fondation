@@ -3,6 +3,76 @@ import * as crypto from 'node:crypto';
 import { test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
+import { objectKeys } from '../utils/storage.ts';
+
+// the SDK sends a binary body as JSON
+function sendAttachment(options: { baseUrl: string; body: Buffer; id: string; token: string; type: string }) {
+  return fetch(`${options.baseUrl}/api/public/v1/attachments/${options.id}`, {
+    body: options.body,
+    headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': options.type },
+    method: 'PUT',
+  });
+}
+
+function makePdf(size: number): Buffer {
+  return Buffer.concat([Buffer.from('%PDF-1.7\n'), crypto.randomBytes(size)]);
+}
+
+test.describe('public attachments routes', () => {
+  test('should keep the attachment the site sends in the storage', async ({ apiClients, baseUrl, expect, sql }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const id = crypto.randomUUID();
+    const body = makePdf(3 * 1_024 * 1_024);
+
+    const response = await sendAttachment({ baseUrl, body, id, token: site.token, type: 'application/pdf' });
+
+    const stored = await sql<{ file_id: string; name: string; path: string[]; size_in_bytes: number }[]>`
+      select a.file_id, f.name, f.path, f.size_in_bytes
+      from nominations_context.application_attachment a join files_context.files f on f.id = a.file_id
+      where a.id = ${id}
+    `;
+    const fileId = stored[0]?.file_id;
+    const { objects } = await objectKeys('applications/attachments/');
+    expect({
+      cache: response.headers.get('cache-control'),
+      inStorage: objects.includes(`applications/attachments/${fileId}.pdf`),
+      status: response.status,
+      stored,
+    }).toEqual({
+      cache: 'no-store',
+      inStorage: true,
+      status: 204,
+      stored: [
+        {
+          file_id: fileId,
+          name: `${id}.pdf`,
+          path: ['applications', 'attachments', `${fileId}.pdf`],
+          size_in_bytes: body.byteLength,
+        },
+      ],
+    });
+  });
+
+  test('should keep an attachment sent again once, without its new content', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    sql,
+  }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const id = crypto.randomUUID();
+    const send = (body: Buffer) => sendAttachment({ baseUrl, body, id, token: site.token, type: 'application/pdf' });
+
+    await send(makePdf(1_024));
+    const response = await send(makePdf(2_048));
+
+    const files = await sql`select size_in_bytes from files_context.files where name = ${`${id}.pdf`}`;
+    expect({ files, status: response.status }).toEqual({
+      files: [{ size_in_bytes: 1_024 + 9 }],
+      status: 204,
+    });
+  });
+});
 
 test.describe('public applications routes', () => {
   test('should store a deposit with its post, contacts, spouse, related magistrats and prior profession', async ({

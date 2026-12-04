@@ -3,28 +3,35 @@ import {
   Body,
   Controller,
   Header,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Put,
+  Req,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
   ApiExtraModels,
   ApiNoContentResponse,
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger';
+import type { Request as ExpressRequest } from 'express';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
 import { HasApiScope } from '../api-clients';
+import { FILE_MIME_TYPES } from '../framework/files';
 import { WideEvent } from '../framework/wide-event';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
 import {
   InvalidApplicationDto,
   SendApplicationDto,
@@ -105,5 +112,39 @@ export class ApplicationsPublicController {
       targetId: body.target.id,
     });
     this.wideEvent.set({ 'fondation.application.outcome': outcome });
+  }
+
+  @HasApiScope('applications:write')
+  @Put('/attachments/:attachmentId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Header('Cache-Control', 'no-store')
+  @ApiConsumes(...APPLICATION_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]))
+  @ApiBody({
+    description:
+      'The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it',
+    schema: { format: 'binary', type: 'string' },
+  })
+  @ApiNoContentResponse({
+    description:
+      'Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first ' +
+      'content it received, without reading nor comparing the new one',
+  })
+  @ApiBadRequestResponse({ description: 'The identifier is not a UUID', type: InvalidApplicationDto })
+  async sendAttachment(
+    @Param(
+      'attachmentId',
+      new ParseUUIDPipe({ exceptionFactory: (message) => new BadRequestException({ message }) }),
+    )
+    attachmentId: string,
+    @Headers('content-type') contentType: string | undefined,
+    // read as a stream, never whole in memory: Nest parses JSON and forms only
+    @Req() request: ExpressRequest,
+  ): Promise<void> {
+    const outcome = await this.callsForApplications.receiveAttachment({
+      content: request,
+      contentType,
+      id: attachmentId,
+    });
+    this.wideEvent.set({ 'fondation.attachment.outcome': outcome });
   }
 }

@@ -1,13 +1,18 @@
 import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
+import type { Readable } from 'node:stream';
 
 import { DateOnly } from '../../utils/date-only';
+import { makeId } from '../../utils/id';
+import { noop } from '../../utils/noop';
 import { Clock } from '../framework/clock';
+import { FILE_MIME_TYPES, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
+import { formatOf } from './domain/application-attachment';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -17,6 +22,7 @@ import {
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
@@ -58,6 +64,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
 export class CallsForApplicationsService {
   constructor(
     private readonly applications: ApplicationRepository,
+    private readonly attachments: ApplicationAttachmentRepository,
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
@@ -71,6 +78,7 @@ export class CallsForApplicationsService {
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
+    private readonly objects: Objects,
     private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
 
@@ -189,6 +197,43 @@ export class CallsForApplicationsService {
     return this.listPublishedCallsForApplicationsQuery.handle();
   }
 
+  /**
+   * Streams the attachment to the storage outside any transaction, then records it: of two sendings of the same
+   * attachment at the same time, the one recorded second deletes its own copy. Whether it was stored or ignored is for
+   * the request event
+   */
+  async receiveAttachment(sent: {
+    content: Readable;
+    contentType: string | undefined;
+    id: string;
+  }): Promise<'IGNORED' | 'STORED'> {
+    const format = formatOf(sent.contentType);
+    // the site sends the same file again when it missed the answer: never read nor compared
+    if (await this.attachments.isReceived(sent)) return 'IGNORED';
+
+    const fileId = makeId('FileId');
+    await this.objects.put([
+      {
+        content: sent.content,
+        id: fileId,
+        mime: FILE_MIME_TYPES[format],
+        name: `${sent.id}.${format}`,
+        path: ['applications', 'attachments', `${fileId}.${format}`],
+      },
+    ]);
+
+    const added = await this.addAttachment({ fileId, id: sent.id, receivedAt: this.clock.now() }).catch(
+      async (error: unknown) => {
+        await this.deleteUnrecorded(fileId);
+        throw error;
+      },
+    );
+    if (added) return 'STORED';
+
+    await this.deleteUnrecorded(fileId);
+    return 'IGNORED';
+  }
+
   /** whether the application was stored or ignored, for the request event */
   @Transactional()
   async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
@@ -256,5 +301,15 @@ export class CallsForApplicationsService {
     callId: string;
   }): Promise<void> {
     return this.validateCallForApplicationsDocumentUseCase.handle(command);
+  }
+
+  @Transactional()
+  private addAttachment(attachment: { fileId: string; id: string; receivedAt: Date }): Promise<boolean> {
+    return this.attachments.add(attachment);
+  }
+
+  // a file no attachment names is deleted by the nightly cleanup of the unused files anyway
+  private async deleteUnrecorded(fileId: string): Promise<void> {
+    await this.objects.delete([{ id: fileId }]).catch(noop);
   }
 }
