@@ -10,6 +10,7 @@ export function getBaseUrl() {
 }
 
 export const LONG_RUNNING_ROUTES = [
+  '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment',
   '/api/docs/v1/agendas/{agendaId}.pdf',
   '/api/docs/v1/official-reports/{officialReportId}.pdf',
   '/api/docs/v1/presentation-plans/{planId}/url',

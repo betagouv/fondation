@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
@@ -176,6 +177,18 @@ export function useApplicationQuery(props: { applicationId: string; callId: stri
     queryKey: callsForApplicationsKeys.applicationOf(callId, applicationId),
   });
 }
+
+export const useDownloadApplicationAttachmentMutation = () =>
+  useMutation({
+    mutationFn: async (options: { applicationId: string; callId: string; name: string }): Promise<void> => {
+      const { data, response } = await $api.callsForApplications.findApplicationAttachment({
+        parseAs: 'blob',
+        path: { applicationId: options.applicationId, callId: options.callId },
+      });
+
+      saveBlob(data as Blob, fileNameFromResponse(response, options.name));
+    },
+  });
 
 export function useCallForApplicationsFormQuery() {
   return useQuery({

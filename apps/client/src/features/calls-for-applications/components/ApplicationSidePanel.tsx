@@ -1,12 +1,17 @@
+import Button from '@codegouvfr/react-dsfr/Button';
 import { type ReactNode, useId } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { SidePanel } from '@/shared/ui/side-panel';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { isNotFound } from '@/utils/http-exception';
 import type { FoundApplicationDto } from '@api/types';
-import { useApplicationQuery } from '@queries/calls-for-applications.queries';
+import {
+  useApplicationQuery,
+  useDownloadApplicationAttachmentMutation,
+} from '@queries/calls-for-applications.queries';
 
 import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
 
@@ -134,7 +139,34 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
           </NothingDeclared>
         )}
       </ApplicationSection>
+
+      {data.attachment && (
+        <ApplicationSection title={<FormattedMessage defaultMessage="Pièce jointe" />}>
+          <ApplicationAttachmentButton {...props} name={data.attachment.name} />
+        </ApplicationSection>
+      )}
     </div>
+  );
+}
+
+function ApplicationAttachmentButton(props: { applicationId: string; callId: string; name: string }) {
+  const download = useDownloadApplicationAttachmentMutation();
+  const notifyFailure = useAttachmentFailureToast();
+
+  return (
+    <Button
+      className="self-start"
+      disabled={download.isPending}
+      iconId="fr-icon-download-line"
+      iconPosition="left"
+      onClick={() =>
+        download.mutate(props, { onError: (error) => notifyFailure('download', props.name, error) })
+      }
+      priority="tertiary"
+      size="small"
+    >
+      {props.name}
+    </Button>
   );
 }
 

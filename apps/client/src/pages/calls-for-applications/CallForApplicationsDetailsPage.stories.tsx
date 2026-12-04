@@ -460,6 +460,10 @@ const meta = {
           ? new HttpResponse(null, { status: 404 })
           : HttpResponse.json<FoundApplicationDto>(FOUND_APPLICATIONS[args.application]),
       ),
+      http.get(
+        '*/api/calls-for-applications/v1/:callId/applications/:applicationId/attachment',
+        () => new HttpResponse('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } }),
+      ),
     );
   },
   component: CallForApplicationsDetailsPageStory,
