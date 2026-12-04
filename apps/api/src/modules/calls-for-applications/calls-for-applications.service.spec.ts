@@ -5,7 +5,7 @@ import { text } from 'node:stream/consumers';
 import { mock, type MockProxy } from 'vitest-mock-extended';
 
 import { Clock } from '../framework/clock';
-import { Objects } from '../framework/files';
+import { Files, Objects } from '../framework/files';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge } from './domain/application-attachment';
@@ -20,6 +20,7 @@ vi.mock('@nestjs-cls/transactional', async (importOriginal) => ({
 describe('CallsForApplicationsService', () => {
   describe('receiving an attachment', () => {
     let attachments: MockProxy<ApplicationAttachmentRepository>;
+    let files: MockProxy<Files>;
     let objects: MockProxy<Objects>;
     let service: CallsForApplicationsService;
     let stored: { content: string; id: string; path: readonly string[] }[];
@@ -44,7 +45,8 @@ describe('CallsForApplicationsService', () => {
         }
         return [];
       });
-      objects.delete.mockResolvedValue();
+      files = mock();
+      files.deleteNow.mockResolvedValue();
       const clock = mock<Clock>();
       clock.now.mockReturnValue(new Date('2026-12-04T10:00:00Z'));
       service = new CallsForApplicationsService(
@@ -53,6 +55,7 @@ describe('CallsForApplicationsService', () => {
         mock(),
         mock(),
         clock,
+        files,
         mock(),
         mock(),
         mock(),
@@ -92,8 +95,9 @@ describe('CallsForApplicationsService', () => {
 
       const outcome = await service.receiveAttachment(sending());
 
-      expect({ deleted: objects.delete.mock.calls, outcome }).toEqual({
-        deleted: [[[{ id: stored[0]?.id }]]],
+      const [{ id, path }] = stored as [(typeof stored)[number]];
+      expect({ deleted: files.deleteNow.mock.calls, outcome }).toEqual({
+        deleted: [[[{ id, path }]]],
         outcome: 'IGNORED',
       });
     });
@@ -103,7 +107,8 @@ describe('CallsForApplicationsService', () => {
       attachments.add.mockRejectedValue(failure);
 
       await expect(service.receiveAttachment(sending())).rejects.toBe(failure);
-      expect(objects.delete.mock.calls).toEqual([[[{ id: stored[0]?.id }]]]);
+      const [{ id, path }] = stored as [(typeof stored)[number]];
+      expect(files.deleteNow.mock.calls).toEqual([[[{ id, path }]]]);
     });
   });
 });

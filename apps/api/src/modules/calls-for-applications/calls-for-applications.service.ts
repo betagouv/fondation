@@ -7,7 +7,7 @@ import { DateOnly } from '../../utils/date-only';
 import { makeId } from '../../utils/id';
 import { noop } from '../../utils/noop';
 import { Clock } from '../framework/clock';
-import { FILE_MIME_TYPES, Objects } from '../framework/files';
+import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
@@ -71,6 +71,7 @@ export class CallsForApplicationsService {
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
     private readonly documents: CallForApplicationsDocumentRepository,
+    private readonly files: Files,
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
@@ -218,16 +219,16 @@ export class CallsForApplicationsService {
     if (await this.attachments.isReceived(sent)) return 'IGNORED';
 
     const fileId = makeId('FileId');
+    const file = { id: fileId, path: ['applications', 'attachments', `${fileId}.${format}`] };
     const checked = checkedContent(format, APPLICATION_ATTACHMENT_MAX_BYTES);
     await this.objects
       .put([
         {
+          ...file,
           // destroys the request on a refusal, but leaves its connection open for the answer
           content: pipeline(sent.content, checked, noop),
-          id: fileId,
           mime: FILE_MIME_TYPES[format],
           name: `${sent.id}.${format}`,
-          path: ['applications', 'attachments', `${fileId}.${format}`],
         },
       ])
       .catch((error: unknown) => {
@@ -237,13 +238,13 @@ export class CallsForApplicationsService {
 
     const added = await this.addAttachment({ fileId, id: sent.id, receivedAt: this.clock.now() }).catch(
       async (error: unknown) => {
-        await this.deleteUnrecorded(fileId);
+        await this.deleteUnrecorded(file);
         throw error;
       },
     );
     if (added) return 'STORED';
 
-    await this.deleteUnrecorded(fileId);
+    await this.deleteUnrecorded(file);
     return 'IGNORED';
   }
 
@@ -322,8 +323,9 @@ export class CallsForApplicationsService {
     return this.attachments.add(attachment);
   }
 
-  // a file no attachment names is deleted by the nightly cleanup of the unused files anyway
-  private async deleteUnrecorded(fileId: string): Promise<void> {
-    await this.objects.delete([{ id: fileId }]).catch(noop);
+  // The object first, then its row, outside any transaction since none recorded it: when the storage fails, the row
+  // stays with it, and the nightly cleanup of the unused files deletes both
+  private async deleteUnrecorded(file: { id: string; path: readonly string[] }): Promise<void> {
+    await this.files.deleteNow([file]).catch(noop);
   }
 }
