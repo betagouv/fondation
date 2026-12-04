@@ -9,6 +9,7 @@ import {
   ComboboxList,
   ComboboxRoot,
 } from '@/shared/ui/combobox';
+import { LoadFailure } from '@/shared/ui/load-failure';
 import {
   type CallForApplicationsPost,
   useCallForApplicationsPostsQuery,
@@ -58,7 +59,7 @@ function PostSelector(props: {
 
 /** the applications received for one post of the call, chosen among its posts when it has more than one */
 export function PostApplications(props: { callId: string }) {
-  const { data, isError } = useCallForApplicationsPostsQuery(props.callId);
+  const { data, isError, isFetching, refetch } = useCallForApplicationsPostsQuery(props.callId);
   const [postId, setPostId] = useQueryState('poste', parseAsString);
   const posts = data?.items ?? [];
   // an address can name a post the call no longer has: nothing is chosen then
@@ -67,9 +68,11 @@ export function PostApplications(props: { callId: string }) {
   // a failed refresh keeps the posts already loaded
   if (isError && !data) {
     return (
-      <p className="fr-mb-0 text-sm text-(--text-default-error)">
-        <FormattedMessage defaultMessage="Les postes de l'appel n'ont pas pu être chargés. Réessayez plus tard." />
-      </p>
+      <LoadFailure
+        isRetrying={isFetching}
+        message={<FormattedMessage defaultMessage="Les postes de l'appel n'ont pas pu être chargés" />}
+        onRetry={() => void refetch()}
+      />
     );
   }
   if (!data) return null;

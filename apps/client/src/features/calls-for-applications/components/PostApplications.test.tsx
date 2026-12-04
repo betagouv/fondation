@@ -104,6 +104,46 @@ describe('PostApplications', () => {
     expect(screen.queryByText(/n'ont pas pu être chargés/)).not.toBeInTheDocument();
   });
 
+  it('retries the posts of the call that could not be loaded', async () => {
+    const load = vi
+      .spyOn($api.callsForApplications, 'listCallForApplicationsPosts')
+      .mockRejectedValueOnce(new Error('down'));
+    const list = applications([ACTIVE]);
+    renderPostApplications('?poste=TJ++GRASSE');
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Les postes de l'appel n'ont pas pu être chargés")).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+
+    load.mockResolvedValue({ data: { items: [NICE, GRASSE] } } as never);
+    await user.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+  });
+
+  it('says the call targets no post', async () => {
+    posts([]);
+    const list = applications([]);
+    renderPostApplications();
+
+    expect(await screen.findByText("L'appel ne vise aucun poste")).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('asks for a post again once the one chosen is cleared', async () => {
+    posts([NICE, GRASSE]);
+    applications([ACTIVE]);
+    renderPostApplications('?poste=TJ++GRASSE');
+    const user = userEvent.setup();
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+
+    await user.clear(screen.getByRole('combobox', { name: 'Poste' }));
+
+    expect(await screen.findByText('Choisissez un poste pour voir ses candidatures')).toBeInTheDocument();
+    expect(screen.queryByText('GAUTHIER Isabelle (ép. ROBERT)')).not.toBeInTheDocument();
+  });
+
   it('asks for a post before listing applications', async () => {
     posts([NICE, GRASSE]);
     const list = applications([ACTIVE]);
