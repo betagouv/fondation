@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,8 @@ import type { FoundApplicationDto } from '@api/types';
 
 import { ApplicationSidePanel } from './ApplicationSidePanel';
 
-vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn() }) }));
+const { errorToast } = vi.hoisted(() => ({ errorToast: vi.fn() }));
+vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: errorToast }) }));
 vi.mock('@/utils/file.utils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utils/file.utils')>()),
   saveBlob: vi.fn(),
@@ -135,6 +136,22 @@ describe('ApplicationSidePanel', () => {
       }),
     );
     expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'CV; lettre.pdf');
+  });
+
+  it('reloads the application after a download, the attachment it no longer has disappearing', async () => {
+    vi.spyOn($api.callsForApplications, 'findApplication')
+      .mockResolvedValueOnce({ data: COMPLETE } as never)
+      .mockResolvedValue({ data: { ...COMPLETE, attachment: null } } as never);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Pièce jointe' })).not.toBeInTheDocument(),
+    );
   });
 
   it('offers no download for an application without attachment', async () => {

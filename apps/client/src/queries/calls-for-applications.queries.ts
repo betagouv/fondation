@@ -178,8 +178,9 @@ export function useApplicationQuery(props: { applicationId: string; callId: stri
   });
 }
 
-export const useDownloadApplicationAttachmentMutation = () =>
-  useMutation({
+export function useDownloadApplicationAttachmentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: async (options: { applicationId: string; callId: string; name: string }): Promise<void> => {
       const { data } = await $api.callsForApplications.findApplicationAttachment({
         parseAs: 'blob',
@@ -188,7 +189,13 @@ export const useDownloadApplicationAttachmentMutation = () =>
 
       saveBlob(data as Blob, options.name);
     },
+    // a new version of the application may have replaced or removed the attachment meanwhile
+    onSettled: (_data, _error, options) =>
+      queryClient.invalidateQueries({
+        queryKey: callsForApplicationsKeys.applicationOf(options.callId, options.applicationId),
+      }),
   });
+}
 
 export function useCallForApplicationsFormQuery() {
   return useQuery({
