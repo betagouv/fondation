@@ -13,13 +13,14 @@ import { CallForApplicationsDocumentPage } from './CallForApplicationsDocumentPa
 import { CallForApplicationsDocumentTextPage } from './CallForApplicationsDocumentTextPage';
 
 const CALL_ID = 'call-1';
+const CALLS = ['GENERAL', 'SPECIFIC_ONE_POST', 'SPECIFIC_SEVERAL_POSTS'] as const;
 const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
 
-const FOUND: FoundCallForApplicationsDto = {
+const GENERAL: FoundCallForApplicationsDto = {
   call: {
     canChange: true,
     canDelete: true,
@@ -48,7 +49,56 @@ const FOUND: FoundCallForApplicationsDto = {
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
+type Courts = FoundCallForApplicationsDto['call']['targetCourts'];
+
+const TARBES: Courts[number] = {
+  id: 'TJ  TARBES',
+  label: 'Tribunal judiciaire de Tarbes',
+  type: 'JUDICIAL_COURT',
+};
+const SEVERAL_POSTS: Courts = [
+  { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble", type: 'COURT_OF_APPEAL' },
+  { id: 'TJ  CARPENTRAS', label: 'Tribunal judiciaire de Carpentras', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  CHATEAUROUX', label: 'Tribunal judiciaire de Châteauroux', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  LIMOGES', label: 'Tribunal judiciaire de Limoges', type: 'JUDICIAL_COURT' },
+];
+
+function specificOf(
+  call: Pick<FoundCallForApplicationsDto['call'], 'guidelinesAdaptations' | 'targetCourts' | 'targetLabel'>,
+  title: string,
+): FoundCallForApplicationsDto {
+  return {
+    ...GENERAL,
+    call: {
+      ...GENERAL.call,
+      ...call,
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
+    },
+    heading: 'Appel à candidatures spécifique',
+    title,
+  };
+}
+
+const FOUND = {
+  GENERAL,
+  SPECIFIC_ONE_POST: specificOf(
+    { guidelinesAdaptations: [], targetCourts: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
+    'Président de tribunal judiciaire',
+  ),
+  SPECIFIC_SEVERAL_POSTS: specificOf(
+    {
+      guidelinesAdaptations: SEVERAL_POSTS.slice(1),
+      targetCourts: SEVERAL_POSTS,
+      targetLabel:
+        "Cour d'appel de Grenoble, Tribunal judiciaire de Carpentras, Tribunal judiciaire de Châteauroux et Tribunal judiciaire de Limoges",
+    },
+    "Premier président de cour d'appel et président de tribunal judiciaire",
+  ),
+} satisfies Record<(typeof CALLS)[number], FoundCallForApplicationsDto>;
+
 type StoryArgs = {
+  call: (typeof CALLS)[number];
   canValidate: boolean;
   isEdited: boolean;
   isOutdated: boolean;
@@ -100,8 +150,21 @@ function CallForApplicationsDocumentPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: { canValidate: true, isEdited: false, isOutdated: false, mode: 'preview', status: 'DRAFT' },
+  args: {
+    call: 'GENERAL',
+    canValidate: true,
+    isEdited: false,
+    isOutdated: false,
+    mode: 'preview',
+    status: 'DRAFT',
+  },
   argTypes: {
+    call: {
+      control: 'inline-radio',
+      description:
+        "L'appel général ou un appel spécifique à un poste ou à plusieurs. Avec plusieurs postes l'adaptation des lignes directrices vise les tribunaux judiciaires.",
+      options: CALLS,
+    },
     canValidate: {
       control: 'boolean',
       description: "L'utilisateur est le secrétaire général ou son adjoint. Il valide un brouillon.",
@@ -120,9 +183,9 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get(`*/api/calls-for-applications/v1/${CALL_ID}`, () => HttpResponse.json(FOUND)),
+      http.get(`*/api/calls-for-applications/v1/${CALL_ID}`, () => HttpResponse.json(FOUND[args.call])),
       http.get(`*/api/calls-for-applications/v1/${CALL_ID}/document.html`, () =>
-        HttpResponse.html(callForApplicationsDocument()),
+        HttpResponse.html(callForApplicationsDocument(args.call)),
       ),
       http.get(`*/api/calls-for-applications/v1/${CALL_ID}/document`, () =>
         HttpResponse.json(documentOf(args)),
@@ -146,7 +209,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme.",
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique accorde son texte au nombre de postes et de juridictions.",
       },
     },
     layout: 'fullscreen',

@@ -181,22 +181,25 @@ describe('CallForApplicationsDocument', () => {
     });
 
     it('keeps a text edited by hand when a date it does not print changes', () => {
-      const document = documentOf({ document: { html: '<p>Texte</p>' } });
+      const document = documentOf({ call: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
 
       document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
 
       expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_DATE' }], html: undefined }]);
     });
 
-    it('generates again the text of a general call whose date changes since its template prints it', () => {
-      const document = documentOf({ call: { type: 'GENERAL' }, document: { html: '<p>Texte</p>' } });
+    it.each(['GENERAL', 'SPECIFIC'] as const)(
+      'generates again the text of a %s call whose date changes since its template prints it',
+      (type) => {
+        const document = documentOf({ call: { type }, document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
+        document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
 
-      expect(document.messages).toMatchObject([
-        { fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }], html: null },
-      ]);
-    });
+        expect(document.messages).toMatchObject([
+          { fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }], html: null },
+        ]);
+      },
+    );
 
     it('refuses a published call', () => {
       expect(() => documentOf({ call: { status: 'PUBLISHED' } }).update({ ...DATES, actor: ADMIN })).toThrow(

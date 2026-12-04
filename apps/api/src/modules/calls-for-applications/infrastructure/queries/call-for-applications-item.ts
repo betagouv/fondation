@@ -138,6 +138,8 @@ export function callOf({ _count, ...row }: CallRow) {
   );
   return {
     ...row,
+    /** with their LOLFI type for the posts they head: never served as is */
+    courts,
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {

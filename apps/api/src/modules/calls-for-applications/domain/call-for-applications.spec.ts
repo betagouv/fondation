@@ -623,6 +623,30 @@ describe('CallForApplications', () => {
       ]);
     });
 
+    it('marks a text edited by hand outdated once the adaptation it prints changes', () => {
+      const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+      const call = CallForApplications.from({
+        ...specific,
+        ...dates,
+        document: { isEdited: true, status: 'DRAFT' },
+        guidelinesAdaptations: [],
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+        targetCourts: ['TJ  AUCH'],
+      });
+
+      call.update({
+        ...specific,
+        ...dates,
+        actor: AGENT,
+        guidelinesAdaptations: ['TJ  AUCH'],
+        targetCourts: ['TJ  AUCH'],
+      });
+
+      expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
+    });
+
     it('drops from the adaptation a court removed from the targets', () => {
       const call = CallForApplications.from({
         document: null,
@@ -864,27 +888,35 @@ describe('a type of court', () => {
 describe('the title of the page of a call', () => {
   it.each([
     [
-      { targetCourts: [], targetPositions: [], type: 'GENERAL' },
+      { courts: [], targetPositions: [], type: 'GENERAL' },
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { targetCourts: [{ type: 'JUDICIAL_COURT' }], targetPositions: [], type: 'SPECIFIC' },
+      { courts: [{ typeJur: 'TJ' }], targetPositions: [], type: 'SPECIFIC' },
       'Président de tribunal judiciaire',
     ],
     [
       {
-        targetCourts: [{ type: 'JUDICIAL_COURT' }, { type: 'COURT_OF_APPEAL' }],
+        courts: [{ typeJur: 'TJ' }, { typeJur: 'CA' }, { typeJur: 'TJ' }],
         targetPositions: [],
         type: 'SPECIFIC',
       },
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
+      {
+        courts: [{ typeJur: 'TSA' }, { typeJur: 'TPI' }],
+        targetPositions: [],
+        type: 'SPECIFIC',
+      },
+      "Président de tribunal supérieur d'appel et président de tribunal de première instance",
+    ],
+    [
+      { courts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
     [
-      { targetCourts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
+      { courts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
   ] as const)('names the positions of %j as %j', (call, title) => {

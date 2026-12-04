@@ -8,8 +8,10 @@ const GENERAL = {
   date: new DateOnly(2026, 12, 3),
   deadline: new DateOnly(2027, 1, 15),
   edited: null,
+  guidelinesAdaptations: [],
   heading: 'Appel à candidatures général',
   president: { firstName: 'Claire', gender: 'FEMALE', lastName: 'Dupont' },
+  targetCourts: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
 } as const;
@@ -61,8 +63,114 @@ describe('callForApplicationsDocumentHtml', () => {
     });
   });
 
-  it('keeps the minimal text for the other types until their own template', () => {
-    const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, type: 'SPECIFIC' }));
+  describe('of a specific call', () => {
+    const TARBES = {
+      codejur: 'TJ  TARBES',
+      libelle: 'Tribunal judiciaire de Tarbes',
+      typeJur: 'TJ',
+      ville_jur: 'Tarbes',
+    };
+    const LIMOGES = {
+      codejur: 'TJ  LIMOGES',
+      libelle: 'Tribunal judiciaire de Limoges',
+      typeJur: 'TJ',
+      ville_jur: 'Limoges',
+    };
+    const GRENOBLE = {
+      codejur: 'CA  GRENOBLE',
+      libelle: "Cour d'appel de Grenoble",
+      typeJur: 'CA',
+      ville_jur: 'Grenoble',
+    };
+    type Court = typeof TARBES;
+    const textOf = (call: { guidelinesAdaptations?: Court[]; targetCourts: Court[] }) => {
+      const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, ...call, type: 'SPECIFIC' }));
+      return $('.content > p')
+        .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
+        .get();
+    };
+
+    it('opens like a general call with the date and the offices', () => {
+      const $ = load(callForApplicationsDocumentHtml(GENERAL));
+      const general = $('.content > p')
+        .slice(0, 2)
+        .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
+        .get();
+
+      expect(textOf({ targetCourts: [TARBES] }).slice(0, 2)).toEqual(general);
+    });
+
+    it('speaks of one post in one court', () => {
+      expect(textOf({ targetCourts: [TARBES] }).slice(2)).toEqual([
+        'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - président du tribunal judiciaire de Tarbes',
+        "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de président du tribunal judiciaire de Tarbes, poste susceptible de devenir vacant.",
+        "Aucune inscription préalable au tableau d'avancement du troisième grade n'est exigée pour candidater.",
+        'Il appartient aux personnes souhaitant se porter candidates à cette fonction de le faire avant le :',
+        expect.stringContaining('portail magistrature'),
+      ]);
+    });
+
+    it('speaks of one post in several courts', () => {
+      expect(textOf({ targetCourts: [LIMOGES, TARBES] })[3]).toBe(
+        "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir des propositions de nomination à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
+      );
+    });
+
+    it('speaks of several posts with the courts of each', () => {
+      const text = textOf({ targetCourts: [GRENOBLE, LIMOGES, TARBES] });
+
+      expect(text[2]).toBe(
+        "Objet : Appel à candidatures pour les postes relevant du pouvoir de proposition du Conseil supérieur de la magistrature - premier président de la cour d'appel de Grenoble et président des tribunaux judiciaires de Limoges et de Tarbes",
+      );
+      expect(text[3]).toContain(
+        "des propositions de nomination aux fonctions de premier président de la cour d'appel de Grenoble et de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
+      );
+      expect(text[5]).toBe(
+        'Il appartient aux personnes souhaitant se porter candidates à ces fonctions de le faire avant le :',
+      );
+    });
+
+    it.each([
+      {
+        expected:
+          "à la fonction de président du tribunal judiciaire de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ce mouvement,",
+        guidelinesAdaptations: [TARBES],
+      },
+      {
+        expected:
+          "à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
+        guidelinesAdaptations: [LIMOGES, TARBES],
+      },
+      {
+        expected:
+          "aux fonctions de premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
+        guidelinesAdaptations: [GRENOBLE, TARBES],
+      },
+    ])(
+      'limits the adaptation of the guidelines to the courts it concerns: $guidelinesAdaptations.length',
+      ({ expected, guidelinesAdaptations }) => {
+        const $ = load(
+          callForApplicationsDocumentHtml({
+            ...GENERAL,
+            guidelinesAdaptations,
+            targetCourts: [GRENOBLE, LIMOGES, TARBES],
+            type: 'SPECIFIC',
+          }),
+        );
+
+        expect($('.content > p').eq(4).find('strong').text().replace(/\s+/g, ' ')).toContain(
+          `Au regard du nombre limité de candidatures ${expected}`,
+        );
+      },
+    );
+
+    it('says nothing of the guidelines without an adaptation', () => {
+      expect(textOf({ targetCourts: [TARBES] }).join(' ')).not.toContain('lignes directrices');
+    });
+  });
+
+  it('keeps the minimal text for a call of the Court of cassation until its own template', () => {
+    const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, type: 'CCASS' }));
 
     expect($('.content > h1').text()).toBe('Appel à candidatures général');
     expect($('.content').text()).not.toContain('Paris, le');

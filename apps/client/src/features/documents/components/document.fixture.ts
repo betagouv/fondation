@@ -2,6 +2,8 @@ import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
 import agendaCss from './__fixtures__/agenda.css?raw';
 import agendaMain from './__fixtures__/agenda.main.html?raw';
+import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
+import callForApplicationsSpecificSeveralPostsMain from './__fixtures__/call-for-applications-specific-several-posts.main.html?raw';
 import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
 import callForApplicationsMain from './__fixtures__/call-for-applications.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
@@ -31,8 +33,16 @@ export function agendaDocument(): string {
   return document({ css: agendaCss, main: agendaMain });
 }
 
-export function callForApplicationsDocument(): string {
-  return document({ css: callForApplicationsCss, main: callForApplicationsMain });
+const CALL_FOR_APPLICATIONS_MAINS = {
+  GENERAL: callForApplicationsMain,
+  SPECIFIC_ONE_POST: callForApplicationsSpecificOnePostMain,
+  SPECIFIC_SEVERAL_POSTS: callForApplicationsSpecificSeveralPostsMain,
+};
+
+export function callForApplicationsDocument(
+  call: keyof typeof CALL_FOR_APPLICATIONS_MAINS = 'GENERAL',
+): string {
+  return document({ css: callForApplicationsCss, main: CALL_FOR_APPLICATIONS_MAINS[call] });
 }
 
 export function officialReportDocument(): string {
