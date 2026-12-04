@@ -39,6 +39,7 @@ import { FoundCallForApplicationsDocumentDto } from './infrastructure/queries/fi
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
 import { ListedApplicationsDto } from './infrastructure/queries/list-applications.query';
+import { ListedCallForApplicationsPostsDto } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
 
 function dateOf(date: string | null | undefined): DateOnly | null {
@@ -151,6 +152,15 @@ export class CallsForApplicationsController {
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedApplicationsDto> {
     return this.callsForApplications.listApplications({ callId, pagination, postId: query.postId });
+  }
+
+  @Get('/:callId/posts')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedCallForApplicationsPostsDto })
+  listCallForApplicationsPosts(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<ListedCallForApplicationsPostsDto> {
+    return this.callsForApplications.listCallForApplicationsPosts({ callId });
   }
 
   @Put('/:callId')

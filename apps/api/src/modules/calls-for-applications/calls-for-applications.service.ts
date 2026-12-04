@@ -41,6 +41,10 @@ import {
   ListedApplicationsDto,
 } from './infrastructure/queries/list-applications.query';
 import {
+  ListCallForApplicationsPostsQuery,
+  ListedCallForApplicationsPostsDto,
+} from './infrastructure/queries/list-call-for-applications-posts.query';
+import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
@@ -63,6 +67,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
     private readonly listApplicationsQuery: ListApplicationsQuery,
+    private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
@@ -162,6 +167,10 @@ export class CallsForApplicationsService {
     postId: string;
   }): Promise<ListedApplicationsDto> {
     return this.listApplicationsQuery.handle(query);
+  }
+
+  listCallForApplicationsPosts(query: { callId: string }): Promise<ListedCallForApplicationsPostsDto> {
+    return this.listCallForApplicationsPostsQuery.handle(query);
   }
 
   listCallsForApplications(query: {

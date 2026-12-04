@@ -16,6 +16,7 @@ import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/f
 import { FindCallForApplicationsFormQuery } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FindCallForApplicationsQuery } from './infrastructure/queries/find-call-for-applications.query';
 import { ListApplicationsQuery } from './infrastructure/queries/list-applications.query';
+import { ListCallForApplicationsPostsQuery } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListCallsForApplicationsQuery } from './infrastructure/queries/list-calls-for-applications.query';
 import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries/list-published-calls-for-applications.query';
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
@@ -39,6 +40,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     FindCallForApplicationsQuery,
     KnownCourtFinder,
     ListApplicationsQuery,
+    ListCallForApplicationsPostsQuery,
     ListCallsForApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
     ValidateCallForApplicationsDocumentUseCase,

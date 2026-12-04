@@ -3800,6 +3800,21 @@ export type FoundCallForApplicationsDto = {
     title: string;
 };
 
+export type ListedCallForApplicationsPostsDto = {
+    /**
+     * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
+     */
+    items: Array<{
+        applicationCount: number;
+        function: {
+            id: 'FIRST_PRESIDENT' | 'PRESIDENT';
+            label: string;
+        } | null;
+        id: string;
+        label: string;
+    }>;
+};
+
 export type UpdateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
@@ -8023,6 +8038,21 @@ export type ValidateCallForApplicationsDocumentResponses = {
 };
 
 export type ValidateCallForApplicationsDocumentResponse = ValidateCallForApplicationsDocumentResponses[keyof ValidateCallForApplicationsDocumentResponses];
+
+export type ListCallForApplicationsPostsData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/posts';
+};
+
+export type ListCallForApplicationsPostsResponses = {
+    200: ListedCallForApplicationsPostsDto;
+};
+
+export type ListCallForApplicationsPostsResponse = ListCallForApplicationsPostsResponses[keyof ListCallForApplicationsPostsResponses];
 
 export type ListPublishedCallsForApplicationsData = {
     body?: never;

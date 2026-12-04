@@ -102,4 +102,113 @@ test.describe('Applications E2E', () => {
       totalCount: 3,
     });
   });
+
+  test('should list the posts of a specific call with their applications, then a court removed from the call since', async ({
+    admin,
+    agent,
+    expect,
+    knownMagistrat,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const form = {
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'TJ  TOULON', 'CA  LYON'],
+      type: 'SPECIFIC' as const,
+    };
+    const callId = await publishedCall(form);
+    const [zola, abel, martin] = [await knownMagistrat(), await knownMagistrat(), await knownMagistrat()];
+    const withdrawn = crypto.randomUUID();
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      magistrat: { id: abel.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      changedAt: '2026-12-04T10:00:00+01:00',
+      magistrat: { id: abel.id },
+      status: 'WITHDRAWN',
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'CA  LYON' },
+    });
+    await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetCourts: ['TJ  GRASSE', 'TJ  TOULON'] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.items).toEqual([
+      {
+        applicationCount: 2,
+        function: { id: 'PRESIDENT', label: 'Président' },
+        id: 'TJ  GRASSE',
+        label: 'Tribunal judiciaire de Grasse',
+      },
+      {
+        applicationCount: 0,
+        function: { id: 'PRESIDENT', label: 'Président' },
+        id: 'TJ  TOULON',
+        label: 'Tribunal judiciaire de Toulon',
+      },
+      {
+        applicationCount: 1,
+        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        id: 'CA  LYON',
+        label: "Cour d'appel de Lyon",
+      },
+    ]);
+  });
+
+  test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'CA  LYON' },
+    });
+
+    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.items).toContainEqual({
+      applicationCount: 1,
+      function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      id: 'CA  LYON',
+      label: "Cour d'appel de Lyon",
+    });
+    expect(data.items).toContainEqual({
+      applicationCount: 0,
+      function: { id: 'PRESIDENT', label: 'Président' },
+      id: 'TJ  GRASSE',
+      label: 'Tribunal judiciaire de Grasse',
+    });
+    expect(data.items).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
+  });
 });

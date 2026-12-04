@@ -1,5 +1,5 @@
 import { headFunctionOf } from './call-for-applications-posts';
-import { targetedPostsOf } from './targeted-posts';
+import { callPostsOf, targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
 const AUCH = { codejur: 'TJ  AUCH', libelle: 'Tribunal judiciaire d’Auch', typeJur: 'TJ', ville_jur: 'AUCH' };
@@ -77,5 +77,55 @@ describe('targetedPostsOf', () => {
         { adaptsGuidelines: true, id: 'COUNSELLOR', label: expect.any(String) },
       ],
     });
+  });
+});
+
+describe('callPostsOf', () => {
+  const BASTIA = {
+    codejur: 'CA  BASTIA',
+    libelle: 'Cour d’appel de Bastia',
+    typeJur: 'CA',
+    ville_jur: 'BASTIA',
+  };
+
+  it('counts the applications to the head of each open court of a general call, then to a court closed since', () => {
+    const applied = {
+      courts: [
+        { ...AUCH, applicationCount: 2 },
+        { ...BASTIA, applicationCount: 1 },
+      ],
+      positions: [],
+    };
+
+    expect(callPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN], applied)).toEqual([
+      {
+        applicationCount: 0,
+        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        id: 'CA  AGEN',
+        label: "Cour d'appel d'Agen",
+      },
+      {
+        applicationCount: 2,
+        function: { id: 'PRESIDENT', label: 'Président' },
+        id: 'TJ  AUCH',
+        label: 'Tribunal judiciaire d’Auch',
+      },
+      {
+        applicationCount: 1,
+        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+        id: 'CA  BASTIA',
+        label: 'Cour d’appel de Bastia',
+      },
+    ]);
+  });
+
+  it('counts the applications to each position of a call of the Cour de cassation, then to a position removed since', () => {
+    const call = { ...NO_TARGET, targetPositions: ['COUNSELLOR'] as const, type: 'CCASS' as const };
+    const applied = { courts: [], positions: [{ applicationCount: 3, id: 'FIRST_PRESIDENT' as const }] };
+
+    expect(callPostsOf(call, [AGEN], applied)).toEqual([
+      { applicationCount: 0, function: null, id: 'COUNSELLOR', label: 'Conseiller' },
+      { applicationCount: 3, function: null, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+    ]);
   });
 });
