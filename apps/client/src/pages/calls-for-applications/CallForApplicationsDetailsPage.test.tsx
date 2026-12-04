@@ -388,7 +388,7 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG', typeChangeDiscardsText: false },
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
@@ -424,7 +424,7 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG' },
+        document: { status: { id: 'VALIDATED', label: 'Validé SG' }, summary: 'Document validé par le SG', typeChangeDiscardsText: false },
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({
@@ -456,7 +456,7 @@ describe('CallForApplicationsDetailsPage', () => {
         call: {
           ...FOUND.call,
           canGenerateDocument,
-          document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+          document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon', typeChangeDiscardsText: false },
         },
       } as const;
       vi.spyOn($api.callsForApplications, 'findCallForApplications')
@@ -483,7 +483,7 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon', typeChangeDiscardsText: false },
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockRejectedValue(
@@ -499,7 +499,7 @@ describe('CallForApplicationsDetailsPage', () => {
       ...FOUND,
       call: {
         ...FOUND.call,
-        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+        document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon', typeChangeDiscardsText: false },
       },
     });
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({

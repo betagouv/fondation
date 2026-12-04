@@ -25,6 +25,7 @@ import {
   targetCourtOf,
   targetLabelOf,
   targetPositionOf,
+  typeChangeDiscardsText,
 } from '../../domain/call-for-applications';
 import {
   documentStatusOf,
@@ -166,6 +167,8 @@ export function callDtoOf(command: {
   call: ReturnType<typeof callOf>;
   /** its changes the latest first */
   changes: readonly ChangeRow[];
+  /** its document holds a text edited by hand */
+  isEdited: boolean;
   today: DateOnly;
 }): z.infer<typeof callForApplicationsSchema> {
   const { call } = command;
@@ -186,6 +189,7 @@ export function callDtoOf(command: {
         call.document.status,
         validatedOnOf(documentTraceOf(command.changes).validated),
       ),
+      typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isEdited }),
     },
     guidelinesAdaptations: call.guidelinesAdaptations,
     history: command.changes.map((change) => ({

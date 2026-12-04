@@ -512,6 +512,14 @@ function editedTextFateOf(change: {
   return change.typeChanged ? 'DISCARDED' : 'OUTDATED';
 }
 
+/** the form of the call warns before a change of type loses the text edited by hand */
+export function typeChangeDiscardsText(document: { isEdited: boolean } | null): boolean {
+  return (
+    editedTextFateOf({ isEdited: document?.isEdited === true, printed: true, typeChanged: true }) ===
+    'DISCARDED'
+  );
+}
+
 export class CallForApplicationsUpdated {
   constructor(
     readonly adaptations: AddedAndRemoved<string>,

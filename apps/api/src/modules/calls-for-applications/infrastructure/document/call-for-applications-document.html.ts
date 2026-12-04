@@ -15,7 +15,7 @@ import {
 } from '../../../docs/shared/infrastructure/services/renderers/safe-html';
 import type { GenderEnum } from '../../../shared/gender.enum';
 import type { CallForApplicationsType } from '../../domain/call-for-applications';
-import { callForApplicationsRecipients } from '../../domain/call-for-applications-recipients';
+import { CALL_FOR_APPLICATIONS_RECIPIENTS } from '../../domain/call-for-applications-recipients';
 
 type President = { firstName: string; gender: GenderEnum; lastName: string };
 
@@ -148,7 +148,7 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       ${president} de la formation compétente à l'égard des magistrats du siège,<br />à<br />
       ${SafeHtml.join(
-        callForApplicationsRecipients().map((recipient) => html`${recipient}`),
+        CALL_FOR_APPLICATIONS_RECIPIENTS.map((recipient) => html`${recipient}`),
         '<br />',
       )}
     </p>

@@ -3603,6 +3603,7 @@ export type ListedCallsForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;
@@ -3711,6 +3712,7 @@ export type FoundCallForApplicationsDto = {
                 label: string;
             };
             summary: string;
+            typeChangeDiscardsText: boolean;
         } | null;
         guidelinesAdaptations: Array<{
             id: string;

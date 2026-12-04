@@ -22,6 +22,7 @@ import {
   targetCourtTypeInSentenceOf,
   targetCourtTypeOf,
   targetLabelOf,
+  typeChangeDiscardsText,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
@@ -895,6 +896,16 @@ describe('a change of a call', () => {
   it('asks for a confirmation only once the call is published', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('a change of type', () => {
+  it.each([
+    ['a text edited by hand', { isEdited: true }, true],
+    ['a text that follows the call', { isEdited: false }, false],
+    ['no document', null, false],
+  ] as const)('warns before it discards %s', (_text, document, warned) => {
+    expect(typeChangeDiscardsText(document)).toBe(warned);
   });
 });
 

@@ -66,6 +66,7 @@ export const callForApplicationsSchema = z.object({
     .object({
       status: callForApplicationsDocumentStatusSchema,
       summary: z.string(),
+      typeChangeDiscardsText: z.boolean(),
     })
     .nullable(),
   /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */

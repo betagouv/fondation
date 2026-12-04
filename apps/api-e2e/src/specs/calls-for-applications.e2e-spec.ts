@@ -743,6 +743,43 @@ test.describe('Calls for applications E2E', () => {
     expect(documentHtml).toContain('<p>Texte réécrit</p>');
   });
 
+  test('should warn that a change of type would discard the text edited by hand', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+
+    await agent.callsForApplications.updateCallForApplicationsDocumentText({
+      body: { html: new File([page], 'document.html', { type: 'text/html' }) },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call.document?.typeChangeDiscardsText).toBe(true);
+    const { data: listed } = await agent.callsForApplications.listCallsForApplications({
+      query: {
+        limit: 200,
+        period: 'ONGOING',
+        sortBy: 'createdOn',
+        sortDesc: 'true',
+        types: ['GENERAL'],
+        years: ['2099'],
+      },
+      throwOnError: true,
+    });
+    expect(listed.items.find(({ id }) => id === created.id)?.document?.typeChangeDiscardsText).toBe(true);
+  });
+
   test('should generate again a text edited by hand once its call changes type', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },

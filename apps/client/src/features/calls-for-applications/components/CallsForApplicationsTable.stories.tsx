@@ -152,7 +152,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       createdOn: { day: 23, month: 11, year: 2026 },
       deadline: { day: 22, month: 1, year: 2027 },
       deletionRefusal: null,
-      document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+      document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon', typeChangeDiscardsText: false },
       guidelinesAdaptations: [COURTS['TJ  AUCH']],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
@@ -217,6 +217,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       document: {
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: 'Document validé par le SG le 03/12/2026',
+        typeChangeDiscardsText: false,
       },
       history: [
         updated('2026-11-10T14:00:00.000Z', PAUL, [
