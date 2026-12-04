@@ -190,6 +190,25 @@ describe('ApplicationSidePanel', () => {
     );
   });
 
+  it('keeps the focus in the panel when the attachment being downloaded disappears, and tells the download failed', async () => {
+    vi.spyOn($api.callsForApplications, 'findApplication')
+      .mockResolvedValueOnce({ data: COMPLETE } as never)
+      .mockResolvedValue({ data: { ...COMPLETE, attachment: null } } as never);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 2, name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveFocus(),
+    );
+    expect(errorToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ title: 'Le téléchargement de "Curriculum vitae.pdf" a échoué' }),
+    );
+  });
+
   it('offers no download for an application without attachment', async () => {
     application({ ...COMPLETE, attachment: null });
     renderPanel();

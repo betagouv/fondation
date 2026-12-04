@@ -1,5 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
@@ -40,6 +40,7 @@ export function ApplicationSidePanel(props: {
 
 function ApplicationSidePanelContent(props: { applicationId: string; callId: string }) {
   const { data, error, isFetching, refetch } = useApplicationQuery(props);
+  useFocusTitleWhenAttachmentRemoved(!!data?.attachment);
 
   if (!data) {
     // a link kept from an application since gone, or from another call
@@ -149,6 +150,17 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
   );
 }
 
+/** A newer version without attachment removes the button that had the focus: the focus goes to the title rather than falling out of the panel */
+function useFocusTitleWhenAttachmentRemoved(hasAttachment: boolean) {
+  const hadAttachment = useRef(hasAttachment);
+
+  useEffect(() => {
+    if (hadAttachment.current && !hasAttachment && document.activeElement === document.body)
+      document.getElementById(APPLICATION_TITLE_ID)?.focus();
+    hadAttachment.current = hasAttachment;
+  }, [hasAttachment]);
+}
+
 function ApplicationAttachmentButton(props: { applicationId: string; callId: string; name: string }) {
   const download = useDownloadApplicationAttachmentMutation();
   const notifyFailure = useAttachmentFailureToast();
@@ -173,7 +185,7 @@ function ApplicationAttachmentButton(props: { applicationId: string; callId: str
 function ApplicationHeading(props: { children?: ReactNode; title: ReactNode }) {
   return (
     <div className="-mx-8 -mt-8 flex flex-col gap-3 bg-(--background-alt-blue-france) px-8 py-6">
-      <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id={APPLICATION_TITLE_ID}>
+      <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id={APPLICATION_TITLE_ID} tabIndex={-1}>
         {props.title}
       </h2>
       {props.children}
