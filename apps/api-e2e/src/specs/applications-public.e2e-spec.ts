@@ -1,14 +1,27 @@
 import * as crypto from 'node:crypto';
+import { Readable } from 'node:stream';
+
+import type { Sql } from 'postgres';
 
 import { test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
 import { objectKeys } from '../utils/storage.ts';
 
+const ATTACHMENTS = 'applications/attachments/';
+
 // the SDK sends a binary body as JSON
-function sendAttachment(options: { baseUrl: string; body: Buffer; id: string; token: string; type: string }) {
+function sendAttachment(options: {
+  baseUrl: string;
+  body: Buffer | ReadableStream;
+  id: string;
+  token: string;
+  type: string;
+}) {
   return fetch(`${options.baseUrl}/api/public/v1/attachments/${options.id}`, {
     body: options.body,
+    // a stream goes in chunks, without a `Content-Length`
+    duplex: 'half',
     headers: { Authorization: `Bearer ${options.token}`, 'Content-Type': options.type },
     method: 'PUT',
   });
@@ -16,6 +29,23 @@ function sendAttachment(options: { baseUrl: string; body: Buffer; id: string; to
 
 function makePdf(size: number): Buffer {
   return Buffer.concat([Buffer.from('%PDF-1.7\n'), crypto.randomBytes(size)]);
+}
+
+// 100 MiB and 1 byte, one MiB at a time: never whole in memory
+async function* tooLargePdf() {
+  const mebibyte = Buffer.alloc(1_024 * 1_024);
+  mebibyte.write('%PDF-1.7\n');
+  for (let i = 0; i < 100; i++) yield mebibyte;
+  yield Buffer.alloc(1);
+}
+
+// the attachment and its file, which a refusal leaves out of the database
+function recorded(sql: Sql, id: string) {
+  return sql`
+    select id from nominations_context.application_attachment where id = ${id}
+    union all
+    select id from files_context.files where name like ${`${id}.%`}
+  `;
 }
 
 test.describe('public attachments routes', () => {
@@ -70,6 +100,94 @@ test.describe('public attachments routes', () => {
     expect({ files, status: response.status }).toEqual({
       files: [{ size_in_bytes: 1_024 + 9 }],
       status: 204,
+    });
+  });
+
+  test('should refuse a file over 100 MiB sent in chunks, leaving nothing in the storage', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    sql,
+  }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const id = crypto.randomUUID();
+    const before = await objectKeys(ATTACHMENTS);
+
+    const response = await sendAttachment({
+      baseUrl,
+      body: Readable.toWeb(Readable.from(tooLargePdf())) as ReadableStream,
+      id,
+      token: site.token,
+      type: 'application/pdf',
+    });
+
+    expect({
+      body: await response.json(),
+      recorded: await recorded(sql, id),
+      status: response.status,
+      storage: await objectKeys(ATTACHMENTS),
+    }).toEqual({
+      body: expect.objectContaining({ error: 'FILE_TOO_LARGE' }),
+      recorded: [],
+      status: 413,
+      storage: before,
+    });
+  });
+
+  test('should refuse a file of another format', async ({ apiClients, baseUrl, expect, sql }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const id = crypto.randomUUID();
+    const before = await objectKeys(ATTACHMENTS);
+
+    const response = await sendAttachment({
+      baseUrl,
+      body: Buffer.from('89504e470d0a1a0a', 'hex'),
+      id,
+      token: site.token,
+      type: 'image/png',
+    });
+
+    expect({
+      body: await response.json(),
+      recorded: await recorded(sql, id),
+      status: response.status,
+      storage: await objectKeys(ATTACHMENTS),
+    }).toEqual({
+      body: expect.objectContaining({ error: 'UNSUPPORTED_FORMAT' }),
+      recorded: [],
+      status: 415,
+      storage: before,
+    });
+  });
+
+  test('should refuse a file that does not start as the format it names', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    sql,
+  }) => {
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const id = crypto.randomUUID();
+    const before = await objectKeys(ATTACHMENTS);
+
+    const response = await sendAttachment({
+      baseUrl,
+      body: Buffer.concat([Buffer.from('504b0304', 'hex'), crypto.randomBytes(1_024)]),
+      id,
+      token: site.token,
+      type: 'application/pdf',
+    });
+
+    expect({
+      body: await response.json(),
+      recorded: await recorded(sql, id),
+      status: response.status,
+      storage: await objectKeys(ATTACHMENTS),
+    }).toEqual({
+      body: expect.objectContaining({ error: 'UNSUPPORTED_FORMAT' }),
+      recorded: [],
+      status: 415,
+      storage: before,
     });
   });
 });

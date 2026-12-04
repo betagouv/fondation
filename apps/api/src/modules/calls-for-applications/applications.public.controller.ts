@@ -31,11 +31,15 @@ import { FILE_MIME_TYPES } from '../framework/files';
 import { WideEvent } from '../framework/wide-event';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
-import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
+import {
+  APPLICATION_ATTACHMENT_FORMATS,
+  APPLICATION_ATTACHMENT_MAX_BYTES,
+} from './domain/application-attachment';
 import {
   InvalidApplicationDto,
   SendApplicationDto,
   SendApplicationRefusedDto,
+  SendAttachmentRefusedDto,
 } from './infrastructure/application.dto';
 import { ApplicationsFilter } from './infrastructure/applications.filter';
 
@@ -121,7 +125,9 @@ export class ApplicationsPublicController {
   @ApiConsumes(...APPLICATION_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]))
   @ApiBody({
     description:
-      'The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it',
+      `The content of the file, ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes (100 MiB) at most, with or without a ` +
+      '`Content-Length`. Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it. Proposed, ' +
+      'to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again',
     schema: { format: 'binary', type: 'string' },
   })
   @ApiNoContentResponse({
@@ -130,21 +136,39 @@ export class ApplicationsPublicController {
       'content it received, without reading nor comparing the new one',
   })
   @ApiBadRequestResponse({ description: 'The identifier is not a UUID', type: InvalidApplicationDto })
+  @ZodResponse<any>({
+    description: `The file is over ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes: nothing is kept of it`,
+    status: HttpStatus.PAYLOAD_TOO_LARGE,
+    type: SendAttachmentRefusedDto,
+  })
+  @ZodResponse<any>({
+    description: 'The file is of none of the formats the route takes: nothing is kept of it',
+    status: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    type: SendAttachmentRefusedDto,
+  })
   async sendAttachment(
     @Param(
       'attachmentId',
       new ParseUUIDPipe({ exceptionFactory: (message) => new BadRequestException({ message }) }),
     )
     attachmentId: string,
+    @Headers('content-length') contentLength: string | undefined,
     @Headers('content-type') contentType: string | undefined,
     // read as a stream, never whole in memory: Nest parses JSON and forms only
     @Req() request: ExpressRequest,
   ): Promise<void> {
-    const outcome = await this.callsForApplications.receiveAttachment({
-      content: request,
-      contentType,
-      id: attachmentId,
-    });
+    const outcome = await this.callsForApplications
+      .receiveAttachment({
+        content: request,
+        contentLength: contentLength === undefined ? undefined : Number(contentLength),
+        contentType,
+        id: attachmentId,
+      })
+      .catch((error: unknown) => {
+        // answered before the end of the body: Node would otherwise wait for the rest on this connection
+        if (!request.complete) request.res?.setHeader('Connection', 'close');
+        throw error;
+      });
     this.wideEvent.set({ 'fondation.attachment.outcome': outcome });
   }
 }

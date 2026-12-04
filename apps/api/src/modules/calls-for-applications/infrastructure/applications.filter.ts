@@ -6,6 +6,8 @@ import {
   Injectable,
   NestInterceptor,
   NotFoundException,
+  PayloadTooLargeException,
+  UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
 
@@ -17,10 +19,11 @@ import {
   UnknownMagistrat,
   UnknownTarget,
 } from '../domain/application';
+import { FileTooLarge, UnsupportedFormat } from '../domain/application-attachment';
 
-import type { SendApplicationRefusedDto } from './application.dto';
+import type { SendApplicationRefusedDto, SendAttachmentRefusedDto } from './application.dto';
 
-type Refusal = SendApplicationRefusedDto['error'];
+type Refusal = SendApplicationRefusedDto['error'] | SendAttachmentRefusedDto['error'];
 
 /** The refusals of the contract, as `{ error }`: the rule keeps its own name as the cause in the request event */
 @Injectable()
@@ -31,7 +34,7 @@ export class ApplicationsFilter implements NestInterceptor {
         throwError(() => {
           const refused = (Exception: typeof NotFoundException, error: Refusal) =>
             // CatchEverythingFilter adds the rest of the answer
-            new Exception({ error } satisfies Pick<SendApplicationRefusedDto, 'error'>, { cause: err });
+            new Exception({ error } satisfies { error: Refusal }, { cause: err });
 
           if (err instanceof ApplicationMismatch) return refused(BadRequestException, 'APPLICATION_MISMATCH');
           if (err instanceof UnknownCall) return refused(NotFoundException, 'UNKNOWN_CALL');
@@ -39,6 +42,9 @@ export class ApplicationsFilter implements NestInterceptor {
           if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');
           if (err instanceof DeadlinePassed) return refused(ConflictException, 'DEADLINE_PASSED');
           if (err instanceof ApplicationWithdrawn) return refused(ConflictException, 'APPLICATION_WITHDRAWN');
+          if (err instanceof FileTooLarge) return refused(PayloadTooLargeException, 'FILE_TOO_LARGE');
+          if (err instanceof UnsupportedFormat)
+            return refused(UnsupportedMediaTypeException, 'UNSUPPORTED_FORMAT');
 
           return err;
         }),

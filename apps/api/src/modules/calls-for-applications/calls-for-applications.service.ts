@@ -1,6 +1,7 @@
+import { pipeline, type Readable } from 'node:stream';
+
 import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
-import type { Readable } from 'node:stream';
 
 import { DateOnly } from '../../utils/date-only';
 import { makeId } from '../../utils/id';
@@ -12,7 +13,7 @@ import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
-import { formatOf } from './domain/application-attachment';
+import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -24,6 +25,7 @@ import type { CallForApplicationsPeriod } from './domain/call-for-applications-p
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
+import { checkedContent } from './infrastructure/attachment-content';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
@@ -204,23 +206,34 @@ export class CallsForApplicationsService {
    */
   async receiveAttachment(sent: {
     content: Readable;
+    contentLength: number | undefined;
     contentType: string | undefined;
     id: string;
   }): Promise<'IGNORED' | 'STORED'> {
     const format = formatOf(sent.contentType);
+    if (sent.contentLength !== undefined && sent.contentLength > APPLICATION_ATTACHMENT_MAX_BYTES) {
+      throw new FileTooLarge();
+    }
     // the site sends the same file again when it missed the answer: never read nor compared
     if (await this.attachments.isReceived(sent)) return 'IGNORED';
 
     const fileId = makeId('FileId');
-    await this.objects.put([
-      {
-        content: sent.content,
-        id: fileId,
-        mime: FILE_MIME_TYPES[format],
-        name: `${sent.id}.${format}`,
-        path: ['applications', 'attachments', `${fileId}.${format}`],
-      },
-    ]);
+    const checked = checkedContent(format, APPLICATION_ATTACHMENT_MAX_BYTES);
+    await this.objects
+      .put([
+        {
+          // destroys the request on a refusal, but leaves its connection open for the answer
+          content: pipeline(sent.content, checked, noop),
+          id: fileId,
+          mime: FILE_MIME_TYPES[format],
+          name: `${sent.id}.${format}`,
+          path: ['applications', 'attachments', `${fileId}.${format}`],
+        },
+      ])
+      .catch((error: unknown) => {
+        // the storage fails without telling why
+        throw checked.refusal ?? error;
+      });
 
     const added = await this.addAttachment({ fileId, id: sent.id, receivedAt: this.clock.now() }).catch(
       async (error: unknown) => {

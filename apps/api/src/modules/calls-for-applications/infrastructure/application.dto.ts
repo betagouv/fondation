@@ -3,6 +3,7 @@ import z from 'zod';
 
 import { errorAnswerShape } from '../../framework/exception';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
+import { APPLICATION_ATTACHMENT_MAX_BYTES } from '../domain/application-attachment';
 
 // Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
 const text = (max: number) => z.string().trim().max(max);
@@ -100,6 +101,19 @@ export class SendApplicationRefusedDto extends createZodDto(
           '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
           'a new deposit takes a new identifier',
       }),
+  }),
+) {}
+
+export class SendAttachmentRefusedDto extends createZodDto(
+  z.object({
+    ...errorAnswerShape,
+    error: z.enum(['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT']).meta({
+      description:
+        `- \`FILE_TOO_LARGE\` (413): the file is over ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes (100 MiB), told ` +
+        'by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n' +
+        '- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are ' +
+        'not those of the format it names, or it is empty',
+    }),
   }),
 ) {}
 

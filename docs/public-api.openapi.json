@@ -199,7 +199,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it",
+          "description": "The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again",
           "content": {
             "application/msword": { "schema": { "format": "binary", "type": "string" } },
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
@@ -224,6 +224,18 @@
           },
           "403": {
             "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "413": {
+            "description": "The file is over 104857600 bytes: nothing is kept of it",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendAttachmentRefusedDto" } }
+            }
+          },
+          "415": {
+            "description": "The file is of none of the formats the route takes: nothing is kept of it",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendAttachmentRefusedDto" } }
+            }
           },
           "429": {
             "description": "Too many calls within the minute",
@@ -789,6 +801,31 @@
               "APPLICATION_WITHDRAWN"
             ],
             "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier"
+          }
+        },
+        "required": ["statusCode", "timestamp", "path", "error"],
+        "additionalProperties": false
+      },
+      "SendAttachmentRefusedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "error": {
+            "type": "string",
+            "enum": ["FILE_TOO_LARGE", "UNSUPPORTED_FORMAT"],
+            "description": "- `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty"
           }
         },
         "required": ["statusCode", "timestamp", "path", "error"],

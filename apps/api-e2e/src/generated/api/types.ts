@@ -3521,6 +3521,26 @@ export type SendApplicationRefusedDto = {
     error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN';
 };
 
+export type SendAttachmentRefusedDto = {
+    /**
+     * The HTTP status of the answer
+     */
+    statusCode: number;
+    /**
+     * When Fondation answered
+     */
+    timestamp: string;
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
+     * - `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks
+     * - `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty
+     */
+    error: 'FILE_TOO_LARGE' | 'UNSUPPORTED_FORMAT';
+};
+
 export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
@@ -7863,7 +7883,7 @@ export type SendApplicationResponse = SendApplicationResponses[keyof SendApplica
 
 export type SendAttachmentData = {
     /**
-     * The content of the file: Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it
+     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`, nor checks which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again
      */
     body: Blob | File;
     path: {
@@ -7886,6 +7906,14 @@ export type SendAttachmentErrors = {
      * The request comes from an IP, or asks for a route, the client is not allowed
      */
     403: unknown;
+    /**
+     * The file is over 104857600 bytes: nothing is kept of it
+     */
+    413: SendAttachmentRefusedDto;
+    /**
+     * The file is of none of the formats the route takes: nothing is kept of it
+     */
+    415: SendAttachmentRefusedDto;
     /**
      * Too many calls within the minute
      */
