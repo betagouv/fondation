@@ -21,19 +21,12 @@ vi.stubGlobal('IntersectionObserver', NoopObserver);
 type Post = ListedCallForApplicationsPostsDto['items'][number];
 type Application = ListedApplicationsDto['items'][number];
 
-const PRESIDENT = { id: 'PRESIDENT', label: 'Président' } as const;
 const GRASSE: Post = {
   applicationCount: 2,
-  function: PRESIDENT,
   id: 'TJ  GRASSE',
-  label: 'Tribunal judiciaire de Grasse',
+  label: 'Président – Tribunal judiciaire de Grasse',
 };
-const NICE: Post = {
-  applicationCount: 0,
-  function: PRESIDENT,
-  id: 'TJ  NICE',
-  label: 'Tribunal judiciaire de Nice',
-};
+const NICE: Post = { applicationCount: 0, id: 'TJ  NICE', label: 'Président – Tribunal judiciaire de Nice' };
 
 const ACTIVE: Application = {
   id: 'application-1',

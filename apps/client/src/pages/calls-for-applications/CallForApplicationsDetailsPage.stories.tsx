@@ -176,17 +176,10 @@ const DOCUMENT_STATUSES = {
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
 
-const PRESIDENT = { id: 'PRESIDENT', label: 'Président' } as const;
-
 const POSTS: ListedCallForApplicationsPostsDto['items'] = [
-  { applicationCount: 3, function: PRESIDENT, id: 'TJ  AUCH', label: AUCH.label },
-  { applicationCount: 0, function: PRESIDENT, id: 'TJ  CAHORS', label: CAHORS.label },
-  {
-    applicationCount: 1,
-    function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-    id: 'CA  AGEN',
-    label: AGEN.label,
-  },
+  { applicationCount: 3, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
+  { applicationCount: 0, id: 'TJ  CAHORS', label: 'Président – Tribunal judiciaire de Cahors' },
+  { applicationCount: 1, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
 ];
 
 const APPLICATIONS: ListedApplicationsDto['items'] = [

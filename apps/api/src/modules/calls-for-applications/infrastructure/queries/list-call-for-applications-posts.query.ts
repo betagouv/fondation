@@ -7,7 +7,6 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { HEAD_FUNCTIONS } from '../../domain/call-for-applications-posts';
 import { callPostsOf } from '../../domain/targeted-posts';
 
 const COURT_SELECT = {
@@ -93,10 +92,9 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
         z.object({
           /** a withdrawn application included */
           applicationCount: z.number().int(),
-          /** the head of a court, null for a position of the Cour de cassation */
-          function: z.object({ id: z.enum(HEAD_FUNCTIONS), label: z.string() }).nullable(),
           /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
           id: z.string(),
+          /** as displayed: « Président – Tribunal judiciaire de Grasse » for the head of a court, or a position */
           label: z.string(),
         }),
       )

@@ -98,24 +98,9 @@ describe('callPostsOf', () => {
     };
 
     expect(callPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN], applied)).toEqual([
-      {
-        applicationCount: 0,
-        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        id: 'CA  AGEN',
-        label: "Cour d'appel d'Agen",
-      },
-      {
-        applicationCount: 2,
-        function: { id: 'PRESIDENT', label: 'Président' },
-        id: 'TJ  AUCH',
-        label: 'Tribunal judiciaire d’Auch',
-      },
-      {
-        applicationCount: 1,
-        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        id: 'CA  BASTIA',
-        label: 'Cour d’appel de Bastia',
-      },
+      { applicationCount: 0, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+      { applicationCount: 2, id: 'TJ  AUCH', label: 'Président – Tribunal judiciaire d’Auch' },
+      { applicationCount: 1, id: 'CA  BASTIA', label: 'Premier président – Cour d’appel de Bastia' },
     ]);
   });
 
@@ -124,8 +109,8 @@ describe('callPostsOf', () => {
     const applied = { courts: [], positions: [{ applicationCount: 3, id: 'FIRST_PRESIDENT' as const }] };
 
     expect(callPostsOf(call, [AGEN], applied)).toEqual([
-      { applicationCount: 0, function: null, id: 'COUNSELLOR', label: 'Conseiller' },
-      { applicationCount: 3, function: null, id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      { applicationCount: 0, id: 'COUNSELLOR', label: 'Conseiller' },
+      { applicationCount: 3, id: 'FIRST_PRESIDENT', label: 'Premier président' },
     ]);
   });
 });

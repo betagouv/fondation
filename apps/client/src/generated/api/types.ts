@@ -3809,10 +3809,6 @@ export type ListedCallForApplicationsPostsDto = {
      */
     items: Array<{
         applicationCount: number;
-        function: {
-            id: 'FIRST_PRESIDENT' | 'PRESIDENT';
-            label: string;
-        } | null;
         id: string;
         label: string;
     }>;

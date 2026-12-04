@@ -16,10 +16,6 @@ import {
 
 import { PostApplicationsTable } from './PostApplicationsTable';
 
-function postLabelOf(post: CallForApplicationsPost): string {
-  return post.function ? `${post.function.label} – ${post.label}` : post.label;
-}
-
 function PostSelector(props: {
   onChange: (post: CallForApplicationsPost | null) => void;
   posts: CallForApplicationsPost[];
@@ -30,7 +26,7 @@ function PostSelector(props: {
   return (
     <ComboboxRoot
       items={props.posts}
-      itemToStringLabel={postLabelOf}
+      itemToStringLabel={(post) => post.label}
       onValueChange={props.onChange}
       value={props.selected}
     >
@@ -45,7 +41,7 @@ function PostSelector(props: {
         <ComboboxList>
           {(post: CallForApplicationsPost) => (
             <ComboboxItem className="flex justify-between gap-4" key={post.id} value={post}>
-              <span>{postLabelOf(post)}</span>
+              <span>{post.label}</span>
               <span className="text-(--text-mention-grey)">
                 <FormattedMessage
                   defaultMessage="{count, plural, one {# candidature} other {# candidatures}}"
@@ -89,7 +85,7 @@ export function PostApplications(props: { callId: string }) {
         </div>
       )}
       {selected ? (
-        <PostApplicationsTable callId={props.callId} postId={selected.id} postLabel={postLabelOf(selected)} />
+        <PostApplicationsTable callId={props.callId} postId={selected.id} postLabel={selected.label} />
       ) : (
         <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
           {posts.length === 0 ? (

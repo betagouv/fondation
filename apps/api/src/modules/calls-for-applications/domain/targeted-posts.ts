@@ -59,9 +59,15 @@ export type AppliedPosts = {
   positions: readonly { applicationCount: number; id: CourtOfCassationPosition }[];
 };
 
+/** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
+function headPostOf(head: { function: { label: string }; id: string; label: string }) {
+  return { id: head.id, label: `${head.function.label} – ${head.label}` };
+}
+
 /**
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
- * applications (a court closed since, a court or a position removed from the call)
+ * applications (a court closed since, a court or a position removed from the call). A position of the Cour de
+ * cassation keeps its own label
  */
 export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], applied: AppliedPosts) {
   const targeted = targetedPostsOf(call, openCourts);
@@ -72,12 +78,11 @@ export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt
   ]);
   const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
   const untargetedPositions = applied.positions.map(({ id }) => id).filter((id) => !targetedIds.has(id));
-  const positionPostOf = (id: CourtOfCassationPosition) => ({ function: null, ...targetPositionOf(id) });
 
   return [
-    ...targeted.courts.map((court) => ({ function: court.function, id: court.id, label: court.label })),
-    ...sortedCourts(untargetedCourts).map(headOf),
-    ...targeted.positions.map(({ id }) => positionPostOf(id)),
-    ...sortedByHierarchy(untargetedPositions).map(positionPostOf),
+    ...targeted.courts.map(headPostOf),
+    ...sortedCourts(untargetedCourts).map((court) => headPostOf(headOf(court))),
+    ...targeted.positions.map(({ id, label }) => ({ id, label })),
+    ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
   ].map((post) => ({ applicationCount: counts.get(post.id) ?? 0, ...post }));
 }

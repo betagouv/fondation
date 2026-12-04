@@ -163,24 +163,9 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items).toEqual([
-      {
-        applicationCount: 2,
-        function: { id: 'PRESIDENT', label: 'Président' },
-        id: 'TJ  GRASSE',
-        label: 'Tribunal judiciaire de Grasse',
-      },
-      {
-        applicationCount: 0,
-        function: { id: 'PRESIDENT', label: 'Président' },
-        id: 'TJ  TOULON',
-        label: 'Tribunal judiciaire de Toulon',
-      },
-      {
-        applicationCount: 1,
-        function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        id: 'CA  LYON',
-        label: "Cour d'appel de Lyon",
-      },
+      { applicationCount: 2, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
+      { applicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+      { applicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
     ]);
   });
 
@@ -205,15 +190,13 @@ test.describe('Applications E2E', () => {
     });
     expect(data.items).toContainEqual({
       applicationCount: 1,
-      function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
       id: 'CA  LYON',
-      label: "Cour d'appel de Lyon",
+      label: "Premier président – Cour d'appel de Lyon",
     });
     expect(data.items).toContainEqual({
       applicationCount: 0,
-      function: { id: 'PRESIDENT', label: 'Président' },
       id: 'TJ  GRASSE',
-      label: 'Tribunal judiciaire de Grasse',
+      label: 'Président – Tribunal judiciaire de Grasse',
     });
     expect(data.items).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
