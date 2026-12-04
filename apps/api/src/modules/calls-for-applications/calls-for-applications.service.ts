@@ -1,13 +1,19 @@
+import { pipeline, type Readable } from 'node:stream';
+
 import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
 import { DateOnly } from '../../utils/date-only';
+import { makeId } from '../../utils/id';
+import { noop } from '../../utils/noop';
 import { Clock } from '../framework/clock';
+import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
+import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
 import {
   CallForApplications,
   type CallForApplicationsStatus,
@@ -18,7 +24,9 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
+import { checkedContent } from './infrastructure/attachment-content';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
@@ -59,10 +67,12 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
 export class CallsForApplicationsService {
   constructor(
     private readonly applications: ApplicationRepository,
+    private readonly attachments: ApplicationAttachmentRepository,
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
     private readonly documents: CallForApplicationsDocumentRepository,
+    private readonly files: Files,
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
@@ -72,6 +82,7 @@ export class CallsForApplicationsService {
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
+    private readonly objects: Objects,
     private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
 
@@ -190,6 +201,59 @@ export class CallsForApplicationsService {
     return this.listPublishedCallsForApplicationsQuery.handle();
   }
 
+  /**
+   * Streams the attachment to the storage outside any transaction, then records it: of two sendings of the same
+   * attachment at the same time, the one recorded second deletes its own copy. Whether it was stored or ignored is for
+   * the request event
+   */
+  async receiveAttachment(sent: {
+    content: Readable;
+    contentLength: number | undefined;
+    contentType: string | undefined;
+    id: string;
+  }): Promise<'IGNORED' | 'STORED'> {
+    const format = formatOf(sent.contentType);
+    if (sent.contentLength !== undefined && sent.contentLength > APPLICATION_ATTACHMENT_MAX_BYTES) {
+      throw new FileTooLarge();
+    }
+    // the site sends the same file again when it missed the answer: never read nor compared
+    if (await this.attachments.isReceived(sent)) return 'IGNORED';
+
+    const fileId = makeId('FileId');
+    const file = { id: fileId, path: ['applications', 'attachments', `${fileId}.${format}`] };
+    const checked = checkedContent(format, APPLICATION_ATTACHMENT_MAX_BYTES);
+    await this.objects
+      .put(
+        [
+          {
+            ...file,
+            // destroys the request on a refusal, but leaves its connection open for the answer
+            content: pipeline(sent.content, checked, noop),
+            mime: FILE_MIME_TYPES[format],
+            name: `${sent.id}.${format}`,
+          },
+        ],
+        // one part of 5 MiB in memory at a time, rather than 4: twenty sendings at once hold about 100 MiB, not 400
+        // (slower: the next part waits for the previous one)
+        { queueSize: 1 },
+      )
+      .catch((error: unknown) => {
+        // the storage fails without telling why
+        throw checked.refusal ?? error;
+      });
+
+    const added = await this.addAttachment({ fileId, id: sent.id, receivedAt: this.clock.now() }).catch(
+      async (error: unknown) => {
+        await this.deleteUnrecorded(file);
+        throw error;
+      },
+    );
+    if (added) return 'STORED';
+
+    await this.deleteUnrecorded(file);
+    return 'IGNORED';
+  }
+
   /** whether the application was stored or ignored, for the request event */
   @Transactional()
   async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
@@ -198,6 +262,7 @@ export class CallsForApplicationsService {
     const application = await this.applications.find(sent);
     application.receive(sent, {
       ...(await this.callsForCandidates.find(sent)),
+      attachmentReceived: sent.attachment !== null && (await this.attachments.isReceived(sent.attachment)),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.applications.persist(application);
@@ -271,5 +336,16 @@ export class CallsForApplicationsService {
     callId: string;
   }): Promise<void> {
     return this.validateCallForApplicationsDocumentUseCase.handle(command);
+  }
+
+  @Transactional()
+  private addAttachment(attachment: { fileId: string; id: string; receivedAt: Date }): Promise<boolean> {
+    return this.attachments.add(attachment);
+  }
+
+  // The object first, then its row, outside any transaction since none recorded it: when the storage fails, the row
+  // stays with it, and the nightly cleanup of the unused files deletes both
+  private async deleteUnrecorded(file: { id: string; path: readonly string[] }): Promise<void> {
+    await this.files.deleteNow([file]).catch(noop);
   }
 }

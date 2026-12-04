@@ -6,6 +6,7 @@ import { ApplicationsPublicController } from './applications.public.controller';
 import { CallsForApplicationsController } from './calls-for-applications.controller';
 import { CallsForApplicationsPublicController } from './calls-for-applications.public.controller';
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
@@ -29,6 +30,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
   ],
   imports: [ApiClientsModule],
   providers: [
+    ApplicationAttachmentRepository,
     ApplicationRepository,
     CallForApplicationsDocumentHtmlFinder,
     CallForApplicationsDocumentRepository,

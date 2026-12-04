@@ -175,9 +175,66 @@
             }
           },
           "409": {
-            "description": "The call no longer takes this application, or the application is withdrawn",
+            "description": "The call no longer takes this application, the application is withdrawn, or the file it cites has not come in",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+            }
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Applications"]
+      }
+    },
+    "/api/public/v1/attachments/{attachmentId}": {
+      "put": {
+        "operationId": "sendAttachment",
+        "parameters": [
+          { "name": "attachmentId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no application cites 7 days after its reception, after which an application citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again",
+          "content": {
+            "application/msword": { "schema": { "format": "binary", "type": "string" } },
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+              "schema": { "format": "binary", "type": "string" }
+            },
+            "application/pdf": { "schema": { "format": "binary", "type": "string" } },
+            "text/plain": { "schema": { "format": "binary", "type": "string" } }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored, or ignored when Fondation already has an attachment with this identifier: it keeps the first content it received, without reading nor comparing the new one. Its `Content-Type` and its `Content-Length` are checked before, even then: a file sent again in another format or over the limit is refused (415 or 413)"
+          },
+          "400": {
+            "description": "The identifier is not a UUID",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvalidApplicationDto" } }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "413": {
+            "description": "The file is over 104857600 bytes: nothing is kept of it",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendAttachmentRefusedDto" } }
+            }
+          },
+          "415": {
+            "description": "The file is of none of the formats the route takes: nothing is kept of it",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendAttachmentRefusedDto" } }
             }
           },
           "429": {
@@ -595,7 +652,7 @@
               "id": {
                 "type": "string",
                 "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
               }
             },
             "required": ["id"],
@@ -607,7 +664,7 @@
               "id": {
                 "type": "string",
                 "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
               }
             },
             "required": ["id"],
@@ -698,8 +755,29 @@
             "description": "`null` without a prior profession"
           },
           "attachment": {
-            "type": "null",
-            "description": "Always `null` until Fondation receives attachments"
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+                    "description": "The `attachmentId` the file was sent under"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "pattern": "^\\P{Cc}*$",
+                    "description": "The name of the file, extension included, as the magistrat sees it"
+                  }
+                },
+                "required": ["id", "name"]
+              },
+              { "type": "null" }
+            ],
+            "description": "The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it"
           }
         },
         "required": [
@@ -741,9 +819,35 @@
               "UNKNOWN_MAGISTRAT",
               "UNKNOWN_TARGET",
               "DEADLINE_PASSED",
-              "APPLICATION_WITHDRAWN"
+              "APPLICATION_WITHDRAWN",
+              "MISSING_ATTACHMENT"
             ],
-            "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier"
+            "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier\n- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any"
+          }
+        },
+        "required": ["statusCode", "timestamp", "path", "error"],
+        "additionalProperties": false
+      },
+      "SendAttachmentRefusedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "error": {
+            "type": "string",
+            "enum": ["FILE_TOO_LARGE", "UNSUPPORTED_FORMAT"],
+            "description": "- `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark"
           }
         },
         "required": ["statusCode", "timestamp", "path", "error"],

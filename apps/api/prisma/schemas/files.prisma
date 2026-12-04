@@ -10,6 +10,7 @@ model File {
   storageProvider PrismaStorageProviderEnum @default(SCALEWAY) @map("storage_provider") @ignore
 
   agendaPdf                           AgendaVersion[]                      @relation("agenda_pdf_file")
+  attachedToApplications              ApplicationAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]
   attachedToObservationMemberComments ObservationMemberCommentScreenshot[]
   attachedToObservations              ObservationFile[]

@@ -10,7 +10,7 @@ import { API_CONFIG_TOKEN, ApiConfig } from '../../config';
 import { Db } from '../../database';
 
 import { StorageResult } from './result.storable';
-import { Storable, StorablePath, type Storage, type Stored } from './storable.types';
+import { type PutOptions, Storable, StorablePath, type Storage, type Stored } from './storable.types';
 
 @Injectable()
 export class DbStorage implements Storage {
@@ -29,8 +29,8 @@ export class DbStorage implements Storage {
     this.originUrl = config.originUrl;
   }
 
-  async put(objects: readonly Storable[]): Promise<StorageResult<Stored>> {
-    const result = await this.storage.put(objects);
+  async put(objects: readonly Storable[], options?: PutOptions): Promise<StorageResult<Stored>> {
+    const result = await this.storage.put(objects, options);
     if (!result.success) {
       await result.rollback().catch(noop);
       return result;

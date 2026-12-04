@@ -2,11 +2,16 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { errorAnswerShape } from '../../framework/exception';
+import { FILE_NAME_MAX_LENGTH } from '../../framework/files';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
+import { APPLICATION_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/application-attachment';
 
 // Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
 const text = (max: number) => z.string().trim().max(max);
 const TEXT_MAX_LENGTH = 200;
+// Any UUID, whatever its version, as ParseUUIDPipe takes one on the routes of the public API: z.uuid() would refuse
+// in a body an identifier a route took, as the `attachmentId` of a file
+const identifier = () => z.guid();
 // Replaced at each sending under the lock of the call: a bound keeps that short
 const RELATED_MAGISTRATS_MAX = 20;
 
@@ -14,9 +19,9 @@ const RELATED_MAGISTRATS_MAX = 20;
 export class SendApplicationDto extends createZodDto(
   z.object({
     callForApplications: z
-      .object({ id: z.uuid() })
+      .object({ id: identifier() })
       .meta({ description: 'The call the application came in through: the same at each sending' }),
-    magistrat: z.object({ id: z.uuid() }).meta({
+    magistrat: z.object({ id: identifier() }).meta({
       description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
     }),
     target: z.object({ id: z.string() }).meta({
@@ -71,7 +76,26 @@ export class SendApplicationDto extends createZodDto(
       .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH), endedOn: z.iso.date() })
       .nullable()
       .meta({ description: '`null` without a prior profession' }),
-    attachment: z.null().meta({ description: 'Always `null` until Fondation receives attachments' }),
+    attachment: z
+      .object({
+        id: identifier().meta({ description: 'The `attachmentId` the file was sent under' }),
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(FILE_NAME_MAX_LENGTH)
+          // nobody types them, and Postgres refuses the NUL byte
+          .regex(/^\P{Cc}*$/u)
+          .meta({ description: 'The name of the file, extension included, as the magistrat sees it' }),
+      })
+      .nullable()
+      .meta({
+        description:
+          'The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its ' +
+          'name comes with the application, not with the file: the last version of the application gives it. ' +
+          'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
+          '_Magistrat_: the site is trusted with it',
+      }),
   }),
 ) {}
 
@@ -86,6 +110,7 @@ export class SendApplicationRefusedDto extends createZodDto(
         'UNKNOWN_TARGET',
         'DEADLINE_PASSED',
         'APPLICATION_WITHDRAWN',
+        'MISSING_ATTACHMENT',
       ])
       .meta({
         description:
@@ -98,8 +123,27 @@ export class SendApplicationRefusedDto extends createZodDto(
           '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in ' +
           'Paris). Never for a withdrawal\n' +
           '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
-          'a new deposit takes a new identifier',
+          'a new deposit takes a new identifier\n' +
+          '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted ' +
+          'it since, no application citing it 7 days after its reception (proposed): send the file, then the ' +
+          'application again. Checked last, once the other refusals are ruled out, and never for an ' +
+          'ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored ' +
+          'with the file the application already had, if any',
       }),
+  }),
+) {}
+
+export class SendAttachmentRefusedDto extends createZodDto(
+  z.object({
+    ...errorAnswerShape,
+    error: z.enum(['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT']).meta({
+      description:
+        `- \`FILE_TOO_LARGE\` (413): the file is over ${APPLICATION_ATTACHMENT_MAX_BYTES} bytes (100 MiB), told ` +
+        'by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n' +
+        '- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are ' +
+        'not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first ' +
+        `${SIGNATURE_BYTES} bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark`,
+    }),
   }),
 ) {}
 

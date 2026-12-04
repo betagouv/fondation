@@ -12,7 +12,8 @@ type ApiClientOptions = {
   scopes?: string[];
 };
 
-type AuthenticatedApiClient = { http: Client; id: string; secret: string };
+// the token for what the SDK sends badly, as a binary body
+type AuthenticatedApiClient = { http: Client; id: string; secret: string; token: string };
 
 /** registers an API client in SQL, with limits the administration does not set */
 export interface ApiClientFixture {
@@ -59,6 +60,7 @@ export function makeApiClientFixture({ baseUrl, sql }: { baseUrl: string; sql: S
       http: createClient(createConfig({ baseUrl, headers: { Authorization: `Bearer ${data.access_token}` } })),
       id,
       secret,
+      token: data.access_token,
     };
   }
 

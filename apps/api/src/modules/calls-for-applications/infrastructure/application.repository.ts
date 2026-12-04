@@ -14,6 +14,8 @@ export class ApplicationRepository {
   async find({ id }: { id: string }): Promise<Application> {
     const stored = await this.db.tx.application.findUnique({
       select: {
+        attachmentId: true,
+        attachmentName: true,
         callId: true,
         changedAt: true,
         courtId: true,
@@ -27,6 +29,8 @@ export class ApplicationRepository {
     return Application.from(
       stored && {
         ...stored,
+        // both or none: the CHECK of the table holds it
+        attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
         // a court or a position, never both nor none: the CHECK of the table holds it
         target: stored.courtId
           ? { id: stored.courtId, type: 'COURT' }
@@ -77,8 +81,10 @@ type ReceivedApplication = ApplicationReceived['application'];
 
 /** the columns a later sending replaces */
 function columnsOf(application: ReceivedApplication) {
-  const { priorProfession, spouse } = application;
+  const { attachment, priorProfession, spouse } = application;
   return {
+    attachmentId: attachment?.id ?? null,
+    attachmentName: attachment?.name ?? null,
     changedAt: application.changedAt,
     contactEmail: application.contact.email,
     contactPhone: application.contact.phone,
@@ -90,7 +96,7 @@ function columnsOf(application: ReceivedApplication) {
     spouseWorkplace: spouse?.workplace ?? null,
     status: application.status,
     submittedAt: application.submittedAt,
-  } satisfies Prisma.ApplicationUpdateInput;
+  } satisfies Prisma.ApplicationUncheckedUpdateInput;
 }
 
 function relatedMagistratsOf(application: ReceivedApplication) {
