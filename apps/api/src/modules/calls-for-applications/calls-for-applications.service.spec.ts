@@ -55,13 +55,19 @@ describe('CallsForApplicationsService', () => {
         mock(),
         mock(),
         clock,
+        mock(),
         files,
         mock(),
         mock(),
         mock(),
         mock(),
         mock(),
+        mock(),
+        mock(),
+        mock(),
+        mock(),
         objects,
+        mock(),
       );
     });
 
