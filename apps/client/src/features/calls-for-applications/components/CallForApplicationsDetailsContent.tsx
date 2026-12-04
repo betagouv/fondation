@@ -84,14 +84,6 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
           <dd className="m-0 p-0 font-medium">{value}</dd>
         </div>
       ))}
-      <div className="ml-auto text-right">
-        <dt className="text-sm text-(--text-mention-grey)">
-          <FormattedMessage defaultMessage="Candidatures" />
-        </dt>
-        <dd className="m-0 p-0 text-sm leading-7 text-(--text-mention-grey)">
-          <FormattedMessage defaultMessage="À venir" />
-        </dd>
-      </div>
     </dl>
   );
 }
@@ -203,14 +195,6 @@ function CallForApplicationsTargets(props: { call: Call }) {
         )}
       </div>
     </CallForApplicationsCard>
-  );
-}
-
-function Upcoming() {
-  return (
-    <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
-      <FormattedMessage defaultMessage="À venir" />
-    </p>
   );
 }
 
