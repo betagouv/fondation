@@ -102,9 +102,19 @@ function CallForApplicationsDocumentRow(props: {
           </Button>
           <CallForApplicationsDocumentStatusBadge status={props.status} />
         </div>
-        {trace?.generated && <DocumentTrace change={trace.generated} gesture="GENERATED" />}
-        {trace?.validated && <DocumentTrace change={trace.validated} gesture="VALIDATED" />}
-        {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
+        {document.isError && !document.data ? (
+          <p className="fr-error-text fr-mt-0 text-xs" role="alert">
+            <FormattedMessage defaultMessage="Le document n'a pas pu être chargé" />
+          </p>
+        ) : (
+          <>
+            {trace?.generated && <DocumentTrace change={trace.generated} gesture="GENERATED" />}
+            {trace?.validated && <DocumentTrace change={trace.validated} gesture="VALIDATED" />}
+            {!trace?.validated && trace?.updated && (
+              <DocumentTrace change={trace.updated} gesture="UPDATED" />
+            )}
+          </>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <IconLink
@@ -136,29 +146,31 @@ export function CallForApplicationsDocumentSection(props: { call: Call; name: st
   const navigate = useNavigate();
   // the modal outlives the closing to fade out with its content
   const [generating, setGenerating] = useState<{ open: boolean } | null>(null);
-  // the focus goes to the generation once the trash pressed goes away
+  // the focus goes to the generation, or to why a past call offers none, once the trash pressed goes away
   const generateRef = useRef<HTMLButtonElement>(null);
-  const [focusesGenerate, setFocusesGenerate] = useState(false);
+  const unavailableRef = useRef<HTMLParagraphElement>(null);
+  const [focusesAfterDeletion, setFocusesAfterDeletion] = useState(false);
 
   useEffect(() => {
-    if (!focusesGenerate || !generateRef.current) return;
-    generateRef.current.focus();
-    setFocusesGenerate(false);
-  }, [call.document, focusesGenerate]);
+    const target = generateRef.current ?? unavailableRef.current;
+    if (!focusesAfterDeletion || !target) return;
+    target.focus();
+    setFocusesAfterDeletion(false);
+  }, [call.document, focusesAfterDeletion]);
 
   if (call.document)
     return (
       <CallForApplicationsDocumentRow
         callId={call.id}
         name={props.name}
-        onDeleted={() => setFocusesGenerate(true)}
+        onDeleted={() => setFocusesAfterDeletion(true)}
         status={call.document.status}
       />
     );
 
   if (!call.canGenerateDocument)
     return (
-      <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+      <p className="fr-mb-0 text-sm text-(--text-mention-grey)" ref={unavailableRef} tabIndex={-1}>
         <FormattedMessage defaultMessage="Le document se génère tant que l'appel est en cours et non publié" />
       </p>
     );

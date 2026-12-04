@@ -3,7 +3,6 @@ import { lowerFirst, requiresElision } from '../../../utils/french-words';
 
 import {
   type AddedAndRemoved,
-  type CallForApplicationsAction,
   type CallForApplicationsChangedField,
   type CallForApplicationsField,
   type CallForApplicationsFieldChange,
@@ -100,11 +99,14 @@ function ofPosition({ label }: ChangedItem): string {
   return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
 }
 
-export function lastUpdateOf<Change extends { action: CallForApplicationsAction }>(
+/** a change of the document counts when it moves the dates of the call but not when it touches only its own date or its text */
+export function lastUpdateOf<Change extends { fields: readonly { field: string }[] }>(
   changesLatestFirst: readonly Change[],
 ): Change | null {
-  const [latest] = changesLatestFirst;
-  return latest?.action === 'UPDATED' ? latest : null;
+  return (
+    changesLatestFirst.find(({ fields }) => fields.some(({ field }) => !field.startsWith('DOCUMENT_'))) ??
+    null
+  );
 }
 
 type HistoryEntry = {

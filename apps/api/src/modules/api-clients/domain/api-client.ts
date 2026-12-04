@@ -7,11 +7,13 @@ export const API_SCOPES = [
   'magistrats:identification',
   'magistrats:status',
   'calls-for-applications:read',
+  'applications:write',
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 /** What a new client gets */
 export const DEFAULT_LIMITS_PER_MINUTE = {
+  'applications:write': 60,
   auth: 10,
   'calls-for-applications:read': 60,
   'magistrats:identification': 20,

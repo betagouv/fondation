@@ -227,6 +227,27 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
 
+const MINIMAL_TEMPLATE_FIELDS: readonly CallForApplicationsField[] = [
+  'TYPE',
+  'TARGET_COURTS',
+  'TARGET_POSITIONS',
+  'DEADLINE',
+];
+
+/**
+ * what the template of each type prints: from the call a change of one outdates a text rewritten by hand and sends a
+ * validated document back to draft while from the document it generates the text again
+ */
+const PRINTED_FIELDS: Record<CallForApplicationsType, readonly CallForApplicationsField[]> = {
+  CCASS: MINIMAL_TEMPLATE_FIELDS,
+  GENERAL: [...MINIMAL_TEMPLATE_FIELDS, 'DOCUMENT_DATE'],
+  SPECIFIC: MINIMAL_TEMPLATE_FIELDS,
+};
+
+export function printedFieldsOf(type: CallForApplicationsType): readonly CallForApplicationsField[] {
+  return PRINTED_FIELDS[type];
+}
+
 /** what an update did to a field: the ones changed before this distinction read as CHANGED */
 export const CALL_FOR_APPLICATIONS_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type CallForApplicationsFieldChange = (typeof CALL_FOR_APPLICATIONS_FIELD_CHANGES)[number];
@@ -267,6 +288,8 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
   return { id, label: STATUS_LABELS[id] };
 }
 
+/** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
+export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
 /** the document of a call prints both its dates */
 export class DocumentDatesRequired extends Error {}
@@ -308,23 +331,37 @@ export function canChange(call: { status: CallForApplicationsStatus }, actor: { 
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
 }
 
+export const CALL_WITH_APPLICATIONS_KEPT =
+  'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
   'Un appel dont le document est validé ne peut plus être supprimé';
 
-/** null when the call can be deleted or cannot be changed at all */
-export function deletionRefusalOf(
-  call: { documentStatus: CallForApplicationsDocumentStatus | null; status: CallForApplicationsStatus },
-  actor: { isAdmin: boolean },
-): string | null {
-  return canChange(call, actor) && !canDelete(call, actor) ? VALIDATED_DOCUMENT_KEEPS_CALL : null;
+type DeletableCall = {
+  documentStatus: CallForApplicationsDocumentStatus | null;
+  hasApplications: boolean;
+  status: CallForApplicationsStatus;
+};
+
+/** why the actor may not delete the call (null when they may) */
+function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Error | null {
+  // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
+  if (call.hasApplications) return new CallHasApplications();
+  if (!canChange(call, actor)) return new PublishedCallLocked();
+  // a document signed off by the SG keeps its call
+  if (call.documentStatus === 'VALIDATED') return new ValidatedDocumentLocked();
+  return null;
 }
 
-/** a document signed off by the SG keeps its call */
-export function canDelete(
-  call: { documentStatus: CallForApplicationsDocumentStatus | null; status: CallForApplicationsStatus },
-  actor: { isAdmin: boolean },
-): boolean {
-  return canChange(call, actor) && call.documentStatus !== 'VALIDATED';
+export function canDelete(call: DeletableCall, actor: { isAdmin: boolean }): boolean {
+  return deletionErrorOf(call, actor) === null;
+}
+
+/** the reason shown beside a disabled deletion: none for a published call, whose other actions are gone too */
+export function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean }): string | null {
+  const error = deletionErrorOf(call, actor);
+  if (error instanceof CallHasApplications) return CALL_WITH_APPLICATIONS_KEPT;
+  if (error instanceof ValidatedDocumentLocked) return VALIDATED_DOCUMENT_KEEPS_CALL;
+  return null;
 }
 
 /** each court once in a stable order: the order of the ids alone does not change a call */
@@ -515,6 +552,7 @@ export class CallForApplications {
     private readonly status: CallForApplicationsStatus,
     private readonly metadata: Metadata,
     private readonly document: DocumentState | null,
+    private readonly hasApplications = false,
   ) {}
 
   get messages(): readonly CallForApplicationsEvent[] {
@@ -522,9 +560,14 @@ export class CallForApplications {
   }
 
   static from(
-    props: Metadata & { document: DocumentState | null; id: string; status: CallForApplicationsStatus },
+    props: Metadata & {
+      document: DocumentState | null;
+      hasApplications: boolean;
+      id: string;
+      status: CallForApplicationsStatus;
+    },
   ): CallForApplications {
-    const { document, id, status, ...metadata } = props;
+    const { document, hasApplications, id, status, ...metadata } = props;
     return new CallForApplications(
       id,
       status,
@@ -536,6 +579,7 @@ export class CallForApplications {
         targetPositions: sortedByHierarchy(metadata.targetPositions),
       },
       document,
+      hasApplications,
     );
   }
 
@@ -579,8 +623,7 @@ export class CallForApplications {
       precisions,
       profiled,
     });
-    // the comment is not printed
-    const printed = fields.some(({ field }) => field !== 'COMMENT');
+    const printed = fields.some(({ field }) => printedFieldsOf(metadata.type).includes(field));
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
     const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
@@ -603,9 +646,15 @@ export class CallForApplications {
   }
 
   delete(actor: { id: string; isAdmin: boolean }): void {
-    if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
-    if (!canDelete({ documentStatus: this.document?.status ?? null, status: this.status }, actor))
-      throw new ValidatedDocumentLocked();
+    const refusal = deletionErrorOf(
+      {
+        documentStatus: this.document?.status ?? null,
+        hasApplications: this.hasApplications,
+        status: this.status,
+      },
+      actor,
+    );
+    if (refusal) throw refusal;
     this.#messages.push(new CallForApplicationsDeleted(actor.id, this.id));
   }
 }

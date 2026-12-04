@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundCallForApplicationsDocumentDto } from '@api/types';
@@ -149,6 +150,15 @@ describe('CallForApplicationsDocumentTextPage', () => {
 
     expect(await screen.findByText('Texte réécrit')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Signature' })).not.toBeInTheDocument();
+  });
+
+  it('sends a document deleted meanwhile back to its preview even when its page answers first', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPage(EDITED);
+
+    expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
   });
 
   it('offers no way back for a text that still follows the call', async () => {

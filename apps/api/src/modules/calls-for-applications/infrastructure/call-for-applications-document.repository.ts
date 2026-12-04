@@ -14,6 +14,7 @@ import type {
   CallForApplicationsChangedField,
 } from '../domain/call-for-applications';
 import {
+  documentStatusOf,
   CallForApplicationsDocument,
   CallForApplicationsDocumentDeleted,
   CallForApplicationsDocumentGenerated,
@@ -69,7 +70,7 @@ export class CallForApplicationsDocumentRepository {
       document: document && {
         date: DateOnly.fromUtcDate(document.date),
         html: document.html,
-        status: document.pdfId ? 'VALIDATED' : 'DRAFT',
+        status: documentStatusOf(document.pdfId),
       },
     });
   }
@@ -112,8 +113,13 @@ export class CallForApplicationsDocumentRepository {
       where: { callId: message.id },
     });
     await this.db.tx.callForApplicationsDocument.update({
-      // a text edited or generated again catches up with its call
-      data: { date: message.metadata.date.toDate(), html: message.html, outdated: false, pdfId: null },
+      data: {
+        date: message.metadata.date.toDate(),
+        html: message.html,
+        // a text edited or generated again catches up with its call while a kept one stays behind
+        ...(message.html !== undefined && { outdated: false }),
+        pdfId: null,
+      },
       where: { callId: message.id },
     });
     if (previous?.pdf) this.files.delete([previous.pdf]);

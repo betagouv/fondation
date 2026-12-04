@@ -1,0 +1,125 @@
+import { createZodDto } from 'nestjs-zod';
+import z from 'zod';
+
+import { errorAnswerShape } from '../../framework/exception';
+import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
+
+// Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
+const text = (max: number) => z.string().trim().max(max);
+const TEXT_MAX_LENGTH = 200;
+// Replaced at each sending under the lock of the call: a bound keeps that short
+const RELATED_MAGISTRATS_MAX = 20;
+
+// The body of « Envoyer une candidature » in the SFD, field for field, in its order
+export class SendApplicationDto extends createZodDto(
+  z.object({
+    callForApplications: z
+      .object({ id: z.uuid() })
+      .meta({ description: 'The call the application came in through: the same at each sending' }),
+    magistrat: z.object({ id: z.uuid() }).meta({
+      description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
+    }),
+    target: z.object({ id: z.string() }).meta({
+      description:
+        'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
+        'that court, or of one of its `target.positions`',
+    }),
+    status: z.enum(APPLICATION_STATUSES).meta({
+      description:
+        '- `SUBMITTED`: a deposit or a change\n' +
+        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
+        'is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn ' +
+        'once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
+        'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
+    }),
+    submittedAt: z.iso.datetime({ offset: true }).meta({
+      description: 'When the magistrat first deposited it on the site, the same at each sending',
+    }),
+    changedAt: z.iso.datetime({ offset: true }).meta({
+      description:
+        'When, on the site, the change this sending carries was made, kept to the millisecond. The latest change ' +
+        'wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or ' +
+        'at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not ' +
+        'on when the sending comes in',
+    }),
+    magistratStatus: z.enum(APPLICATION_MAGISTRAT_STATUSES).meta({
+      description:
+        '- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n' +
+        '- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the ' +
+        'status route',
+    }),
+    contact: z
+      .object({ email: text(254).min(1), phone: text(30).min(1) })
+      .meta({ description: 'Typed at the deposit: they can differ from those Fondation knows' }),
+    spouse: z
+      .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH) })
+      .nullable()
+      .meta({ description: '`null` without a spouse' }),
+    relatedMagistrats: z
+      .array(
+        z.object({
+          lastName: text(TEXT_MAX_LENGTH),
+          firstName: text(TEXT_MAX_LENGTH),
+          relationship: text(TEXT_MAX_LENGTH).meta({ description: 'Free text' }),
+        }),
+      )
+      .max(RELATED_MAGISTRATS_MAX)
+      .meta({
+        description: `The magistrats related to the applicant, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
+      }),
+    priorProfession: z
+      .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH), endedOn: z.iso.date() })
+      .nullable()
+      .meta({ description: '`null` without a prior profession' }),
+    attachment: z.null().meta({ description: 'Always `null` until Fondation receives attachments' }),
+  }),
+) {}
+
+export class SendApplicationRefusedDto extends createZodDto(
+  z.object({
+    ...errorAnswerShape,
+    error: z
+      .enum([
+        'APPLICATION_MISMATCH',
+        'UNKNOWN_CALL',
+        'UNKNOWN_MAGISTRAT',
+        'UNKNOWN_TARGET',
+        'DEADLINE_PASSED',
+        'APPLICATION_WITHDRAWN',
+      ])
+      .meta({
+        description:
+          '- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the ' +
+          'application Fondation has: these never change\n' +
+          '- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication ' +
+          'put off since the site read it\n' +
+          '- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n' +
+          '- `UNKNOWN_TARGET` (409): the call no longer targets this post\n' +
+          '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in ' +
+          'Paris). Never for a withdrawal\n' +
+          '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
+          'a new deposit takes a new identifier',
+      }),
+  }),
+) {}
+
+// What Nest answers before the application reaches Fondation's rules: never an `error`
+export class InvalidApplicationDto extends createZodDto(
+  z.object({
+    ...errorAnswerShape,
+    message: z.string().meta({
+      description:
+        '`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier',
+    }),
+    errors: z
+      .array(
+        z.looseObject({
+          code: z.string(),
+          message: z.string(),
+          path: z.array(z.union([z.string(), z.number()])),
+        }),
+      )
+      .optional()
+      .meta({ description: 'For the body only: each field that does not follow its schema' }),
+  }),
+) {}
