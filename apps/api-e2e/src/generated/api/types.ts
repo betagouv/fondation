@@ -3526,7 +3526,7 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
      * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
-     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file the application cites, withdrawal included: send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending
+     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites: send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
      */
     error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'MISSING_ATTACHMENT';
 };

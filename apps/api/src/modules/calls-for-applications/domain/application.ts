@@ -14,10 +14,12 @@ export type ApplicationMagistratStatus = (typeof APPLICATION_MAGISTRAT_STATUSES)
 
 export type RelatedMagistrat = { firstName: string; lastName: string; relationship: string };
 
+/** a file the site sent before, under the name it carries in this version of the application */
+export type CitedAttachment = { id: string; name: string };
+
 /** what the site sends at each deposit, change or withdrawal of an application, the post as the site names it */
 export type SentApplication = {
-  /** a file the site sent before, under the name it carries in this version of the application */
-  attachment: { id: string; name: string } | null;
+  attachment: CitedAttachment | null;
   callId: string;
   changedAt: Date;
   contact: { email: string; phone: string };
@@ -53,6 +55,7 @@ export type CallForCandidates = {
 
 /** the last version of an application Fondation has, what a later sending must not change */
 export type StoredApplication = {
+  attachment: CitedAttachment | null;
   callId: string;
   changedAt: Date;
   magistratId: string;
@@ -123,8 +126,9 @@ export class Application {
       }
       // whatever became of the call since the deposit, its deadline included: the magistrat can always step back
       if (sent.status === 'WITHDRAWN') {
-        checkAttachment(sent, reception);
-        this.#messages.push(new ApplicationReplaced({ ...application, target }));
+        this.#messages.push(
+          new ApplicationReplaced({ ...application, attachment: this.attachmentOf(sent, reception), target }),
+        );
         return;
       }
     }
@@ -138,18 +142,21 @@ export class Application {
     // on the day the site changed it, not the day it comes in: the site resends what Fondation could not take
     const changedOn = DateOnly.fromInstantInParis(sent.changedAt);
     if (sent.status === 'SUBMITTED' && periodOf(call, changedOn) === 'PAST') throw new DeadlinePassed();
-    checkAttachment(sent, reception);
+    const version = { ...application, attachment: this.attachmentOf(sent, reception), target };
 
-    this.#messages.push(
-      this.stored
-        ? new ApplicationReplaced({ ...application, target })
-        : new ApplicationReceived({ ...application, target }),
-    );
+    this.#messages.push(stored ? new ApplicationReplaced(version) : new ApplicationReceived(version));
   }
-}
 
-function checkAttachment(sent: SentApplication, reception: ApplicationReception): void {
-  if (sent.attachment && !reception.attachmentReceived) throw new MissingAttachment();
+  /**
+   * A withdrawal is never refused for its attachment, the magistrat can always step back: citing one Fondation has not
+   * received, it keeps the one the application has, if any
+   */
+  private attachmentOf(sent: SentApplication, reception: ApplicationReception): CitedAttachment | null {
+    if (!sent.attachment || reception.attachmentReceived) return sent.attachment;
+    if (sent.status === 'WITHDRAWN') return this.stored?.attachment ?? null;
+
+    throw new MissingAttachment();
+  }
 }
 
 /** the post among those the call targets (none when it targets no such post) */

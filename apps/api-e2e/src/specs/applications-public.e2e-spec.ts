@@ -569,6 +569,64 @@ test.describe('public applications routes', () => {
     `;
     expect(stored).toEqual([{ changed_at: withdrawnAt, status: 'WITHDRAWN' }]);
   });
+
+  test('should withdraw an application citing an attachment Fondation has not received, keeping its own', async ({
+    apiClients,
+    baseUrl,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+    const attachmentId = crypto.randomUUID();
+    const send = (body: SendApplicationDto) =>
+      applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-03T10:15:00+01:00',
+      changedAt: '2026-12-03T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [],
+      priorProfession: null,
+      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+    };
+
+    await sendAttachment({
+      baseUrl,
+      body: makePdf(1_024),
+      id: attachmentId,
+      token: site.token,
+      type: 'application/pdf',
+    });
+    await send(deposit);
+    const { response } = await send({
+      ...deposit,
+      status: 'WITHDRAWN',
+      changedAt: '2026-12-04T09:00:00+01:00',
+      attachment: { id: crypto.randomUUID(), name: 'Lettre de motivation.pdf' },
+    });
+
+    const stored = await sql`
+      select attachment_id, attachment_name, status from nominations_context.application where id = ${applicationId}
+    `;
+    expect({ status: response.status, stored }).toEqual({
+      status: 204,
+      stored: [{ attachment_id: attachmentId, attachment_name: 'Curriculum vitae.pdf', status: 'WITHDRAWN' }],
+    });
+  });
 });
 
 test.describe('purge of the unused files', () => {

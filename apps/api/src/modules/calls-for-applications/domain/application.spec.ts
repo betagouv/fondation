@@ -154,11 +154,16 @@ describe('Application', () => {
         { changedAt: new Date('2027-01-01T00:10:00+01:00') },
         DeadlinePassed,
       ],
-      ['withdrawn, not received yet', {}, { status: 'WITHDRAWN' }, MissingAttachment],
     ])('refuses a deposit citing an attachment %s', (_, reception, change, refusal) => {
       expect(() => received({ ...citing, ...change }, { attachmentReceived: false, ...reception })).toThrow(
         refusal,
       );
+    });
+
+    it('stores the withdrawal of an unknown application without the attachment not received yet', () => {
+      const [message] = received({ ...citing, status: 'WITHDRAWN' }, { attachmentReceived: false });
+
+      expect(message?.application).toMatchObject({ attachment: null, status: 'WITHDRAWN' });
     });
   });
 
@@ -201,6 +206,7 @@ describe('Application', () => {
 
   describe('once stored', () => {
     const STORED: StoredApplication = {
+      attachment: null,
       callId: 'call-1',
       changedAt: new Date('2026-12-04T09:00:00.500+01:00'),
       magistratId: 'magistrat-1',
@@ -258,15 +264,29 @@ describe('Application', () => {
       ]);
     });
 
-    it('refuses its withdrawal citing an attachment not received yet', () => {
+    describe('withdrawn citing an attachment', () => {
       const withdrawal: SentApplication = {
         ...DEPOSIT,
-        attachment: { id: 'attachment-1', name: 'Curriculum vitae.pdf' },
+        attachment: { id: 'attachment-2', name: 'Lettre de motivation.pdf' },
         changedAt: new Date('2027-01-02T08:00:00+01:00'),
         status: 'WITHDRAWN',
       };
+      const attachment = { id: 'attachment-1', name: 'Curriculum vitae.pdf' };
 
-      expect(() => received(withdrawal, { call: null }, STORED)).toThrow(MissingAttachment);
+      it('stores the withdrawal with the attachment received before it', () => {
+        const [message] = received(withdrawal, { attachmentReceived: true }, { ...STORED, attachment });
+
+        expect(message?.application.attachment).toEqual(withdrawal.attachment);
+      });
+
+      it.each([
+        ['the attachment it has', attachment],
+        ['no attachment, without any', null],
+      ])('stores the withdrawal citing an attachment not received yet, keeping %s', (_, stored) => {
+        const [message] = received(withdrawal, { call: null }, { ...STORED, attachment: stored });
+
+        expect(message?.application).toMatchObject({ attachment: stored, status: 'WITHDRAWN' });
+      });
     });
 
     it('ignores an older sending citing an attachment not received, before checking it', () => {
