@@ -672,7 +672,7 @@ test.describe('Calls for applications E2E', () => {
         { label: 'Date limite', level: 2 },
         { label: 'Signature', level: 3 },
       ],
-      printedFields: ['date', 'deadline', 'signatory'],
+      printedFields: ['date', 'deadline', 'recipients', 'signatory'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
@@ -861,6 +861,82 @@ test.describe('Calls for applications E2E', () => {
     expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
     expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
     expect(String(documentHtml)).toContain('suppléant la présidente');
+  });
+
+  test('should keep printing the civility changed on a document once another document changes it back', async ({
+    agent,
+    expect,
+  }) => {
+    const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
+    const callIds = [];
+    for (const publishedOn of ['2099-12-01', '2099-12-02']) {
+      const { data: created } = await agent.callsForApplications.createCallForApplications({
+        body: { publishedOn, type: 'GENERAL' },
+        throwOnError: true,
+      });
+      await agent.callsForApplications.generateCallForApplicationsDocument({
+        body: { ...dates, publishedOn },
+        path: { callId: created.id },
+        throwOnError: true,
+      });
+      callIds.push(created.id);
+    }
+    const [changedId, otherId] = callIds as [string, string];
+    const change = (callId: string, civility: 'FEMALE' | 'MALE') =>
+      agent.callsForApplications.changeCallForApplicationsDocumentRecipients({
+        body: { recipients: [{ civility, office: 'JUDICIAL_SERVICES_DIRECTOR' }] },
+        path: { callId },
+        throwOnError: true,
+      });
+
+    await change(changedId, 'FEMALE');
+    await change(otherId, 'FEMALE');
+    await change(otherId, 'MALE');
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: changedId },
+      throwOnError: true,
+    });
+    expect(document.recipients.find(({ id }) => id === 'JUDICIAL_SERVICES_DIRECTOR')?.civility).toBe('FEMALE');
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: changedId },
+      throwOnError: true,
+    });
+    expect(String(documentHtml)).toContain('Madame la directrice des services judiciaires');
+  });
+
+  test('should print on the next document the civility of a recipient changed last', async ({ agent, expect }) => {
+    const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
+    const { data: changed } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: dates,
+      path: { callId: changed.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.changeCallForApplicationsDocumentRecipients({
+      body: { recipients: [{ civility: 'FEMALE', office: 'PROSECUTOR_GENERAL' }] },
+      path: { callId: changed.id },
+      throwOnError: true,
+    });
+    const { data: next } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: dates,
+      path: { callId: next.id },
+      throwOnError: true,
+    });
+
+    const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
+      path: { callId: next.id },
+      throwOnError: true,
+    });
+    expect(String(documentHtml)).toContain('Madame la procureure générale près la Cour de cassation');
   });
 
   test('should hand the signature of a generated document over to the deputy of the president', async ({

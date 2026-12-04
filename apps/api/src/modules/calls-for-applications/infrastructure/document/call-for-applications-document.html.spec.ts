@@ -13,6 +13,14 @@ const GENERAL = {
   guidelinesAdaptedPositions: [],
   presidentGender: 'FEMALE',
   profiledPositions: [],
+  recipients: [
+    { gender: 'FEMALE', office: 'PROSECUTOR_GENERAL' },
+    { gender: 'FEMALE', office: 'INSPECTION_HEAD' },
+    { gender: 'MALE', office: 'TSA_PRESIDENT' },
+    { gender: 'MALE', office: 'JUDICIAL_SERVICES_DIRECTOR' },
+    { gender: 'FEMALE', office: 'ENM_DIRECTOR' },
+    { gender: 'MALE', office: 'ENG_DIRECTOR' },
+  ],
   signatory: {
     holder: {
       displayTitle: 'première présidente de la Cour de cassation',
@@ -41,18 +49,18 @@ describe('callForApplicationsDocumentHtml', () => {
       expect(blocks.first().text()).toBe('Paris, le 3 décembre 2026');
     });
 
-    it('sends it from the president to the offices of the template in their order', () => {
+    it('sends it from the president to the offices of the template in their order with their civility', () => {
       expect(linesOf(blocks.eq(1).html())).toEqual([
         "La présidente de la formation compétente à l'égard des magistrats du siège,",
         'à',
-        'Monsieur le procureur général près la Cour de cassation',
-        "Monsieur le chef de l'inspection générale de la justice",
+        'Madame la procureure générale près la Cour de cassation',
+        "Madame la cheffe de l'inspection générale de la justice",
         "Mesdames et Messieurs les premiers présidents des cours d'appel",
         'Mesdames et Messieurs les procureurs généraux près lesdites cours (Métropole et outre-mer)',
         "Monsieur le président du tribunal supérieur d'appel",
         'Monsieur le directeur des services judiciaires',
         "Madame la directrice de l'École nationale de la magistrature",
-        "Madame la directrice de l'École nationale des greffes",
+        "Monsieur le directeur de l'École nationale des greffes",
       ]);
     });
 

@@ -9,6 +9,7 @@ import {
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
+  ChangeCallForApplicationsDocumentRecipientsDto,
   CreateCallForApplicationsDto,
   GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsData,
@@ -261,6 +262,20 @@ export function useUpdateCallForApplicationsDocumentMutation(callId: string) {
     mutationFn: (body: UpdateCallForApplicationsDocumentDto) =>
       withValidationError(() =>
         $api.callsForApplications.updateCallForApplicationsDocument({
+          body,
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useChangeCallForApplicationsDocumentRecipientsMutation(callId: string) {
+  return useMutation({
+    mutationFn: (body: ChangeCallForApplicationsDocumentRecipientsDto) =>
+      withValidationError(() =>
+        $api.callsForApplications.changeCallForApplicationsDocumentRecipients({
           body,
           path: { callId },
           throwOnError: true,

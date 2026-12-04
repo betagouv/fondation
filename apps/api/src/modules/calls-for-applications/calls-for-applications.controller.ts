@@ -26,6 +26,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
+  ChangeCallForApplicationsDocumentRecipientsDto,
   CreateCallForApplicationsDto,
   CreatedCallForApplicationsDto,
   GenerateCallForApplicationsDocumentDto,
@@ -224,6 +225,22 @@ export class CallsForApplicationsController {
       ...documentMetadataOf(body),
       actor,
       callId,
+    });
+  }
+
+  @Put('/:callId/document/recipients')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async changeCallForApplicationsDocumentRecipients(
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Param('callId', ParseUUIDPipe) callId: string,
+    @Body() body: ChangeCallForApplicationsDocumentRecipientsDto,
+  ): Promise<void> {
+    await this.callsForApplications.changeCallForApplicationsDocumentRecipients({
+      actor,
+      callId,
+      recipients: body.recipients.map(({ civility, office }) => ({ gender: civility, office })),
     });
   }
 

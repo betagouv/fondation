@@ -151,7 +151,8 @@ export function CallForApplicationsDocumentModal(props: {
             ? signatory !== initialSignatory
             : field === 'precisions'
               ? precisionsChanged
-              : draft[field] !== initial[field],
+              : // the recipients have their own modal
+                field !== 'recipients' && draft[field] !== initial[field],
         ) ? (
           <AlertBanner
             className="p-3"

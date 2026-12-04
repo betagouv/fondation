@@ -7,6 +7,7 @@ import { listOf } from '../../../utils/query-list';
 import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
 import { createSortableDto } from '../../framework/sorting';
 import { COURT_OF_CASSATION_POSITIONS } from '../../shared/court-of-cassation-position.enum';
+import { GenderEnum } from '../../shared/gender.enum';
 import {
   CALL_FOR_APPLICATIONS_ACTIONS,
   CALL_FOR_APPLICATIONS_FIELD_CHANGES,
@@ -20,6 +21,7 @@ import {
   CALL_FOR_APPLICATIONS_SIGNATORIES,
 } from '../domain/call-for-applications-document';
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
+import { RECIPIENT_OFFICES } from '../domain/call-for-applications-recipients';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
 
 export const callForApplicationsTypeSchema = z.object({
@@ -196,3 +198,12 @@ const callForApplicationsDocumentForm = z.object({
 export class GenerateCallForApplicationsDocumentDto extends createZodDto(callForApplicationsDocumentForm) {}
 
 export class UpdateCallForApplicationsDocumentDto extends createZodDto(callForApplicationsDocumentForm) {}
+
+export class ChangeCallForApplicationsDocumentRecipientsDto extends createZodDto(
+  z.object({
+    /** the offices left out keep their civility */
+    recipients: z
+      .array(z.object({ civility: z.enum(GenderEnum), office: z.enum(RECIPIENT_OFFICES) }))
+      .max(RECIPIENT_OFFICES.length),
+  }),
+) {}
