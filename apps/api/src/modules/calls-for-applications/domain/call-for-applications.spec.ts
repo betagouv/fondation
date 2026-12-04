@@ -888,20 +888,16 @@ describe('a type of court', () => {
 describe('the title of the page of a call', () => {
   it.each([
     [
-      { targetCourts: [], targetPositions: [], type: 'GENERAL' },
+      { courts: [], targetPositions: [], type: 'GENERAL' },
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { targetCourts: [{ label: 'Tribunal judiciaire de Tarbes' }], targetPositions: [], type: 'SPECIFIC' },
+      { courts: [{ typeJur: 'TJ' }], targetPositions: [], type: 'SPECIFIC' },
       'Président de tribunal judiciaire',
     ],
     [
       {
-        targetCourts: [
-          { label: 'Tribunal judiciaire de Tarbes' },
-          { label: "Cour d'appel de Lyon" },
-          { label: 'Tribunal judiciaire de Grasse' },
-        ],
+        courts: [{ typeJur: 'TJ' }, { typeJur: 'CA' }, { typeJur: 'TJ' }],
         targetPositions: [],
         type: 'SPECIFIC',
       },
@@ -909,25 +905,18 @@ describe('the title of the page of a call', () => {
     ],
     [
       {
-        targetCourts: [
-          { label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon" },
-          { label: 'Tribunal de première instance de Nouméa' },
-        ],
+        courts: [{ typeJur: 'TSA' }, { typeJur: 'TPI' }],
         targetPositions: [],
         type: 'SPECIFIC',
       },
       "Président de tribunal supérieur d'appel et président de tribunal de première instance",
     ],
     [
-      { targetCourts: [{ label: 'T1234' }], targetPositions: [], type: 'SPECIFIC' },
-      'Président de juridiction',
-    ],
-    [
-      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
+      { courts: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
     [
-      { targetCourts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
+      { courts: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
       'Premier président et conseiller',
     ],
   ] as const)('names the positions of %j as %j', (call, title) => {

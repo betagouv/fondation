@@ -156,12 +156,12 @@ export function callForApplicationsHeadingOf(type: CallForApplicationsType): str
 
 /** the positions a call targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
 export function callForApplicationsTitleOf(call: {
-  targetCourts: readonly { label: string }[];
+  courts: readonly { typeJur: string }[];
   targetPositions: readonly CourtOfCassationPosition[];
   type: CallForApplicationsType;
 }): string {
   const titles = {
-    COURTS: headOfCourtTitlesOf(call.targetCourts),
+    COURTS: headOfCourtTitlesOf(call.courts),
     NONE: GENERAL_CALL_HEAD_OF_COURT_TITLES,
     POSITIONS: sortedByHierarchy(call.targetPositions).map(
       (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,

@@ -64,13 +64,26 @@ describe('callForApplicationsDocumentHtml', () => {
   });
 
   describe('of a specific call', () => {
-    const TARBES = { label: 'Tribunal judiciaire de Tarbes' };
-    const LIMOGES = { label: 'Tribunal judiciaire de Limoges' };
-    const GRENOBLE = { label: "Cour d'appel de Grenoble" };
-    const textOf = (call: {
-      guidelinesAdaptations?: { label: string }[];
-      targetCourts: { label: string }[];
-    }) => {
+    const TARBES = {
+      codejur: 'TJ  TARBES',
+      libelle: 'Tribunal judiciaire de Tarbes',
+      typeJur: 'TJ',
+      ville_jur: 'Tarbes',
+    };
+    const LIMOGES = {
+      codejur: 'TJ  LIMOGES',
+      libelle: 'Tribunal judiciaire de Limoges',
+      typeJur: 'TJ',
+      ville_jur: 'Limoges',
+    };
+    const GRENOBLE = {
+      codejur: 'CA  GRENOBLE',
+      libelle: "Cour d'appel de Grenoble",
+      typeJur: 'CA',
+      ville_jur: 'Grenoble',
+    };
+    type Court = typeof TARBES;
+    const textOf = (call: { guidelinesAdaptations?: Court[]; targetCourts: Court[] }) => {
       const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, ...call, type: 'SPECIFIC' }));
       return $('.content > p')
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
@@ -99,7 +112,7 @@ describe('callForApplicationsDocumentHtml', () => {
 
     it('speaks of one post in several courts', () => {
       expect(textOf({ targetCourts: [LIMOGES, TARBES] })[3]).toBe(
-        "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir des propositions de nomination à la fonction de président des tribunaux judiciaires de Limoges et Tarbes, postes susceptibles de devenir vacants.",
+        "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir des propositions de nomination à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
       );
     });
 
@@ -107,10 +120,10 @@ describe('callForApplicationsDocumentHtml', () => {
       const text = textOf({ targetCourts: [GRENOBLE, LIMOGES, TARBES] });
 
       expect(text[2]).toBe(
-        "Objet : Appel à candidatures pour les postes relevant du pouvoir de proposition du Conseil supérieur de la magistrature - premier président de la cour d'appel de Grenoble et président des tribunaux judiciaires de Limoges et Tarbes",
+        "Objet : Appel à candidatures pour les postes relevant du pouvoir de proposition du Conseil supérieur de la magistrature - premier président de la cour d'appel de Grenoble et président des tribunaux judiciaires de Limoges et de Tarbes",
       );
       expect(text[3]).toContain(
-        "des propositions de nomination aux fonctions de premier président de la cour d'appel de Grenoble et de président des tribunaux judiciaires de Limoges et Tarbes, postes susceptibles de devenir vacants.",
+        "des propositions de nomination aux fonctions de premier président de la cour d'appel de Grenoble et de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
       );
       expect(text[5]).toBe(
         'Il appartient aux personnes souhaitant se porter candidates à ces fonctions de le faire avant le :',
@@ -125,7 +138,7 @@ describe('callForApplicationsDocumentHtml', () => {
       },
       {
         expected:
-          "à la fonction de président des tribunaux judiciaires de Limoges et Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
+          "à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
         guidelinesAdaptations: [LIMOGES, TARBES],
       },
       {

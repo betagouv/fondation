@@ -14,13 +14,13 @@ import {
   SafeHtml,
 } from '../../../docs/shared/infrastructure/services/renderers/safe-html';
 import type { GenderEnum } from '../../../shared/gender.enum';
-import type { CallForApplicationsType } from '../../domain/call-for-applications';
+import type { CallForApplicationsType, LolfiCourt } from '../../domain/call-for-applications';
 import { postsInSentence, targetPostsOf } from '../../domain/call-for-applications-posts';
 import { CALL_FOR_APPLICATIONS_RECIPIENTS } from '../../domain/call-for-applications-recipients';
 
 type President = { firstName: string; gender: GenderEnum; lastName: string };
 
-type Court = { label: string };
+type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
 type Context = {
   date: DateOnly;

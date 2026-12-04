@@ -1,4 +1,3 @@
-import { COURT_OF_APPEAL_TYPE_ID } from '../../shared/court';
 import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
 
 import {
@@ -10,20 +9,7 @@ import {
   targetPickOf,
   targetPositionOf,
 } from './call-for-applications';
-
-export const HEAD_FUNCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
-export type HeadFunction = (typeof HEAD_FUNCTIONS)[number];
-
-const HEAD_FUNCTION_LABELS: Record<HeadFunction, string> = {
-  FIRST_PRESIDENT: 'Premier président',
-  PRESIDENT: 'Président',
-};
-
-/** a first president heads a court of appeal, a president any other court, a tribunal supérieur d'appel included */
-export function headFunctionOf(typeJur: string) {
-  const id: HeadFunction = typeJur === COURT_OF_APPEAL_TYPE_ID ? 'FIRST_PRESIDENT' : 'PRESIDENT';
-  return { id, label: HEAD_FUNCTION_LABELS[id] };
-}
+import { headFunctionOf } from './call-for-applications-posts';
 
 export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 

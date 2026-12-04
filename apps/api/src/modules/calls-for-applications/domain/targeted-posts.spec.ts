@@ -1,4 +1,5 @@
-import { headFunctionOf, targetedPostsOf } from './targeted-posts';
+import { headFunctionOf } from './call-for-applications-posts';
+import { targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
 const AUCH = { codejur: 'TJ  AUCH', libelle: 'Tribunal judiciaire d’Auch', typeJur: 'TJ', ville_jur: 'AUCH' };
