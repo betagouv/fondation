@@ -12,12 +12,16 @@ import type {
   CreateCallForApplicationsDto,
   GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsData,
+  ListedApplicationsDto,
+  ListedCallForApplicationsPostsDto,
   ListedCallsForApplicationsDto,
   UpdateCallForApplicationsDocumentDto,
   UpdateCallForApplicationsDto,
 } from '@api/types';
 
 export type CallForApplications = ListedCallsForApplicationsDto['items'][number];
+export type CallForApplicationsPost = ListedCallForApplicationsPostsDto['items'][number];
+export type PostApplication = ListedApplicationsDto['items'][number];
 export type CallsForApplicationsPeriod = ListCallsForApplicationsData['query']['period'];
 export type CallForApplicationsStatus = CallForApplications['status']['id'];
 export type CallForApplicationsType = CallForApplications['type']['id'];
@@ -33,6 +37,7 @@ type CallsForApplicationsList = {
 };
 
 const CALLS_FOR_APPLICATIONS_PAGE_SIZE = 20;
+const POST_APPLICATIONS_PAGE_SIZE = 20;
 
 export function defaultCallsForApplicationsYears(): string[] {
   return [String(new Date().getFullYear())];
@@ -48,7 +53,10 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
   }).data?.totalCount;
 }
 
+// the posts and their applications sit under the details of their call: a change of its targets changes its posts
 const callsForApplicationsKeys = {
+  applicationsOf: (callId: string, postId: string) =>
+    ['callsForApplications', 'details', callId, 'applications', postId] as const,
   details: () => ['callsForApplications', 'details'] as const,
   detailsOf: (callId: string) => ['callsForApplications', 'details', callId] as const,
   documentHtmlOf: (callId: string) => ['callsForApplications', 'document', callId, 'html'] as const,
@@ -57,6 +65,7 @@ const callsForApplicationsKeys = {
   form: () => ['callsForApplications', 'form'] as const,
   list: () => ['callsForApplications', 'list'] as const,
   listOf: (props: CallsForApplicationsList) => ['callsForApplications', 'list', props] as const,
+  postsOf: (callId: string) => ['callsForApplications', 'details', callId, 'posts'] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
@@ -108,6 +117,47 @@ export function useCallForApplicationsQuery(callId: string) {
       return data;
     },
     queryKey: callsForApplicationsKeys.detailsOf(callId),
+  });
+}
+
+export function useCallForApplicationsPostsQuery(callId: string) {
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.listCallForApplicationsPosts({
+        path: { callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.postsOf(callId),
+  });
+}
+
+/** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
+function selectPostApplications(data: InfiniteData<ListedApplicationsDto>) {
+  return {
+    items: data.pages.flatMap((page) => page.items),
+    totalCount: data.pages.at(-1)?.totalCount ?? 0,
+  };
+}
+
+/** the post id goes as served: the SDK encodes the double spaces of a court code, which a trim would break */
+export function usePostApplicationsQuery(props: { callId: string; postId: string }) {
+  const { callId, postId } = props;
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await $api.callsForApplications.listApplications({
+        path: { callId },
+        query: { limit: POST_APPLICATIONS_PAGE_SIZE, page: pageParam, postId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
+    queryKey: callsForApplicationsKeys.applicationsOf(callId, postId),
+    select: selectPostApplications,
   });
 }
 

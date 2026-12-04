@@ -1,0 +1,200 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { IntlProvider } from 'react-intl';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import * as $api from '@api/sdk';
+import type { ListedApplicationsDto, ListedCallForApplicationsPostsDto } from '@api/types';
+
+import { PostApplications } from './PostApplications';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+
+type Post = ListedCallForApplicationsPostsDto['items'][number];
+type Application = ListedApplicationsDto['items'][number];
+
+const PRESIDENT = { id: 'PRESIDENT', label: 'Président' } as const;
+const GRASSE: Post = {
+  applicationCount: 2,
+  function: PRESIDENT,
+  id: 'TJ  GRASSE',
+  label: 'Tribunal judiciaire de Grasse',
+};
+const NICE: Post = {
+  applicationCount: 0,
+  function: PRESIDENT,
+  id: 'TJ  NICE',
+  label: 'Tribunal judiciaire de Nice',
+};
+
+const ACTIVE: Application = {
+  id: 'application-1',
+  magistrat: { lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+  modifiedOn: null,
+  status: { id: 'ACTIVE', label: 'Actif' },
+  submittedOn: { day: 2, month: 12, year: 2026 },
+  withdrawnOn: null,
+};
+
+function posts(items: Post[]) {
+  return vi
+    .spyOn($api.callsForApplications, 'listCallForApplicationsPosts')
+    .mockResolvedValue({ data: { items } satisfies ListedCallForApplicationsPostsDto } as never);
+}
+
+function applications(items: Application[]) {
+  return vi.spyOn($api.callsForApplications, 'listApplications').mockResolvedValue({
+    data: { currentPageIndex: 1, items, totalCount: items.length } satisfies ListedApplicationsDto,
+  } as never);
+}
+
+function renderPostApplications(searchParams = '') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+          <PostApplications callId="call-1" />
+        </NuqsTestingAdapter>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+describe('PostApplications', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lists the applications of the post chosen', async () => {
+    posts([NICE, GRASSE]);
+    const list = applications([ACTIVE]);
+    renderPostApplications();
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByRole('combobox', { name: 'Poste' }), 'Grasse');
+    await user.click(
+      await screen.findByRole('option', { name: /Président – Tribunal judiciaire de Grasse/ }),
+    );
+
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+    expect(screen.getByText('12345')).toBeInTheDocument();
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { callId: 'call-1' },
+        query: expect.objectContaining({ postId: 'TJ  GRASSE' }),
+      }),
+    );
+  });
+
+  it('asks for a post before listing applications', async () => {
+    posts([NICE, GRASSE]);
+    const list = applications([ACTIVE]);
+    renderPostApplications();
+
+    expect(await screen.findByText('Choisissez un poste pour voir ses candidatures')).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('opens on the post named in the address', async () => {
+    posts([NICE, GRASSE]);
+    const list = applications([ACTIVE]);
+    renderPostApplications('?poste=TJ++GRASSE');
+
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Poste' })).toHaveValue(
+      'Président – Tribunal judiciaire de Grasse',
+    );
+    expect(list).toHaveBeenCalledWith(
+      expect.objectContaining({ query: expect.objectContaining({ postId: 'TJ  GRASSE' }) }),
+    );
+  });
+
+  it('lists the applications of the only post of the call without a selector', async () => {
+    posts([GRASSE]);
+    applications([ACTIVE]);
+    renderPostApplications();
+
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('gives the day of the withdrawal of an inactive application, reachable by keyboard', async () => {
+    posts([GRASSE]);
+    applications([
+      {
+        ...ACTIVE,
+        status: { id: 'INACTIVE', label: 'Inactif' },
+        withdrawnOn: { day: 3, month: 12, year: 2026 },
+      },
+    ]);
+    renderPostApplications();
+    const user = userEvent.setup();
+
+    const inactive = (await screen.findByText('Inactif')).closest('[tabindex="0"]');
+    await user.tab();
+
+    expect(inactive).toHaveFocus();
+    expect(inactive).toHaveAccessibleDescription('Candidature désactivée le 03/12/2026');
+  });
+
+  it('marks only the applications whose magistrat status is unverified', async () => {
+    posts([GRASSE]);
+    applications([
+      ACTIVE,
+      {
+        ...ACTIVE,
+        id: 'application-2',
+        magistrat: { lolfiId: '67890', name: 'MARTIN Paul' },
+        magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+      },
+    ]);
+    renderPostApplications();
+
+    const unverified = (await screen.findByText('MARTIN Paul')).closest('[role="row"]');
+    expect(unverified).toHaveTextContent('Statut non vérifié');
+    expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)').closest('[role="row"]')).not.toHaveTextContent(
+      /Statut/,
+    );
+  });
+
+  it('writes the day of the last change of an application under its deposit', async () => {
+    posts([GRASSE]);
+    applications([{ ...ACTIVE, modifiedOn: { day: 4, month: 12, year: 2026 } }]);
+    renderPostApplications();
+
+    expect((await screen.findByText('02/12/2026')).closest('[role="cell"]')).toHaveTextContent(
+      '02/12/2026Modifiée le 04/12/2026',
+    );
+  });
+
+  it('says a post received no application', async () => {
+    posts([GRASSE]);
+    applications([]);
+    renderPostApplications();
+
+    expect(await screen.findByText('Aucune candidature pour ce poste')).toBeInTheDocument();
+  });
+
+  it('counts every application of the post, not only those of the pages loaded', async () => {
+    posts([GRASSE]);
+    vi.spyOn($api.callsForApplications, 'listApplications').mockResolvedValue({
+      data: {
+        currentPageIndex: 1,
+        items: [ACTIVE],
+        nextPageIndex: 2,
+        totalCount: 25,
+      } satisfies ListedApplicationsDto,
+    } as never);
+    renderPostApplications();
+
+    expect(await screen.findByText('25 candidatures')).toBeInTheDocument();
+  });
+});

@@ -19,6 +19,7 @@ import { useUser } from '@queries/auth.queries';
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
+import { PostApplications } from './PostApplications';
 import { PositionPrecision } from './ProfiledPositionBadge';
 import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
 
@@ -266,7 +267,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           className="lg:col-span-2"
           title={<FormattedMessage defaultMessage="Candidatures reçues" />}
         >
-          <Upcoming />
+          <PostApplications callId={call.id} />
         </CallForApplicationsCard>
       </div>
     </PinnedHeader>
