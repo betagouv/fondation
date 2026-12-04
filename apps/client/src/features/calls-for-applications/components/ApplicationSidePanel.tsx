@@ -1,16 +1,18 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { SidePanel } from '@/shared/ui/side-panel';
+import { useToasts } from '@/shared/ui/toast';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { isNotFound } from '@/utils/http-exception';
 import type { FoundApplicationDto } from '@api/types';
 import {
   useApplicationQuery,
   useDownloadApplicationAttachmentMutation,
+  useIsApplicationAttachmentRemoved,
 } from '@queries/calls-for-applications.queries';
 
 import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
@@ -164,6 +166,23 @@ function useFocusTitleWhenAttachmentRemoved(hasAttachment: boolean) {
 function ApplicationAttachmentButton(props: { applicationId: string; callId: string; name: string }) {
   const download = useDownloadApplicationAttachmentMutation();
   const notifyFailure = useAttachmentFailureToast();
+  const isAttachmentRemoved = useIsApplicationAttachmentRemoved();
+  const { formatMessage } = useIntl();
+  const toasts = useToasts();
+
+  // the API answers 404 to an attachment removed by a newer version as to a file lost in storage: only the latter is for the support
+  function notifyDownloadFailure(error: unknown) {
+    if (!isNotFound(error) || !isAttachmentRemoved(props))
+      return notifyFailure('download', props.name, error);
+
+    toasts.error({
+      description: formatMessage(
+        { defaultMessage: '"{name}" ne fait plus partie de sa candidature.' },
+        { name: props.name },
+      ),
+      title: formatMessage({ defaultMessage: 'Le magistrat a retiré sa pièce jointe' }),
+    });
+  }
 
   // aria-disabled rather than disabled: a disabled button loses the focus, which then falls out of the panel
   return (
@@ -174,7 +193,7 @@ function ApplicationAttachmentButton(props: { applicationId: string; callId: str
       nativeButtonProps={download.isPending ? { 'aria-disabled': true } : undefined}
       onClick={() => {
         if (download.isPending) return;
-        download.mutate(props, { onError: (error) => notifyFailure('download', props.name, error) });
+        download.mutate(props, { onError: notifyDownloadFailure });
       }}
       priority="tertiary"
       size="small"

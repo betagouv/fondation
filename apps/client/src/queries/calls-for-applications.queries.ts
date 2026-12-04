@@ -11,6 +11,7 @@ import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
   CreateCallForApplicationsDto,
+  FoundApplicationDto,
   GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsData,
   ListedApplicationsDto,
@@ -196,6 +197,15 @@ export function useDownloadApplicationAttachmentMutation() {
         queryKey: callsForApplicationsKeys.applicationOf(options.callId, options.applicationId),
       }),
   });
+}
+
+/** read in the onError of a download: its onSettled has reloaded the application by then */
+export function useIsApplicationAttachmentRemoved() {
+  const queryClient = useQueryClient();
+  return (props: { applicationId: string; callId: string }) =>
+    queryClient.getQueryData<FoundApplicationDto>(
+      callsForApplicationsKeys.applicationOf(props.callId, props.applicationId),
+    )?.attachment === null;
 }
 
 export function useCallForApplicationsFormQuery() {
