@@ -37,6 +37,10 @@ import {
   FoundCallForApplicationsDto,
 } from './infrastructure/queries/find-call-for-applications.query';
 import {
+  ListApplicationsQuery,
+  ListedApplicationsDto,
+} from './infrastructure/queries/list-applications.query';
+import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
@@ -58,6 +62,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
+    private readonly listApplicationsQuery: ListApplicationsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
@@ -149,6 +154,14 @@ export class CallsForApplicationsService {
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.documents.persist(document);
+  }
+
+  listApplications(query: {
+    callId: string;
+    pagination: Pagination;
+    postId: string;
+  }): Promise<ListedApplicationsDto> {
+    return this.listApplicationsQuery.handle(query);
   }
 
   listCallsForApplications(query: {

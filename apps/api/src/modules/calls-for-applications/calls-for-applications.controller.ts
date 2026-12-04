@@ -24,6 +24,7 @@ import { ApiPaginated, Pagination, QueryPagination } from '../framework/paginati
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
   CreateCallForApplicationsDto,
   CreatedCallForApplicationsDto,
@@ -37,6 +38,7 @@ import { editedContentOf } from './infrastructure/document/call-for-applications
 import { FoundCallForApplicationsDocumentDto } from './infrastructure/queries/find-call-for-applications-document.query';
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
+import { ListedApplicationsDto } from './infrastructure/queries/list-applications.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
 
 function dateOf(date: string | null | undefined): DateOnly | null {
@@ -136,6 +138,19 @@ export class CallsForApplicationsController {
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
   ): Promise<FoundCallForApplicationsDto> {
     return this.callsForApplications.findCallForApplications({ actor, id: callId });
+  }
+
+  @Get('/:callId/applications')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @ApiPaginated()
+  @ZodResponse({ status: HttpStatus.OK, type: ListedApplicationsDto })
+  listApplications(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Query() query: ListApplicationsDto,
+    @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+  ): Promise<ListedApplicationsDto> {
+    return this.callsForApplications.listApplications({ callId, pagination, postId: query.postId });
   }
 
   @Put('/:callId')

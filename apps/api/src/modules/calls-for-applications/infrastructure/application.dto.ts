@@ -123,3 +123,10 @@ export class InvalidApplicationDto extends createZodDto(
       .meta({ description: 'For the body only: each field that does not follow its schema' }),
   }),
 ) {}
+
+export class ListApplicationsDto extends createZodDto(
+  z.object({
+    /** the code of a court whose head the call targets, or a position of the Cour de cassation */
+    postId: z.string().min(1).max(100),
+  }),
+) {}
