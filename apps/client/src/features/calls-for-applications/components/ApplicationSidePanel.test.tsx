@@ -60,7 +60,10 @@ function section(name: string) {
 }
 
 describe('ApplicationSidePanel', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
 
   it('shows what the magistrat typed on the website of the CSM', async () => {
     const find = application(COMPLETE);
@@ -138,6 +141,23 @@ describe('ApplicationSidePanel', () => {
     expect(saveBlob).toHaveBeenCalledExactlyOnceWith(file, 'CV; lettre.pdf');
   });
 
+  it('tells the download of the attachment failed', async () => {
+    application(COMPLETE);
+    vi.spyOn($api.callsForApplications, 'findApplicationAttachment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 500 })) as never,
+    );
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Curriculum vitae.pdf' }));
+
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ title: 'Le téléchargement de "Curriculum vitae.pdf" a échoué' }),
+      ),
+    );
+    expect(saveBlob).not.toHaveBeenCalled();
+  });
+
   it('reloads the application after a download, the attachment it no longer has disappearing', async () => {
     vi.spyOn($api.callsForApplications, 'findApplication')
       .mockResolvedValueOnce({ data: COMPLETE } as never)
@@ -170,5 +190,17 @@ describe('ApplicationSidePanel', () => {
     renderPanel();
 
     expect(await screen.findByRole('dialog', { name: 'Candidature introuvable' })).toBeInTheDocument();
+  });
+
+  it('offers to retry an application that failed to load', async () => {
+    vi.spyOn($api.callsForApplications, 'findApplication')
+      .mockImplementationOnce(async () => httpAssert(new Response(null, { status: 500 })) as never)
+      .mockResolvedValue({ data: COMPLETE } as never);
+    renderPanel();
+
+    expect(await screen.findByText("La candidature n'a pas pu être chargée")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
   });
 });
