@@ -215,7 +215,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
 
 const FOUND_APPLICATIONS = {
   COMPLETE: {
-    magistrat: { id: 'magistrat-1', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     status: { id: 'ACTIVE', label: 'Actif' },
     submittedOn: { day: 2, month: 12, year: 2026 },
@@ -239,7 +239,7 @@ const FOUND_APPLICATIONS = {
     attachment: { name: 'Curriculum vitae.pdf' },
   },
   NOTHING_DECLARED: {
-    magistrat: { id: 'magistrat-2', name: 'MARTIN Paul' },
+    magistrat: { name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
     status: { id: 'INACTIVE', label: 'Inactif' },
     submittedOn: { day: 1, month: 12, year: 2026 },

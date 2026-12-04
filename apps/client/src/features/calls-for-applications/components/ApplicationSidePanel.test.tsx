@@ -20,7 +20,7 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 }));
 
 const COMPLETE: FoundApplicationDto = {
-  magistrat: { id: 'magistrat-1', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   status: { id: 'ACTIVE', label: 'Actif' },
   submittedOn: { day: 2, month: 12, year: 2026 },

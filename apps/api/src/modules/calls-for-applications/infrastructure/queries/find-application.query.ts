@@ -20,7 +20,7 @@ export class FindApplicationQuery {
         changedAt: true,
         contactEmail: true,
         contactPhone: true,
-        magistrat: { select: { firstName: true, id: true, lastName: true, marriedName: true } },
+        magistrat: { select: { firstName: true, lastName: true, marriedName: true } },
         magistratStatus: true,
         priorProfession: true,
         priorProfessionEndedOn: true,
@@ -45,7 +45,7 @@ export class FindApplicationQuery {
       application;
 
     return {
-      magistrat: { id: application.magistrat.id, name: magistratFullName(application.magistrat) },
+      magistrat: { name: magistratFullName(application.magistrat) },
       magistratStatus: magistratStatusOf(application.magistratStatus),
       status,
       submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
@@ -73,7 +73,7 @@ export class FindApplicationQuery {
 /** the last version of an application, as the magistrat typed it on the CSM website */
 export class FoundApplicationDto extends createZodDto(
   z.object({
-    magistrat: z.object({ id: z.uuid(), name: z.string() }),
+    magistrat: z.object({ name: z.string() }),
     magistratStatus: applicationMagistratStatusSchema,
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
