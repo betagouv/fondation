@@ -4,6 +4,7 @@ import sdk from '../generated/api/sdk.ts?raw';
 
 import {
   createClientConfig,
+  DOWNLOAD_ROUTES,
   LONG_RUNNING_ROUTES,
   routeToPattern,
   timeoutFor,
@@ -38,6 +39,12 @@ describe('timeoutFor', () => {
     ).toBe(300_000);
   });
 
+  it('gives five minutes to the download of an attachment of an application, up to 100 MiB', () => {
+    expect(
+      timeoutFor(new Request('https://api.dev/api/calls-for-applications/v1/c1/applications/a1/attachment')),
+    ).toBe(300_000);
+  });
+
   it('gives five minutes to the upload of an attachment, not to its listing nor its removal', () => {
     const attachments = 'https://api.dev/api/sessions/v2/s1/files/f1/summary/attachments';
     expect(timeoutFor(new Request(attachments, { method: 'POST' }))).toBe(300_000);
@@ -63,6 +70,12 @@ describe('UPLOAD_ROUTES', () => {
   ])('matches %s: %s', (url, expected) => {
     const patterns = UPLOAD_ROUTES.map(routeToPattern);
     expect(patterns.some((pattern) => pattern.test(url))).toBe(expected);
+  });
+});
+
+describe('DOWNLOAD_ROUTES', () => {
+  it.each(DOWNLOAD_ROUTES)('%s still exists in the generated sdk', (route) => {
+    expect(sdk).toContain(`url: '${route}'`);
   });
 });
 
