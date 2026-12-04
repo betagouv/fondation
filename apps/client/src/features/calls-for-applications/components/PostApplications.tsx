@@ -15,6 +15,7 @@ import {
   useCallForApplicationsPostsQuery,
 } from '@queries/calls-for-applications.queries';
 
+import { ApplicationSidePanel } from './ApplicationSidePanel';
 import { PostApplicationsTable } from './PostApplicationsTable';
 
 function PostSelector(props: {
@@ -61,6 +62,7 @@ function PostSelector(props: {
 export function PostApplications(props: { callId: string }) {
   const { data, isError, isFetching, refetch } = useCallForApplicationsPostsQuery(props.callId);
   const [postId, setPostId] = useQueryState('poste', parseAsString);
+  const [applicationId, setApplicationId] = useQueryState('candidature', parseAsString);
   const posts = data?.items ?? [];
   // an address can name a post the call no longer has: nothing is chosen then
   const selected = posts.length === 1 ? posts[0]! : (posts.find((post) => post.id === postId) ?? null);
@@ -82,14 +84,23 @@ export function PostApplications(props: { callId: string }) {
       {posts.length > 1 && (
         <div className="max-w-xl">
           <PostSelector
-            onChange={(post) => void setPostId(post?.id ?? null)}
+            onChange={(post) => {
+              void setPostId(post?.id ?? null);
+              // the application opened belongs to the post left
+              void setApplicationId(null);
+            }}
             posts={posts}
             selected={selected}
           />
         </div>
       )}
       {selected ? (
-        <PostApplicationsTable callId={props.callId} postId={selected.id} postLabel={selected.label} />
+        <PostApplicationsTable
+          callId={props.callId}
+          onOpenApplication={setApplicationId}
+          postId={selected.id}
+          postLabel={selected.label}
+        />
       ) : (
         <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
           {posts.length === 0 ? (
@@ -99,6 +110,11 @@ export function PostApplications(props: { callId: string }) {
           )}
         </p>
       )}
+      <ApplicationSidePanel
+        applicationId={applicationId}
+        callId={props.callId}
+        onClose={() => void setApplicationId(null)}
+      />
     </div>
   );
 }

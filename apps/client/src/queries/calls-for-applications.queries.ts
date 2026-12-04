@@ -56,6 +56,8 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
 
 // the posts and their applications sit under the details of their call: a change of its targets changes its posts
 const callsForApplicationsKeys = {
+  applicationOf: (callId: string, applicationId: string) =>
+    ['callsForApplications', 'details', callId, 'application', applicationId] as const,
   applicationsOf: (callId: string, postId: string) =>
     ['callsForApplications', 'details', callId, 'applications', postId] as const,
   details: () => ['callsForApplications', 'details'] as const,
@@ -159,6 +161,20 @@ export function usePostApplicationsQuery(props: { callId: string; postId: string
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: callsForApplicationsKeys.applicationsOf(callId, postId),
     select: selectPostApplications,
+  });
+}
+
+export function useApplicationQuery(props: { applicationId: string; callId: string }) {
+  const { applicationId, callId } = props;
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.findApplication({
+        path: { applicationId, callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.applicationOf(callId, applicationId),
   });
 }
 
