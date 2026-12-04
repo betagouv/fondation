@@ -111,6 +111,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
   ONGOING: [
     call({
       canChange: true,
+      canDelete: true,
       createdOn: { day: 24, month: 11, year: 2026 },
       deadline: { day: 31, month: 1, year: 2027 },
       history: [
@@ -142,6 +143,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: true,
+      canDelete: true,
       comment: 'Présidences vacantes au 1er mars',
       createdOn: { day: 23, month: 11, year: 2026 },
       deadline: { day: 22, month: 1, year: 2027 },
@@ -188,6 +190,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: true,
+      canDelete: true,
       createdOn: { day: 20, month: 11, year: 2026 },
       deadline: null,
       history: [created('2026-11-20T09:30:00.000Z', ME)],
@@ -197,6 +200,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: true,
+      canDelete: true,
       createdOn: { day: 3, month: 11, year: 2026 },
       deadline: { day: 15, month: 1, year: 2027 },
       history: [
@@ -217,6 +221,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: false,
+      canDelete: false,
       createdOn: { day: 2, month: 11, year: 2026 },
       deadline: { day: 20, month: 12, year: 2026 },
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
@@ -228,6 +233,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
   PAST: [
     call({
       canChange: false,
+      canDelete: false,
       createdOn: { day: 2, month: 10, year: 2026 },
       deadline: { day: 15, month: 11, year: 2026 },
       history: [
@@ -241,6 +247,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: false,
+      canDelete: false,
       createdOn: { day: 1, month: 9, year: 2026 },
       deadline: { day: 30, month: 9, year: 2026 },
       history: [
@@ -260,6 +267,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
     }),
     call({
       canChange: false,
+      canDelete: false,
       createdOn: { day: 2, month: 6, year: 2026 },
       deadline: { day: 30, month: 6, year: 2026 },
       history: [

@@ -255,6 +255,8 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
   return { id, label: STATUS_LABELS[id] };
 }
 
+/** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
+export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
@@ -289,6 +291,20 @@ export function changeNeedsConfirmation(call: { status: CallForApplicationsStatu
 /** once published, only an administrator may still change or delete a call */
 export function canChange(call: { status: CallForApplicationsStatus }, actor: { isAdmin: boolean }): boolean {
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
+}
+
+type DeletableCall = { hasApplications: boolean; status: CallForApplicationsStatus };
+
+/** why the actor may not delete the call (null when they may) */
+function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean }): Error | null {
+  // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
+  if (call.hasApplications) return new CallHasApplications();
+  if (!canChange(call, actor)) return new PublishedCallLocked();
+  return null;
+}
+
+export function canDelete(call: DeletableCall, actor: { isAdmin: boolean }): boolean {
+  return deletionRefusalOf(call, actor) === null;
 }
 
 /** each court once in a stable order: the order of the ids alone does not change a call */
@@ -453,21 +469,29 @@ export class CallForApplications {
     readonly id: string,
     private readonly status: CallForApplicationsStatus,
     private readonly metadata: Metadata,
+    private readonly hasApplications = false,
   ) {}
 
   get messages(): readonly CallForApplicationsEvent[] {
     return this.#messages;
   }
 
-  static from(props: Metadata & { id: string; status: CallForApplicationsStatus }): CallForApplications {
-    const { id, status, ...metadata } = props;
-    return new CallForApplications(id, status, {
-      ...metadata,
-      guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
-      profiledPositions: profiledInHierarchy(metadata.profiledPositions),
-      targetCourts: uniqueCourts(metadata.targetCourts),
-      targetPositions: sortedByHierarchy(metadata.targetPositions),
-    });
+  static from(
+    props: Metadata & { hasApplications: boolean; id: string; status: CallForApplicationsStatus },
+  ): CallForApplications {
+    const { hasApplications, id, status, ...metadata } = props;
+    return new CallForApplications(
+      id,
+      status,
+      {
+        ...metadata,
+        guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
+        profiledPositions: profiledInHierarchy(metadata.profiledPositions),
+        targetCourts: uniqueCourts(metadata.targetCourts),
+        targetPositions: sortedByHierarchy(metadata.targetPositions),
+      },
+      hasApplications,
+    );
   }
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
@@ -526,7 +550,8 @@ export class CallForApplications {
   }
 
   delete(actor: { id: string; isAdmin: boolean }): void {
-    if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
+    const refusal = deletionRefusalOf({ hasApplications: this.hasApplications, status: this.status }, actor);
+    if (refusal) throw refusal;
     this.#messages.push(new CallForApplicationsDeleted(actor.id, this.id));
   }
 }

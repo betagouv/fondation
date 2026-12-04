@@ -9,9 +9,17 @@ import {
 } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import type { Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import z from 'zod';
 
 import { SentryService } from './observability';
 import { WideEvent } from './wide-event';
+
+/** what CatchEverythingFilter adds to every error answer: an error DTO spreads it for its contract to say so */
+export const errorAnswerShape = {
+  statusCode: z.number().int().meta({ description: 'The HTTP status of the answer' }),
+  timestamp: z.iso.datetime().meta({ description: 'When Fondation answered' }),
+  path: z.string().meta({ description: 'The path of the request, with its query string' }),
+};
 
 @Catch()
 export class CatchEverythingFilter implements ExceptionFilter {

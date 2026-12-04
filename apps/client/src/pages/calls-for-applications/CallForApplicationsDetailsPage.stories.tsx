@@ -158,6 +158,7 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 type StoryArgs = {
   canChange: boolean;
+  canDelete: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
@@ -185,6 +186,7 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 const meta = {
   args: {
     canChange: true,
+    canDelete: true,
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
@@ -195,7 +197,11 @@ const meta = {
     updated: true,
   },
   argTypes: {
-    canChange: { control: 'boolean', description: "L'utilisateur peut modifier et supprimer l'appel." },
+    canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
+    canDelete: {
+      control: 'boolean',
+      description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
+    },
     changeNeedsConfirmation: {
       control: 'boolean',
       description: 'Une modification demande une confirmation.',
@@ -222,6 +228,7 @@ const meta = {
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
+                canDelete: args.canDelete,
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },

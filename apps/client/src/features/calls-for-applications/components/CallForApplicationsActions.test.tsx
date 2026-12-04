@@ -14,6 +14,7 @@ import { CallForApplicationsActions } from './CallForApplicationsActions';
 
 const CALL: CallForApplications = {
   canChange: true,
+  canDelete: true,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
@@ -54,7 +55,7 @@ describe('CallForApplicationsActions', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('offers only its page and its history on a call the user may no longer change', () => {
-    renderActions({ ...CALL, canChange: false });
+    renderActions({ ...CALL, canChange: false, canDelete: false });
 
     expect(screen.getByRole('link', { name: "Voir le détail de l'appel à candidatures" })).toHaveAttribute(
       'href',
@@ -62,6 +63,15 @@ describe('CallForApplicationsActions', () => {
     );
     expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
       "Voir l'historique de l'appel à candidatures",
+    ]);
+  });
+
+  it('offers no deletion of a call the user may still change but no longer delete', () => {
+    renderActions({ ...CALL, canDelete: false });
+
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      "Voir l'historique de l'appel à candidatures",
+      "Modifier l'appel à candidatures",
     ]);
   });
 
