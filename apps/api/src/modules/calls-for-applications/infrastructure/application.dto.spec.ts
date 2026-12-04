@@ -1,0 +1,27 @@
+import { SendApplicationDto } from './application.dto';
+
+// of no RFC 9562 version nor variant: Postgres takes it, and so does ParseUUIDPipe on the routes of the public API
+const UNVERSIONED_ID = '00000000-0000-0000-0000-000000000001';
+
+const DEPOSIT = {
+  callForApplications: { id: '0b3c5a3e-4f0e-4c4b-9d6e-2a1f7c8d9e10' },
+  magistrat: { id: '6f1d2c3b-4a5e-4f60-8b7a-1c2d3e4f5a6b' },
+  target: { id: 'TJ  LYON' },
+  status: 'SUBMITTED',
+  submittedAt: '2026-12-03T10:15:00+01:00',
+  changedAt: '2026-12-05T18:42:00+01:00',
+  magistratStatus: 'VERIFIED',
+  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+  spouse: null,
+  relatedMagistrats: [],
+  priorProfession: null,
+  attachment: null,
+};
+
+describe('SendApplicationDto', () => {
+  it('should take the identifier of an attachment as its route took it', () => {
+    const body = { ...DEPOSIT, attachment: { id: UNVERSIONED_ID, name: 'Curriculum vitae.pdf' } };
+
+    expect(SendApplicationDto.schema.safeParse(body).error).toBeUndefined();
+  });
+});

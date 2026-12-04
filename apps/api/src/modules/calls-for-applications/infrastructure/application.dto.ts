@@ -75,7 +75,8 @@ export class SendApplicationDto extends createZodDto(
       .meta({ description: '`null` without a prior profession' }),
     attachment: z
       .object({
-        id: z.uuid().meta({ description: 'The `attachmentId` the file was sent under' }),
+        // as ParseUUIDPipe took it on the route of the file: any UUID, whatever its version
+        id: z.guid().meta({ description: 'The `attachmentId` the file was sent under' }),
         name: z
           .string()
           .trim()
