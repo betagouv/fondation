@@ -10,7 +10,7 @@
     "types:check": "tsc -p ."
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "3.1169.0",
+    "@aws-sdk/client-s3": "3.1175.0",
     "@faker-js/faker": "catalog:",
     "@hey-api/openapi-ts": "catalog:",
     "@types/node": "catalog:",
@@ -19,7 +19,7 @@
     "node-xlsx": "0.25.0",
     "postgres": "3.4.9",
     "typescript": "catalog:",
-    "undici-types": "8.12.4",
+    "undici-types": "8.13.1",
     "vitest": "catalog:"
   }
 }
