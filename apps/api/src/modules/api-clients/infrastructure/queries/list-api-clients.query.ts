@@ -94,7 +94,6 @@ export class ListApiClientsQuery {
   }
 }
 
-/** A scope held by a client, which the catalogue below extends */
 const ListedScopeSchema = z.object({
   id: z.string(),
   shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
