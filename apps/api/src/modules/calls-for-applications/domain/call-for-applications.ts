@@ -23,10 +23,10 @@ const TYPE_LABELS: Record<CallForApplicationsType, string> = {
   SPECIFIC: 'Spécifique',
 };
 
-/** what each type of call targets: a general call always targets every position of the courts of appeal and the judicial courts */
+/** what each type of call targets: a general call always targets the head of every court of appeal and every judicial court */
 const TYPE_SCOPES: Record<CallForApplicationsType, string> = {
   CCASS: 'Vise les postes de la Cour de cassation choisis',
-  GENERAL: "Vise tous les postes des cours d'appel et des tribunaux judiciaires",
+  GENERAL: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
   SPECIFIC: 'Vise la présidence des juridictions choisies',
 };
 
