@@ -26,7 +26,7 @@ import {
   postsInSentence,
   targetPostsOf,
 } from '../../domain/call-for-applications-posts';
-import { CALL_FOR_APPLICATIONS_RECIPIENTS } from '../../domain/call-for-applications-recipients';
+import { type Recipient, recipientLinesOf } from '../../domain/call-for-applications-recipients';
 
 type Holder = { displayTitle: string | null; firstName: string; gender: GenderEnum; lastName: string };
 
@@ -43,6 +43,7 @@ type Context = {
   /** the deputy names the president they replace: null while no one holds the title */
   presidentGender: GenderEnum | null;
   profiledPositions: readonly ProfiledPosition[];
+  recipients: readonly Recipient[];
   /** null while no one holds the title */
   signatory: Signatory;
   targetCourts: readonly Court[];
@@ -137,7 +138,7 @@ function opening(ctx: Context): SafeHtml {
     <p>
       ${sender(ctx.signatory, ctx.presidentGender)},<br />à<br />
       ${SafeHtml.join(
-        CALL_FOR_APPLICATIONS_RECIPIENTS.map((recipient) => html`${recipient}`),
+        recipientLinesOf(ctx.recipients).map((recipient) => html`${recipient}`),
         '<br />',
       )}
     </p>

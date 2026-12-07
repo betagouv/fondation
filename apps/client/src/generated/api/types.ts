@@ -3928,7 +3928,17 @@ export type FoundCallForApplicationsDocumentDto = {
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;
-    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'signatory'>;
+    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'recipients' | 'signatory'>;
+    recipients: Array<{
+        civility: 'MALE' | 'FEMALE';
+        civilities: Array<{
+            id: 'MALE' | 'FEMALE';
+            label: string;
+            line: string;
+        }>;
+        id: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+        name: string;
+    }>;
     signatory: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
     status: {
         id: 'DRAFT' | 'VALIDATED';
@@ -3968,6 +3978,13 @@ export type UpdateCallForApplicationsDocumentDto = {
     }> | null;
     publishedOn?: string | null;
     signatory?: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | null;
+};
+
+export type ChangeCallForApplicationsDocumentRecipientsDto = {
+    recipients: Array<{
+        civility: 'MALE' | 'FEMALE';
+        office: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+    }>;
 };
 
 export type ListedPublishedCallsForApplicationsDto = {
@@ -8146,6 +8163,21 @@ export type FindCallForApplicationsDocumentHtmlData = {
 export type FindCallForApplicationsDocumentHtmlResponses = {
     default: unknown;
 };
+
+export type ChangeCallForApplicationsDocumentRecipientsData = {
+    body: ChangeCallForApplicationsDocumentRecipientsDto;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/document/recipients';
+};
+
+export type ChangeCallForApplicationsDocumentRecipientsResponses = {
+    204: void;
+};
+
+export type ChangeCallForApplicationsDocumentRecipientsResponse = ChangeCallForApplicationsDocumentRecipientsResponses[keyof ChangeCallForApplicationsDocumentRecipientsResponses];
 
 export type ResetCallForApplicationsDocumentTextData = {
     body?: never;

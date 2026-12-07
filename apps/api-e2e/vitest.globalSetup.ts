@@ -32,6 +32,7 @@ async function truncate() {
     -- the users, the jurisdictions and the magistrats above take with them the journal, the targets and the
     -- applications of the calls, not the calls
     truncate "nominations_context"."call_for_applications" cascade;
+    truncate "nominations_context"."call_for_applications_recipient";
 
     truncate "reports_context"."reports" cascade;
   

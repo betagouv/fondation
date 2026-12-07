@@ -5,6 +5,7 @@ import { generatePath, Link, Navigate, useParams } from 'react-router';
 
 import { CallForApplicationsDocumentBreadcrumb } from '@/features/calls-for-applications/components/CallForApplicationsDocumentBreadcrumb';
 import { CallForApplicationsDocumentModal } from '@/features/calls-for-applications/components/CallForApplicationsDocumentModal';
+import { CallForApplicationsRecipientsModal } from '@/features/calls-for-applications/components/CallForApplicationsRecipientsModal';
 import { DocumentScreen } from '@/features/documents/components/DocumentScreen';
 import { DocumentViewer } from '@/features/documents/components/DocumentViewer';
 import { DocumentDraftBanner } from '@/pages/documents/DocumentDraftBanner';
@@ -38,6 +39,7 @@ export function CallForApplicationsDocumentPage() {
   const metadataRef = useRef<HTMLButtonElement>(null);
   // the modal outlives the closing to fade out with its content
   const [editingDates, setEditingDates] = useState<{ open: boolean } | null>(null);
+  const [editingRecipients, setEditingRecipients] = useState<{ open: boolean } | null>(null);
   const detailsPath = generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId });
   const title = found.data?.heading ?? formatMessage({ defaultMessage: 'Appel à candidatures' });
 
@@ -95,6 +97,14 @@ export function CallForApplicationsDocumentPage() {
                     <FormattedMessage defaultMessage="Éditer les métadonnées" />
                   </Button>
                 )}
+                <Button
+                  className="min-h-9! py-1.5!"
+                  onClick={() => setEditingRecipients({ open: true })}
+                  priority="secondary"
+                  size="small"
+                >
+                  <FormattedMessage defaultMessage="Civilité des destinataires" />
+                </Button>
                 <Button
                   className="min-h-9! py-1.5!"
                   linkProps={{
@@ -220,6 +230,16 @@ export function CallForApplicationsDocumentPage() {
           onSaved={() => setEditingDates({ open: false })}
           open={editingDates.open}
           signatories={found.data.signatories}
+        />
+      )}
+      {editingRecipients && data && (
+        <CallForApplicationsRecipientsModal
+          callId={callId}
+          document={data}
+          onClose={() => setEditingRecipients({ open: false })}
+          onClosed={() => setEditingRecipients(null)}
+          onSaved={() => setEditingRecipients({ open: false })}
+          open={editingRecipients.open}
         />
       )}
     </DocumentScreen>

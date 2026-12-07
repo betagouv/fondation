@@ -6,6 +6,7 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { RECIPIENTS } from '@/features/calls-for-applications/components/recipients.fixture';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -37,6 +38,7 @@ const DRAFT: FoundCallForApplicationsDocumentDto = {
   isOutdated: false,
   pdfUrl: null,
   printedFields: ['deadline'],
+  recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },
@@ -201,6 +203,27 @@ describe('CallForApplicationsDocumentPage', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Éditer les métadonnées' })).toHaveFocus());
     expect(reset).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+  });
+
+  it('changes the civility of a recipient in its own modal then closes it', async () => {
+    found(DRAFT);
+    const change = vi
+      .spyOn($api.callsForApplications, 'changeCallForApplicationsDocumentRecipients')
+      .mockResolvedValue({ data: undefined } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Civilité des destinataires' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Civilité des destinataires' }));
+    await user.click(
+      within(dialog.getByRole('group', { name: RECIPIENTS[0]!.name })).getByRole('radio', { name: 'Madame' }),
+    );
+    await user.click(dialog.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Civilité des destinataires' })).not.toBeInTheDocument(),
+    );
+    expect(change).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
   it('goes back through the history so that the call page then goes back to its list', async () => {

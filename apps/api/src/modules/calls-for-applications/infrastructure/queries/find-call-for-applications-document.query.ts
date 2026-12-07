@@ -8,6 +8,7 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
+import { GenderEnum } from '../../../shared/gender.enum';
 import {
   documentStatusOf,
   callForApplicationsDocumentStatusOf,
@@ -21,6 +22,12 @@ import {
   printedMetadataOf,
   signatoryOf,
 } from '../../domain/call-for-applications-document';
+import {
+  printedRecipientsOf,
+  proposedRecipientsOf,
+  RECIPIENT_OFFICES,
+  recipientOfficeOf,
+} from '../../domain/call-for-applications-recipients';
 import { callForApplicationsDocumentStatusSchema } from '../call-for-applications.dto';
 import { CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS } from '../document/call-for-applications-document.html';
 
@@ -38,7 +45,16 @@ export class FindCallForApplicationsDocumentQuery {
   }): Promise<FoundCallForApplicationsDocumentDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
-        document: { select: { date: true, html: true, outdated: true, pdfId: true, signatory: true } },
+        document: {
+          select: {
+            date: true,
+            html: true,
+            outdated: true,
+            pdfId: true,
+            recipients: { select: { gender: true, office: true } },
+            signatory: true,
+          },
+        },
         status: true,
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
@@ -63,6 +79,10 @@ export class FindCallForApplicationsDocumentQuery {
     const traced = (change: (typeof changes)[number] | null) =>
       change && { at: change.at.toISOString(), by: writerOf(change.author) };
 
+    const proposed = await this.db.tx.callForApplicationsRecipient.findMany({
+      select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
+    });
+    const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
     const document = { status: documentStatusOf(pdfId) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
@@ -79,6 +99,11 @@ export class FindCallForApplicationsDocumentQuery {
       isOutdated: call.document.outdated,
       pdfUrl: pdfUrl?.toString() ?? null,
       printedFields: [...printedMetadataOf(call.type)],
+      recipients: RECIPIENT_OFFICES.flatMap((id) =>
+        recipients
+          .filter(({ office }) => office === id)
+          .map(({ gender }) => ({ civility: gender, id, ...recipientOfficeOf(id) })),
+      ),
       signatory: signatoryOf(call.type, call.document.signatory),
       status: callForApplicationsDocumentStatusOf(document.status),
       trace: {
@@ -104,6 +129,17 @@ export class FoundCallForApplicationsDocumentDto extends createZodDto(
     pdfUrl: z.url().nullable(),
     /** changing one of them replaces a text rewritten by hand */
     printedFields: z.array(z.enum(DOCUMENT_METADATA)),
+    /** the offices it is sent to in the order of the header with the civility it prints */
+    recipients: z.array(
+      z.object({
+        civility: z.enum(GenderEnum),
+        /** in the order to offer them */
+        civilities: z.array(z.object({ id: z.enum(GenderEnum), label: z.string(), line: z.string() })),
+        id: z.enum(RECIPIENT_OFFICES),
+        /** whatever its holder */
+        name: z.string(),
+      }),
+    ),
     signatory: z.enum(CALL_FOR_APPLICATIONS_SIGNATORIES),
     status: callForApplicationsDocumentStatusSchema,
     trace: z.object({

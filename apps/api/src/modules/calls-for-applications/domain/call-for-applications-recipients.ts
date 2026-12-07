@@ -1,11 +1,129 @@
-/** the offices a call for applications is sent to in the order of its header: their civility is written here until the ticket "Administrer les destinataires des appels à candidatures et leur civilité" */
-export const CALL_FOR_APPLICATIONS_RECIPIENTS: readonly string[] = [
-  'Monsieur le procureur général près la Cour de cassation',
-  "Monsieur le chef de l'inspection générale de la justice",
-  "Mesdames et Messieurs les premiers présidents des cours d'appel",
-  'Mesdames et Messieurs les procureurs généraux près lesdites cours (Métropole et outre-mer)',
-  "Monsieur le président du tribunal supérieur d'appel",
-  'Monsieur le directeur des services judiciaires',
-  "Madame la directrice de l'École nationale de la magistrature",
-  "Madame la directrice de l'École nationale des greffes",
+import type { GenderEnum } from '../../shared/gender.enum';
+
+/** the offices of the header whose holder changes */
+const OFFICES = {
+  PROSECUTOR_GENERAL: {
+    FEMALE: 'Madame la procureure générale',
+    MALE: 'Monsieur le procureur général',
+    name: 'Parquet général de la Cour de cassation',
+    of: 'près la Cour de cassation',
+  },
+  INSPECTION_HEAD: {
+    FEMALE: 'Madame la cheffe',
+    MALE: 'Monsieur le chef',
+    name: 'Inspection générale de la justice',
+    of: "de l'inspection générale de la justice",
+  },
+  TSA_PRESIDENT: {
+    FEMALE: 'Madame la présidente',
+    MALE: 'Monsieur le président',
+    name: "Tribunal supérieur d'appel",
+    of: "du tribunal supérieur d'appel",
+  },
+  JUDICIAL_SERVICES_DIRECTOR: {
+    FEMALE: 'Madame la directrice',
+    MALE: 'Monsieur le directeur',
+    name: 'Direction des services judiciaires',
+    of: 'des services judiciaires',
+  },
+  ENM_DIRECTOR: {
+    FEMALE: 'Madame la directrice',
+    MALE: 'Monsieur le directeur',
+    name: 'École nationale de la magistrature',
+    of: "de l'École nationale de la magistrature",
+  },
+  ENG_DIRECTOR: {
+    FEMALE: 'Madame la directrice',
+    MALE: 'Monsieur le directeur',
+    name: 'École nationale des greffes',
+    of: "de l'École nationale des greffes",
+  },
+} as const satisfies Record<string, Record<GenderEnum, string> & { name: string; of: string }>;
+
+export type RecipientOffice = keyof typeof OFFICES;
+
+/** in the order of the header */
+export const RECIPIENT_OFFICES = Object.keys(OFFICES) as RecipientOffice[];
+
+export type Recipient = { gender: GenderEnum; office: RecipientOffice };
+
+const CIVILITIES = [
+  { id: 'FEMALE', label: 'Madame' },
+  { id: 'MALE', label: 'Monsieur' },
+] as const satisfies readonly { id: GenderEnum; label: string }[];
+
+export function recipientOfficeOf(office: RecipientOffice): {
+  civilities: { id: GenderEnum; label: string; line: string }[];
+  name: string;
+} {
+  return {
+    civilities: CIVILITIES.map(({ id, label }) => ({
+      id,
+      label,
+      line: recipientLineOf({ gender: id, office }),
+    })),
+    name: OFFICES[office].name,
+  };
+}
+
+function recipientLineOf({ gender, office }: Recipient): string {
+  return `${OFFICES[office][gender]} ${OFFICES[office].of}`;
+}
+
+/** the lines of the header: the heads of the courts of appeal stand between the inspection and the TSA */
+export function recipientLinesOf(recipients: readonly Recipient[]): string[] {
+  const lineOf = (office: RecipientOffice) => {
+    const recipient = recipients.find((candidate) => candidate.office === office);
+    if (!recipient) throw new Error(`The header of the call misses the recipient ${office}`);
+    return recipientLineOf(recipient);
+  };
+  return [
+    lineOf('PROSECUTOR_GENERAL'),
+    lineOf('INSPECTION_HEAD'),
+    "Mesdames et Messieurs les premiers présidents des cours d'appel",
+    'Mesdames et Messieurs les procureurs généraux près lesdites cours (Métropole et outre-mer)',
+    lineOf('TSA_PRESIDENT'),
+    lineOf('JUDICIAL_SERVICES_DIRECTOR'),
+    lineOf('ENM_DIRECTOR'),
+    lineOf('ENG_DIRECTOR'),
+  ];
+}
+
+/** a civility chosen replaces the one proposed office by office: the document always prints all of them */
+export function recipientsOf(proposed: readonly Recipient[], chosen: readonly Recipient[]): Recipient[] {
+  return RECIPIENT_OFFICES.flatMap((office) => {
+    const recipient =
+      chosen.find((candidate) => candidate.office === office) ??
+      proposed.find((candidate) => candidate.office === office);
+    return recipient ? [{ gender: recipient.gender, office }] : [];
+  });
+}
+
+/** the header the template printed before its civilities could change */
+const TEMPLATE_RECIPIENTS: readonly Recipient[] = [
+  { gender: 'MALE', office: 'PROSECUTOR_GENERAL' },
+  { gender: 'MALE', office: 'INSPECTION_HEAD' },
+  { gender: 'MALE', office: 'TSA_PRESIDENT' },
+  { gender: 'MALE', office: 'JUDICIAL_SERVICES_DIRECTOR' },
+  { gender: 'FEMALE', office: 'ENM_DIRECTOR' },
+  { gender: 'FEMALE', office: 'ENG_DIRECTOR' },
 ];
+
+/** the civilities changed last over those of the template: an emptied database still proposes a whole header */
+export function proposedRecipientsOf(changedLast: readonly Recipient[]): Recipient[] {
+  return recipientsOf(TEMPLATE_RECIPIENTS, changedLast);
+}
+
+/** a document generated by the previous version while the migration ran has none: it prints the proposed ones */
+export function printedRecipientsOf(
+  printed: readonly Recipient[],
+  proposed: readonly Recipient[],
+): readonly Recipient[] {
+  return printed.length > 0 ? printed : proposed;
+}
+
+export function recipientsChanged(before: readonly Recipient[], after: readonly Recipient[]): boolean {
+  return after.some(
+    ({ gender, office }) => before.find((recipient) => recipient.office === office)?.gender !== gender,
+  );
+}
