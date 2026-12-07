@@ -4135,9 +4135,12 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         deadline: string | null;
         /**
-         * the template of the call, the document the Secrétariat général validated: a published call has zero or one template
+         * the template of the call, the document the Secrétariat général validated, then its annexes in the order Fondation lists them: a published call has zero or one template. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
          */
         documents: Array<{
+            /**
+             * the id of the file: a replaced file comes back under a new `id`, the old one answers 404
+             */
             id: string;
             name: string;
             type: {
@@ -4208,7 +4211,7 @@ export type ListedPublishedCallsForApplicationsDto = {
             label: string;
         };
         /**
-         * changes on each change of the call, but not when its `period` turns `PAST`
+         * changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
          */
         updatedAt: string;
     }>;
@@ -8544,7 +8547,7 @@ export type FindPublishedCallForApplicationsDocumentErrors = {
 
 export type FindPublishedCallForApplicationsDocumentResponses = {
     /**
-     * The file the `url` of a document of the list leads to, under its `name`. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
+     * The file the `url` of a document of the list leads to, under its `name`: a PDF for the template, for an annex one of PDF, PNG, JPG, DOC, DOCX, ODT, WPD, MSG, EML, XLSX, 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
      */
     200: Blob | File;
 };

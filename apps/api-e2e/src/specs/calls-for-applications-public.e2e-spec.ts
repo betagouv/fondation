@@ -1,5 +1,7 @@
 import { test } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
+import { makeFile } from '../utils/files.ts';
+import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import { jurisdictions } from '../utils/seed.ts';
 
 const publicTest = test
@@ -16,7 +18,15 @@ const publicTest = test
     ({ baseUrl, site }) =>
       (url: string) =>
         fetch(`${baseUrl}${url}`, { headers: { Authorization: `Bearer ${site.token}` } }),
-  );
+  )
+  /** by an administrator: only one changes a published call */
+  .extend('attach', ({ admin }) => async (callId: string, type: 'OTHER' | 'TEMPLATE_ANNEX', file: File) => {
+    await admin.callsForApplications.addCallForApplicationsAttachments({
+      body: { files: [file], form: attachmentForm({ type }) },
+      path: { callId },
+      throwOnError: true,
+    });
+  });
 
 const generalCall = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
 
@@ -170,6 +180,110 @@ publicTest.describe('public calls for applications routes', () => {
         ],
         type: 'application/pdf',
       });
+    },
+  );
+
+  publicTest(
+    'should list the annex of the template after it and let download it, in its own format',
+    async ({ attach, callWithValidatedDocument, download, expect, listPublished }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      const annex = makeFile({ name: 'Fiche de poste.png', type: 'image/png' });
+      await attach(id, 'TEMPLATE_ANNEX', annex);
+
+      const { data } = await listPublished();
+      const documents = data.items.find((item) => item.id === id)?.documents ?? [];
+      const response = await download(documents[1]?.url ?? '');
+
+      expect({
+        content: Buffer.from(await response.arrayBuffer()).equals(Buffer.from(await annex.arrayBuffer())),
+        documents: documents.map(({ name, type }) => ({ name, type })),
+        type: response.headers.get('content-type'),
+      }).toEqual({
+        content: true,
+        documents: [
+          { name: 'Appel à candidatures général - 06-01-2020.pdf', type: { id: 'TEMPLATE', label: 'Trame' } },
+          { name: 'Fiche de poste.png', type: { id: 'ANNEX', label: 'Annexe' } },
+        ],
+        type: 'image/png',
+      });
+    },
+  );
+
+  publicTest(
+    'should list the annexes added together in the order Fondation lists them',
+    async ({ admin, callWithValidatedDocument, expect, listPublished, sql }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      await admin.callsForApplications.addCallForApplicationsAttachments({
+        body: {
+          files: [
+            makeFile({ name: 'Annexe-1 fiche de poste.pdf', type: 'application/pdf' }),
+            makeFile({ name: 'Annexe 2 calendrier.pdf', type: 'application/pdf' }),
+          ],
+          form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+        },
+        path: { callId: id },
+        throwOnError: true,
+      });
+      // added together, whatever the time each insert took
+      await sql`
+        update files_context.files set created_at = '2026-12-07T09:00:00'
+        where name in ('Annexe-1 fiche de poste.pdf', 'Annexe 2 calendrier.pdf')
+          and id in (select file_id from nominations_context.call_for_applications_attachment where call_id = ${id})`;
+      const { data: fondation } = await admin.callsForApplications.listCallForApplicationsAttachments({
+        path: { callId: id },
+        throwOnError: true,
+      });
+
+      const { data } = await listPublished();
+
+      const [, ...annexes] = data.items.find((item) => item.id === id)?.documents ?? [];
+      expect(annexes.map(({ name }) => name)).toEqual(fondation.items.map(({ name }) => name));
+    },
+  );
+
+  publicTest(
+    'should give a replaced annex under a new id, and move the updatedAt of the call',
+    async ({ admin, attach, callWithValidatedDocument, download, expect, listPublished }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      await attach(id, 'TEMPLATE_ANNEX', makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' }));
+      const { data: before } = await listPublished();
+      const call = before.items.find((item) => item.id === id);
+      const [, replaced] = call?.documents ?? [];
+
+      // a replacement is a removal, then an addition
+      await admin.callsForApplications.removeCallForApplicationsAttachment({
+        path: { callId: id, fileId: replaced?.id ?? '' },
+        throwOnError: true,
+      });
+      await attach(id, 'TEMPLATE_ANNEX', makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' }));
+
+      const { data: after } = await listPublished();
+      const replacedCall = after.items.find((item) => item.id === id);
+      const [, replacing] = replacedCall?.documents ?? [];
+      const response = await download(replaced?.url ?? '');
+      expect({
+        callUpdated: replacedCall?.updatedAt !== call?.updatedAt,
+        newId: replacing !== undefined && replacing.id !== replaced?.id,
+        replaced: response.status,
+      }).toEqual({ callUpdated: true, newId: true, replaced: 404 });
+    },
+  );
+
+  publicTest(
+    'should not let download an attachment the call keeps for Fondation',
+    async ({ admin, attach, callWithValidatedDocument, download, expect }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      await attach(id, 'OTHER', makeFile({ name: 'Note interne.pdf', type: 'application/pdf' }));
+      const { data: attachments } = await admin.callsForApplications.listCallForApplicationsAttachments({
+        path: { callId: id },
+        throwOnError: true,
+      });
+
+      const response = await download(
+        `/api/public/v1/calls-for-applications/${id}/documents/${attachments.items[0]?.id}`,
+      );
+
+      expect(response.status).toBe(404);
     },
   );
 

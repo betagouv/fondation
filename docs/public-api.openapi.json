@@ -287,8 +287,25 @@
         ],
         "responses": {
           "200": {
-            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
-            "description": "The file the `url` of a document of the list leads to, under its `name`. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
+            "content": {
+              "application/pdf": { "schema": { "format": "binary", "type": "string" } },
+              "image/png": { "schema": { "format": "binary", "type": "string" } },
+              "image/jpeg": { "schema": { "format": "binary", "type": "string" } },
+              "application/msword": { "schema": { "format": "binary", "type": "string" } },
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": { "format": "binary", "type": "string" }
+              },
+              "application/vnd.oasis.opendocument.text": {
+                "schema": { "format": "binary", "type": "string" }
+              },
+              "application/vnd.wordperfect": { "schema": { "format": "binary", "type": "string" } },
+              "application/vnd.ms-outlook": { "schema": { "format": "binary", "type": "string" } },
+              "message/rfc822": { "schema": { "format": "binary", "type": "string" } },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": { "format": "binary", "type": "string" }
+              }
+            },
+            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF for the template, for an annex one of PDF, PNG, JPG, DOC, DOCX, ODT, WPD, MSG, EML, XLSX, 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
           },
           "401": {
             "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
@@ -540,7 +557,8 @@
                       "id": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "the id of the file: a replaced file comes back under a new `id`, the old one answers 404"
                       },
                       "name": { "type": "string" },
                       "type": {
@@ -563,7 +581,7 @@
                     "required": ["id", "name", "type", "url", "updatedAt"],
                     "additionalProperties": false
                   },
-                  "description": "the template of the call, the document the Secrétariat général validated: a published call has zero or one template"
+                  "description": "the template of the call, the document the Secrétariat général validated, then its annexes in the order Fondation lists them: a published call has zero or one template. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
                 },
                 "id": {
                   "type": "string",
@@ -661,7 +679,7 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-                  "description": "changes on each change of the call, but not when its `period` turns `PAST`"
+                  "description": "changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give"
                 }
               },
               "required": [

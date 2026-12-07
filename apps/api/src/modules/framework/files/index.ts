@@ -1,4 +1,4 @@
-export { attachmentFiles } from './attachment-files';
+export { ATTACHMENT_MIME_TYPES, attachmentFiles } from './attachment-files';
 export { ATTACHMENT_MAX_BYTES } from './attachment-max-bytes';
 export { contentDisposition } from './content-disposition';
 export { FILE_NAME_MAX_LENGTH } from './file-name';

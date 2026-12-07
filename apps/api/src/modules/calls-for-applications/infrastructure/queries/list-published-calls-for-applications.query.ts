@@ -44,6 +44,11 @@ export class ListPublishedCallsForApplicationsQuery {
       orderBy: [{ publishedOn: 'desc' }, { id: 'asc' }],
       select: {
         ...CALL_SELECT,
+        attachments: {
+          // as Fondation lists them: files added together share the same time, their name orders them
+          orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
+          select: { file: { select: { createdAt: true, id: true, name: true } }, type: true },
+        },
         document: { select: { pdf: { select: { createdAt: true, id: true, name: true } }, pdfId: true } },
       } satisfies Prisma.CallForApplicationsSelect,
     });
@@ -113,7 +118,10 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
           documents: z
             .array(
               z.object({
-                id: z.uuid(),
+                id: z.uuid().meta({
+                  description:
+                    'the id of the file: a replaced file comes back under a new `id`, the old one answers 404',
+                }),
                 name: z.string(),
                 type: z.object({ id: z.enum(PUBLISHED_DOCUMENT_TYPES), label: z.string() }),
                 url: z.string().meta({ description: 'the route that downloads it' }),
@@ -124,8 +132,9 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
             )
             .meta({
               description:
-                'the template of the call, the document the Secrétariat général validated: a published call has zero ' +
-                'or one template',
+                'the template of the call, the document the Secrétariat général validated, then its annexes in the ' +
+                'order Fondation lists them: a published call has zero or one template. A renamed document keeps its ' +
+                '`id` and its `updatedAt`, under its new `name`',
             }),
           id: z.uuid(),
           period: z.object({ id: z.enum(CALL_FOR_APPLICATIONS_PERIODS), label: z.string() }).meta({
@@ -175,7 +184,9 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
           }),
           type: callForApplicationsTypeSchema,
           updatedAt: z.iso.datetime().meta({
-            description: 'changes on each change of the call, but not when its `period` turns `PAST`',
+            description:
+              'changes on each change of the call, its documents included, but not when its `period` turns `PAST`. ' +
+              'It also changes when Fondation changes an attachment it keeps for itself, which the list does not give',
           }),
         }),
       )

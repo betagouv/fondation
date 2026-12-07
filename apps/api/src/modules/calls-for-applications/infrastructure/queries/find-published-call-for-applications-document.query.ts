@@ -14,6 +14,8 @@ import {
 import { isVisibleToCandidates } from '../../domain/call-for-applications-period';
 import { publishedDocumentsOf } from '../../domain/published-documents';
 
+const FILE_SELECT = { id: true, name: true, path: true } satisfies Prisma.FileSelect;
+
 @Injectable()
 export class FindPublishedCallForApplicationsDocumentQuery {
   constructor(
@@ -25,7 +27,12 @@ export class FindPublishedCallForApplicationsDocumentQuery {
   async handle(query: { callId: string; documentId: string }): Promise<StreamableFile> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
-        document: { select: { pdf: { select: { id: true, name: true, path: true } } } },
+        attachments: {
+          // as Fondation lists them: files added together share the same time, their name orders them
+          orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
+          select: { file: { select: FILE_SELECT }, type: true },
+        },
+        document: { select: { pdf: { select: FILE_SELECT } } },
         publishedOn: true,
         status: true,
       } satisfies Prisma.CallForApplicationsSelect,

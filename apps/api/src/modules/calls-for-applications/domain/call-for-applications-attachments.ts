@@ -24,7 +24,7 @@ export function takesSeveralFiles(type: CallForApplicationsAttachmentType): bool
   return type !== 'SIGNED_DOCUMENT';
 }
 
-/** the signed version is what the site of the CSM publishes */
+/** the signed version is a pdf, as the validated document the president signs; it stays internal to Fondation */
 export function takesOnlyPdf(type: CallForApplicationsAttachmentType): boolean {
   return type === 'SIGNED_DOCUMENT';
 }
