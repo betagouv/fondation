@@ -103,11 +103,11 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
 
   if (holder.birthDate) {
     const dueDate = plusMonths(holder.birthDate, rules.retirementAge * 12);
-    if (!isAfter(plusMonths(dueDate, -RETIREMENT_NOTICE_MONTHS), today)) {
+    if (!plusMonths(dueDate, -RETIREMENT_NOTICE_MONTHS).isAfter(today)) {
       alerts.push({
         dueDate,
         id: 'RETIREMENT',
-        ...(isAfter(dueDate, today)
+        ...(dueDate.isAfter(today)
           ? {
               label: `Départ en retraite prévisionnel à ${rules.retirementAge} ans à partir du ${frenchDate(dueDate)}`,
               shortLabel: `Retraite le ${frenchDate(dueDate)}`,
@@ -121,11 +121,11 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
   }
   if (rules.movesAfterSevenYears && holder.installationDate) {
     const dueDate = plusMonths(holder.installationDate, YEARS_BEFORE_A_MOVE * 12);
-    if (!isAfter(plusMonths(dueDate, -MOVE_NOTICE_MONTHS), today)) {
+    if (!plusMonths(dueDate, -MOVE_NOTICE_MONTHS).isAfter(today)) {
       alerts.push({
         dueDate,
         id: 'SEVEN_YEARS_ON_POSITION',
-        ...(isAfter(dueDate, today)
+        ...(dueDate.isAfter(today)
           ? {
               label: `En poste depuis plus de 7 ans à partir du ${frenchDate(dueDate)}`,
               shortLabel: `7 ans en poste le ${frenchDate(dueDate)}`,
@@ -163,8 +163,8 @@ export function deadlinesOf(alerts: readonly { deadline: AlertDeadline | null }[
 }
 
 export function deadlineOf(dueDate: DateOnly, today: DateOnly): AlertDeadline | null {
-  if (!isAfter(dueDate, plusMonths(today, 6))) return 'WITHIN_SIX_MONTHS';
-  return isAfter(dueDate, plusMonths(today, 12)) ? null : 'WITHIN_TWELVE_MONTHS';
+  if (!dueDate.isAfter(plusMonths(today, 6))) return 'WITHIN_SIX_MONTHS';
+  return dueDate.isAfter(plusMonths(today, 12)) ? null : 'WITHIN_TWELVE_MONTHS';
 }
 
 export function positionAlerts(): { id: PositionAlert; label: string }[] {
@@ -178,8 +178,4 @@ export function alertDeadlines(): { id: AlertDeadline; label: string }[] {
 function plusMonths(date: DateOnly, months: number): DateOnly {
   const moved = addMonths(date.toLocalStartOfDay(), months);
   return new DateOnly(moved.getFullYear(), moved.getMonth() + 1, moved.getDate());
-}
-
-function isAfter(date: DateOnly, other: DateOnly): boolean {
-  return date.toDate().getTime() > other.toDate().getTime();
 }
