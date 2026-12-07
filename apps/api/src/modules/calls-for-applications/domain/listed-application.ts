@@ -17,18 +17,29 @@ const STATE_LABELS: Record<ApplicationState, string> = {
 
 type StoredStatus = { status: ApplicationStatus; submittedAt: Date };
 
-/** @param nominatedOn the nomination of the magistrat in the last LOLFI extraction */
-export function stateOf(application: StoredStatus, nominatedOn: DateOnly | null): ApplicationState {
+/**
+ * @param nominatedOn the nomination of the magistrat in the last LOLFI extraction
+ * @param on the day the state is read, today in Paris
+ */
+export function stateOf(
+  application: StoredStatus,
+  nominatedOn: DateOnly | null,
+  on: DateOnly,
+): ApplicationState {
   if (application.status === 'WITHDRAWN') return 'INACTIVE';
-  return closedOn(application, nominatedOn) ? 'CLOSED' : 'ACTIVE';
+  return closedOn(application, nominatedOn, on) ? 'CLOSED' : 'ACTIVE';
 }
 
 type StoredDates = StoredStatus & { changedAt: Date; replacedAt: Date | null };
 
-/** @param nominatedOn the nomination of the magistrat in the last LOLFI extraction */
+/**
+ * @param nominatedOn the nomination of the magistrat in the last LOLFI extraction
+ * @param on the day the state is read, today in Paris
+ */
 export function applicationStateOf(
   application: StoredDates,
   nominatedOn: DateOnly | null,
+  on: DateOnly,
 ): {
   closedOn: DateOnly | null;
   /** the day of the last change of a deposited application, none while it is as Fondation first received it */
@@ -37,9 +48,9 @@ export function applicationStateOf(
   withdrawnOn: DateOnly | null;
 } {
   const deposited = application.status === 'SUBMITTED';
-  const id = stateOf(application, nominatedOn);
+  const id = stateOf(application, nominatedOn, on);
   return {
-    closedOn: closedOn(application, nominatedOn),
+    closedOn: closedOn(application, nominatedOn, on),
     // a withdrawal is final: a deposited application was only ever replaced by changes
     modifiedOn:
       deposited && application.replacedAt ? DateOnly.fromInstantInParis(application.replacedAt) : null,

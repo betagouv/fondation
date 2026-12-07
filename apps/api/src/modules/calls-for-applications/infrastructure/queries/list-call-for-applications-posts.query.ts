@@ -61,10 +61,11 @@ export class ListCallForApplicationsPostsQuery {
     });
     // a post whose applications were all withdrawn or closed still lists, with no active application
     const activeApplicationCounts = new Map<string, number>();
+    const today = DateOnly.fromInstantInParis(now);
     for (const application of applications) {
       const post = application.courtId ?? application.position;
       const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
-      if (!post || stateOf(application, nominatedOn) !== 'ACTIVE') continue;
+      if (!post || stateOf(application, nominatedOn, today) !== 'ACTIVE') continue;
       activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
     }
     const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;

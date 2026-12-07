@@ -323,7 +323,7 @@ test.describe('Applications E2E', () => {
       targetCourts: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
-    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '10/12/2026' });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
     const [grasse, lyon] = [crypto.randomUUID(), crypto.randomUUID()];
     const posts = { 'CA  LYON': lyon, 'TJ  GRASSE': grasse };
     for (const [post, applicationId] of Object.entries(posts)) {
@@ -346,8 +346,8 @@ test.describe('Applications E2E', () => {
       listed.push(...data.items.map(({ closedOn, id, status }) => ({ closedOn, id, status })));
     }
     expect(listed).toEqual([
-      { closedOn: { day: 10, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Clos' } },
-      { closedOn: { day: 10, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Clos' } },
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Clos' } },
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Clos' } },
     ]);
   });
 
@@ -364,7 +364,7 @@ test.describe('Applications E2E', () => {
       targetCourts: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '10/12/2026' });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
@@ -399,7 +399,7 @@ test.describe('Applications E2E', () => {
       type: 'SPECIFIC',
     });
     const name = { firstName: 'EMILE', lastName: 'ZOLA' };
-    const [nominated] = await knownMagistrats({ ...name, nominationDate: '10/12/2026' });
+    const [nominated] = await knownMagistrats({ ...name, nominationDate: '05/12/2026' });
     await sendApplication({
       applicationId: crypto.randomUUID(),
       callForApplications: { id: callId },
@@ -459,7 +459,7 @@ test.describe('Applications E2E', () => {
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ANNE', lastName: 'ABEL' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
-      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '10/12/2026' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
     );
     const withdrawn = crypto.randomUUID();
     await sendApplication({

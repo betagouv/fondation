@@ -566,7 +566,7 @@ test.describe('public applications routes', () => {
       targetCourts: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '10/12/2026' });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const applicationId = crypto.randomUUID();
     const send = (body: SendApplicationDto) =>
@@ -587,7 +587,7 @@ test.describe('public applications routes', () => {
     };
 
     await send(deposit);
-    const { error, response } = await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-12T09:00:00+01:00' });
+    const { error, response } = await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T09:00:00+01:00' });
 
     const stored = await sql`select status from nominations_context.application where id = ${applicationId}`;
     expect({ error, status: response?.status, stored }).toEqual({
@@ -610,7 +610,7 @@ test.describe('public applications routes', () => {
       targetCourts: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '10/12/2026' });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const applicationId = crypto.randomUUID();
     const send = (body: SendApplicationDto) =>
@@ -620,8 +620,8 @@ test.describe('public applications routes', () => {
       magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
-      submittedAt: '2026-12-11T10:15:00+01:00',
-      changedAt: '2026-12-11T10:15:00+01:00',
+      submittedAt: '2026-12-06T10:15:00+01:00',
+      changedAt: '2026-12-06T10:15:00+01:00',
       magistratStatus: 'VERIFIED',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       spouse: null,
@@ -631,7 +631,7 @@ test.describe('public applications routes', () => {
     };
 
     await send(deposit);
-    await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-12T09:00:00+01:00' });
+    await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T18:00:00+01:00' });
 
     const stored = await sql`select status from nominations_context.application where id = ${applicationId}`;
     expect(stored).toEqual([{ status: 'WITHDRAWN' }]);

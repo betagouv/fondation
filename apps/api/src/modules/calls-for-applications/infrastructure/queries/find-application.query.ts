@@ -4,6 +4,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
@@ -11,7 +12,10 @@ import { applicationMagistratStatusSchema, applicationStateSchema } from '../app
 
 @Injectable()
 export class FindApplicationQuery {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly db: Db,
+  ) {}
 
   async handle(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
     const application = await this.db.tx.application.findUnique({
@@ -42,6 +46,7 @@ export class FindApplicationQuery {
     const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
       application,
       DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+      DateOnly.fromInstantInParis(this.clock.now()),
     );
     // the table holds each of them whole or not at all
     const { priorProfession, priorProfessionEndedOn, priorWorkplace, spouseProfession, spouseWorkplace } =

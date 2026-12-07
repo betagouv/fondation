@@ -134,8 +134,7 @@ export class Application {
       // of their nomination. On the deposit Fondation has, never on the one the sending carries, and on the day the site
       // took the withdrawal, which it may resend once the nomination is known
       if (sent.status === 'WITHDRAWN') {
-        const closed = closedOn(stored, stored.magistratNominatedOn);
-        if (closed && DateOnly.fromInstantInParis(sent.changedAt).isAfter(closed))
+        if (closedOn(stored, stored.magistratNominatedOn, DateOnly.fromInstantInParis(sent.changedAt)))
           throw new ApplicationClosed();
         this.#messages.push(
           new ApplicationReplaced({ ...application, attachment: this.attachmentOf(sent, reception), target }),
@@ -171,15 +170,18 @@ export class Application {
 }
 
 /**
- * The day an application closed: the nomination of its magistrat, read from the last LOLFI extraction, after the day of
- * its deposit. A nomination the same day or before leaves it open, and a withdrawal stays one
+ * The day an application closed, as of the day `on`: the nomination of its magistrat, read from the last LOLFI
+ * extraction, after the day of its deposit and before `on`. A nomination the same day as the deposit or before leaves it
+ * open, one still to come or falling on `on` too, and a withdrawal stays one
  */
 export function closedOn(
   application: { status: ApplicationStatus; submittedAt: Date },
   nominatedOn: DateOnly | null,
+  on: DateOnly,
 ): DateOnly | null {
   if (application.status !== 'SUBMITTED' || !nominatedOn) return null;
-  return nominatedOn.isAfter(DateOnly.fromInstantInParis(application.submittedAt)) ? nominatedOn : null;
+  const deposited = DateOnly.fromInstantInParis(application.submittedAt);
+  return nominatedOn.isAfter(deposited) && on.isAfter(nominatedOn) ? nominatedOn : null;
 }
 
 /** the post among those the call targets (none when it targets no such post) */
