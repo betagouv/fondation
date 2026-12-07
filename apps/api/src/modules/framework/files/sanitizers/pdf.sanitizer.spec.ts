@@ -1,7 +1,9 @@
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import assert from 'node:assert';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 import { FILE_MIME_TYPES } from '../mime-type';
 
@@ -52,5 +54,36 @@ describe('PdfSanitizer', () => {
     await expect(sanitize(sanitizer, '%PDF-1.7 damaged')).rejects.toThrow(
       'ghostscript exited with 1: Unrecoverable error',
     );
+  });
+
+  it('fails rather than waits when ghostscript stops before the end of a file larger than its pipe', async () => {
+    const sanitizer = await sanitizerWithGhostscript('exit 0');
+
+    await expect(sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1024 * 1024)}`)).rejects.toThrow(
+      'ghostscript stopped before the end of the file',
+    );
+  });
+
+  it('fails when ghostscript stops early on a file within its pipe, printing nothing', async () => {
+    const sanitizer = await sanitizerWithGhostscript('head -c 5 > /dev/null; exit 0');
+
+    await expect(sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1000)}`)).rejects.toThrow(
+      'ghostscript printed no PDF',
+    );
+  });
+
+  it('stops ghostscript when the upload fails halfway', async () => {
+    const sanitizer = await sanitizerWithGhostscript(`echo $$ > "${bin}/pid"; exec cat > /dev/null`);
+    const upload = new Readable({ read() {} });
+    upload.push(Buffer.from('%PDF-1.7 first part'));
+
+    const sanitized = pipeline(upload, sanitizer.sanitize(), new PassThrough().resume());
+    const pid = await vi.waitFor(
+      async () => Number(await readFile(join(bin, 'pid'), 'utf8')) || assert.fail(),
+    );
+    upload.destroy(new Error('connection lost'));
+
+    await expect(sanitized).rejects.toThrow('connection lost');
+    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow());
   });
 });

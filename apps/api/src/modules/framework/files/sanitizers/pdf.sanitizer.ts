@@ -1,5 +1,12 @@
-import { exec, spawn } from 'node:child_process';
-import { PassThrough, Transform, type Duplex, type TransformCallback, type Writable } from 'node:stream';
+import { exec, spawn, type ChildProcessByStdio } from 'node:child_process';
+import {
+  PassThrough,
+  Transform,
+  type Duplex,
+  type Readable,
+  type TransformCallback,
+  type Writable,
+} from 'node:stream';
 
 import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 
@@ -40,15 +47,19 @@ export class PdfSanitizer implements OnApplicationBootstrap, FileSanitizer {
 /** a damaged file can repeat its warnings on every page: past this length, they would only fill the logs */
 const MAX_MESSAGES_LENGTH = 4096;
 
+/** what pdfwrite writes first */
+const PDF_HEADER = Buffer.from('%PDF-');
+
 /**
- * only the exit code tells a failure: ghostscript also writes warnings on stderr, such as a font cache it cannot write
+ * stderr tells no failure: ghostscript also writes warnings there, such as a font cache it cannot write. Its exit code,
+ * whether it read the file to the end and whether it printed a PDF do
  * @see https://www.jameskerr.blog/posts/pipe-nodejs-readable-stream-into-child-process/
  */
 class GhostscriptPdfTransform extends Transform {
   private readonly logger = new Logger(PdfSanitizer.name);
-  #stdin!: Writable;
-  #exitCode: number | null | undefined;
-  #onClose: (() => void) | undefined;
+  #gs!: ChildProcessByStdio<Writable, Readable, Readable>;
+  /** set once the whole file has been written: ghostscript waits for its end before printing it */
+  #flushed: TransformCallback | undefined;
 
   _construct(callback: TransformCallback): void {
     const gs = spawn(
@@ -68,22 +79,35 @@ class GhostscriptPdfTransform extends Transform {
     );
 
     let messages = '';
+    let head = Buffer.alloc(0);
 
     gs.on('error', (err) => this.destroy(err));
     // 'close' comes once ghostscript has exited and its output has been read to the end
     gs.on('close', (code, signal) => {
-      this.#exitCode = code;
       if (code !== 0) this.destroy(new Error(`ghostscript exited with ${code ?? signal}: ${messages}`));
-      else if (messages) this.logger.warn(`ghostscript: ${messages}`);
-      this.#onClose?.();
+      // a PostScript file under a .pdf name can quit before its end: past the pipe buffer, the rest would wait forever
+      else if (!this.#flushed)
+        this.destroy(new Error(`ghostscript stopped before the end of the file: ${messages}`));
+      // a file within the pipe buffer is already written when ghostscript quits: only its output tells
+      else if (!head.equals(PDF_HEADER)) this.destroy(new Error(`ghostscript printed no PDF: ${messages}`));
+      else {
+        if (messages) this.logger.warn(`ghostscript: ${messages}`);
+        this.#flushed();
+      }
     });
 
-    // a ghostscript that stops reading has failed: its exit code tells it
+    // a ghostscript that stops reading exits: 'close' tells how
     gs.stdin.on('error', (err) => {
       if (!('code' in err && err.code === 'EPIPE')) this.destroy(err);
     });
 
-    gs.stdout.on('data', (data) => this.push(data)).on('error', (err) => this.destroy(err));
+    gs.stdout
+      .on('data', (data: Buffer) => {
+        if (head.length < PDF_HEADER.length)
+          head = Buffer.concat([head, data.subarray(0, PDF_HEADER.length - head.length)]);
+        this.push(data);
+      })
+      .on('error', (err) => this.destroy(err));
 
     gs.stderr
       .setEncoding('utf8')
@@ -92,25 +116,28 @@ class GhostscriptPdfTransform extends Transform {
       })
       .on('error', (err) => this.destroy(err));
 
-    this.#stdin = gs.stdin;
+    this.#gs = gs;
 
     callback();
   }
 
   _transform(chunk: any, encoding: BufferEncoding, callback: TransformCallback) {
-    if (this.#stdin.write(chunk, encoding)) {
+    if (this.#gs.stdin.write(chunk, encoding)) {
       process.nextTick(callback);
     } else {
-      this.#stdin.once('drain', callback);
+      this.#gs.stdin.once('drain', callback);
     }
   }
 
-  /** a failure has already destroyed the stream: only a success ends it */
+  /** a failure destroys the stream: only a success ends it, once ghostscript has closed */
   _flush(callback: TransformCallback) {
-    this.#onClose = () => {
-      if (this.#exitCode === 0) callback();
-    };
-    this.#stdin.end();
-    if (this.#exitCode !== undefined) this.#onClose();
+    this.#flushed = callback;
+    this.#gs.stdin.end();
+  }
+
+  /** an upload that fails halfway leaves ghostscript waiting for the end of the file */
+  _destroy(error: Error | null, callback: (error: Error | null) => void) {
+    this.#gs?.kill();
+    callback(error);
   }
 }
