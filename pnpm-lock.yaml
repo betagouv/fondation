@@ -213,10 +213,7 @@ catalogs:
 overrides:
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
   '@hey-api/shared>cross-spawn': 7.1.2
-  '@nestjs/swagger>js-yaml': 5.5.0
   '@prisma/config>effect': 3.22.5
-  fast-uri: 3.1.9
-  multer: 2.5.0
   node-xlsx>xlsx: '-'
   pagedjs>@babel/polyfill: '-'
   pagedjs>@babel/runtime: '-'
@@ -226,7 +223,6 @@ overrides:
   prisma>mysql2: 3.24.6
   prosemirror-model: 1.25.13
   prosemirror-view: 1.43.0
-  qs: 6.17.1
 
 packageExtensionsChecksum: sha256-/YfwHsFiPIyrsa7w+LrMbcvcAF2Tq98gf6TNdIQqOm0=
 
