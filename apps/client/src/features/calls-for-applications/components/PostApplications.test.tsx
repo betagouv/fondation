@@ -38,6 +38,7 @@ const NICE: Post = {
 };
 
 const ACTIVE: Application = {
+  closedOn: null,
   id: 'application-1',
   magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },

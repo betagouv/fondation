@@ -185,6 +185,7 @@ const POSTS: ListedCallForApplicationsPostsDto['items'] = [
 
 const APPLICATIONS: ListedApplicationsDto['items'] = [
   {
+    closedOn: null,
     id: 'application-1',
     magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -194,6 +195,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     withdrawnOn: null,
   },
   {
+    closedOn: null,
     id: 'application-2',
     magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
@@ -203,6 +205,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     withdrawnOn: null,
   },
   {
+    closedOn: null,
     id: 'application-3',
     magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },

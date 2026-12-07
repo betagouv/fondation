@@ -18,7 +18,8 @@ import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } fro
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
 import * as seed from './utils/seed.ts';
 
-type MagistratName = { firstName: string; lastName: string };
+/** nominationDate as LOLFI writes it: dd/MM/yyyy */
+type MagistratName = { firstName: string; lastName: string; nominationDate?: string };
 
 // the SDK sends a binary body as JSON
 export function sendAttachment(options: {

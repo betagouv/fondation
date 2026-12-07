@@ -29,7 +29,14 @@ export class ListApplicationsQuery {
             changedAt: true,
             id: true,
             magistrat: {
-              select: { externalId: true, firstName: true, id: true, lastName: true, marriedName: true },
+              select: {
+                externalId: true,
+                firstName: true,
+                id: true,
+                lastName: true,
+                marriedName: true,
+                nominationDate: true,
+              },
             },
             magistratStatus: true,
             replacedAt: true,
@@ -47,8 +54,12 @@ export class ListApplicationsQuery {
 
     return paginate({
       items: pageOf(listed, query.pagination).map((application) => {
-        const { modifiedOn, status, withdrawnOn } = applicationStateOf(application);
+        const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
+          application,
+          DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+        );
         return {
+          closedOn: closedOn?.toJson() ?? null,
           id: application.id,
           magistrat: {
             id: application.magistrat.id,
@@ -71,12 +82,14 @@ export class ListApplicationsQuery {
 /** one row per application: a magistrat who withdraws then deposits again has two */
 export class ListedApplicationsDto extends createPaginatedZodDto(
   z.object({
+    /** the nomination of the magistrat, in the last LOLFI extraction, that closed the application, null otherwise */
+    closedOn: dateOnlyJsonSchema.nullable(),
     id: z.uuid(),
     magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
     magistratStatus: applicationMagistratStatusSchema,
-    /** the day of the last change of an active application, null while it is as Fondation first received it */
+    /** the day of the last change of a deposited application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** a withdrawn application stays listed, inactive */
+    /** a withdrawn application stays listed, inactive; a withdrawal outweighs a nomination */
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
     /** the day of the withdrawal of an inactive application, null for an active one */

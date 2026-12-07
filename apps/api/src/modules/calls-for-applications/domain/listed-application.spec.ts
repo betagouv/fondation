@@ -46,14 +46,26 @@ describe('sortedApplications', () => {
 });
 
 describe('applicationStateOf', () => {
+  const deposited = {
+    changedAt: new Date('2026-12-01T09:00:00Z'),
+    replacedAt: null,
+    status: 'SUBMITTED' as const,
+    submittedAt: new Date('2026-12-01T09:00:00Z'),
+  };
+
   it('makes a withdrawn application inactive from the day of its withdrawal in Paris', () => {
     expect(
-      applicationStateOf({
-        changedAt: new Date('2026-12-05T23:30:00Z'),
-        replacedAt: new Date('2026-12-05T23:30:00Z'),
-        status: 'WITHDRAWN',
-      }),
+      applicationStateOf(
+        {
+          changedAt: new Date('2026-12-05T23:30:00Z'),
+          replacedAt: new Date('2026-12-05T23:30:00Z'),
+          status: 'WITHDRAWN',
+          submittedAt: new Date('2026-12-01T09:00:00Z'),
+        },
+        null,
+      ),
     ).toEqual({
+      closedOn: null,
       modifiedOn: null,
       status: { id: 'INACTIVE', label: 'Inactif' },
       withdrawnOn: new DateOnly(2026, 12, 6),
@@ -63,7 +75,8 @@ describe('applicationStateOf', () => {
   it('dates the last change of an active application from the sending that replaced it, in Paris', () => {
     const replacedAt = new Date('2026-12-01T23:30:00Z');
 
-    expect(applicationStateOf({ changedAt: replacedAt, replacedAt, status: 'SUBMITTED' })).toEqual({
+    expect(applicationStateOf({ ...deposited, changedAt: replacedAt, replacedAt }, null)).toEqual({
+      closedOn: null,
       modifiedOn: new DateOnly(2026, 12, 2),
       status: { id: 'ACTIVE', label: 'Actif' },
       withdrawnOn: null,
@@ -71,12 +84,46 @@ describe('applicationStateOf', () => {
   });
 
   it('dates no change of an application as Fondation first received it, whatever its change on the site', () => {
+    expect(applicationStateOf(deposited, null).modifiedOn).toBeNull();
+  });
+
+  it('closes an application on the nomination of its magistrat after the day of its deposit', () => {
+    expect(applicationStateOf(deposited, new DateOnly(2026, 12, 2))).toEqual({
+      closedOn: new DateOnly(2026, 12, 2),
+      modifiedOn: null,
+      status: { id: 'CLOSED', label: 'Clos' },
+      withdrawnOn: null,
+    });
+  });
+
+  it('leaves open an application deposited on the day of the nomination in Paris', () => {
+    // already December 2 in Paris
+    const submittedAt = new Date('2026-12-01T23:30:00Z');
+
     expect(
-      applicationStateOf({
-        changedAt: new Date('2026-12-01T09:00:00Z'),
-        replacedAt: null,
-        status: 'SUBMITTED',
-      }).modifiedOn,
-    ).toBeNull();
+      applicationStateOf({ ...deposited, changedAt: submittedAt, submittedAt }, new DateOnly(2026, 12, 2)),
+    ).toMatchObject({ closedOn: null, status: { id: 'ACTIVE' } });
+  });
+
+  it('keeps a withdrawn application inactive whatever the nomination of its magistrat after its deposit', () => {
+    const withdrawn = {
+      ...deposited,
+      changedAt: new Date('2026-12-03T09:00:00Z'),
+      status: 'WITHDRAWN' as const,
+    };
+
+    expect(applicationStateOf(withdrawn, new DateOnly(2026, 12, 5))).toMatchObject({
+      closedOn: null,
+      status: { id: 'INACTIVE' },
+      withdrawnOn: new DateOnly(2026, 12, 3),
+    });
+  });
+
+  it('keeps the last change of a closed application', () => {
+    const replacedAt = new Date('2026-12-03T09:00:00Z');
+
+    expect(
+      applicationStateOf({ ...deposited, changedAt: replacedAt, replacedAt }, new DateOnly(2026, 12, 5)),
+    ).toMatchObject({ modifiedOn: new DateOnly(2026, 12, 3), status: { id: 'CLOSED' } });
   });
 });

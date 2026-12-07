@@ -159,6 +159,18 @@ export class Application {
   }
 }
 
+/**
+ * The day an application closed: the nomination of its magistrat, read from the last LOLFI extraction, after the day of
+ * its deposit. A nomination the same day or before leaves it open, and a withdrawal stays one
+ */
+export function closedOn(
+  application: { status: ApplicationStatus; submittedAt: Date },
+  nominatedOn: DateOnly | null,
+): DateOnly | null {
+  if (application.status !== 'SUBMITTED' || !nominatedOn) return null;
+  return nominatedOn.isAfter(DateOnly.fromInstantInParis(application.submittedAt)) ? nominatedOn : null;
+}
+
 /** the post among those the call targets (none when it targets no such post) */
 function targetOf(targetId: string, call: CallForCandidates): ApplicationTarget | undefined {
   const posts = targetedPostsOf(call, call.openCourts);
