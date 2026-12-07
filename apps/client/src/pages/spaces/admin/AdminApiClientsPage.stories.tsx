@@ -101,7 +101,7 @@ const CHANGES: ListedApiClientChangesDto['items'] = [
     previousSecretValidUntil: '2026-11-30T09:15:00.000Z',
   },
   {
-    change: { id: 'UPDATED', label: 'Modification des IP, des routes ou des limites' },
+    change: { id: 'UPDATED', label: 'Modification des IP, des accès ou des limites' },
     changedAt: '2026-11-23T08:30:00.000Z',
     previousSecretValidUntil: null,
     changedBy: { id: 'b6f0c2a4-1d3e-4f5a-9b7c-8d2e1f0a3c55', name: 'Alice ADMIN' },

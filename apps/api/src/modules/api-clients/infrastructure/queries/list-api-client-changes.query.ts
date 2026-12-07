@@ -12,7 +12,7 @@ const CHANGE_LABELS = {
   REVOKED: 'Révocation',
   SECRET_ROTATION_ENDED: 'Rotation du secret close',
   SECRET_ROTATION_STARTED: 'Rotation du secret lancée',
-  UPDATED: 'Modification des IP, des routes ou des limites',
+  UPDATED: 'Modification des IP, des accès ou des limites',
 } as const satisfies Record<ApiClientChange, string>;
 
 /** A handful of lines a year for a client: the history comes in one go */

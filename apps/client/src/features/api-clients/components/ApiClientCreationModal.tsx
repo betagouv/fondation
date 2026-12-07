@@ -1,5 +1,4 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import Input from '@codegouvfr/react-dsfr/Input';
 import { useId, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -12,6 +11,7 @@ import type { ListedApiClientsDto } from '@api/types';
 import { useCreateApiClientMutation } from '@queries/api-clients.queries';
 
 import { ApiClientSecret } from './ApiClientSecret';
+import { ApiScopesFieldset } from './ApiScopesFieldset';
 
 const NON_BLANK = '.*\\S.*';
 
@@ -118,23 +118,16 @@ export function ApiClientCreationModal(props: {
             }}
             textArea
           />
-          <Checkbox
-            legend={
-              <RequiredLabel>
-                <FormattedMessage defaultMessage="Routes autorisées" />
-              </RequiredLabel>
+          <ApiScopesFieldset
+            checkedIds={scopeIds}
+            onChange={(scope, checked) =>
+              setScopeIds((current) =>
+                checked ? [...current, scope.id] : current.filter((id) => id !== scope.id),
+              )
             }
-            options={props.scopes.map((scope) => ({
-              label: scope.label,
-              nativeInputProps: {
-                checked: scopeIds.includes(scope.id),
-                onChange: (event) =>
-                  setScopeIds((current) =>
-                    event.target.checked ? [...current, scope.id] : current.filter((id) => id !== scope.id),
-                  ),
-                value: scope.id,
-              },
-            }))}
+            required
+            scopes={props.scopes}
+            showsDefaultLimit
           />
         </form>
       )}

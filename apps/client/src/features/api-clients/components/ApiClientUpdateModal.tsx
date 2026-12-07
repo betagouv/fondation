@@ -1,7 +1,6 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import Input from '@codegouvfr/react-dsfr/Input';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { allowedIpsOf } from '../utils/allowed-ips.utils';
@@ -11,6 +10,8 @@ import { RequiredLabel } from '@/shared/ui/required-label';
 import { ValidationError } from '@/utils/validation-error';
 import type { ListedApiClientsDto, UpdateApiClientDto } from '@api/types';
 import { useUpdateApiClientMutation } from '@queries/api-clients.queries';
+
+import { ApiScopesFieldset } from './ApiScopesFieldset';
 
 type ListedApiClient = ListedApiClientsDto['items'][number];
 type Scope = ListedApiClientsDto['scopes'][number];
@@ -33,7 +34,7 @@ export function ApiClientUpdateModal(props: {
     if (!update.isPending) props.onClose();
   };
 
-  /** Without any IP, or any route, the partner can no longer call anything: asked before, when it still could */
+  /** Without any IP, or any scope, the partner can no longer call anything: asked before, when it still could */
   const confirmCutOff = async (client: ListedApiClient, body: UpdateApiClientDto) => {
     const losesIps = body.allowedIps.length === 0 && client.allowedIps.length > 0;
     const losesScopes = body.scopes.length === 0 && client.scopes.length > 0;
@@ -50,20 +51,19 @@ export function ApiClientUpdateModal(props: {
     };
     const scopes = {
       content: formatMessage({
-        defaultMessage:
-          "Sans route, le client ne pourra plus rien appeler jusqu'à ce qu'on lui en ouvre une.",
+        defaultMessage: "Sans accès, le client ne pourra plus rien appeler jusqu'à ce qu'on lui en ouvre un.",
       }),
-      i18n: { confirm: formatMessage({ defaultMessage: 'Retirer toutes les routes' }) },
-      title: formatMessage({ defaultMessage: 'Retirer toutes les routes de « {name} » ?' }, values),
+      i18n: { confirm: formatMessage({ defaultMessage: 'Retirer tous les accès' }) },
+      title: formatMessage({ defaultMessage: 'Retirer tous les accès de « {name} » ?' }, values),
     };
     const both = {
       content: formatMessage({
         defaultMessage:
-          "Sans adresse IP ni route, le client ne pourra plus rien appeler jusqu'à ce qu'on lui en rende.",
+          "Sans adresse IP ni accès, le client ne pourra plus rien appeler jusqu'à ce qu'on lui en rende.",
       }),
       i18n: { confirm: formatMessage({ defaultMessage: 'Tout retirer' }) },
       title: formatMessage(
-        { defaultMessage: 'Retirer toutes les IP et toutes les routes de « {name} » ?' },
+        { defaultMessage: 'Retirer toutes les IP et tous les accès de « {name} » ?' },
         values,
       ),
     };
@@ -123,7 +123,7 @@ export function ApiClientUpdateModal(props: {
   );
 }
 
-/** Starts from what the client holds: a route opened here gets the limit a new client would */
+/** Starts from what the client holds: a scope opened here gets the limit a new client would */
 function ApiClientUpdateForm(props: {
   client: ListedApiClient;
   id: string;
@@ -170,43 +170,44 @@ function ApiClientUpdateForm(props: {
         onChange={setAuthLimit}
         value={authLimit}
       />
-      <Checkbox
-        legend={formatMessage({ defaultMessage: 'Routes autorisées' })}
-        options={props.scopes.map((scope) => ({
-          label: scope.label,
-          nativeInputProps: {
-            checked: limits[scope.id] !== undefined,
-            onChange: (event) =>
-              setLimits((current) => ({
-                ...current,
-                [scope.id]: event.target.checked ? scope.defaultLimitPerMinute : undefined,
-              })),
-            value: scope.id,
-          },
-        }))}
-      />
-      {props.scopes.map((scope) => {
-        const limit = limits[scope.id];
+      <ApiScopesFieldset
+        checkedIds={props.scopes.flatMap(({ id }) => (limits[id] === undefined ? [] : [id]))}
+        onChange={(scope, checked) =>
+          setLimits((current) => ({
+            ...current,
+            [scope.id]: checked ? scope.defaultLimitPerMinute : undefined,
+          }))
+        }
+        renderLimit={(scope) => {
+          const limit = limits[scope.id];
 
-        return (
-          limit !== undefined && (
-            <LimitInput
-              bounds={props.limitPerMinute}
-              key={scope.id}
-              label={formatMessage({ defaultMessage: '{route} : appels par minute' }, { route: scope.label })}
-              onChange={(value) => setLimits((current) => ({ ...current, [scope.id]: value }))}
-              value={limit}
-            />
-          )
-        );
-      })}
+          return (
+            limit !== undefined && (
+              <LimitInput
+                bounds={props.limitPerMinute}
+                className="fr-mt-3v fr-mb-0 fr-ml-8v"
+                label={
+                  <>
+                    <FormattedMessage defaultMessage="Appels par minute" />
+                    <span className="fr-sr-only">, {scope.shortLabel}</span>
+                  </>
+                }
+                onChange={(value) => setLimits((current) => ({ ...current, [scope.id]: value }))}
+                value={limit}
+              />
+            )
+          );
+        }}
+        scopes={props.scopes}
+      />
     </form>
   );
 }
 
 function LimitInput(props: {
   bounds: LimitBounds;
-  label: string;
+  className?: string;
+  label: ReactNode;
   onChange: (value: number) => void;
   value: number;
 }) {
@@ -214,6 +215,7 @@ function LimitInput(props: {
 
   return (
     <Input
+      className={props.className}
       hintText={formatMessage({ defaultMessage: 'Entre {min} et {max}' }, props.bounds)}
       label={<RequiredLabel>{props.label}</RequiredLabel>}
       nativeInputProps={{
