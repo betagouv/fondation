@@ -44,7 +44,7 @@ function PostSelector(props: {
           {(post: CallForApplicationsPost) => (
             <ComboboxItem className="flex justify-between gap-4" key={post.id} value={post}>
               <span>{post.label}</span>
-              <span className="text-(--text-mention-grey)">
+              <span className="shrink-0 text-(--text-mention-grey)">
                 <FormattedMessage
                   defaultMessage="{count, plural, one {# candidature active} other {# candidatures actives}}"
                   values={{ count: post.activeApplicationCount }}
