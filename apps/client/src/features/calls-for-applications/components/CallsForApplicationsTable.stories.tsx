@@ -520,7 +520,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés. Chaque ligne ouvre la fiche, la modification, la suppression ou l'historique. La cible montre cinq tags dans l'ordre protocolaire puis le nombre des autres. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. Sous le statut une icône donne l'état du document de l'appel. Seul un administrateur modifie un appel publié. Un appel dont le document est validé garde sa suppression grisée avec la raison. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre cinq tags dans l'ordre protocolaire puis le nombre des autres. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Seul un administrateur modifie un appel publié. Un appel dont le document est validé garde sa suppression grisée avec la raison. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

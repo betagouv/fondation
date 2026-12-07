@@ -2,11 +2,14 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 import { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { generatePath, Link } from 'react-router';
 
 import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
+import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableUrlState } from '@/shared/ui/data-table';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   type CallForApplications,
   type CallForApplicationsStatus,
@@ -52,7 +55,15 @@ function useCallsForApplicationsColumns(props: {
         cell: ({ getValue, row }) => (
           // a div rather than a span: the tooltip of the icon holds a block
           <div className="flex items-center gap-1.5">
-            <span className="whitespace-nowrap">{getValue()}</span>
+            <Link
+              className="fr-link fr-link--sm fr-reset-link whitespace-nowrap underline-offset-4!"
+              state={FROM_PARENT}
+              to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, {
+                callId: row.original.id,
+              })}
+            >
+              {getValue()}
+            </Link>
             <CommentPreviewIcon commentPreview={row.original.comment} />
           </div>
         ),
@@ -125,7 +136,7 @@ function useCallsForApplicationsColumns(props: {
       h.accessor('status', {
         cell: ({ getValue, row }) => (
           // a div since the tooltip of the icon renders one
-          <div className="flex w-fit flex-col items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <CallForApplicationsStatusBadge status={getValue()} />
             <CallForApplicationsDocumentIcon document={row.original.document} />
           </div>
@@ -140,14 +151,14 @@ function useCallsForApplicationsColumns(props: {
             values: statuses,
           },
         },
-        size: 110,
+        size: 130,
       }),
       h.display({
         cell: ({ row }) => <CallForApplicationsActions call={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Actions' }),
         id: 'actions',
-        size: 150,
+        size: 130,
       }),
     ],
     [formatDate, formatMessage, statuses, types, years],

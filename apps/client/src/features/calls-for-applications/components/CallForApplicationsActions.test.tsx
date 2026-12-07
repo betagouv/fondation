@@ -60,13 +60,9 @@ function renderActions(call: CallForApplications) {
 describe('CallForApplicationsActions', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('offers only its page and its history on a call the user may no longer change', () => {
+  it('offers only its history on a call the user may no longer change', () => {
     renderActions({ ...CALL, canChange: false, canDelete: false });
 
-    expect(screen.getByRole('link', { name: "Voir le détail de l'appel à candidatures" })).toHaveAttribute(
-      'href',
-      '/secretariat-general/csm/appels-a-candidature/call-1',
-    );
     expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
       "Voir l'historique de l'appel à candidatures",
     ]);
