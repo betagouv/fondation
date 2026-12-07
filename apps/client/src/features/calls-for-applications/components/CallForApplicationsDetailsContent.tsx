@@ -251,8 +251,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           className="lg:col-span-2"
           title={<FormattedMessage defaultMessage="Candidatures reçues" />}
         >
-          {/* the website of the CSM only sends applications to a published call */}
-          {call.status.id === 'PUBLISHED' ? (
+          {call.canListApplications ? (
             <PostApplications callId={call.id} />
           ) : (
             <p className="fr-mb-0 text-sm text-(--text-mention-grey)">

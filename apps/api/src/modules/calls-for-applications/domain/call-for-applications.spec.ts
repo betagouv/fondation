@@ -10,6 +10,7 @@ import {
   CallForApplicationsUpdated,
   CallHasApplications,
   canDelete,
+  canListApplications,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   deletionRefusalOf,
@@ -1056,6 +1057,16 @@ describe('a change of a call', () => {
   it('asks for a confirmation only once the call is published', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
+  });
+});
+
+describe('the applications of a call', () => {
+  it.each([
+    ['a published call', { hasApplications: false, status: 'PUBLISHED' }, true],
+    ['an unpublished call that never received one', { hasApplications: false, status: 'UNPUBLISHED' }, false],
+    ['an unpublished call that holds some', { hasApplications: true, status: 'UNPUBLISHED' }, true],
+  ] as const)('decides whether to list those of %s', (_name, call, listed) => {
+    expect(canListApplications(call)).toBe(listed);
   });
 });
 

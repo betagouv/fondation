@@ -357,6 +357,14 @@ export function canChange(call: { status: CallForApplicationsStatus }, actor: { 
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
 }
 
+/** the website of the CSM sends applications to a published call only: one it holds stays listed, a withdrawn one included */
+export function canListApplications(call: {
+  hasApplications: boolean;
+  status: CallForApplicationsStatus;
+}): boolean {
+  return call.status === 'PUBLISHED' || call.hasApplications;
+}
+
 export const CALL_WITH_APPLICATIONS_KEPT =
   'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =

@@ -60,6 +60,8 @@ export const callForApplicationsSchema = z.object({
   /** whether the user may delete the call: never once it received an application or its document is validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
+  /** false on an unpublished call that never received an application: the block of applications explains why it is empty */
+  canListApplications: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
