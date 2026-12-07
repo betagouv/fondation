@@ -27,11 +27,7 @@ export class FindPublishedCallForApplicationsDocumentQuery {
   async handle(query: { callId: string; documentId: string }): Promise<StreamableFile> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
-        attachments: {
-          // as Fondation lists them: files added together share the same time, their name orders them
-          orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
-          select: { file: { select: FILE_SELECT }, type: true },
-        },
+        attachments: { select: { file: { select: FILE_SELECT }, type: true } },
         publishedOn: true,
         status: true,
       } satisfies Prisma.CallForApplicationsSelect,
