@@ -1385,6 +1385,26 @@ test.describe('Calls for applications E2E', () => {
     expect(opened).toEqual({ id: attachments.items[0]!.id, name: 'Fiche de poste.pdf', url: expect.any(String) });
   });
 
+  test('should refuse an annex that is not a pdf, naming its type', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+
+    const refused = await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Fiche de poste.png', type: 'image/png' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+    });
+
+    expect({ error: refused.error, status: refused.response?.status }).toEqual({
+      error: expect.objectContaining({ validationError: 'La pièce "Annexe trame AàC" doit être un PDF' }),
+      status: 400,
+    });
+  });
+
   test('should note in the history of a call the annex attached then removed', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
