@@ -30,6 +30,7 @@ function renderSection() {
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter>
+              <h2>Informations de contact</h2>
               <MagistratEmailsSection magistratId="magistrat-1" magistratName="Jean DUPONT" />
             </MemoryRouter>
           </ConfirmModalProvider>
