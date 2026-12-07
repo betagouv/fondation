@@ -184,10 +184,10 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
-    'should list the annex of the template after it and let download it, in its own format',
+    'should list the annex of the template after it and let download it',
     async ({ attach, callWithValidatedDocument, download, expect, listPublished }) => {
       const id = await callWithValidatedDocument(generalCall);
-      const annex = makeFile({ name: 'Fiche de poste.png', type: 'image/png' });
+      const annex = makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' });
       await attach(id, 'TEMPLATE_ANNEX', annex);
 
       const { data } = await listPublished();
@@ -202,9 +202,9 @@ publicTest.describe('public calls for applications routes', () => {
         content: true,
         documents: [
           { name: 'Appel à candidatures général - 06-01-2020.pdf', type: { id: 'TEMPLATE', label: 'Trame' } },
-          { name: 'Fiche de poste.png', type: { id: 'ANNEX', label: 'Annexe' } },
+          { name: 'Fiche de poste.pdf', type: { id: 'ANNEX', label: 'Annexe' } },
         ],
-        type: 'image/png',
+        type: 'application/pdf',
       });
     },
   );

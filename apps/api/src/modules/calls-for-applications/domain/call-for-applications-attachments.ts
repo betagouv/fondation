@@ -24,9 +24,9 @@ export function takesSeveralFiles(type: CallForApplicationsAttachmentType): bool
   return type !== 'SIGNED_DOCUMENT';
 }
 
-/** the signed version is a pdf, as the validated document the president signs; it stays internal to Fondation */
+/** the signed version and the annexes are published on the website of the CSM, to every magistrat: as pdf only */
 export function takesOnlyPdf(type: CallForApplicationsAttachmentType): boolean {
-  return type === 'SIGNED_DOCUMENT';
+  return type !== 'OTHER';
 }
 
 /** the president signs the document of the call: a new signed version replaces the previous one */
@@ -45,7 +45,11 @@ export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallF
 
 export class AttachmentNotFound extends Error {}
 export class SignedDocumentRefused extends Error {}
-export class SignedDocumentNotPdf extends Error {}
+export class AttachmentNotPdf extends Error {
+  constructor(readonly type: CallForApplicationsAttachmentType) {
+    super();
+  }
+}
 export class SignedDocumentChanged extends Error {}
 
 export class CallForApplicationsAttachmentsAdded {
@@ -134,7 +138,7 @@ export class CallForApplicationsAttachments {
     if (!offered || (!takesSeveralFiles(command.type) && command.files.length !== 1))
       throw new SignedDocumentRefused();
     if (takesOnlyPdf(command.type) && command.files.some(({ mimeType }) => mimeType !== 'application/pdf'))
-      throw new SignedDocumentNotPdf();
+      throw new AttachmentNotPdf(command.type);
 
     const [file] = command.files;
     const signed = this.attachments.find(({ type }) => type === 'SIGNED_DOCUMENT');

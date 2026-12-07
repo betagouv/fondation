@@ -530,7 +530,7 @@ const meta = {
               replaces: args.document === 'SIGNED' ? { id: 'signed', name: 'Appel signé.pdf' } : null,
               type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
             },
-            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
+            { multiple: true, pdfOnly: true, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
             { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.OTHER },
           ],
         }),

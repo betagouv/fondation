@@ -1374,7 +1374,7 @@ test.describe('Calls for applications E2E', () => {
       ],
       signedDocument: null,
       types: [
-        { multiple: true, pdfOnly: false, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
+        { multiple: true, pdfOnly: true, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
         { multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } },
       ],
     });

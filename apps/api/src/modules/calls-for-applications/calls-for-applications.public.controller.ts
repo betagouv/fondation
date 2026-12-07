@@ -19,7 +19,7 @@ import { ZodResponse } from 'nestjs-zod';
 
 import * as time from '../../utils/time';
 import { HasApiScope } from '../api-clients';
-import { ATTACHMENT_MAX_BYTES, ATTACHMENT_MIME_TYPES, FILE_EXTENSIONS } from '../framework/files';
+import { ATTACHMENT_MAX_BYTES, FILE_MIME_TYPES } from '../framework/files';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import {
@@ -30,9 +30,6 @@ import { ListedPublishedCallsForApplicationsDto } from './infrastructure/queries
 
 // The site reads the list again every 5 minutes
 const CACHE_CONTROL = `private, max-age=${(5 * time.MINUTES) / time.SECONDS}`;
-
-// the template is a pdf, an annex any file Fondation lets attach
-const ANNEX_FORMATS = ATTACHMENT_MIME_TYPES.map((type) => FILE_EXTENSIONS[type].toUpperCase()).join(', ');
 
 @ApiTags('Calls for applications')
 @Controller('/api/public/v1')
@@ -50,15 +47,13 @@ export class CallsForApplicationsPublicController {
   @HasApiScope('calls-for-applications:read')
   @Get('/calls-for-applications/:callId/documents/:documentId')
   @Header('Cache-Control', CACHE_CONTROL)
-  @ApiProduces(...ATTACHMENT_MIME_TYPES)
+  @ApiProduces(FILE_MIME_TYPES.pdf)
   @ApiResponse({
-    content: Object.fromEntries(
-      ATTACHMENT_MIME_TYPES.map((type) => [type, { schema: { format: 'binary', type: 'string' } }]),
-    ),
+    content: { [FILE_MIME_TYPES.pdf]: { schema: { format: 'binary', type: 'string' } } },
     description:
-      'The file the `url` of a document of the list leads to, under its `name`: a PDF for the template, for an ' +
-      `annex one of ${ANNEX_FORMATS}, ${ATTACHMENT_MAX_BYTES / (1_024 * 1_024)} MiB at most. These calls count, ` +
-      'with those of the list, within the calls a minute the scope `calls-for-applications:read` allows',
+      'The file the `url` of a document of the list leads to, under its `name`: a PDF of ' +
+      `${ATTACHMENT_MAX_BYTES / (1_024 * 1_024)} MiB at most. These calls count, with those of the list, within ` +
+      'the calls a minute the scope `calls-for-applications:read` allows',
     status: HttpStatus.OK,
   })
   @ApiNotFoundResponse({

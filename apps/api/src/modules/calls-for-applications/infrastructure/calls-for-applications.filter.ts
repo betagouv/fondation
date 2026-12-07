@@ -26,9 +26,9 @@ import {
 } from '../domain/call-for-applications';
 import {
   AttachmentNotFound,
+  AttachmentNotPdf,
   callForApplicationsAttachmentTypeOf,
   SignedDocumentChanged,
-  SignedDocumentNotPdf,
   SignedDocumentRefused,
 } from '../domain/call-for-applications-attachments';
 import {
@@ -120,9 +120,9 @@ export class CallsForApplicationsFilter implements NestInterceptor {
               validationError:
                 'La version signée a changé entre-temps : vérifiez celle qui sera remplacée, puis validez à nouveau',
             });
-          if (err instanceof SignedDocumentNotPdf)
+          if (err instanceof AttachmentNotPdf)
             return new BadRequestException({
-              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" doit être un PDF`,
+              validationError: `La pièce "${callForApplicationsAttachmentTypeOf(err.type).label}" doit être un PDF`,
             });
           if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
             return new NotFoundException();

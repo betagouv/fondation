@@ -8,7 +8,7 @@ import { FILE_MIME_TYPES } from './mime-type';
  * only when refusing it would turn away people who have no other tool. The client offers the same list
  * (ATTACHMENT_FILE_TYPES in apps/client)
  */
-export const ATTACHMENT_MIME_TYPES = [
+const ATTACHMENT_MIME_TYPES = [
   FILE_MIME_TYPES.pdf,
   FILE_MIME_TYPES.png,
   FILE_MIME_TYPES.jpg,
