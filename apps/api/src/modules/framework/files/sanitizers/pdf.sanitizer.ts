@@ -1,4 +1,5 @@
 import { exec, spawn, type ChildProcessByStdio } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import {
   PassThrough,
   Transform,
@@ -75,7 +76,11 @@ class GhostscriptPdfTransform extends Transform {
         '-sOutputFile=-',
         '-',
       ],
-      { stdio: ['pipe', 'pipe', 'pipe'] },
+      {
+        // fontconfig finds no writable cache on Scalingo (/app/.cache): without one, it scans every font for each file
+        env: { ...process.env, XDG_CACHE_HOME: tmpdir() },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      },
     );
 
     let messages = '';
