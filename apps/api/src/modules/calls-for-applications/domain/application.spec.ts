@@ -401,7 +401,12 @@ describe('Application', () => {
         it('stores a change: the application stays closed', () => {
           const change = { ...DEPOSIT, changedAt: new Date('2026-12-11T08:00:00+01:00') };
 
-          expect(received(change, {}, closed)).toHaveLength(1);
+          const [message] = received(change, {}, closed);
+
+          expect(message).toBeInstanceOf(ApplicationReplaced);
+          expect(
+            closedOn(message!.application, closed.magistratNominatedOn, new DateOnly(2026, 12, 11)),
+          ).toEqual(closed.magistratNominatedOn);
         });
       });
     });

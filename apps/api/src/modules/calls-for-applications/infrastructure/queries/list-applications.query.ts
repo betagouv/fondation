@@ -101,7 +101,7 @@ export class ListedApplicationsDto extends createPaginatedZodDto(
     /** a withdrawn application stays listed, inactive; a withdrawal outweighs a nomination */
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the withdrawal of an inactive application, null for an active one */
+    /** the day of the withdrawal of a withdrawn application, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
   }),
 ) {}

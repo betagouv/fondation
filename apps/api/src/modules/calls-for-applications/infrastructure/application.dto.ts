@@ -132,7 +132,8 @@ export class SendApplicationRefusedDto extends createZodDto(
           '(`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the post: ' +
           'a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination ' +
           'or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an ' +
-          'application Fondation does not have\n' +
+          'application Fondation does not have. A sending with another `submittedAt` replaces the stored one, ' +
+          'like any correction from the site: the closure is then judged on that new day\n' +
           '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted ' +
           'it since, no application citing it 7 days after its reception (proposed): send the file, then the ' +
           'application again. Checked last, once the other refusals are ruled out, and never for an ' +

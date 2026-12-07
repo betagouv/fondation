@@ -86,9 +86,9 @@ export class FoundApplicationDto extends createZodDto(
     magistratStatus: applicationMagistratStatusSchema,
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the last change of an active application, null while it is as Fondation first received it */
+    /** the day of the last change of a deposited application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** the day of the withdrawal of an inactive application, null for an active one */
+    /** the day of the withdrawal of a withdrawn application, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
     /**
      * the nomination of the magistrat, in the last LOLFI extraction, that closed the application: after the day of its
