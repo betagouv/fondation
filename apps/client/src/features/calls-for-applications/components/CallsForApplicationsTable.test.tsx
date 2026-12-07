@@ -288,6 +288,7 @@ describe('CallsForApplicationsTable', () => {
       canChange: true,
       canDelete: true,
       canGenerateDocument: false,
+      canListApplications: false,
       changeNeedsConfirmation: false,
       comment: null,
       createdOn: { day: 26, month: 11, year: 2026 },
