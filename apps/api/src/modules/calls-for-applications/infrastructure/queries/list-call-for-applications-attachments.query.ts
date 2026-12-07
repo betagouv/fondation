@@ -10,6 +10,7 @@ import {
   attachmentTypesOffered,
   CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES,
   callForApplicationsAttachmentTypeOf,
+  takesOnlyPdf,
   takesSeveralFiles,
 } from '../../domain/call-for-applications-attachments';
 import { documentStatusOf } from '../../domain/call-for-applications-document';
@@ -59,6 +60,9 @@ export class ListCallForApplicationsAttachmentsQuery {
       signedDocument,
       types: attachmentTypesOffered(documentStatus).map((type) => ({
         multiple: takesSeveralFiles(type),
+        pdfOnly: takesOnlyPdf(type),
+        replaces:
+          signedDocument?.type.id === type ? { id: signedDocument.id, name: signedDocument.name } : null,
         type: callForApplicationsAttachmentTypeOf(type),
       })),
     };
@@ -88,6 +92,9 @@ export class ListedCallForApplicationsAttachmentsDto extends createZodDto(
     types: z.array(
       z.object({
         multiple: z.boolean(),
+        pdfOnly: z.boolean(),
+        /** the file a new one of this type replaces */
+        replaces: z.object({ id: z.uuid(), name: z.string() }).nullable(),
         type: attachmentTypeSchema,
       }),
     ),

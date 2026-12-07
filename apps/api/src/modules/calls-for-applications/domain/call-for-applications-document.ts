@@ -30,13 +30,13 @@ import { type Recipient, recipientsChanged, recipientsOf } from './call-for-appl
 export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
 
-/** validated by the SG once its PDF is rendered then signed once the version signed by the president is attached */
+/** signed once the version signed by the president is attached, even before the SG validated it */
 export function documentStatusOf(
   pdfId: string | null,
   attachments: readonly { type: CallForApplicationsAttachmentType }[],
 ): CallForApplicationsDocumentStatus {
-  if (!pdfId) return 'DRAFT';
-  return attachments.some(({ type }) => type === 'SIGNED_DOCUMENT') ? 'SIGNED' : 'VALIDATED';
+  if (attachments.some(({ type }) => type === 'SIGNED_DOCUMENT')) return 'SIGNED';
+  return pdfId ? 'VALIDATED' : 'DRAFT';
 }
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {

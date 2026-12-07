@@ -172,11 +172,17 @@ export class CallsForApplicationsService {
   async addCallForApplicationsAttachments(command: {
     actor: { id: string; isAdmin: boolean };
     callId: string;
-    files: readonly { id: string }[];
+    files: readonly { id: string; type: string }[];
+    replacedFileId: string | null;
     type: CallForApplicationsAttachmentType;
   }): Promise<void> {
     const attachments = await this.callAttachments.find(command);
-    attachments.add({ actor: command.actor, fileIds: command.files.map(({ id }) => id), type: command.type });
+    attachments.add({
+      actor: command.actor,
+      files: command.files.map(({ id, type }) => ({ id, mimeType: type })),
+      replacedFileId: command.replacedFileId,
+      type: command.type,
+    });
     await this.callAttachments.persist(attachments);
   }
 

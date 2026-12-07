@@ -3957,6 +3957,11 @@ export type ListedCallForApplicationsAttachmentsDto = {
     } | null;
     types: Array<{
         multiple: boolean;
+        pdfOnly: boolean;
+        replaces: {
+            id: string;
+            name: string;
+        } | null;
         type: {
             id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
             label: string;
@@ -3967,6 +3972,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
 export type AddCallForApplicationsAttachmentsDto = {
     files?: Array<Blob | File>;
     form: {
+        replacedFileId?: string | null;
         type: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
     };
 };

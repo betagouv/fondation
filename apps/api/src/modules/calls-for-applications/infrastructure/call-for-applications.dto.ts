@@ -217,6 +217,10 @@ export class ChangeCallForApplicationsDocumentRecipientsDto extends createZodDto
 export class AddCallForApplicationsAttachmentsDto extends createZodDto(
   z.object({
     files: z.preprocess((x) => ([] as unknown[]).concat(x), attachmentFiles()),
-    form: z.object({ type: z.enum(CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES) }),
+    form: z.object({
+      /** the file the new one replaces, as the user was warned of it */
+      replacedFileId: z.uuid().nullish(),
+      type: z.enum(CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES),
+    }),
   }),
 ) {}

@@ -376,7 +376,7 @@ function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Erro
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (call.hasApplications) return new CallHasApplications();
   if (!canChange(call, actor)) return new PublishedCallLocked();
-  // a document signed off by the SG keeps its call
+  // a validated or signed document keeps its call
   if (call.documentStatus === 'VALIDATED' || call.documentStatus === 'SIGNED')
     return new ValidatedDocumentLocked();
   return null;

@@ -24,12 +24,17 @@ export function takesSeveralFiles(type: CallForApplicationsAttachmentType): bool
   return type !== 'SIGNED_DOCUMENT';
 }
 
-/** the president signs once the document the SG validated */
+/** the signed version is what the site of the CSM publishes */
+export function takesOnlyPdf(type: CallForApplicationsAttachmentType): boolean {
+  return type === 'SIGNED_DOCUMENT';
+}
+
+/** the president signs the document of the call: a new signed version replaces the previous one */
 export function attachmentTypesOffered(
   documentStatus: CallForApplicationsDocumentStatus | null,
 ): CallForApplicationsAttachmentType[] {
   return CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES.filter(
-    (type) => type !== 'SIGNED_DOCUMENT' || documentStatus === 'VALIDATED',
+    (type) => type !== 'SIGNED_DOCUMENT' || documentStatus !== null,
   );
 }
 
@@ -40,6 +45,8 @@ export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallF
 
 export class AttachmentNotFound extends Error {}
 export class SignedDocumentRefused extends Error {}
+export class SignedDocumentNotPdf extends Error {}
+export class SignedDocumentChanged extends Error {}
 
 export class CallForApplicationsAttachmentsAdded {
   constructor(
@@ -59,6 +66,15 @@ export class CallForApplicationsAttachmentRemoved {
   ) {}
 }
 
+export class CallForApplicationsSignedDocumentReplaced {
+  constructor(
+    readonly authorId: string,
+    readonly callId: string,
+    readonly fileId: string,
+    readonly previousFileId: string,
+  ) {}
+}
+
 /** no type: a new name leaves the status of the document unchanged and the history says "une pièce jointe" */
 export class CallForApplicationsAttachmentRenamed {
   constructor(
@@ -72,7 +88,8 @@ export class CallForApplicationsAttachmentRenamed {
 export type CallForApplicationsAttachmentsEvent =
   | CallForApplicationsAttachmentRemoved
   | CallForApplicationsAttachmentRenamed
-  | CallForApplicationsAttachmentsAdded;
+  | CallForApplicationsAttachmentsAdded
+  | CallForApplicationsSignedDocumentReplaced;
 
 type Attachment = { fileId: string; type: CallForApplicationsAttachmentType };
 
@@ -106,18 +123,37 @@ export class CallForApplicationsAttachments {
     );
   }
 
-  add(command: { actor: Actor; fileIds: readonly string[]; type: CallForApplicationsAttachmentType }): void {
+  add(command: {
+    actor: Actor;
+    files: readonly { id: string; mimeType: string }[];
+    replacedFileId: string | null;
+    type: CallForApplicationsAttachmentType;
+  }): void {
     if (!canChange({ status: this.status }, command.actor)) throw new PublishedCallLocked();
     const offered = attachmentTypesOffered(this.documentStatus).includes(command.type);
-    if (!offered || (!takesSeveralFiles(command.type) && command.fileIds.length !== 1))
+    if (!offered || (!takesSeveralFiles(command.type) && command.files.length !== 1))
       throw new SignedDocumentRefused();
+    if (takesOnlyPdf(command.type) && command.files.some(({ mimeType }) => mimeType !== 'application/pdf'))
+      throw new SignedDocumentNotPdf();
 
+    const [file] = command.files;
+    const signed = this.attachments.find(({ type }) => type === 'SIGNED_DOCUMENT');
+    // another signed version attached meanwhile would be replaced without the user knowing it
+    if (command.type === 'SIGNED_DOCUMENT' && (signed?.fileId ?? null) !== command.replacedFileId)
+      throw new SignedDocumentChanged();
     this.#messages.push(
-      new CallForApplicationsAttachmentsAdded(command.actor.id, this.callId, command.fileIds, command.type),
+      command.type === 'SIGNED_DOCUMENT' && signed && file
+        ? new CallForApplicationsSignedDocumentReplaced(command.actor.id, this.callId, file.id, signed.fileId)
+        : new CallForApplicationsAttachmentsAdded(
+            command.actor.id,
+            this.callId,
+            command.files.map(({ id }) => id),
+            command.type,
+          ),
     );
   }
 
-  /** removing the signed document brings the document back to validated by the SG */
+  /** removing the signed document brings the document back to the status it had */
   remove(command: { actor: Actor; fileId: string }): void {
     const attachment = this.#attachmentToChange(command);
     this.#messages.push(

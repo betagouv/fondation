@@ -487,9 +487,14 @@ const meta = {
                 }
               : null,
           types: [
-            { multiple: false, type: ATTACHMENT_TYPES.SIGNED_DOCUMENT },
-            { multiple: true, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
-            { multiple: true, type: ATTACHMENT_TYPES.OTHER },
+            {
+              multiple: false,
+              pdfOnly: true,
+              replaces: args.document === 'SIGNED' ? { id: 'signed', name: 'Appel signé.pdf' } : null,
+              type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
+            },
+            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
+            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.OTHER },
           ],
         }),
       ),

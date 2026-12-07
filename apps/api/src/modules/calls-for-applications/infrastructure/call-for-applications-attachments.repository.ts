@@ -15,6 +15,7 @@ import type {
 import {
   CallForApplicationsAttachmentRemoved,
   CallForApplicationsAttachmentRenamed,
+  CallForApplicationsSignedDocumentReplaced,
   CallForApplicationsAttachments,
   CallForApplicationsAttachmentsAdded,
   journaledFieldOf,
@@ -57,6 +58,8 @@ export class CallForApplicationsAttachmentsRepository {
       if (message instanceof CallForApplicationsAttachmentsAdded) await this.persistAdded(message);
       else if (message instanceof CallForApplicationsAttachmentRemoved) await this.persistRemoved(message);
       else if (message instanceof CallForApplicationsAttachmentRenamed) await this.persistRenamed(message);
+      else if (message instanceof CallForApplicationsSignedDocumentReplaced)
+        await this.persistReplaced(message);
       else assertNever(message);
     }
   }
@@ -77,6 +80,20 @@ export class CallForApplicationsAttachmentsRepository {
     });
     this.files.delete([attachment.file]);
     await this.journal(journaledFieldOf(message.type), 'REMOVED', message, 1);
+  }
+
+  private async persistReplaced(message: CallForApplicationsSignedDocumentReplaced) {
+    const previous = await this.db.tx.callForApplicationsAttachment.delete({
+      select: {
+        file: { select: { id: true, path: true } },
+      } satisfies Prisma.CallForApplicationsAttachmentSelect,
+      where: { primaryKey: { callId: message.callId, fileId: message.previousFileId } },
+    });
+    this.files.delete([previous.file]);
+    await this.db.tx.callForApplicationsAttachment.create({
+      data: { callId: message.callId, fileId: message.fileId, type: 'SIGNED_DOCUMENT' },
+    });
+    await this.journal('DOCUMENT_SIGNED', 'CHANGED', message, 1);
   }
 
   private async persistRenamed(message: CallForApplicationsAttachmentRenamed) {

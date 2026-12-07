@@ -24,7 +24,12 @@ import {
   VALIDATED_DOCUMENT_KEEPS_CALL,
   ValidatedDocumentLocked,
 } from '../domain/call-for-applications';
-import { AttachmentNotFound, SignedDocumentRefused } from '../domain/call-for-applications-attachments';
+import {
+  AttachmentNotFound,
+  SignedDocumentChanged,
+  SignedDocumentNotPdf,
+  SignedDocumentRefused,
+} from '../domain/call-for-applications-attachments';
 import {
   DocumentAlreadyGenerated,
   DocumentChangedWhileValidated,
@@ -106,7 +111,16 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof SignedDocumentRefused)
             return new ConflictException({
               validationError:
-                'La pièce "Appel à candidatures validé Pdt" s\'ajoute une seule fois sur un document validé par le SG',
+                'La pièce "Appel à candidatures validé Pdt" se joint en un seul fichier à un appel qui a un document',
+            });
+          if (err instanceof SignedDocumentChanged)
+            return new ConflictException({
+              validationError:
+                'La version signée a changé entre-temps, rouvrez la fenêtre pour voir laquelle sera remplacée',
+            });
+          if (err instanceof SignedDocumentNotPdf)
+            return new BadRequestException({
+              validationError: 'La pièce "Appel à candidatures validé Pdt" doit être un PDF',
             });
           if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
             return new NotFoundException();

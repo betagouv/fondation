@@ -11,9 +11,16 @@ import { AddCallForApplicationsAttachmentsModal } from './AddCallForApplications
 
 const SIGNED = {
   multiple: false,
+  pdfOnly: true,
+  replaces: null,
   type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
 } as const;
-const ANNEX = { multiple: true, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } } as const;
+const ANNEX = {
+  multiple: true,
+  pdfOnly: false,
+  replaces: null,
+  type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+} as const;
 
 function renderModal(types: ListedCallForApplicationsAttachmentsDto['types'] = [SIGNED, ANNEX]) {
   const onClose = vi.fn();
@@ -58,7 +65,7 @@ describe('AddCallForApplicationsAttachmentsModal', () => {
     const [{ body, path }] = add.mock.calls[0]!;
     expect({ files: body.files, form: await (body.form as unknown as Blob).text(), path }).toEqual({
       files,
-      form: JSON.stringify({ type: 'TEMPLATE_ANNEX' }),
+      form: JSON.stringify({ replacedFileId: null, type: 'TEMPLATE_ANNEX' }),
       path: { callId: 'call-1' },
     });
     expect(onClose).toHaveBeenCalled();
@@ -73,6 +80,46 @@ describe('AddCallForApplicationsAttachmentsModal', () => {
     await user.selectOptions(typeSelect(), 'SIGNED_DOCUMENT');
 
     expect(fileInput()).not.toHaveAttribute('multiple');
+  });
+
+  it('takes only a pdf for a type that takes only one', async () => {
+    const { fileInput } = renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(typeSelect(), 'SIGNED_DOCUMENT');
+
+    expect(fileInput()).toHaveAttribute('accept', 'application/pdf');
+    expect(screen.getByText('Format supporté : pdf')).toBeInTheDocument();
+  });
+
+  it('names the signed version it replaces as the user was warned of it', async () => {
+    const add = vi
+      .spyOn($api.callsForApplications, 'addCallForApplicationsAttachments')
+      .mockResolvedValue({ data: undefined } as never);
+    const { fileInput } = renderModal([{ ...SIGNED, replaces: { id: 'signed', name: 'Appel signé.pdf' } }]);
+    const user = userEvent.setup();
+
+    await user.selectOptions(typeSelect(), 'SIGNED_DOCUMENT');
+    await user.upload(fileInput(), new File(['a'], 'Appel signé corrigé.pdf', { type: 'application/pdf' }));
+    await user.click(screen.getByRole('button', { hidden: true, name: 'Remplacer' }));
+
+    const [{ body }] = add.mock.calls[0]!;
+    expect(await (body.form as unknown as Blob).text()).toBe(
+      JSON.stringify({ replacedFileId: 'signed', type: 'SIGNED_DOCUMENT' }),
+    );
+  });
+
+  it('warns that the new file replaces the previous one', async () => {
+    renderModal([{ ...SIGNED, replaces: { id: 'signed', name: 'Appel signé.pdf' } }, ANNEX]);
+    const user = userEvent.setup();
+
+    await user.selectOptions(typeSelect(), 'SIGNED_DOCUMENT');
+
+    expect(screen.getByText('Elle remplacera "Appel signé.pdf", qui sera supprimée')).toBeInTheDocument();
+    expect(screen.getByRole('button', { hidden: true, name: 'Remplacer' })).toBeInTheDocument();
+    await user.selectOptions(typeSelect(), 'TEMPLATE_ANNEX');
+    expect(screen.queryByText(/Elle remplacera/)).not.toBeInTheDocument();
+    expect(addButton()).toBeInTheDocument();
   });
 
   it('offers only the types the call accepts', () => {

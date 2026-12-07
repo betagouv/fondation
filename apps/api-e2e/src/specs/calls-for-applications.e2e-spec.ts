@@ -1373,8 +1373,8 @@ test.describe('Calls for applications E2E', () => {
       ],
       signedDocument: null,
       types: [
-        { multiple: true, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
-        { multiple: true, type: { id: 'OTHER', label: 'Autre' } },
+        { multiple: true, pdfOnly: false, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
+        { multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } },
       ],
     });
     const { data: opened } = await agent.callsForApplications.openCallForApplicationsAttachment({
@@ -1421,6 +1421,63 @@ test.describe('Calls for applications E2E', () => {
         changes: [{ change: { id: 'ADDED', label: 'ajouté' }, label: 'une pièce jointe', targets: null }],
       },
       { action: 'CREATED', changes: [] },
+    ]);
+  });
+
+  test('should replace the signed version of a draft document with a new one', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: signed } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé corrigé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ replacedFileId: signed.signedDocument!.id, type: 'SIGNED_DOCUMENT' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(attachments).toMatchObject({ items: [], signedDocument: { name: 'Appel signé corrigé.pdf' } });
+    expect(attachments.types[0]).toEqual({
+      multiple: false,
+      pdfOnly: true,
+      replaces: { id: attachments.signedDocument!.id, name: 'Appel signé corrigé.pdf' },
+      type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+    });
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.document).toMatchObject({ status: { id: 'SIGNED' } });
+    expect(data.call.history[0]?.changes).toEqual([
+      {
+        change: { id: 'CHANGED', label: 'modifié' },
+        label: "l'appel à candidatures validé Pdt",
+        targets: null,
+      },
     ]);
   });
 

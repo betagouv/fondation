@@ -581,7 +581,8 @@ describe('CallForApplicationsDocument', () => {
 
 describe('documentStatusOf', () => {
   it.each([
-    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'DRAFT', pdfId: null },
+    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'DRAFT', pdfId: null },
+    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: null },
     { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'VALIDATED', pdfId: 'pdf' },
     { attachments: [{ type: 'OTHER' }, { type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: 'pdf' },
   ] as const)('is $expected for the pdf $pdfId with $attachments', ({ attachments, expected, pdfId }) => {

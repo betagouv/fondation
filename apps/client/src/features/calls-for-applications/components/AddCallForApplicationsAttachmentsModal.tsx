@@ -1,3 +1,4 @@
+import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
 import Select from '@codegouvfr/react-dsfr/Select';
 import { useId, useState, type FormEvent } from 'react';
@@ -26,15 +27,17 @@ export function AddCallForApplicationsAttachmentsModal(props: {
   const add = useAddCallForApplicationsAttachmentsMutation(props.callId);
   const [type, setType] = useState<CallForApplicationsAttachmentType | ''>('');
   const [files, setFiles] = useState<File[]>([]);
-  const multipleOf = (id: CallForApplicationsAttachmentType | '') =>
-    props.types.find((offered) => offered.type.id === id)?.multiple ?? true;
-  const multiple = multipleOf(type);
+  const offeredOf = (id: CallForApplicationsAttachmentType | '') =>
+    props.types.find((offered) => offered.type.id === id);
+  const offered = offeredOf(type);
+  const multiple = offered?.multiple ?? true;
+  const pdfOnly = offered?.pdfOnly ?? false;
   const refusal = ValidationError.messageOf(add.error);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!type) return;
-    add.mutate({ files, type }, { onSuccess: props.onClose });
+    add.mutate({ files, replacedFileId: offered?.replaces?.id ?? null, type }, { onSuccess: props.onClose });
   };
 
   return (
@@ -54,7 +57,11 @@ export function AddCallForApplicationsAttachmentsModal(props: {
             nativeButtonProps={{ form: formId }}
             type="submit"
           >
-            <FormattedMessage defaultMessage="Ajouter" />
+            {offered?.replaces ? (
+              <FormattedMessage defaultMessage="Remplacer" />
+            ) : (
+              <FormattedMessage defaultMessage="Ajouter" />
+            )}
           </Button>
         </>
       }
@@ -77,8 +84,9 @@ export function AddCallForApplicationsAttachmentsModal(props: {
           nativeSelectProps={{
             onChange: (event) => {
               const chosen = event.target.value as CallForApplicationsAttachmentType;
-              // switching between a single file and several empties the files chosen
-              if (multipleOf(chosen) !== multiple) setFiles([]);
+              // files chosen for another number or format of files are not kept
+              const next = offeredOf(chosen);
+              if ((next?.multiple ?? true) !== multiple || (next?.pdfOnly ?? false) !== pdfOnly) setFiles([]);
               setType(chosen);
               add.reset();
             },
@@ -95,12 +103,26 @@ export function AddCallForApplicationsAttachmentsModal(props: {
             </option>
           ))}
         </Select>
+        {offered?.replaces && (
+          <Alert
+            description={
+              <FormattedMessage
+                defaultMessage='Elle remplacera "{name}", qui sera supprimée'
+                values={{ name: offered.replaces.name }}
+              />
+            }
+            severity="warning"
+            small
+          />
+        )}
         <Upload
-          accept={ATTACHMENT_FILE_TYPES}
+          accept={pdfOnly ? 'application/pdf' : ATTACHMENT_FILE_TYPES}
           disabled={!type}
-          hint={<AttachmentFormatsHint />}
+          hint={
+            pdfOnly ? <FormattedMessage defaultMessage="Format supporté : pdf" /> : <AttachmentFormatsHint />
+          }
           isPending={add.isPending}
-          key={multiple ? 'several' : 'single'}
+          key={`${multiple}-${pdfOnly}`}
           multiple={multiple}
           onChange={(chosen) => {
             setFiles(chosen);

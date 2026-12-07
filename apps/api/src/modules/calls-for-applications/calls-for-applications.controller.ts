@@ -230,6 +230,7 @@ export class CallsForApplicationsController {
       actor,
       callId,
       files,
+      replacedFileId: form.replacedFileId ?? null,
       type: form.type,
     });
   }

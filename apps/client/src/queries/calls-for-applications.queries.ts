@@ -413,12 +413,19 @@ export function useDeleteCallForApplicationsDocumentMutation(callId: string) {
 
 export function useAddCallForApplicationsAttachmentsMutation(callId: string) {
   return useMutation({
-    mutationFn: (input: { files: readonly File[]; type: CallForApplicationsAttachmentType }) =>
+    mutationFn: (input: {
+      files: readonly File[];
+      replacedFileId: string | null;
+      type: CallForApplicationsAttachmentType;
+    }) =>
       withValidationError(() =>
         $api.callsForApplications.addCallForApplicationsAttachments({
           body: {
             files: [...input.files],
-            form: multipartJson({ type: input.type } satisfies AddCallForApplicationsAttachmentsDto['form']),
+            form: multipartJson({
+              replacedFileId: input.replacedFileId,
+              type: input.type,
+            } satisfies AddCallForApplicationsAttachmentsDto['form']),
           },
           path: { callId },
           throwOnError: true,

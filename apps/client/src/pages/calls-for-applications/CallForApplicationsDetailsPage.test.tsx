@@ -211,7 +211,7 @@ describe('CallForApplicationsDetailsPage', () => {
           },
         ],
         signedDocument: null,
-        types: [{ multiple: true, type: { id: 'OTHER', label: 'Autre' } }],
+        types: [{ multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } }],
       },
     } as never);
   }
