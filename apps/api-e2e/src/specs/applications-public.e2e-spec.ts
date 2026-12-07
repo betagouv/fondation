@@ -553,6 +553,90 @@ test.describe('public applications routes', () => {
     expect(stored).toEqual([{ changed_at: withdrawnAt, status: 'WITHDRAWN' }]);
   });
 
+  test('should refuse the withdrawal of an application its magistrat was nominated after depositing', async ({
+    apiClients,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+    const send = (body: SendApplicationDto) =>
+      applications.sendApplication({ body, client: site.http, path: { applicationId } });
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-03T10:15:00+01:00',
+      changedAt: '2026-12-03T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [],
+      priorProfession: null,
+      attachment: null,
+    };
+
+    await send(deposit);
+    const { error, response } = await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T09:00:00+01:00' });
+
+    const stored = await sql`select status from nominations_context.application where id = ${applicationId}`;
+    expect({ error, status: response?.status, stored }).toEqual({
+      error: expect.objectContaining({ error: 'APPLICATION_CLOSED' }),
+      status: 409,
+      stored: [{ status: 'SUBMITTED' }],
+    });
+  });
+
+  test('should withdraw an application deposited after the nomination of its magistrat', async ({
+    apiClients,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+    const send = (body: SendApplicationDto) =>
+      applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-06T10:15:00+01:00',
+      changedAt: '2026-12-06T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [],
+      priorProfession: null,
+      attachment: null,
+    };
+
+    await send(deposit);
+    await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T18:00:00+01:00' });
+
+    const stored = await sql`select status from nominations_context.application where id = ${applicationId}`;
+    expect(stored).toEqual([{ status: 'WITHDRAWN' }]);
+  });
+
   test('should withdraw an application citing an attachment Fondation has not received, keeping its own', async ({
     apiClients,
     baseUrl,

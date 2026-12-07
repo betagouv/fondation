@@ -59,7 +59,11 @@ export type StoredApplication = {
   callId: string;
   changedAt: Date;
   magistratId: string;
+  /** the nomination_date of its magistrat in the last LOLFI extraction */
+  magistratNominatedOn: DateOnly | null;
   status: ApplicationStatus;
+  /** when it was deposited, as the latest sending Fondation took dates it */
+  submittedAt: Date;
   target: ApplicationTarget;
 };
 
@@ -82,6 +86,8 @@ export class DeadlinePassed extends Error {}
 export class ApplicationMismatch extends Error {}
 /** a withdrawal is final: a new deposit takes a new identifier */
 export class ApplicationWithdrawn extends Error {}
+/** the nomination of its magistrat closed it: the magistrat can no longer step back */
+export class ApplicationClosed extends Error {}
 /** the site sends the attachment before the application that cites it */
 export class MissingAttachment extends Error {}
 
@@ -124,8 +130,12 @@ export class Application {
         // withdrawn already: the first withdrawal keeps its date
         return;
       }
-      // whatever became of the call since the deposit, its deadline included: the magistrat can always step back
+      // whatever became of the call since the deposit, its deadline included: the magistrat can step back until the day
+      // of their nomination. On the deposit Fondation has, never on the one the sending carries, and on the day the site
+      // took the withdrawal, which it may resend once the nomination is known
       if (sent.status === 'WITHDRAWN') {
+        if (closedOn(stored, stored.magistratNominatedOn, DateOnly.fromInstantInParis(sent.changedAt)))
+          throw new ApplicationClosed();
         this.#messages.push(
           new ApplicationReplaced({ ...application, attachment: this.attachmentOf(sent, reception), target }),
         );
@@ -157,6 +167,21 @@ export class Application {
 
     throw new MissingAttachment();
   }
+}
+
+/**
+ * The day an application closed, as of the day `on`: the nomination of its magistrat, read from the last LOLFI
+ * extraction, after the day of its deposit and before `on`. A nomination the same day as the deposit or before leaves it
+ * open, one still to come or falling on `on` too, and a withdrawal stays one
+ */
+export function closedOn(
+  application: { status: ApplicationStatus; submittedAt: Date },
+  nominatedOn: DateOnly | null,
+  on: DateOnly,
+): DateOnly | null {
+  if (application.status !== 'SUBMITTED' || !nominatedOn) return null;
+  const deposited = DateOnly.fromInstantInParis(application.submittedAt);
+  return nominatedOn.isAfter(deposited) && on.isAfter(nominatedOn) ? nominatedOn : null;
 }
 
 /** the post among those the call targets (none when it targets no such post) */

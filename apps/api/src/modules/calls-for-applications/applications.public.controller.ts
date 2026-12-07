@@ -85,7 +85,8 @@ export class ApplicationsPublicController {
   })
   @ZodResponse<any>({
     description:
-      'The call no longer takes this application, the application is withdrawn, or the file it cites has not come in',
+      'The call no longer takes this application, the application is withdrawn or closed by the nomination of the ' +
+      '_Magistrat_, or the file it cites has not come in',
     status: HttpStatus.CONFLICT,
     type: SendApplicationRefusedDto,
   })

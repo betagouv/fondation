@@ -220,7 +220,7 @@ function ApplicationHeading(props: { children?: ReactNode; title: ReactNode }) {
 }
 
 function ApplicationDates(props: { application: FoundApplicationDto }) {
-  const { modifiedOn, submittedOn, withdrawnOn } = props.application;
+  const { closedOn, modifiedOn, submittedOn, withdrawnOn } = props.application;
 
   return (
     <p className="fr-mb-0 flex flex-col text-sm">
@@ -241,6 +241,11 @@ function ApplicationDates(props: { application: FoundApplicationDto }) {
             defaultMessage="Retirée le {date}"
             values={{ date: formatDateOnly(withdrawnOn) }}
           />
+        </span>
+      )}
+      {closedOn && (
+        <span>
+          <FormattedMessage defaultMessage="Close le {date}" values={{ date: formatDateOnly(closedOn) }} />
         </span>
       )}
     </p>

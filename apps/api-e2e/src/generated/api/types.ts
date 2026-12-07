@@ -3442,7 +3442,7 @@ export type SendApplicationDto = {
     };
     /**
      * - `SUBMITTED`: a deposit or a change
-     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
+     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
      */
     status: 'SUBMITTED' | 'WITHDRAWN';
     /**
@@ -3526,9 +3526,10 @@ export type SendApplicationRefusedDto = {
      * - `UNKNOWN_TARGET` (409): the call no longer targets this post
      * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
      * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
+     * - `APPLICATION_CLOSED` (409): a withdrawal of an application closed by the nomination of the _Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has (`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the post: a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an application Fondation does not have. A sending with another `submittedAt` replaces the stored one, like any correction from the site: the closure is then judged on that new day
      * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
      */
-    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'MISSING_ATTACHMENT';
+    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'APPLICATION_CLOSED' | 'MISSING_ATTACHMENT';
 };
 
 export type SendAttachmentRefusedDto = {
@@ -3832,6 +3833,11 @@ export type FoundCallForApplicationsDto = {
 
 export type ListedApplicationsDto = {
     items: Array<{
+        closedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
         id: string;
         magistrat: {
             id: string;
@@ -3848,7 +3854,7 @@ export type ListedApplicationsDto = {
             day: number;
         } | null;
         status: {
-            id: 'ACTIVE' | 'INACTIVE';
+            id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
             label: string;
         };
         submittedOn: {
@@ -3881,7 +3887,7 @@ export type FoundApplicationDto = {
         label: string;
     };
     status: {
-        id: 'ACTIVE' | 'INACTIVE';
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
         label: string;
     };
     submittedOn: {
@@ -3895,6 +3901,11 @@ export type FoundApplicationDto = {
         day: number;
     } | null;
     withdrawnOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    closedOn: {
         year: number;
         month: number;
         day: number;
@@ -7942,7 +7953,7 @@ export type SendApplicationErrors = {
      */
     404: SendApplicationRefusedDto;
     /**
-     * The call no longer takes this application, the application is withdrawn, or the file it cites has not come in
+     * The call no longer takes this application, the application is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in
      */
     409: SendApplicationRefusedDto;
     /**

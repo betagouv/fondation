@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
 import { assertNever } from '../../../utils/assert-never';
+import { DateOnly } from '../../../utils/date-only';
 import { Db } from '../../framework/database';
 import { Application, ApplicationReceived, ApplicationReplaced } from '../domain/application';
 
@@ -19,9 +20,11 @@ export class ApplicationRepository {
         callId: true,
         changedAt: true,
         courtId: true,
+        magistrat: { select: { nominationDate: true } },
         magistratId: true,
         position: true,
         status: true,
+        submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
       where: { id },
     });
@@ -29,6 +32,7 @@ export class ApplicationRepository {
     return Application.from(
       stored && {
         ...stored,
+        magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
         // both or none: the CHECK of the table holds it
         attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
         // a court or a position, never both nor none: the CHECK of the table holds it

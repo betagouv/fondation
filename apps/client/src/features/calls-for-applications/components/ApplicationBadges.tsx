@@ -1,10 +1,17 @@
-import Badge from '@codegouvfr/react-dsfr/Badge';
+import Badge, { type BadgeProps } from '@codegouvfr/react-dsfr/Badge';
 
 import type { FoundApplicationDto } from '@api/types';
 
+// a closure by nomination has no DSFR severity of its own: an illustrative colour sets it apart from a withdrawal
+const BADGE_PROPS = {
+  ACTIVE: { severity: 'success' },
+  CLOSED: { className: 'fr-badge--purple-glycine' },
+  INACTIVE: {},
+} satisfies Record<FoundApplicationDto['status']['id'], Partial<BadgeProps>>;
+
 export function ApplicationStatusBadge(props: { status: FoundApplicationDto['status'] }) {
   return (
-    <Badge as="span" noIcon severity={props.status.id === 'ACTIVE' ? 'success' : undefined} small>
+    <Badge as="span" noIcon small {...BADGE_PROPS[props.status.id]}>
       {props.status.label}
     </Badge>
   );

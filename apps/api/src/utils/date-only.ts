@@ -39,6 +39,10 @@ export class DateOnly {
     return this.value.getTime() === other.value.getTime();
   }
 
+  isAfter(other: DateOnly): boolean {
+    return this.value.getTime() > other.value.getTime();
+  }
+
   toDate(): Date {
     return this.value;
   }

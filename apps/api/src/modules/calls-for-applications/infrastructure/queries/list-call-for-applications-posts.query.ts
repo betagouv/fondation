@@ -4,6 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
+import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
@@ -46,23 +47,33 @@ export class ListCallForApplicationsPostsQuery {
             })
           ).filter((court) => isOpenCourtHeadedByCsm(court, now))
         : [];
-    // by status: a post whose applications were all withdrawn still lists, with no active application
-    const counts = await this.db.tx.application.groupBy({
-      _count: { _all: true },
-      by: ['courtId', 'position', 'status'],
+    // read one by one rather than grouped: whether the nomination of its magistrat closed an application is a rule of
+    // the domain, not of SQL
+    const applications = await this.db.tx.application.findMany({
+      select: {
+        courtId: true,
+        magistrat: { select: { nominationDate: true } },
+        position: true,
+        status: true,
+        submittedAt: true,
+      } satisfies Prisma.ApplicationSelect,
       where: { callId: query.callId },
     });
-    const activeApplicationCount = (post: string) =>
-      counts
-        .filter(
-          ({ courtId, position, status }) => (courtId ?? position) === post && stateOf(status) === 'ACTIVE',
-        )
-        .reduce((total, { _count }) => total + _count._all, 0);
+    // a post whose applications were all withdrawn or closed still lists, with no active application
+    const activeApplicationCounts = new Map<string, number>();
+    const today = DateOnly.fromInstantInParis(now);
+    for (const application of applications) {
+      const post = application.courtId ?? application.position;
+      const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
+      if (!post || stateOf(application, nominatedOn, today) !== 'ACTIVE') continue;
+      activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
+    }
+    const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
     const appliedCourts = await this.db.tx.jurisdiction.findMany({
       select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
-      where: { codejur: { in: counts.flatMap(({ courtId }) => courtId ?? []) } },
+      where: { codejur: { in: applications.flatMap(({ courtId }) => courtId ?? []) } },
     });
-    const appliedPositions = new Set(counts.flatMap(({ position }) => position ?? []));
+    const appliedPositions = new Set(applications.flatMap(({ position }) => position ?? []));
 
     return {
       items: callPostsOf(
@@ -99,7 +110,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
     items: z
       .array(
         z.object({
-          /** a withdrawn application excluded: the list of the post still shows it, inactive */
+          /** a withdrawn or closed application excluded: the list of the post still shows it */
           activeApplicationCount: z.number().int(),
           /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
           id: z.string(),

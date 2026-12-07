@@ -3,6 +3,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
@@ -12,7 +13,10 @@ import { applicationMagistratStatusSchema, applicationStateSchema } from '../app
 
 @Injectable()
 export class ListApplicationsQuery {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly db: Db,
+  ) {}
 
   /** read whole: a few dozen applications for a post, sorted and split by the rules of the domain */
   async handle(query: {
@@ -29,7 +33,14 @@ export class ListApplicationsQuery {
             changedAt: true,
             id: true,
             magistrat: {
-              select: { externalId: true, firstName: true, id: true, lastName: true, marriedName: true },
+              select: {
+                externalId: true,
+                firstName: true,
+                id: true,
+                lastName: true,
+                marriedName: true,
+                nominationDate: true,
+              },
             },
             magistratStatus: true,
             replacedAt: true,
@@ -44,11 +55,17 @@ export class ListApplicationsQuery {
     });
     if (!call) throw new NotFoundException();
     const listed = sortedApplications(call.applications);
+    const today = DateOnly.fromInstantInParis(this.clock.now());
 
     return paginate({
       items: pageOf(listed, query.pagination).map((application) => {
-        const { modifiedOn, status, withdrawnOn } = applicationStateOf(application);
+        const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
+          application,
+          DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+          today,
+        );
         return {
+          closedOn: closedOn?.toJson() ?? null,
           id: application.id,
           magistrat: {
             id: application.magistrat.id,
@@ -71,15 +88,20 @@ export class ListApplicationsQuery {
 /** one row per application: a magistrat who withdraws then deposits again has two */
 export class ListedApplicationsDto extends createPaginatedZodDto(
   z.object({
+    /**
+     * the nomination of the magistrat, in the last LOLFI extraction, that closed the application: after the day of its
+     * deposit and before today. Null otherwise, a nomination still to come included
+     */
+    closedOn: dateOnlyJsonSchema.nullable(),
     id: z.uuid(),
     magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
     magistratStatus: applicationMagistratStatusSchema,
-    /** the day of the last change of an active application, null while it is as Fondation first received it */
+    /** the day of the last change of a deposited application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** a withdrawn application stays listed, inactive */
+    /** a withdrawn application stays listed, inactive; a withdrawal outweighs a nomination */
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the withdrawal of an inactive application, null for an active one */
+    /** the day of the withdrawal of a withdrawn application, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
   }),
 ) {}

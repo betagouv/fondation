@@ -4,6 +4,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
@@ -11,7 +12,10 @@ import { applicationMagistratStatusSchema, applicationStateSchema } from '../app
 
 @Injectable()
 export class FindApplicationQuery {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly db: Db,
+  ) {}
 
   async handle(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
     const application = await this.db.tx.application.findUnique({
@@ -20,7 +24,7 @@ export class FindApplicationQuery {
         changedAt: true,
         contactEmail: true,
         contactPhone: true,
-        magistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+        magistrat: { select: { firstName: true, lastName: true, marriedName: true, nominationDate: true } },
         magistratStatus: true,
         priorProfession: true,
         priorProfessionEndedOn: true,
@@ -39,7 +43,11 @@ export class FindApplicationQuery {
       where: { callId: query.callId, id: query.applicationId },
     });
     if (!application) throw new NotFoundException();
-    const { modifiedOn, status, withdrawnOn } = applicationStateOf(application);
+    const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
+      application,
+      DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+      DateOnly.fromInstantInParis(this.clock.now()),
+    );
     // the table holds each of them whole or not at all
     const { priorProfession, priorProfessionEndedOn, priorWorkplace, spouseProfession, spouseWorkplace } =
       application;
@@ -51,6 +59,7 @@ export class FindApplicationQuery {
       submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
       modifiedOn: modifiedOn?.toJson() ?? null,
       withdrawnOn: withdrawnOn?.toJson() ?? null,
+      closedOn: closedOn?.toJson() ?? null,
       contact: { email: application.contactEmail, phone: application.contactPhone },
       spouse:
         spouseProfession !== null && spouseWorkplace !== null
@@ -77,10 +86,15 @@ export class FoundApplicationDto extends createZodDto(
     magistratStatus: applicationMagistratStatusSchema,
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the last change of an active application, null while it is as Fondation first received it */
+    /** the day of the last change of a deposited application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** the day of the withdrawal of an inactive application, null for an active one */
+    /** the day of the withdrawal of a withdrawn application, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
+    /**
+     * the nomination of the magistrat, in the last LOLFI extraction, that closed the application: after the day of its
+     * deposit and before today. Null otherwise, a nomination still to come included
+     */
+    closedOn: dateOnlyJsonSchema.nullable(),
     /** typed at the deposit: they can differ from those Fondation knows */
     contact: z.object({ email: z.string(), phone: z.string() }),
     spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),

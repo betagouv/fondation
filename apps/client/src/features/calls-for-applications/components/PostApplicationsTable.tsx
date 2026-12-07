@@ -16,20 +16,23 @@ import { APPLICATION_SIDE_PANEL_ID } from './ApplicationSidePanel';
 
 const h = createColumnHelper<PostApplication>();
 
-function ApplicationStatusCell(props: Pick<PostApplication, 'status' | 'withdrawnOn'>) {
+function ApplicationStatusCell(props: Pick<PostApplication, 'closedOn' | 'status' | 'withdrawnOn'>) {
   const badge = <ApplicationStatusBadge status={props.status} />;
-  if (!props.withdrawnOn) return badge;
+  const label = props.closedOn ? (
+    <FormattedMessage
+      defaultMessage="Candidature close le {date}"
+      values={{ date: formatDateOnly(props.closedOn) }}
+    />
+  ) : props.withdrawnOn ? (
+    <FormattedMessage
+      defaultMessage="Candidature désactivée le {date}"
+      values={{ date: formatDateOnly(props.withdrawnOn) }}
+    />
+  ) : null;
+  if (!label) return badge;
 
   return (
-    <Tooltip
-      focusable
-      label={
-        <FormattedMessage
-          defaultMessage="Candidature désactivée le {date}"
-          values={{ date: formatDateOnly(props.withdrawnOn) }}
-        />
-      }
-    >
+    <Tooltip focusable label={label}>
       {badge}
     </Tooltip>
   );
@@ -85,7 +88,11 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
       }),
       h.accessor('status', {
         cell: ({ getValue, row }) => (
-          <ApplicationStatusCell status={getValue()} withdrawnOn={row.original.withdrawnOn} />
+          <ApplicationStatusCell
+            closedOn={row.original.closedOn}
+            status={getValue()}
+            withdrawnOn={row.original.withdrawnOn}
+          />
         ),
         header: formatMessage({ defaultMessage: 'Statut' }),
         id: 'status',

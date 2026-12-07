@@ -1,6 +1,7 @@
 import * as crypto from 'node:crypto';
 
 import { sendAttachment, test } from '../fixtures.ts';
+import * as seed from '../utils/seed.ts';
 
 test.describe('Applications E2E', () => {
   test('should show the last version of an application of the call, with what the magistrat typed', async ({
@@ -58,6 +59,7 @@ test.describe('Applications E2E', () => {
     });
     expect(data).toEqual({
       attachment: { name: 'Curriculum vitæ.pdf' },
+      closedOn: null,
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: { name: 'ZOLA Emile' },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -274,6 +276,7 @@ test.describe('Applications E2E', () => {
     expect({ items: data.items, totalCount: data.totalCount }).toEqual({
       items: [
         {
+          closedOn: null,
           id: withdrawn,
           magistrat: { id: martin.id, lolfiId: martin.externalId, name: 'MARTIN Claire' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -283,6 +286,7 @@ test.describe('Applications E2E', () => {
           withdrawnOn: { day: 6, month: 12, year: 2026 },
         },
         {
+          closedOn: null,
           id: unverified,
           magistrat: { id: abel.id, lolfiId: abel.externalId, name: 'ABEL Anne' },
           magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
@@ -292,6 +296,7 @@ test.describe('Applications E2E', () => {
           withdrawnOn: null,
         },
         {
+          closedOn: null,
           id: changed,
           magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -303,6 +308,136 @@ test.describe('Applications E2E', () => {
       ],
       totalCount: 3,
     });
+  });
+
+  test('should close the applications of a magistrat to every post on a nomination after their deposit', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
+    const [grasse, lyon] = [crypto.randomUUID(), crypto.randomUUID()];
+    const posts = { 'CA  LYON': lyon, 'TJ  GRASSE': grasse };
+    for (const [post, applicationId] of Object.entries(posts)) {
+      await sendApplication({
+        applicationId,
+        callForApplications: { id: callId },
+        magistrat: { id: nominated.id },
+        submittedAt: '2026-12-03T10:00:00+01:00',
+        target: { id: post },
+      });
+    }
+
+    const listed = [];
+    for (const postId of Object.keys(posts)) {
+      const { data } = await agent.callsForApplications.listApplications({
+        path: { callId },
+        query: { postId },
+        throwOnError: true,
+      });
+      listed.push(...data.items.map(({ closedOn, id, status }) => ({ closedOn, id, status })));
+    }
+    expect(listed).toEqual([
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Clos' } },
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Clos' } },
+    ]);
+  });
+
+  test('should show closed, as the list does, an application the nomination of its magistrat closed', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId },
+      throwOnError: true,
+    });
+    expect({ closedOn: data.closedOn, status: data.status }).toEqual({
+      closedOn: { day: 5, month: 12, year: 2026 },
+      status: { id: 'CLOSED', label: 'Clos' },
+    });
+  });
+
+  test('should reopen a closed application when LOLFI corrects the nomination of its magistrat', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    lolfi,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const name = { firstName: 'EMILE', lastName: 'ZOLA' };
+    const [nominated] = await knownMagistrats({ ...name, nominationDate: '05/12/2026' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    });
+    const statusOfApplication = async () => {
+      const { data } = await agent.callsForApplications.listApplications({
+        path: { callId },
+        query: { postId: 'TJ  GRASSE' },
+        throwOnError: true,
+      });
+      return data.items[0]?.status.id;
+    };
+
+    const before = await statusOfApplication();
+    const position = {
+      function: seed.functions.PR,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['CA  LYON'],
+    };
+    await lolfi.ingest([
+      {
+        candidates: [
+          {
+            ...name,
+            id: Number(nominated.externalId),
+            nominationDate: '01/12/2026',
+            position,
+            targetPosition: position,
+          },
+        ],
+        createdAt: '22/04/2026',
+      },
+    ]);
+
+    expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
   test('should list the posts of a specific call with their applications, then a court removed from the call since', async ({
@@ -320,16 +455,23 @@ test.describe('Applications E2E', () => {
       type: 'SPECIFIC' as const,
     };
     const callId = await publishedCall(form);
-    const [zola, abel, martin] = await knownMagistrats(
+    const [zola, abel, martin, nominated] = await knownMagistrats(
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ANNE', lastName: 'ABEL' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
     );
     const withdrawn = crypto.randomUUID();
     await sendApplication({
       applicationId: crypto.randomUUID(),
       callForApplications: { id: callId },
       magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
@@ -363,7 +505,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items).toEqual([
-      // the withdrawn application of ABEL is not counted
+      // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
       { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
       { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
       { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },

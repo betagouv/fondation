@@ -2,12 +2,14 @@ import { DateOnly } from '../../../utils/date-only';
 
 import {
   Application,
+  ApplicationClosed,
   ApplicationMismatch,
   ApplicationReceived,
   type ApplicationReception,
   ApplicationReplaced,
   ApplicationWithdrawn,
   type CallForCandidates,
+  closedOn,
   DeadlinePassed,
   MissingAttachment,
   type SentApplication,
@@ -210,7 +212,9 @@ describe('Application', () => {
       callId: 'call-1',
       changedAt: new Date('2026-12-04T09:00:00.500+01:00'),
       magistratId: 'magistrat-1',
+      magistratNominatedOn: null,
       status: 'SUBMITTED',
+      submittedAt: new Date('2026-12-03T10:15:00+01:00'),
       target: { id: 'TJ  LYON', type: 'COURT' },
     };
 
@@ -297,6 +301,114 @@ describe('Application', () => {
       };
 
       expect(received(sending, {}, STORED)).toEqual([]);
+    });
+
+    describe('once its magistrat is nominated', () => {
+      const withdrawal: SentApplication = {
+        ...DEPOSIT,
+        changedAt: new Date('2026-12-11T08:00:00+01:00'),
+        status: 'WITHDRAWN',
+      };
+
+      it('refuses its withdrawal when the nomination falls after the day of its deposit', () => {
+        const closed = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
+
+        expect(() => received(withdrawal, {}, closed)).toThrow(ApplicationClosed);
+      });
+
+      it('judges it on the deposit Fondation has, not on the one the withdrawal carries', () => {
+        const closed = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
+        const redated = { ...withdrawal, submittedAt: new Date('2026-12-11T08:00:00+01:00') };
+
+        expect(() => received(redated, {}, closed)).toThrow(ApplicationClosed);
+      });
+
+      it.each<[string, Partial<StoredApplication>]>([
+        ['the day of its deposit', { magistratNominatedOn: new DateOnly(2026, 12, 3) }],
+        ['before its deposit', { magistratNominatedOn: new DateOnly(2026, 11, 2) }],
+        ['never', { magistratNominatedOn: null }],
+        [
+          'the day of its deposit in Paris, though the day after in UTC',
+          {
+            magistratNominatedOn: new DateOnly(2026, 12, 3),
+            submittedAt: new Date('2026-12-02T23:30:00Z'),
+          },
+        ],
+      ])('stores its withdrawal when the nomination falls %s', (_, nomination) => {
+        const [message] = received(withdrawal, {}, { ...STORED, ...nomination });
+
+        expect(message?.application.status).toBe('WITHDRAWN');
+      });
+
+      it.each([
+        ['before the nomination, though resent after it', '2026-12-09T18:00:00+01:00'],
+        ['the day of the nomination', '2026-12-10T08:00:00+01:00'],
+        ['the day of the nomination in Paris, though the day before in UTC', '2026-12-09T23:30:00Z'],
+      ])('stores a withdrawal made %s', (_, changedAt) => {
+        const closed = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
+
+        const [message] = received({ ...withdrawal, changedAt: new Date(changedAt) }, {}, closed);
+
+        expect(message?.application.status).toBe('WITHDRAWN');
+      });
+
+      describe('on a day still to come when the extraction is imported', () => {
+        // deposited on December 3, nominated on December 20 by the extraction imported on December 8
+        const nominated: StoredApplication = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 20) };
+
+        it.each([
+          ['open on a day before the nomination', new DateOnly(2026, 12, 10), null],
+          ['open on the day of the nomination', new DateOnly(2026, 12, 20), null],
+          [
+            'closed from the day after the nomination',
+            new DateOnly(2026, 12, 21),
+            new DateOnly(2026, 12, 20),
+          ],
+        ])('keeps it %s', (_, on, closed) => {
+          expect(closedOn(nominated, nominated.magistratNominatedOn, on)).toEqual(closed);
+        });
+
+        it('stores a withdrawal made before the nomination', () => {
+          const before = { ...withdrawal, changedAt: new Date('2026-12-10T08:00:00+01:00') };
+
+          const [message] = received(before, {}, nominated);
+
+          expect(message?.application.status).toBe('WITHDRAWN');
+        });
+
+        it('refuses a withdrawal made the day after the nomination', () => {
+          const after = { ...withdrawal, changedAt: new Date('2026-12-21T08:00:00+01:00') };
+
+          expect(() => received(after, {}, nominated)).toThrow(ApplicationClosed);
+        });
+      });
+
+      describe('after the day of its deposit', () => {
+        const closed: StoredApplication = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
+
+        it('ignores an older withdrawal, before checking it', () => {
+          const older = { ...withdrawal, changedAt: new Date('2026-12-04T09:00:00+01:00') };
+
+          expect(received(older, {}, closed)).toEqual([]);
+        });
+
+        it('refuses a withdrawal naming another post as a mismatch, before checking it', () => {
+          expect(() => received({ ...withdrawal, targetId: 'CA  RENNES' }, {}, closed)).toThrow(
+            ApplicationMismatch,
+          );
+        });
+
+        it('stores a change: the application stays closed', () => {
+          const change = { ...DEPOSIT, changedAt: new Date('2026-12-11T08:00:00+01:00') };
+
+          const [message] = received(change, {}, closed);
+
+          expect(message).toBeInstanceOf(ApplicationReplaced);
+          expect(
+            closedOn(message!.application, closed.magistratNominatedOn, new DateOnly(2026, 12, 11)),
+          ).toEqual(closed.magistratNominatedOn);
+        });
+      });
     });
 
     describe('once withdrawn', () => {
