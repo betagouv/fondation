@@ -59,6 +59,7 @@ test.describe('Applications E2E', () => {
     });
     expect(data).toEqual({
       attachment: { name: 'Curriculum vitæ.pdf' },
+      closedOn: null,
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: { name: 'ZOLA Emile' },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -348,6 +349,39 @@ test.describe('Applications E2E', () => {
       { closedOn: { day: 10, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Clos' } },
       { closedOn: { day: 10, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Clos' } },
     ]);
+  });
+
+  test('should show closed, as the list does, an application the nomination of its magistrat closed', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '10/12/2026' });
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId },
+      throwOnError: true,
+    });
+    expect({ closedOn: data.closedOn, status: data.status }).toEqual({
+      closedOn: { day: 5, month: 12, year: 2026 },
+      status: { id: 'CLOSED', label: 'Clos' },
+    });
   });
 
   test('should reopen a closed application when LOLFI corrects the nomination of its magistrat', async ({

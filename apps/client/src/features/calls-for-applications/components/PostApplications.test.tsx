@@ -64,6 +64,7 @@ function foundApplication() {
   return vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
     data: {
       attachment: null,
+      closedOn: null,
       contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
       magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
       magistratStatus: ACTIVE.magistratStatus,

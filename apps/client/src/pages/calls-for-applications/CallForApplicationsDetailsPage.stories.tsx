@@ -234,6 +234,7 @@ const FOUND_APPLICATIONS = {
     submittedOn: { day: 2, month: 12, year: 2026 },
     modifiedOn: { day: 4, month: 12, year: 2026 },
     withdrawnOn: null,
+    closedOn: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
     spouse: { profession: 'Avocate', workplace: 'Barreau de Toulouse' },
     relatedMagistrats: [
@@ -258,7 +259,22 @@ const FOUND_APPLICATIONS = {
     submittedOn: { day: 1, month: 12, year: 2026 },
     modifiedOn: null,
     withdrawnOn: { day: 3, month: 12, year: 2026 },
+    closedOn: null,
     contact: { email: 'paul.martin@example.fr', phone: '+33 5 61 00 00 00' },
+    spouse: null,
+    relatedMagistrats: [],
+    priorProfession: null,
+    attachment: null,
+  },
+  CLOSED: {
+    magistrat: { name: 'LEFEBVRE Antoine' },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    status: { id: 'CLOSED', label: 'Clos' },
+    submittedOn: { day: 1, month: 12, year: 2026 },
+    modifiedOn: null,
+    withdrawnOn: null,
+    closedOn: { day: 5, month: 12, year: 2026 },
+    contact: { email: 'antoine.lefebvre@example.fr', phone: '06 98 76 54 32' },
     spouse: null,
     relatedMagistrats: [],
     priorProfession: null,
@@ -318,8 +334,8 @@ const meta = {
     application: {
       control: 'inline-radio',
       description:
-        'La candidature ouverte par « Voir la candidature », la même quelle que soit la ligne : complète et modifiée depuis son dépôt, retirée sans rien de déclaré, ou introuvable.',
-      options: ['COMPLETE', 'NOTHING_DECLARED', 'NOT_FOUND'],
+        'La candidature ouverte par « Voir la candidature », la même quelle que soit la ligne : complète et modifiée depuis son dépôt, retirée sans rien de déclaré, close par la nomination du magistrat, ou introuvable.',
+      options: ['COMPLETE', 'NOTHING_DECLARED', 'CLOSED', 'NOT_FOUND'],
     },
     applications: {
       control: 'inline-radio',

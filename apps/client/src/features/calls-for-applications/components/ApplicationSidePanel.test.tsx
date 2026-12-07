@@ -26,6 +26,7 @@ const COMPLETE: FoundApplicationDto = {
   submittedOn: { day: 2, month: 12, year: 2026 },
   modifiedOn: null,
   withdrawnOn: null,
+  closedOn: null,
   contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
   spouse: { profession: 'Avocate', workplace: 'Barreau de Nice' },
   relatedMagistrats: [
@@ -89,7 +90,7 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Greffière')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
-    expect(screen.queryByText(/Modifiée le|Retirée le/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Modifiée le|Retirée le|Close le/)).not.toBeInTheDocument();
   });
 
   it('says each section the magistrat left empty', async () => {
@@ -119,6 +120,18 @@ describe('ApplicationSidePanel', () => {
     expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
     expect(screen.getByText('Modifiée le 04/12/2026')).toBeInTheDocument();
     expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
+  });
+
+  it('gives the day an application was closed, the panel opening from a link without the table', async () => {
+    application({
+      ...COMPLETE,
+      closedOn: { day: 5, month: 12, year: 2026 },
+      status: { id: 'CLOSED', label: 'Clos' },
+    });
+    renderPanel();
+
+    expect(await screen.findByText('Clos')).toBeInTheDocument();
+    expect(screen.getByText('Close le 05/12/2026')).toBeInTheDocument();
   });
 
   it('downloads the attachment under the name the server sends, a newer version having replaced it since the panel opened', async () => {
