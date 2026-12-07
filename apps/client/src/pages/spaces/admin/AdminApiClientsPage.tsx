@@ -1,5 +1,6 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
 import Button from '@codegouvfr/react-dsfr/Button';
+import Tag from '@codegouvfr/react-dsfr/Tag';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -202,18 +203,15 @@ function useApiClientColumns(onOpen: OpenModal) {
       }),
       h.display({
         cell: ({ row }) => (
-          <ul className="fr-text--sm">
-            {row.original.scopes.map(({ limitPerMinute, scope }) => (
+          <ul className="fr-tags-group fr-tags-group--sm -mb-2">
+            {row.original.scopes.map(({ scope }) => (
               <li key={scope.id}>
-                <FormattedMessage
-                  defaultMessage="{route} ({limit} par minute)"
-                  values={{ limit: limitPerMinute, route: scope.label }}
-                />
+                <Tag small>{scope.shortLabel}</Tag>
               </li>
             ))}
           </ul>
         ),
-        header: formatMessage({ defaultMessage: 'Routes' }),
+        header: formatMessage({ defaultMessage: 'Accès' }),
         id: 'scopes',
         size: 300,
       }),

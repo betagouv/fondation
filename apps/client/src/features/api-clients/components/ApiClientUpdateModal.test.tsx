@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,11 +12,21 @@ import { ApiClientUpdateModal } from './ApiClientUpdateModal';
 
 const updateApiClient = vi.spyOn($api.apiClients, 'updateApiClient');
 
-const SCOPE = {
+const SCOPE: ListedApiClientsDto['scopes'][number] = {
   defaultLimitPerMinute: 20,
   id: 'magistrats:identification',
   label: 'Identifier un magistrat par son adresse professionnelle',
-} as const;
+  routes: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+  shortLabel: 'Identification',
+};
+
+const CALLS_SCOPE: ListedApiClientsDto['scopes'][number] = {
+  defaultLimitPerMinute: 60,
+  id: 'calls-for-applications:read',
+  label: 'Lire les appels à candidatures publiés',
+  routes: [{ method: 'GET', path: '/api/public/v1/calls-for-applications' }],
+  shortLabel: 'Appels à candidatures',
+};
 
 const CLIENT: ListedApiClientsDto['items'][number] = {
   allowedIps: [{ ip: '203.0.113.7' }],
@@ -28,7 +38,7 @@ const CLIENT: ListedApiClientsDto['items'][number] = {
   id: '0b3c6f9e-6a1d-4f53-9a2e-5c8f1d2b7a41',
   lastTokenIssuedAt: null,
   name: 'Site du CSM',
-  scopes: [{ limitPerMinute: 20, scope: SCOPE }],
+  scopes: [{ limitPerMinute: 20, scope: { id: SCOPE.id, shortLabel: SCOPE.shortLabel } }],
   status: { value: 'ACTIVE' },
 };
 
@@ -43,7 +53,7 @@ const renderModal = () =>
             onClose={vi.fn()}
             onClosed={vi.fn()}
             open
-            scopes={[SCOPE]}
+            scopes={[SCOPE, CALLS_SCOPE]}
           />
         </ConfirmModalProvider>
       </IntlProvider>
@@ -61,13 +71,25 @@ describe('ApiClientUpdateModal', () => {
     expect(updateApiClient).not.toHaveBeenCalled();
   });
 
-  it('asks before closing every route, which leaves the client nothing to call', async () => {
+  it('asks before taking every scope away, which leaves the client nothing to call', async () => {
     renderModal();
 
-    await userEvent.click(screen.getByRole('checkbox', { name: SCOPE.label }));
+    await userEvent.click(screen.getByRole('checkbox', { name: new RegExp(SCOPE.label) }));
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    expect(await screen.findByText('Retirer toutes les routes de « Site du CSM » ?')).toBeVisible();
+    expect(await screen.findByText('Retirer tous les accès de « Site du CSM » ?')).toBeVisible();
     expect(updateApiClient).not.toHaveBeenCalled();
+  });
+
+  it('shows the limit of a scope right under its checkbox once checked, at the default of the scope', async () => {
+    renderModal();
+
+    const checkbox = screen.getByRole('checkbox', { name: /Lire les appels à candidatures publiés/ });
+    await userEvent.click(checkbox);
+
+    const scope = checkbox.closest<HTMLElement>('.fr-fieldset__element');
+    expect(
+      within(scope!).getByRole('spinbutton', { name: /Appels par minute, Appels à candidatures/ }),
+    ).toHaveValue(60);
   });
 });

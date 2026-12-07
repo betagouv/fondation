@@ -17,17 +17,32 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
     defaultLimitPerMinute: 20,
     id: 'magistrats:identification',
     label: 'Identifier un magistrat par son adresse professionnelle',
+    routes: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+    shortLabel: 'Identification',
   },
-  { defaultLimitPerMinute: 300, id: 'magistrats:status', label: "Relire le statut d'un magistrat" },
+  {
+    defaultLimitPerMinute: 300,
+    id: 'magistrats:status',
+    label: "Relire le statut d'un magistrat",
+    routes: [{ method: 'GET', path: '/api/public/v1/magistrats/{magistratId}/status' }],
+    shortLabel: 'Statut',
+  },
   {
     defaultLimitPerMinute: 60,
     id: 'calls-for-applications:read',
     label: 'Lire les appels à candidatures publiés',
+    routes: [{ method: 'GET', path: '/api/public/v1/calls-for-applications' }],
+    shortLabel: 'Appels à candidatures',
   },
   {
     defaultLimitPerMinute: 60,
     id: 'applications:write',
     label: 'Envoyer les candidatures déposées sur le site',
+    routes: [
+      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+      { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
+    ],
+    shortLabel: 'Candidatures',
   },
 ];
 
@@ -43,10 +58,13 @@ const CLIENTS: ListedApiClientsDto['items'] = [
     lastTokenIssuedAt: '2026-11-23T08:45:00.000Z',
     name: 'Site du CSM',
     scopes: [
-      { limitPerMinute: 20, scope: SCOPES[0]! },
-      { limitPerMinute: 300, scope: SCOPES[1]! },
-      { limitPerMinute: 60, scope: SCOPES[2]! },
-      { limitPerMinute: 60, scope: SCOPES[3]! },
+      { limitPerMinute: 20, scope: { id: 'magistrats:identification', shortLabel: 'Identification' } },
+      { limitPerMinute: 300, scope: { id: 'magistrats:status', shortLabel: 'Statut' } },
+      {
+        limitPerMinute: 60,
+        scope: { id: 'calls-for-applications:read', shortLabel: 'Appels à candidatures' },
+      },
+      { limitPerMinute: 60, scope: { id: 'applications:write', shortLabel: 'Candidatures' } },
     ],
     status: { value: 'ACTIVE' },
   },
@@ -60,7 +78,9 @@ const CLIENTS: ListedApiClientsDto['items'] = [
     id: '7e2a9c14-3b8f-4d6a-8c1e-2f5b9a0d3e77',
     lastTokenIssuedAt: '2026-11-22T17:10:00.000Z',
     name: 'Recette du site du CSM',
-    scopes: [{ limitPerMinute: 20, scope: SCOPES[0]! }],
+    scopes: [
+      { limitPerMinute: 20, scope: { id: 'magistrats:identification', shortLabel: 'Identification' } },
+    ],
     status: { until: '2026-11-30T09:00:00.000Z', value: 'ROTATING' },
   },
   {
@@ -86,7 +106,7 @@ const CHANGES: ListedApiClientChangesDto['items'] = [
     previousSecretValidUntil: '2026-11-30T09:15:00.000Z',
   },
   {
-    change: { id: 'UPDATED', label: 'Modification des IP, des routes ou des limites' },
+    change: { id: 'UPDATED', label: 'Modification des IP, des accès ou des limites' },
     changedAt: '2026-11-23T08:30:00.000Z',
     previousSecretValidUntil: null,
     changedBy: { id: 'b6f0c2a4-1d3e-4f5a-9b7c-8d2e1f0a3c55', name: 'Alice ADMIN' },

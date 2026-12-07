@@ -112,7 +112,7 @@ test.describe('api clients', () => {
     });
   });
 
-  test('should list a client created from the administration with the date of its last token', async ({
+  test('should list a client created from the administration with its scopes and the date of its last token', async ({
     baseUrl,
     expect,
     teamMember,
@@ -129,9 +129,43 @@ test.describe('api clients', () => {
 
     const { data: listed } = await teamMember.apiClients.listApiClients({ throwOnError: true });
 
-    expect(listed.items.find(({ id }) => id === created.id)).toMatchObject({
-      lastTokenIssuedAt: expect.any(String),
-      status: { value: 'ACTIVE' },
+    expect(listed.items.find(({ id }) => id === created.id)).toEqual(
+      expect.objectContaining({
+        lastTokenIssuedAt: expect.any(String),
+        scopes: [{ limitPerMinute: 20, scope: { id: 'magistrats:identification', shortLabel: 'Identification' } }],
+        status: { value: 'ACTIVE' },
+      }),
+    );
+  });
+
+  test('should list a scope still held by a client once removed from the API, named by its id', async ({
+    apiClients,
+    expect,
+    sql,
+    teamMember,
+  }) => {
+    const { id } = await apiClients.register();
+    await sql`
+      insert into identity_and_access_context.api_client_scopes (client_id, scope, limit_per_minute)
+      values (${id}, 'removed:scope', 20)`;
+
+    const { data } = await teamMember.apiClients.listApiClients({ throwOnError: true });
+
+    expect(data.items.find((client) => client.id === id)?.scopes).toContainEqual({
+      limitPerMinute: 20,
+      scope: { id: 'removed:scope', shortLabel: 'removed:scope' },
+    });
+  });
+
+  test('should list the routes each scope opens, read on the handlers of the API', async ({ expect, teamMember }) => {
+    const { data } = await teamMember.apiClients.listApiClients({ throwOnError: true });
+
+    expect({
+      identification: data.scopes.find(({ id }) => id === 'magistrats:identification')?.routes,
+      scopesWithoutRoute: data.scopes.filter(({ routes }) => routes.length === 0).map(({ id }) => id),
+    }).toEqual({
+      identification: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+      scopesWithoutRoute: [],
     });
   });
 
