@@ -38,7 +38,7 @@ const CLIENT: ListedApiClientsDto['items'][number] = {
   id: '0b3c6f9e-6a1d-4f53-9a2e-5c8f1d2b7a41',
   lastTokenIssuedAt: null,
   name: 'Site du CSM',
-  scopes: [{ limitPerMinute: 20, scope: SCOPE }],
+  scopes: [{ limitPerMinute: 20, scope: { id: SCOPE.id, shortLabel: SCOPE.shortLabel } }],
   status: { value: 'ACTIVE' },
 };
 

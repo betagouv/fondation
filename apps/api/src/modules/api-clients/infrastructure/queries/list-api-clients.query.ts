@@ -31,9 +31,9 @@ const SCOPE_LABELS = {
   'magistrats:status': { label: "Relire le statut d'un magistrat", shortLabel: 'Statut' },
 } as const satisfies Record<ApiScope, { label: string; shortLabel: string }>;
 
-/** A scope stored before its routes were removed keeps its name for labels */
-function labeledScope(scope: string): { id: string; label: string; shortLabel: string } {
-  return { id: scope, ...(SCOPE_LABELS[scope as ApiScope] ?? { label: scope, shortLabel: scope }) };
+/** A scope stored before its routes were removed keeps its id as short label */
+function listedScope(scope: string): z.infer<typeof ListedScopeSchema> {
+  return { id: scope, shortLabel: SCOPE_LABELS[scope as ApiScope]?.shortLabel ?? scope };
 }
 
 function servedStatus(status: ApiClientStatus): ListedApiClientsDto['items'][number]['status'] {
@@ -72,7 +72,7 @@ export class ListApiClientsQuery {
           authLimitPerMinute: client.authLimitPerMinute,
           scopes: stored.scopes.map(({ limitPerMinute, scope }) => ({
             limitPerMinute,
-            scope: labeledScope(scope),
+            scope: listedScope(scope),
           })),
           status: servedStatus(client.status(query.now)),
           lastTokenIssuedAt: lastTokenIssuedAt?.toISOString() ?? null,
@@ -94,9 +94,9 @@ export class ListApiClientsQuery {
   }
 }
 
-const LabeledScopeSchema = z.object({
+/** A scope held by a client, which the catalogue below extends */
+const ListedScopeSchema = z.object({
   id: z.string(),
-  label: z.string(),
   shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
 });
 
@@ -108,7 +108,7 @@ export class ListedApiClientsDto extends createZodDto(
         name: z.string(),
         allowedIps: z.array(z.object({ ip: z.string() })),
         authLimitPerMinute: z.number().int(),
-        scopes: z.array(z.object({ limitPerMinute: z.number(), scope: LabeledScopeSchema })),
+        scopes: z.array(z.object({ limitPerMinute: z.number(), scope: ListedScopeSchema })),
         status: z.discriminatedUnion('value', [
           z.object({ value: z.literal('ACTIVE') }),
           z.object({
@@ -129,7 +129,7 @@ export class ListedApiClientsDto extends createZodDto(
         z.object({
           id: z.enum(API_SCOPES),
           label: z.string(),
-          shortLabel: z.string(),
+          shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
           defaultLimitPerMinute: z
             .number()
             .int()

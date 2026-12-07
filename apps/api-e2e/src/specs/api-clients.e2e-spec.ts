@@ -112,7 +112,7 @@ test.describe('api clients', () => {
     });
   });
 
-  test('should list a client created from the administration with the date of its last token', async ({
+  test('should list a client created from the administration with its scopes and the date of its last token', async ({
     baseUrl,
     expect,
     teamMember,
@@ -129,10 +129,13 @@ test.describe('api clients', () => {
 
     const { data: listed } = await teamMember.apiClients.listApiClients({ throwOnError: true });
 
-    expect(listed.items.find(({ id }) => id === created.id)).toMatchObject({
-      lastTokenIssuedAt: expect.any(String),
-      status: { value: 'ACTIVE' },
-    });
+    expect(listed.items.find(({ id }) => id === created.id)).toEqual(
+      expect.objectContaining({
+        lastTokenIssuedAt: expect.any(String),
+        scopes: [{ limitPerMinute: 20, scope: { id: 'magistrats:identification', shortLabel: 'Identification' } }],
+        status: { value: 'ACTIVE' },
+      }),
+    );
   });
 
   test('should list the routes each scope opens, read on the handlers of the API', async ({ expect, teamMember }) => {
