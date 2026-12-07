@@ -1,11 +1,14 @@
 import {
   type InfiniteData,
+  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
+import { isNotFound } from '@/utils/http-exception';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
@@ -56,6 +59,8 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
 
 // the posts and their applications sit under the details of their call: a change of its targets changes its posts
 const callsForApplicationsKeys = {
+  applicationOf: (callId: string, applicationId: string) =>
+    ['callsForApplications', 'details', callId, 'application', applicationId] as const,
   applicationsOf: (callId: string, postId: string) =>
     ['callsForApplications', 'details', callId, 'applications', postId] as const,
   details: () => ['callsForApplications', 'details'] as const,
@@ -159,6 +164,62 @@ export function usePostApplicationsQuery(props: { callId: string; postId: string
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: callsForApplicationsKeys.applicationsOf(callId, postId),
     select: selectPostApplications,
+  });
+}
+
+function applicationQuery(props: { applicationId: string; callId: string }) {
+  const { applicationId, callId } = props;
+  return queryOptions({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.findApplication({
+        path: { applicationId, callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.applicationOf(callId, applicationId),
+  });
+}
+
+export function useApplicationQuery(props: { applicationId: string; callId: string }) {
+  return useQuery(applicationQuery(props));
+}
+
+/** the API answers 404 to an attachment a newer version of the application removed as to a file lost in storage */
+export class ApplicationAttachmentRemovedError extends Error {}
+
+export function useDownloadApplicationAttachmentMutation() {
+  const queryClient = useQueryClient();
+
+  // the application reloaded tells which of the two a 404 is: a failed reload leaves the 404 to the support
+  async function isAttachmentRemoved(options: { applicationId: string; callId: string }) {
+    return queryClient.fetchQuery(applicationQuery(options)).then(
+      (application) => application.attachment === null,
+      () => false,
+    );
+  }
+
+  return useMutation({
+    mutationFn: async (options: { applicationId: string; callId: string; name: string }): Promise<void> => {
+      const { data, response } = await $api.callsForApplications
+        .findApplicationAttachment({
+          parseAs: 'blob',
+          path: { applicationId: options.applicationId, callId: options.callId },
+        })
+        .catch(async (error: unknown) => {
+          throw isNotFound(error) && (await isAttachmentRemoved(options))
+            ? new ApplicationAttachmentRemovedError()
+            : error;
+        });
+
+      // the name of the file sent, which a newer version of the application may have replaced since the panel opened
+      saveBlob(data as Blob, fileNameFromResponse(response, options.name));
+    },
+    // a new version of the application may have replaced or removed the attachment meanwhile
+    onSettled: (_data, _error, options) =>
+      queryClient.invalidateQueries({
+        queryKey: callsForApplicationsKeys.applicationOf(options.callId, options.applicationId),
+      }),
   });
 }
 

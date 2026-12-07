@@ -7,13 +7,8 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation-position.enum';
-import { APPLICATION_MAGISTRAT_STATUSES } from '../../domain/application';
-import {
-  APPLICATION_STATES,
-  applicationStateOf,
-  magistratStatusOf,
-  sortedApplications,
-} from '../../domain/listed-application';
+import { applicationStateOf, magistratStatusOf, sortedApplications } from '../../domain/listed-application';
+import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
 
 @Injectable()
 export class ListApplicationsQuery {
@@ -78,12 +73,11 @@ export class ListedApplicationsDto extends createPaginatedZodDto(
   z.object({
     id: z.uuid(),
     magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
-    /** whether the site checked that the magistrat was active when it deposited the application */
-    magistratStatus: z.object({ id: z.enum(APPLICATION_MAGISTRAT_STATUSES), label: z.string() }),
+    magistratStatus: applicationMagistratStatusSchema,
     /** the day of the last change of an active application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
     /** a withdrawn application stays listed, inactive */
-    status: z.object({ id: z.enum(APPLICATION_STATES), label: z.string() }),
+    status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,
     /** the day of the withdrawal of an inactive application, null for an active one */
     withdrawnOn: dateOnlyJsonSchema.nullable(),

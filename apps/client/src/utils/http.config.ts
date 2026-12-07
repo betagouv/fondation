@@ -15,7 +15,6 @@ export const LONG_RUNNING_ROUTES = [
   '/api/docs/v1/presentation-plans/{planId}/url',
   '/api/docs/v1/sessions/{sessionId}/agendas/{agendaId}',
   '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}',
-  '/api/files/v1/{fileUrlId}',
   '/api/observations/v1/export.xlsx',
   '/api/sessions/v2/{sessionId}/files.xlsx',
   '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx',
@@ -41,10 +40,19 @@ export const UPLOAD_ROUTES = [
   '/api/sessions/v2/{sessionId}/multiattachments',
 ] as const;
 
+/** the timeout also aborts the reading of the body: a large file takes minutes on a slow line */
+export const DOWNLOAD_ROUTES = [
+  '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment',
+  '/api/files/v1/{fileUrlId}',
+] as const;
+
 const LONG_RUNNING_PATTERNS = LONG_RUNNING_ROUTES.map(routeToPattern);
 const UPLOAD_PATTERNS = UPLOAD_ROUTES.map(routeToPattern);
+const DOWNLOAD_PATTERNS = DOWNLOAD_ROUTES.map(routeToPattern);
 // Node drops a request still arriving after 5 minutes (requestTimeout, left to its default by the API): to raise one, raise both
 const UPLOAD_TIMEOUT_MS = 5 * 60_000;
+// sized for the largest file served (100 MiB): a line of about 3 Mbit/s
+const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
 
 export function timeoutFor(init: string | URL | Request): number {
   const url = typeof init === 'string' ? init : init instanceof URL ? init.toString() : init.url;
@@ -53,6 +61,7 @@ export function timeoutFor(init: string | URL | Request): number {
   // the same route lists or removes attachments: only a writing carries a file
   const isWriting = init instanceof Request && ['PATCH', 'POST', 'PUT'].includes(init.method);
   if (isWriting && UPLOAD_PATTERNS.some((pattern) => pattern.test(url))) return UPLOAD_TIMEOUT_MS;
+  if (isQuery && DOWNLOAD_PATTERNS.some((pattern) => pattern.test(url))) return DOWNLOAD_TIMEOUT_MS;
 
   const isLongRunningUrl = LONG_RUNNING_PATTERNS.some((pattern) => pattern.test(url));
 

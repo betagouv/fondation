@@ -44,6 +44,21 @@ describe('fileNameFromResponse', () => {
     );
   });
 
+  it('reads the quoted name up to its closing quote, semicolons and escaped quotes included', () => {
+    expect(fileNameFromResponse(responseWith('attachment; filename="CV; lettre.pdf"'), 'repli.pdf')).toBe(
+      'CV; lettre.pdf',
+    );
+    expect(
+      fileNameFromResponse(responseWith('inline; filename="rapport \\"final\\".pdf"'), 'repli.pdf'),
+    ).toBe('rapport "final".pdf');
+  });
+
+  it('reads an unquoted name', () => {
+    expect(fileNameFromResponse(responseWith('attachment; filename=agenda.pdf; size=12'), 'repli.pdf')).toBe(
+      'agenda.pdf',
+    );
+  });
+
   it('prefers the extended name over the degraded quoted one', () => {
     const disposition = `attachment; filename="L'?uvre.pdf"; filename*=UTF-8''L%27%C5%93uvre.pdf`;
 

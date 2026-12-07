@@ -29,10 +29,12 @@ function decodedOrNull(value: string): string | null {
 
 export function fileNameFromResponse(response: Response | undefined, fallback: string): string {
   const disposition = response?.headers.get('content-disposition') ?? '';
-  const quoted = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+  // a quoted name may hold ; and escaped quotes (RFC 6266), as the API writes it
+  const quoted = /filename="((?:[^"\\]|\\.)*)"/i.exec(disposition)?.[1]?.replace(/\\(.)/g, '$1');
+  const token = /filename=([^";\s]+)/i.exec(disposition)?.[1];
 
-  return (encoded ? decodedOrNull(encoded) : null) ?? quoted ?? fallback;
+  return (encoded ? decodedOrNull(encoded) : null) ?? quoted ?? token ?? fallback;
 }
 
 export function saveBlob(blob: Blob, fileName: string): void {

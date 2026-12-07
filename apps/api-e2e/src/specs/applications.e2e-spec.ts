@@ -1,8 +1,207 @@
 import * as crypto from 'node:crypto';
 
-import { test } from '../fixtures.ts';
+import { sendAttachment, test } from '../fixtures.ts';
 
 test.describe('Applications E2E', () => {
+  test('should show the last version of an application of the call, with what the magistrat typed', async ({
+    agent,
+    apiClients,
+    baseUrl,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [zola] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA' });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const attachmentId = crypto.randomUUID();
+    await sendAttachment({
+      baseUrl,
+      body: Buffer.from('%PDF-1.7\n'),
+      id: attachmentId,
+      token: site.token,
+      type: 'application/pdf',
+    });
+    const applicationId = crypto.randomUUID();
+    const deposit = {
+      applicationId,
+      attachment: { id: attachmentId, name: 'CV.pdf' },
+      callForApplications: { id: callId },
+      contact: { email: 'emile.zola@exemple.fr', phone: '06 12 34 56 78' },
+      magistrat: { id: zola.id },
+      priorProfession: { endedOn: '2019-01-01', profession: 'Avocat', workplace: 'Barreau de Nice' },
+      relatedMagistrats: [
+        { firstName: 'Jeanne', lastName: 'ZOLA', relationship: 'Sœur' },
+        { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
+      ],
+      spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
+      submittedAt: '2026-12-03T15:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    };
+    await sendApplication(deposit);
+    await sendApplication({
+      ...deposit,
+      attachment: { id: attachmentId, name: 'Curriculum vitæ.pdf' },
+      changedAt: '2026-12-05T18:42:00+01:00',
+      contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
+    });
+
+    const { data } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId },
+      throwOnError: true,
+    });
+    expect(data).toEqual({
+      attachment: { name: 'Curriculum vitæ.pdf' },
+      contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
+      magistrat: { name: 'ZOLA Emile' },
+      magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+      modifiedOn: { day: 5, month: 12, year: 2026 },
+      priorProfession: {
+        endedOn: { day: 1, month: 1, year: 2019 },
+        profession: 'Avocat',
+        workplace: 'Barreau de Nice',
+      },
+      relatedMagistrats: [
+        { firstName: 'Jeanne', lastName: 'ZOLA', relationship: 'Sœur' },
+        { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
+      ],
+      spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
+      status: { id: 'ACTIVE', label: 'Actif' },
+      submittedOn: { day: 3, month: 12, year: 2026 },
+      withdrawnOn: null,
+    });
+  });
+
+  test('should show an application where the magistrat declared nothing, without spouse, prior profession nor attachment', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId },
+      throwOnError: true,
+    });
+    expect(data).toMatchObject({
+      attachment: null,
+      modifiedOn: null,
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
+    });
+  });
+
+  test('should not find an application through another call than its own', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const call = {
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC' as const,
+    };
+    const [callId, otherCallId] = [await publishedCall(call), await publishedCall(call)];
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { response } = await agent.callsForApplications.findApplication({
+      path: { applicationId, callId: otherCallId },
+    });
+    expect(response?.status).toBe(404);
+  });
+
+  test('should download the attachment of an application under the name this application gives it', async ({
+    agent,
+    apiClients,
+    baseUrl,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [zola, abel] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+    );
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const attachmentId = crypto.randomUUID();
+    const pdf = Buffer.from('%PDF-1.7\n%âãÏÓ\n', 'latin1');
+    await sendAttachment({ baseUrl, body: pdf, id: attachmentId, token: site.token, type: 'application/pdf' });
+    const [accented, withoutExtension] = [crypto.randomUUID(), crypto.randomUUID()];
+    const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
+    await sendApplication({
+      ...grasse,
+      applicationId: accented,
+      attachment: { id: attachmentId, name: 'Curriculum vitæ.pdf' },
+      magistrat: { id: zola.id },
+    });
+    // the same file, cited by another application under another name
+    await sendApplication({
+      ...grasse,
+      applicationId: withoutExtension,
+      attachment: { id: attachmentId, name: 'CV' },
+      magistrat: { id: abel.id },
+    });
+
+    const downloaded = [];
+    for (const applicationId of [accented, withoutExtension]) {
+      const { data, response } = await agent.callsForApplications.findApplicationAttachment({
+        parseAs: 'blob',
+        path: { applicationId, callId },
+        throwOnError: true,
+      });
+      downloaded.push({
+        content: Buffer.from(await data.arrayBuffer()).equals(pdf),
+        disposition: response.headers.get('content-disposition'),
+        type: response.headers.get('content-type'),
+      });
+    }
+    expect(downloaded).toEqual([
+      {
+        content: true,
+        disposition: `attachment; filename="Curriculum vitæ.pdf"; filename*=UTF-8''Curriculum%20vit%C3%A6.pdf`,
+        type: 'application/pdf',
+      },
+      { content: true, disposition: 'attachment; filename="CV"', type: 'application/pdf' },
+    ]);
+  });
+
   test('should list the applications of a post, the latest deposits first, withdrawn and changed ones dated', async ({
     agent,
     expect,
