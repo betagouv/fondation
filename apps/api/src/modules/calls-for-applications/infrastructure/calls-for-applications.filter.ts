@@ -26,6 +26,7 @@ import {
 } from '../domain/call-for-applications';
 import {
   AttachmentNotFound,
+  callForApplicationsAttachmentTypeOf,
   SignedDocumentChanged,
   SignedDocumentNotPdf,
   SignedDocumentRefused,
@@ -39,6 +40,8 @@ import {
   PastCallDocument,
   SignatoryRefused,
 } from '../domain/call-for-applications-document';
+
+const SIGNED_DOCUMENT_LABEL = callForApplicationsAttachmentTypeOf('SIGNED_DOCUMENT').label;
 
 @Injectable()
 export class CallsForApplicationsFilter implements NestInterceptor {
@@ -110,17 +113,16 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             });
           if (err instanceof SignedDocumentRefused)
             return new ConflictException({
-              validationError:
-                'La pièce "Appel à candidatures validé Pdt" se joint en un seul fichier à un appel qui a un document',
+              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" se joint en un seul fichier à un appel qui a un document`,
             });
           if (err instanceof SignedDocumentChanged)
             return new ConflictException({
               validationError:
-                'La version signée a changé entre-temps, rouvrez la fenêtre pour voir laquelle sera remplacée',
+                'La version signée a changé entre-temps : vérifiez celle qui sera remplacée, puis validez à nouveau',
             });
           if (err instanceof SignedDocumentNotPdf)
             return new BadRequestException({
-              validationError: 'La pièce "Appel à candidatures validé Pdt" doit être un PDF',
+              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" doit être un PDF`,
             });
           if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
             return new NotFoundException();

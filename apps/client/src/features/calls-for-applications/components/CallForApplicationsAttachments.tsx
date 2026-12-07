@@ -110,7 +110,7 @@ export function CallForApplicationsSignedDocument(props: { call: CallForApplicat
         <FormattedMessage defaultMessage="Version signée" />
       </p>
       <FileList aria-labelledby={titleId}>
-        <Attachment attachment={signed} call={props.call} />
+        <Attachment attachment={signed} call={props.call} signed />
       </FileList>
     </div>
   );
@@ -152,6 +152,8 @@ function PublishedCallNotice(props: { call: CallForApplications }) {
 function Attachment(props: {
   attachment: CallForApplicationsAttachment;
   call: CallForApplications;
+  /** its removal sends the document back from Validé Pdt to Validé SG */
+  signed?: boolean;
   typed?: boolean;
 }) {
   const { attachment, call } = props;
@@ -182,6 +184,14 @@ function Attachment(props: {
       content: (
         <>
           {call.changeNeedsConfirmation && <PublishedCallNotice call={call} />}
+          {props.signed && (
+            <p className="fr-mb-0">
+              <FormattedMessage
+                defaultMessage='La version signée "{name}" sera supprimée et le document ne sera plus "Validé Pdt".'
+                values={{ name: attachment.name }}
+              />
+            </p>
+          )}
           <p className="fr-mb-0">
             <FormattedMessage defaultMessage="Une fois supprimé, il sera impossible de le récupérer." />
           </p>

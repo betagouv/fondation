@@ -291,6 +291,35 @@ describe('CallForApplicationsDetailsPage', () => {
     );
   });
 
+  it('warns before removing the signed version that the document will no longer be Validé Pdt', async () => {
+    found();
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: {
+        items: [],
+        signedDocument: {
+          addedAt: '2026-12-05T16:40:00.000Z',
+          addedBy: null,
+          id: 'signed',
+          name: 'Appel signé.pdf',
+          size: 245_000,
+          type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+        },
+        types: [],
+      },
+    } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const signed = await screen.findByRole('list', { name: 'Version signée' });
+    await user.click(within(signed).getByRole('button', { name: 'Supprimer Appel signé.pdf' }));
+
+    expect(
+      await screen.findByText(
+        'La version signée "Appel signé.pdf" sera supprimée et le document ne sera plus "Validé Pdt".',
+      ),
+    ).toBeVisible();
+  });
+
   it('tells why the removal of an attachment is refused', async () => {
     found();
     annexAttached();

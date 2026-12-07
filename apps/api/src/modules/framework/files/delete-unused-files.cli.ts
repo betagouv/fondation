@@ -50,6 +50,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
               ],
             },
           },
+          attachedToCallsForApplications: { none: {} },
           attachedToNominationFiles: { none: {} },
           attachedToObservationMemberComments: { none: embedding },
           attachedToObservations: { none: {} },
