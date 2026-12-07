@@ -304,7 +304,14 @@
             "headers": {
               "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
             }
-          }
+          },
+          "503": {
+            "description": "Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait: 300", "schema": { "type": "integer" } }
+            }
+          },
+          "5XX": { "description": "An error of Fondation: download the document again later" }
         },
         "security": [{ "bearer": [] }],
         "tags": ["Calls for applications"]

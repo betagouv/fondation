@@ -8532,6 +8532,14 @@ export type FindPublishedCallForApplicationsDocumentErrors = {
      * Too many calls within the minute
      */
     429: unknown;
+    /**
+     * Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay
+     */
+    503: unknown;
+    /**
+     * An error of Fondation: download the document again later
+     */
+    '5XX': unknown;
 };
 
 export type FindPublishedCallForApplicationsDocumentResponses = {

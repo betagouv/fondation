@@ -1,5 +1,20 @@
-import { Controller, Get, Header, HttpStatus, Param, ParseUUIDPipe, StreamableFile } from '@nestjs/common';
-import { ApiNotFoundResponse, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Header,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  StreamableFile,
+  UseFilters,
+} from '@nestjs/common';
+import {
+  ApiNotFoundResponse,
+  ApiProduces,
+  ApiResponse,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 
 import * as time from '../../utils/time';
@@ -7,6 +22,10 @@ import { HasApiScope } from '../api-clients';
 import { FILE_MIME_TYPES } from '../framework/files';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
+import {
+  PublishedDocumentMissingFilter,
+  RETRY_AFTER_SECONDS,
+} from './infrastructure/published-document-missing.filter';
 import { ListedPublishedCallsForApplicationsDto } from './infrastructure/queries/list-published-calls-for-applications.query';
 
 // The site reads the list again every 5 minutes
@@ -39,6 +58,19 @@ export class CallsForApplicationsPublicController {
   @ApiNotFoundResponse({
     description: 'The call is not published, or the list no longer gives this document for it',
   })
+  @ApiServiceUnavailableResponse({
+    description:
+      'Fondation cannot read the file for now: the document stays in the list, download it again after ' +
+      'the `Retry-After` delay',
+    headers: {
+      'Retry-After': {
+        description: `Seconds to wait: ${RETRY_AFTER_SECONDS}`,
+        schema: { type: 'integer' },
+      },
+    },
+  })
+  @ApiResponse({ description: 'An error of Fondation: download the document again later', status: '5XX' })
+  @UseFilters(PublishedDocumentMissingFilter)
   findPublishedCallForApplicationsDocument(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
     @Param('documentId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))

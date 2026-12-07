@@ -189,6 +189,25 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
+    'should tell the site to retry later, without caching, when the template is missing from the storage',
+    async ({ callWithValidatedDocument, download, expect, listPublished, sql }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      const { data } = await listPublished();
+      const [template] = data.items.find((item) => item.id === id)?.documents ?? [];
+      // the e2e reach the database, not the storage: a path nothing was stored at stands for a lost object
+      await sql`update files_context.files set path = array['lost', ${template?.id ?? ''}] where id = ${template?.id ?? ''}`;
+
+      const response = await download(template?.url ?? '');
+
+      expect({
+        cache: response.headers.get('cache-control'),
+        retryAfter: response.headers.get('retry-after'),
+        status: response.status,
+      }).toEqual({ cache: 'no-store', retryAfter: '300', status: 503 });
+    },
+  );
+
+  publicTest(
     'should not let download the template of a call under another call',
     async ({ callWithValidatedDocument, download, expect, listPublished }) => {
       const id = await callWithValidatedDocument(generalCall);
