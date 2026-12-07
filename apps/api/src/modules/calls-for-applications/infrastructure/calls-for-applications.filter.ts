@@ -18,11 +18,13 @@ import {
   MissingTargetPosition,
   PrecisionRequired,
   PublishedCallLocked,
+  SignedDocumentLocked,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
   ValidatedDocumentLocked,
 } from '../domain/call-for-applications';
+import { AttachmentNotFound, SignedDocumentRefused } from '../domain/call-for-applications-attachments';
 import {
   DocumentAlreadyGenerated,
   DocumentChangedWhileValidated,
@@ -96,7 +98,18 @@ export class CallsForApplicationsFilter implements NestInterceptor {
               validationError:
                 'Seul un appel de la Cour de cassation peut être signé par le président suppléant',
             });
-          if (err instanceof MissingDocument) return new NotFoundException();
+          if (err instanceof SignedDocumentLocked)
+            return new ConflictException({
+              validationError:
+                "Le document est signé. Retirez sa version signée avant de modifier ce qu'il imprime",
+            });
+          if (err instanceof SignedDocumentRefused)
+            return new ConflictException({
+              validationError:
+                'La pièce "Appel à candidatures validé Pdt" s\'ajoute une seule fois sur un document validé par le SG',
+            });
+          if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
+            return new NotFoundException();
 
           return err;
         }),

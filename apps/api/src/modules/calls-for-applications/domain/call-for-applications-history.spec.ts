@@ -60,6 +60,8 @@ describe('callForApplicationsHistoryChangesOf', () => {
       { change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' },
       "modifié l'adaptation aux lignes directrices de gestion sur la durée d'affectation du poste actuel",
     ],
+    [{ change: 'ADDED', field: 'ATTACHMENT' }, 'ajouté une pièce jointe'],
+    [{ change: 'REMOVED', field: 'DOCUMENT_SIGNED' }, "retiré l'appel à candidatures validé Pdt"],
   ] as const)('reads %j as %s', (field, sentence) => {
     expect(sentenceOf(field)).toBe(sentence);
   });
@@ -237,6 +239,12 @@ describe('lastUpdateOf', () => {
   it('gives the change of the document that moved the dates of the call', () => {
     const document = { action: 'DOCUMENT_UPDATED', fields: [{ field: 'DEADLINE' }] } as const;
     expect(lastUpdateOf([document, UPDATED])).toBe(document);
+  });
+
+  it('gives the attachment of a file but not that of the signed document', () => {
+    const attached = { action: 'UPDATED', fields: [{ field: 'ATTACHMENT' }] } as const;
+    const signed = { action: 'UPDATED', fields: [{ field: 'DOCUMENT_SIGNED' }] } as const;
+    expect(lastUpdateOf([signed, attached, UPDATED])).toBe(attached);
   });
 
   it('gives nothing for a call only created', () => {

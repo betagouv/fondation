@@ -5,13 +5,14 @@ import { generatePath, Link, Navigate, useParams } from 'react-router';
 
 import { CallForApplicationsDocumentBreadcrumb } from '@/features/calls-for-applications/components/CallForApplicationsDocumentBreadcrumb';
 import { CallForApplicationsDocumentModal } from '@/features/calls-for-applications/components/CallForApplicationsDocumentModal';
+import { CallForApplicationsDocumentSignedBanner } from '@/features/calls-for-applications/components/CallForApplicationsDocumentSignedBanner';
 import { CallForApplicationsRecipientsModal } from '@/features/calls-for-applications/components/CallForApplicationsRecipientsModal';
 import { DocumentScreen } from '@/features/documents/components/DocumentScreen';
 import { DocumentViewer } from '@/features/documents/components/DocumentViewer';
 import { DocumentDraftBanner } from '@/pages/documents/DocumentDraftBanner';
 import { DocumentValidatedBanner } from '@/pages/documents/DocumentValidatedBanner';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
-import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
+import { FROM_PARENT, useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
 import { AlertBanner, AlertBannerAction } from '@/shared/ui/alert-banner';
 import { useToasts } from '@/shared/ui/toast';
 import { isNotFound } from '@/utils/http-exception';
@@ -108,6 +109,7 @@ export function CallForApplicationsDocumentPage() {
                 <Button
                   className="min-h-9! py-1.5!"
                   linkProps={{
+                    state: FROM_PARENT,
                     to: generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT, { callId }),
                   }}
                   priority="secondary"
@@ -184,6 +186,9 @@ export function CallForApplicationsDocumentPage() {
             )}
             {data?.status.id === 'VALIDATED' && (
               <DocumentValidatedBanner kind="callForApplications" validation={data.trace.validated} />
+            )}
+            {data?.status.id === 'SIGNED' && (
+              <CallForApplicationsDocumentSignedBanner callId={callId} validation={data.trace.validated} />
             )}
             {data?.isOutdated && (
               <AlertBanner

@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -19,9 +20,16 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
+import z from 'zod';
 
 import { DateOnly } from '../../utils/date-only';
-import { FILE_MIME_TYPES } from '../framework/files';
+import {
+  FILE_EXTENSIONS,
+  FILE_MIME_TYPES,
+  type Multipart,
+  RenameAttachmentDto,
+  UseMultipartBody,
+} from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
@@ -29,6 +37,7 @@ import { CallsForApplicationsService } from './calls-for-applications.service';
 import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
+  AddCallForApplicationsAttachmentsDto,
   ChangeCallForApplicationsDocumentRecipientsDto,
   CreateCallForApplicationsDto,
   CreatedCallForApplicationsDto,
@@ -44,8 +53,10 @@ import { FoundCallForApplicationsDocumentDto } from './infrastructure/queries/fi
 import { FoundCallForApplicationsFormDto } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FoundCallForApplicationsDto } from './infrastructure/queries/find-call-for-applications.query';
 import { ListedApplicationsDto } from './infrastructure/queries/list-applications.query';
+import { ListedCallForApplicationsAttachmentsDto } from './infrastructure/queries/list-call-for-applications-attachments.query';
 import { ListedCallForApplicationsPostsDto } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListedCallsForApplicationsDto } from './infrastructure/queries/list-calls-for-applications.query';
+import { OpenedCallForApplicationsAttachmentDto } from './infrastructure/queries/open-call-for-applications-attachment.query';
 
 const ATTACHMENT_MIME_TYPES = APPLICATION_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]);
 
@@ -186,6 +197,76 @@ export class CallsForApplicationsController {
     applicationId: string,
   ): Promise<StreamableFile> {
     return this.callsForApplications.findApplicationAttachment({ applicationId, callId });
+  }
+
+  @Get('/:callId/attachments')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedCallForApplicationsAttachmentsDto })
+  listCallForApplicationsAttachments(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<ListedCallForApplicationsAttachmentsDto> {
+    return this.callsForApplications.listCallForApplicationsAttachments({ callId });
+  }
+
+  @Put('/:callId/attachments')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UseMultipartBody({
+    destination: ({ id, mimetype, request }) => {
+      // the pipes run after the upload: the call id is checked here before the file reaches the storage
+      const { callId } = request.params;
+      if (!z.guid().safeParse(callId).success) throw new BadRequestException();
+
+      return `calls-for-applications/${callId}/${id}.${FILE_EXTENSIONS[mimetype]}`;
+    },
+    schema: AddCallForApplicationsAttachmentsDto,
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async addCallForApplicationsAttachments(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Body() { files, form }: Multipart<typeof AddCallForApplicationsAttachmentsDto>,
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+  ): Promise<void> {
+    await this.callsForApplications.addCallForApplicationsAttachments({
+      actor,
+      callId,
+      files,
+      type: form.type,
+    });
+  }
+
+  /** @warning this is a mutation: it signs a URL */
+  @Get('/:callId/attachments/:fileId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: OpenedCallForApplicationsAttachmentDto })
+  openCallForApplicationsAttachment(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
+  ): Promise<OpenedCallForApplicationsAttachmentDto> {
+    return this.callsForApplications.openCallForApplicationsAttachment({ callId, fileId });
+  }
+
+  @Delete('/:callId/attachments/:fileId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeCallForApplicationsAttachment(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+  ): Promise<void> {
+    await this.callsForApplications.removeCallForApplicationsAttachment({ actor, callId, fileId });
+  }
+
+  @Patch('/:callId/attachments/:fileId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async renameCallForApplicationsAttachment(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+    @Body() { name }: RenameAttachmentDto,
+  ): Promise<void> {
+    await this.callsForApplications.renameCallForApplicationsAttachment({ actor, callId, fileId, name });
   }
 
   @Get('/:callId/posts')

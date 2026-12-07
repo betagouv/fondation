@@ -6,7 +6,7 @@ import type { CallForApplications } from '@queries/calls-for-applications.querie
 export function CallForApplicationsDocumentIcon(props: { document: CallForApplications['document'] }) {
   if (!props.document) return null;
 
-  const validated = props.document.status.id === 'VALIDATED';
+  const validated = props.document.status.id !== 'DRAFT';
   return (
     <Tooltip focusable label={props.document.summary}>
       <i

@@ -43,9 +43,11 @@ import {
   lastUpdateOf,
 } from '../../domain/call-for-applications-history';
 import type { callForApplicationsSchema } from '../call-for-applications.dto';
+import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
 export const CALL_SELECT = {
   _count: { select: { applications: true } },
+  attachments: SIGNED_DOCUMENT_SELECT,
   comment: true,
   createdOn: true,
   deadline: true,
@@ -139,7 +141,7 @@ function changedItemsOf(
 }
 
 /** the dates and the targets in the order the domain sorts and filters them */
-export function callOf({ _count, ...row }: CallRow) {
+export function callOf({ _count, attachments, ...row }: CallRow) {
   const courts = sortedCourts(
     row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
   );
@@ -150,7 +152,7 @@ export function callOf({ _count, ...row }: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {
-      status: documentStatusOf(row.document.pdfId),
+      status: documentStatusOf(row.document.pdfId, attachments),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     guidelinesAdaptedPositions: sortedByHierarchy(

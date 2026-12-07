@@ -2,6 +2,8 @@ import * as crypto from 'node:crypto';
 
 import { test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
+import { makeFile } from '../utils/files.ts';
+import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import { jurisdictions } from '../utils/seed.ts';
 
 /** the day in Paris, which the API gives as the creation date */
@@ -1337,6 +1339,228 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(document).toMatchObject({ isOutdated: true, status: { id: 'VALIDATED' } });
+  });
+
+  test('should list an annex attached to a call and open it', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(attachments).toEqual({
+      items: [
+        {
+          addedAt: expect.any(String),
+          addedBy: { id: agent['@user']!.id, name: expect.any(String) },
+          id: expect.any(String),
+          name: 'Fiche de poste.pdf',
+          size: expect.any(Number),
+          type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+        },
+      ],
+      signedDocument: null,
+      types: [
+        { multiple: true, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
+        { multiple: true, type: { id: 'OTHER', label: 'Autre' } },
+      ],
+    });
+    const { data: opened } = await agent.callsForApplications.openCallForApplicationsAttachment({
+      path: { callId: created.id, fileId: attachments.items[0]!.id },
+      throwOnError: true,
+    });
+    expect(opened).toEqual({ id: attachments.items[0]!.id, name: 'Fiche de poste.pdf', url: expect.any(String) });
+  });
+
+  test('should note in the history of a call the annex attached then removed', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.removeCallForApplicationsAttachment({
+      path: { callId: created.id, fileId: attachments.items[0]!.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.history.map(({ action, changes }) => ({ action, changes }))).toEqual([
+      {
+        action: 'UPDATED',
+        changes: [{ change: { id: 'REMOVED', label: 'retiré' }, label: 'une pièce jointe', targets: null }],
+      },
+      {
+        action: 'UPDATED',
+        changes: [{ change: { id: 'ADDED', label: 'ajouté' }, label: 'une pièce jointe', targets: null }],
+      },
+      { action: 'CREATED', changes: [] },
+    ]);
+  });
+
+  test('should rename an annex of a call keeping its extension', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'scan_0042.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: before } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.renameCallForApplicationsAttachment({
+      body: { name: 'Fiche de poste' },
+      path: { callId: created.id, fileId: before.items[0]!.id },
+      throwOnError: true,
+    });
+
+    const { data: after } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(after.items.map(({ name }) => name)).toEqual(['Fiche de poste.pdf']);
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(data.call.history[0]!.changes).toEqual([
+      { change: { id: 'CHANGED', label: 'modifié' }, label: 'une pièce jointe', targets: null },
+    ]);
+  });
+
+  test('should delete the files attached to a deleted call', async ({ agent, expect, sql }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Fiche de poste.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    const fileId = attachments.items[0]!.id;
+
+    await agent.callsForApplications.deleteCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    // the files are deleted once the transaction is committed: after the response
+    await expect
+      .poll(async () => {
+        const [files] = await sql<{ count: number }[]>`
+          select count(*)::int as count from files_context.files where id = ${fileId}
+        `;
+        return files?.count;
+      })
+      .toBe(0);
+  });
+
+  test('should mark the document validated by the president once its signed version is attached then by the SG once removed', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    await sga.callsForApplications.validateCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data: signed } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(signed).toMatchObject({ canEdit: false, status: { id: 'SIGNED', label: 'Validé Pdt' } });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(found.call.document).toMatchObject({
+      status: { id: 'SIGNED' },
+      summary: 'Document signé',
+    });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(attachments).toMatchObject({ items: [], signedDocument: { name: 'Appel signé.pdf' } });
+    expect(attachments.types.map(({ type }) => type.id)).toEqual(['TEMPLATE_ANNEX', 'OTHER']);
+
+    await agent.callsForApplications.removeCallForApplicationsAttachment({
+      path: { callId: created.id, fileId: attachments.signedDocument!.id },
+      throwOnError: true,
+    });
+    const { data: validated } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+    expect(validated).toMatchObject({ canEdit: true, status: { id: 'VALIDATED', label: 'Validé SG' } });
   });
 
   test('should let the SGA validate the document with its pdf then send it back to draft once the call changes', async ({

@@ -9,6 +9,7 @@ import {
   callForApplicationsTypeOf,
   GUIDELINES_ADAPTATION_LABEL,
 } from './call-for-applications';
+import { callForApplicationsAttachmentTypeOf } from './call-for-applications-attachments';
 
 const LIST_FORMAT = new Intl.ListFormat('fr');
 
@@ -26,11 +27,13 @@ function always(label: string): Record<CallForApplicationsFieldChange, string> {
 
 /** an added comment takes an indefinite article: "ajouté un commentaire" */
 const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsFieldChange, string>> = {
+  ATTACHMENT: always('une pièce jointe'),
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
   DEADLINE: always('la date limite'),
   DOCUMENT_DATE: always('la date du document'),
   DOCUMENT_RECIPIENTS: always('la civilité des destinataires du document'),
   DOCUMENT_SIGNATORY: always('le signataire du document'),
+  DOCUMENT_SIGNED: always(`l'${lowerFirst(callForApplicationsAttachmentTypeOf('SIGNED_DOCUMENT').label)}`),
   DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
   POSITION_PRECISION: always('la précision des postes profilés'),

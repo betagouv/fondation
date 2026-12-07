@@ -32,6 +32,8 @@ import {
   type Recipient,
 } from '../domain/call-for-applications-recipients';
 
+import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
+
 @Injectable()
 export class CallForApplicationsDocumentRepository {
   constructor(
@@ -56,6 +58,7 @@ export class CallForApplicationsDocumentRepository {
     await this.db.tx.$queryRawTyped(lockCallForApplicationsRawQuery(callId));
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
+        attachments: SIGNED_DOCUMENT_SELECT,
         deadline: true,
         document: {
           select: {
@@ -96,7 +99,7 @@ export class CallForApplicationsDocumentRepository {
         html: document.html,
         recipients: printedRecipientsOf(document.recipients, proposedRecipients),
         signatory: document.signatory,
-        status: documentStatusOf(document.pdfId),
+        status: documentStatusOf(document.pdfId, call.attachments),
       },
       proposedRecipients,
     });

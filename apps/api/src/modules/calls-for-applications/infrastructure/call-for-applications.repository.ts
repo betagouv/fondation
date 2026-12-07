@@ -20,6 +20,8 @@ import {
 } from '../domain/call-for-applications';
 import { documentStatusOf } from '../domain/call-for-applications-document';
 
+import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
+
 @Injectable()
 export class CallForApplicationsRepository {
   constructor(
@@ -35,6 +37,7 @@ export class CallForApplicationsRepository {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         _count: { select: { applications: true } },
+        attachments: SIGNED_DOCUMENT_SELECT,
         comment: true,
         deadline: true,
         document: { select: { html: true, pdfId: true } },
@@ -50,14 +53,14 @@ export class CallForApplicationsRepository {
       where: { id },
     });
     if (!call) throw new NotFoundException();
-    const { _count, ...props } = call;
+    const { _count, attachments, ...props } = call;
 
     return CallForApplications.from({
       ...props,
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       document: call.document && {
         isEdited: call.document.html !== null,
-        status: documentStatusOf(call.document.pdfId),
+        status: documentStatusOf(call.document.pdfId, attachments),
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -108,6 +111,12 @@ export class CallForApplicationsRepository {
   private async persistDeleted(message: CallForApplicationsDeleted) {
     // since the call was read, another deletion may have gone first, or a sending stored an application
     // (it held the lock on the call: this deletion waited for it, then the foreign key refuses it)
+    const attachments = await this.db.tx.callForApplicationsAttachment.findMany({
+      select: {
+        file: { select: { id: true, path: true } },
+      } satisfies Prisma.CallForApplicationsAttachmentSelect,
+      where: { callId: message.id },
+    });
     const { count } = await this.db.tx.callForApplications
       .deleteMany({ where: { id: message.id } })
       .catch((err: unknown) => {
@@ -116,6 +125,7 @@ export class CallForApplicationsRepository {
         throw err;
       });
     if (count === 0) throw new NotFoundException();
+    this.files.delete(attachments.map(({ file }) => file));
 
     await this.journal('DELETED', message);
   }
