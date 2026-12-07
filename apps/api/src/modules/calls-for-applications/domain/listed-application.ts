@@ -15,11 +15,15 @@ const STATE_LABELS: Record<ApplicationState, string> = {
   INACTIVE: 'Inactif',
 };
 
-export function stateOf(status: ApplicationStatus): Exclude<ApplicationState, 'CLOSED'> {
-  return status === 'WITHDRAWN' ? 'INACTIVE' : 'ACTIVE';
+type StoredStatus = { status: ApplicationStatus; submittedAt: Date };
+
+/** @param nominatedOn the nomination of the magistrat in the last LOLFI extraction */
+export function stateOf(application: StoredStatus, nominatedOn: DateOnly | null): ApplicationState {
+  if (application.status === 'WITHDRAWN') return 'INACTIVE';
+  return closedOn(application, nominatedOn) ? 'CLOSED' : 'ACTIVE';
 }
 
-type StoredDates = { changedAt: Date; replacedAt: Date | null; status: ApplicationStatus; submittedAt: Date };
+type StoredDates = StoredStatus & { changedAt: Date; replacedAt: Date | null };
 
 /** @param nominatedOn the nomination of the magistrat in the last LOLFI extraction */
 export function applicationStateOf(
@@ -32,11 +36,10 @@ export function applicationStateOf(
   status: { id: ApplicationState; label: string };
   withdrawnOn: DateOnly | null;
 } {
-  const deposited = stateOf(application.status) === 'ACTIVE';
-  const closed = closedOn(application, nominatedOn);
-  const id = closed ? 'CLOSED' : stateOf(application.status);
+  const deposited = application.status === 'SUBMITTED';
+  const id = stateOf(application, nominatedOn);
   return {
-    closedOn: closed,
+    closedOn: closedOn(application, nominatedOn),
     // a withdrawal is final: a deposited application was only ever replaced by changes
     modifiedOn:
       deposited && application.replacedAt ? DateOnly.fromInstantInParis(application.replacedAt) : null,

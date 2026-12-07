@@ -421,16 +421,23 @@ test.describe('Applications E2E', () => {
       type: 'SPECIFIC' as const,
     };
     const callId = await publishedCall(form);
-    const [zola, abel, martin] = await knownMagistrats(
+    const [zola, abel, martin, nominated] = await knownMagistrats(
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ANNE', lastName: 'ABEL' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '10/12/2026' },
     );
     const withdrawn = crypto.randomUUID();
     await sendApplication({
       applicationId: crypto.randomUUID(),
       callForApplications: { id: callId },
       magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
@@ -464,7 +471,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items).toEqual([
-      // the withdrawn application of ABEL is not counted
+      // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
       { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
       { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
       { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
