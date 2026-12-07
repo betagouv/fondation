@@ -12,6 +12,7 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
+  ApplicationClosed,
   ApplicationMismatch,
   ApplicationWithdrawn,
   DeadlinePassed,
@@ -43,6 +44,7 @@ export class ApplicationsFilter implements NestInterceptor {
           if (err instanceof UnknownTarget) return refused(ConflictException, 'UNKNOWN_TARGET');
           if (err instanceof DeadlinePassed) return refused(ConflictException, 'DEADLINE_PASSED');
           if (err instanceof ApplicationWithdrawn) return refused(ConflictException, 'APPLICATION_WITHDRAWN');
+          if (err instanceof ApplicationClosed) return refused(ConflictException, 'APPLICATION_CLOSED');
           if (err instanceof MissingAttachment) return refused(ConflictException, 'MISSING_ATTACHMENT');
           if (err instanceof FileTooLarge) return refused(PayloadTooLargeException, 'FILE_TOO_LARGE');
           if (err instanceof UnsupportedFormat)

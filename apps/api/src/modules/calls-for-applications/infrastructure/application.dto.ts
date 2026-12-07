@@ -33,8 +33,9 @@ export class SendApplicationDto extends createZodDto(
       description:
         '- `SUBMITTED`: a deposit or a change\n' +
         '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
-        'is taken whatever became of the call or the post since; of one it does not have, it is stored as withdrawn ' +
-        'once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
+        'is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it ' +
+        '(`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It ' +
+        'is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
         'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
     }),
     submittedAt: z.iso.datetime({ offset: true }).meta({
@@ -110,6 +111,7 @@ export class SendApplicationRefusedDto extends createZodDto(
         'UNKNOWN_TARGET',
         'DEADLINE_PASSED',
         'APPLICATION_WITHDRAWN',
+        'APPLICATION_CLOSED',
         'MISSING_ATTACHMENT',
       ])
       .meta({
@@ -124,6 +126,10 @@ export class SendApplicationRefusedDto extends createZodDto(
           'Paris). Never for a withdrawal\n' +
           '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
           'a new deposit takes a new identifier\n' +
+          '- `APPLICATION_CLOSED` (409): a withdrawal of an application closed by the nomination of the ' +
+          '_Magistrat_, which the last LOLFI extraction dates after the day of the first deposit (`submittedAt`, in ' +
+          'Paris), whatever the post. Never for a deposit or a change, taken as before, nor for the withdrawal of an ' +
+          'application Fondation does not have\n' +
           '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted ' +
           'it since, no application citing it 7 days after its reception (proposed): send the file, then the ' +
           'application again. Checked last, once the other refusals are ruled out, and never for an ' +

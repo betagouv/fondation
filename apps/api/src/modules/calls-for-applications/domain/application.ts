@@ -59,7 +59,11 @@ export type StoredApplication = {
   callId: string;
   changedAt: Date;
   magistratId: string;
+  /** the nomination_date of its magistrat in the last LOLFI extraction */
+  magistratNominatedOn: DateOnly | null;
   status: ApplicationStatus;
+  /** when it was first deposited: a later sending never changes it */
+  submittedAt: Date;
   target: ApplicationTarget;
 };
 
@@ -82,6 +86,8 @@ export class DeadlinePassed extends Error {}
 export class ApplicationMismatch extends Error {}
 /** a withdrawal is final: a new deposit takes a new identifier */
 export class ApplicationWithdrawn extends Error {}
+/** the nomination of its magistrat closed it: the magistrat can no longer step back */
+export class ApplicationClosed extends Error {}
 /** the site sends the attachment before the application that cites it */
 export class MissingAttachment extends Error {}
 
@@ -124,8 +130,10 @@ export class Application {
         // withdrawn already: the first withdrawal keeps its date
         return;
       }
-      // whatever became of the call since the deposit, its deadline included: the magistrat can always step back
+      // whatever became of the call since the deposit, its deadline included: the magistrat can step back until their
+      // nomination closes it. On the deposit Fondation has, never on the one the sending carries
       if (sent.status === 'WITHDRAWN') {
+        if (closedOn(stored, stored.magistratNominatedOn)) throw new ApplicationClosed();
         this.#messages.push(
           new ApplicationReplaced({ ...application, attachment: this.attachmentOf(sent, reception), target }),
         );
