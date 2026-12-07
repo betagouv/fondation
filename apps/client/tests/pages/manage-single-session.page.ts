@@ -166,7 +166,7 @@ class MagistratSidePanel {
   }
 
   attachmentAddedByMe(): Locator {
-    return this.attachmentsSection.getByText(/^Ajoutée : le .+ par vous$/);
+    return this.attachmentsSection.getByText(/^Ajoutée le .+ par vous$/);
   }
 
   private deleteButton(name: string): Locator {

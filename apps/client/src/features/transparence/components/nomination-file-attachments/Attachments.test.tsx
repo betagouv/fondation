@@ -102,7 +102,7 @@ describe('Attachments listing', () => {
     renderAttachments();
 
     expect(screen.getByRole('button', { name: 'rapport' })).toBeInTheDocument();
-    expect(screen.getByText('Taille : 2 Ko')).toBeInTheDocument();
+    expect(screen.getByText('2 Ko')).toBeInTheDocument();
   });
 
   it('renders the type badge, the date and the author of the attachment', () => {
@@ -110,21 +110,21 @@ describe('Attachments listing', () => {
     const list = within(screen.getByRole('list'));
 
     expect(list.getByText('Fiche de juridiction')).toBeInTheDocument();
-    expect(list.getByText('Ajoutée : le 18/06/2026 à 08h30 par Léa MARTIN')).toBeInTheDocument();
+    expect(list.getByText('Ajoutée le 18/06/2026 à 08h30 par Léa MARTIN')).toBeInTheDocument();
   });
 
   it('names the current user "vous"', () => {
     mocks.user = { id: 'user-1' };
     renderAttachments();
 
-    expect(screen.getByText('Ajoutée : le 18/06/2026 à 08h30 par vous')).toBeInTheDocument();
+    expect(screen.getByText('Ajoutée le 18/06/2026 à 08h30 par vous')).toBeInTheDocument();
   });
 
   it('renders only the date when the author is unknown', () => {
     mocks.attachments = [{ ...mocks.attachments[0]!, addedBy: null }];
     renderAttachments();
 
-    expect(screen.getByText('Ajoutée : le 18/06/2026 à 08h30')).toBeInTheDocument();
+    expect(screen.getByText('Ajoutée le 18/06/2026 à 08h30')).toBeInTheDocument();
   });
 
   it('renders nothing when there is no attachment and none can be added', () => {
