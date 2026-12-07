@@ -339,6 +339,18 @@ describe('Application', () => {
         expect(message?.application.status).toBe('WITHDRAWN');
       });
 
+      it.each([
+        ['before the nomination, though resent after it', '2026-12-09T18:00:00+01:00'],
+        ['the day of the nomination', '2026-12-10T08:00:00+01:00'],
+        ['the day of the nomination in Paris, though the day before in UTC', '2026-12-09T23:30:00Z'],
+      ])('stores a withdrawal made %s', (_, changedAt) => {
+        const closed = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
+
+        const [message] = received({ ...withdrawal, changedAt: new Date(changedAt) }, {}, closed);
+
+        expect(message?.application.status).toBe('WITHDRAWN');
+      });
+
       describe('after the day of its deposit', () => {
         const closed: StoredApplication = { ...STORED, magistratNominatedOn: new DateOnly(2026, 12, 10) };
 

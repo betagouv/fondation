@@ -130,10 +130,13 @@ export class Application {
         // withdrawn already: the first withdrawal keeps its date
         return;
       }
-      // whatever became of the call since the deposit, its deadline included: the magistrat can step back until their
-      // nomination closes it. On the deposit Fondation has, never on the one the sending carries
+      // whatever became of the call since the deposit, its deadline included: the magistrat can step back until the day
+      // of their nomination. On the deposit Fondation has, never on the one the sending carries, and on the day the site
+      // took the withdrawal, which it may resend once the nomination is known
       if (sent.status === 'WITHDRAWN') {
-        if (closedOn(stored, stored.magistratNominatedOn)) throw new ApplicationClosed();
+        const closed = closedOn(stored, stored.magistratNominatedOn);
+        if (closed && DateOnly.fromInstantInParis(sent.changedAt).isAfter(closed))
+          throw new ApplicationClosed();
         this.#messages.push(
           new ApplicationReplaced({ ...application, attachment: this.attachmentOf(sent, reception), target }),
         );
