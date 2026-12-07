@@ -1,2 +1,2 @@
-export { focusOnceModalsClosed } from './focus-once-modals-closed';
+export { focusOnceModalsClosed, onceModalsClosed } from './focus-once-modals-closed';
 export { Modal } from './Modal';
