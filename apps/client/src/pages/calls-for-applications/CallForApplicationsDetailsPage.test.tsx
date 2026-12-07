@@ -245,6 +245,17 @@ describe('CallForApplicationsDetailsPage', () => {
     expect((await screen.findByText('Dernière mise à jour')).nextElementSibling).toHaveTextContent('Aucune');
   });
 
+  it('says an unpublished call has no application without asking for its posts', async () => {
+    found();
+    const listPosts = vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts');
+    renderPage();
+
+    expect(
+      await screen.findByText("Aucune candidature, car l'appel à candidatures n'est pas publié"),
+    ).toBeInTheDocument();
+    expect(listPosts).not.toHaveBeenCalled();
+  });
+
   it('shows five targets and the others on demand', async () => {
     found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(7) } });
     renderPage();
