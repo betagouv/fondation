@@ -10,7 +10,7 @@ export function CallForApplicationsDocumentStatusBadge(props: { status: Document
       as="span"
       className="h-6 whitespace-nowrap"
       noIcon
-      severity={props.status.id === 'VALIDATED' ? 'success' : 'warning'}
+      severity={props.status.id === 'DRAFT' ? 'warning' : 'success'}
       small
     >
       {props.status.label}

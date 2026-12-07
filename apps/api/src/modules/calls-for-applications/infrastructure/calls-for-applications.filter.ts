@@ -18,11 +18,19 @@ import {
   MissingTargetPosition,
   PrecisionRequired,
   PublishedCallLocked,
+  SignedDocumentLocked,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
   ValidatedDocumentLocked,
 } from '../domain/call-for-applications';
+import {
+  AttachmentNotFound,
+  callForApplicationsAttachmentTypeOf,
+  SignedDocumentChanged,
+  SignedDocumentNotPdf,
+  SignedDocumentRefused,
+} from '../domain/call-for-applications-attachments';
 import {
   DocumentAlreadyGenerated,
   DocumentChangedWhileValidated,
@@ -32,6 +40,8 @@ import {
   PastCallDocument,
   SignatoryRefused,
 } from '../domain/call-for-applications-document';
+
+const SIGNED_DOCUMENT_LABEL = callForApplicationsAttachmentTypeOf('SIGNED_DOCUMENT').label;
 
 @Injectable()
 export class CallsForApplicationsFilter implements NestInterceptor {
@@ -96,7 +106,26 @@ export class CallsForApplicationsFilter implements NestInterceptor {
               validationError:
                 'Seul un appel de la Cour de cassation peut être signé par le président suppléant',
             });
-          if (err instanceof MissingDocument) return new NotFoundException();
+          if (err instanceof SignedDocumentLocked)
+            return new ConflictException({
+              validationError:
+                "Le document est signé. Retirez sa version signée avant de modifier ce qu'il imprime",
+            });
+          if (err instanceof SignedDocumentRefused)
+            return new ConflictException({
+              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" se joint en un seul fichier à un appel qui a un document`,
+            });
+          if (err instanceof SignedDocumentChanged)
+            return new ConflictException({
+              validationError:
+                'La version signée a changé entre-temps : vérifiez celle qui sera remplacée, puis validez à nouveau',
+            });
+          if (err instanceof SignedDocumentNotPdf)
+            return new BadRequestException({
+              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" doit être un PDF`,
+            });
+          if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
+            return new NotFoundException();
 
           return err;
         }),

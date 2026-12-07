@@ -9,14 +9,17 @@ import {
 
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { isNotFound } from '@/utils/http-exception';
+import { multipartJson } from '@/utils/multipart-json';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
+  AddCallForApplicationsAttachmentsDto,
   ChangeCallForApplicationsDocumentRecipientsDto,
   CreateCallForApplicationsDto,
   GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsData,
   ListedApplicationsDto,
+  ListedCallForApplicationsAttachmentsDto,
   ListedCallForApplicationsPostsDto,
   ListedCallsForApplicationsDto,
   UpdateCallForApplicationsDocumentDto,
@@ -24,6 +27,8 @@ import type {
 } from '@api/types';
 
 export type CallForApplications = ListedCallsForApplicationsDto['items'][number];
+export type CallForApplicationsAttachment = ListedCallForApplicationsAttachmentsDto['items'][number];
+export type CallForApplicationsAttachmentType = AddCallForApplicationsAttachmentsDto['form']['type'];
 export type CallForApplicationsPost = ListedCallForApplicationsPostsDto['items'][number];
 export type PostApplication = ListedApplicationsDto['items'][number];
 export type CallsForApplicationsPeriod = ListCallsForApplicationsData['query']['period'];
@@ -63,6 +68,7 @@ const callsForApplicationsKeys = {
     ['callsForApplications', 'details', callId, 'application', applicationId] as const,
   applicationsOf: (callId: string, postId: string) =>
     ['callsForApplications', 'details', callId, 'applications', postId] as const,
+  attachmentsOf: (callId: string) => ['callsForApplications', 'details', callId, 'attachments'] as const,
   details: () => ['callsForApplications', 'details'] as const,
   detailsOf: (callId: string) => ['callsForApplications', 'details', callId] as const,
   documentHtmlOf: (callId: string) => ['callsForApplications', 'document', callId, 'html'] as const,
@@ -136,6 +142,19 @@ export function useCallForApplicationsPostsQuery(callId: string) {
       return data;
     },
     queryKey: callsForApplicationsKeys.postsOf(callId),
+  });
+}
+
+export function useCallForApplicationsAttachmentsQuery(callId: string) {
+  return useQuery({
+    queryFn: async () => {
+      const { data } = await $api.callsForApplications.listCallForApplicationsAttachments({
+        path: { callId },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: callsForApplicationsKeys.attachmentsOf(callId),
   });
 }
 
@@ -385,6 +404,69 @@ export function useDeleteCallForApplicationsDocumentMutation(callId: string) {
       withValidationError(() =>
         $api.callsForApplications.deleteCallForApplicationsDocument({
           path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useAddCallForApplicationsAttachmentsMutation(callId: string) {
+  return useMutation({
+    mutationFn: (input: {
+      files: readonly File[];
+      replacedFileId: string | null;
+      type: CallForApplicationsAttachmentType;
+    }) =>
+      withValidationError(() =>
+        $api.callsForApplications.addCallForApplicationsAttachments({
+          body: {
+            files: [...input.files],
+            form: multipartJson({
+              replacedFileId: input.replacedFileId,
+              type: input.type,
+            } satisfies AddCallForApplicationsAttachmentsDto['form']),
+          },
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useOpenCallForApplicationsAttachmentMutation() {
+  return useMutation({
+    mutationFn: async (path: { callId: string; fileId: string }): Promise<string> => {
+      const { data } = await $api.callsForApplications.openCallForApplicationsAttachment({
+        path,
+        throwOnError: true,
+      });
+      return data.url;
+    },
+  });
+}
+
+export function useRemoveCallForApplicationsAttachmentMutation(callId: string) {
+  return useMutation({
+    mutationFn: (fileId: string) =>
+      withValidationError(() =>
+        $api.callsForApplications.removeCallForApplicationsAttachment({
+          path: { callId, fileId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function useRenameCallForApplicationsAttachmentMutation(callId: string) {
+  return useMutation({
+    mutationFn: ({ fileId, name }: { fileId: string; name: string }) =>
+      withValidationError(() =>
+        $api.callsForApplications.renameCallForApplicationsAttachment({
+          body: { name },
+          path: { callId, fileId },
           throwOnError: true,
         }),
       ),

@@ -62,4 +62,14 @@ describe('DeleteUnusedFilesCommand', () => {
       }),
     );
   });
+
+  it('keeps a file attached to a call for applications', async () => {
+    await command.run([], {});
+
+    expect(tx.file.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ attachedToCallsForApplications: { none: {} } }),
+      }),
+    );
+  });
 });

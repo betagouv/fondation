@@ -30,6 +30,7 @@ import {
 } from '../../domain/call-for-applications-recipients';
 import { callForApplicationsDocumentStatusSchema } from '../call-for-applications.dto';
 import { CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS } from '../document/call-for-applications-document.html';
+import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
 @Injectable()
 export class FindCallForApplicationsDocumentQuery {
@@ -45,6 +46,7 @@ export class FindCallForApplicationsDocumentQuery {
   }): Promise<FoundCallForApplicationsDocumentDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
+        attachments: SIGNED_DOCUMENT_SELECT,
         document: {
           select: {
             date: true,
@@ -84,7 +86,7 @@ export class FindCallForApplicationsDocumentQuery {
     });
     const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
-    const document = { status: documentStatusOf(pdfId) };
+    const document = { status: documentStatusOf(pdfId, call.attachments) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
     return {
       canDelete: canDeleteDocument(call, document),

@@ -3646,7 +3646,7 @@ export type ListedCallsForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             status: {
-                id: 'DRAFT' | 'VALIDATED';
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
                 label: string;
             };
             summary: string;
@@ -3762,7 +3762,7 @@ export type FoundCallForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             status: {
-                id: 'DRAFT' | 'VALIDATED';
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
                 label: string;
             };
             summary: string;
@@ -3956,6 +3956,63 @@ export type FoundApplicationDto = {
     } | null;
 };
 
+export type ListedCallForApplicationsAttachmentsDto = {
+    items: Array<{
+        addedAt: string;
+        addedBy: {
+            id: string;
+            name: string;
+        } | null;
+        id: string;
+        name: string;
+        size: number | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    }>;
+    signedDocument: {
+        addedAt: string;
+        addedBy: {
+            id: string;
+            name: string;
+        } | null;
+        id: string;
+        name: string;
+        size: number | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    } | null;
+    types: Array<{
+        multiple: boolean;
+        pdfOnly: boolean;
+        replaces: {
+            id: string;
+            name: string;
+        } | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    }>;
+};
+
+export type AddCallForApplicationsAttachmentsDto = {
+    files?: Array<Blob | File>;
+    form: {
+        replacedFileId?: string | null;
+        type: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+    };
+};
+
+export type OpenedCallForApplicationsAttachmentDto = {
+    id: string;
+    name: string;
+    url: string;
+};
+
 export type ListedCallForApplicationsPostsDto = {
     /**
      * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
@@ -4022,7 +4079,7 @@ export type FoundCallForApplicationsDocumentDto = {
     }>;
     signatory: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
     status: {
-        id: 'DRAFT' | 'VALIDATED';
+        id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
         label: string;
     };
     trace: {
@@ -8191,6 +8248,84 @@ export type FindApplicationAttachmentResponses = {
 };
 
 export type FindApplicationAttachmentResponse = FindApplicationAttachmentResponses[keyof FindApplicationAttachmentResponses];
+
+export type ListCallForApplicationsAttachmentsData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/attachments';
+};
+
+export type ListCallForApplicationsAttachmentsResponses = {
+    200: ListedCallForApplicationsAttachmentsDto;
+};
+
+export type ListCallForApplicationsAttachmentsResponse = ListCallForApplicationsAttachmentsResponses[keyof ListCallForApplicationsAttachmentsResponses];
+
+export type AddCallForApplicationsAttachmentsData = {
+    body: AddCallForApplicationsAttachmentsDto;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/attachments';
+};
+
+export type AddCallForApplicationsAttachmentsResponses = {
+    204: void;
+};
+
+export type AddCallForApplicationsAttachmentsResponse = AddCallForApplicationsAttachmentsResponses[keyof AddCallForApplicationsAttachmentsResponses];
+
+export type RemoveCallForApplicationsAttachmentData = {
+    body?: never;
+    path: {
+        callId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
+};
+
+export type RemoveCallForApplicationsAttachmentResponses = {
+    204: void;
+};
+
+export type RemoveCallForApplicationsAttachmentResponse = RemoveCallForApplicationsAttachmentResponses[keyof RemoveCallForApplicationsAttachmentResponses];
+
+export type OpenCallForApplicationsAttachmentData = {
+    body?: never;
+    path: {
+        callId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
+};
+
+export type OpenCallForApplicationsAttachmentResponses = {
+    200: OpenedCallForApplicationsAttachmentDto;
+};
+
+export type OpenCallForApplicationsAttachmentResponse = OpenCallForApplicationsAttachmentResponses[keyof OpenCallForApplicationsAttachmentResponses];
+
+export type RenameCallForApplicationsAttachmentData = {
+    body: RenameAttachmentDto;
+    path: {
+        callId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
+};
+
+export type RenameCallForApplicationsAttachmentResponses = {
+    204: void;
+};
+
+export type RenameCallForApplicationsAttachmentResponse = RenameCallForApplicationsAttachmentResponses[keyof RenameCallForApplicationsAttachmentResponses];
 
 export type ListCallForApplicationsPostsData = {
     body?: never;

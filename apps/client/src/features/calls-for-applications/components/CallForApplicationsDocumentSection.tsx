@@ -4,6 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate } from 'react-router';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
+import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { IconButton } from '@/shared/ui/icon-button';
 import { IconLink } from '@/shared/ui/icon-link';
@@ -98,55 +99,52 @@ function CallForApplicationsDocumentRow(props: {
 
   const trace = document.data?.trace;
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex min-w-0 flex-col items-start gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            className="fr-btn--align-on-content truncate text-left"
-            disabled={!pdfUrl}
-            onClick={() => pdfUrl && window.open(pdfUrl, '_blank', 'noopener')}
-            priority="tertiary no outline"
-            size="small"
-          >
-            {props.name}
-          </Button>
-          <CallForApplicationsDocumentStatusBadge status={props.status} />
-        </div>
-        {document.isError && !document.data ? (
-          <p className="fr-error-text fr-mt-0 text-xs" role="alert">
-            <FormattedMessage defaultMessage="Le document n'a pas pu être chargé" />
-          </p>
-        ) : (
-          <>
-            {trace?.generated && <DocumentTrace change={trace.generated} gesture="GENERATED" />}
-            {trace?.validated && <DocumentTrace change={trace.validated} gesture="VALIDATED" />}
-            {!trace?.validated && trace?.updated && (
-              <DocumentTrace change={trace.updated} gesture="UPDATED" />
-            )}
-          </>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <IconLink
-          iconId={document.data?.canEdit === false ? ACTION_ICONS.details : ACTION_ICONS.edit}
-          label={
-            document.data?.canEdit === false
-              ? formatMessage({ defaultMessage: 'Voir {name}' }, { name: props.name })
-              : formatMessage({ defaultMessage: 'Modifier {name}' }, { name: props.name })
-          }
-          small
-          to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT, { callId: props.callId })}
-        />
-        {document.data?.canDelete && (
-          <IconButton
-            disabled={remove.isPending}
-            iconId={ACTION_ICONS.delete}
-            label={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: props.name })}
-            onClick={() => void confirmDeletion()}
+    <div className="flex min-w-0 flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          className="fr-btn--align-on-content truncate text-left"
+          disabled={!pdfUrl}
+          onClick={() => pdfUrl && window.open(pdfUrl, '_blank', 'noopener')}
+          priority="tertiary no outline"
+          size="small"
+        >
+          {props.name}
+        </Button>
+        <CallForApplicationsDocumentStatusBadge status={props.status} />
+        <div className="flex shrink-0 items-center gap-1">
+          <IconLink
+            iconId={document.data?.canEdit === false ? ACTION_ICONS.details : ACTION_ICONS.edit}
+            label={
+              document.data?.canEdit === false
+                ? formatMessage({ defaultMessage: 'Voir {name}' }, { name: props.name })
+                : formatMessage({ defaultMessage: 'Modifier {name}' }, { name: props.name })
+            }
             small
+            state={FROM_PARENT}
+            to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT, { callId: props.callId })}
           />
-        )}
+          {document.data?.canDelete && (
+            <IconButton
+              disabled={remove.isPending}
+              iconId={ACTION_ICONS.delete}
+              label={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: props.name })}
+              onClick={() => void confirmDeletion()}
+              small
+            />
+          )}
+        </div>
       </div>
+      {document.isError && !document.data ? (
+        <p className="fr-error-text fr-mt-0 text-xs" role="alert">
+          <FormattedMessage defaultMessage="Le document n'a pas pu être chargé" />
+        </p>
+      ) : (
+        <>
+          {trace?.generated && <DocumentTrace change={trace.generated} gesture="GENERATED" />}
+          {trace?.validated && <DocumentTrace change={trace.validated} gesture="VALIDATED" />}
+          {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
+        </>
+      )}
     </div>
   );
 }
@@ -212,6 +210,7 @@ export function CallForApplicationsDocumentSection(props: {
           onSaved={() =>
             void navigate(
               generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT, { callId: call.id }),
+              { state: FROM_PARENT },
             )
           }
           open={generating.open}

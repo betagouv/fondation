@@ -17,6 +17,11 @@ import type { FoundCallForApplicationsDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import {
+  AddCallForApplicationsAttachmentButton,
+  CallForApplicationsAttachments,
+  CallForApplicationsSignedDocument,
+} from './CallForApplicationsAttachments';
 import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
 import { PostApplications } from './PostApplications';
@@ -132,12 +137,20 @@ function CallForApplicationsHeader(props: {
   );
 }
 
-function CallForApplicationsCard(props: { children: ReactNode; className?: string; title: ReactNode }) {
+function CallForApplicationsCard(props: {
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  title: ReactNode;
+}) {
   return (
     <section
       className={`flex flex-col gap-4 border border-solid border-(--border-default-grey) bg-(--background-default-grey) p-6 ${props.className ?? ''}`}
     >
-      <h2 className="fr-h6 fr-mb-0">{props.title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="fr-h6 fr-mb-0">{props.title}</h2>
+        {props.action}
+      </div>
       {props.children}
     </section>
   );
@@ -240,12 +253,19 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
     >
       <div className="fr-container fr-pt-4v fr-pb-8v grid gap-6 lg:grid-cols-2">
         <CallForApplicationsTargets call={call} />
-        <CallForApplicationsCard title={<FormattedMessage defaultMessage="Documents" />}>
-          <CallForApplicationsDocumentSection
-            call={call}
-            name={props.found.heading}
-            signatories={props.found.signatories}
-          />
+        <CallForApplicationsCard
+          action={<AddCallForApplicationsAttachmentButton call={call} />}
+          title={<FormattedMessage defaultMessage="Documents" />}
+        >
+          <div className="mt-2 flex flex-col gap-4 bg-(--background-alt-grey) p-4">
+            <CallForApplicationsDocumentSection
+              call={call}
+              name={props.found.heading}
+              signatories={props.found.signatories}
+            />
+            <CallForApplicationsSignedDocument call={call} />
+          </div>
+          <CallForApplicationsAttachments call={call} />
         </CallForApplicationsCard>
         <CallForApplicationsCard
           className="lg:col-span-2"

@@ -220,6 +220,8 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'DOCUMENT_RECIPIENTS',
   'DOCUMENT_SIGNATORY',
   'DOCUMENT_TEXT',
+  'ATTACHMENT',
+  'DOCUMENT_SIGNED',
 ] as const;
 export type CallForApplicationsField = (typeof CALL_FOR_APPLICATIONS_FIELDS)[number];
 
@@ -302,6 +304,7 @@ export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
 export class PublishedCallLocked extends Error {}
+export class SignedDocumentLocked extends Error {}
 export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
 export class ValidatedDocumentLocked extends Error {}
@@ -381,8 +384,9 @@ function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Erro
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (call.hasApplications) return new CallHasApplications();
   if (!canChange(call, actor)) return new PublishedCallLocked();
-  // a document signed off by the SG keeps its call
-  if (call.documentStatus === 'VALIDATED') return new ValidatedDocumentLocked();
+  // a validated or signed document keeps its call
+  if (call.documentStatus === 'VALIDATED' || call.documentStatus === 'SIGNED')
+    return new ValidatedDocumentLocked();
   return null;
 }
 
@@ -497,12 +501,15 @@ function changedFields(
     CallForApplicationsField,
     ChangedValues & { change: CallForApplicationsFieldChange | null }
   > = {
+    // the form of the call does not attach files
+    ATTACHMENT: { ...NO_VALUE, change: null },
     COMMENT: { ...NO_VALUE, change: valueChangeOf(before.comment, after.comment, isSame) },
     DEADLINE: dates(before.deadline, after.deadline),
     // the form of the call does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
     DOCUMENT_RECIPIENTS: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNATORY: { ...NO_VALUE, change: null },
+    DOCUMENT_SIGNED: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: {
       ...NO_VALUE,
@@ -688,6 +695,9 @@ export class CallForApplications {
     });
     const printed = fields.some(({ field }) => printedFieldsOf(metadata.type).includes(field));
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
+    // a published call keeps the document its candidates read: only an unpublished call locks a signed document
+    if (printed && this.status === 'UNPUBLISHED' && this.document?.status === 'SIGNED')
+      throw new SignedDocumentLocked();
     const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
       this.#messages.push(

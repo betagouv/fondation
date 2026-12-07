@@ -20,6 +20,7 @@ import {
   type CallForApplicationsType,
   type ProfiledPosition,
 } from './domain/call-for-applications';
+import type { CallForApplicationsAttachmentType } from './domain/call-for-applications-attachments';
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
@@ -27,6 +28,7 @@ import type { CallForApplicationsSortableColumn } from './domain/call-for-applic
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
+import { CallForApplicationsAttachmentsRepository } from './infrastructure/call-for-applications-attachments.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-applications.dto';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
@@ -52,6 +54,10 @@ import {
   ListedApplicationsDto,
 } from './infrastructure/queries/list-applications.query';
 import {
+  ListCallForApplicationsAttachmentsQuery,
+  ListedCallForApplicationsAttachmentsDto,
+} from './infrastructure/queries/list-call-for-applications-attachments.query';
+import {
   ListCallForApplicationsPostsQuery,
   ListedCallForApplicationsPostsDto,
 } from './infrastructure/queries/list-call-for-applications-posts.query';
@@ -63,6 +69,10 @@ import {
   ListPublishedCallsForApplicationsQuery,
   ListedPublishedCallsForApplicationsDto,
 } from './infrastructure/queries/list-published-calls-for-applications.query';
+import {
+  OpenCallForApplicationsAttachmentQuery,
+  OpenedCallForApplicationsAttachmentDto,
+} from './infrastructure/queries/open-call-for-applications-attachment.query';
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
 @Injectable()
@@ -70,6 +80,7 @@ export class CallsForApplicationsService {
   constructor(
     private readonly applications: ApplicationRepository,
     private readonly attachments: ApplicationAttachmentRepository,
+    private readonly callAttachments: CallForApplicationsAttachmentsRepository,
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
@@ -82,11 +93,13 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
     private readonly listApplicationsQuery: ListApplicationsQuery,
+    private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly knownCourts: KnownCourtFinder,
     private readonly objects: Objects,
+    private readonly openCallForApplicationsAttachmentQuery: OpenCallForApplicationsAttachmentQuery,
     private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
 
@@ -140,6 +153,60 @@ export class CallsForApplicationsService {
   /** streamed outside any transaction: up to 100 MiB */
   findApplicationAttachment(query: { applicationId: string; callId: string }): Promise<StreamableFile> {
     return this.findApplicationAttachmentQuery.handle(query);
+  }
+
+  listCallForApplicationsAttachments(query: {
+    callId: string;
+  }): Promise<ListedCallForApplicationsAttachmentsDto> {
+    return this.listCallForApplicationsAttachmentsQuery.handle(query);
+  }
+
+  openCallForApplicationsAttachment(query: {
+    callId: string;
+    fileId: string;
+  }): Promise<OpenedCallForApplicationsAttachmentDto> {
+    return this.openCallForApplicationsAttachmentQuery.handle(query);
+  }
+
+  @Transactional()
+  async addCallForApplicationsAttachments(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    files: readonly { id: string; type: string }[];
+    replacedFileId: string | null;
+    type: CallForApplicationsAttachmentType;
+  }): Promise<void> {
+    const attachments = await this.callAttachments.find(command);
+    attachments.add({
+      actor: command.actor,
+      files: command.files.map(({ id, type }) => ({ id, mimeType: type })),
+      replacedFileId: command.replacedFileId,
+      type: command.type,
+    });
+    await this.callAttachments.persist(attachments);
+  }
+
+  @Transactional()
+  async removeCallForApplicationsAttachment(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    fileId: string;
+  }): Promise<void> {
+    const attachments = await this.callAttachments.find(command);
+    attachments.remove(command);
+    await this.callAttachments.persist(attachments);
+  }
+
+  @Transactional()
+  async renameCallForApplicationsAttachment(command: {
+    actor: { id: string; isAdmin: boolean };
+    callId: string;
+    fileId: string;
+    name: string;
+  }): Promise<void> {
+    const attachments = await this.callAttachments.find(command);
+    attachments.rename(command);
+    await this.callAttachments.persist(attachments);
   }
 
   findCallForApplications(query: {

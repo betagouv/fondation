@@ -7,6 +7,7 @@ import {
   DocumentDatesRequired,
   PrecisionRequired,
   PublishedCallLocked,
+  SignedDocumentLocked,
 } from './call-for-applications';
 import {
   CallForApplicationsDocument,
@@ -14,10 +15,12 @@ import {
   type CallForApplicationsDocumentStatus,
   type CallForApplicationsSignatory,
   callForApplicationsDocumentSummaryOf,
+  canEditDocument,
   canGenerateDocument,
   CallForApplicationsDocumentValidated,
   DocumentAlreadyGenerated,
   DocumentLocked,
+  documentStatusOf,
   documentTraceOf,
   DocumentValidationRefused,
   MissingDocument,
@@ -547,6 +550,44 @@ describe('CallForApplicationsDocument', () => {
       expect(() => documentOf({ document: { status: 'VALIDATED' } }).delete(ADMIN)).toThrow(DocumentLocked);
     });
   });
+
+  describe('once the president signed it', () => {
+    const signed = () => documentOf({ document: { status: 'SIGNED' } });
+
+    it('is no longer editable since the signed version would no longer be its text', () => {
+      expect(canEditDocument(CALL, { status: 'SIGNED' })).toBe(false);
+    });
+
+    it.each([
+      ['update', (document: CallForApplicationsDocument) => document.update({ ...DATES, actor: AGENT })],
+      [
+        'editText',
+        (document: CallForApplicationsDocument) => document.editText({ actor: AGENT, html: '<p>Texte</p>' }),
+      ],
+      [
+        'changeRecipients',
+        (document: CallForApplicationsDocument) =>
+          document.changeRecipients({
+            actor: AGENT,
+            recipients: [{ gender: 'FEMALE', office: 'ENM_DIRECTOR' }],
+          }),
+      ],
+      ['delete', (document: CallForApplicationsDocument) => document.delete(ADMIN)],
+    ] as const)('refuses %s until the signed version is removed', (_gesture, gesture) => {
+      expect(() => gesture(signed())).toThrow(SignedDocumentLocked);
+    });
+  });
+});
+
+describe('documentStatusOf', () => {
+  it.each([
+    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'DRAFT', pdfId: null },
+    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: null },
+    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'VALIDATED', pdfId: 'pdf' },
+    { attachments: [{ type: 'OTHER' }, { type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: 'pdf' },
+  ] as const)('is $expected for the pdf $pdfId with $attachments', ({ attachments, expected, pdfId }) => {
+    expect(documentStatusOf(pdfId, attachments)).toBe(expected);
+  });
 });
 
 describe('documentTraceOf', () => {
@@ -584,6 +625,7 @@ describe('callForApplicationsDocumentSummaryOf', () => {
       validatedOn: new DateOnly(2026, 12, 3),
     },
     { expected: 'Document validé par le SG', id: 'VALIDATED', validatedOn: null },
+    { expected: 'Document signé', id: 'SIGNED', validatedOn: new DateOnly(2026, 12, 3) },
   ] as const)('names the document $id for the list', ({ expected, id, validatedOn }) => {
     expect(callForApplicationsDocumentSummaryOf(id, validatedOn)).toBe(expected);
   });

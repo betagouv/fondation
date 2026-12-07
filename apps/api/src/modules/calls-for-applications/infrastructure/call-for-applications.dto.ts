@@ -5,6 +5,7 @@ import { COMMENT_MAX_LENGTH } from '../../../utils/comment';
 import { dateOnlyJsonSchema, typedDateSchema } from '../../../utils/date-only';
 import { listOf } from '../../../utils/query-list';
 import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
+import { attachmentFiles } from '../../framework/files';
 import { createSortableDto } from '../../framework/sorting';
 import { COURT_OF_CASSATION_POSITIONS } from '../../shared/court-of-cassation-position.enum';
 import { GenderEnum } from '../../shared/gender.enum';
@@ -16,6 +17,7 @@ import {
   POSITION_PRECISION_MAX_LENGTH,
   TARGET_COURT_TYPES,
 } from '../domain/call-for-applications';
+import { CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES } from '../domain/call-for-applications-attachments';
 import {
   CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES,
   CALL_FOR_APPLICATIONS_SIGNATORIES,
@@ -211,5 +213,16 @@ export class ChangeCallForApplicationsDocumentRecipientsDto extends createZodDto
         (recipients) => new Set(recipients.map(({ office }) => office)).size === recipients.length,
         "Une fonction ne peut figurer qu'une fois",
       ),
+  }),
+) {}
+
+export class AddCallForApplicationsAttachmentsDto extends createZodDto(
+  z.object({
+    files: z.preprocess((x) => ([] as unknown[]).concat(x), attachmentFiles()),
+    form: z.object({
+      /** the file the new one replaces, as the user was warned of it */
+      replacedFileId: z.uuid().nullish(),
+      type: z.enum(CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES),
+    }),
   }),
 ) {}

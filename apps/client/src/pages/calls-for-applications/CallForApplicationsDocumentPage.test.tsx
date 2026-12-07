@@ -3,12 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Component, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { type InitialEntry, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RECIPIENTS } from '@/features/calls-for-applications/components/recipients.fixture';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { ToastProvider } from '@/shared/ui/toast';
 import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -79,12 +80,16 @@ function BrowserBack() {
   );
 }
 
-function renderPage(entries = [`${DETAILS}/document`]) {
+function renderPage(entries: InitialEntry[] = [`${DETAILS}/document`]) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
   if (!vi.isMockFunction($api.callsForApplications.findCallForApplications))
     vi.spyOn($api.callsForApplications, 'findCallForApplications').mockReturnValue(
+      new Promise(() => {}) as never,
+    );
+  if (!vi.isMockFunction($api.callsForApplications.listCallForApplicationsAttachments))
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockReturnValue(
       new Promise(() => {}) as never,
     );
 
@@ -113,6 +118,19 @@ function renderPage(entries = [`${DETAILS}/document`]) {
     </IntlProvider>,
   );
 }
+
+const SIGNED: FoundCallForApplicationsDocumentDto = {
+  ...DRAFT,
+  canDelete: false,
+  canEdit: false,
+  pdfUrl: 'https://stockage.example/document.pdf',
+  status: { id: 'SIGNED', label: 'Validé Pdt' },
+  trace: {
+    generated: null,
+    updated: null,
+    validated: { at: '2026-12-03T14:05:00.000Z', by: { id: 'sga', name: 'Claire DUPONT' } },
+  },
+};
 
 function found(data: FoundCallForApplicationsDocumentDto) {
   vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockResolvedValue({ data } as never);
@@ -162,6 +180,24 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.queryByRole('button', { name: 'Valider le document' })).not.toBeInTheDocument();
   });
 
+  it('names only once who generated then changed the draft', async () => {
+    found({
+      ...DRAFT,
+      trace: {
+        generated: { at: '2026-12-02T09:12:00.000Z', by: { id: 'anne', name: 'Anne ROY' } },
+        updated: { at: '2026-12-02T10:40:00.000Z', by: { id: 'anne', name: 'Anne ROY' } },
+        validated: null,
+      },
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        /^Créé le 02\/12\/2026 à [^ ]+ - Modifié le 02\/12\/2026 à [^ ]+ par Anne ROY$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('tells who validated the document and when then that it may be printed for signature', async () => {
     found({
       ...DRAFT,
@@ -182,6 +218,61 @@ describe('CallForApplicationsDocumentPage', () => {
         /Vous pouvez l'imprimer et le transmettre au président de formation .+ pour signature/,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('tells who validated the signed document and when without advising to print it for signature', async () => {
+    found(SIGNED);
+    renderPage();
+
+    expect(
+      await screen.findByText('Le document a été validé le 03/12/2026 par Claire DUPONT puis signé.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/pour signature/)).not.toBeInTheDocument();
+  });
+
+  it('tells only that the document is signed when its validation is unknown', async () => {
+    found({ ...SIGNED, trace: { ...SIGNED.trace, validated: null } });
+    renderPage();
+
+    expect(await screen.findByText('Le document est signé.')).toBeInTheDocument();
+  });
+
+  it('opens the signed version from the banner', async () => {
+    found(SIGNED);
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: {
+        items: [],
+        signedDocument: {
+          addedAt: '2026-12-05T16:40:00.000Z',
+          addedBy: null,
+          id: 'signed',
+          name: 'Appel signé.pdf',
+          size: 245_000,
+          type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+        },
+        types: [],
+      },
+    } as never);
+    const opened = vi
+      .spyOn($api.callsForApplications, 'openCallForApplicationsAttachment')
+      .mockResolvedValue({
+        data: { url: 'https://stockage.example/appel-signe.pdf' },
+      } as never);
+    const replace = vi.fn();
+    vi.spyOn(window, 'open').mockReturnValue({
+      close: vi.fn(),
+      document: { write: vi.fn() },
+      location: { replace },
+    } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Voir la version signée' }));
+
+    expect(opened).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { callId: 'call-1', fileId: 'signed' } }),
+    );
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('https://stockage.example/appel-signe.pdf'));
   });
 
   it('offers to update a document whose call changed since its text was rewritten', async () => {
@@ -228,7 +319,11 @@ describe('CallForApplicationsDocumentPage', () => {
 
   it('goes back through the history so that the call page then goes back to its list', async () => {
     found(DRAFT);
-    renderPage([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING, DETAILS, `${DETAILS}/document`]);
+    renderPage([
+      ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
+      { pathname: DETAILS, state: FROM_PARENT },
+      { pathname: `${DETAILS}/document`, state: FROM_PARENT },
+    ]);
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('link', { name: 'Retour' }));
@@ -238,6 +333,16 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
     );
+  });
+
+  it('goes up to the page of the call rather than back to a page that is not its parent', async () => {
+    found(DRAFT);
+    renderPage([`${DETAILS}/document/text`, `${DETAILS}/document`]);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('link', { name: 'Retour' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${DETAILS}$`));
   });
 
   it('leaves to the error page a document whose page cannot be rendered', async () => {

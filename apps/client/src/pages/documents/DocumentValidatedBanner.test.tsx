@@ -34,4 +34,23 @@ describe('DocumentValidatedBanner', () => {
 
     expect(screen.getByText(/Restituée le/)).toHaveTextContent('Restituée le 15/03/2028 à 10h15 par vous');
   });
+
+  it('names only once who validated then presented the notice', () => {
+    render(
+      <DocumentValidatedBanner
+        kind="notice"
+        presentation={{
+          by: { id: 'remi', name: 'Rémi Durand' },
+          date: { day: 15, month: 3, year: 2028 },
+          endTime: { hours: 10, minutes: 15, seconds: 0 },
+        }}
+        validation={{ at: '2028-03-10T09:00:00.000Z', by: { id: 'remi', name: 'Rémi Durand' } }}
+      />,
+      { wrapper: IntlWrapper },
+    );
+
+    expect(screen.getByText(/Validée le/)).toHaveTextContent(
+      /^Validée le 10\/03\/2028 à [^ ]+ - Restituée le 15\/03\/2028 à 10h15 par Rémi Durand$/,
+    );
+  });
 });

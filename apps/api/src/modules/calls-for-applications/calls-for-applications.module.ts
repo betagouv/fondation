@@ -8,6 +8,7 @@ import { CallsForApplicationsPublicController } from './calls-for-applications.p
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
+import { CallForApplicationsAttachmentsRepository } from './infrastructure/call-for-applications-attachments.repository';
 import { CallForApplicationsDocumentRepository } from './infrastructure/call-for-applications-document.repository';
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
@@ -19,9 +20,11 @@ import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/f
 import { FindCallForApplicationsFormQuery } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FindCallForApplicationsQuery } from './infrastructure/queries/find-call-for-applications.query';
 import { ListApplicationsQuery } from './infrastructure/queries/list-applications.query';
+import { ListCallForApplicationsAttachmentsQuery } from './infrastructure/queries/list-call-for-applications-attachments.query';
 import { ListCallForApplicationsPostsQuery } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListCallsForApplicationsQuery } from './infrastructure/queries/list-calls-for-applications.query';
 import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries/list-published-calls-for-applications.query';
+import { OpenCallForApplicationsAttachmentQuery } from './infrastructure/queries/open-call-for-applications-attachment.query';
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
 @Module({
@@ -34,6 +37,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
   providers: [
     ApplicationAttachmentRepository,
     ApplicationRepository,
+    CallForApplicationsAttachmentsRepository,
     CallForApplicationsDocumentHtmlFinder,
     CallForApplicationsDocumentRepository,
     CallForApplicationsRepository,
@@ -46,9 +50,11 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     FindCallForApplicationsQuery,
     KnownCourtFinder,
     ListApplicationsQuery,
+    ListCallForApplicationsAttachmentsQuery,
     ListCallForApplicationsPostsQuery,
     ListCallsForApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
+    OpenCallForApplicationsAttachmentQuery,
     ValidateCallForApplicationsDocumentUseCase,
   ],
 })

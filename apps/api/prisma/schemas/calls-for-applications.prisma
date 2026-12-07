@@ -9,6 +9,7 @@ model CallForApplications {
   type        PrismaCallForApplicationsTypeEnum
 
   applications    Application[]
+  attachments     CallForApplicationsAttachment[]
   document        CallForApplicationsDocument?
   targetCourts    CallForApplicationsTargetCourt[]
   targetPositions CallForApplicationsTargetPosition[]
@@ -92,11 +93,13 @@ enum PrismaCallForApplicationsFieldChangeEnum {
 }
 
 enum PrismaCallForApplicationsFieldEnum {
+  ATTACHMENT
   COMMENT
   DEADLINE
   DOCUMENT_DATE
   DOCUMENT_RECIPIENTS
   DOCUMENT_SIGNATORY
+  DOCUMENT_SIGNED
   DOCUMENT_TEXT
   GUIDELINES_ADAPTATION
   POSITION_PRECISION
@@ -157,6 +160,29 @@ model CallForApplicationsDocument {
   recipients CallForApplicationsDocumentRecipient[]
 
   @@map("call_for_applications_document")
+  @@schema("nominations_context")
+}
+
+model CallForApplicationsAttachment {
+  callId String                                      @map("call_id") @db.Uuid
+  fileId String                                      @map("file_id") @db.Uuid
+  type   PrismaCallForApplicationsAttachmentTypeEnum
+
+  call CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  file File                @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([callId, fileId], name: "primaryKey")
+  @@unique([callId], map: "call_for_applications_attachment_one_signed_per_call_key", where: raw("type = 'SIGNED_DOCUMENT'"))
+  @@map("call_for_applications_attachment")
+  @@schema("nominations_context")
+}
+
+enum PrismaCallForApplicationsAttachmentTypeEnum {
+  OTHER
+  SIGNED_DOCUMENT
+  TEMPLATE_ANNEX
+
+  @@map("call_for_applications_attachment_type_enum")
   @@schema("nominations_context")
 }
 

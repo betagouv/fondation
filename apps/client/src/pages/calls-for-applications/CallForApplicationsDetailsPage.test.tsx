@@ -4,11 +4,12 @@ import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { ToastProvider } from '@/shared/ui/toast';
 import { httpAssert } from '@/utils/http-exception';
@@ -81,6 +82,15 @@ function notFound(): unknown {
   }
 }
 
+/** what the client of the API throws on a refusal the API explains */
+function refused(validationError: string): unknown {
+  try {
+    httpAssert(new Response(JSON.stringify({ validationError }), { status: 409 }));
+  } catch (error) {
+    return error;
+  }
+}
+
 const DETAILS = '/secretariat-general/csm/appels-a-candidature/call-1';
 
 function CurrentPath() {
@@ -100,7 +110,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function renderPage(options: { entries?: string[]; userId?: string } = {}) {
+function renderPage(options: { entries?: InitialEntry[]; userId?: string } = {}) {
   const entries = options.entries ?? [DETAILS];
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
@@ -186,6 +196,255 @@ describe('CallForApplicationsDetailsPage', () => {
     renderPage();
 
     expect(await screen.findByText('Erreur')).toBeInTheDocument();
+  });
+
+  function annexAttached() {
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: {
+        items: [
+          {
+            addedAt: '2026-12-04T10:20:00.000Z',
+            addedBy: null,
+            id: 'annex-1',
+            name: 'Fiche de poste.pdf',
+            size: 1_000,
+            type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+          },
+        ],
+        signedDocument: null,
+        types: [{ multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } }],
+      },
+    } as never);
+  }
+
+  it('shows the signed version with the document rather than with the attachments', async () => {
+    found();
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: {
+        items: [
+          {
+            addedAt: '2026-12-04T10:20:00.000Z',
+            addedBy: null,
+            id: 'annex-1',
+            name: 'Fiche de poste.pdf',
+            size: 1_000,
+            type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+          },
+        ],
+        signedDocument: {
+          addedAt: '2026-12-05T16:40:00.000Z',
+          addedBy: null,
+          id: 'signed',
+          name: 'Appel signé.pdf',
+          size: 245_000,
+          type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+        },
+        types: [],
+      },
+    } as never);
+    renderPage();
+
+    const signed = await screen.findByRole('list', { name: 'Version signée' });
+    expect(within(signed).getByRole('button', { name: 'Appel signé' })).toBeInTheDocument();
+    const attachments = screen.getByRole('list', { name: 'Pièces jointes' });
+    expect(within(attachments).queryByRole('button', { name: 'Appel signé' })).not.toBeInTheDocument();
+    expect(within(attachments).getByRole('button', { name: 'Fiche de poste' })).toBeInTheDocument();
+  });
+
+  it('opens an attachment in a single tab however quickly it is clicked again', async () => {
+    found();
+    annexAttached();
+    vi.spyOn($api.callsForApplications, 'openCallForApplicationsAttachment').mockReturnValue(
+      new Promise(() => {}) as never,
+    );
+    const open = vi.spyOn(window, 'open').mockReturnValue({
+      close: vi.fn(),
+      document: { write: vi.fn() },
+      location: { replace: vi.fn() },
+    } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    const file = within(attachments).getByRole('button', { name: 'Fiche de poste' });
+    await user.click(file);
+    await user.click(file);
+
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes an attachment of the call once confirmed', async () => {
+    found();
+    annexAttached();
+    const remove = vi
+      .spyOn($api.callsForApplications, 'removeCallForApplicationsAttachment')
+      .mockResolvedValue({} as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    expect(within(attachments).getByText('Annexe trame AàC')).toBeInTheDocument();
+    await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
+    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+
+    expect(remove).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { callId: FOUND.call.id, fileId: 'annex-1' } }),
+    );
+  });
+
+  it('warns before removing the signed version that the document will no longer be Validé Pdt', async () => {
+    found();
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: {
+        items: [],
+        signedDocument: {
+          addedAt: '2026-12-05T16:40:00.000Z',
+          addedBy: null,
+          id: 'signed',
+          name: 'Appel signé.pdf',
+          size: 245_000,
+          type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+        },
+        types: [],
+      },
+    } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const signed = await screen.findByRole('list', { name: 'Version signée' });
+    await user.click(within(signed).getByRole('button', { name: 'Supprimer Appel signé.pdf' }));
+
+    expect(
+      await screen.findByText(
+        'La version signée "Appel signé.pdf" sera supprimée et le document ne sera plus "Validé Pdt".',
+      ),
+    ).toBeVisible();
+  });
+
+  it('tells why the removal of an attachment is refused', async () => {
+    found();
+    annexAttached();
+    vi.spyOn($api.callsForApplications, 'removeCallForApplicationsAttachment').mockRejectedValue(
+      refused('Seul un administrateur peut modifier ou supprimer un appel publié'),
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
+    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+
+    expect(
+      await screen.findByText('Seul un administrateur peut modifier ou supprimer un appel publié'),
+    ).toBeInTheDocument();
+  });
+
+  it('renames an attachment of the call and keeps its extension', async () => {
+    found();
+    annexAttached();
+    const rename = vi
+      .spyOn($api.callsForApplications, 'renameCallForApplicationsAttachment')
+      .mockResolvedValue({} as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(within(attachments).getByRole('button', { name: 'Renommer Fiche de poste.pdf' }));
+    const name = screen.getByRole('textbox', { name: /Nom de la pièce jointe/ });
+    await user.clear(name);
+    await user.type(name, 'Fiche du poste de Lyon');
+    await user.click(screen.getByRole('button', { name: 'Renommer' }));
+
+    expect(rename).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { name: 'Fiche du poste de Lyon' },
+        path: { callId: FOUND.call.id, fileId: 'annex-1' },
+      }),
+    );
+  });
+
+  it('loads the attachments again once asked', async () => {
+    found();
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockRejectedValueOnce(
+      new Error('500'),
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    const failure = await screen.findByText("Les pièces jointes n'ont pas pu être chargées");
+    annexAttached();
+    await user.click(within(failure.parentElement!).getByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByRole('list', { name: 'Pièces jointes' })).toBeInTheDocument();
+  });
+
+  it('leaves the attachments of a published call to an administrator', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, canChange: false, changeNeedsConfirmation: true } });
+    annexAttached();
+    renderPage();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    expect(within(attachments).queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument();
+    expect(within(attachments).queryByRole('button', { name: /Renommer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajouter une pièce jointe' })).not.toBeInTheDocument();
+  });
+
+  it('shows no list for a call without attachment', async () => {
+    found();
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+      data: { items: [], signedDocument: null, types: [] },
+    } as never);
+    renderPage();
+
+    const add = await screen.findByRole('button', { name: 'Ajouter une pièce jointe' });
+    await waitFor(() => expect(add).toBeEnabled());
+    expect(screen.queryByRole('list', { name: 'Pièces jointes' })).not.toBeInTheDocument();
+  });
+
+  it('asks to confirm before attaching a file to a published call', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, changeNeedsConfirmation: true } });
+    annexAttached();
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(screen.getByRole('button', { name: 'Ajouter une pièce jointe' }));
+
+    expect(
+      screen.getByRole('dialog', { name: "Ajouter une pièce jointe à l'appel à candidatures publié ?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(await screen.findByRole('combobox', { name: /Type/ })).toBeInTheDocument();
+  });
+
+  it('recalls the publication before removing an attachment of a published call', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, changeNeedsConfirmation: true } });
+    annexAttached();
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
+
+    expect(
+      screen.getByRole('dialog', { name: 'Veuillez confirmer la suppression du fichier' }),
+    ).toHaveTextContent('est déjà publié');
+  });
+
+  it('recalls the publication before renaming an attachment of a published call', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, changeNeedsConfirmation: true } });
+    annexAttached();
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(within(attachments).getByRole('button', { name: 'Renommer Fiche de poste.pdf' }));
+
+    expect(
+      screen.getByRole('dialog', { name: "Renommer une pièce jointe de l'appel à candidatures publié ?" }),
+    ).toHaveTextContent('est déjà publié');
+    await user.click(screen.getByRole('button', { name: 'Renommer' }));
+    expect(await screen.findByRole('textbox', { name: /Nom de la pièce jointe/ })).toBeInTheDocument();
   });
 
   it('marks only the courts for which the call adapts the guidelines', async () => {
@@ -337,7 +596,9 @@ describe('CallForApplicationsDetailsPage', () => {
   it('goes back to the list it came from', async () => {
     found({ ...FOUND, period: { id: 'PAST', label: 'Passé' } });
     emptyLists();
-    renderPage({ entries: [ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING, DETAILS] });
+    renderPage({
+      entries: [ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING, { pathname: DETAILS, state: FROM_PARENT }],
+    });
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('link', { name: 'Retour' }));
@@ -345,6 +606,17 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
     );
+  });
+
+  it('goes up to the list of its period rather than back to a page that is not its list', async () => {
+    found({ ...FOUND, period: { id: 'PAST', label: 'Passé' } });
+    emptyLists();
+    renderPage({ entries: [ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING, DETAILS] });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('link', { name: 'Retour' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST);
   });
 
   it('goes back to the list of its period when opened from an address', async () => {

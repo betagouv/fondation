@@ -20,6 +20,7 @@ import {
   positionPrecisionLabelOf,
   PrecisionRequired,
   PublishedCallLocked,
+  SignedDocumentLocked,
   guidelinesAdaptationCheckRequired,
   sortedCourts,
   targetCourtTypeInSentenceOf,
@@ -30,6 +31,7 @@ import {
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
   ValidatedDocumentLocked,
+  type CallForApplicationsStatus,
   type KnownCourt,
 } from './call-for-applications';
 
@@ -253,6 +255,47 @@ describe('CallForApplications', () => {
         expect(call.messages).toMatchObject([{ documentBackToDraft }]);
       },
     );
+
+    describe('once the president signed the document', () => {
+      const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+      const signed = (status: CallForApplicationsStatus) =>
+        CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: false, status: 'SIGNED' },
+          hasApplications: false,
+          id: 'call',
+          status,
+        });
+
+      it('refuses to change what the document prints since the signed version would no longer be its text', () => {
+        const call = signed('UNPUBLISHED');
+
+        expect(() =>
+          call.update({
+            ...NO_KNOWN_COURT,
+            ...metadata,
+            ...dates,
+            actor: AGENT,
+            deadline: new DateOnly(2027, 1, 20),
+          }),
+        ).toThrow(SignedDocumentLocked);
+      });
+
+      it.each([
+        { actor: AGENT, changed: { comment: 'Postes vacants' }, status: 'UNPUBLISHED' },
+        { actor: ADMIN, changed: { deadline: new DateOnly(2027, 1, 20) }, status: 'PUBLISHED' },
+      ] as const)(
+        'changes what the document does not print or a published call: $changed $status',
+        ({ actor, changed, status }) => {
+          const call = signed(status);
+
+          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor });
+
+          expect(call.messages).toMatchObject([{ documentBackToDraft: false }]);
+        },
+      );
+    });
 
     it.each([
       { changed: { deadline: new DateOnly(2027, 1, 20) }, editedText: 'OUTDATED' },
@@ -1100,6 +1143,13 @@ describe('the deletion of a call', () => {
       'a call whose document is validated',
       ADMIN,
       { ...unpublished, documentStatus: 'VALIDATED' },
+      false,
+    ],
+    [
+      'an administrator',
+      'a call whose document the president signed',
+      ADMIN,
+      { ...unpublished, documentStatus: 'SIGNED' },
       false,
     ],
   ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {

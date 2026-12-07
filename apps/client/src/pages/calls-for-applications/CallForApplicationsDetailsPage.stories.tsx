@@ -9,6 +9,7 @@ import type {
   FoundCallForApplicationsDto,
   FoundCallForApplicationsFormDto,
   ListedApplicationsDto,
+  ListedCallForApplicationsAttachmentsDto,
   ListedCallForApplicationsPostsDto,
 } from '@api/types';
 
@@ -174,8 +175,32 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 const DOCUMENT_STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
+  SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
+
+const SUMMARIES = {
+  DRAFT: 'Document en brouillon',
+  SIGNED: 'Document signé',
+  VALIDATED: 'Document validé par le SG',
+} as const;
+
+const ATTACHMENT_TYPES = {
+  OTHER: { id: 'OTHER', label: 'Autre' },
+  SIGNED_DOCUMENT: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+  TEMPLATE_ANNEX: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+} as const;
+
+const ATTACHMENTS: ListedCallForApplicationsAttachmentsDto['items'] = [
+  {
+    addedAt: '2026-12-04T10:20:00.000Z',
+    addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
+    id: 'annex-1',
+    name: 'Fiche de poste conseiller.pdf',
+    size: 182_000,
+    type: ATTACHMENT_TYPES.TEMPLATE_ANNEX,
+  },
+];
 
 const POSTS: ListedCallForApplicationsPostsDto['items'] = [
   { activeApplicationCount: 2, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
@@ -285,13 +310,14 @@ const FOUND_APPLICATIONS = {
 type StoryArgs = {
   application: keyof typeof FOUND_APPLICATIONS | 'NOT_FOUND';
   applications: 'NONE' | 'SEVERAL';
+  attachments: boolean;
   canChange: boolean;
   canDelete: boolean;
   canListApplications: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
-  document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED';
+  document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED';
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
   singlePost: boolean;
@@ -318,6 +344,7 @@ const meta = {
   args: {
     application: 'COMPLETE',
     applications: 'SEVERAL',
+    attachments: true,
     canChange: true,
     canDelete: true,
     canListApplications: true,
@@ -345,6 +372,10 @@ const meta = {
         'Les candidatures reçues pour le poste choisi, les mêmes quel que soit le poste : une active, une au statut non vérifié modifiée depuis son dépôt, une retirée, une close par la nomination de son magistrat.',
       options: ['NONE', 'SEVERAL'],
     },
+    attachments: {
+      control: 'boolean',
+      description: "L'appel a une annexe. La version signée par le président dépend du document.",
+    },
     canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
     canDelete: {
       control: 'boolean',
@@ -369,8 +400,8 @@ const meta = {
     document: {
       control: 'inline-radio',
       description:
-        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon ou validé par le SG.",
-      options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED'],
+        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon, validé par le SG ou signé par le président. Signé, sa version signée s'affiche avec lui.",
+      options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED', 'SIGNED'],
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
@@ -384,19 +415,19 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
+    const validated = args.document === 'VALIDATED' || args.document === 'SIGNED';
     msw.use(
       http.get('*/api/calls-for-applications/v1/form', () => HttpResponse.json(FORM)),
       http.get('*/api/calls-for-applications/v1/:callId/document', () =>
         HttpResponse.json({
           canDelete: args.document === 'DRAFT',
-          pdfUrl: args.document === 'VALIDATED' ? 'https://example.com/appel-a-candidatures.pdf' : null,
+          pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
           trace: {
             generated: { at: '2026-12-02T09:12:00.000Z', by: { id: 'user-2', name: 'Lucas BERNARD' } },
             updated: null,
-            validated:
-              args.document === 'VALIDATED'
-                ? { at: '2026-12-03T14:05:00.000Z', by: { id: 'user-3', name: 'Claire DUPONT' } }
-                : null,
+            validated: validated
+              ? { at: '2026-12-03T14:05:00.000Z', by: { id: 'user-3', name: 'Claire DUPONT' } }
+              : null,
           },
         }),
       ),
@@ -405,7 +436,7 @@ const meta = {
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
-                canDelete: args.canDelete && args.canChange && args.document !== 'VALIDATED',
+                canDelete: args.canDelete && args.canChange && !validated,
                 canGenerateDocument: args.document === 'TO_GENERATE',
                 canListApplications: args.canListApplications,
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
@@ -414,19 +445,18 @@ const meta = {
                 deadline: { day: 15, month: 1, year: 2027 },
                 deletionRefusal: !args.canDelete
                   ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
-                  : args.canChange && args.document === 'VALIDATED'
+                  : args.canChange && validated
                     ? 'Un appel dont le document est validé ne peut plus être supprimé'
                     : null,
                 document:
-                  args.document === 'DRAFT' || args.document === 'VALIDATED'
+                  args.document === 'DRAFT' || args.document === 'VALIDATED' || args.document === 'SIGNED'
                     ? {
                         status: DOCUMENT_STATUSES[args.document],
-                        summary:
-                          args.document === 'DRAFT' ? 'Document en brouillon' : 'Document validé par le SG',
+                        summary: SUMMARIES[args.document],
                         typeChangeDiscardsText: false,
                       }
                     : null,
-                documentMetadataRequired: args.document === 'DRAFT' || args.document === 'VALIDATED',
+                documentMetadataRequired: args.document === 'DRAFT' || validated,
                 guidelinesAdaptations: [],
                 guidelinesAdaptedPositions: [],
                 history: [
@@ -479,6 +509,51 @@ const meta = {
           : new HttpResponse(null, { status: 404 }),
       ),
       http.delete('*/api/calls-for-applications/v1/:callId', () => new HttpResponse(null, { status: 204 })),
+      http.get('*/api/calls-for-applications/v1/:callId/attachments', () =>
+        HttpResponse.json<ListedCallForApplicationsAttachmentsDto>({
+          items: args.attachments ? ATTACHMENTS : [],
+          signedDocument:
+            args.document === 'SIGNED'
+              ? {
+                  addedAt: '2026-12-05T16:40:00.000Z',
+                  addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
+                  id: 'signed',
+                  name: 'Appel signé.pdf',
+                  size: 245_000,
+                  type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
+                }
+              : null,
+          types: [
+            {
+              multiple: false,
+              pdfOnly: true,
+              replaces: args.document === 'SIGNED' ? { id: 'signed', name: 'Appel signé.pdf' } : null,
+              type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
+            },
+            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
+            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.OTHER },
+          ],
+        }),
+      ),
+      http.put(
+        '*/api/calls-for-applications/v1/:callId/attachments',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.get('*/api/calls-for-applications/v1/:callId/attachments/:fileId', ({ params }) =>
+        HttpResponse.json({
+          id: String(params.fileId),
+          name: 'Pièce jointe.pdf',
+          url: 'https://example.com/piece.pdf',
+        }),
+      ),
+      http.delete(
+        '*/api/calls-for-applications/v1/:callId/attachments/:fileId',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.patch(
+        '*/api/calls-for-applications/v1/:callId/attachments/:fileId',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
       http.get('*/api/calls-for-applications/v1/:callId/posts', () =>
         HttpResponse.json<ListedCallForApplicationsPostsDto>({
           items: args.singlePost ? POSTS.slice(0, 1) : POSTS,
@@ -508,7 +583,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une fois signée la version importée s'affiche avec le document. En dessous les autres pièces jointes de l'appel s'ajoutent avec leur type. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
       },
     },
     layout: 'fullscreen',

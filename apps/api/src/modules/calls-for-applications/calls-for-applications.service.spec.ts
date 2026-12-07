@@ -54,6 +54,7 @@ describe('CallsForApplicationsService', () => {
         attachments,
         mock(),
         mock(),
+        mock(),
         clock,
         mock(),
         files,
@@ -68,7 +69,9 @@ describe('CallsForApplicationsService', () => {
         mock(),
         mock(),
         mock(),
+        mock(),
         objects,
+        mock(),
         mock(),
       );
     });

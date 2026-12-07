@@ -67,30 +67,26 @@ export function FileListItem(props: {
           >
             {label}
           </button>
-          <span className="fr-mt-1v col-start-2 flex flex-wrap gap-x-2 text-xs text-(--text-mention-grey)">
-            {format && (
-              <span>
-                <FormattedMessage defaultMessage="Format : {format}" values={{ format }} />
-              </span>
-            )}
-            {props.size != null && (
-              <span>
-                <FormattedMessage
-                  defaultMessage="Taille : {size}"
-                  values={{ size: formatFileSize(props.size) }}
-                />
-              </span>
-            )}
-            <span>
+          <span className="fr-mt-1v col-start-2 text-xs text-(--text-mention-grey)">
+            {[
+              format,
+              props.size != null && formatFileSize(props.size),
               <FormattedMessage
-                defaultMessage="Ajoutée : le {date} à {time}{who, select, self { par vous} someone { par {author}} other {}}"
+                defaultMessage="Ajoutée le {date} à {time}{who, select, self { par vous} someone { par {author}} other {}}"
                 values={{
                   author: props.addedBy?.name,
                   ...dateAndTime(props.addedAt),
                   who: whoWrote({ currentUserId, writer: props.addedBy }),
                 }}
-              />
-            </span>
+              />,
+            ]
+              .filter(Boolean)
+              .map((detail, index) => (
+                <span key={index}>
+                  {index > 0 && <span aria-hidden="true"> - </span>}
+                  <span>{detail}</span>
+                </span>
+              ))}
           </span>
         </div>
 

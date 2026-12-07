@@ -283,6 +283,42 @@ describe('CallsForApplicationsTable', () => {
     );
   });
 
+  it('opens a call from its type', async () => {
+    const call: ListedCallsForApplicationsDto['items'][number] = {
+      canChange: true,
+      canDelete: true,
+      canGenerateDocument: false,
+      changeNeedsConfirmation: false,
+      comment: null,
+      createdOn: { day: 26, month: 11, year: 2026 },
+      deadline: null,
+      deletionRefusal: null,
+      document: null,
+      documentMetadataRequired: false,
+      guidelinesAdaptations: [],
+      guidelinesAdaptedPositions: [],
+      history: [],
+      id: 'call-1',
+      lastUpdate: null,
+      profiledPositions: [],
+      publishedOn: null,
+      guidelinesAdaptationCheckRequired: false,
+      status: { id: 'UNPUBLISHED', label: 'Non publié' },
+      targetCourts: [],
+      targetLabel: "Cours d'appel et tribunaux judiciaires",
+      targetPositions: [],
+      type: { id: 'GENERAL', label: 'Général' },
+      typeInSentence: 'général',
+    };
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));
+    renderTable();
+
+    expect(await screen.findByRole('link', { name: 'Général' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/appels-a-candidature/call-1',
+    );
+  });
+
   it('says there is no call yet rather than that the filters match none', async () => {
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed());
     renderTable();

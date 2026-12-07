@@ -42,10 +42,16 @@ export function AlertBanner(props: {
 const ACTION_CLASS =
   'min-h-0! px-3.5! py-0! whitespace-nowrap text-inherit! underline underline-offset-4 hover:bg-transparent! hover:decoration-2';
 
-export function AlertBannerAction(props: { children: ReactNode; disabled?: boolean; onClick: () => void }) {
+/** at the end of the banner or right after the message with `inline` for a centered banner */
+export function AlertBannerAction(props: {
+  children: ReactNode;
+  disabled?: boolean;
+  inline?: boolean;
+  onClick: () => void;
+}) {
   return (
     <Button
-      className={clsx(ACTION_CLASS, 'ml-auto shrink-0')}
+      className={clsx(ACTION_CLASS, 'shrink-0', !props.inline && 'ml-auto')}
       disabled={props.disabled}
       onClick={props.onClick}
       priority="tertiary no outline"

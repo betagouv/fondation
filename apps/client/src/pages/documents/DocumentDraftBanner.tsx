@@ -85,13 +85,19 @@ function DocumentDraftHistory(props: {
   const { openedAt, openedBy, updatedAt, updatedBy } = props.draft;
   // the draft of a validated document is a copy made when someone starts changing it, not the document's creation
   const opening = props.hasValidatedVersion ? 'reopened' : props.kind;
+  const sameWriter = Boolean(openedBy && updatedAt && updatedBy?.id === openedBy.id);
 
   return (
     <>
       {openedBy ? (
         <FormattedMessage
-          defaultMessage="{opening, select, reopened {Modifications commencées} notice {Créée} other {Créé}} le {date} à {time} par {who}"
-          values={{ ...dateAndTime(openedAt), opening, who: who(openedBy) }}
+          defaultMessage="{opening, select, reopened {Modifications commencées} notice {Créée} other {Créé}} le {date} à {time}{sameWriter, select, yes {} other { par {who}}}"
+          values={{
+            ...dateAndTime(openedAt),
+            opening,
+            sameWriter: sameWriter ? 'yes' : 'no',
+            who: who(openedBy),
+          }}
         />
       ) : (
         <FormattedMessage

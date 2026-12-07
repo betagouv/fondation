@@ -11,6 +11,7 @@ model File {
 
   agendaPdf                           AgendaVersion[]                      @relation("agenda_pdf_file")
   attachedToApplications              ApplicationAttachment[]
+  attachedToCallsForApplications      CallForApplicationsAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]
   attachedToObservationMemberComments ObservationMemberCommentScreenshot[]
   attachedToObservations              ObservationFile[]

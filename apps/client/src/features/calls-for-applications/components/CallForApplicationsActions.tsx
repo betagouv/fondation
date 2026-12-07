@@ -2,16 +2,14 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath } from 'react-router';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { IconButton } from '@/shared/ui/icon-button';
-import { IconLink } from '@/shared/ui/icon-link';
 import { ACTION_ICONS } from '@/shared/ui/icons';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { ValidationError } from '@/utils/validation-error';
 import {
   type CallForApplications,
@@ -55,7 +53,7 @@ export function CallForApplicationsActions(props: {
       });
       if (!isConfirmed) return;
     }
-    setEditing({ open: true });
+    onceModalsClosed(() => setEditing({ open: true }));
   };
 
   const confirmDeletion = async () => {
@@ -130,12 +128,6 @@ export function CallForApplicationsActions(props: {
         </>
       ) : (
         <>
-          <IconLink
-            iconId={ACTION_ICONS.details}
-            label={formatMessage({ defaultMessage: "Voir le détail de l'appel à candidatures" })}
-            small
-            to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: props.call.id })}
-          />
           <IconButton
             iconId={ACTION_ICONS.history}
             label={formatMessage({ defaultMessage: "Voir l'historique de l'appel à candidatures" })}

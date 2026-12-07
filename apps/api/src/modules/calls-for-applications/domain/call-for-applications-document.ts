@@ -20,21 +20,28 @@ import {
   type ProfiledPosition,
   printedFieldsOf,
   PublishedCallLocked,
+  SignedDocumentLocked,
   valueChangeOf,
 } from './call-for-applications';
+import type { CallForApplicationsAttachmentType } from './call-for-applications-attachments';
 import { periodOf } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
 
-export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED'] as const;
+export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
 
-/** a document is validated once its pdf is rendered */
-export function documentStatusOf(pdfId: string | null): CallForApplicationsDocumentStatus {
+/** signed once the version signed by the president is attached, even before the SG validated it */
+export function documentStatusOf(
+  pdfId: string | null,
+  attachments: readonly { type: CallForApplicationsAttachmentType }[],
+): CallForApplicationsDocumentStatus {
+  if (attachments.some(({ type }) => type === 'SIGNED_DOCUMENT')) return 'SIGNED';
   return pdfId ? 'VALIDATED' : 'DRAFT';
 }
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {
   DRAFT: 'Brouillon',
+  SIGNED: 'Validé Pdt',
   VALIDATED: 'Validé SG',
 };
 
@@ -47,6 +54,7 @@ export function callForApplicationsDocumentSummaryOf(
   validatedOn: DateOnly | null,
 ): string {
   if (id === 'DRAFT') return 'Document en brouillon';
+  if (id === 'SIGNED') return 'Document signé';
   return validatedOn
     ? `Document validé par le SG le ${frenchDate(validatedOn)}`
     : 'Document validé par le SG';
@@ -102,8 +110,9 @@ export function canGenerateDocument(call: Call, document: DocumentState, today: 
   return document === null && call.status === 'UNPUBLISHED' && periodOf(call, today) === 'ONGOING';
 }
 
+/** the signed version is removed first: it would no longer match the text */
 export function canEditDocument(call: Pick<Call, 'status'>, document: DocumentState): boolean {
-  return document !== null && call.status === 'UNPUBLISHED';
+  return document !== null && document.status !== 'SIGNED' && call.status === 'UNPUBLISHED';
 }
 
 /**
@@ -436,6 +445,7 @@ export class CallForApplicationsDocument {
 
   private editable(): Document {
     if (!this.document) throw new MissingDocument();
+    if (this.document.status === 'SIGNED') throw new SignedDocumentLocked();
     if (!canEditDocument(this.call, this.document)) throw new PublishedCallLocked();
 
     return this.document;

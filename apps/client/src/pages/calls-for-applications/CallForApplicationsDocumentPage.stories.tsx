@@ -12,6 +12,7 @@ import type {
   FoundCallForApplicationsDocumentDto,
   FoundCallForApplicationsDto,
   FoundCallForApplicationsFormDto,
+  ListedCallForApplicationsAttachmentsDto,
 } from '@api/types';
 
 import { CallForApplicationsDocumentPage } from './CallForApplicationsDocumentPage';
@@ -29,6 +30,7 @@ const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
+  SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
 } as const;
 
 const GENERAL: FoundCallForApplicationsDto = {
@@ -180,10 +182,10 @@ type StoryArgs = {
 };
 
 function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
-  const validated = args.status === 'VALIDATED';
+  const validated = args.status !== 'DRAFT';
   return {
     canDelete: !validated,
-    canEdit: true,
+    canEdit: args.status !== 'SIGNED',
     canValidate: args.canValidate && !validated,
     date: { day: 3, month: 12, year: 2026 },
     headings: [
@@ -254,7 +256,12 @@ const meta = {
         "Avec un texte réécrit, l'appel a changé depuis. Le bandeau propose de mettre à jour le document.",
     },
     mode: { control: 'inline-radio', description: "L'aperçu ou l'éditeur du texte.", options: MODES },
-    status: { control: 'inline-radio', options: Object.keys(STATUSES) },
+    status: {
+      control: 'inline-radio',
+      description:
+        "Le document en brouillon, validé par le SG ou signé par le président. Signé, il n'est plus modifiable et le bandeau ouvre sa version signée.",
+      options: Object.keys(STATUSES),
+    },
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
@@ -286,6 +293,30 @@ const meta = {
         `*/api/calls-for-applications/v1/${CALL_ID}/document/validation`,
         () => new HttpResponse(null, { status: 204 }),
       ),
+      http.get(`*/api/calls-for-applications/v1/${CALL_ID}/attachments`, () =>
+        HttpResponse.json<ListedCallForApplicationsAttachmentsDto>({
+          items: [],
+          signedDocument:
+            args.status === 'SIGNED'
+              ? {
+                  addedAt: '2026-12-05T16:40:00.000Z',
+                  addedBy: STORY_AUTHORS.sg,
+                  id: 'signed',
+                  name: 'Appel signé.pdf',
+                  size: 245_000,
+                  type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+                }
+              : null,
+          types: [],
+        }),
+      ),
+      http.get(`*/api/calls-for-applications/v1/${CALL_ID}/attachments/:fileId`, () =>
+        HttpResponse.json({
+          id: 'signed',
+          name: 'Appel signé.pdf',
+          url: 'https://example.com/appel-signe.pdf',
+        }),
+      ),
     );
   },
   component: CallForApplicationsDocumentPageStory,
@@ -293,7 +324,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime ou la civilité d'un destinataire génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes.",
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime ou la civilité d'un destinataire génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes. Une fois la version signée jointe à l'appel, le document n'est plus modifiable et le bandeau l'ouvre.",
       },
     },
     layout: 'fullscreen',
