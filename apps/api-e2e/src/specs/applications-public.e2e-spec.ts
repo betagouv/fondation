@@ -401,6 +401,45 @@ test.describe('public applications routes', () => {
     });
   });
 
+  test('should keep the date of the first deposit when a later sending carries another one', async ({
+    apiClients,
+    expect,
+    magistratId,
+    publishedCall,
+    sql,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const applicationId = crypto.randomUUID();
+    const send = (body: SendApplicationDto) =>
+      applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
+    const deposit: SendApplicationDto = {
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+      status: 'SUBMITTED',
+      submittedAt: '2026-12-03T10:15:00+01:00',
+      changedAt: '2026-12-03T10:15:00+01:00',
+      magistratStatus: 'VERIFIED',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+      spouse: null,
+      relatedMagistrats: [],
+      priorProfession: null,
+      attachment: null,
+    };
+
+    await send(deposit);
+    await send({ ...deposit, submittedAt: '2026-12-05T18:42:00+01:00', changedAt: '2026-12-05T18:42:00+01:00' });
+
+    const stored = await sql`select submitted_at from nominations_context.application where id = ${applicationId}`;
+    expect(stored).toEqual([{ submitted_at: new Date('2026-12-03T09:15:00Z') }]);
+  });
+
   test('should store two applications citing the same attachment, kept once', async ({
     apiClients,
     baseUrl,

@@ -59,11 +59,13 @@ export class ApplicationRepository {
         magistratId: application.magistratId,
         position: target.type === 'POSITION' ? target.id : null,
         relatedMagistrats: { create: relatedMagistratsOf(application) },
+        submittedAt: application.submittedAt,
       },
     });
   }
 
-  // the call, the post and the magistrat never change: the domain refuses a sending that changes them
+  // the call, the post and the magistrat never change: the domain refuses a sending that changes them. The deposit keeps
+  // the date it was first received with: the list of a post sorts and closes the applications by it
   private async persistReplaced({ application }: ApplicationReplaced) {
     const where = { applicationId: application.id };
     await this.db.tx.application.update({
@@ -95,7 +97,6 @@ function columnsOf(application: ReceivedApplication) {
     spouseProfession: spouse?.profession ?? null,
     spouseWorkplace: spouse?.workplace ?? null,
     status: application.status,
-    submittedAt: application.submittedAt,
   } satisfies Prisma.ApplicationUncheckedUpdateInput;
 }
 
