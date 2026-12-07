@@ -49,7 +49,6 @@ export class ListPublishedCallsForApplicationsQuery {
           orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
           select: { file: { select: { createdAt: true, id: true, name: true } }, type: true },
         },
-        document: { select: { pdf: { select: { createdAt: true, id: true, name: true } }, pdfId: true } },
       } satisfies Prisma.CallForApplicationsSelect,
     });
     const calls = rows
@@ -132,9 +131,9 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
             )
             .meta({
               description:
-                'the template of the call, the document the Secrétariat général validated, then its annexes in the ' +
-                'order Fondation lists them: a published call has zero or one template. A renamed document keeps its ' +
-                '`id` and its `updatedAt`, under its new `name`',
+                'the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation ' +
+                'lists them. Fondation never gives an unsigned version of the call. Every document is a PDF. A ' +
+                'renamed document keeps its `id` and its `updatedAt`, under its new `name`',
             }),
           id: z.uuid(),
           period: z.object({ id: z.enum(CALL_FOR_APPLICATIONS_PERIODS), label: z.string() }).meta({

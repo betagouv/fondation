@@ -32,7 +32,6 @@ export class FindPublishedCallForApplicationsDocumentQuery {
           orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
           select: { file: { select: FILE_SELECT }, type: true },
         },
-        document: { select: { pdf: { select: FILE_SELECT } } },
         publishedOn: true,
         status: true,
       } satisfies Prisma.CallForApplicationsSelect,

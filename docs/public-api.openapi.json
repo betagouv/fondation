@@ -287,25 +287,8 @@
         ],
         "responses": {
           "200": {
-            "content": {
-              "application/pdf": { "schema": { "format": "binary", "type": "string" } },
-              "image/png": { "schema": { "format": "binary", "type": "string" } },
-              "image/jpeg": { "schema": { "format": "binary", "type": "string" } },
-              "application/msword": { "schema": { "format": "binary", "type": "string" } },
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
-                "schema": { "format": "binary", "type": "string" }
-              },
-              "application/vnd.oasis.opendocument.text": {
-                "schema": { "format": "binary", "type": "string" }
-              },
-              "application/vnd.wordperfect": { "schema": { "format": "binary", "type": "string" } },
-              "application/vnd.ms-outlook": { "schema": { "format": "binary", "type": "string" } },
-              "message/rfc822": { "schema": { "format": "binary", "type": "string" } },
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
-                "schema": { "format": "binary", "type": "string" }
-              }
-            },
-            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF for the template, for an annex one of PDF, PNG, JPG, DOC, DOCX, ODT, WPD, MSG, EML, XLSX, 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
+            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
+            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
           },
           "401": {
             "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
@@ -564,7 +547,7 @@
                       "type": {
                         "type": "object",
                         "properties": {
-                          "id": { "type": "string", "enum": ["TEMPLATE", "ANNEX"] },
+                          "id": { "type": "string", "enum": ["CALL", "ANNEX"] },
                           "label": { "type": "string" }
                         },
                         "required": ["id", "label"],
@@ -581,7 +564,7 @@
                     "required": ["id", "name", "type", "url", "updatedAt"],
                     "additionalProperties": false
                   },
-                  "description": "the template of the call, the document the Secrétariat général validated, then its annexes in the order Fondation lists them: a published call has zero or one template. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
+                  "description": "the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
                 },
                 "id": {
                   "type": "string",
