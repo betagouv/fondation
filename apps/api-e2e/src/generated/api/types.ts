@@ -7953,7 +7953,7 @@ export type SendApplicationErrors = {
      */
     404: SendApplicationRefusedDto;
     /**
-     * The call no longer takes this application, the application is withdrawn, or the file it cites has not come in
+     * The call no longer takes this application, the application is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in
      */
     409: SendApplicationRefusedDto;
     /**
