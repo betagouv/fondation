@@ -36,6 +36,7 @@ test.describe('Calls for applications E2E', () => {
       canChange: true,
       canDelete: true,
       canGenerateDocument: true,
+      canListApplications: false,
       changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
       createdOn: todayInParis(),

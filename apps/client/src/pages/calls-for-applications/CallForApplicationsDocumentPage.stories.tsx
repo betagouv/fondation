@@ -36,6 +36,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     canChange: true,
     canDelete: true,
     canGenerateDocument: false,
+    canListApplications: false,
     changeNeedsConfirmation: false,
     comment: null,
     createdOn: { day: 20, month: 11, year: 2026 },

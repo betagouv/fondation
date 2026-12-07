@@ -3630,6 +3630,7 @@ export type ListedCallsForApplicationsDto = {
         canChange: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
+        canListApplications: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3745,6 +3746,7 @@ export type FoundCallForApplicationsDto = {
         canChange: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
+        canListApplications: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {

@@ -43,6 +43,7 @@ const FOUND: FoundCallForApplicationsDto = {
     canChange: true,
     canDelete: true,
     canGenerateDocument: false,
+    canListApplications: false,
     changeNeedsConfirmation: false,
     comment: null,
     createdOn: { day: 20, month: 11, year: 2026 },
@@ -243,6 +244,28 @@ describe('CallForApplicationsDetailsPage', () => {
     renderPage();
 
     expect((await screen.findByText('Dernière mise à jour')).nextElementSibling).toHaveTextContent('Aucune');
+  });
+
+  it('says a call that cannot list applications has none without asking for its posts', async () => {
+    found();
+    const listPosts = vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts');
+    renderPage();
+
+    expect(
+      await screen.findByText("Aucune candidature, car l'appel à candidatures n'est pas publié"),
+    ).toBeInTheDocument();
+    expect(listPosts).not.toHaveBeenCalled();
+  });
+
+  it('asks for the posts of a call that lists its applications', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, canListApplications: true } });
+    const listPosts = vi
+      .spyOn($api.callsForApplications, 'listCallForApplicationsPosts')
+      .mockResolvedValue({ data: { items: [] } } as never);
+    renderPage();
+
+    expect(await screen.findByText("L'appel ne vise aucun poste")).toBeInTheDocument();
+    expect(listPosts).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
   it('shows five targets and the others on demand', async () => {

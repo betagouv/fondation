@@ -287,6 +287,7 @@ type StoryArgs = {
   applications: 'NONE' | 'SEVERAL';
   canChange: boolean;
   canDelete: boolean;
+  canListApplications: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
@@ -319,6 +320,7 @@ const meta = {
     applications: 'SEVERAL',
     canChange: true,
     canDelete: true,
+    canListApplications: true,
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
@@ -347,6 +349,11 @@ const meta = {
     canDelete: {
       control: 'boolean',
       description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
+    },
+    canListApplications: {
+      control: 'boolean',
+      description:
+        "Les candidatures reçues s'affichent. Sinon l'appel, non publié, n'en a jamais reçu et le bloc le dit.",
     },
     changeNeedsConfirmation: {
       control: 'boolean',
@@ -400,6 +407,7 @@ const meta = {
                 canChange: args.canChange,
                 canDelete: args.canDelete && args.canChange && args.document !== 'VALIDATED',
                 canGenerateDocument: args.document === 'TO_GENERATE',
+                canListApplications: args.canListApplications,
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },
