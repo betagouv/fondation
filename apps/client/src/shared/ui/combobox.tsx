@@ -8,7 +8,6 @@ import clsx from 'clsx';
 import * as React from 'react';
 
 export const ComboboxRoot = BaseCombobox.Root;
-export const ComboboxList = BaseCombobox.List;
 export type ComboboxChangeEventDetails = BaseCombobox.Root.ChangeEventDetails;
 
 export function ComboboxInput({
@@ -70,6 +69,13 @@ export function ComboboxContent(props: React.PropsWithChildren) {
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
     </BaseCombobox.Portal>
+  );
+}
+
+/** scrolls within the height the popup caps, rather than spilling its items below it */
+export function ComboboxList({ className, ...props }: BaseCombobox.List.Props) {
+  return (
+    <BaseCombobox.List {...props} className={clsx('min-h-0 overflow-y-auto overscroll-contain', className)} />
   );
 }
 
