@@ -57,7 +57,7 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       type: { id: 'GENERAL', label: 'Général' },
-      scope: "Vise tous les postes des cours d'appel et des tribunaux judiciaires",
+      scope: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
       targetPick: 'NONE',
     },
     {
@@ -149,7 +149,7 @@ describe('CallForApplicationsModal', () => {
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'GENERAL');
     expect(
-      screen.getByText("Vise tous les postes des cours d'appel et des tribunaux judiciaires"),
+      screen.getByText("Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires"),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 

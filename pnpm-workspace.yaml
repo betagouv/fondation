@@ -26,9 +26,8 @@ minimumReleaseAge: 10080 # 7 days
 overrides:
   # Security updates: these parents pin the vulnerable version exactly
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
-  '@nestjs/swagger>js-yaml': 5.5.0
-  fast-uri: 3.1.9
-  multer: 2.5.0
+  '@hey-api/shared>cross-spawn': 7.1.2
+  '@prisma/config>effect': 3.22.5
   node-xlsx>xlsx: '-'
   # Only dist/paged.polyfill.min.js is used, which bundles everything it needs
   pagedjs>@babel/polyfill: '-'
@@ -40,7 +39,6 @@ overrides:
   prisma>mysql2: 3.24.6
   prosemirror-model: 1.25.13
   prosemirror-view: 1.43.0
-  qs: 6.17.1
 
 # jest-dom augments `vitest` without depending on it, so pnpm resolves its
 # augmentation against the api's vitest instead of the client's. Declaring the
@@ -66,21 +64,5 @@ allowBuilds:
   esbuild: true
   msw: false
 minimumReleaseAgeExclude:
-  # Renovate security update: @hey-api/openapi-ts@0.97.3
-  - '@hey-api/openapi-ts@0.97.3'
-  # Renovate security update: axios@1.18.0
-  - axios@1.18.0
-  # Security update: body-parser@2.4.0
-  - body-parser@2.4.0
-  # Renovate security update: react-router@8.3.0
-  - react-router@8.3.0
-  # Renovate security update: @tiptap/core@3.30.4 || 3.30.5
-  - '@tiptap/core@3.30.4 || 3.30.5'
-  # Renovate security update: vite@8.3.3
-  - vite@8.3.3
-  # Renovate security update: storybook@10.6.2
-  - storybook@10.6.2
-  # Renovate security update: multer@2.5.0
-  - multer@2.5.0
-  # Renovate security update: qs@6.16.1
-  - qs@6.16.1
+  # Security update: minimatch@11.0.10
+  - minimatch@11.0.10

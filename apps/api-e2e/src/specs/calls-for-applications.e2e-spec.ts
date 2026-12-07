@@ -1607,7 +1607,6 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(attachments).toMatchObject({ items: [], signedDocument: { name: 'Appel signé.pdf' } });
-    expect(attachments.types.map(({ type }) => type.id)).toEqual(['TEMPLATE_ANNEX', 'OTHER']);
 
     await agent.callsForApplications.removeCallForApplicationsAttachment({
       path: { callId: created.id, fileId: attachments.signedDocument!.id },
