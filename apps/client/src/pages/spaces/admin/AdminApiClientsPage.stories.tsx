@@ -17,17 +17,32 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
     defaultLimitPerMinute: 20,
     id: 'magistrats:identification',
     label: 'Identifier un magistrat par son adresse professionnelle',
+    routes: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+    shortLabel: 'Identification',
   },
-  { defaultLimitPerMinute: 300, id: 'magistrats:status', label: "Relire le statut d'un magistrat" },
+  {
+    defaultLimitPerMinute: 300,
+    id: 'magistrats:status',
+    label: "Relire le statut d'un magistrat",
+    routes: [{ method: 'GET', path: '/api/public/v1/magistrats/{magistratId}/status' }],
+    shortLabel: 'Statut',
+  },
   {
     defaultLimitPerMinute: 60,
     id: 'calls-for-applications:read',
     label: 'Lire les appels à candidatures publiés',
+    routes: [{ method: 'GET', path: '/api/public/v1/calls-for-applications' }],
+    shortLabel: 'Appels à candidatures',
   },
   {
     defaultLimitPerMinute: 60,
     id: 'applications:write',
     label: 'Envoyer les candidatures déposées sur le site',
+    routes: [
+      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+      { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
+    ],
+    shortLabel: 'Candidatures',
   },
 ];
 

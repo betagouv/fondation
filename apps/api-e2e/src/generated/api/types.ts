@@ -92,7 +92,10 @@ export type ListedApiClientsDto = {
             limitPerMinute: number;
             scope: {
                 id: string;
-                label: string;
+                /**
+                 * Names the scope where room is short, as in a table
+                 */
+                shortLabel: string;
             };
         }>;
         status: {
@@ -114,18 +117,29 @@ export type ListedApiClientsDto = {
         canUpdate: boolean;
     }>;
     /**
-     * The routes a client may be given
+     * The scopes a client may be given, each opening one or more routes
      */
     scopes: Array<{
         id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
         label: string;
         /**
-         * The limit a client gets when the route is opened to it
+         * Names the scope where room is short, as in a table
+         */
+        shortLabel: string;
+        /**
+         * The limit a client gets when the scope is opened to it
          */
         defaultLimitPerMinute: number;
+        /**
+         * The routes the scope opens, sorted by path then method
+         */
+        routes: Array<{
+            method: string;
+            path: string;
+        }>;
     }>;
     /**
-     * The bounds of a limit, for the authentication as for a route
+     * The bounds of a limit, for the authentication as for a scope
      */
     limitPerMinute: {
         min: number;

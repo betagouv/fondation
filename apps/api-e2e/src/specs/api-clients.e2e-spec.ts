@@ -135,6 +135,18 @@ test.describe('api clients', () => {
     });
   });
 
+  test('should list the routes each scope opens, read on the handlers of the API', async ({ expect, teamMember }) => {
+    const { data } = await teamMember.apiClients.listApiClients({ throwOnError: true });
+
+    expect({
+      identification: data.scopes.find(({ id }) => id === 'magistrats:identification')?.routes,
+      scopesWithoutRoute: data.scopes.filter(({ routes }) => routes.length === 0).map(({ id }) => id),
+    }).toEqual({
+      identification: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+      scopesWithoutRoute: [],
+    });
+  });
+
   test('should give a token for the new secret and for the replaced one while a rotation lasts', async ({
     apiClients,
     baseUrl,

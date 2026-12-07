@@ -12,11 +12,13 @@ import { ApiClientUpdateModal } from './ApiClientUpdateModal';
 
 const updateApiClient = vi.spyOn($api.apiClients, 'updateApiClient');
 
-const SCOPE = {
+const SCOPE: ListedApiClientsDto['scopes'][number] = {
   defaultLimitPerMinute: 20,
   id: 'magistrats:identification',
   label: 'Identifier un magistrat par son adresse professionnelle',
-} as const;
+  routes: [{ method: 'POST', path: '/api/public/v1/magistrats/identification' }],
+  shortLabel: 'Identification',
+};
 
 const CLIENT: ListedApiClientsDto['items'][number] = {
   allowedIps: [{ ip: '203.0.113.7' }],

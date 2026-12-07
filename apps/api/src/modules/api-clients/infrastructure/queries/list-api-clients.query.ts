@@ -13,17 +13,27 @@ import {
   ROTATION_DAYS,
 } from '../../domain/api-client';
 import { CLIENT_SELECT, ApiClientRepository } from '../api-client.repository';
+import { ApiScopeRoutes } from '../api-scope-routes';
 
 const SCOPE_LABELS = {
-  'applications:write': 'Envoyer les candidatures déposées sur le site',
-  'calls-for-applications:read': 'Lire les appels à candidatures publiés',
-  'magistrats:identification': 'Identifier un magistrat par son adresse professionnelle',
-  'magistrats:status': "Relire le statut d'un magistrat",
-} as const satisfies Record<ApiScope, string>;
+  'applications:write': {
+    label: 'Envoyer les candidatures déposées sur le site',
+    shortLabel: 'Candidatures',
+  },
+  'calls-for-applications:read': {
+    label: 'Lire les appels à candidatures publiés',
+    shortLabel: 'Appels à candidatures',
+  },
+  'magistrats:identification': {
+    label: 'Identifier un magistrat par son adresse professionnelle',
+    shortLabel: 'Identification',
+  },
+  'magistrats:status': { label: "Relire le statut d'un magistrat", shortLabel: 'Statut' },
+} as const satisfies Record<ApiScope, { label: string; shortLabel: string }>;
 
-/** A scope stored before its route was removed keeps its name for a label */
-function labeledScope(scope: string): { id: string; label: string } {
-  return { id: scope, label: SCOPE_LABELS[scope as ApiScope] ?? scope };
+/** A scope stored before its routes were removed keeps its name for labels */
+function labeledScope(scope: string): { id: string; label: string; shortLabel: string } {
+  return { id: scope, ...(SCOPE_LABELS[scope as ApiScope] ?? { label: scope, shortLabel: scope }) };
 }
 
 function servedStatus(status: ApiClientStatus): ListedApiClientsDto['items'][number]['status'] {
@@ -40,7 +50,10 @@ function servedStatus(status: ApiClientStatus): ListedApiClientsDto['items'][num
 /** A handful of clients: the list comes in one go */
 @Injectable()
 export class ListApiClientsQuery {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly scopeRoutes: ApiScopeRoutes,
+  ) {}
 
   async handle(query: { now: Date }): Promise<ListedApiClientsDto> {
     const clients = await this.db.tx.apiClient.findMany({
@@ -71,8 +84,9 @@ export class ListApiClientsQuery {
       }),
       scopes: API_SCOPES.map((id) => ({
         id,
-        label: SCOPE_LABELS[id],
+        ...SCOPE_LABELS[id],
         defaultLimitPerMinute: DEFAULT_LIMITS_PER_MINUTE[id],
+        routes: this.scopeRoutes.of(id),
       })),
       limitPerMinute: LIMIT_PER_MINUTE,
       secretRotationDays: ROTATION_DAYS,
@@ -80,7 +94,11 @@ export class ListApiClientsQuery {
   }
 }
 
-const LabeledScopeSchema = z.object({ id: z.string(), label: z.string() });
+const LabeledScopeSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
+});
 
 export class ListedApiClientsDto extends createZodDto(
   z.object({
@@ -111,16 +129,20 @@ export class ListedApiClientsDto extends createZodDto(
         z.object({
           id: z.enum(API_SCOPES),
           label: z.string(),
+          shortLabel: z.string(),
           defaultLimitPerMinute: z
             .number()
             .int()
-            .meta({ description: 'The limit a client gets when the route is opened to it' }),
+            .meta({ description: 'The limit a client gets when the scope is opened to it' }),
+          routes: z
+            .array(z.object({ method: z.string(), path: z.string() }))
+            .meta({ description: 'The routes the scope opens, sorted by path then method' }),
         }),
       )
-      .meta({ description: 'The routes a client may be given' }),
+      .meta({ description: 'The scopes a client may be given, each opening one or more routes' }),
     limitPerMinute: z
       .object({ min: z.number().int(), max: z.number().int() })
-      .meta({ description: 'The bounds of a limit, for the authentication as for a route' }),
+      .meta({ description: 'The bounds of a limit, for the authentication as for a scope' }),
     secretRotationDays: z
       .object({ default: z.number().int(), max: z.number().int() })
       .meta({ description: 'How many days the replaced secret may stay valid after a rotation' }),

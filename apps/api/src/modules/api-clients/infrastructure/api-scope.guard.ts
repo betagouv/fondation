@@ -22,9 +22,8 @@ import { ApiClientsService } from '../api-clients.service';
 import { ApiClientForbidden, ApiClientUnauthenticated, ApiScope } from '../domain/api-client';
 import { ApiClientRateLimited } from '../domain/rate-window';
 
+import { META_SCOPE } from './api-scope.metadata';
 import { tooManyRequests } from './too-many-requests';
-
-const META_SCOPE = Symbol();
 
 @Injectable()
 export class ApiScopeGuard implements CanActivate {
