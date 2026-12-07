@@ -3960,6 +3960,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
             id: string;
             name: string;
         } | null;
+        canRemove: boolean;
         id: string;
         name: string;
         size: number | null;
@@ -3974,6 +3975,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
             id: string;
             name: string;
         } | null;
+        canRemove: boolean;
         id: string;
         name: string;
         size: number | null;
@@ -4132,7 +4134,7 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         deadline: string | null;
         /**
-         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
+         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
          */
         documents: Array<{
             /**

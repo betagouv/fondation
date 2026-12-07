@@ -158,6 +158,7 @@ export class CallsForApplicationsService {
   }
 
   listCallForApplicationsAttachments(query: {
+    actor: { isAdmin: boolean };
     callId: string;
   }): Promise<ListedCallForApplicationsAttachmentsDto> {
     return this.listCallForApplicationsAttachmentsQuery.handle(query);

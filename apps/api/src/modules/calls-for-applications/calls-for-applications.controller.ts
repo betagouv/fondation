@@ -204,8 +204,9 @@ export class CallsForApplicationsController {
   @ZodResponse({ status: HttpStatus.OK, type: ListedCallForApplicationsAttachmentsDto })
   listCallForApplicationsAttachments(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
   ): Promise<ListedCallForApplicationsAttachmentsDto> {
-    return this.callsForApplications.listCallForApplicationsAttachments({ callId });
+    return this.callsForApplications.listCallForApplicationsAttachments({ actor, callId });
   }
 
   @Put('/:callId/attachments')

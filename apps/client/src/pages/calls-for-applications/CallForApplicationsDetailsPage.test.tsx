@@ -198,13 +198,14 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(await screen.findByText('Erreur')).toBeInTheDocument();
   });
 
-  function annexAttached() {
+  function annexAttached(canRemove = true) {
     vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
       data: {
         items: [
           {
             addedAt: '2026-12-04T10:20:00.000Z',
             addedBy: null,
+            canRemove,
             id: 'annex-1',
             name: 'Fiche de poste.pdf',
             size: 1_000,
@@ -225,6 +226,7 @@ describe('CallForApplicationsDetailsPage', () => {
           {
             addedAt: '2026-12-04T10:20:00.000Z',
             addedBy: null,
+            canRemove: true,
             id: 'annex-1',
             name: 'Fiche de poste.pdf',
             size: 1_000,
@@ -234,6 +236,7 @@ describe('CallForApplicationsDetailsPage', () => {
         signedDocument: {
           addedAt: '2026-12-05T16:40:00.000Z',
           addedBy: null,
+          canRemove: true,
           id: 'signed',
           name: 'Appel signé.pdf',
           size: 245_000,
@@ -292,14 +295,14 @@ describe('CallForApplicationsDetailsPage', () => {
     );
   });
 
-  it('warns before removing the signed version that the document will no longer be Validé Pdt', async () => {
-    found();
+  function signedVersionAttached(canRemove: boolean) {
     vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
       data: {
         items: [],
         signedDocument: {
           addedAt: '2026-12-05T16:40:00.000Z',
           addedBy: null,
+          canRemove,
           id: 'signed',
           name: 'Appel signé.pdf',
           size: 245_000,
@@ -308,6 +311,11 @@ describe('CallForApplicationsDetailsPage', () => {
         types: [],
       },
     } as never);
+  }
+
+  it('warns before removing the signed version that the document will no longer be Validé Pdt', async () => {
+    found();
+    signedVersionAttached(true);
     renderPage();
     const user = userEvent.setup();
 
@@ -319,6 +327,16 @@ describe('CallForApplicationsDetailsPage', () => {
         'La version signée "Appel signé.pdf" sera supprimée et le document ne sera plus "Validé Pdt".',
       ),
     ).toBeVisible();
+  });
+
+  it('offers to rename the signed version of a published call, not to remove it', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, changeNeedsConfirmation: true } });
+    signedVersionAttached(false);
+    renderPage();
+
+    const signed = await screen.findByRole('list', { name: 'Version signée' });
+    expect(within(signed).getByRole('button', { name: 'Renommer Appel signé.pdf' })).toBeInTheDocument();
+    expect(within(signed).queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument();
   });
 
   it('tells why the removal of an attachment is refused', async () => {
@@ -380,7 +398,7 @@ describe('CallForApplicationsDetailsPage', () => {
 
   it('leaves the attachments of a published call to an administrator', async () => {
     found({ ...FOUND, call: { ...FOUND.call, canChange: false, changeNeedsConfirmation: true } });
-    annexAttached();
+    annexAttached(false);
     renderPage();
 
     const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });

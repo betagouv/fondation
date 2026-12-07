@@ -10,6 +10,7 @@ import {
   attachmentTypesOffered,
   CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES,
   callForApplicationsAttachmentTypeOf,
+  canRemove,
   takesOnlyPdf,
   takesSeveralFiles,
 } from '../../domain/call-for-applications-attachments';
@@ -20,7 +21,10 @@ export class ListCallForApplicationsAttachmentsQuery {
   constructor(private readonly db: Db) {}
 
   @Transactional()
-  async handle(query: { callId: string }): Promise<ListedCallForApplicationsAttachmentsDto> {
+  async handle(query: {
+    actor: { isAdmin: boolean };
+    callId: string;
+  }): Promise<ListedCallForApplicationsAttachmentsDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         attachments: {
@@ -40,6 +44,7 @@ export class ListCallForApplicationsAttachmentsQuery {
           },
         },
         document: { select: { pdfId: true } },
+        status: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },
     });
@@ -49,6 +54,7 @@ export class ListCallForApplicationsAttachmentsQuery {
     const attachments = call.attachments.map(({ file, type }) => ({
       addedAt: file.createdAt.toISOString(),
       addedBy: writerOf(file.createdBy),
+      canRemove: canRemove(call, query.actor, type),
       id: file.id,
       name: file.name,
       size: file.sizeInBytes,
@@ -77,6 +83,8 @@ const attachmentTypeSchema = z.object({
 const attachmentSchema = z.object({
   addedAt: z.iso.datetime(),
   addedBy: writerSchema,
+  /** the signed version of a published call is replaced, never removed */
+  canRemove: z.boolean(),
   id: z.uuid(),
   name: z.string(),
   size: z.number().int().nullable(),

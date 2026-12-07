@@ -132,7 +132,8 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
             .meta({
               description:
                 'the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation ' +
-                'lists them. Fondation never gives an unsigned version of the call. Every document is a PDF. A ' +
+                'lists them. Fondation never gives an unsigned version of the call, and once the call is published it ' +
+                'replaces its signed version but never removes it. Every document is a PDF. A ' +
                 'renamed document keeps its `id` and its `updatedAt`, under its new `name`',
             }),
           id: z.uuid(),

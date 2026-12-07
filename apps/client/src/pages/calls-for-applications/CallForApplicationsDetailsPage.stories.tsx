@@ -195,6 +195,7 @@ const ATTACHMENTS: ListedCallForApplicationsAttachmentsDto['items'] = [
   {
     addedAt: '2026-12-04T10:20:00.000Z',
     addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
+    canRemove: true,
     id: 'annex-1',
     name: 'Fiche de poste conseiller.pdf',
     size: 182_000,
@@ -314,6 +315,7 @@ type StoryArgs = {
   canChange: boolean;
   canDelete: boolean;
   canListApplications: boolean;
+  canRemoveSignedDocument: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
@@ -348,6 +350,7 @@ const meta = {
     canChange: true,
     canDelete: true,
     canListApplications: true,
+    canRemoveSignedDocument: true,
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
@@ -385,6 +388,11 @@ const meta = {
       control: 'boolean',
       description:
         "Les candidatures reçues s'affichent. Sinon l'appel, non publié, n'en a jamais reçu et le bloc le dit.",
+    },
+    canRemoveSignedDocument: {
+      control: 'boolean',
+      description:
+        "La version signée peut être supprimée : jamais une fois l'appel publié, le site du CSM la publie et seul son remplacement reste possible.",
     },
     changeNeedsConfirmation: {
       control: 'boolean',
@@ -517,6 +525,7 @@ const meta = {
               ? {
                   addedAt: '2026-12-05T16:40:00.000Z',
                   addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
+                  canRemove: args.canRemoveSignedDocument,
                   id: 'signed',
                   name: 'Appel signé.pdf',
                   size: 245_000,

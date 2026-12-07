@@ -1366,6 +1366,7 @@ test.describe('Calls for applications E2E', () => {
         {
           addedAt: expect.any(String),
           addedBy: { id: agent['@user']!.id, name: expect.any(String) },
+          canRemove: true,
           id: expect.any(String),
           name: 'Fiche de poste.pdf',
           size: expect.any(Number),
@@ -1402,6 +1403,39 @@ test.describe('Calls for applications E2E', () => {
     expect({ error: refused.error, status: refused.response?.status }).toEqual({
       error: expect.objectContaining({ validationError: 'La pièce "Annexe trame AàC" doit être un PDF' }),
       status: 400,
+    });
+  });
+
+  test('should keep the signed version of a published call from an administrator', async ({
+    admin,
+    expect,
+    signedCall,
+  }) => {
+    const { id: callId } = await signedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2099-12-01',
+      type: 'GENERAL',
+    });
+    const { data: attachments } = await admin.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const refused = await admin.callsForApplications.removeCallForApplicationsAttachment({
+      path: { callId, fileId: attachments.signedDocument!.id },
+    });
+
+    expect({
+      canRemove: attachments.signedDocument!.canRemove,
+      error: refused.error,
+      status: refused.response?.status,
+    }).toEqual({
+      canRemove: false,
+      error: expect.objectContaining({
+        validationError:
+          'Le site du CSM publie la version signée de cet appel : remplacez-la par une nouvelle, elle ne peut pas être supprimée',
+      }),
+      status: 409,
     });
   });
 

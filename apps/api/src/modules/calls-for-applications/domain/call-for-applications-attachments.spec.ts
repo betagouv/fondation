@@ -8,7 +8,9 @@ import {
   CallForApplicationsAttachments,
   CallForApplicationsAttachmentsAdded,
   CallForApplicationsSignedDocumentReplaced,
+  canRemove,
   journaledFieldOf,
+  PublishedSignedDocumentKept,
   SignedDocumentChanged,
   SignedDocumentRefused,
 } from './call-for-applications-attachments';
@@ -222,5 +224,37 @@ describe('CallForApplicationsAttachments', () => {
         new CallForApplicationsAttachmentRemoved('admin', 'call', 'file-1', 'OTHER'),
       ]);
     });
+
+    it('keeps its signed version from an administrator, who may still replace it', () => {
+      const attachments = attachmentsOf(
+        'SIGNED',
+        [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }],
+        'PUBLISHED',
+      );
+
+      expect(() => attachments.remove({ actor: ADMIN, fileId: 'signed' })).toThrow(
+        PublishedSignedDocumentKept,
+      );
+      attachments.add({
+        actor: ADMIN,
+        files: filesOf('new'),
+        replacedFileId: 'signed',
+        type: 'SIGNED_DOCUMENT',
+      });
+      expect(attachments.messages).toEqual([
+        new CallForApplicationsSignedDocumentReplaced('admin', 'call', 'new', 'signed'),
+      ]);
+    });
+  });
+});
+
+describe('canRemove', () => {
+  it.each([
+    ['UNPUBLISHED', AGENT, 'SIGNED_DOCUMENT', true],
+    ['PUBLISHED', AGENT, 'OTHER', false],
+    ['PUBLISHED', ADMIN, 'TEMPLATE_ANNEX', true],
+    ['PUBLISHED', ADMIN, 'SIGNED_DOCUMENT', false],
+  ] as const)('on a call %s, lets %o remove a %s: %s', (status, actor, type, expected) => {
+    expect(canRemove({ status }, actor, type)).toBe(expected);
   });
 });
