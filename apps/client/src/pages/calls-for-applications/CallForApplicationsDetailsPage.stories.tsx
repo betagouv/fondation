@@ -214,6 +214,16 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     submittedOn: { day: 1, month: 12, year: 2026 },
     withdrawnOn: { day: 3, month: 12, year: 2026 },
   },
+  {
+    closedOn: { day: 5, month: 12, year: 2026 },
+    id: 'application-4',
+    magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    modifiedOn: null,
+    status: { id: 'CLOSED', label: 'Clos' },
+    submittedOn: { day: 1, month: 12, year: 2026 },
+    withdrawnOn: null,
+  },
 ];
 
 const FOUND_APPLICATIONS = {
@@ -314,7 +324,7 @@ const meta = {
     applications: {
       control: 'inline-radio',
       description:
-        'Les candidatures reçues pour le poste choisi, les mêmes quel que soit le poste : une active, une au statut non vérifié modifiée depuis son dépôt, une retirée.',
+        'Les candidatures reçues pour le poste choisi, les mêmes quel que soit le poste : une active, une au statut non vérifié modifiée depuis son dépôt, une retirée, une close par la nomination de son magistrat.',
       options: ['NONE', 'SEVERAL'],
     },
     canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },

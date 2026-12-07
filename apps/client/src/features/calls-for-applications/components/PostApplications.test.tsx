@@ -229,6 +229,30 @@ describe('PostApplications', () => {
     expect(inactive).toHaveAccessibleDescription('Candidature désactivée le 03/12/2026');
   });
 
+  it('sets a closed application apart from a withdrawn one and gives the day it was closed', async () => {
+    posts([GRASSE]);
+    applications([
+      {
+        ...ACTIVE,
+        closedOn: { day: 5, month: 12, year: 2026 },
+        status: { id: 'CLOSED', label: 'Clos' },
+      },
+      {
+        ...ACTIVE,
+        id: 'application-2',
+        magistrat: { id: 'magistrat-2', lolfiId: '67890', name: 'MARTIN Paul' },
+        status: { id: 'INACTIVE', label: 'Inactif' },
+        withdrawnOn: { day: 3, month: 12, year: 2026 },
+      },
+    ]);
+    renderPostApplications();
+
+    const closed = await screen.findByText('Clos');
+    expect(closed).toHaveClass('fr-badge--purple-glycine');
+    expect(screen.getByText('Inactif')).not.toHaveClass('fr-badge--purple-glycine');
+    expect(closed.closest('[tabindex="0"]')).toHaveAccessibleDescription('Candidature close le 05/12/2026');
+  });
+
   it('marks only the applications whose magistrat status is unverified', async () => {
     posts([GRASSE]);
     applications([
