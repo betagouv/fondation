@@ -235,7 +235,7 @@ export class CallsForApplicationsService {
     return this.findCallForApplicationsFormQuery.handle();
   }
 
-  /** streamed outside any transaction, as an attachment of an application */
+  /** streamed outside any transaction: up to 50 MiB */
   findPublishedCallForApplicationsDocument(query: {
     callId: string;
     documentId: string;

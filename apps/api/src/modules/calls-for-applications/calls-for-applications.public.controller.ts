@@ -28,7 +28,8 @@ import {
 } from './infrastructure/published-document-missing.filter';
 import { ListedPublishedCallsForApplicationsDto } from './infrastructure/queries/list-published-calls-for-applications.query';
 
-// The site reads the list again every 5 minutes
+// The site reads the list again every 5 minutes. A document never changes under its id, but it can leave the list: no
+// cache keeps it longer than the list
 const CACHE_CONTROL = `private, max-age=${(5 * time.MINUTES) / time.SECONDS}`;
 
 @ApiTags('Calls for applications')
