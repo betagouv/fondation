@@ -28,6 +28,7 @@ export function ApiScopesFieldset(props: {
         <div className="fr-fieldset__element" key={scope.id}>
           <div className="fr-checkbox-group">
             <input
+              aria-describedby={`${id}-${scope.id}-routes`}
               checked={props.checkedIds.includes(scope.id)}
               id={`${id}-${scope.id}`}
               onChange={(event) => props.onChange(scope, event.target.checked)}
@@ -36,22 +37,23 @@ export function ApiScopesFieldset(props: {
             />
             <label className="fr-label" htmlFor={`${id}-${scope.id}`}>
               {scope.label}
-              <span className="fr-hint-text">
-                {props.showsDefaultLimit && (
-                  <span className="block">
-                    <FormattedMessage
-                      defaultMessage="{limit} appels par minute par défaut"
-                      values={{ limit: scope.defaultLimitPerMinute }}
-                    />
-                  </span>
-                )}
-                {scope.routes.map(({ method, path }) => (
-                  <code className="block" key={`${method} ${path}`}>
-                    {method} {path}
-                  </code>
-                ))}
-              </span>
+              {props.showsDefaultLimit && (
+                <span className="fr-hint-text">
+                  <FormattedMessage
+                    defaultMessage="{limit} appels par minute par défaut"
+                    values={{ limit: scope.defaultLimitPerMinute }}
+                  />
+                </span>
+              )}
             </label>
+            {/* out of the label: read once as a description, and a path selected to copy leaves the box as it is */}
+            <div className="fr-hint-text fr-ml-8v" id={`${id}-${scope.id}-routes`}>
+              {scope.routes.map(({ method, path }) => (
+                <code className="block" key={`${method} ${path}`}>
+                  {method} {path}
+                </code>
+              ))}
+            </div>
           </div>
           {props.renderLimit?.(scope)}
         </div>
