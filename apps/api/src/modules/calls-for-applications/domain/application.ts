@@ -62,7 +62,7 @@ export type StoredApplication = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
   magistratNominatedOn: DateOnly | null;
   status: ApplicationStatus;
-  /** when it was first deposited: a later sending never changes it */
+  /** when it was deposited, as the latest sending Fondation took dates it */
   submittedAt: Date;
   target: ApplicationTarget;
 };
