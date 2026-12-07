@@ -28,6 +28,7 @@ export function DocumentValidatedBanner(props: {
   });
 
   if (!validation && !presentation) return null;
+  const sameWriter = Boolean(validation?.by && presentation?.by?.id === validation.by.id);
 
   return (
     <AlertBanner
@@ -38,7 +39,7 @@ export function DocumentValidatedBanner(props: {
           {validation && (
             <FormattedMessage
               defaultMessage="{kind, select, notice {Validée} other {Validé}} le {date} à {time}{who, select, self { par vous} someone { par {writer}} other {}}"
-              values={{ ...dateAndTime(validation.at), ...authorship(validation.by) }}
+              values={{ ...dateAndTime(validation.at), ...authorship(sameWriter ? null : validation.by) }}
             />
           )}
           {validation && kind === 'callForApplications' && (
