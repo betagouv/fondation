@@ -7,6 +7,7 @@ import { useRequestFailure } from '@/shared/hooks/useRequestFailure';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { splitFileName } from '@/utils/file.utils';
+import { ValidationError } from '@/utils/validation-error';
 
 // see renamedFileName in apps/api/src/modules/framework/files: the extension counts in it
 const FILE_NAME_MAX_LENGTH = 255;
@@ -42,7 +43,7 @@ export function RenameAttachmentModal(props: {
       await props.rename(name.trim());
       props.onClose();
     } catch (error) {
-      setFailure(describeFailure(error));
+      setFailure(ValidationError.messageOf(error) ?? describeFailure(error));
     } finally {
       setIsPending(false);
     }

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { httpAssert } from '@/utils/http-exception';
+import { ValidationError } from '@/utils/validation-error';
 
 import { RenameAttachmentModal } from './RenameAttachmentModal';
 
@@ -65,6 +66,19 @@ describe('RenameAttachmentModal', () => {
       await screen.findByText('Réessayez et prévenez le support si cela persiste (code 400).'),
     ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('gives the reason the API names for its refusal', async () => {
+    const user = userEvent.setup();
+    renderModal(async () => {
+      throw new ValidationError('Seul un administrateur peut modifier ou supprimer un appel publié');
+    });
+
+    await user.click(submitButton());
+
+    expect(
+      await screen.findByText('Seul un administrateur peut modifier ou supprimer un appel publié'),
+    ).toBeInTheDocument();
   });
 
   it('tells the dossier was figé meanwhile, without advising to retry', async () => {
