@@ -23,6 +23,10 @@ class PublicController {
   @Get('/magistrats/:magistratId/status')
   getStatus(): void {}
 
+  @HasApiScope('calls-for-applications:read')
+  @Get()
+  getRoot(): void {}
+
   @Get('/unscoped')
   getUnscoped(): void {}
 }
@@ -48,6 +52,10 @@ describe('ApiScopeRoutes', () => {
       { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
       { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
     ]);
+  });
+
+  it('should write the route of a handler without path as its controller, without a trailing slash', () => {
+    expect(routes.of('calls-for-applications:read')).toEqual([{ method: 'GET', path: '/api/public/v1' }]);
   });
 
   it('should open no route for a scope no handler carries', () => {
