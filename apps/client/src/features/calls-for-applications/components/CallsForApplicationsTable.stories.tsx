@@ -380,7 +380,7 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       type: { id: 'GENERAL', label: 'Général' },
-      scope: "Vise tous les postes des cours d'appel et des tribunaux judiciaires",
+      scope: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
       targetPick: 'NONE',
     },
     {
