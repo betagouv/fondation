@@ -2,10 +2,23 @@ import { test } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { jurisdictions } from '../utils/seed.ts';
 
-const publicTest = test.extend('listPublished', async ({ apiClients }) => {
-  const site = await apiClients.authenticated({ scopes: ['calls-for-applications:read'] });
-  return () => callsForApplications.listPublishedCallsForApplications({ client: site.http, throwOnError: true });
-});
+const publicTest = test
+  .extend('site', ({ apiClients }) => apiClients.authenticated({ scopes: ['calls-for-applications:read'] }))
+  .extend(
+    'listPublished',
+    ({ site }) =>
+      () =>
+        callsForApplications.listPublishedCallsForApplications({ client: site.http, throwOnError: true }),
+  )
+  /** follows the url the list gives, as the site does */
+  .extend(
+    'download',
+    ({ baseUrl, site }) =>
+      (url: string) =>
+        fetch(`${baseUrl}${url}`, { headers: { Authorization: `Bearer ${site.token}` } }),
+  );
+
+const generalCall = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
 
 publicTest.describe('public calls for applications routes', () => {
   publicTest(
@@ -111,6 +124,81 @@ publicTest.describe('public calls for applications routes', () => {
 
       expect(data.items.map(({ id }) => id)).not.toEqual(expect.arrayContaining([unpublished]));
       expect(data.items.map(({ id }) => id)).not.toEqual(expect.arrayContaining([ahead]));
+    },
+  );
+
+  publicTest(
+    'should list the template the Secrétariat général validated, as the file Fondation keeps',
+    async ({ agent, callWithValidatedDocument, download, expect, listPublished }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+        path: { callId: id },
+        throwOnError: true,
+      });
+      const { data: validated } = await agent.files.getFileByFileUrl({
+        parseAs: 'blob',
+        path: { fileUrlId: new URL(document.pdfUrl!).pathname.split('/').at(-1)! },
+        throwOnError: true,
+      });
+      // the contract of the route names no content
+      const validatedContent = Buffer.from(await (validated as Blob).arrayBuffer());
+
+      const { data } = await listPublished();
+      const documents = data.items.find((item) => item.id === id)?.documents ?? [];
+      const response = await download(documents[0]?.url ?? '');
+
+      expect({
+        cache: response.headers.get('cache-control'),
+        content: Buffer.from(await response.arrayBuffer()).equals(validatedContent),
+        disposition: response.headers.get('content-disposition'),
+        documents,
+        type: response.headers.get('content-type'),
+      }).toEqual({
+        cache: 'private, max-age=300',
+        content: true,
+        disposition:
+          'attachment; filename="Appel à candidatures général - 06-01-2020.pdf"; ' +
+          "filename*=UTF-8''Appel%20%C3%A0%20candidatures%20g%C3%A9n%C3%A9ral%20-%2006-01-2020.pdf",
+        documents: [
+          {
+            id: expect.any(String),
+            name: 'Appel à candidatures général - 06-01-2020.pdf',
+            type: { id: 'TEMPLATE', label: 'Trame' },
+            updatedAt: expect.any(String),
+            url: `/api/public/v1/calls-for-applications/${id}/documents/${documents[0]?.id}`,
+          },
+        ],
+        type: 'application/pdf',
+      });
+    },
+  );
+
+  publicTest(
+    'should no longer let download the template of a call taken back from publication',
+    async ({ callWithValidatedDocument, download, expect, listPublished, sql }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      const { data } = await listPublished();
+      const [template] = data.items.find((item) => item.id === id)?.documents ?? [];
+      // no action takes a call back from publication yet
+      await sql`UPDATE nominations_context.call_for_applications SET status = 'UNPUBLISHED' WHERE id = ${id}`;
+
+      const response = await download(template?.url ?? '');
+
+      expect(response.status).toBe(404);
+    },
+  );
+
+  publicTest(
+    'should not let download the template of a call under another call',
+    async ({ callWithValidatedDocument, download, expect, listPublished }) => {
+      const id = await callWithValidatedDocument(generalCall);
+      const other = await callWithValidatedDocument(generalCall);
+      const { data } = await listPublished();
+      const [template] = data.items.find((item) => item.id === other)?.documents ?? [];
+
+      const response = await download(`/api/public/v1/calls-for-applications/${id}/documents/${template?.id}`);
+
+      expect(response.status).toBe(404);
     },
   );
 });

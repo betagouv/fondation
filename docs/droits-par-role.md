@@ -508,19 +508,20 @@ Le droit d'administrateur ne se donne qu'à une personne du Secrétariat génér
 
 Ces endpoints ne passent par aucun rôle. Ils sont publics ou réservés à d'autres systèmes.
 
-| Accès                           | Endpoint                                        | Qui                       | Raison                                                    |
-| ------------------------------- | ----------------------------------------------- | ------------------------- | --------------------------------------------------------- |
-| Se connecter                    | `POST /auth/v2/login`                           | public                    | Connexion par e-mail et mot de passe                      |
-| Lister les fournisseurs OpenID  | `GET /auth/v2/openid/providers`                 | public                    | Connexion OpenID                                          |
-| Préparer une connexion OpenID   | `POST /auth/v2/openid/:provider/requests`       | public                    | Connexion OpenID                                          |
-| Retour du fournisseur OpenID    | `GET /auth/v2/openid/:provider/callback`        | public                    | Connexion OpenID                                          |
-| Obtenir un jeton de client API  | `POST /public/v1/auth`                          | public                    | Jeton de 15 minutes contre un identifiant et un secret    |
-| Identifier un magistrat actif   | `POST /public/v1/magistrats/identification`     | client API                | Site du CSM, première connexion d'un magistrat            |
-| Relire le statut d'un magistrat | `GET /public/v1/magistrats/:magistratId/status` | client API                | Site du CSM, une fois par jour au plus pour un magistrat  |
-| Lire les appels publiés         | `GET /public/v1/calls-for-applications`         | client API                | Site du CSM, toutes les 5 minutes                         |
-| Envoyer une candidature         | `PUT /public/v1/applications/:applicationId`    | client API                | Site du CSM, à chaque dépôt, modification ou retrait      |
-| Envoyer une pièce jointe        | `PUT /public/v1/attachments/:attachmentId`      | client API                | Site du CSM, avant la candidature qui la cite             |
-| Importer une archive Lolfi      | `POST /ingest/v1/lolfi`                         | machine ou Administrateur | Dépôt automatique des archives Lolfi, ou import à la main |
+| Accès                                     | Endpoint                                                              | Qui                       | Raison                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------- |
+| Se connecter                              | `POST /auth/v2/login`                                                 | public                    | Connexion par e-mail et mot de passe                      |
+| Lister les fournisseurs OpenID            | `GET /auth/v2/openid/providers`                                       | public                    | Connexion OpenID                                          |
+| Préparer une connexion OpenID             | `POST /auth/v2/openid/:provider/requests`                             | public                    | Connexion OpenID                                          |
+| Retour du fournisseur OpenID              | `GET /auth/v2/openid/:provider/callback`                              | public                    | Connexion OpenID                                          |
+| Obtenir un jeton de client API            | `POST /public/v1/auth`                                                | public                    | Jeton de 15 minutes contre un identifiant et un secret    |
+| Identifier un magistrat actif             | `POST /public/v1/magistrats/identification`                           | client API                | Site du CSM, première connexion d'un magistrat            |
+| Relire le statut d'un magistrat           | `GET /public/v1/magistrats/:magistratId/status`                       | client API                | Site du CSM, une fois par jour au plus pour un magistrat  |
+| Lire les appels publiés                   | `GET /public/v1/calls-for-applications`                               | client API                | Site du CSM, toutes les 5 minutes                         |
+| Télécharger un document d'un appel publié | `GET /public/v1/calls-for-applications/:callId/documents/:documentId` | client API                | Site du CSM, quand le `updatedAt` du document change      |
+| Envoyer une candidature                   | `PUT /public/v1/applications/:applicationId`                          | client API                | Site du CSM, à chaque dépôt, modification ou retrait      |
+| Envoyer une pièce jointe                  | `PUT /public/v1/attachments/:attachmentId`                            | client API                | Site du CSM, avant la candidature qui la cite             |
+| Importer une archive Lolfi                | `POST /ingest/v1/lolfi`                                               | machine ou Administrateur | Dépôt automatique des archives Lolfi, ou import à la main |
 
 ### Hors spécification OpenAPI
 

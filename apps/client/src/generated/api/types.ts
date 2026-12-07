@@ -4135,7 +4135,7 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         deadline: string | null;
         /**
-         * the template and the annexes of the call (none yet)
+         * the template of the call, the document the Secrétariat général validated: a published call has zero or one template
          */
         documents: Array<{
             id: string;
@@ -8504,6 +8504,44 @@ export type ListPublishedCallsForApplicationsResponses = {
 };
 
 export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
+
+export type FindPublishedCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}';
+};
+
+export type FindPublishedCallForApplicationsDocumentErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The call is not published, or the list no longer gives this document for it
+     */
+    404: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponses = {
+    /**
+     * The file the `url` of a document of the list leads to, under its `name`. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
+     */
+    200: Blob | File;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
 
 export type ListActionLogsData = {
     body?: never;

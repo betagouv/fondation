@@ -277,6 +277,38 @@
         "security": [{ "bearer": [] }],
         "tags": ["Calls for applications"]
       }
+    },
+    "/api/public/v1/calls-for-applications/{callId}/documents/{documentId}": {
+      "get": {
+        "operationId": "findPublishedCallForApplicationsDocument",
+        "parameters": [
+          { "name": "callId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "documentId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
+            "description": "The file the `url` of a document of the list leads to, under its `name`. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "404": {
+            "description": "The call is not published, or the list no longer gives this document for it"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Calls for applications"]
+      }
     }
   },
   "components": {
@@ -524,7 +556,7 @@
                     "required": ["id", "name", "type", "url", "updatedAt"],
                     "additionalProperties": false
                   },
-                  "description": "the template and the annexes of the call (none yet)"
+                  "description": "the template of the call, the document the Secrétariat général validated: a published call has zero or one template"
                 },
                 "id": {
                   "type": "string",

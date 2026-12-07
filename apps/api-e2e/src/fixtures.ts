@@ -152,4 +152,26 @@ export const test = base
     const id = await createCall(body);
     await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
-  });
+  })
+  /** published once the Secrétariat général validated its document: a document is validated only before */
+  .extend(
+    'callWithValidatedDocument',
+    ({ admin, agent, createCall, sql }) =>
+      async (body: CreateCallForApplicationsDto & { deadline: string; publishedOn: string }) => {
+        await admin.administration.updateRole({
+          body: { role: 'SECRETARY' },
+          path: { userId: agent['@user']!.id },
+          throwOnError: true,
+        });
+        const id = await createCall(body);
+        const path = { callId: id };
+        await agent.callsForApplications.generateCallForApplicationsDocument({
+          body: { date: body.publishedOn, deadline: body.deadline, publishedOn: body.publishedOn },
+          path,
+          throwOnError: true,
+        });
+        await agent.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+        await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+        return id;
+      },
+  );
