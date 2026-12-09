@@ -17,7 +17,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
   - En entrée, du nom de l'action à effectuer suivi de `Dto`. Par exemple, pour l'action "supprimer une session" : `DeleteSessionDto`
   - En sortie, du participe passé de l'action. Dans l'exemple précédent : `DeletedSessionDto`
   - Chaque DTO est unique dans toute l'application
-- Une liste affichée se charge par pages, la suivante au défilement (`onEndReached` du `DataTable`), jamais une remontée illimitée ni un bouton "Voir plus"
+- Une liste affichée se charge par pages, la suivante au défilement (`onEndReached` du `DataTable`), jamais une remontée illimitée ni un bouton "Voir plus". Seule exception : un bouton qui charge la suite pour le clavier et les technologies d'assistance, à côté de la sentinelle observée et jamais dedans
 
 ### DTO
 
