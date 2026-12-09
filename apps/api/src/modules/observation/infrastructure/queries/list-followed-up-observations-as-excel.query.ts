@@ -8,7 +8,6 @@ import { frenchDate } from '../../../../utils/french-date';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { contentDisposition, FILE_MIME_TYPES } from '../../../framework/files';
-import type { SessionStatus } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../shared/formation.enum';
 import type { ObservationBlockTrackingStatus } from '../../domain/observation-block';
@@ -21,15 +20,13 @@ import {
 const COLUMNS = [
   { label: 'Session', width: 30 },
   { label: 'Date de la session', width: 12 },
-  { label: 'Statut de la session', width: 12 },
   { label: 'Observant', width: 30 },
+  { label: 'Suite', width: 16 },
+  { label: 'Commentaire de suite', width: 50 },
   { label: "Poste actuel de l'observant", width: 50 },
   { label: 'Date de réception', width: 12 },
   { label: 'Magistrat observé', width: 30 },
-  { label: 'Poste actuel du magistrat observé', width: 50 },
   { label: 'Poste cible', width: 50 },
-  { label: 'Suite', width: 16 },
-  { label: 'Commentaire de suite', width: 50 },
   { label: 'Statut de suivi', width: 12 },
   { label: 'Commentaire de suivi', width: 50 },
   { label: 'Proposé depuis', width: 70 },
@@ -45,13 +42,6 @@ const FOLLOW_UP_LABELS = {
   INTERESTING: "Digne d'intérêt",
   REFERENCE: 'Recommandation',
 } as const satisfies Record<ObservationFollowUpEnum, string>;
-
-const SESSION_STATUS_LABELS = {
-  ARCHIVED: 'Archivée',
-  ONGOING: 'En cours',
-  REPORTED: 'Restituée',
-  TO_VALIDATE: 'Nouvelle',
-} as const satisfies Record<SessionStatus, string>;
 
 const TRACKING_STATUS_LABELS = {
   DONE: 'Terminé',
@@ -109,15 +99,13 @@ export class ListFollowedUpObservationsAsExcelQuery {
               return [
                 observation.session.name,
                 frenchDate(observation.session.date),
-                SESSION_STATUS_LABELS[observation.session.status],
                 observation.observant.name,
+                FOLLOW_UP_LABELS[observation.followUp],
+                observation.followUpComment ?? '',
                 observation.observant.currentPosition ?? '',
                 frenchDate(DateOnly.fromUtcDate(observation.dateReception)),
                 file.name,
-                gradeAndPosition({ grade: file.grade, position: file.currentPosition }),
                 gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
-                FOLLOW_UP_LABELS[observation.followUp],
-                observation.followUpComment ?? '',
                 TRACKING_STATUS_LABELS[observation.tracking.status],
                 observation.tracking.comment ?? '',
                 (propositions.get(observation.id) ?? [])
