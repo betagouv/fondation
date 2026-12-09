@@ -3,5 +3,6 @@
   "category": "FEATURE",
   "help": true,
   "route": "/aide/manuel",
+  "screenshot": { "alt": "Le manuel ouvert dans le centre d'aide", "file": "FON-1000001.png" },
   "text": "Vous pouvez désormais **lire le manuel** depuis le centre d'aide."
 }

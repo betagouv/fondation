@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { API_CONFIG_TOKEN, ApiConfig } from '../../../framework/config';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import type { RoleEnum } from '../../../shared/role.enum';
@@ -16,6 +17,7 @@ export class ListNewsEditionsQuery {
   constructor(
     private readonly db: Db,
     private readonly directory: NewsDirectory,
+    @Inject(API_CONFIG_TOKEN) private readonly config: ApiConfig,
   ) {}
 
   /** read whole: the editions are made of the publications, a few per deployment */
@@ -31,7 +33,15 @@ export class ListNewsEditionsQuery {
         publishedOn: publishedOn.toJson(),
         sections: sections.map(({ category, news }) => ({
           category: { label: NEWS_CATEGORY_LABELS[category], value: category },
-          news: news.map(({ help, id, route, text }) => ({ help: !!help, id, route: route ?? null, text })),
+          news: news.map(({ help, id, route, screenshot, text }) => ({
+            help: !!help,
+            id,
+            route: route ?? null,
+            screenshot: screenshot
+              ? { alt: screenshot.alt, url: `${this.config.originUrl}/api/news/v1/${id}/screenshot` }
+              : null,
+            text,
+          })),
         })),
       })),
       pagination: query.pagination,
@@ -56,6 +66,8 @@ export class ListedNewsEditionsDto extends createPaginatedZodDto(
             id: z.string(),
             /** a path of the client, without parameter, to the screen it concerns */
             route: z.string().nullable(),
+            /** an absolute url, for an <img> of the client */
+            screenshot: z.object({ alt: z.string(), url: z.string() }).nullable(),
             /** plain text, where only **…** marks bold */
             text: z.string(),
           }),

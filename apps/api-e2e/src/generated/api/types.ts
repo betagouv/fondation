@@ -4347,6 +4347,10 @@ export type ListedNewsEditionsDto = {
                 help: boolean;
                 id: string;
                 route: string | null;
+                screenshot: {
+                    alt: string;
+                    url: string;
+                } | null;
                 text: string;
             }>;
         }>;
@@ -8685,3 +8689,19 @@ export type ListNewsEditionsResponses = {
 };
 
 export type ListNewsEditionsResponse = ListNewsEditionsResponses[keyof ListNewsEditionsResponses];
+
+export type FindNewsScreenshotData = {
+    body?: never;
+    path: {
+        newsId: string;
+    };
+    query?: never;
+    url: '/api/news/v1/{newsId}/screenshot';
+};
+
+export type FindNewsScreenshotResponses = {
+    /**
+     * The screenshot of a published news the reader can read, 404 otherwise
+     */
+    200: unknown;
+};

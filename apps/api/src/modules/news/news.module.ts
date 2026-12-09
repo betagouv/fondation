@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { NEWS_PATH, NewsDirectory } from './infrastructure/news-directory';
 import { NewsController } from './infrastructure/news.controller';
+import { FindNewsScreenshotQuery } from './infrastructure/queries/find-news-screenshot.query';
 import { ListNewsEditionsQuery } from './infrastructure/queries/list-news-editions.query';
 import { NewsService } from './news.service';
 
@@ -9,6 +10,7 @@ import { NewsService } from './news.service';
   controllers: [NewsController],
   exports: [NewsService],
   providers: [
+    FindNewsScreenshotQuery,
     ListNewsEditionsQuery,
     NewsDirectory,
     NewsService,

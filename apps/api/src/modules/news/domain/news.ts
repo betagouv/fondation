@@ -4,6 +4,7 @@ import { SPACES } from '../../shared/space';
 
 export const NEWS_AUDIENCES = SPACES;
 export const NEWS_CATEGORIES = ['FEATURE', 'IMPROVEMENT', 'FIX'] as const;
+export const NEWS_SCREENSHOT_FORMATS = ['jpg', 'png', 'webp'] as const;
 
 /** a file of apps/api/news, written in the pull request that ships the change it announces */
 export const newsSchema = z.strictObject({
@@ -20,7 +21,12 @@ export const newsSchema = z.strictObject({
   screenshot: z
     .strictObject({
       alt: z.string().trim().min(1),
-      file: z.string().regex(/^[\w-]+\.(jpg|png|webp)$/, 'an image next to the news file'),
+      file: z
+        .string()
+        .regex(
+          new RegExp(`^[\\w-]+\\.(${NEWS_SCREENSHOT_FORMATS.join('|')})$`),
+          'an image next to the news file',
+        ),
     })
     .optional(),
   text: z

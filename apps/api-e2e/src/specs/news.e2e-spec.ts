@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { test } from '../fixtures.ts';
 
 // the files of assets/news, published by the global setup
@@ -19,6 +22,10 @@ test.describe('News E2E', () => {
                 help: true,
                 id: 'FON-1000001',
                 route: '/aide/manuel',
+                screenshot: {
+                  alt: "Le manuel ouvert dans le centre d'aide",
+                  url: expect.stringMatching(/^https?:\/\/[^/]+\/api\/news\/v1\/FON-1000001\/screenshot$/),
+                },
                 text: "Vous pouvez désormais **lire le manuel** depuis le centre d'aide.",
               },
             ],
@@ -26,7 +33,13 @@ test.describe('News E2E', () => {
           {
             category: { label: 'Corrections', value: 'FIX' },
             news: [
-              { help: false, id: 'FON-1000002', route: null, text: 'Le tri des dossiers par **date** est rétabli.' },
+              {
+                help: false,
+                id: 'FON-1000002',
+                route: null,
+                screenshot: null,
+                text: 'Le tri des dossiers par **date** est rétabli.',
+              },
             ],
           },
         ],
@@ -48,5 +61,18 @@ test.describe('News E2E', () => {
       { news: ['FON-1000003'], publishedOn: { day: 10, month: 4, year: 2026 } },
       { news: ['FON-1000002'], publishedOn: { day: 2, month: 3, year: 2026 } },
     ]);
+  });
+
+  test('should let a member download the screenshot of a news of its space', async ({ expect, member }) => {
+    const screenshot = await member.news.findNewsScreenshot({
+      parseAs: 'arrayBuffer',
+      path: { newsId: 'FON-1000001' },
+      throwOnError: true,
+    });
+
+    expect(screenshot.response.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(screenshot.data as ArrayBuffer)).toEqual(
+      await readFile(join(import.meta.dirname, '../../assets/news/FON-1000001.png')),
+    );
   });
 });

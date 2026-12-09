@@ -28,6 +28,11 @@ export class NewsDirectory implements OnModuleInit {
     return this.#news;
   }
 
+  /** @param file the name a loaded news gives its screenshot, never one taken from a request */
+  readScreenshot(file: string): Promise<Buffer> {
+    return readFile(join(this.path, file));
+  }
+
   async onModuleInit(): Promise<void> {
     this.#news = await NewsDirectory.read(this.path);
   }
