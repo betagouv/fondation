@@ -939,17 +939,29 @@ test.describe('Observation', () => {
     expect(response.headers.get('content-disposition')).toMatch(/"suivi-des-observations-\d{4}-\d{2}-\d{2}\.xlsx"/);
     const sheets = parse(Buffer.from(data as ArrayBuffer));
     expect(sheets.map(({ name }) => name)).toEqual(['Siège', 'Parquet']);
+    expect(sheets[1]!.data[0]).toEqual([
+      'Session',
+      'Date de la session',
+      'Observant',
+      'Suite',
+      'Commentaire de suite',
+      "Poste actuel de l'observant",
+      'Date de réception',
+      'Magistrat observé',
+      'Poste cible',
+      'Statut de suivi',
+      'Commentaire de suivi',
+      'Proposé depuis',
+    ]);
     expect(rowsOf(sheets[1]!, observant)).toEqual([
       expect.objectContaining({
         'Commentaire de suite': 'Propos à vérifier',
         'Commentaire de suivi': 'Signalement transmis',
         'Date de la session': '22/04/2026',
         'Date de réception': '01/05/2026',
-        'Poste actuel du magistrat observé': 'G3 - Procureur de la république CA  LYON',
         'Poste cible': 'G3 - Procureur de la république CA  REIMS',
         // the fixture names each session after its own number
         Session: expect.stringMatching(/^Transparence annuelle/),
-        'Statut de la session': 'Nouvelle',
         'Statut de suivi': 'Terminé',
         Suite: 'Signalement',
       }),
