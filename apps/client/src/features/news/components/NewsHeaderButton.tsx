@@ -1,6 +1,6 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
 import Button from '@codegouvfr/react-dsfr/Button';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useNewsPanel } from '../context/news-panel.context';
 import { QUICK_ACCESS_LABEL_CLASS_NAME } from '@/layout/header/quick-access';
@@ -11,8 +11,11 @@ import { NEWS_SIDE_PANEL_ID } from './NewsSidePanel';
 export function NewsHeaderButton() {
   const { user } = useUser();
   const { open } = useNewsPanel();
+  const { formatMessage } = useIntl();
 
   if (!user) return null;
+
+  const label = formatMessage({ defaultMessage: 'Nouveautés' });
 
   return (
     <Button
@@ -20,10 +23,9 @@ export function NewsHeaderButton() {
       iconId="fr-icon-megaphone-line"
       nativeButtonProps={{ 'aria-controls': NEWS_SIDE_PANEL_ID }}
       onClick={open}
+      title={label}
     >
-      <span className={QUICK_ACCESS_LABEL_CLASS_NAME}>
-        <FormattedMessage defaultMessage="Nouveautés" />
-      </span>
+      <span className={QUICK_ACCESS_LABEL_CLASS_NAME}>{label}</span>
       {user.hasUnreadNews && (
         <>
           {' '}

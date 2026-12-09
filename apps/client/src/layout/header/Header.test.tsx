@@ -115,6 +115,25 @@ describe('AppHeader', () => {
     expect(screen.getAllByRole('button', { name })).toHaveLength(2);
   });
 
+  it('titles each icon-only quick access with its label', () => {
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
+
+    expect(
+      [
+        ...screen.getAllByRole('button', { name: 'Nouveautés non lues' }),
+        ...screen.getAllByRole('link', { name: "Centre d'aide" }),
+        ...screen.getAllByRole('link', { name: 'Donner mon avis' }),
+      ].map((quickAccess) => quickAccess.getAttribute('title')),
+    ).toEqual([
+      'Nouveautés',
+      'Nouveautés',
+      "Centre d'aide",
+      "Centre d'aide",
+      'Donner mon avis',
+      'Donner mon avis',
+    ]);
+  });
+
   it('reads the news on opening and turns the badge off once the session says so', async () => {
     const { introspectSession, readNews } = stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
     renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
