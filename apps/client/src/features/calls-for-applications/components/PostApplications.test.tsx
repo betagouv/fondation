@@ -237,6 +237,29 @@ describe('PostApplications', () => {
     expect(firstPresidents).toHaveValue('');
   });
 
+  it('keeps the post chosen in a selector when the text typed in another one is erased', async () => {
+    groups([
+      { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN] },
+      { id: 'PRESIDENT', label: 'Président de tribunal', posts: [GRASSE, NICE] },
+    ]);
+    applications([ACTIVE]);
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPostApplications('?poste=CA++AGEN', onUrlUpdate);
+    const user = userEvent.setup();
+    expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+
+    const presidents = screen.getByRole('combobox', { name: 'Président de tribunal' });
+    await user.type(presidents, 'Gr');
+    await user.clear(presidents);
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('combobox', { name: "Premier président de cour d'appel" })).toHaveValue(
+      "Premier président – Cour d'appel d'Agen",
+    );
+    expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+  });
+
   it('lists the applications of the only post of the call without a selector', async () => {
     posts([GRASSE]);
     applications([ACTIVE]);

@@ -88,19 +88,25 @@ export function PostApplications(props: { callId: string }) {
     <div className="flex flex-col gap-4">
       {posts.length > 1 && (
         <div className="flex flex-wrap gap-4">
-          {groups.map((group) => (
-            <div className="w-xl max-w-full" key={group.id}>
-              <PostSelector
-                group={group}
-                onChange={(post) => {
-                  void setPostId(post?.id ?? null);
-                  // the application opened belongs to the post left
-                  void setApplicationId(null);
-                }}
-                selected={selected && group.posts.includes(selected) ? selected : null}
-              />
-            </div>
-          ))}
+          {groups.map((group) => {
+            const groupSelected = selected && group.posts.includes(selected) ? selected : null;
+            return (
+              <div className="w-xl max-w-full" key={group.id}>
+                <PostSelector
+                  group={group}
+                  onChange={(post) => {
+                    // Base UI clears the value of a selector whose text is erased, even one that held nothing:
+                    // that would drop the post chosen in another selector
+                    if (!post && !groupSelected) return;
+                    void setPostId(post?.id ?? null);
+                    // the application opened belongs to the post left
+                    void setApplicationId(null);
+                  }}
+                  selected={groupSelected}
+                />
+              </div>
+            );
+          })}
         </div>
       )}
       {selected ? (

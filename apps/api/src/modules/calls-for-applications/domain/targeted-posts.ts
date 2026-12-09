@@ -89,8 +89,9 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
 /**
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
  * applications (a court closed since, a court or a position removed from the call), the posts with an active
- * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
- * call keeps one group. A position of the Cour de cassation keeps its own label
+ * application first. A general call splits the heads of the courts of appeal from those of the other courts, then the
+ * positions of the Cour de cassation applied to before its type changed, when there are any; any other call keeps one
+ * group. A position of the Cour de cassation keeps its own label
  */
 export function callPostGroupsOf(
   call: TargetingCall,
@@ -119,9 +120,14 @@ export function callPostGroupsOf(
   });
 
   if (call.type === 'GENERAL') {
-    return HEAD_FUNCTIONS.map((head) =>
-      groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
-    );
+    return [
+      ...HEAD_FUNCTIONS.map((head) =>
+        groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
+      ),
+      ...(untargetedPositions.length > 0
+        ? [groupOf('ALL', sortedByHierarchy(untargetedPositions).map(targetPositionOf))]
+        : []),
+    ];
   }
   return [
     groupOf('ALL', [

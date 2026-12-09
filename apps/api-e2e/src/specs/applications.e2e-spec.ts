@@ -440,7 +440,7 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call with their applications, then a court removed from the call since', async ({
+  test('should list the posts of a specific call with an active application first, a court removed from the call since included', async ({
     admin,
     agent,
     expect,
