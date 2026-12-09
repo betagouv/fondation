@@ -30,7 +30,8 @@ export function NewsHeaderButton() {
         <>
           {' '}
           <Badge as="span" className="fr-ml-1v before:m-0! before:content-['']" severity="new" small>
-            <span className="fr-sr-only">
+            {/* the badge sets its text in capitals, which Chromium carries into the name */}
+            <span className="fr-sr-only normal-case">
               <FormattedMessage defaultMessage="non lues" />
             </span>
           </Badge>
