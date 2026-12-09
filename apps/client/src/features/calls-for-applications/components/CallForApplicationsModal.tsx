@@ -158,6 +158,7 @@ function TargetCourtsFields(props: {
 }
 
 function CallForApplicationsFields(props: {
+  canChangeType: boolean;
   draft: Draft;
   discardsText: boolean;
   form: FoundCallForApplicationsFormDto;
@@ -185,7 +186,7 @@ function CallForApplicationsFields(props: {
         <div>
           <Select
             className="fr-mb-0"
-            disabled={!!props.typeChangeRefusal}
+            disabled={!props.canChangeType}
             hint={type?.scope}
             label={
               <RequiredLabel>
@@ -202,7 +203,7 @@ function CallForApplicationsFields(props: {
               required: true,
               value: draft.type ?? '',
             }}
-            state={props.typeChangeRefusal ? 'info' : 'default'}
+            state={props.canChangeType ? 'default' : 'info'}
             stateRelatedMessage={props.typeChangeRefusal}
           >
             <option disabled hidden value="">
@@ -393,6 +394,7 @@ export function CallForApplicationsModal(props: {
             </p>
           )}
           <CallForApplicationsFields
+            canChangeType={props.edited?.canChangeType ?? true}
             discardsText={!!props.edited?.document?.typeChangeDiscardsText && shown.type !== initial.type}
             draft={shown}
             form={form.data}

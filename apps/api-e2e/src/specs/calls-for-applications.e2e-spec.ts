@@ -36,6 +36,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
       canChange: true,
+      canChangeType: true,
       canDelete: true,
       canGenerateDocument: true,
       canListApplications: false,
@@ -425,12 +426,16 @@ test.describe('Calls for applications E2E', () => {
     });
     const typeKept = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
     expect({
+      canChangeType: found.call.canChangeType,
       error: refused.error,
       status: refused.response?.status,
+      type: found.call.type.id,
       typeChangeRefusal: found.call.typeChangeRefusal,
     }).toEqual({
+      canChangeType: false,
       error: expect.objectContaining({ validationError: typeKept }),
       status: 409,
+      type: 'GENERAL',
       typeChangeRefusal: typeKept,
     });
   });

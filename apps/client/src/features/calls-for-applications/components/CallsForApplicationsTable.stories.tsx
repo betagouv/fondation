@@ -53,6 +53,7 @@ const UNPUBLISHED = { id: 'UNPUBLISHED', label: 'Non publié' } as const;
 function call(
   listed: Omit<
     ListedCall,
+    | 'canChangeType'
     | 'changeNeedsConfirmation'
     | 'comment'
     | 'guidelinesAdaptations'
@@ -69,6 +70,7 @@ function call(
     Partial<
       Pick<
         ListedCall,
+        | 'canChangeType'
         | 'changeNeedsConfirmation'
         | 'comment'
         | 'guidelinesAdaptations'
@@ -85,6 +87,7 @@ function call(
     >,
 ): ListedCall {
   return {
+    canChangeType: true,
     changeNeedsConfirmation: false,
     comment: null,
     guidelinesAdaptations: [],

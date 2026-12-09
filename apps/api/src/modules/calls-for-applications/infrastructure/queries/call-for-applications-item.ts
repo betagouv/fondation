@@ -16,6 +16,7 @@ import {
   callForApplicationsTypeInSentenceOf,
   callForApplicationsTypeOf,
   canChange,
+  canChangeType,
   canDelete,
   canListApplications,
   changeNeedsConfirmation,
@@ -191,6 +192,7 @@ export function callDtoOf(command: {
   const deletable = { ...call, documentStatus: call.document?.status ?? null };
   return {
     canChange: canChange(call, command.actor),
+    canChangeType: canChangeType(call),
     canDelete: canDelete(deletable, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     canListApplications: canListApplications(call),

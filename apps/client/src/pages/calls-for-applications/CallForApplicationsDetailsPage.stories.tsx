@@ -312,6 +312,7 @@ type StoryArgs = {
   applications: 'NONE' | 'SEVERAL';
   attachments: boolean;
   canChange: boolean;
+  canChangeType: boolean;
   canDelete: boolean;
   canListApplications: boolean;
   changeNeedsConfirmation: boolean;
@@ -323,7 +324,6 @@ type StoryArgs = {
   singlePost: boolean;
   status: Call['status']['id'];
   type: Call['type']['id'];
-  typeChangeRefusal: boolean;
   updated: boolean;
 };
 
@@ -347,6 +347,7 @@ const meta = {
     applications: 'SEVERAL',
     attachments: true,
     canChange: true,
+    canChangeType: true,
     canDelete: true,
     canListApplications: true,
     changeNeedsConfirmation: false,
@@ -358,7 +359,6 @@ const meta = {
     singlePost: false,
     status: 'UNPUBLISHED',
     type: 'CCASS',
-    typeChangeRefusal: false,
     updated: true,
   },
   argTypes: {
@@ -379,6 +379,11 @@ const meta = {
       description: "L'appel a une annexe. La version signée par le président dépend du document.",
     },
     canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
+    canChangeType: {
+      control: 'boolean',
+      description:
+        "Le type de l'appel peut encore changer. Sinon la fenêtre de modification le grise et dit pourquoi.",
+    },
     canDelete: {
       control: 'boolean',
       description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
@@ -413,11 +418,6 @@ const meta = {
     },
     status: { control: 'inline-radio', options: ['UNPUBLISHED', 'PUBLISHED'] },
     type: { control: 'inline-radio', options: ['GENERAL', 'SPECIFIC', 'CCASS'] },
-    typeChangeRefusal: {
-      control: 'boolean',
-      description:
-        "Le type de l'appel ne peut plus changer : la fenêtre de modification le grise et dit pourquoi.",
-    },
     updated: { control: 'boolean', description: "L'appel a été modifié après sa création." },
   },
   beforeEach: ({ args, msw }) => {
@@ -443,6 +443,7 @@ const meta = {
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
+                canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
                 canGenerateDocument: args.document === 'TO_GENERATE',
                 canListApplications: args.canListApplications,
@@ -500,9 +501,9 @@ const meta = {
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],
-                typeChangeRefusal: args.typeChangeRefusal
-                  ? "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé."
-                  : null,
+                typeChangeRefusal: args.canChangeType
+                  ? null
+                  : "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {

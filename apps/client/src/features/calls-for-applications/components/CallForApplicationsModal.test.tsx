@@ -75,6 +75,7 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 const SAVED = {
   canChange: true,
+  canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
@@ -242,6 +243,7 @@ describe('CallForApplicationsModal', () => {
       .mockResolvedValue({ data: undefined } as never);
     renderModal({
       ...SAVED,
+      canChangeType: false,
       status: { id: 'PUBLISHED', label: 'Publié' },
       targetCourts: [{ id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' }],
       targetLabel: "Tribunal judiciaire d'Auch",

@@ -14,6 +14,7 @@ import { CallForApplicationsActions } from './CallForApplicationsActions';
 
 const CALL: CallForApplications = {
   canChange: true,
+  canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,

@@ -103,6 +103,7 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canChangeType: true,
           canDelete: true,
           canGenerateDocument: false,
           canListApplications: false,
@@ -154,6 +155,7 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canChangeType: true,
           canDelete: true,
           canGenerateDocument: false,
           canListApplications: false,
@@ -209,6 +211,7 @@ describe('CallsForApplicationsTable', () => {
   it('marks only the calls that have a comment', async () => {
     const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
       canChange: true,
+      canChangeType: true,
       canDelete: true,
       canGenerateDocument: false,
       canListApplications: false,
@@ -247,6 +250,7 @@ describe('CallsForApplicationsTable', () => {
   it('marks the document of a call and keeps its deletion greyed with the reason once validated', async () => {
     const call: ListedCallsForApplicationsDto['items'][number] = {
       canChange: true,
+      canChangeType: true,
       canDelete: false,
       canGenerateDocument: false,
       canListApplications: false,
@@ -290,6 +294,7 @@ describe('CallsForApplicationsTable', () => {
   it('opens a call from its type', async () => {
     const call: ListedCallsForApplicationsDto['items'][number] = {
       canChange: true,
+      canChangeType: true,
       canDelete: true,
       canGenerateDocument: false,
       canListApplications: false,

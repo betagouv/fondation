@@ -3628,6 +3628,7 @@ export type FoundCallForApplicationsFormDto = {
 export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
@@ -3745,6 +3746,7 @@ export type ListedCallsForApplicationsDto = {
 export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;

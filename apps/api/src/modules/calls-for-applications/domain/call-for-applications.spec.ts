@@ -9,6 +9,7 @@ import {
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
   CallHasApplications,
+  canChangeType,
   canDelete,
   canListApplications,
   changeNeedsConfirmation,
@@ -458,15 +459,20 @@ describe('CallForApplications', () => {
     );
   });
 
-  describe('typeChangeRefusalOf', () => {
+  describe('canChangeType', () => {
     it.each([
-      { hasApplications: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
-      { hasApplications: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
-      { hasApplications: false, refusal: null, status: 'UNPUBLISHED' },
+      { allowed: false, hasApplications: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
+      { allowed: false, hasApplications: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
+      { allowed: true, hasApplications: false, refusal: null, status: 'UNPUBLISHED' },
     ] as const)(
-      'explains why the type may no longer change: $status, applications $hasApplications',
-      ({ hasApplications, refusal, status }) => {
-        expect(typeChangeRefusalOf({ hasApplications, status })).toBe(refusal);
+      'tells whether the type may still change and why not: $status, applications $hasApplications',
+      ({ allowed, hasApplications, refusal, status }) => {
+        const call = { hasApplications, status };
+
+        expect({ allowed: canChangeType(call), refusal: typeChangeRefusalOf(call) }).toEqual({
+          allowed,
+          refusal,
+        });
       },
     );
   });

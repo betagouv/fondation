@@ -373,11 +373,16 @@ export function canListApplications(call: Reach): boolean {
   return reachedCandidates(call);
 }
 
+/** magistrats may have read the published call or applied to it: its type stays, even for an administrator */
+export function canChangeType(call: Reach): boolean {
+  return !reachedCandidates(call);
+}
+
 export const TYPE_KEPT = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
 
-/** why the type of the call may no longer change (null when it may): its candidates applied to that type */
+/** the reason shown beside the disabled type (null when it may still change) */
 export function typeChangeRefusalOf(call: Reach): string | null {
-  return reachedCandidates(call) ? TYPE_KEPT : null;
+  return canChangeType(call) ? null : TYPE_KEPT;
 }
 
 export const CALL_WITH_APPLICATIONS_KEPT =
@@ -674,7 +679,7 @@ export class CallForApplications {
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
-      typeChangeRefusalOf({ hasApplications: this.hasApplications, status: this.status })
+      !canChangeType({ hasApplications: this.hasApplications, status: this.status })
     )
       throw new TypeLocked();
 
