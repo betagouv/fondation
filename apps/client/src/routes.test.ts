@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { matchRoutes, type LoaderFunction, type LoaderFunctionArgs, type RouteObject } from 'react-router';
@@ -12,6 +12,7 @@ import { routes } from './routes';
 
 type View = { guards: LoaderFunction[]; path: string };
 type Access = { isPublic: boolean; member: boolean; path: string; secretariat: boolean };
+type News = { audiences: ('MEMBRE' | 'SECRETARIAT_GENERAL')[]; name: string; route?: string };
 
 // only the loaders made by roleGuard run: they ignore the arguments the test cannot provide
 const roleGuards = vi.hoisted(() => new WeakSet<LoaderFunction>());
@@ -100,6 +101,18 @@ function listedAccesses(listing: string): Access[] {
 
 const byPath = (a: Access, b: Access) => a.path.localeCompare(b.path);
 
+// the raw files of apps/api/news: the API validates their shape, this test the views they link to
+function readNews(): News[] {
+  const directory = join(import.meta.dirname, '../../api/news');
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => ({ ...JSON.parse(readFileSync(join(directory, name), 'utf8')), name }));
+}
+
+function pathsOf(paths: object): string[] {
+  return Object.values(paths).flatMap((path) => (typeof path === 'string' ? [path] : pathsOf(path)));
+}
+
 describe('routes', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -113,6 +126,33 @@ describe('routes', () => {
     for (const view of views.values()) accesses.push(await accessOf(view));
 
     expect(listedAccesses(listing).toSorted(byPath)).toEqual(accesses.toSorted(byPath));
+  });
+
+  it('link the news of apps/api/news to views their audiences can enter', async () => {
+    const news = readNews();
+    const paths = new Set(pathsOf(ROUTE_PATHS));
+
+    const faults: string[] = [];
+    for (const { audiences, name, route } of news) {
+      if (route === undefined) continue;
+      if (!paths.has(route) || route.includes(':')) {
+        faults.push(`${name}: ${route} is not a path of ROUTE_PATHS without parameter`);
+        continue;
+      }
+
+      const guards = (matchRoutes(routes, route) ?? [])
+        .map((match) => match.route.loader)
+        .filter((loader): loader is LoaderFunction => typeof loader === 'function' && roleGuards.has(loader));
+      const access = await accessOf({ guards, path: route });
+      for (const audience of audiences) {
+        if (!access[audience === 'MEMBRE' ? 'member' : 'secretariat']) {
+          faults.push(`${name}: ${audience} cannot enter ${route}`);
+        }
+      }
+    }
+
+    expect(news).not.toEqual([]);
+    expect(faults).toEqual([]);
   });
 
   it.each([

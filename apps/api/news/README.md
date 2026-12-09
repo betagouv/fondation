@@ -37,7 +37,7 @@ Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans 
 | `route`      | non         | Un lien « Voir » vers l'écran concerné : un chemin de `ROUTE_PATHS` sans paramètre (`:id`)                 |
 | `screenshot` | non         | Une capture (`.png`, `.jpg` ou `.webp`) posée dans ce dossier, et sa description pour les lecteurs d'écran |
 
-L'API valide chaque fichier dans un test et au démarrage : un fichier invalide l'empêche de démarrer. En local, `pnpm --filter api local:publish-news` publie sur la base de dev les fichiers qui ne le sont pas encore, avec le tag `local`.
+L'API valide chaque fichier dans un test et au démarrage : un fichier invalide l'empêche de démarrer. Le test des routes du client (`apps/client/src/routes.test.ts`, lancé au `pre-push`) vérifie que chaque `route` existe et que chaque public de `audiences` peut l'ouvrir. En local, `pnpm --filter api local:publish-news` publie sur la base de dev les fichiers qui ne le sont pas encore, avec le tag `local`.
 
 ## Rédaction
 
