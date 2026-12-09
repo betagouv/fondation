@@ -33,6 +33,7 @@ async function truncate() {
     -- applications of the calls, not the calls
     truncate "nominations_context"."call_for_applications" cascade;
     truncate "nominations_context"."call_for_applications_recipient";
+    truncate "nominations_context"."news_publications";
 
     truncate "reports_context"."reports" cascade;
   

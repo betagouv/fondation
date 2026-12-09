@@ -10,7 +10,7 @@ Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans 
 
 ## Le fichier
 
-`FON-<n>.json`, du ticket livré. Un ticket qui annonce deux choses ajoute `FON-<n>-2.json`.
+`FON-<n>.json`, du ticket livré. Un ticket qui annonce deux choses ajoute `FON-<n>-2.json`. Le nom identifie la nouveauté : on ne renomme pas un fichier publié, le déploiement suivant le publierait à nouveau et tous ses lecteurs la reverraient comme nouvelle.
 
 ```json
 {
@@ -35,7 +35,7 @@ Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans 
 | `route`      | non         | Un lien « Voir » vers l'écran concerné : un chemin de `ROUTE_PATHS` sans paramètre (`:id`)                 |
 | `screenshot` | non         | Une capture (`.png`, `.jpg` ou `.webp`) posée dans ce dossier, et sa description pour les lecteurs d'écran |
 
-L'API valide chaque fichier dans un test et au démarrage : un fichier invalide l'empêche de démarrer.
+L'API valide chaque fichier dans un test et au démarrage : un fichier invalide l'empêche de démarrer. En local, `pnpm --filter api local:publish-news` publie sur la base de dev les fichiers qui ne le sont pas encore, avec le tag `local`.
 
 ## Rédaction
 
