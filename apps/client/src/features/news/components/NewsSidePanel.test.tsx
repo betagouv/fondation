@@ -230,6 +230,25 @@ describe('NewsSidePanel', () => {
     expect(within(panel).queryByRole('button', { name: 'Voir les éditions précédentes' })).toBeNull();
   });
 
+  it('shows an edition once when a deployment shifted the pages while the panel was open', async () => {
+    newsEditions(FIRST_OF_TWO_PAGES, { ...LAST_PAGE, items: [FIRST_PAGE.items[1]!, ...LAST_PAGE.items] });
+    const panel = await openPanel();
+    await within(panel).findByRole('article', { name: 'Les nouveautés du 18 novembre 2026' });
+
+    scrollToEndOfList();
+
+    await within(panel).findByRole('article', { name: 'Les nouveautés du 4 novembre 2026' });
+    expect(
+      within(panel)
+        .getAllByRole('heading', { level: 3 })
+        .map((title) => title.textContent),
+    ).toEqual([
+      'Les nouveautés du 1er décembre 2026',
+      'Les nouveautés du 18 novembre 2026',
+      'Les nouveautés du 4 novembre 2026',
+    ]);
+  });
+
   it('loads the earlier editions from a button, then moves the focus to the first of them', async () => {
     newsEditions(FIRST_OF_TWO_PAGES, LAST_PAGE);
     const panel = await openPanel();
