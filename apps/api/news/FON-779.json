@@ -2,5 +2,5 @@
   "audiences": ["SECRETARIAT_GENERAL"],
   "category": "FEATURE",
   "route": "/secretariat-general/csm/appels-a-candidature",
-  "text": "Dans le pouvoir de proposition CSM, la page « Appels à candidatures » vous permet désormais de créer et de suivre les appels : « Général », « Spécifique » ou « Cour de cassation ». Chaque appel a sa propre page, avec les juridictions ou les postes qu'il vise et l'historique de ses modifications. Une fois publié, ou dès sa première candidature, un appel garde son type."
+  "text": "Dans le pouvoir de proposition CSM, la page « Appels à candidatures » vous permet désormais de créer et de suivre les appels : « Général », « Spécifique » ou « Cour de cassation ». Chaque appel a sa propre page, avec les juridictions ou les postes qu'il vise et l'historique de ses modifications."
 }
