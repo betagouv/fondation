@@ -142,24 +142,22 @@ describe('AppHeader', () => {
     expect(screen.getAllByRole('button', { name })).toHaveLength(2);
   });
 
-  it('titles each icon-only quick access with its label', () => {
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
+  it.each([
+    ['Nadia LEMOINE', 'Membre commun', ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    ['Sophie BERNARD', 'Secrétaire générale adjointe', ROUTE_PATHS.SG.DASHBOARD, SG_USER],
+    ['Sophie BERNARD', 'Administrateur', ROUTE_PATHS.SG.DASHBOARD, { ...SG_USER, isAdmin: true }],
+  ])(
+    'heads the avatar menu of %s with the role %s, out of the header',
+    async (name, role, pathname, user) => {
+      renderHeader(pathname, user);
+      expect(screen.queryByText(role)).toBeNull();
 
-    expect(
-      [
-        ...screen.getAllByRole('button', { name: 'Nouveautés non lues' }),
-        ...screen.getAllByRole('link', { name: "Centre d'aide" }),
-        ...screen.getAllByRole('link', { name: 'Donner mon avis' }),
-      ].map((quickAccess) => quickAccess.getAttribute('title')),
-    ).toEqual([
-      'Nouveautés',
-      'Nouveautés',
-      "Centre d'aide",
-      "Centre d'aide",
-      'Donner mon avis',
-      'Donner mon avis',
-    ]);
-  });
+      await userEvent.click(screen.getAllByRole('button', { name })[0]!);
+
+      const items = await screen.findByRole('group', { name: role });
+      expect(within(items).getByRole('menuitem', { name: 'Mon compte' })).toBeInTheDocument();
+    },
+  );
 
   it('reads the news on opening and turns the badge off once the session says so', async () => {
     const { introspectSession, readNews } = stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });

@@ -5,6 +5,10 @@ import React from 'react';
 
 export const MenuRoot = BaseMenu.Root;
 
+/** groups items under a label that is no item: the label names the group, read out as the focus enters it */
+export const MenuGroup = BaseMenu.Group;
+export const MenuGroupLabel = BaseMenu.GroupLabel;
+
 export const MenuTrigger = React.memo((props: ButtonProps) => (
   <BaseMenu.Trigger
     nativeButton
