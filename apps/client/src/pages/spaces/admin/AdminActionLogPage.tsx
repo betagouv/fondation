@@ -233,8 +233,8 @@ export function AdminActionLogPage() {
               {options && (
                 <p className="fr-text--sm fr-mb-0">
                   <FormattedMessage
-                    defaultMessage="Les actions sont conservées {retention} : chaque nuit, les plus anciennes sont supprimées."
-                    values={{ retention: options.retention.label }}
+                    defaultMessage="Les actions sont conservées {retention} : chaque nuit, celles qui ont dépassé cette durée sont supprimées."
+                    values={{ retention: options.retention }}
                   />
                   {options.oldestAt && (
                     <>

@@ -56,8 +56,8 @@ export class ListedActionLogFiltersDto extends createZodDto(
     oldestAt: z.iso.datetime().nullable(),
     periods: z.array(option(z.enum(ACTION_LOG_PERIODS))),
     persons: z.array(option(z.uuid())),
-    /** How long a line is kept: the nightly purge deletes the older ones */
-    retention: option(z.enum(ACTION_LOG_PERIODS)),
+    /** How long a line is kept, written for a sentence: « un an ». The nightly purge deletes the older ones */
+    retention: z.string(),
     sessions: z.array(option(z.uuid())),
   }),
 ) {}

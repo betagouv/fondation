@@ -56,7 +56,7 @@ function stubFilters(oldestAt: string | null = '2026-12-03T08:00:00.000Z') {
         { id: 'LAST_YEAR', label: '1 an' },
       ],
       persons: [JEAN, SOPHIE],
-      retention: { id: 'LAST_YEAR', label: 'un an' },
+      retention: 'un an',
       sessions: [],
     } satisfies ListedActionLogFiltersDto,
   } as never);
@@ -122,7 +122,7 @@ describe('AdminActionLogPage', () => {
 
     expect(
       await screen.findByText(
-        /^Les actions sont conservées un an : chaque nuit, les plus anciennes sont supprimées\. Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/,
+        /^Les actions sont conservées un an : chaque nuit, celles qui ont dépassé cette durée sont supprimées\. Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/,
       ),
     ).toBeInTheDocument();
   });
@@ -134,7 +134,7 @@ describe('AdminActionLogPage', () => {
 
     expect(
       await screen.findByText(
-        /^Les actions sont conservées un an : chaque nuit, les plus anciennes sont supprimées\.$/,
+        /^Les actions sont conservées un an : chaque nuit, celles qui ont dépassé cette durée sont supprimées\.$/,
       ),
     ).toBeInTheDocument();
   });

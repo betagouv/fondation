@@ -4282,10 +4282,7 @@ export type ListedActionLogFiltersDto = {
         id: string;
         label: string;
     }>;
-    retention: {
-        id: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
-        label: string;
-    };
+    retention: string;
     sessions: Array<{
         id: string;
         label: string;

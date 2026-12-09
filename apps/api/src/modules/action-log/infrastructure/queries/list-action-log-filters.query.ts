@@ -46,7 +46,7 @@ export class ListActionLogFiltersQuery {
       oldestAt: oldest._min.at?.toISOString() ?? null,
       periods: ACTION_LOG_PERIODS.map((id) => ({ id, label: actionLogPeriodLabel(id) })),
       persons: persons.map((person) => ({ id: person.id, label: fullname(person) })),
-      retention: ACTION_LOG_RETENTION,
+      retention: ACTION_LOG_RETENTION.label,
       sessions: [...sessions].map(([id, found]) => ({ id, label: foundTargetLabel('SESSION', found) })),
     };
   }
