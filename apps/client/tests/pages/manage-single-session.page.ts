@@ -70,13 +70,9 @@ class MagistratSidePanel {
     return this.page.locator('#magistrat-panel');
   }
 
-  /** Closing keeps the panel mounted so `state: 'hidden'` never resolves */
+  /** A closing panel stays visible while it slides out, but is already inert */
   get openedDialog(): Locator {
     return this.page.locator('#magistrat-panel:not([inert])');
-  }
-
-  get closedDialog(): Locator {
-    return this.page.locator('#magistrat-panel[inert]');
   }
 
   get closeButton(): Locator {
@@ -85,7 +81,7 @@ class MagistratSidePanel {
 
   async close(): Promise<void> {
     await this.closeButton.click();
-    await this.closedDialog.waitFor();
+    await this.dialog.waitFor({ state: 'hidden' });
   }
 
   private get affectationSection(): Locator {

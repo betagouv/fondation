@@ -109,15 +109,15 @@ describe('AppHeader', () => {
   ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {
     stubNewsApi({ ...user, hasUnreadNews: false });
     renderHeader(pathname, user);
-    const [panel, ...others] = screen.getAllByRole('dialog', { hidden: true, name: 'Nouveautés' });
-    expect(others).toEqual([]);
 
     // react-dsfr renders the quick access items twice: in the header and in the mobile menu
     for (const button of screen.getAllByRole('button', { name: 'Nouveautés' })) {
-      expect(button).toHaveAttribute('aria-controls', panel!.id);
       await userEvent.click(button);
-      expect(panel).not.toHaveAttribute('inert');
+      const [panel, ...others] = screen.getAllByRole('dialog', { name: 'Nouveautés' });
+      expect(others).toEqual([]);
+      expect(button).toHaveAttribute('aria-controls', panel!.id);
       await userEvent.click(within(panel!).getByRole('button', { name: 'Fermer' }));
+      expect(screen.queryByRole('dialog', { name: 'Nouveautés' })).toBeNull();
     }
   });
 
@@ -143,7 +143,7 @@ describe('AppHeader', () => {
 
     await userEvent.keyboard('{Escape}');
 
-    expect(screen.getByRole('dialog', { hidden: true, name: 'Nouveautés' })).toHaveAttribute('inert');
+    expect(screen.queryByRole('dialog', { name: 'Nouveautés' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
   });
 
