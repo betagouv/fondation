@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -241,6 +241,33 @@ describe('NewsSidePanel', () => {
     expect(
       await within(panel).findByRole('heading', { name: 'Les nouveautés du 4 novembre 2026' }),
     ).toHaveFocus();
+  });
+
+  it('keeps the focus on "Voir les éditions précédentes" while they load, without asking for them twice', async () => {
+    const list = newsEditions(FIRST_OF_TWO_PAGES).mockReturnValue(new Promise(() => {}) as never);
+    const panel = await openPanel();
+    const showMore = await within(panel).findByRole('button', { name: 'Voir les éditions précédentes' });
+    // a browser scrolls the focused element into view: the end of the list must not hold it
+    showMore.focus();
+    scrollToEndOfList();
+
+    await waitFor(() => expect(showMore).toHaveAttribute('aria-disabled', 'true'));
+    await userEvent.keyboard('{Enter}');
+
+    expect(showMore).toHaveFocus();
+    expect(showMore).toBeEnabled();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('observes an end of the list that holds nothing to focus', async () => {
+    newsEditions(FIRST_OF_TWO_PAGES);
+    const panel = await openPanel();
+    await within(panel).findByRole('button', { name: 'Voir les éditions précédentes' });
+
+    expect([...EndOfListObserver.observing].map((observer) => observer.target)).toEqual([
+      expect.any(HTMLElement),
+    ]);
+    expect([...EndOfListObserver.observing][0]!.target).toBeEmptyDOMElement();
   });
 
   it('stops loading the earlier editions once they fail, and offers to retry them', async () => {

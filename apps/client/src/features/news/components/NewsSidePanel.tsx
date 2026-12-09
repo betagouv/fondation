@@ -53,6 +53,7 @@ function NewsEditions(props: { isOpen: boolean }) {
   // the button would otherwise keep the focus below the editions it adds, or lose it with the last page
   const [firstShownMoreIndex, setFirstShownMoreIndex] = useState<number>();
   const showMore = async (shownCount: number) => {
+    if (isFetchingNextPage) return;
     const result = await fetchNextPage();
     if (result.isSuccess) setFirstShownMoreIndex(shownCount);
   };
@@ -90,18 +91,20 @@ function NewsEditions(props: { isOpen: boolean }) {
         />
       ))}
       {hasNextPage && (
-        // the closed panel slides out but stays within the margin of the observer
-        <div className="flex flex-col items-center gap-2" ref={props.isOpen ? loadMoreOnScroll : undefined}>
+        <div className="flex flex-col items-center">
+          {/* the closed panel slides out but stays within the margin of the observer */}
+          {props.isOpen && <div className="self-stretch" ref={loadMoreOnScroll} />}
           {/* stays in the panel: a screen reader only announces the changes of a live region already there */}
-          <p className={isFetchNextPageError ? 'fr-mb-0' : 'fr-sr-only'} role="status">
+          <p className={isFetchNextPageError ? 'fr-mb-2v' : 'fr-sr-only'} role="status">
             {isFetchNextPageError && (
               <FormattedMessage defaultMessage="Les éditions précédentes n'ont pas pu être chargées" />
             )}
           </p>
           {/* an explicit control for assistive technologies, which do not always scroll.
-              The same button retries: replaced, it would lose the focus */}
+              The same button retries: replaced, it would lose the focus, as it would once disabled */}
           <Button
-            disabled={isFetchingNextPage}
+            className="aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey) aria-disabled:shadow-[inset_0_0_0_1px_var(--border-disabled-grey)]"
+            nativeButtonProps={isFetchingNextPage ? { 'aria-disabled': true } : undefined}
             onClick={() => void showMore(editions.length)}
             priority="secondary"
           >
