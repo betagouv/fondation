@@ -64,8 +64,8 @@ export type ListedNewsEditionsDto = {
         };
         sections: Array<{
             category: {
+                id: 'FEATURE' | 'IMPROVEMENT' | 'FIX';
                 label: string;
-                value: 'FEATURE' | 'IMPROVEMENT' | 'FIX';
             };
             news: Array<{
                 help: boolean;

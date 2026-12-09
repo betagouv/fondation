@@ -16,7 +16,7 @@ test.describe('News E2E', () => {
         publishedOn: { day: 2, month: 3, year: 2026 },
         sections: [
           {
-            category: { label: 'Nouvelles fonctionnalités', value: 'FEATURE' },
+            category: { id: 'FEATURE', label: 'Nouvelles fonctionnalités' },
             news: [
               {
                 help: true,
@@ -31,7 +31,7 @@ test.describe('News E2E', () => {
             ],
           },
           {
-            category: { label: 'Corrections', value: 'FIX' },
+            category: { id: 'FIX', label: 'Corrections' },
             news: [
               {
                 help: false,

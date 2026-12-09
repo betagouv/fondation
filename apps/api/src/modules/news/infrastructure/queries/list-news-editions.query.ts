@@ -32,7 +32,7 @@ export class ListNewsEditionsQuery {
       items: pageOf(editions, query.pagination).map(({ publishedOn, sections }) => ({
         publishedOn: publishedOn.toJson(),
         sections: sections.map(({ category, news }) => ({
-          category: { label: NEWS_CATEGORY_LABELS[category], value: category },
+          category: { id: category, label: NEWS_CATEGORY_LABELS[category] },
           news: news.map(({ help, id, route, screenshot, text }) => ({
             help: !!help,
             id,
@@ -57,7 +57,7 @@ export class ListedNewsEditionsDto extends createPaginatedZodDto(
     /** the categories in their order, an empty one left out */
     sections: z.array(
       z.object({
-        category: z.object({ label: z.string(), value: z.enum(NEWS_CATEGORIES) }),
+        category: z.object({ id: z.enum(NEWS_CATEGORIES), label: z.string() }),
         news: z.array(
           z.object({
             /** whether the help center of the reader's space describes it */
