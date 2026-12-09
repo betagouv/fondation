@@ -409,6 +409,23 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
+  test('should keep the type of a published call and tell why', async ({ admin, expect, publishedCall }) => {
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
+    const callId = await publishedCall(form);
+
+    const refused = await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      path: { callId },
+    });
+
+    expect({ error: refused.error, status: refused.response?.status }).toEqual({
+      error: expect.objectContaining({
+        validationError: "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+      }),
+      status: 409,
+    });
+  });
+
   test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
