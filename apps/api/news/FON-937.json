@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FIX",
+  "text": "Certains fichiers PDF ne pouvaient pas être ajoutés en pièce jointe : ils sont de nouveau acceptés."
+}

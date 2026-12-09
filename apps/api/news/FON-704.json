@@ -1,0 +1,6 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/aide",
+  "text": "En haut à droite, le bouton « Centre d'aide » ouvre les pages d'aide de Fondation. En bas à droite de chaque page, le bouton « Un retour ? » transmet une idée ou un problème à l'équipe de Fondation, sans quitter la page."
+}

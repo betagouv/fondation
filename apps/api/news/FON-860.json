@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "route": "/secretariat-general/membres",
+  "text": "« Gérer les membres » apparaît désormais dans le menu, que vous travailliez sur le pouvoir de proposition du Garde des Sceaux ou sur celui du CSM."
+}

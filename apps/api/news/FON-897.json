@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FIX",
+  "text": "Les filtres des tableaux et les listes déroulantes se referment avec la touche Échap, ou quand vous en sortez avec la touche Tab. Sur un écran étroit, les boutons de filtre passent à la ligne au lieu de se couper au milieu de leur nom."
+}

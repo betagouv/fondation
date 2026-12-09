@@ -1,0 +1,5 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "text": "Quand un déport ou une affectation sur plusieurs dossiers est impossible pour certains d'entre eux, le message est plus court : il liste les membres concernés avec les numéros des propositions, puis dit quoi faire."
+}

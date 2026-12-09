@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE"],
+  "category": "FIX",
+  "text": "Dans votre rapport, deux pièces jointes portant le même nom ne se confondent plus : supprimer l'une n'efface plus l'autre, et chacune ouvre bien son propre fichier."
+}

@@ -1,0 +1,6 @@
+{
+  "audiences": ["MEMBRE"],
+  "category": "FEATURE",
+  "route": "/transparences",
+  "text": "Votre page d'accueil présente désormais les sessions en cours, avec vos dossiers classés par état de rapport : « Vos dossiers » ouvre la session sur vos seuls dossiers. L'interrupteur « Afficher uniquement les sessions où je suis rapporteur » masque les autres."
+}
