@@ -52,6 +52,7 @@ export function MagistratSearch() {
   // "Voir plus" would otherwise keep the focus below the magistrats it adds, unknown to a screen reader
   const [firstShownMoreId, setFirstShownMoreId] = useState<string>();
   const showMore = async () => {
+    if (isFetchingNextPage) return;
     const result = await fetchNextPage();
     if (result.isSuccess) setFirstShownMoreId(result.data.pages.at(-1)?.items[0]?.id);
   };
@@ -137,9 +138,16 @@ export function MagistratSearch() {
                 )}
               </ul>
               {hasNextPage && (
-                <div className="fr-mt-6v flex justify-center" ref={loadMoreOnScroll}>
-                  {/* an explicit control for assistive technologies, which do not always scroll */}
-                  <Button disabled={isFetchingNextPage} onClick={showMore} priority="secondary">
+                <div className="fr-mt-6v flex flex-col items-center">
+                  <div className="self-stretch" ref={loadMoreOnScroll} />
+                  {/* an explicit control for assistive technologies, which do not always scroll.
+                      aria-disabled rather than disabled: a disabled button loses the focus */}
+                  <Button
+                    className="aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey) aria-disabled:shadow-[inset_0_0_0_1px_var(--border-disabled-grey)]"
+                    nativeButtonProps={isFetchingNextPage ? { 'aria-disabled': true } : undefined}
+                    onClick={showMore}
+                    priority="secondary"
+                  >
                     <FormattedMessage defaultMessage="Voir plus" />
                   </Button>
                 </div>

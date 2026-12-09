@@ -304,6 +304,36 @@ describe('MagistratSearch', () => {
     await user.click(screen.getByRole('button', { name: 'Voir plus' }));
     expect(await screen.findByRole('article', { name: 'VALROSE Marc' })).toBeInTheDocument();
   });
+
+  it('keeps the focus on "Voir plus" while the next magistrats load, without asking for them twice', async () => {
+    searchMagistrats
+      .mockResolvedValueOnce(firstPageOfValrose())
+      .mockReturnValue(new Promise(() => {}) as never);
+    const user = userEvent.setup();
+    renderSearch({ searchParams: '?recherche=valr' });
+    const showMore = await screen.findByRole('button', { name: 'Voir plus' });
+    // a browser scrolls the focused element into view: the end of the list must not hold it
+    showMore.focus();
+    scrollToEndOfList();
+
+    await waitFor(() => expect(showMore).toHaveAttribute('aria-disabled', 'true'));
+    await user.keyboard('{Enter}');
+
+    expect(showMore).toHaveFocus();
+    expect(showMore).toBeEnabled();
+    expect(searchMagistrats).toHaveBeenCalledTimes(2);
+  });
+
+  it('observes an end of the list that holds nothing to focus', async () => {
+    mockTwoPagesOfValrose();
+    renderSearch({ searchParams: '?recherche=valr' });
+    await screen.findByRole('button', { name: 'Voir plus' });
+
+    expect([...EndOfListObserver.observing].map((observer) => observer.target)).toEqual([
+      expect.any(HTMLElement),
+    ]);
+    expect([...EndOfListObserver.observing][0]!.target).toBeEmptyDOMElement();
+  });
 });
 
 function found(
