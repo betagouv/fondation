@@ -520,7 +520,7 @@ describe('CallForApplicationsDetailsPage', () => {
     found({ ...FOUND, call: { ...FOUND.call, canListApplications: true } });
     const listPosts = vi
       .spyOn($api.callsForApplications, 'listCallForApplicationsPosts')
-      .mockResolvedValue({ data: { groups: [{ id: 'ALL', label: 'Poste', posts: [] }] } } as never);
+      .mockResolvedValue({ data: { groups: [] } } as never);
     renderPage();
 
     expect(await screen.findByText("L'appel ne vise aucun poste")).toBeInTheDocument();

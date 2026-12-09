@@ -67,7 +67,7 @@ export function PostApplications(props: { callId: string }) {
   const { data, isError, isFetching, refetch } = useCallForApplicationsPostsQuery(props.callId);
   const [postId, setPostId] = useQueryState('poste', parseAsString);
   const [applicationId, setApplicationId] = useQueryState('candidature', parseAsString);
-  const groups = (data?.groups ?? []).filter((group) => group.posts.length > 0);
+  const groups = data?.groups ?? [];
   const posts = groups.flatMap((group) => group.posts);
   // an address can name a post the call no longer has: nothing is chosen then
   const selected = posts.length === 1 ? posts[0]! : (posts.find((post) => post.id === postId) ?? null);
@@ -87,24 +87,23 @@ export function PostApplications(props: { callId: string }) {
   return (
     <div className="flex flex-col gap-4">
       {posts.length > 1 && (
-        <div className="flex flex-wrap gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {groups.map((group) => {
             const groupSelected = selected && group.posts.includes(selected) ? selected : null;
             return (
-              <div className="w-xl max-w-full" key={group.id}>
-                <PostSelector
-                  group={group}
-                  onChange={(post) => {
-                    // Base UI clears the value of a selector whose text is erased, even one that held nothing:
-                    // that would drop the post chosen in another selector
-                    if (!post && !groupSelected) return;
-                    void setPostId(post?.id ?? null);
-                    // the application opened belongs to the post left
-                    void setApplicationId(null);
-                  }}
-                  selected={groupSelected}
-                />
-              </div>
+              <PostSelector
+                group={group}
+                key={group.id}
+                onChange={(post) => {
+                  // Base UI clears the value of a selector whose text is erased, even one that held nothing:
+                  // that would drop the post chosen in another selector
+                  if (!post && !groupSelected) return;
+                  void setPostId(post?.id ?? null);
+                  // the application opened belongs to the post left
+                  void setApplicationId(null);
+                }}
+                selected={groupSelected}
+              />
             );
           })}
         </div>

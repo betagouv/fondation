@@ -111,7 +111,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
       .array(
         z.object({
           id: z.enum(CALL_POST_GROUPS),
-          /** the label of its selector: « Premier président de cour d'appel », or « Poste » for the only group */
+          /** the label of its selector: « Premier président de cour d'appel » for a general call, « Poste » for another */
           label: z.string(),
           posts: z
             .array(
@@ -134,8 +134,9 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
       )
       .meta({
         description:
-          'a general call splits the heads of the courts of appeal from those of the other courts, any other call has ' +
-          'one group',
+          'a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts ' +
+          '(PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without ' +
+          'any post has none',
       }),
   }),
 ) {}

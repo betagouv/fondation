@@ -4012,7 +4012,7 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * a general call splits the heads of the courts of appeal from those of the other courts, any other call has one group
+     * a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts (PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without any post has none
      */
     groups: Array<{
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';

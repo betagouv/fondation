@@ -125,14 +125,12 @@ describe('callPostGroupsOf', () => {
     ]);
   });
 
-  it('keeps in a group of their own the positions of the Cour de cassation a general call was applied to before', () => {
-    const applied = { courts: [], positions: [{ activeApplicationCount: 2, id: 'COUNSELLOR' as const }] };
+  it('leaves out a group without any post', () => {
+    const noApplication = { courts: [], positions: [] };
 
-    expect(callPostGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], applied).at(-1)).toEqual({
-      id: 'ALL',
-      label: 'Poste',
-      posts: [{ activeApplicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' }],
-    });
+    expect(
+      callPostGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], noApplication).map(({ id }) => id),
+    ).toEqual(['FIRST_PRESIDENT']);
   });
 
   it('lists first the posts with an active application, each part in its own order', () => {

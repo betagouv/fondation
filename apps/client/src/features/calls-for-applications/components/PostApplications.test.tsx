@@ -170,7 +170,7 @@ describe('PostApplications', () => {
   });
 
   it('says the call targets no post', async () => {
-    posts([]);
+    groups([]);
     const list = applications([]);
     renderPostApplications();
 

@@ -9,7 +9,7 @@ import {
   targetPickOf,
   targetPositionOf,
 } from './call-for-applications';
-import { HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
+import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 
 export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 
@@ -72,8 +72,7 @@ export type CallPostGroup = (typeof CALL_POST_GROUPS)[number];
 
 const CALL_POST_GROUP_LABELS = {
   ALL: 'Poste',
-  FIRST_PRESIDENT: "Premier président de cour d'appel",
-  PRESIDENT: 'Président de tribunal',
+  ...HEAD_FUNCTION_GROUP_LABELS,
 } as const satisfies Record<CallPostGroup, string>;
 
 type CallPost = { activeApplicationCount: number; id: string; label: string };
@@ -89,9 +88,8 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
 /**
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
  * applications (a court closed since, a court or a position removed from the call), the posts with an active
- * application first. A general call splits the heads of the courts of appeal from those of the other courts, then the
- * positions of the Cour de cassation applied to before its type changed, when there are any; any other call keeps one
- * group. A position of the Cour de cassation keeps its own label
+ * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
+ * call keeps one group; a group without any post is left out. A position of the Cour de cassation keeps its own label
  */
 export function callPostGroupsOf(
   call: TargetingCall,
@@ -119,21 +117,17 @@ export function callPostGroupsOf(
     posts: appliedFirst(posts.map(counted)),
   });
 
-  if (call.type === 'GENERAL') {
-    return [
-      ...HEAD_FUNCTIONS.map((head) =>
-        groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
-      ),
-      ...(untargetedPositions.length > 0
-        ? [groupOf('ALL', sortedByHierarchy(untargetedPositions).map(targetPositionOf))]
-        : []),
-    ];
-  }
-  return [
-    groupOf('ALL', [
-      ...heads.map(headPostOf),
-      ...targeted.positions.map(({ id, label }) => ({ id, label })),
-      ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
-    ]),
-  ];
+  const groups =
+    call.type === 'GENERAL'
+      ? HEAD_FUNCTIONS.map((head) =>
+          groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
+        )
+      : [
+          groupOf('ALL', [
+            ...heads.map(headPostOf),
+            ...targeted.positions.map(({ id, label }) => ({ id, label })),
+            ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
+          ]),
+        ];
+  return groups.filter(({ posts }) => posts.length > 0);
 }

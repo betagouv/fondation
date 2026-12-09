@@ -218,10 +218,8 @@ const AGEN_POST = {
   label: "Premier président – Cour d'appel d'Agen",
 };
 
+// the posts of a general call whatever the type picked: the story does not redo the grouping of the API
 const POST_GROUPS: ListedCallForApplicationsPostsDto['groups'] = [
-  { id: 'ALL', label: 'Poste', posts: [AUCH_POST, AGEN_POST, CAHORS_POST] },
-];
-const GENERAL_POST_GROUPS: ListedCallForApplicationsPostsDto['groups'] = [
   { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
   { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
 ];
@@ -574,11 +572,7 @@ const meta = {
       ),
       http.get('*/api/calls-for-applications/v1/:callId/posts', () =>
         HttpResponse.json<ListedCallForApplicationsPostsDto>({
-          groups: args.singlePost
-            ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }]
-            : args.type === 'GENERAL'
-              ? GENERAL_POST_GROUPS
-              : POST_GROUPS,
+          groups: args.singlePost ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }] : POST_GROUPS,
         }),
       ),
       http.get('*/api/calls-for-applications/v1/:callId/applications', () => {
