@@ -74,6 +74,16 @@ export class auth {
     }
 }
 
+export class news {
+    public static listNewsEditions<ThrowOnError extends boolean = false>(options?: Options<ListNewsEditionsData, ThrowOnError>): RequestResult<ListNewsEditionsResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListNewsEditionsResponses, unknown, ThrowOnError>({ url: '/api/news/v1', ...options });
+    }
+    
+    public static findNewsScreenshot<ThrowOnError extends boolean = false>(options: Options<FindNewsScreenshotData, ThrowOnError>): RequestResult<FindNewsScreenshotResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<FindNewsScreenshotResponses, unknown, ThrowOnError>({ url: '/api/news/v1/{newsId}/screenshot', ...options });
+    }
+}
+
 export class apiClients {
     public static authenticateApiClient<ThrowOnError extends boolean = false>(options: Options<AuthenticateApiClientData, ThrowOnError>): RequestResult<AuthenticateApiClientResponses, AuthenticateApiClientErrors, ThrowOnError> {
         return (options.client ?? client).post<AuthenticateApiClientResponses, AuthenticateApiClientErrors, ThrowOnError>({
@@ -1822,15 +1832,5 @@ export class actionLogs {
     
     public static listActionLogFilters<ThrowOnError extends boolean = false>(options?: Options<ListActionLogFiltersData, ThrowOnError>): RequestResult<ListActionLogFiltersResponses, unknown, ThrowOnError> {
         return (options?.client ?? client).get<ListActionLogFiltersResponses, unknown, ThrowOnError>({ url: '/api/action-logs/v1/filters', ...options });
-    }
-}
-
-export class news {
-    public static listNewsEditions<ThrowOnError extends boolean = false>(options?: Options<ListNewsEditionsData, ThrowOnError>): RequestResult<ListNewsEditionsResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListNewsEditionsResponses, unknown, ThrowOnError>({ url: '/api/news/v1', ...options });
-    }
-    
-    public static findNewsScreenshot<ThrowOnError extends boolean = false>(options: Options<FindNewsScreenshotData, ThrowOnError>): RequestResult<FindNewsScreenshotResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindNewsScreenshotResponses, unknown, ThrowOnError>({ url: '/api/news/v1/{newsId}/screenshot', ...options });
     }
 }

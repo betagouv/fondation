@@ -26,6 +26,8 @@ const TABLES_KEPT = [
   'nominations_context.member_survey',
   // emptied, the next deployment would publish every news again, at its own date
   'nominations_context.news_publications',
+  // emptied, every account would see the news it already read as new
+  'nominations_context.news_readings',
   'nominations_context.secretariat_survey',
   'nominations_context.survey',
 ];

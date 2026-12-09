@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
-import { FILE_MIME_TYPES, filenameToMimeType } from '../../../framework/files';
+import { FILE_MIME_TYPES, filenameToMimeType } from '../../../framework/files/mime-type';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { canReadSpace } from '../../../shared/space';
 import { NewsDirectory } from '../news-directory';

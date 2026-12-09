@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 import type { Space } from '../../shared/space';
 
-import { type News, NEWS_CATEGORIES } from './news';
+import { type News, NEWS_CATEGORIES, newsFor } from './news';
 
 type NewsCategory = News['category'];
 
@@ -31,11 +31,11 @@ export function editionsOf(
     (a, b) => a.publishedAt.getTime() - b.publishedAt.getTime() || byTicket.compare(a.newsId, b.newsId),
   );
 
+  const readable = newsFor(space, news);
   const days = new Map<string, { publishedOn: DateOnly; news: (News & { id: string })[] }>();
   for (const { newsId, publishedAt } of sorted) {
-    // a file deleted from the build only hides its news
-    const published = news.get(newsId);
-    if (!published?.audiences.includes(space)) continue;
+    const published = readable.get(newsId);
+    if (!published) continue;
     const publishedOn = DateOnly.fromInstantInParis(publishedAt);
     const key = publishedOn.toDate().toISOString();
     const day = days.get(key) ?? { news: [], publishedOn };

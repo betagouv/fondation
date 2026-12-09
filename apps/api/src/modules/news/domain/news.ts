@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SPACES } from '../../shared/space';
+import { type Space, SPACES } from '../../shared/space';
 
 export const NEWS_AUDIENCES = SPACES;
 export const NEWS_CATEGORIES = ['FEATURE', 'IMPROVEMENT', 'FIX'] as const;
@@ -37,3 +37,11 @@ export const newsSchema = z.strictObject({
 });
 
 export type News = z.infer<typeof newsSchema>;
+
+/**
+ * the news written for a space, by id. Only the files of the build count: a news whose file was deleted
+ * stays published in the database but is neither listed nor counted as unread
+ */
+export function newsFor(space: Space, news: ReadonlyMap<string, News>): Map<string, News> {
+  return new Map([...news].filter(([, item]) => item.audiences.includes(space)));
+}

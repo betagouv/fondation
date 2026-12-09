@@ -26,6 +26,7 @@ const STORY_USER: DetailedUserResponseDto = {
   firstName: 'Nadia',
   formation: null,
   gender: 'FEMALE',
+  hasUnreadNews: false,
   isAdmin: false,
   isImpersonated: false,
   lastName: 'Lemoine',

@@ -75,4 +75,18 @@ test.describe('News E2E', () => {
       await readFile(join(import.meta.dirname, '../../assets/news/FON-1000001.png')),
     );
   });
+
+  test('should tell a member whose account predates the news that some are left to read', async ({
+    expect,
+    member,
+    sql,
+  }) => {
+    await sql`
+      update identity_and_access_context.users set created_at = '2026-01-01' where id = ${member['@user']!.id}
+    `;
+
+    const { data } = await member.auth.introspectSession({ throwOnError: true });
+
+    expect(data.hasUnreadNews).toBe(true);
+  });
 });

@@ -3,7 +3,8 @@ import { ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 
 import * as time from '../../../utils/time';
-import { FILE_MIME_TYPES } from '../../framework/files';
+// not the index: it reaches this module again through the files controller and the authentication module
+import { FILE_MIME_TYPES } from '../../framework/files/mime-type';
 import { ApiPaginated, type Pagination, QueryPagination } from '../../framework/pagination';
 import type { RoleEnum } from '../../shared/role.enum';
 // not the index: the authentication module reads the news of its user
