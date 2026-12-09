@@ -38,6 +38,7 @@ export function useNewsPanel() {
 function foldMobileMenu() {
   // found as react-dsfr's useIsHeaderMenuModalOpen finds it
   const menu = document.querySelector(`[id^='${headerMenuModalIdPrefix}']`);
-  // open only once the DSFR script, which holds the API, has unfolded it
-  if (menu?.hasAttribute('open')) window.dsfr?.(menu).modal.conceal();
+  // open only once the DSFR script, which holds the API, has unfolded it.
+  // preventFocus false hands the focus to the Menu button, which the panel gives it back to as it closes
+  if (menu?.hasAttribute('open')) window.dsfr?.(menu).modal.conceal(undefined, false);
 }

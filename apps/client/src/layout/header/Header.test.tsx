@@ -133,6 +133,20 @@ describe('AppHeader', () => {
     expect(screen.getByRole('dialog', { name: 'Nouveautés' })).not.toHaveAttribute('inert');
   });
 
+  it('gives the focus back to the Menu button as the news panel opened from the mobile menu closes', async () => {
+    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = await screen.findByRole('dialog', { name: 'Menu' });
+    await userEvent.click(within(menu).getByRole('button', { name: 'Nouveautés' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull());
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog', { hidden: true, name: 'Nouveautés' })).toHaveAttribute('inert');
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
   it.each([
     [true, 'Nouveautés non lues'],
     [false, 'Nouveautés'],
