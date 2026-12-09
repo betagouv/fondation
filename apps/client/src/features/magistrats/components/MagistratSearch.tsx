@@ -29,9 +29,10 @@ export function MagistratSearch() {
   const [search, setSearch] = useQueryState('recherche', parseAsString.withDefault(''));
   const [debouncedSearch] = useDebounce(search.trim(), 400);
   const isSearchable = debouncedSearch.length >= MAGISTRAT_SEARCH_MIN_LENGTH;
-  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useMagistratSearchQuery({
-    search: debouncedSearch,
-  });
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useMagistratSearchQuery({
+      search: debouncedSearch,
+    });
   const totalCount = isSearchable ? data?.pages[0]?.totalCount : undefined;
   const shownCount = data?.pages.reduce((count, page) => count + page.items.length, 0) ?? 0;
   const isPrompting = totalCount === undefined;
@@ -46,7 +47,7 @@ export function MagistratSearch() {
     else toasts.close(SEARCH_FAILED_TOAST);
   }, [error, formatMessage, toasts]);
 
-  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage });
+  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage, isFetchNextPageError });
 
   // "Voir plus" would otherwise keep the focus below the magistrats it adds, unknown to a screen reader
   const [firstShownMoreId, setFirstShownMoreId] = useState<string>();

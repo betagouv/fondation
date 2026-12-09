@@ -43,11 +43,12 @@ function NewsEditions(props: { isOpen: boolean }) {
     hasNextPage,
     isFetching,
     isFetchingNextPage,
+    isFetchNextPageError,
     refetch,
   } = useInfiniteNewsEditionsQuery({
     enabled: props.isOpen,
   });
-  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage });
+  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage, isFetchNextPageError });
 
   // the button would otherwise keep the focus below the editions it adds, or lose it with the last page
   const [firstShownMoreIndex, setFirstShownMoreIndex] = useState<number>();
