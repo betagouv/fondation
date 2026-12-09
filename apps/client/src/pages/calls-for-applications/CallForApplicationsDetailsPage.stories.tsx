@@ -203,10 +203,26 @@ const ATTACHMENTS: ListedCallForApplicationsAttachmentsDto['items'] = [
   },
 ];
 
-const POSTS: ListedCallForApplicationsPostsDto['items'] = [
-  { activeApplicationCount: 2, id: 'TJ  AUCH', label: "Président – Tribunal judiciaire d'Auch" },
-  { activeApplicationCount: 0, id: 'TJ  CAHORS', label: 'Président – Tribunal judiciaire de Cahors' },
-  { activeApplicationCount: 1, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+const AUCH_POST = {
+  activeApplicationCount: 2,
+  id: 'TJ  AUCH',
+  label: "Président – Tribunal judiciaire d'Auch",
+};
+const CAHORS_POST = {
+  activeApplicationCount: 0,
+  id: 'TJ  CAHORS',
+  label: 'Président – Tribunal judiciaire de Cahors',
+};
+const AGEN_POST = {
+  activeApplicationCount: 1,
+  id: 'CA  AGEN',
+  label: "Premier président – Cour d'appel d'Agen",
+};
+
+// the posts of a general call whatever the type picked: the story does not redo the grouping of the API
+const POST_GROUPS: ListedCallForApplicationsPostsDto['groups'] = [
+  { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
+  { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
 ];
 
 const APPLICATIONS: ListedApplicationsDto['items'] = [
@@ -576,7 +592,7 @@ const meta = {
       ),
       http.get('*/api/calls-for-applications/v1/:callId/posts', () =>
         HttpResponse.json<ListedCallForApplicationsPostsDto>({
-          items: args.singlePost ? POSTS.slice(0, 1) : POSTS,
+          groups: args.singlePost ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }] : POST_GROUPS,
         }),
       ),
       http.get('*/api/calls-for-applications/v1/:callId/applications', () => {

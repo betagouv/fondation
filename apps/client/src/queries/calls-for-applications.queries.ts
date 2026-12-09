@@ -29,7 +29,8 @@ import type {
 export type CallForApplications = ListedCallsForApplicationsDto['items'][number];
 export type CallForApplicationsAttachment = ListedCallForApplicationsAttachmentsDto['items'][number];
 export type CallForApplicationsAttachmentType = AddCallForApplicationsAttachmentsDto['form']['type'];
-export type CallForApplicationsPost = ListedCallForApplicationsPostsDto['items'][number];
+export type CallForApplicationsPostGroup = ListedCallForApplicationsPostsDto['groups'][number];
+export type CallForApplicationsPost = CallForApplicationsPostGroup['posts'][number];
 export type PostApplication = ListedApplicationsDto['items'][number];
 export type CallsForApplicationsPeriod = ListCallsForApplicationsData['query']['period'];
 export type CallForApplicationsStatus = CallForApplications['status']['id'];
