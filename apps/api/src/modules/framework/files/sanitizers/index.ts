@@ -9,6 +9,8 @@ import { ImageSanitizer } from './image.sanitizer';
 import { Mp4Sanitizer } from './mp4.sanitizer';
 import { PdfSanitizer } from './pdf.sanitizer';
 
+export { UnprintablePdf } from './pdf.sanitizer';
+
 @Injectable()
 export class Sanitizer implements OnApplicationBootstrap {
   private readonly sanitizers = [new PdfSanitizer(), new ImageSanitizer(), new Mp4Sanitizer()];

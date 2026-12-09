@@ -5,9 +5,11 @@ import { join } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
+import { Logger } from '@nestjs/common';
+
 import { FILE_MIME_TYPES } from '../mime-type';
 
-import { PdfSanitizer } from './pdf.sanitizer';
+import { PdfSanitizer, UnprintablePdf } from './pdf.sanitizer';
 
 describe('PdfSanitizer', () => {
   let bin: string;
@@ -18,6 +20,7 @@ describe('PdfSanitizer', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await rm(bin, { force: true, recursive: true });
   });
@@ -46,30 +49,44 @@ describe('PdfSanitizer', () => {
     await expect(sanitize(sanitizer, '%PDF-1.7 printed')).resolves.toBe('%PDF-1.7 printed');
   });
 
-  it('fails with the messages of ghostscript when it cannot print the file', async () => {
+  it('refuses the file ghostscript cannot print, and logs its messages', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     const sanitizer = await sanitizerWithGhostscript(
       'cat > /dev/null; echo "Unrecoverable error" >&2; exit 1',
     );
 
-    await expect(sanitize(sanitizer, '%PDF-1.7 damaged')).rejects.toThrow(
-      'ghostscript exited with 1: Unrecoverable error',
-    );
+    const refusal = sanitize(sanitizer, '%PDF-1.7 damaged');
+
+    await expect(refusal).rejects.toBeInstanceOf(UnprintablePdf);
+    await expect(refusal).rejects.toThrow('ghostscript exited with 1');
+    expect(warn).toHaveBeenCalledWith('ghostscript: Unrecoverable error\n');
   });
 
-  it('fails rather than waits when ghostscript stops before the end of a file larger than its pipe', async () => {
+  it('refuses rather than waits when ghostscript stops before the end of a file larger than its pipe', async () => {
     const sanitizer = await sanitizerWithGhostscript('exit 0');
 
-    await expect(sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1024 * 1024)}`)).rejects.toThrow(
-      'ghostscript stopped before the end of the file',
-    );
+    const refusal = sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1024 * 1024)}`);
+
+    await expect(refusal).rejects.toBeInstanceOf(UnprintablePdf);
+    await expect(refusal).rejects.toThrow('ghostscript stopped before the end of the file');
   });
 
-  it('fails when ghostscript stops early on a file within its pipe, printing nothing', async () => {
+  it('refuses a file within its pipe that ghostscript stops early on, printing nothing', async () => {
     const sanitizer = await sanitizerWithGhostscript('head -c 5 > /dev/null; exit 0');
 
-    await expect(sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1000)}`)).rejects.toThrow(
-      'ghostscript printed no PDF',
-    );
+    const refusal = sanitize(sanitizer, `%!PS\nquit\n${' '.repeat(1000)}`);
+
+    await expect(refusal).rejects.toBeInstanceOf(UnprintablePdf);
+    await expect(refusal).rejects.toThrow('ghostscript printed no PDF');
+  });
+
+  it('fails without blaming the file when the system kills ghostscript', async () => {
+    const sanitizer = await sanitizerWithGhostscript('kill -KILL $$');
+
+    const failure = sanitize(sanitizer, '%PDF-1.7 printed');
+
+    await expect(failure).rejects.not.toBeInstanceOf(UnprintablePdf);
+    await expect(failure).rejects.toThrow('ghostscript was killed by SIGKILL');
   });
 
   it('stops ghostscript when the upload fails halfway', async () => {

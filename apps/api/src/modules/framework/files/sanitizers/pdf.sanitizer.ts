@@ -45,6 +45,9 @@ export class PdfSanitizer implements OnApplicationBootstrap, FileSanitizer {
   }
 }
 
+/** a file Ghostscript cannot print: the user can fix it, by saving it again as a PDF */
+export class UnprintablePdf extends Error {}
+
 /** a damaged file can repeat its warnings on every page: past this length, they would only fill the logs */
 const MAX_MESSAGES_LENGTH = 4096;
 
@@ -89,16 +92,21 @@ class GhostscriptPdfTransform extends Transform {
     gs.on('error', (err) => this.destroy(err));
     // 'close' comes once ghostscript has exited and its output has been read to the end
     gs.on('close', (code, signal) => {
-      if (code !== 0) this.destroy(new Error(`ghostscript exited with ${code ?? signal}: ${messages}`));
+      // killed by the system, short of memory for one: the file is not at fault
+      if (signal) {
+        this.destroy(new Error(`ghostscript was killed by ${signal}: ${messages}`));
+        return;
+      }
+
+      // the answer to a refused file names no cause: its messages stay in the logs
+      if (messages) this.logger.warn(`ghostscript: ${messages}`);
+      if (code !== 0) this.destroy(new UnprintablePdf(`ghostscript exited with ${code}`));
       // a PostScript file under a .pdf name can quit before its end: past the pipe buffer, the rest would wait forever
       else if (!this.#flushed)
-        this.destroy(new Error(`ghostscript stopped before the end of the file: ${messages}`));
+        this.destroy(new UnprintablePdf('ghostscript stopped before the end of the file'));
       // a file within the pipe buffer is already written when ghostscript quits: only its output tells
-      else if (!head.equals(PDF_HEADER)) this.destroy(new Error(`ghostscript printed no PDF: ${messages}`));
-      else {
-        if (messages) this.logger.warn(`ghostscript: ${messages}`);
-        this.#flushed();
-      }
+      else if (!head.equals(PDF_HEADER)) this.destroy(new UnprintablePdf('ghostscript printed no PDF'));
+      else this.#flushed();
     });
 
     // a ghostscript that stops reading exits: 'close' tells how

@@ -1,11 +1,17 @@
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import {
+  BadRequestException,
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
 import * as Sentry from '@sentry/node';
 import type { Request as ExpressRequest } from 'express';
 import { catchError, Observable, throwError } from 'rxjs';
 
 import { assertIsDefined } from '../../../../utils/is-defined';
 import { ignoreAsync } from '../../../../utils/promises';
-import { Sanitizer } from '../sanitizers';
+import { Sanitizer, UnprintablePdf } from '../sanitizers';
 import { Objects } from '../storable/objects.storable';
 
 import { MultipartFile } from './multipart.file';
@@ -67,7 +73,18 @@ export class StoreFileInterceptor implements NestInterceptor {
               attributes: { 'file.size': f.size, 'file.type': f.mimeType },
               name: `fr.csm.fondation:files:sanitize`,
             },
-            () => this.sanitizer.sanitize(f),
+            () =>
+              this.sanitizer.sanitize(f).catch((error: unknown) => {
+                if (error instanceof UnprintablePdf) {
+                  throw new BadRequestException(
+                    {
+                      validationError: `« ${f.name} » n'est pas un PDF lisible : enregistrez-le de nouveau en PDF, puis ajoutez-le`,
+                    },
+                    { cause: error },
+                  );
+                }
+                throw error;
+              }),
           );
 
           return {
