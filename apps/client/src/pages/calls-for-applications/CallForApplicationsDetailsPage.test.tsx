@@ -529,7 +529,7 @@ describe('CallForApplicationsDetailsPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText("Aucune candidature, car l'appel à candidatures n'est pas publié"),
+      await screen.findByText("Aucune candidature : l'appel n'est pas encore publié"),
     ).toBeInTheDocument();
     expect(listPosts).not.toHaveBeenCalled();
   });

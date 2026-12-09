@@ -1720,7 +1720,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(found.call).toMatchObject({
       canDelete: false,
-      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
     });
 
     await agent.callsForApplications.updateCallForApplications({

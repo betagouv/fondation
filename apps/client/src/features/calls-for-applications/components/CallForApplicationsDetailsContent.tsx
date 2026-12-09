@@ -275,7 +275,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
             <PostApplications callId={call.id} />
           ) : (
             <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
-              <FormattedMessage defaultMessage="Aucune candidature, car l'appel à candidatures n'est pas publié" />
+              <FormattedMessage defaultMessage="Aucune candidature : l'appel n'est pas encore publié" />
             </p>
           )}
         </CallForApplicationsCard>

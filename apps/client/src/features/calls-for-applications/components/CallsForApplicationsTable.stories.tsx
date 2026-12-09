@@ -231,7 +231,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canListApplications: false,
       createdOn: { day: 3, month: 11, year: 2026 },
       deadline: { day: 15, month: 1, year: 2027 },
-      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
       document: {
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: 'Document validé par le SG le 03/12/2026',

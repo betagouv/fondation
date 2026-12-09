@@ -371,7 +371,7 @@ export function canListApplications(call: {
 export const CALL_WITH_APPLICATIONS_KEPT =
   'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
-  'Un appel dont le document est validé ne peut plus être supprimé';
+  'Un appel dont le document est validé ou signé ne peut plus être supprimé';
 
 type DeletableCall = {
   documentStatus: CallForApplicationsDocumentStatus | null;
