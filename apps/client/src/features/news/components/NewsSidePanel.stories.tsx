@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { useEffect } from 'react';
 
 import { NewsPanelProvider, useNewsPanel } from '../context/news-panel.context';
-import { newsHandlers } from '@/shared/storybook/msw.handlers';
+import { introspectionHandler, newsHandlers } from '@/shared/storybook/msw.handlers';
 import { STORY_USERS } from '@/shared/storybook/story-users';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import type { ListedNewsEditionsDto } from '@api/types';
@@ -53,6 +53,7 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/news/v1', () => answerOf(args.editions)),
+      introspectionHandler(STORY_USERS.member),
       ...newsHandlers,
     );
   },

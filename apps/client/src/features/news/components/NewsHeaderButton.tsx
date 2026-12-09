@@ -1,3 +1,4 @@
+import Badge from '@codegouvfr/react-dsfr/Badge';
 import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
@@ -23,6 +24,16 @@ export function NewsHeaderButton() {
       <span className={QUICK_ACCESS_LABEL_CLASS_NAME}>
         <FormattedMessage defaultMessage="Nouveautés" />
       </span>
+      {user.hasUnreadNews && (
+        <>
+          {' '}
+          <Badge as="span" className="fr-ml-1v before:m-0! before:content-['']" severity="new" small>
+            <span className="fr-sr-only">
+              <FormattedMessage defaultMessage="non lues" />
+            </span>
+          </Badge>
+        </>
+      )}
     </Button>
   );
 }

@@ -11,6 +11,7 @@ import type {
   GetObservationFileUrlResponseDto,
   ListedNewsEditionsDto,
 } from '@api/types';
+import type { SessionUser } from '@queries/auth.queries';
 
 const noContent = () => new HttpResponse(null, { status: 204 });
 
@@ -55,6 +56,13 @@ export const authHandlers = [
 export const sgAuthHandlers = [
   http.get('*/api/auth/v2/introspect', () => HttpResponse.json<DetailedUserResponseDto>(STORY_SG_USER)),
 ];
+
+/** answers the introspection a mutation invalidates with the user the story seeded, unchanged */
+export function introspectionHandler(user: SessionUser) {
+  const { civility: _civility, id, ...rest } = user;
+  const dto: DetailedUserResponseDto = { ...rest, displayTitle: null, duty: null, title: null, userId: id };
+  return http.get('*/api/auth/v2/introspect', () => HttpResponse.json<DetailedUserResponseDto>(dto));
+}
 
 export const sessionDocsHandlers = [
   http.delete('*/api/docs/v1/agendas/:agendaId', noContent),
@@ -193,4 +201,6 @@ const NEWS_EDITIONS: ListedNewsEditionsDto = {
 
 export const newsHandlers = [
   http.get('*/api/news/v1', () => HttpResponse.json<ListedNewsEditionsDto>(NEWS_EDITIONS)),
+  // marks nothing: the badge follows the user the story seeded
+  http.put('*/api/news/v1/read', noContent),
 ];

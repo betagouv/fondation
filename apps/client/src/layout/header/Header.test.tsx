@@ -48,6 +48,20 @@ function renderHeader(pathname: string, user: object = SG_USER) {
   );
 }
 
+/** the user the introspection answers with once reading the news invalidated it */
+function stubNewsApi(introspectedUser: typeof MEMBER_USER & { hasUnreadNews: boolean }) {
+  vi.spyOn($api.news, 'listNewsEditions').mockResolvedValue({
+    data: { currentPageIndex: 1, items: [], totalCount: 0 },
+  } as never);
+
+  return {
+    introspectSession: vi.spyOn($api.auth, 'introspectSession').mockResolvedValue({
+      data: { ...introspectedUser, gender: 'FEMALE', userId: introspectedUser.id },
+    } as never),
+    readNews: vi.spyOn($api.news, 'readNews').mockResolvedValue({ data: undefined } as never),
+  };
+}
+
 afterEach(() => {
   sessionStorage.clear();
   vi.restoreAllMocks();
@@ -78,9 +92,7 @@ describe('AppHeader', () => {
     [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
     [ROUTE_PATHS.SG.DASHBOARD, SG_USER],
   ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {
-    vi.spyOn($api.news, 'listNewsEditions').mockResolvedValue({
-      data: { currentPageIndex: 1, items: [], totalCount: 0 },
-    } as never);
+    stubNewsApi({ ...user, hasUnreadNews: false });
     renderHeader(pathname, user);
     const [panel, ...others] = screen.getAllByRole('dialog', { hidden: true, name: 'Nouveautés' });
     expect(others).toEqual([]);
@@ -92,5 +104,25 @@ describe('AppHeader', () => {
       expect(panel).not.toHaveAttribute('inert');
       await userEvent.click(within(panel!).getByRole('button', { name: 'Fermer' }));
     }
+  });
+
+  it.each([
+    [true, 'Nouveautés non lues'],
+    [false, 'Nouveautés'],
+  ])('names the news button after hasUnreadNews %s', (hasUnreadNews, name) => {
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews });
+
+    expect(screen.getAllByRole('button', { name })).toHaveLength(2);
+  });
+
+  it('reads the news on opening and turns the badge off once the session says so', async () => {
+    const { introspectSession, readNews } = stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Nouveautés non lues' })[0]!);
+
+    expect(await screen.findAllByRole('button', { name: 'Nouveautés' })).toHaveLength(2);
+    expect(readNews).toHaveBeenCalledTimes(1);
+    expect(introspectSession).toHaveBeenCalledTimes(1);
   });
 });
