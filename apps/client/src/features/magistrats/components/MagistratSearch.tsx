@@ -8,6 +8,7 @@ import { useDebounce } from 'use-debounce';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
+import { useLoadMoreOnScroll } from '@/shared/hooks/useLoadMoreOnScroll';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { SearchInput } from '@/shared/ui/search-input';
 import { useToasts } from '@/shared/ui/toast';
@@ -45,22 +46,7 @@ export function MagistratSearch() {
     else toasts.close(SEARCH_FAILED_TOAST);
   }, [error, formatMessage, toasts]);
 
-  // observes again once a page is loaded: the end of the list may still be in view, and an observer only reports changes
-  const loadMoreOnScroll = useCallback(
-    (element: HTMLDivElement | null) => {
-      if (!element || isFetchingNextPage) return;
-
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry?.isIntersecting) fetchNextPage();
-        },
-        { rootMargin: '200px' },
-      );
-      observer.observe(element);
-      return () => observer.disconnect();
-    },
-    [fetchNextPage, isFetchingNextPage],
-  );
+  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage });
 
   // "Voir plus" would otherwise keep the focus below the magistrats it adds, unknown to a screen reader
   const [firstShownMoreId, setFirstShownMoreId] = useState<string>();
