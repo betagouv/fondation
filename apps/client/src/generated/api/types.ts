@@ -3629,6 +3629,7 @@ export type FoundCallForApplicationsFormDto = {
 export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
@@ -3742,6 +3743,7 @@ export type ListedCallsForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     }>;
     totalCount: number;
@@ -3766,6 +3768,7 @@ export type ListedCallsForApplicationsDto = {
 export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
@@ -3879,6 +3882,7 @@ export type FoundCallForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     };
     heading: string;
@@ -4060,12 +4064,19 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
+     * a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts (PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without any post has none
      */
-    items: Array<{
-        activeApplicationCount: number;
-        id: string;
+    groups: Array<{
+        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
+        /**
+         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court removed from the call, or a position removed from a call of the Cour de cassation)
+         */
+        posts: Array<{
+            activeApplicationCount: number;
+            id: string;
+            label: string;
+        }>;
     }>;
 };
 

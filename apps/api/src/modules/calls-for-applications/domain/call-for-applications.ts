@@ -329,6 +329,7 @@ export class PublicationDatesChanged extends Error {}
 export class PublishedCallLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
 export class SignedDocumentRequired extends Error {}
+export class TypeLocked extends Error {}
 export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
 export class ValidatedDocumentLocked extends Error {}
@@ -390,12 +391,28 @@ export function canChange(call: { status: CallForApplicationsStatus }, actor: { 
   return call.status === 'UNPUBLISHED' || actor.isAdmin;
 }
 
-/** the website of the CSM sends applications to a published call only: one it holds stays listed, a withdrawn one included */
-export function canListApplications(call: {
-  hasApplications: boolean;
-  status: CallForApplicationsStatus;
-}): boolean {
+type Reach = { hasApplications: boolean; status: CallForApplicationsStatus };
+
+/** the magistrats read a published call and apply to it: a withdrawn application counts */
+function reachedCandidates(call: Reach): boolean {
   return call.status === 'PUBLISHED' || call.hasApplications;
+}
+
+/** the website of the CSM sends applications to a published call only: one it holds stays listed */
+export function canListApplications(call: Reach): boolean {
+  return reachedCandidates(call);
+}
+
+/** magistrats may have read the published call or applied to it: its type stays, even for an administrator */
+export function canChangeType(call: Reach): boolean {
+  return !reachedCandidates(call);
+}
+
+export const TYPE_KEPT = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+
+/** the reason shown beside the disabled type (null when it may still change) */
+export function typeChangeRefusalOf(call: Reach): string | null {
+  return canChangeType(call) ? null : TYPE_KEPT;
 }
 
 export const CALL_WITH_APPLICATIONS_KEPT =
@@ -711,6 +728,11 @@ export class CallForApplications {
   update(command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean } }): void {
     const { actor, knownCourts, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
+    if (
+      requested.type !== this.metadata.type &&
+      !canChangeType({ hasApplications: this.hasApplications, status: this.status })
+    )
+      throw new TypeLocked();
 
     // a court removed since the call targeted it stays allowed
     const allowed = new Map(

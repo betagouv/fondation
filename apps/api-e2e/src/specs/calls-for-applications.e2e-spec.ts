@@ -41,6 +41,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
       canChange: true,
+      canChangeType: true,
       canDelete: true,
       canGenerateDocument: true,
       canListApplications: false,
@@ -73,6 +74,7 @@ test.describe('Calls for applications E2E', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     });
   });
@@ -436,6 +438,35 @@ test.describe('Calls for applications E2E', () => {
         validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
       }),
       status: 409,
+    });
+  });
+
+  test('should keep the type of a published call and tell why', async ({ admin, expect, publishedCall }) => {
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
+    const callId = await publishedCall(form);
+
+    const refused = await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: ['COUNSELLOR'], type: 'CCASS' },
+      path: { callId },
+    });
+
+    const { data: found } = await admin.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    const typeKept = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+    expect({
+      canChangeType: found.call.canChangeType,
+      error: refused.error,
+      status: refused.response?.status,
+      type: found.call.type.id,
+      typeChangeRefusal: found.call.typeChangeRefusal,
+    }).toEqual({
+      canChangeType: false,
+      error: expect.objectContaining({ validationError: typeKept }),
+      status: 409,
+      type: 'GENERAL',
+      typeChangeRefusal: typeKept,
     });
   });
 

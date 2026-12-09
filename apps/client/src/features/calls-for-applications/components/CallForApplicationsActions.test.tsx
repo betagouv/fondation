@@ -15,6 +15,7 @@ import { CallForApplicationsActions } from './CallForApplicationsActions';
 
 const CALL: CallForApplications = {
   canChange: true,
+  canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
@@ -40,6 +41,7 @@ const CALL: CallForApplications = {
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
+  typeChangeRefusal: null,
   typeInSentence: 'général',
 };
 

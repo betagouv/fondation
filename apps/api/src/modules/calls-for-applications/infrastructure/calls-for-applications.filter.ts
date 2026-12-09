@@ -22,6 +22,8 @@ import {
   PublishedCallLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
+  TYPE_KEPT,
+  TypeLocked,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
@@ -75,6 +77,7 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError: 'Seul un administrateur peut modifier ou supprimer un appel publié',
             });
+          if (err instanceof TypeLocked) return new ConflictException({ validationError: TYPE_KEPT });
           if (err instanceof DocumentDatesRequired)
             return new BadRequestException({
               validationError: 'Renseignez la date de publication et la date limite, que le document imprime',

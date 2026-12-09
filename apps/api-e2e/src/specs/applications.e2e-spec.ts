@@ -440,7 +440,7 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call with their applications, then a court removed from the call since', async ({
+  test('should list the posts of a specific call with an active application first, a court removed from the call since included', async ({
     admin,
     agent,
     expect,
@@ -504,11 +504,17 @@ test.describe('Applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    expect(data.items).toEqual([
-      // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
-      { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
-      { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
-      { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
+    expect(data.groups).toEqual([
+      {
+        id: 'ALL',
+        label: 'Poste',
+        // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
+        posts: [
+          { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
+          { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
+          { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+        ],
+      },
     ]);
   });
 
@@ -531,17 +537,19 @@ test.describe('Applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    expect(data.items).toContainEqual({
+    const [firstPresidents, presidents] = data.groups;
+    expect(data.groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
+    expect(firstPresidents!.posts[0]).toEqual({
       activeApplicationCount: 1,
       id: 'CA  LYON',
       label: "Premier président – Cour d'appel de Lyon",
     });
-    expect(data.items).toContainEqual({
+    expect(presidents!.posts).toContainEqual({
       activeApplicationCount: 0,
       id: 'TJ  GRASSE',
       label: 'Président – Tribunal judiciaire de Grasse',
     });
-    expect(data.items).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
+    expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
 
   test('should list and count the applications to a position of a call of the Cour de cassation', async ({
@@ -584,7 +592,7 @@ test.describe('Applications E2E', () => {
     });
     expect({
       applications: applications.data.items.map(({ id }) => id).toSorted(),
-      posts: posts.data.items,
+      posts: posts.data.groups.flatMap((group) => group.posts),
     }).toEqual({
       applications: counsellor.toSorted(),
       posts: [

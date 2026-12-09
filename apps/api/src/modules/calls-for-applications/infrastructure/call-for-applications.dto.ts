@@ -60,6 +60,8 @@ export const callForApplicationsDocumentStatusSchema = z.object({
 export const callForApplicationsSchema = z.object({
   /** whether the user may update the call */
   canChange: z.boolean(),
+  /** whether the form of an update lets the type change: never once the call is published or received an application */
+  canChangeType: z.boolean(),
   /** whether the user may delete the call: never once it received an application or its document is validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
@@ -128,6 +130,8 @@ export const callForApplicationsSchema = z.object({
   /** the positions picked to fill the form of an update */
   targetPositions: z.array(targetPositionSchema),
   type: callForApplicationsTypeSchema,
+  /** shown on the disabled type in the form of an update (null when the type may still change) */
+  typeChangeRefusal: z.string().nullable(),
   /** the type after "l'appel à candidatures" in the sentences that name the call */
   typeInSentence: z.string(),
 });

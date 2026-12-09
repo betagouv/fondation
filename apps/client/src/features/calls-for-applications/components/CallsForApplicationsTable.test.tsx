@@ -55,6 +55,7 @@ function renderTable() {
 
 const CALL: ListedCallsForApplicationsDto['items'][number] = {
   canChange: true,
+  canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
@@ -80,6 +81,7 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
+  typeChangeRefusal: null,
   typeInSentence: 'général',
 };
 
@@ -226,6 +228,7 @@ describe('CallsForApplicationsTable', () => {
       listed([
         {
           canChange: true,
+          canChangeType: true,
           canDelete: true,
           canGenerateDocument: false,
           canListApplications: false,
@@ -262,6 +265,7 @@ describe('CallsForApplicationsTable', () => {
           targetLabel: 'Premier président, Conseiller et Auditeur 1er grade',
           targetPositions: [firstPresident, counsellor, auditor],
           type: { id: 'CCASS', label: 'Cour de cassation' },
+          typeChangeRefusal: null,
           typeInSentence: 'de la Cour de cassation',
         },
       ]),
@@ -282,6 +286,7 @@ describe('CallsForApplicationsTable', () => {
   it('marks only the calls that have a comment', async () => {
     const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
       canChange: true,
+      canChangeType: true,
       canDelete: true,
       canGenerateDocument: false,
       canListApplications: false,
@@ -305,6 +310,7 @@ describe('CallsForApplicationsTable', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     };
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
@@ -321,6 +327,7 @@ describe('CallsForApplicationsTable', () => {
   it('marks the document of a call and keeps its deletion greyed with the reason once validated', async () => {
     const call: ListedCallsForApplicationsDto['items'][number] = {
       canChange: true,
+      canChangeType: true,
       canDelete: false,
       canGenerateDocument: false,
       canListApplications: false,
@@ -350,6 +357,7 @@ describe('CallsForApplicationsTable', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     };
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));

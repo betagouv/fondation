@@ -16,6 +16,7 @@ import {
   callForApplicationsTypeInSentenceOf,
   callForApplicationsTypeOf,
   canChange,
+  canChangeType,
   canDelete,
   canListApplications,
   canPublish,
@@ -31,6 +32,7 @@ import {
   targetLabelOf,
   targetPositionOf,
   typeChangeDiscardsText,
+  typeChangeRefusalOf,
 } from '../../domain/call-for-applications';
 import {
   documentStatusOf,
@@ -193,6 +195,7 @@ export function callDtoOf(command: {
   const withDocumentStatus = { ...call, documentStatus: call.document?.status ?? null };
   return {
     canChange: canChange(call, command.actor),
+    canChangeType: canChangeType(call),
     canDelete: canDelete(withDocumentStatus, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     canListApplications: canListApplications(call),
@@ -252,6 +255,7 @@ export function callDtoOf(command: {
     targetLabel: targetLabelOf(call),
     targetPositions: call.targetPositions.map(targetPositionOf),
     type: callForApplicationsTypeOf(call.type),
+    typeChangeRefusal: typeChangeRefusalOf(call),
     typeInSentence: callForApplicationsTypeInSentenceOf(call.type),
   };
 }

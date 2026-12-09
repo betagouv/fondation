@@ -63,6 +63,12 @@ function titleOf(kind: CourtKind): string {
   return `${HEAD_FUNCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
 }
 
+/** the selectors of the posts of a general call, one per head function: a president also heads a TSA or a TPI */
+export const HEAD_FUNCTION_GROUP_LABELS = {
+  FIRST_PRESIDENT: titleOf(COURT_KINDS[0]),
+  PRESIDENT: `${HEAD_FUNCTION_LABELS.PRESIDENT} de tribunal`,
+} as const satisfies Record<HeadFunction, string>;
+
 /** a general call targets no court but the heads of the courts of appeal and of the judicial courts */
 export const GENERAL_CALL_HEAD_OF_COURT_TITLES = COURT_KINDS.filter(
   ({ typeJur }) => typeJur === 'CA' || typeJur === 'TJ',

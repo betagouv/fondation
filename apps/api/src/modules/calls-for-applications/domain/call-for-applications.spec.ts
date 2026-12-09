@@ -11,6 +11,7 @@ import {
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
   CallHasApplications,
+  canChangeType,
   canDelete,
   canListApplications,
   canPublish,
@@ -34,6 +35,9 @@ import {
   targetCourtTypeOf,
   targetLabelOf,
   typeChangeDiscardsText,
+  typeChangeRefusalOf,
+  TYPE_KEPT,
+  TypeLocked,
   UnprofilablePosition,
   UntargetableCourt,
   VALIDATED_DOCUMENT_KEEPS_CALL,
@@ -65,11 +69,11 @@ const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefor
 const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
-function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED') {
+function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED', hasApplications = false) {
   return CallForApplications.from({
     ...metadata,
     document: null,
-    hasApplications: false,
+    hasApplications,
     id: 'call',
     status,
   });
@@ -217,6 +221,53 @@ describe('CallForApplications', () => {
       call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé' });
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
+    });
+
+    describe('its type', () => {
+      const toCourOfCassation = { targetPositions: ['COUNSELLOR'], type: 'CCASS' } as const;
+
+      it.each([
+        ['a published call', 'PUBLISHED', false],
+        ['an unpublished call that received an application', 'UNPUBLISHED', true],
+      ] as const)('stays even for an administrator on %s', (_state, status, hasApplications) => {
+        expect(() =>
+          saved(status, hasApplications).update({
+            ...NO_KNOWN_COURT,
+            ...metadata,
+            ...toCourOfCassation,
+            actor: ADMIN,
+          }),
+        ).toThrow(TypeLocked);
+      });
+
+      it('changes while the call is neither published nor received an application', () => {
+        const call = saved();
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT });
+
+        expect(call.messages).toMatchObject([
+          {
+            fields: [
+              { field: 'TYPE', typeAfter: 'CCASS', typeBefore: 'GENERAL' },
+              { field: 'TARGET_POSITIONS' },
+            ],
+          },
+        ]);
+      });
+
+      it('lets an administrator change another field of a published call that received an application sending its type back', () => {
+        const call = saved('PUBLISHED', true);
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé' });
+
+        expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
+      });
+
+      it('tells an agent the call is published rather than that its type stays', () => {
+        expect(() =>
+          saved('PUBLISHED').update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT }),
+        ).toThrow(PublishedCallLocked);
+      });
     });
 
     it.each([
@@ -479,6 +530,24 @@ describe('CallForApplications', () => {
     ] as const)('refuses a %s date that changed since the user checked it', (_date, command) => {
       expect(() => dated('UNPUBLISHED', 'SIGNED').publish(command)).toThrow(PublicationDatesChanged);
     });
+  });
+
+  describe('canChangeType', () => {
+    it.each([
+      { allowed: false, hasApplications: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
+      { allowed: false, hasApplications: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
+      { allowed: true, hasApplications: false, refusal: null, status: 'UNPUBLISHED' },
+    ] as const)(
+      'tells whether the type may still change and why not: $status, applications $hasApplications',
+      ({ allowed, hasApplications, refusal, status }) => {
+        const call = { hasApplications, status };
+
+        expect({ allowed: canChangeType(call), refusal: typeChangeRefusalOf(call) }).toEqual({
+          allowed,
+          refusal,
+        });
+      },
+    );
   });
 
   describe('delete', () => {

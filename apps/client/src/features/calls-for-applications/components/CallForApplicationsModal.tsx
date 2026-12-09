@@ -158,6 +158,7 @@ function TargetCourtsFields(props: {
 }
 
 function CallForApplicationsFields(props: {
+  canChangeType: boolean;
   draft: Draft;
   discardsText: boolean;
   form: FoundCallForApplicationsFormDto;
@@ -165,6 +166,7 @@ function CallForApplicationsFields(props: {
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedCourts: CallForApplications['targetCourts'];
+  typeChangeRefusal: string | null;
 }) {
   const { formatMessage } = useIntl();
   const { draft, form, onChange } = props;
@@ -184,6 +186,7 @@ function CallForApplicationsFields(props: {
         <div>
           <Select
             className="fr-mb-0"
+            disabled={!props.canChangeType}
             hint={type?.scope}
             label={
               <RequiredLabel>
@@ -200,6 +203,8 @@ function CallForApplicationsFields(props: {
               required: true,
               value: draft.type ?? '',
             }}
+            state={props.canChangeType ? 'default' : 'info'}
+            stateRelatedMessage={props.typeChangeRefusal}
           >
             <option disabled hidden value="">
               {formatMessage({ defaultMessage: 'Sélectionner' })}
@@ -313,7 +318,9 @@ export function CallForApplicationsModal(props: {
   const saving = props.edited ? update : create;
   const [draft, setDraft] = useState<Draft | null>(null);
   const initial: Draft = props.edited ? draftOf(props.edited) : {};
-  const shown = draft ?? initial;
+  const canChangeType = props.edited?.canChangeType ?? true;
+  // a call published or applied to while the modal stayed open keeps its type: the one picked goes, the other inputs stay
+  const shown = canChangeType ? (draft ?? initial) : { ...(draft ?? initial), type: initial.type };
   const savedCourts = props.edited?.targetCourts ?? [];
   const complete = completeOf(shown, form.data, savedCourts);
   // nothing to save while the form still holds the values saved
@@ -389,12 +396,14 @@ export function CallForApplicationsModal(props: {
             </p>
           )}
           <CallForApplicationsFields
+            canChangeType={canChangeType}
             discardsText={!!props.edited?.document?.typeChangeDiscardsText && shown.type !== initial.type}
             draft={shown}
             form={form.data}
             metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
             savedCourts={savedCourts}
+            typeChangeRefusal={props.edited?.typeChangeRefusal ?? null}
           />
         </form>
       ) : form.isError ? (
