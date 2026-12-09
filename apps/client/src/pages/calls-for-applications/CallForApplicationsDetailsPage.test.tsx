@@ -42,6 +42,7 @@ vi.stubGlobal('ResizeObserver', NoopObserver);
 const FOUND: FoundCallForApplicationsDto = {
   call: {
     canChange: true,
+    canChangeType: true,
     canDelete: true,
     canGenerateDocument: false,
     canListApplications: false,
@@ -65,6 +66,7 @@ const FOUND: FoundCallForApplicationsDto = {
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
     targetPositions: [],
     type: { id: 'SPECIFIC', label: 'Spécifique' },
+    typeChangeRefusal: null,
     typeInSentence: 'spécifique',
   },
   heading: 'Appel à candidatures spécifique',

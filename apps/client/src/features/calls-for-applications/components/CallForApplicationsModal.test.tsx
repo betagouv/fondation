@@ -75,6 +75,7 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 const SAVED = {
   canChange: true,
+  canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
@@ -98,6 +99,7 @@ const SAVED = {
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
+  typeChangeRefusal: null,
   typeInSentence: 'général',
 } satisfies CallForApplications;
 
@@ -105,10 +107,10 @@ function adaptationOf(court: string): string {
   return `Adapter les lignes directrices de gestion sur la durée d'affectation du poste actuel pour ${court}`;
 }
 
-/** what the client of the API throws on a 400 naming what to fix */
-function refusal(validationError: string): unknown {
+/** what the client of the API throws on a 400 or a 409 naming what to fix */
+function refusal(validationError: string, status: 400 | 409 = 400): unknown {
   try {
-    httpAssert(Response.json({ validationError }, { status: 400 }));
+    httpAssert(Response.json({ validationError }, { status }));
   } catch (error) {
     return error;
   }
@@ -119,18 +121,20 @@ function renderModal(edited: CallForApplications | null = null) {
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
   const onClose = vi.fn();
-
-  render(
+  const modal = (call: CallForApplications | null) => (
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
         <ToastProvider>
-          <CallForApplicationsModal edited={edited} onClose={onClose} onClosed={vi.fn()} open />
+          <CallForApplicationsModal edited={call} onClose={onClose} onClosed={vi.fn()} open />
         </ToastProvider>
       </QueryClientProvider>
-    </IntlProvider>,
+    </IntlProvider>
   );
+  const { rerender } = render(modal(edited));
 
-  return { onClose };
+  /** the call loaded again while the modal stays open, as after a refusal */
+  const reload = (call: CallForApplications) => rerender(modal(call));
+  return { onClose, reload };
 }
 
 describe('CallForApplicationsModal', () => {
@@ -230,6 +234,84 @@ describe('CallForApplicationsModal', () => {
           type: 'GENERAL',
         },
         path: { callId: 'call-1' },
+      }),
+    );
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('keeps the type of a published call, tells why and saves another field with it', async () => {
+    const update = vi
+      .spyOn($api.callsForApplications, 'updateCallForApplications')
+      .mockResolvedValue({ data: undefined } as never);
+    renderModal({
+      ...SAVED,
+      canChangeType: false,
+      status: { id: 'PUBLISHED', label: 'Publié' },
+      targetCourts: [{ id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' }],
+      targetLabel: "Tribunal judiciaire d'Auch",
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeChangeRefusal: "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+      typeInSentence: 'spécifique',
+    });
+    const user = userEvent.setup();
+    const type = await screen.findByRole('combobox', { name: /Type d'appel/ });
+
+    expect(type).toBeDisabled();
+    expect(type).toHaveValue('SPECIFIC');
+    expect(type).toHaveAccessibleDescription(
+      "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+    );
+    expect(screen.getByText('Vise la présidence des juridictions choisies')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Commentaire' }), 'Postes vacants');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ comment: 'Postes vacants', type: 'SPECIFIC' }),
+      }),
+    );
+  });
+
+  it('gives back the type the call keeps once published while the modal was open, and saves the other fields with it', async () => {
+    const typeKept = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+    const update = vi
+      .spyOn($api.callsForApplications, 'updateCallForApplications')
+      .mockRejectedValueOnce(refusal(typeKept, 409))
+      .mockResolvedValueOnce({ data: undefined } as never);
+    const specific = {
+      ...SAVED,
+      targetCourts: [{ id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' }],
+      targetLabel: "Tribunal judiciaire d'Auch",
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
+    } satisfies CallForApplications;
+    const { onClose, reload } = renderModal(specific);
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Postes vacants');
+    await user.selectOptions(screen.getByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await user.click(screen.getByRole('checkbox', { name: 'Conseiller' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(typeKept);
+    reload({
+      ...specific,
+      canChangeType: false,
+      status: { id: 'PUBLISHED', label: 'Publié' },
+      typeChangeRefusal: typeKept,
+    });
+
+    expect(screen.getByRole('combobox', { name: /Type d'appel/ })).toHaveValue('SPECIFIC');
+    expect(screen.queryByRole('checkbox', { name: 'Conseiller' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    expect(update).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          comment: 'Postes vacants',
+          targetCourts: ['TJ  AUCH'],
+          targetPositions: [],
+          type: 'SPECIFIC',
+        }),
       }),
     );
     expect(onClose).toHaveBeenCalled();

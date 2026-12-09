@@ -313,6 +313,7 @@ type StoryArgs = {
   applications: 'NONE' | 'SEVERAL';
   attachments: boolean;
   canChange: boolean;
+  canChangeType: boolean;
   canDelete: boolean;
   canListApplications: boolean;
   canRemoveSignedDocument: boolean;
@@ -348,6 +349,7 @@ const meta = {
     applications: 'SEVERAL',
     attachments: true,
     canChange: true,
+    canChangeType: true,
     canDelete: true,
     canListApplications: true,
     canRemoveSignedDocument: true,
@@ -380,6 +382,11 @@ const meta = {
       description: "L'appel a une annexe. La version signée par le président dépend du document.",
     },
     canChange: { control: 'boolean', description: "L'utilisateur peut modifier l'appel." },
+    canChangeType: {
+      control: 'boolean',
+      description:
+        "Le type de l'appel peut encore changer. Sinon la fenêtre de modification le grise et dit pourquoi.",
+    },
     canDelete: {
       control: 'boolean',
       description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
@@ -444,6 +451,7 @@ const meta = {
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
                 canChange: args.canChange,
+                canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
                 canGenerateDocument: args.document === 'TO_GENERATE',
                 canListApplications: args.canListApplications,
@@ -501,6 +509,9 @@ const meta = {
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],
+                typeChangeRefusal: args.canChangeType
+                  ? null
+                  : "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {

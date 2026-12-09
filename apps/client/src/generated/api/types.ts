@@ -3628,6 +3628,7 @@ export type FoundCallForApplicationsFormDto = {
 export type ListedCallsForApplicationsDto = {
     items: Array<{
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
@@ -3720,6 +3721,7 @@ export type ListedCallsForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     }>;
     totalCount: number;
@@ -3744,6 +3746,7 @@ export type ListedCallsForApplicationsDto = {
 export type FoundCallForApplicationsDto = {
     call: {
         canChange: boolean;
+        canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
@@ -3836,6 +3839,7 @@ export type FoundCallForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     };
     heading: string;

@@ -36,6 +36,7 @@ const STATUSES = {
 const GENERAL: FoundCallForApplicationsDto = {
   call: {
     canChange: true,
+    canChangeType: true,
     canDelete: true,
     canGenerateDocument: false,
     canListApplications: false,
@@ -59,6 +60,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: { id: 'GENERAL', label: 'Général' },
+    typeChangeRefusal: null,
     typeInSentence: 'général',
   },
   heading: 'Appel à candidatures général',

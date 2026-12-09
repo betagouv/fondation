@@ -53,6 +53,7 @@ const UNPUBLISHED = { id: 'UNPUBLISHED', label: 'Non publié' } as const;
 function call(
   listed: Omit<
     ListedCall,
+    | 'canChangeType'
     | 'changeNeedsConfirmation'
     | 'comment'
     | 'guidelinesAdaptations'
@@ -63,11 +64,13 @@ function call(
     | 'targetLabel'
     | 'targetPositions'
     | 'type'
+    | 'typeChangeRefusal'
     | 'typeInSentence'
   > &
     Partial<
       Pick<
         ListedCall,
+        | 'canChangeType'
         | 'changeNeedsConfirmation'
         | 'comment'
         | 'guidelinesAdaptations'
@@ -78,11 +81,13 @@ function call(
         | 'targetLabel'
         | 'targetPositions'
         | 'type'
+        | 'typeChangeRefusal'
         | 'typeInSentence'
       >
     >,
 ): ListedCall {
   return {
+    canChangeType: true,
     changeNeedsConfirmation: false,
     comment: null,
     guidelinesAdaptations: [],
@@ -93,6 +98,7 @@ function call(
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: GENERAL,
+    typeChangeRefusal: null,
     typeInSentence: 'général',
     ...listed,
   };
