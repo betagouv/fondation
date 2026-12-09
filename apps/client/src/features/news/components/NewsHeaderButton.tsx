@@ -2,6 +2,7 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
 import { useNewsPanel } from '../context/news-panel.context';
+import { QUICK_ACCESS_LABEL_CLASS_NAME } from '@/layout/header/quick-access';
 import { useUser } from '@queries/auth.queries';
 
 import { NEWS_SIDE_PANEL_ID } from './NewsSidePanel';
@@ -19,8 +20,7 @@ export function NewsHeaderButton() {
       nativeButtonProps={{ 'aria-controls': NEWS_SIDE_PANEL_ID }}
       onClick={open}
     >
-      {/* the header holds on one line under 1440px only with an icon, the label stays read and shown in the mobile menu */}
-      <span className="max-[1440px]:in-[.fr-header\_\_tools-links]:sr-only">
+      <span className={QUICK_ACCESS_LABEL_CLASS_NAME}>
         <FormattedMessage defaultMessage="Nouveautés" />
       </span>
     </Button>
