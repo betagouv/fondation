@@ -44,19 +44,19 @@ function listed(items: ListedActionLogsDto['items'] = []): never {
   } as never;
 }
 
-function stubFilters() {
+function stubFilters(oldestAt: string | null = '2026-12-03T08:00:00.000Z') {
   return vi.spyOn($api.actionLogs, 'listActionLogFilters').mockResolvedValue({
     data: {
       actions: [],
       defaultPeriod: 'LAST_7_DAYS',
       kinds: [],
-      oldestAt: '2026-12-03T08:00:00.000Z',
+      oldestAt,
       periods: [
         { id: 'LAST_7_DAYS', label: '7 derniers jours' },
         { id: 'LAST_YEAR', label: '1 an' },
       ],
       persons: [JEAN, SOPHIE],
-      retention: { id: 'LAST_YEAR', label: '1 an' },
+      retention: { id: 'LAST_YEAR', label: 'un an' },
       sessions: [],
     } satisfies ListedActionLogFiltersDto,
   } as never);
@@ -122,7 +122,19 @@ describe('AdminActionLogPage', () => {
 
     expect(
       await screen.findByText(
-        /^Chaque action est conservée 1 an : celles qui ont dépassé cette durée sont supprimées chaque nuit\. Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/,
+        /^Les actions sont conservées un an : chaque nuit, les plus anciennes sont supprimées\. Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('tells how long the log keeps an action while it is empty', async () => {
+    stubFilters(null);
+    vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        /^Les actions sont conservées un an : chaque nuit, les plus anciennes sont supprimées\.$/,
       ),
     ).toBeInTheDocument();
   });
