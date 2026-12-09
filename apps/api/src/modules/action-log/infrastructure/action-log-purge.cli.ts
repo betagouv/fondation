@@ -5,7 +5,10 @@ import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
 import { purgedBefore } from '../domain/action-log-period';
 
-@Command({ description: 'deletes the lines of the action log older than a year', name: 'action-log-purge' })
+@Command({
+  description: 'deletes the lines of the action log older than its retention',
+  name: 'action-log-purge',
+})
 export class ActionLogPurgeCommand extends CommandRunner {
   private readonly logger = new Logger(ActionLogPurgeCommand.name);
 
