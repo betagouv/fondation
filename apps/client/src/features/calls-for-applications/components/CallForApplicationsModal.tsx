@@ -165,6 +165,7 @@ function CallForApplicationsFields(props: {
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedCourts: CallForApplications['targetCourts'];
+  typeChangeRefusal: string | null;
 }) {
   const { formatMessage } = useIntl();
   const { draft, form, onChange } = props;
@@ -184,6 +185,7 @@ function CallForApplicationsFields(props: {
         <div>
           <Select
             className="fr-mb-0"
+            disabled={!!props.typeChangeRefusal}
             hint={type?.scope}
             label={
               <RequiredLabel>
@@ -200,6 +202,8 @@ function CallForApplicationsFields(props: {
               required: true,
               value: draft.type ?? '',
             }}
+            state={props.typeChangeRefusal ? 'info' : 'default'}
+            stateRelatedMessage={props.typeChangeRefusal}
           >
             <option disabled hidden value="">
               {formatMessage({ defaultMessage: 'Sélectionner' })}
@@ -395,6 +399,7 @@ export function CallForApplicationsModal(props: {
             metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
             savedCourts={savedCourts}
+            typeChangeRefusal={props.edited?.typeChangeRefusal ?? null}
           />
         </form>
       ) : form.isError ? (

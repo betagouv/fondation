@@ -323,6 +323,7 @@ type StoryArgs = {
   singlePost: boolean;
   status: Call['status']['id'];
   type: Call['type']['id'];
+  typeChangeRefusal: boolean;
   updated: boolean;
 };
 
@@ -357,6 +358,7 @@ const meta = {
     singlePost: false,
     status: 'UNPUBLISHED',
     type: 'CCASS',
+    typeChangeRefusal: false,
     updated: true,
   },
   argTypes: {
@@ -411,6 +413,11 @@ const meta = {
     },
     status: { control: 'inline-radio', options: ['UNPUBLISHED', 'PUBLISHED'] },
     type: { control: 'inline-radio', options: ['GENERAL', 'SPECIFIC', 'CCASS'] },
+    typeChangeRefusal: {
+      control: 'boolean',
+      description:
+        "Le type de l'appel ne peut plus changer : la fenêtre de modification le grise et dit pourquoi.",
+    },
     updated: { control: 'boolean', description: "L'appel a été modifié après sa création." },
   },
   beforeEach: ({ args, msw }) => {
@@ -493,7 +500,9 @@ const meta = {
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],
-                typeChangeRefusal: null,
+                typeChangeRefusal: args.typeChangeRefusal
+                  ? "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé."
+                  : null,
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {

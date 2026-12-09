@@ -236,6 +236,38 @@ describe('CallForApplicationsModal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('keeps the type of a published call, tells why and saves another field with it', async () => {
+    const update = vi
+      .spyOn($api.callsForApplications, 'updateCallForApplications')
+      .mockResolvedValue({ data: undefined } as never);
+    renderModal({
+      ...SAVED,
+      status: { id: 'PUBLISHED', label: 'Publié' },
+      targetCourts: [{ id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' }],
+      targetLabel: "Tribunal judiciaire d'Auch",
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeChangeRefusal: "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+      typeInSentence: 'spécifique',
+    });
+    const user = userEvent.setup();
+    const type = await screen.findByRole('combobox', { name: /Type d'appel/ });
+
+    expect(type).toBeDisabled();
+    expect(type).toHaveValue('SPECIFIC');
+    expect(type).toHaveAccessibleDescription(
+      "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+    );
+    expect(screen.getByText('Vise la présidence des juridictions choisies')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Commentaire' }), 'Postes vacants');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ comment: 'Postes vacants', type: 'SPECIFIC' }),
+      }),
+    );
+  });
+
   it('warns under the type that another one discards the text of the document edited by hand', async () => {
     const warning = 'Le texte réécrit du document sera remplacé par le texte généré pour ce type';
     renderModal({
