@@ -318,7 +318,9 @@ export function CallForApplicationsModal(props: {
   const saving = props.edited ? update : create;
   const [draft, setDraft] = useState<Draft | null>(null);
   const initial: Draft = props.edited ? draftOf(props.edited) : {};
-  const shown = draft ?? initial;
+  const canChangeType = props.edited?.canChangeType ?? true;
+  // a call published or applied to while the modal stayed open keeps its type: the one picked goes, the other inputs stay
+  const shown = canChangeType ? (draft ?? initial) : { ...(draft ?? initial), type: initial.type };
   const savedCourts = props.edited?.targetCourts ?? [];
   const complete = completeOf(shown, form.data, savedCourts);
   // nothing to save while the form still holds the values saved
@@ -394,7 +396,7 @@ export function CallForApplicationsModal(props: {
             </p>
           )}
           <CallForApplicationsFields
-            canChangeType={props.edited?.canChangeType ?? true}
+            canChangeType={canChangeType}
             discardsText={!!props.edited?.document?.typeChangeDiscardsText && shown.type !== initial.type}
             draft={shown}
             form={form.data}
