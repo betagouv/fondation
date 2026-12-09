@@ -14,12 +14,16 @@ import z from 'zod';
 import { SentryService } from './observability';
 import { WideEvent } from './wide-event';
 
-/** what CatchEverythingFilter adds to every error answer: an error DTO spreads it for its contract to say so */
+/** what errorAnswerOf puts in every error answer: an error DTO spreads it for its contract to say so */
 export const errorAnswerShape = {
   statusCode: z.number().int().meta({ description: 'The HTTP status of the answer' }),
   timestamp: z.iso.datetime().meta({ description: 'When Fondation answered' }),
   path: z.string().meta({ description: 'The path of the request, with its query string' }),
 };
+
+export function errorAnswerOf(status: number, request: ExpressRequest) {
+  return { statusCode: status, timestamp: new Date().toISOString(), path: request.url };
+}
 
 @Catch()
 export class CatchEverythingFilter implements ExceptionFilter {
@@ -51,9 +55,7 @@ export class CatchEverythingFilter implements ExceptionFilter {
       .setHeader('Cache-Control', 'no-store')
       .status(status)
       .json({
-        statusCode: status,
-        timestamp: new Date().toISOString(),
-        path: request.url,
+        ...errorAnswerOf(status, request),
         ...(typeof exceptionResponse === 'object' ? exceptionResponse : {}),
       });
   }

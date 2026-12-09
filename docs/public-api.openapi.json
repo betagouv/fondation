@@ -277,6 +277,45 @@
         "security": [{ "bearer": [] }],
         "tags": ["Calls for applications"]
       }
+    },
+    "/api/public/v1/calls-for-applications/{callId}/documents/{documentId}": {
+      "get": {
+        "operationId": "findPublishedCallForApplicationsDocument",
+        "parameters": [
+          { "name": "callId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "documentId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
+            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "404": {
+            "description": "The call is not published, or the list no longer gives this document for it"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          },
+          "503": {
+            "description": "Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait: 300", "schema": { "type": "integer" } }
+            }
+          },
+          "5XX": { "description": "An error of Fondation: download the document again later" }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Calls for applications"]
+      }
     }
   },
   "components": {
@@ -501,13 +540,14 @@
                       "id": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "the id of the file: a replaced file comes back under a new `id`, the old one answers 404"
                       },
                       "name": { "type": "string" },
                       "type": {
                         "type": "object",
                         "properties": {
-                          "id": { "type": "string", "enum": ["TEMPLATE", "ANNEX"] },
+                          "id": { "type": "string", "enum": ["CALL", "ANNEX"] },
                           "label": { "type": "string" }
                         },
                         "required": ["id", "label"],
@@ -524,7 +564,7 @@
                     "required": ["id", "name", "type", "url", "updatedAt"],
                     "additionalProperties": false
                   },
-                  "description": "the template and the annexes of the call (none yet)"
+                  "description": "the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
                 },
                 "id": {
                   "type": "string",
@@ -622,7 +662,7 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-                  "description": "changes on each change of the call, but not when its `period` turns `PAST`"
+                  "description": "changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give"
                 }
               },
               "required": [

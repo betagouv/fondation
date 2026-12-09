@@ -24,9 +24,9 @@ export function takesSeveralFiles(type: CallForApplicationsAttachmentType): bool
   return type !== 'SIGNED_DOCUMENT';
 }
 
-/** the signed version is what the site of the CSM publishes */
+/** the signed version and the annexes are published on the website of the CSM, to every magistrat: as pdf only */
 export function takesOnlyPdf(type: CallForApplicationsAttachmentType): boolean {
-  return type === 'SIGNED_DOCUMENT';
+  return type !== 'OTHER';
 }
 
 /** the president signs the document of the call: a new signed version replaces the previous one */
@@ -38,6 +38,18 @@ export function attachmentTypesOffered(
   );
 }
 
+/**
+ * the website of the CSM publishes the signed version of a published call: from then on a new one replaces it, none
+ * removes it
+ */
+export function canRemove(
+  call: { status: CallForApplicationsStatus },
+  actor: { isAdmin: boolean },
+  type: CallForApplicationsAttachmentType,
+): boolean {
+  return canChange(call, actor) && (type !== 'SIGNED_DOCUMENT' || call.status === 'UNPUBLISHED');
+}
+
 /** the signed document has its own line in the history: the status of the document depends on it */
 export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallForApplicationsField {
   return type === 'SIGNED_DOCUMENT' ? 'DOCUMENT_SIGNED' : 'ATTACHMENT';
@@ -45,8 +57,13 @@ export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallF
 
 export class AttachmentNotFound extends Error {}
 export class SignedDocumentRefused extends Error {}
-export class SignedDocumentNotPdf extends Error {}
+export class AttachmentNotPdf extends Error {
+  constructor(readonly type: CallForApplicationsAttachmentType) {
+    super();
+  }
+}
 export class SignedDocumentChanged extends Error {}
+export class PublishedSignedDocumentKept extends Error {}
 
 export class CallForApplicationsAttachmentsAdded {
   constructor(
@@ -134,7 +151,7 @@ export class CallForApplicationsAttachments {
     if (!offered || (!takesSeveralFiles(command.type) && command.files.length !== 1))
       throw new SignedDocumentRefused();
     if (takesOnlyPdf(command.type) && command.files.some(({ mimeType }) => mimeType !== 'application/pdf'))
-      throw new SignedDocumentNotPdf();
+      throw new AttachmentNotPdf(command.type);
 
     const [file] = command.files;
     const signed = this.attachments.find(({ type }) => type === 'SIGNED_DOCUMENT');
@@ -156,6 +173,8 @@ export class CallForApplicationsAttachments {
   /** removing the signed document brings the document back to the status it had */
   remove(command: { actor: Actor; fileId: string }): void {
     const attachment = this.#attachmentToChange(command);
+    if (!canRemove({ status: this.status }, command.actor, attachment.type))
+      throw new PublishedSignedDocumentKept();
     this.#messages.push(
       new CallForApplicationsAttachmentRemoved(
         command.actor.id,

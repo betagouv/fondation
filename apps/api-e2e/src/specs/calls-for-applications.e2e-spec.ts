@@ -1366,6 +1366,7 @@ test.describe('Calls for applications E2E', () => {
         {
           addedAt: expect.any(String),
           addedBy: { id: agent['@user']!.id, name: expect.any(String) },
+          canRemove: true,
           id: expect.any(String),
           name: 'Fiche de poste.pdf',
           size: expect.any(Number),
@@ -1374,7 +1375,7 @@ test.describe('Calls for applications E2E', () => {
       ],
       signedDocument: null,
       types: [
-        { multiple: true, pdfOnly: false, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
+        { multiple: true, pdfOnly: true, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
         { multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } },
       ],
     });
@@ -1383,6 +1384,59 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(opened).toEqual({ id: attachments.items[0]!.id, name: 'Fiche de poste.pdf', url: expect.any(String) });
+  });
+
+  test('should refuse an annex that is not a pdf, naming its type', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+
+    const refused = await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Fiche de poste.png', type: 'image/png' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path: { callId: created.id },
+    });
+
+    expect({ error: refused.error, status: refused.response?.status }).toEqual({
+      error: expect.objectContaining({ validationError: 'La pièce "Annexe trame AàC" doit être un PDF' }),
+      status: 400,
+    });
+  });
+
+  test('should keep the signed version of a published call from an administrator', async ({
+    admin,
+    expect,
+    signedCall,
+  }) => {
+    const { id: callId } = await signedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2099-12-01',
+      type: 'GENERAL',
+    });
+    const { data: attachments } = await admin.callsForApplications.listCallForApplicationsAttachments({
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const refused = await admin.callsForApplications.removeCallForApplicationsAttachment({
+      path: { callId, fileId: attachments.signedDocument!.id },
+    });
+
+    expect({
+      canRemove: attachments.signedDocument!.canRemove,
+      error: refused.error,
+      status: refused.response?.status,
+    }).toEqual({
+      canRemove: false,
+      error: expect.objectContaining({
+        validationError:
+          'Le site du CSM publie la version signée de cet appel : remplacez-la par une nouvelle, elle ne peut pas être supprimée',
+      }),
+      status: 409,
+    });
   });
 
   test('should note in the history of a call the annex attached then removed', async ({ agent, expect }) => {

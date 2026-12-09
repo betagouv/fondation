@@ -49,6 +49,7 @@ import {
   FindCallForApplicationsQuery,
   FoundCallForApplicationsDto,
 } from './infrastructure/queries/find-call-for-applications.query';
+import { FindPublishedCallForApplicationsDocumentQuery } from './infrastructure/queries/find-published-call-for-applications-document.query';
 import {
   ListApplicationsQuery,
   ListedApplicationsDto,
@@ -91,6 +92,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsDocumentQuery: FindCallForApplicationsDocumentQuery,
     private readonly findCallForApplicationsFormQuery: FindCallForApplicationsFormQuery,
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
+    private readonly findPublishedCallForApplicationsDocumentQuery: FindPublishedCallForApplicationsDocumentQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
     private readonly listApplicationsQuery: ListApplicationsQuery,
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
@@ -156,6 +158,7 @@ export class CallsForApplicationsService {
   }
 
   listCallForApplicationsAttachments(query: {
+    actor: { isAdmin: boolean };
     callId: string;
   }): Promise<ListedCallForApplicationsAttachmentsDto> {
     return this.listCallForApplicationsAttachmentsQuery.handle(query);
@@ -231,6 +234,14 @@ export class CallsForApplicationsService {
 
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {
     return this.findCallForApplicationsFormQuery.handle();
+  }
+
+  /** streamed outside any transaction: up to 50 MiB */
+  findPublishedCallForApplicationsDocument(query: {
+    callId: string;
+    documentId: string;
+  }): Promise<StreamableFile> {
+    return this.findPublishedCallForApplicationsDocumentQuery.handle(query);
   }
 
   @Transactional()

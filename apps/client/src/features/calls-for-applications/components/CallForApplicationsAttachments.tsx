@@ -232,7 +232,7 @@ function Attachment(props: {
         )
       }
       name={attachment.name}
-      onDelete={call.canChange ? onDelete : undefined}
+      onDelete={attachment.canRemove ? onDelete : undefined}
       onDownload={onDownload}
       onOpen={() => void opening.open(attachment)}
       onRename={call.canChange ? onRename : undefined}

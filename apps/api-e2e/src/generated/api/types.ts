@@ -3960,6 +3960,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
             id: string;
             name: string;
         } | null;
+        canRemove: boolean;
         id: string;
         name: string;
         size: number | null;
@@ -3974,6 +3975,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
             id: string;
             name: string;
         } | null;
+        canRemove: boolean;
         id: string;
         name: string;
         size: number | null;
@@ -4132,13 +4134,16 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         deadline: string | null;
         /**
-         * the template and the annexes of the call (none yet)
+         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
          */
         documents: Array<{
+            /**
+             * the id of the file: a replaced file comes back under a new `id`, the old one answers 404
+             */
             id: string;
             name: string;
             type: {
-                id: 'TEMPLATE' | 'ANNEX';
+                id: 'CALL' | 'ANNEX';
                 label: string;
             };
             /**
@@ -4205,7 +4210,7 @@ export type ListedPublishedCallsForApplicationsDto = {
             label: string;
         };
         /**
-         * changes on each change of the call, but not when its `period` turns `PAST`
+         * changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
          */
         updatedAt: string;
     }>;
@@ -8501,6 +8506,52 @@ export type ListPublishedCallsForApplicationsResponses = {
 };
 
 export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
+
+export type FindPublishedCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}';
+};
+
+export type FindPublishedCallForApplicationsDocumentErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The call is not published, or the list no longer gives this document for it
+     */
+    404: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+    /**
+     * Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay
+     */
+    503: unknown;
+    /**
+     * An error of Fondation: download the document again later
+     */
+    '5XX': unknown;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponses = {
+    /**
+     * The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
+     */
+    200: Blob | File;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
 
 export type ListActionLogsData = {
     body?: never;

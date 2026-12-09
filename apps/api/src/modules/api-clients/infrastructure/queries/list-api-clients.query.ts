@@ -21,7 +21,7 @@ const SCOPE_LABELS = {
     shortLabel: 'Candidatures',
   },
   'calls-for-applications:read': {
-    label: 'Lire les appels à candidatures publiés',
+    label: 'Lire les appels à candidatures publiés et leurs documents',
     shortLabel: 'Appels à candidatures',
   },
   'magistrats:identification': {

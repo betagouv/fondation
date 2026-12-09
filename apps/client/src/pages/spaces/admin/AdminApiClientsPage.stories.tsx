@@ -30,8 +30,14 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
   {
     defaultLimitPerMinute: 60,
     id: 'calls-for-applications:read',
-    label: 'Lire les appels à candidatures publiés',
-    routes: [{ method: 'GET', path: '/api/public/v1/calls-for-applications' }],
+    label: 'Lire les appels à candidatures publiés et leurs documents',
+    routes: [
+      { method: 'GET', path: '/api/public/v1/calls-for-applications' },
+      {
+        method: 'GET',
+        path: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}',
+      },
+    ],
     shortLabel: 'Appels à candidatures',
   },
   {

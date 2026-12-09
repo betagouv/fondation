@@ -17,7 +17,7 @@ const SIGNED = {
 } as const;
 const ANNEX = {
   multiple: true,
-  pdfOnly: false,
+  pdfOnly: true,
   replaces: null,
   type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
 } as const;

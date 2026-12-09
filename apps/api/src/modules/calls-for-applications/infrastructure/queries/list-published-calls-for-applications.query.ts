@@ -17,6 +17,7 @@ import {
   periodOf,
 } from '../../domain/call-for-applications-period';
 import { HEAD_FUNCTIONS } from '../../domain/call-for-applications-posts';
+import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/published-documents';
 import { targetedPostsOf } from '../../domain/targeted-posts';
 import { callForApplicationsTypeSchema } from '../call-for-applications.dto';
 
@@ -41,9 +42,18 @@ export class ListPublishedCallsForApplicationsQuery {
     const today = DateOnly.fromInstantInParis(now);
     const rows = await this.db.tx.callForApplications.findMany({
       orderBy: [{ publishedOn: 'desc' }, { id: 'asc' }],
-      select: CALL_SELECT satisfies Prisma.CallForApplicationsSelect,
+      select: {
+        ...CALL_SELECT,
+        attachments: {
+          // as Fondation lists them: files added together share the same time, their name orders them
+          orderBy: [{ file: { createdAt: 'asc' } }, { file: { name: 'asc' } }, { fileId: 'asc' }],
+          select: { file: { select: { createdAt: true, id: true, name: true } }, type: true },
+        },
+      } satisfies Prisma.CallForApplicationsSelect,
     });
-    const calls = rows.map(callOf).filter((call) => isVisibleToCandidates(call, today));
+    const calls = rows
+      .map((row) => ({ ...callOf(row), documents: publishedDocumentsOf(row) }))
+      .filter((call) => isVisibleToCandidates(call, today));
     const openCourts = calls.some(({ type }) => type === 'GENERAL')
       ? (
           await this.db.tx.jurisdiction.findMany({
@@ -70,7 +80,14 @@ export class ListPublishedCallsForApplicationsQuery {
         const updatedAt = lastChanges.find(({ callId }) => callId === call.id)?._max.at;
         return {
           deadline: call.deadline ? dayOf(call.deadline.toDate()) : null,
-          documents: [],
+          documents: call.documents.map((document) => ({
+            id: document.id,
+            name: document.name,
+            type: document.type,
+            url: `/api/public/v1/calls-for-applications/${call.id}/documents/${document.id}`,
+            // a file never changes: a replaced one comes back under a new id
+            updatedAt: document.createdAt.toISOString(),
+          })),
           id: call.id,
           period: callForApplicationsPeriodOf(periodOf(call, today)),
           publishedOn: dayOf(call.publishedOn!.toDate()),
@@ -100,16 +117,25 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
           documents: z
             .array(
               z.object({
-                id: z.uuid(),
+                id: z.uuid().meta({
+                  description:
+                    'the id of the file: a replaced file comes back under a new `id`, the old one answers 404',
+                }),
                 name: z.string(),
-                type: z.object({ id: z.enum(['TEMPLATE', 'ANNEX']), label: z.string() }),
+                type: z.object({ id: z.enum(PUBLISHED_DOCUMENT_TYPES), label: z.string() }),
                 url: z.string().meta({ description: 'the route that downloads it' }),
                 updatedAt: z.iso.datetime().meta({
                   description: 'changes when the file changes: the site downloads it again only then',
                 }),
               }),
             )
-            .meta({ description: 'the template and the annexes of the call (none yet)' }),
+            .meta({
+              description:
+                'the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation ' +
+                'lists them. Fondation never gives an unsigned version of the call, and once the call is published it ' +
+                'replaces its signed version but never removes it. Every document is a PDF. A ' +
+                'renamed document keeps its `id` and its `updatedAt`, under its new `name`',
+            }),
           id: z.uuid(),
           period: z.object({ id: z.enum(CALL_FOR_APPLICATIONS_PERIODS), label: z.string() }).meta({
             description:
@@ -158,7 +184,9 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
           }),
           type: callForApplicationsTypeSchema,
           updatedAt: z.iso.datetime().meta({
-            description: 'changes on each change of the call, but not when its `period` turns `PAST`',
+            description:
+              'changes on each change of the call, its documents included, but not when its `period` turns `PAST`. ' +
+              'It also changes when Fondation changes an attachment it keeps for itself, which the list does not give',
           }),
         }),
       )

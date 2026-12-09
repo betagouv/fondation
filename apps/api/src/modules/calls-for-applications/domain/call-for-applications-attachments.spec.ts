@@ -1,15 +1,17 @@
 import { type CallForApplicationsStatus, PublishedCallLocked } from './call-for-applications';
 import {
   AttachmentNotFound,
+  AttachmentNotPdf,
   attachmentTypesOffered,
   CallForApplicationsAttachmentRemoved,
   CallForApplicationsAttachmentRenamed,
   CallForApplicationsAttachments,
   CallForApplicationsAttachmentsAdded,
   CallForApplicationsSignedDocumentReplaced,
+  canRemove,
   journaledFieldOf,
+  PublishedSignedDocumentKept,
   SignedDocumentChanged,
-  SignedDocumentNotPdf,
   SignedDocumentRefused,
 } from './call-for-applications-attachments';
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
@@ -139,15 +141,15 @@ describe('CallForApplicationsAttachments', () => {
     ).toThrow(SignedDocumentRefused);
   });
 
-  it('refuses a signed document that is not a pdf', () => {
-    const files = [{ id: 'signed', mimeType: 'application/msword' }];
+  it.each(['SIGNED_DOCUMENT', 'TEMPLATE_ANNEX'] as const)('refuses a %s that is not a pdf', (type) => {
+    const files = [{ id: 'file', mimeType: 'application/msword' }];
 
-    expect(() =>
-      attachmentsOf('VALIDATED').add({ actor: AGENT, files, replacedFileId: null, type: 'SIGNED_DOCUMENT' }),
-    ).toThrow(SignedDocumentNotPdf);
+    expect(() => attachmentsOf('VALIDATED').add({ actor: AGENT, files, replacedFileId: null, type })).toThrow(
+      AttachmentNotPdf,
+    );
   });
 
-  it('takes an annex in any format', () => {
+  it('takes another attachment in any format', () => {
     const attachments = attachmentsOf(null);
 
     attachments.add({
@@ -222,5 +224,37 @@ describe('CallForApplicationsAttachments', () => {
         new CallForApplicationsAttachmentRemoved('admin', 'call', 'file-1', 'OTHER'),
       ]);
     });
+
+    it('keeps its signed version from an administrator, who may still replace it', () => {
+      const attachments = attachmentsOf(
+        'SIGNED',
+        [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }],
+        'PUBLISHED',
+      );
+
+      expect(() => attachments.remove({ actor: ADMIN, fileId: 'signed' })).toThrow(
+        PublishedSignedDocumentKept,
+      );
+      attachments.add({
+        actor: ADMIN,
+        files: filesOf('new'),
+        replacedFileId: 'signed',
+        type: 'SIGNED_DOCUMENT',
+      });
+      expect(attachments.messages).toEqual([
+        new CallForApplicationsSignedDocumentReplaced('admin', 'call', 'new', 'signed'),
+      ]);
+    });
+  });
+});
+
+describe('canRemove', () => {
+  it.each([
+    ['UNPUBLISHED', AGENT, 'SIGNED_DOCUMENT', true],
+    ['PUBLISHED', AGENT, 'OTHER', false],
+    ['PUBLISHED', ADMIN, 'TEMPLATE_ANNEX', true],
+    ['PUBLISHED', ADMIN, 'SIGNED_DOCUMENT', false],
+  ] as const)('on a call %s, lets %o remove a %s: %s', (status, actor, type, expected) => {
+    expect(canRemove({ status }, actor, type)).toBe(expected);
   });
 });

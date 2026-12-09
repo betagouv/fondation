@@ -301,6 +301,7 @@ const meta = {
               ? {
                   addedAt: '2026-12-05T16:40:00.000Z',
                   addedBy: STORY_AUTHORS.sg,
+                  canRemove: true,
                   id: 'signed',
                   name: 'Appel signé.pdf',
                   size: 245_000,

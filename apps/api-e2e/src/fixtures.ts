@@ -16,6 +16,8 @@ import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
 import { applications } from './generated/api/sdk.ts';
 import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
+import { makeFile } from './utils/files.ts';
+import { attachmentForm } from './utils/nomination-file-attachment.ts';
 import * as seed from './utils/seed.ts';
 
 /** nominationDate as LOLFI writes it: dd/MM/yyyy */
@@ -152,4 +154,26 @@ export const test = base
     const id = await createCall(body);
     await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
-  });
+  })
+  /** published with the version its signatory signed, as FON-791 requires: only an administrator attaches it after */
+  .extend(
+    'signedCall',
+    ({ agent, createCall, sql }) =>
+      async (body: CreateCallForApplicationsDto & { deadline: string; publishedOn: string }) => {
+        const id = await createCall(body);
+        const path = { callId: id };
+        await agent.callsForApplications.generateCallForApplicationsDocument({
+          body: { date: body.publishedOn, deadline: body.deadline, publishedOn: body.publishedOn },
+          path,
+          throwOnError: true,
+        });
+        const signed = makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' });
+        await agent.callsForApplications.addCallForApplicationsAttachments({
+          body: { files: [signed], form: attachmentForm({ type: 'SIGNED_DOCUMENT' }) },
+          path,
+          throwOnError: true,
+        });
+        await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+        return { id, signed };
+      },
+  );
