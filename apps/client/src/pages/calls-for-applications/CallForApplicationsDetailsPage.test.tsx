@@ -65,6 +65,7 @@ const FOUND: FoundCallForApplicationsDto = {
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
     targetPositions: [],
     type: { id: 'SPECIFIC', label: 'Spécifique' },
+    typeChangeRefusal: null,
     typeInSentence: 'spécifique',
   },
   heading: 'Appel à candidatures spécifique',

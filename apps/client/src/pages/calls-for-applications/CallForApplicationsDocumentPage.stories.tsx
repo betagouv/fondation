@@ -59,6 +59,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: { id: 'GENERAL', label: 'Général' },
+    typeChangeRefusal: null,
     typeInSentence: 'général',
   },
   heading: 'Appel à candidatures général',

@@ -493,6 +493,7 @@ const meta = {
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
                 targetPositions: [],
+                typeChangeRefusal: null,
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {

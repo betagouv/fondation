@@ -124,6 +124,8 @@ export const callForApplicationsSchema = z.object({
   /** the positions picked to fill the form of an update */
   targetPositions: z.array(targetPositionSchema),
   type: callForApplicationsTypeSchema,
+  /** shown on the disabled type in the form of an update (null when the type may still change) */
+  typeChangeRefusal: z.string().nullable(),
   /** the type after "l'appel à candidatures" in the sentences that name the call */
   typeInSentence: z.string(),
 });

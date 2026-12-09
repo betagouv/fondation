@@ -27,6 +27,8 @@ import {
   targetCourtTypeOf,
   targetLabelOf,
   typeChangeDiscardsText,
+  typeChangeRefusalOf,
+  TYPE_KEPT,
   TypeLocked,
   UnprofilablePosition,
   UntargetableCourt,
@@ -452,6 +454,19 @@ describe('CallForApplications', () => {
       'explains a deletion refused to someone who may change the call: $documentStatus $status',
       ({ actor, documentStatus, refusal, status }) => {
         expect(deletionRefusalOf({ documentStatus, hasApplications: false, status }, actor)).toBe(refusal);
+      },
+    );
+  });
+
+  describe('typeChangeRefusalOf', () => {
+    it.each([
+      { hasApplications: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
+      { hasApplications: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
+      { hasApplications: false, refusal: null, status: 'UNPUBLISHED' },
+    ] as const)(
+      'explains why the type may no longer change: $status, applications $hasApplications',
+      ({ hasApplications, refusal, status }) => {
+        expect(typeChangeRefusalOf({ hasApplications, status })).toBe(refusal);
       },
     );
   });

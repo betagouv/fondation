@@ -98,6 +98,7 @@ const SAVED = {
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
+  typeChangeRefusal: null,
   typeInSentence: 'général',
 } satisfies CallForApplications;
 

@@ -63,6 +63,7 @@ function call(
     | 'targetLabel'
     | 'targetPositions'
     | 'type'
+    | 'typeChangeRefusal'
     | 'typeInSentence'
   > &
     Partial<
@@ -78,6 +79,7 @@ function call(
         | 'targetLabel'
         | 'targetPositions'
         | 'type'
+        | 'typeChangeRefusal'
         | 'typeInSentence'
       >
     >,
@@ -93,6 +95,7 @@ function call(
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: GENERAL,
+    typeChangeRefusal: null,
     typeInSentence: 'général',
     ...listed,
   };

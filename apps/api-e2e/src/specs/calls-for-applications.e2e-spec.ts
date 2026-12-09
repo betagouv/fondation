@@ -66,6 +66,7 @@ test.describe('Calls for applications E2E', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     });
   });
@@ -418,11 +419,19 @@ test.describe('Calls for applications E2E', () => {
       path: { callId },
     });
 
-    expect({ error: refused.error, status: refused.response?.status }).toEqual({
-      error: expect.objectContaining({
-        validationError: "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
-      }),
+    const { data: found } = await admin.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    const typeKept = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+    expect({
+      error: refused.error,
+      status: refused.response?.status,
+      typeChangeRefusal: found.call.typeChangeRefusal,
+    }).toEqual({
+      error: expect.objectContaining({ validationError: typeKept }),
       status: 409,
+      typeChangeRefusal: typeKept,
     });
   });
 

@@ -126,6 +126,7 @@ describe('CallsForApplicationsTable', () => {
           targetLabel: 'Tribunal judiciaire 1, Tribunal judiciaire 2, Tribunal judiciaire 3 et 4 autres',
           targetPositions: [],
           type: { id: 'SPECIFIC', label: 'Spécifique' },
+          typeChangeRefusal: null,
           typeInSentence: 'spécifique',
         },
       ]),
@@ -187,6 +188,7 @@ describe('CallsForApplicationsTable', () => {
           targetLabel: 'Premier président, Conseiller et Auditeur 1er grade',
           targetPositions: [firstPresident, counsellor, auditor],
           type: { id: 'CCASS', label: 'Cour de cassation' },
+          typeChangeRefusal: null,
           typeInSentence: 'de la Cour de cassation',
         },
       ]),
@@ -228,6 +230,7 @@ describe('CallsForApplicationsTable', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     };
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
@@ -271,6 +274,7 @@ describe('CallsForApplicationsTable', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     };
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));
@@ -309,6 +313,7 @@ describe('CallsForApplicationsTable', () => {
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
       type: { id: 'GENERAL', label: 'Général' },
+      typeChangeRefusal: null,
       typeInSentence: 'général',
     };
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));

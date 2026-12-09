@@ -3717,6 +3717,7 @@ export type ListedCallsForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     }>;
     totalCount: number;
@@ -3833,6 +3834,7 @@ export type FoundCallForApplicationsDto = {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
         };
+        typeChangeRefusal: string | null;
         typeInSentence: string;
     };
     heading: string;
