@@ -6,15 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AUTHORIZED_ROLES } from '@/features/auth/constants/authorized-roles.constants';
 import { redirectToGdsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { HelpPageEnum } from '@api/types';
 import { queryClient } from '@queries/query-client';
 
 import { routes } from './routes';
 
 type View = { guards: LoaderFunction[]; path: string };
 type Access = { isPublic: boolean; member: boolean; path: string; secretariat: boolean };
-// the API types the audiences of a news and the page of the help center with the same space of a reader
-type News = { audiences: HelpPageEnum[]; name: string; route?: string };
+type NewsAudience = 'MEMBRE' | 'SECRETARIAT_GENERAL';
+type News = { audiences: NewsAudience[]; name: string; route?: string };
 
 // only the loaders made by roleGuard run: they ignore the arguments the test cannot provide
 const roleGuards = vi.hoisted(() => new WeakSet<LoaderFunction>());
