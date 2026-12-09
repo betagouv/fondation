@@ -89,4 +89,37 @@ test.describe('News E2E', () => {
 
     expect(data.hasUnreadNews).toBe(true);
   });
+
+  test('should remember that a member read the news of its space up to the latest publication', async ({
+    expect,
+    member,
+    sql,
+  }) => {
+    const userId = member['@user']!.id;
+    await sql`update identity_and_access_context.users set created_at = '2026-01-01' where id = ${userId}`;
+
+    await member.news.readNews({ throwOnError: true });
+
+    const { data } = await member.auth.introspectSession({ throwOnError: true });
+    expect(data.hasUnreadNews).toBe(false);
+    expect(
+      await sql`select read_at::text as "readAt" from nominations_context.news_readings where user_id = ${userId}`,
+    ).toEqual([{ readAt: '2026-03-02 16:00:00' }]);
+  });
+
+  test('should leave the news of a member unread when an admin opens them in its place', async ({
+    expect,
+    impersonate,
+    member,
+    sql,
+  }) => {
+    const userId = member['@user']!.id;
+    await sql`update identity_and_access_context.users set created_at = '2026-01-01' where id = ${userId}`;
+    const impersonator = await impersonate(member['@user']!);
+
+    await impersonator.news.readNews({ throwOnError: true });
+
+    const { data } = await member.auth.introspectSession({ throwOnError: true });
+    expect(data.hasUnreadNews).toBe(true);
+  });
 });

@@ -1,4 +1,4 @@
-import { Controller, Get, Header, HttpStatus, Param, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Header, HttpCode, HttpStatus, Param, Put, StreamableFile } from '@nestjs/common';
 import { ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 
@@ -47,5 +47,16 @@ export class NewsController {
     @Param('newsId') newsId: string,
   ): Promise<StreamableFile> {
     return this.news.findNewsScreenshot({ newsId, user });
+  }
+
+  @Put('/read')
+  @HasRole()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  readNews(
+    @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string }; role: RoleEnum },
+  ): Promise<void> {
+    return this.news.readNews({
+      user: { id: user.id, isImpersonated: !!user.impersonation, role: user.role },
+    });
   }
 }

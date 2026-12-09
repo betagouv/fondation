@@ -1,3 +1,4 @@
+import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, StreamableFile } from '@nestjs/common';
 
 import type { Pagination } from '../framework/pagination';
@@ -32,5 +33,12 @@ export class NewsService {
     user: { role: RoleEnum };
   }): Promise<ListedNewsEditionsDto> {
     return this.listNewsEditionsQuery.handle(query);
+  }
+
+  @Transactional()
+  async readNews(command: { user: { id: string; isImpersonated: boolean; role: RoleEnum } }): Promise<void> {
+    const reader = await this.newsReaderRepository.find(command.user);
+    reader.read(command.user);
+    await this.newsReaderRepository.persist(reader);
   }
 }

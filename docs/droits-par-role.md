@@ -477,6 +477,7 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | --------------------------------------------- | --------------------------------- | -------------------------- | ------------------- | -------------- | ------- |
 | Lire les éditions de nouveautés de son espace | `GET /news/v1`                    | ✓                          | ✓                   | ✓              | —       |
 | Télécharger la capture d'une nouveauté        | `GET /news/v1/:newsId/screenshot` | ✓ si nouveauté des membres | ✓                   | ✓              | —       |
+| Marquer les nouveautés comme lues             | `PUT /news/v1/read`               | ✓                          | ✓                   | ✓              | —       |
 
 ### Administration
 

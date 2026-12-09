@@ -4530,6 +4530,19 @@ export type FindNewsScreenshotResponses = {
     200: unknown;
 };
 
+export type ReadNewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/news/v1/read';
+};
+
+export type ReadNewsResponses = {
+    204: void;
+};
+
+export type ReadNewsResponse = ReadNewsResponses[keyof ReadNewsResponses];
+
 export type AuthenticateApiClientData = {
     body: AuthenticateApiClientDto;
     path?: never;
