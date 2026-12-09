@@ -12,6 +12,8 @@ Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans 
 
 `FON-<n>.json`, du ticket livré. Un ticket qui annonce deux choses ajoute `FON-<n>-2.json`. Le nom identifie la nouveauté : on ne renomme pas un fichier publié, le déploiement suivant le publierait à nouveau et tous ses lecteurs la reverraient comme nouvelle.
 
+À l'inverse, une nouveauté retirée (fichier supprimé, PR annulée) puis remise plus tard prend un nouveau nom, par exemple `FON-<n>-2.json`. Sous son ancien nom, elle garderait la date de sa première publication : elle reviendrait dans une ancienne édition, et personne ne la verrait signalée comme nouvelle.
+
 ```json
 {
   "audiences": ["SECRETARIAT_GENERAL"],
