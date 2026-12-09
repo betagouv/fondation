@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const NEWS_AUDIENCES = ['MEMBRE', 'SECRETARIAT_GENERAL'] as const;
+import { SPACES } from '../../shared/space';
+
+export const NEWS_AUDIENCES = SPACES;
 export const NEWS_CATEGORIES = ['FEATURE', 'IMPROVEMENT', 'FIX'] as const;
 
 /** a file of apps/api/news, written in the pull request that ships the change it announces */
