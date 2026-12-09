@@ -4287,6 +4287,7 @@ export type ListedActionLogFiltersDto = {
         id: string;
         label: string;
     }>;
+    retention: string;
     sessions: Array<{
         id: string;
         label: string;
