@@ -3,6 +3,7 @@ import type { LolfiArchiveContent } from 'lolfi';
 import { test } from '../fixtures.ts';
 import { type AuthUser, strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
+import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import { observationForm } from '../utils/observation.ts';
 import * as seed from '../utils/seed.ts';
 
@@ -480,5 +481,162 @@ test.describe('Action log E2E', () => {
       ]),
     );
     expect(new Date(updated!.at).getTime()).toBeGreaterThan(new Date(first.data.items[0]!.at).getTime());
+  });
+  test('tells a call for applications by its type and its creation and links to it', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.updateCallForApplications({
+      body: { comment: 'Postes de présidents', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: {
+        actions: ['CALL_FOR_APPLICATIONS_CREATED', 'CALL_FOR_APPLICATIONS_UPDATED'],
+        personIds: [agent['@user']!.id],
+      },
+      throwOnError: true,
+    });
+
+    const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' }).format(new Date());
+    const target = {
+      label: expect.stringMatching(new RegExp(`^Appel à candidatures général créé le ${today} à \\d{2}:\\d{2}$`)),
+      page: { callId: created.id, type: 'CALL_FOR_APPLICATIONS' },
+    };
+    expect(data.items).toEqual([
+      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_UPDATED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_CREATED' }), target }),
+    ]);
+  });
+
+  test('tells a deleted call for applications by its creation without a link', async ({ admin, agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.deleteCallForApplications({
+      path: { callId: created.id },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: {
+        actions: ['CALL_FOR_APPLICATIONS_CREATED', 'CALL_FOR_APPLICATIONS_DELETED'],
+        personIds: [agent['@user']!.id],
+      },
+      throwOnError: true,
+    });
+
+    const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' }).format(new Date());
+    const target = {
+      label: expect.stringMatching(
+        new RegExp(`^Appel à candidatures créé le ${today} à \\d{2}:\\d{2} \\(supprimé\\)$`),
+      ),
+      page: null,
+    };
+    expect(data.items).toEqual([
+      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_DELETED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_CREATED' }), target }),
+    ]);
+  });
+
+  test('tells the signature of the document of a call apart from its other attachments', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Annexe.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['ADDITION', 'VALIDATION'], personIds: [agent['@user']!.id] },
+      throwOnError: true,
+    });
+
+    expect(data.items.map(({ action }) => action.id)).toEqual([
+      'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED',
+      'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED',
+      'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED',
+      'CALL_FOR_APPLICATIONS_CREATED',
+    ]);
+  });
+
+  test('tells the removal of the signed version apart from the removal of another attachment', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    for (const [name, type] of [
+      ['Annexe.pdf', 'TEMPLATE_ANNEX'],
+      ['Appel signé.pdf', 'SIGNED_DOCUMENT'],
+    ] as const)
+      await agent.callsForApplications.addCallForApplicationsAttachments({
+        body: { files: [makeFile({ name, type: 'application/pdf' })], form: attachmentForm({ type }) },
+        path,
+        throwOnError: true,
+      });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.removeCallForApplicationsAttachment({
+      path: { ...path, fileId: attachments.items[0]!.id },
+      throwOnError: true,
+    });
+    await agent.callsForApplications.removeCallForApplicationsSignedDocument({
+      path: { ...path, fileId: attachments.signedDocument!.id },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['DELETION'], personIds: [agent['@user']!.id] },
+      throwOnError: true,
+    });
+
+    expect(data.items.map(({ action }) => action.id)).toEqual([
+      'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED',
+      'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED',
+    ]);
   });
 });

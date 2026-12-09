@@ -204,7 +204,10 @@ function Attachment(props: {
       title: formatMessage({ defaultMessage: 'Veuillez confirmer la suppression du fichier' }),
     });
     if (isConfirmed)
-      remove.mutate(attachment.id, { onError: (error) => notifyFailure('delete', attachment.name, error) });
+      remove.mutate(
+        { fileId: attachment.id, signed: props.signed ?? false },
+        { onError: (error) => notifyFailure('delete', attachment.name, error) },
+      );
   };
 
   const onRename = async () => {

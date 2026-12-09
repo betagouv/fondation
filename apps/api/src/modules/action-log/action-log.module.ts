@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
+import { CallsForApplicationsModule } from '../calls-for-applications/calls-for-applications.module';
 import { DocsModule } from '../docs/docs.module';
 import { ObservationModule } from '../observation/observation.module';
 import { ReportModule } from '../report/report.module';
@@ -18,6 +19,7 @@ import { ListActionLogsQuery } from './infrastructure/queries/list-action-logs.q
   controllers: [ActionLogController],
   imports: [
     ActionLogWriterModule,
+    CallsForApplicationsModule,
     forwardRef(() => DocsModule),
     forwardRef(() => ObservationModule),
     forwardRef(() => ReportModule),

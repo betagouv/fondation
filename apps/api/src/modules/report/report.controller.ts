@@ -16,7 +16,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
-import { LogAction, reportOfRoute, reportOfRouteWhen } from '../action-log';
+import { LogAction, reportOfRoute, when } from '../action-log';
 import { FILE_EXTENSIONS, UseMultipartBody, type Multipart } from '../framework/files';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
 import { MEMBER_ROLES, type RoleEnum } from '../shared/role.enum';
@@ -129,10 +129,10 @@ export class ReportController {
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   // saved while the member types, its text gives one line a day; its status, one line each time
-  @LogAction('REPORT_UPDATED', reportOfRouteWhen((body) => (body as UpdateReportDto).comment !== undefined))
+  @LogAction('REPORT_UPDATED', when((body) => (body as UpdateReportDto).comment !== undefined, reportOfRoute))
   @LogAction(
     'REPORT_STATUS_DEFINED',
-    reportOfRouteWhen((body) => (body as UpdateReportDto).status !== undefined),
+    when((body) => (body as UpdateReportDto).status !== undefined, reportOfRoute),
   )
   async updateReport(
     @Param('reportId', ParseUUIDPipe) reportId: string,
