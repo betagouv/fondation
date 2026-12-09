@@ -90,14 +90,26 @@ function NewsEditions(props: { isOpen: boolean }) {
         />
       ))}
       {hasNextPage && (
-        <div className="flex justify-center" ref={loadMoreOnScroll}>
-          {/* an explicit control for assistive technologies, which do not always scroll */}
+        // the closed panel slides out but stays within the margin of the observer
+        <div className="flex flex-col items-center gap-2" ref={props.isOpen ? loadMoreOnScroll : undefined}>
+          {/* stays in the panel: a screen reader only announces the changes of a live region already there */}
+          <p className={isFetchNextPageError ? 'fr-mb-0' : 'fr-sr-only'} role="status">
+            {isFetchNextPageError && (
+              <FormattedMessage defaultMessage="Les éditions précédentes n'ont pas pu être chargées" />
+            )}
+          </p>
+          {/* an explicit control for assistive technologies, which do not always scroll.
+              The same button retries: replaced, it would lose the focus */}
           <Button
             disabled={isFetchingNextPage}
             onClick={() => void showMore(editions.length)}
             priority="secondary"
           >
-            <FormattedMessage defaultMessage="Voir les éditions précédentes" />
+            {isFetchNextPageError ? (
+              <FormattedMessage defaultMessage="Réessayer" />
+            ) : (
+              <FormattedMessage defaultMessage="Voir les éditions précédentes" />
+            )}
           </Button>
         </div>
       )}

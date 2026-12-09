@@ -15,26 +15,42 @@ import { authKeys } from '@queries/auth.queries';
 import { NewsHeaderButton } from './NewsHeaderButton';
 import { NewsSidePanel } from './NewsSidePanel';
 
-// jsdom implements no IntersectionObserver: the test reports the end of the list in view itself
-const endOfListObservers: IntersectionObserverCallback[] = [];
-vi.stubGlobal(
-  'IntersectionObserver',
-  class {
-    constructor(callback: IntersectionObserverCallback) {
-      endOfListObservers.push(callback);
-    }
-    disconnect() {}
-    observe() {}
-  },
-);
+// jsdom implements no IntersectionObserver: the test scrolls to the end of the list itself.
+// Like a browser, an observer reports at once an end of the list already in view.
+class EndOfListObserver {
+  static inView = false;
+  static readonly observing = new Set<EndOfListObserver>();
+  target?: Element;
+
+  constructor(readonly callback: IntersectionObserverCallback) {}
+
+  disconnect() {
+    EndOfListObserver.observing.delete(this);
+  }
+
+  observe(target: Element) {
+    this.target = target;
+    EndOfListObserver.observing.add(this);
+    if (EndOfListObserver.inView) this.report();
+  }
+
+  report() {
+    this.callback(
+      [{ isIntersecting: true, target: this.target } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+vi.stubGlobal('IntersectionObserver', EndOfListObserver);
 
 function scrollToEndOfList() {
-  act(() =>
-    endOfListObservers.at(-1)?.(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    ),
-  );
+  EndOfListObserver.inView = true;
+  act(() => EndOfListObserver.observing.forEach((observer) => observer.report()));
+}
+
+/** a while later, as over the network: the panel renders its loading in between */
+function failLater(): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error('Internal Server Error')), 10));
 }
 
 const FIRST_PAGE: ListedNewsEditionsDto = {
@@ -152,6 +168,8 @@ function edition(name: string) {
 describe('NewsSidePanel', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    EndOfListObserver.inView = false;
+    EndOfListObserver.observing.clear();
   });
 
   it('lists the editions of the first page, each with the sections the API sends in its order', async () => {
@@ -223,6 +241,36 @@ describe('NewsSidePanel', () => {
     expect(
       await within(panel).findByRole('heading', { name: 'Les nouveautés du 4 novembre 2026' }),
     ).toHaveFocus();
+  });
+
+  it('stops loading the earlier editions once they fail, and offers to retry them', async () => {
+    const list = newsEditions(FIRST_OF_TWO_PAGES).mockImplementation(failLater);
+    const panel = await openPanel();
+    await within(panel).findByRole('article', { name: 'Les nouveautés du 18 novembre 2026' });
+
+    scrollToEndOfList();
+
+    expect(
+      await within(panel).findByText("Les éditions précédentes n'ont pas pu être chargées"),
+    ).toBeVisible();
+    expect(list).toHaveBeenCalledTimes(2);
+    list.mockResolvedValueOnce({ data: LAST_PAGE } as never);
+    await userEvent.click(within(panel).getByRole('button', { name: 'Réessayer' }));
+    expect(
+      await within(panel).findByRole('article', { name: 'Les nouveautés du 4 novembre 2026' }),
+    ).toBeVisible();
+  });
+
+  it('loads no earlier edition once closed', async () => {
+    const list = newsEditions(FIRST_OF_TWO_PAGES, LAST_PAGE);
+    const panel = await openPanel();
+    await within(panel).findByRole('article', { name: 'Les nouveautés du 18 novembre 2026' });
+
+    await userEvent.click(within(panel).getByRole('button', { name: 'Fermer' }));
+    // the closed panel slides out of the screen, its end of list still within the margin of the observer
+    scrollToEndOfList();
+
+    expect(list).toHaveBeenCalledOnce();
   });
 
   it('says when no news has been published yet', async () => {
