@@ -2,8 +2,8 @@
   "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
   "category": "FEATURE",
   "screenshot": {
-    "alt": "Le haut de l'écran, à droite : le mégaphone des nouveautés, suivi d'une pastille orange marquée d'un éclair, entre le lien « LOLFI - CSM » et les icônes du centre d'aide et de l'avis",
+    "alt": "Le haut de l'écran, à droite : le bouton « Nouveautés », suivi d'une pastille orange marquée d'un éclair, entre le lien « LOLFI - CSM » et les boutons « Centre d'aide » et « Donner mon avis »",
     "file": "FON-942.png"
   },
-  "text": "En haut à droite de l'écran, le bouton « Nouveautés », en forme de **mégaphone**, vous présente les changements apportés à Fondation. Une **pastille** à côté du mégaphone vous signale ceux que vous n'avez pas encore lus."
+  "text": "En haut à droite de l'écran, le bouton « **Nouveautés** » vous présente les changements apportés à Fondation. Une **pastille** à côté vous signale ceux que vous n'avez pas encore lus."
 }
