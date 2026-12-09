@@ -99,7 +99,7 @@ export class CallForApplicationsDocumentRepository {
         html: document.html,
         recipients: printedRecipientsOf(document.recipients, proposedRecipients),
         signatory: document.signatory,
-        status: documentStatusOf(document.pdfId, call.attachments),
+        status: documentStatusOf(call.status, document.pdfId, call.attachments),
       },
       proposedRecipients,
     });

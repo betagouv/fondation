@@ -1,6 +1,8 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
+  type CallForApplicationsAction,
+  type CallForApplicationsField,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
   DeadlineBeforePublication,
@@ -15,6 +17,7 @@ import {
   type CallForApplicationsDocumentStatus,
   type CallForApplicationsSignatory,
   callForApplicationsDocumentSummaryOf,
+  documentStatusSinceOf,
   canEditDocument,
   canGenerateDocument,
   CallForApplicationsDocumentValidated,
@@ -581,13 +584,22 @@ describe('CallForApplicationsDocument', () => {
 
 describe('documentStatusOf', () => {
   it.each([
-    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'DRAFT', pdfId: null },
-    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: null },
-    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'VALIDATED', pdfId: 'pdf' },
-    { attachments: [{ type: 'OTHER' }, { type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: 'pdf' },
-  ] as const)('is $expected for the pdf $pdfId with $attachments', ({ attachments, expected, pdfId }) => {
-    expect(documentStatusOf(pdfId, attachments)).toBe(expected);
-  });
+    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'DRAFT', pdfId: null, status: 'UNPUBLISHED' },
+    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'SIGNED', pdfId: null, status: 'UNPUBLISHED' },
+    { attachments: [{ type: 'TEMPLATE_ANNEX' }], expected: 'VALIDATED', pdfId: 'pdf', status: 'UNPUBLISHED' },
+    {
+      attachments: [{ type: 'OTHER' }, { type: 'SIGNED_DOCUMENT' }],
+      expected: 'SIGNED',
+      pdfId: 'pdf',
+      status: 'UNPUBLISHED',
+    },
+    { attachments: [{ type: 'SIGNED_DOCUMENT' }], expected: 'PUBLISHED', pdfId: 'pdf', status: 'PUBLISHED' },
+  ] as const)(
+    'is $expected for a call $status with the pdf $pdfId and $attachments',
+    ({ attachments, expected, pdfId, status }) => {
+      expect(documentStatusOf(status, pdfId, attachments)).toBe(expected);
+    },
+  );
 });
 
 describe('documentTraceOf', () => {
@@ -616,17 +628,61 @@ describe('documentTraceOf', () => {
   });
 });
 
+describe('documentStatusSinceOf', () => {
+  type Change = {
+    action: CallForApplicationsAction;
+    at: string;
+    fields: { field: CallForApplicationsField }[];
+  };
+  const GENERATED: Change = { action: 'DOCUMENT_GENERATED', at: '1', fields: [] };
+  const VALIDATED: Change = { action: 'DOCUMENT_VALIDATED', at: '2', fields: [] };
+  const BACK_TO_DRAFT: Change = { action: 'DOCUMENT_UPDATED', at: '3', fields: [] };
+  const UPDATED: Change = { action: 'DOCUMENT_UPDATED', at: '4', fields: [] };
+  const PUBLISHED: Change = { action: 'PUBLISHED', at: '5', fields: [] };
+  const SIGNED: Change = { action: 'UPDATED', at: '6', fields: [{ field: 'DOCUMENT_SIGNED' }] };
+  const REPLACED: Change = { action: 'UPDATED', at: '7', fields: [{ field: 'DOCUMENT_SIGNED' }] };
+  const ANNEX_ADDED: Change = { action: 'UPDATED', at: '8', fields: [{ field: 'ATTACHMENT' }] };
+
+  it.each([
+    ['a draft never validated', 'DRAFT', [UPDATED, GENERATED], GENERATED],
+    [
+      'a draft sent back after its validation',
+      'DRAFT',
+      [UPDATED, BACK_TO_DRAFT, VALIDATED, GENERATED],
+      BACK_TO_DRAFT,
+    ],
+    ['a validated document', 'VALIDATED', [VALIDATED, GENERATED], VALIDATED],
+    ['a published document', 'PUBLISHED', [PUBLISHED, VALIDATED, GENERATED], PUBLISHED],
+    ['a signed document', 'SIGNED', [SIGNED, VALIDATED, GENERATED], SIGNED],
+    ['a signed document by its replaced version', 'SIGNED', [REPLACED, SIGNED, GENERATED], REPLACED],
+    ['a signed document by its signature rather than a later annex', 'SIGNED', [ANNEX_ADDED, SIGNED], SIGNED],
+  ] as const)('dates %s', (_document, status, changes, expected) => {
+    expect(documentStatusSinceOf(status, changes)).toBe(expected);
+  });
+});
+
 describe('callForApplicationsDocumentSummaryOf', () => {
   it.each([
-    { expected: 'Document en brouillon', id: 'DRAFT', validatedOn: null },
     {
-      expected: 'Document validé par le SG le 03/12/2026',
-      id: 'VALIDATED',
-      validatedOn: new DateOnly(2026, 12, 3),
+      expected: "Document de l'appel en brouillon depuis le 03/12/2026",
+      id: 'DRAFT',
+      since: new DateOnly(2026, 12, 3),
     },
-    { expected: 'Document validé par le SG', id: 'VALIDATED', validatedOn: null },
-    { expected: 'Document signé', id: 'SIGNED', validatedOn: new DateOnly(2026, 12, 3) },
-  ] as const)('names the document $id for the list', ({ expected, id, validatedOn }) => {
-    expect(callForApplicationsDocumentSummaryOf(id, validatedOn)).toBe(expected);
+    { expected: "Document de l'appel en brouillon", id: 'DRAFT', since: null },
+    {
+      expected: "Document de l'appel validé par le SG le 03/12/2026",
+      id: 'VALIDATED',
+      since: new DateOnly(2026, 12, 3),
+    },
+    { expected: "Document de l'appel validé par le SG", id: 'VALIDATED', since: null },
+    { expected: "Document de l'appel signé le 03/12/2026", id: 'SIGNED', since: new DateOnly(2026, 12, 3) },
+    { expected: "Document de l'appel signé", id: 'SIGNED', since: null },
+    {
+      expected: "Document de l'appel publié le 03/12/2026",
+      id: 'PUBLISHED',
+      since: new DateOnly(2026, 12, 3),
+    },
+  ] as const)('names the document $id for the list', ({ expected, id, since }) => {
+    expect(callForApplicationsDocumentSummaryOf(id, since)).toBe(expected);
   });
 });

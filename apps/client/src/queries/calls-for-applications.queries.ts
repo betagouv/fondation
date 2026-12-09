@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { dateOnlyToIso, type PlainDateOnly } from '@/utils/date-only.util';
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { isNotFound } from '@/utils/http-exception';
 import { multipartJson } from '@/utils/multipart-json';
@@ -390,6 +391,23 @@ export function useValidateCallForApplicationsDocumentMutation(callId: string) {
     mutationFn: () =>
       withValidationError(() =>
         $api.callsForApplications.validateCallForApplicationsDocument({
+          path: { callId },
+          throwOnError: true,
+        }),
+      ),
+    onSettled: useInvalidatingCalls(),
+  });
+}
+
+export function usePublishCallForApplicationsMutation(callId: string) {
+  return useMutation({
+    mutationFn: (publication: { deadline: PlainDateOnly; publishedOn: PlainDateOnly }) =>
+      withValidationError(() =>
+        $api.callsForApplications.publishCallForApplications({
+          body: {
+            deadline: dateOnlyToIso(publication.deadline),
+            publishedOn: dateOnlyToIso(publication.publishedOn),
+          },
           path: { callId },
           throwOnError: true,
         }),

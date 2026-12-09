@@ -25,61 +25,216 @@ const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories']
   },
 ];
 
-const AGEN = { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' } as const;
-const AUCH = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
-const CAHORS = { id: 'TJ  CAHORS', label: 'Tribunal judiciaire de Cahors', type: 'JUDICIAL_COURT' } as const;
+const AGEN = {
+  id: 'CA  AGEN',
+  label: "Cour d'appel d'Agen",
+  shortLabel: 'CA Agen',
+  type: 'COURT_OF_APPEAL',
+} as const;
+const AUCH = {
+  id: 'TJ  AUCH',
+  label: "Tribunal judiciaire d'Auch",
+  shortLabel: 'TJ Auch',
+  type: 'JUDICIAL_COURT',
+} as const;
+const CAHORS = {
+  id: 'TJ  CAHORS',
+  label: 'Tribunal judiciaire de Cahors',
+  shortLabel: 'TJ Cahors',
+  type: 'JUDICIAL_COURT',
+} as const;
 
 const MANY_COURTS = [
   AGEN,
   AUCH,
   CAHORS,
-  { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ALÈS', label: "Tribunal judiciaire d'Alès", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  AMIENS', label: "Tribunal judiciaire d'Amiens", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ANGERS', label: "Tribunal judiciaire d'Angers", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ANNECY', label: "Tribunal judiciaire d'Annecy", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ARRAS', label: "Tribunal judiciaire d'Arras", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  AUXERRE', label: "Tribunal judiciaire d'Auxerre", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  AVIGNON', label: "Tribunal judiciaire d'Avignon", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BASTIA', label: 'Tribunal judiciaire de Bastia', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BAYONNE', label: 'Tribunal judiciaire de Bayonne', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BEAUVAIS', label: 'Tribunal judiciaire de Beauvais', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BELFORT', label: 'Tribunal judiciaire de Belfort', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BESANÇON', label: 'Tribunal judiciaire de Besançon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BÉZIERS', label: 'Tribunal judiciaire de Béziers', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BLOIS', label: 'Tribunal judiciaire de Blois', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BOBIGNY', label: 'Tribunal judiciaire de Bobigny', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BORDEAUX', label: 'Tribunal judiciaire de Bordeaux', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BOURGES', label: 'Tribunal judiciaire de Bourges', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  BREST', label: 'Tribunal judiciaire de Brest', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CAEN', label: 'Tribunal judiciaire de Caen', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CARCASSONNE', label: 'Tribunal judiciaire de Carcassonne', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CHAMBÉRY', label: 'Tribunal judiciaire de Chambéry', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CHARTRES', label: 'Tribunal judiciaire de Chartres', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CHERBOURG', label: 'Tribunal judiciaire de Cherbourg', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  COLMAR', label: 'Tribunal judiciaire de Colmar', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CRÉTEIL', label: 'Tribunal judiciaire de Créteil', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  DAX', label: 'Tribunal judiciaire de Dax', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  DIJON', label: 'Tribunal judiciaire de Dijon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  DOUAI', label: 'Tribunal judiciaire de Douai', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ÉVRY', label: "Tribunal judiciaire d'Évry", type: 'JUDICIAL_COURT' },
-  { id: 'TJ  FOIX', label: 'Tribunal judiciaire de Foix', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  GAP', label: 'Tribunal judiciaire de Gap', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  GRENOBLE', label: 'Tribunal judiciaire de Grenoble', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  GUÉRET', label: 'Tribunal judiciaire de Guéret', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LAVAL', label: 'Tribunal judiciaire de Laval', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LILLE', label: 'Tribunal judiciaire de Lille', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LIMOGES', label: 'Tribunal judiciaire de Limoges', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LORIENT', label: 'Tribunal judiciaire de Lorient', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MÂCON', label: 'Tribunal judiciaire de Mâcon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MARSEILLE', label: 'Tribunal judiciaire de Marseille', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MEAUX', label: 'Tribunal judiciaire de Meaux', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  METZ', label: 'Tribunal judiciaire de Metz', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MONTAUBAN', label: 'Tribunal judiciaire de Montauban', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MULHOUSE', label: 'Tribunal judiciaire de Mulhouse', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  NANCY', label: 'Tribunal judiciaire de Nancy', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", shortLabel: 'TJ Albi', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  ALÈS', label: "Tribunal judiciaire d'Alès", shortLabel: 'TJ Alès', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  AMIENS',
+    label: "Tribunal judiciaire d'Amiens",
+    shortLabel: 'TJ Amiens',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  ANGERS',
+    label: "Tribunal judiciaire d'Angers",
+    shortLabel: 'TJ Angers',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  ANNECY',
+    label: "Tribunal judiciaire d'Annecy",
+    shortLabel: 'TJ Annecy',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  ARRAS', label: "Tribunal judiciaire d'Arras", shortLabel: 'TJ Arras', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  AUXERRE',
+    label: "Tribunal judiciaire d'Auxerre",
+    shortLabel: 'TJ Auxerre',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  AVIGNON',
+    label: "Tribunal judiciaire d'Avignon",
+    shortLabel: 'TJ Avignon',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BASTIA',
+    label: 'Tribunal judiciaire de Bastia',
+    shortLabel: 'TJ Bastia',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BAYONNE',
+    label: 'Tribunal judiciaire de Bayonne',
+    shortLabel: 'TJ Bayonne',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BEAUVAIS',
+    label: 'Tribunal judiciaire de Beauvais',
+    shortLabel: 'TJ Beauvais',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BELFORT',
+    label: 'Tribunal judiciaire de Belfort',
+    shortLabel: 'TJ Belfort',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BESANÇON',
+    label: 'Tribunal judiciaire de Besançon',
+    shortLabel: 'TJ Besançon',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BÉZIERS',
+    label: 'Tribunal judiciaire de Béziers',
+    shortLabel: 'TJ Béziers',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  BLOIS', label: 'Tribunal judiciaire de Blois', shortLabel: 'TJ Blois', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  BOBIGNY',
+    label: 'Tribunal judiciaire de Bobigny',
+    shortLabel: 'TJ Bobigny',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BORDEAUX',
+    label: 'Tribunal judiciaire de Bordeaux',
+    shortLabel: 'TJ Bordeaux',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  BOURGES',
+    label: 'Tribunal judiciaire de Bourges',
+    shortLabel: 'TJ Bourges',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  BREST', label: 'Tribunal judiciaire de Brest', shortLabel: 'TJ Brest', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  CAEN', label: 'Tribunal judiciaire de Caen', shortLabel: 'TJ Caen', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  CARCASSONNE',
+    label: 'Tribunal judiciaire de Carcassonne',
+    shortLabel: 'TJ Carcassonne',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  CHAMBÉRY',
+    label: 'Tribunal judiciaire de Chambéry',
+    shortLabel: 'TJ Chambéry',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  CHARTRES',
+    label: 'Tribunal judiciaire de Chartres',
+    shortLabel: 'TJ Chartres',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  CHERBOURG',
+    label: 'Tribunal judiciaire de Cherbourg',
+    shortLabel: 'TJ Cherbourg',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  COLMAR',
+    label: 'Tribunal judiciaire de Colmar',
+    shortLabel: 'TJ Colmar',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  CRÉTEIL',
+    label: 'Tribunal judiciaire de Créteil',
+    shortLabel: 'TJ Créteil',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  DAX', label: 'Tribunal judiciaire de Dax', shortLabel: 'TJ Dax', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  DIJON', label: 'Tribunal judiciaire de Dijon', shortLabel: 'TJ Dijon', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  DOUAI', label: 'Tribunal judiciaire de Douai', shortLabel: 'TJ Douai', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  ÉVRY', label: "Tribunal judiciaire d'Évry", shortLabel: 'TJ Évry', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  FOIX', label: 'Tribunal judiciaire de Foix', shortLabel: 'TJ Foix', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  GAP', label: 'Tribunal judiciaire de Gap', shortLabel: 'TJ Gap', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  GRENOBLE',
+    label: 'Tribunal judiciaire de Grenoble',
+    shortLabel: 'TJ Grenoble',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  GUÉRET',
+    label: 'Tribunal judiciaire de Guéret',
+    shortLabel: 'TJ Guéret',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  LAVAL', label: 'Tribunal judiciaire de Laval', shortLabel: 'TJ Laval', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  LILLE', label: 'Tribunal judiciaire de Lille', shortLabel: 'TJ Lille', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  LIMOGES',
+    label: 'Tribunal judiciaire de Limoges',
+    shortLabel: 'TJ Limoges',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  LORIENT',
+    label: 'Tribunal judiciaire de Lorient',
+    shortLabel: 'TJ Lorient',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon', shortLabel: 'TJ Lyon', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  MÂCON', label: 'Tribunal judiciaire de Mâcon', shortLabel: 'TJ Mâcon', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  MARSEILLE',
+    label: 'Tribunal judiciaire de Marseille',
+    shortLabel: 'TJ Marseille',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  MEAUX', label: 'Tribunal judiciaire de Meaux', shortLabel: 'TJ Meaux', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  METZ', label: 'Tribunal judiciaire de Metz', shortLabel: 'TJ Metz', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  MONTAUBAN',
+    label: 'Tribunal judiciaire de Montauban',
+    shortLabel: 'TJ Montauban',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  MULHOUSE',
+    label: 'Tribunal judiciaire de Mulhouse',
+    shortLabel: 'TJ Mulhouse',
+    type: 'JUDICIAL_COURT',
+  },
+  { id: 'TJ  NANCY', label: 'Tribunal judiciaire de Nancy', shortLabel: 'TJ Nancy', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  NANTES',
+    label: 'Tribunal judiciaire de Nantes',
+    shortLabel: 'TJ Nantes',
+    type: 'JUDICIAL_COURT',
+  },
 ] as const;
 
 const TARGETS = {
@@ -175,14 +330,16 @@ const FORM: FoundCallForApplicationsFormDto = {
 
 const DOCUMENT_STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
+  PUBLISHED: { id: 'PUBLISHED', label: 'Publié' },
   SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
 
 const SUMMARIES = {
-  DRAFT: 'Document en brouillon',
-  SIGNED: 'Document signé',
-  VALIDATED: 'Document validé par le SG',
+  DRAFT: "Document de l'appel en brouillon depuis le 02/12/2026",
+  PUBLISHED: "Document de l'appel publié le 05/12/2026",
+  SIGNED: "Document de l'appel signé",
+  VALIDATED: "Document de l'appel validé par le SG",
 } as const;
 
 const ATTACHMENT_TYPES = {
@@ -319,7 +476,7 @@ type StoryArgs = {
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
-  document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED';
+  document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
   singlePost: boolean;
@@ -408,8 +565,8 @@ const meta = {
     document: {
       control: 'inline-radio',
       description:
-        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon, validé par le SG ou signé par le président. Signé, sa version signée s'affiche avec lui.",
-      options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED', 'SIGNED'],
+        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon, validé par le SG, signé par le président ou publié avec l'appel. Signé ou publié, sa version signée s'affiche avec lui. Signé, l'appel peut être publié.",
+      options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'],
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
@@ -423,7 +580,8 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
-    const validated = args.document === 'VALIDATED' || args.document === 'SIGNED';
+    const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
+    const validated = args.document === 'VALIDATED' || signed;
     msw.use(
       http.get('*/api/calls-for-applications/v1/form', () => HttpResponse.json(FORM)),
       http.get('*/api/calls-for-applications/v1/:callId/document', () =>
@@ -453,11 +611,16 @@ const meta = {
                 deadline: { day: 15, month: 1, year: 2027 },
                 deletionRefusal: !args.canDelete
                   ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
-                  : args.canChange && validated
-                    ? 'Un appel dont le document est validé ou signé ne peut plus être supprimé'
-                    : null,
+                  : !args.canChange
+                    ? 'Un appel publié ne peut plus être supprimé'
+                    : validated
+                      ? 'Un appel dont le document est validé ou signé ne peut plus être supprimé'
+                      : null,
                 document:
-                  args.document === 'DRAFT' || args.document === 'VALIDATED' || args.document === 'SIGNED'
+                  args.document === 'DRAFT' ||
+                  args.document === 'VALIDATED' ||
+                  args.document === 'SIGNED' ||
+                  args.document === 'PUBLISHED'
                     ? {
                         status: DOCUMENT_STATUSES[args.document],
                         summary: SUMMARIES[args.document],
@@ -496,6 +659,17 @@ const meta = {
                   ? { at: '2026-11-25T10:00:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }
                   : null,
                 profiledPositions: [],
+                publication:
+                  args.document === 'SIGNED'
+                    ? {
+                        deadline: { day: 15, month: 1, year: 2027 },
+                        publishedOn: { day: 1, month: 12, year: 2026 },
+                      }
+                    : null,
+                published:
+                  args.document === 'PUBLISHED'
+                    ? { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }
+                    : null,
                 publishedOn: { day: 1, month: 12, year: 2026 },
                 guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
@@ -517,26 +691,29 @@ const meta = {
           : new HttpResponse(null, { status: 404 }),
       ),
       http.delete('*/api/calls-for-applications/v1/:callId', () => new HttpResponse(null, { status: 204 })),
+      http.post(
+        '*/api/calls-for-applications/v1/:callId/publication',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
       http.get('*/api/calls-for-applications/v1/:callId/attachments', () =>
         HttpResponse.json<ListedCallForApplicationsAttachmentsDto>({
           items: args.attachments ? ATTACHMENTS : [],
-          signedDocument:
-            args.document === 'SIGNED'
-              ? {
-                  addedAt: '2026-12-05T16:40:00.000Z',
-                  addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
-                  canRemove: args.canRemoveSignedDocument,
-                  id: 'signed',
-                  name: 'Appel signé.pdf',
-                  size: 245_000,
-                  type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
-                }
-              : null,
+          signedDocument: signed
+            ? {
+                addedAt: '2026-12-05T16:40:00.000Z',
+                addedBy: { id: 'user-2', name: 'Lucas BERNARD' },
+                canRemove: args.canRemoveSignedDocument,
+                id: 'signed',
+                name: 'Appel signé.pdf',
+                size: 245_000,
+                type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
+              }
+            : null,
           types: [
             {
               multiple: false,
               pdfOnly: true,
-              replaces: args.document === 'SIGNED' ? { id: 'signed', name: 'Appel signé.pdf' } : null,
+              replaces: signed ? { id: 'signed', name: 'Appel signé.pdf' } : null,
               type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
             },
             { multiple: true, pdfOnly: true, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },

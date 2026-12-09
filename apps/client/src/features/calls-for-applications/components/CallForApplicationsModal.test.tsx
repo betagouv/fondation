@@ -25,11 +25,12 @@ const FORM: FoundCallForApplicationsFormDto = {
   targetCourtTypes: [
     {
       courts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' },
-        { id: 'CA  LYON', label: "Cour d'appel de Lyon", type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        { id: 'CA  LYON', label: "Cour d'appel de Lyon", shortLabel: 'CA Lyon', type: 'COURT_OF_APPEAL' },
         {
           id: 'TSA SAINT PIERRE ET MIQUELON',
           label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
+          shortLabel: 'TSA Saint-Pierre et Miquelon',
           type: 'COURT_OF_APPEAL',
         },
       ],
@@ -38,9 +39,24 @@ const FORM: FoundCallForApplicationsFormDto = {
     },
     {
       courts: [
-        { id: 'TJ  AGEN', label: "Tribunal judiciaire d'Agen", type: 'JUDICIAL_COURT' },
-        { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' },
-        { id: 'TPI NOUMEA', label: 'Tribunal de première instance de Nouméa', type: 'JUDICIAL_COURT' },
+        {
+          id: 'TJ  AGEN',
+          label: "Tribunal judiciaire d'Agen",
+          shortLabel: 'TJ Agen',
+          type: 'JUDICIAL_COURT',
+        },
+        {
+          id: 'TJ  AUCH',
+          label: "Tribunal judiciaire d'Auch",
+          shortLabel: 'TJ Auch',
+          type: 'JUDICIAL_COURT',
+        },
+        {
+          id: 'TPI NOUMEA',
+          label: 'Tribunal de première instance de Nouméa',
+          shortLabel: 'TPI Nouméa',
+          type: 'JUDICIAL_COURT',
+        },
       ],
       type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
@@ -91,6 +107,8 @@ const SAVED = {
   id: 'call-1',
   lastUpdate: null,
   profiledPositions: [],
+  publication: null,
+  published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -352,8 +370,13 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' },
-        { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        {
+          id: 'TJ  AUCH',
+          label: "Tribunal judiciaire d'Auch",
+          shortLabel: 'TJ Auch',
+          type: 'JUDICIAL_COURT',
+        },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -436,8 +459,18 @@ describe('CallForApplicationsModal', () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
-    const agen = { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' } as const;
-    const auch = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
+    const agen = {
+      id: 'CA  AGEN',
+      label: "Cour d'appel d'Agen",
+      shortLabel: 'CA Agen',
+      type: 'COURT_OF_APPEAL',
+    } as const;
+    const auch = {
+      id: 'TJ  AUCH',
+      label: "Tribunal judiciaire d'Auch",
+      shortLabel: 'TJ Auch',
+      type: 'JUDICIAL_COURT',
+    } as const;
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
@@ -463,7 +496,12 @@ describe('CallForApplicationsModal', () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
-    const auch = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
+    const auch = {
+      id: 'TJ  AUCH',
+      label: "Tribunal judiciaire d'Auch",
+      shortLabel: 'TJ Auch',
+      type: 'JUDICIAL_COURT',
+    } as const;
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
@@ -497,8 +535,13 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", type: 'COURT_OF_APPEAL' },
-        { id: 'TSA MAMOUDZOU', label: "Tribunal supérieur d'appel de Mamoudzou", type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        {
+          id: 'TSA MAMOUDZOU',
+          label: "Tribunal supérieur d'appel de Mamoudzou",
+          shortLabel: 'TSA Mamoudzou',
+          type: 'COURT_OF_APPEAL',
+        },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal supérieur d'appel de Mamoudzou",
       type: { id: 'SPECIFIC', label: 'Spécifique' },

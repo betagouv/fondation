@@ -21,7 +21,7 @@ export function isVisibleToCandidates(
   );
 }
 
-type DatedCall = { createdOn: DateOnly; deadline: DateOnly | null; id: string; publishedOn: DateOnly | null };
+type DatedCall = { createdOn: DateOnly; deadline: DateOnly | null; publishedOn: DateOnly | null };
 
 /** a call is past once its deadline is over: on the deadline itself, candidates can still apply */
 export function periodOf(call: Pick<DatedCall, 'deadline'>, today: DateOnly): CallForApplicationsPeriod {
@@ -41,15 +41,4 @@ export function yearsOf(
   const first = Math.min(created, published);
   const last = Math.max(created, published, (call.deadline ?? today).toJson().year);
   return Array.from({ length: last - first + 1 }, (_, index) => first + index);
-}
-
-/** the latest publication first: a call without a publication date is still being prepared and comes first */
-export function byPublication(a: DatedCall, b: DatedCall): number {
-  if (!a.publishedOn !== !b.publishedOn) return a.publishedOn ? 1 : -1;
-
-  return (
-    (b.publishedOn?.toDate().getTime() ?? 0) - (a.publishedOn?.toDate().getTime() ?? 0) ||
-    b.createdOn.toDate().getTime() - a.createdOn.toDate().getTime() ||
-    a.id.localeCompare(b.id)
-  );
 }

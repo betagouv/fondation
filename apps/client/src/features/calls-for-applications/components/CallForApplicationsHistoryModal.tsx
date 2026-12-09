@@ -66,7 +66,7 @@ export function CallForApplicationsHistoryModal(props: {
             at,
             content: (
               <FormattedMessage
-                defaultMessage="{who, select, self {Vous avez} someone {{name} a} other {Un compte supprimé a}} {action, select, CREATED {créé l'appel} DELETED {supprimé l'appel} DOCUMENT_GENERATED {généré le document{hasChanges, select, true { et {changes}} other {}}} DOCUMENT_UPDATED {{hasChanges, select, true {{changes}} other {remis le document en brouillon}}} DOCUMENT_VALIDATED {validé le document} DOCUMENT_DELETED {supprimé le document} other {{changes}}}"
+                defaultMessage="{who, select, self {Vous avez} someone {{name} a} other {Un compte supprimé a}} {action, select, CREATED {créé l'appel} DELETED {supprimé l'appel} DOCUMENT_GENERATED {généré le document{hasChanges, select, true { et {changes}} other {}}} DOCUMENT_UPDATED {{hasChanges, select, true {{changes}} other {remis le document en brouillon}}} DOCUMENT_VALIDATED {validé le document} DOCUMENT_DELETED {supprimé le document} PUBLISHED {publié l'appel} other {{changes}}}"
                 values={{
                   action,
                   changes: <ChangesSentence changes={changes} />,

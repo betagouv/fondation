@@ -22,8 +22,18 @@ import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage
 import { CallsForApplicationsPage } from './CallsForApplicationsPage';
 import { OngoingCallsForApplicationsTab, PastCallsForApplicationsTab } from './CallsForApplicationsTab';
 
-const AUCH = { id: 'TJ  AUCH', label: "Tribunal judiciaire d'Auch", type: 'JUDICIAL_COURT' } as const;
-const CAHORS = { id: 'TJ  CAHORS', label: 'Tribunal judiciaire de Cahors', type: 'JUDICIAL_COURT' } as const;
+const AUCH = {
+  id: 'TJ  AUCH',
+  label: "Tribunal judiciaire d'Auch",
+  shortLabel: 'TJ Auch',
+  type: 'JUDICIAL_COURT',
+} as const;
+const CAHORS = {
+  id: 'TJ  CAHORS',
+  label: 'Tribunal judiciaire de Cahors',
+  shortLabel: 'TJ Cahors',
+  type: 'JUDICIAL_COURT',
+} as const;
 const CREATION: FoundCallForApplicationsDto['call']['history'][number] = {
   action: 'CREATED',
   at: '2026-11-20T09:00:00.000Z',
@@ -58,6 +68,8 @@ const FOUND: FoundCallForApplicationsDto = {
     id: 'call-1',
     lastUpdate: null,
     profiledPositions: [],
+    publication: null,
+    published: null,
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -174,6 +186,7 @@ function courts(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     id: `TJ  ${index}`,
     label: `Tribunal judiciaire ${index + 1}`,
+    shortLabel: `TJ ${index + 1}`,
     type: 'JUDICIAL_COURT' as const,
   }));
 }
@@ -516,6 +529,43 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(await screen.findByText(`25/11/2026 par ${name}`)).toBeInTheDocument();
   });
 
+  it('tells who published the call and when', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        published: { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-3', name: 'Agnès MARTIN' } },
+      },
+    });
+    renderPage();
+
+    expect((await screen.findByText('Appel publié le')).nextElementSibling).toHaveTextContent(
+      '05/12/2026 par Agnès MARTIN',
+    );
+  });
+
+  it('leaves out the updates before the publication of the call', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        published: { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-3', name: 'Agnès MARTIN' } },
+      },
+    });
+    renderPage();
+
+    await screen.findByText('Appel publié le');
+    expect(screen.queryByText('Dernière mise à jour')).not.toBeInTheDocument();
+  });
+
+  it('says nothing of a publication while the call is unpublished', async () => {
+    found();
+    renderPage();
+
+    await screen.findByText('Dernière mise à jour');
+    expect(screen.queryByText('Appel publié le')).not.toBeInTheDocument();
+  });
+
   it('says a call only created was never changed', async () => {
     found();
     renderPage();
@@ -545,26 +595,27 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(listPosts).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
-  it('shows five targets and the others on demand', async () => {
-    found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(7) } });
+  it('shows ten courts of a specific call by their short name and the others on demand', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(12) } });
     renderPage();
     const user = userEvent.setup();
 
-    expect(await screen.findByText('Tribunal judiciaire 5')).toBeInTheDocument();
-    expect(screen.queryByText('Tribunal judiciaire 6')).not.toBeInTheDocument();
+    expect(await screen.findByText('TJ 10')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Tribunal judiciaire 10')).toHaveClass('fr-sr-only');
+    expect(screen.queryByText('Tribunal judiciaire 11')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Voir les 2 autres' }));
 
-    expect(screen.getByText('Tribunal judiciaire 7')).toBeInTheDocument();
+    expect(screen.getByText('Tribunal judiciaire 12')).toBeInTheDocument();
   });
 
   it.each([
-    { count: 5, more: null },
-    { count: 6, more: "Voir l'autre" },
-  ])('words the button for the targets past five with $count targets', async ({ count, more }) => {
+    { count: 10, more: null },
+    { count: 11, more: "Voir l'autre" },
+  ])('words the button for the courts past ten with $count courts', async ({ count, more }) => {
     found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(count) } });
     renderPage();
 
-    await screen.findByText('Tribunal judiciaire 5');
+    await screen.findByText('Tribunal judiciaire 10');
     expect(screen.queryByRole('button', { name: /autre/ })?.textContent ?? null).toBe(more);
   });
 
@@ -715,7 +766,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           status: { id: 'VALIDATED', label: 'Validé SG' },
-          summary: 'Document validé par le SG',
+          summary: "Document de l'appel validé par le SG",
           typeChangeDiscardsText: false,
         },
         documentMetadataRequired: true,
@@ -756,7 +807,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           status: { id: 'VALIDATED', label: 'Validé SG' },
-          summary: 'Document validé par le SG',
+          summary: "Document de l'appel validé par le SG",
           typeChangeDiscardsText: false,
         },
       },
@@ -792,7 +843,7 @@ describe('CallForApplicationsDetailsPage', () => {
           canGenerateDocument,
           document: {
             status: { id: 'DRAFT', label: 'Brouillon' },
-            summary: 'Document en brouillon',
+            summary: "Document de l'appel en brouillon",
             typeChangeDiscardsText: false,
           },
         },
@@ -824,7 +875,7 @@ describe('CallForApplicationsDetailsPage', () => {
         canGenerateDocument: true,
         document: {
           status: { id: 'DRAFT', label: 'Brouillon' },
-          summary: 'Document en brouillon',
+          summary: "Document de l'appel en brouillon",
           typeChangeDiscardsText: false,
         },
         documentMetadataRequired: true,
@@ -845,7 +896,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           status: { id: 'DRAFT', label: 'Brouillon' },
-          summary: 'Document en brouillon',
+          summary: "Document de l'appel en brouillon",
           typeChangeDiscardsText: false,
         },
         documentMetadataRequired: true,

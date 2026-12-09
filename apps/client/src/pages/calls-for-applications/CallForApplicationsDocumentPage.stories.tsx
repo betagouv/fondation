@@ -31,6 +31,7 @@ const STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
   VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
   SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
+  PUBLISHED: { id: 'PUBLISHED', label: 'Publié' },
 } as const;
 
 const GENERAL: FoundCallForApplicationsDto = {
@@ -44,7 +45,11 @@ const GENERAL: FoundCallForApplicationsDto = {
     createdOn: { day: 20, month: 11, year: 2026 },
     deadline: { day: 15, month: 1, year: 2027 },
     deletionRefusal: null,
-    document: { status: STATUSES.DRAFT, summary: 'Document en brouillon', typeChangeDiscardsText: false },
+    document: {
+      status: STATUSES.DRAFT,
+      summary: "Document de l'appel en brouillon",
+      typeChangeDiscardsText: false,
+    },
     documentMetadataRequired: true,
     guidelinesAdaptations: [],
     guidelinesAdaptedPositions: [],
@@ -52,6 +57,8 @@ const GENERAL: FoundCallForApplicationsDto = {
     id: CALL_ID,
     lastUpdate: null,
     profiledPositions: [],
+    publication: null,
+    published: null,
     publishedOn: { day: 7, month: 12, year: 2026 },
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -72,13 +79,34 @@ type Courts = FoundCallForApplicationsDto['call']['targetCourts'];
 const TARBES: Courts[number] = {
   id: 'TJ  TARBES',
   label: 'Tribunal judiciaire de Tarbes',
+  shortLabel: 'TJ Tarbes',
   type: 'JUDICIAL_COURT',
 };
 const SEVERAL_POSTS: Courts = [
-  { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble", type: 'COURT_OF_APPEAL' },
-  { id: 'TJ  CARPENTRAS', label: 'Tribunal judiciaire de Carpentras', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CHATEAUROUX', label: 'Tribunal judiciaire de Châteauroux', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LIMOGES', label: 'Tribunal judiciaire de Limoges', type: 'JUDICIAL_COURT' },
+  {
+    id: 'CA  GRENOBLE',
+    label: "Cour d'appel de Grenoble",
+    shortLabel: 'CA Grenoble',
+    type: 'COURT_OF_APPEAL',
+  },
+  {
+    id: 'TJ  CARPENTRAS',
+    label: 'Tribunal judiciaire de Carpentras',
+    shortLabel: 'TJ Carpentras',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  CHATEAUROUX',
+    label: 'Tribunal judiciaire de Châteauroux',
+    shortLabel: 'TJ Châteauroux',
+    type: 'JUDICIAL_COURT',
+  },
+  {
+    id: 'TJ  LIMOGES',
+    label: 'Tribunal judiciaire de Limoges',
+    shortLabel: 'TJ Limoges',
+    type: 'JUDICIAL_COURT',
+  },
 ];
 
 function specificOf(
@@ -185,7 +213,7 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
   const validated = args.status !== 'DRAFT';
   return {
     canDelete: !validated,
-    canEdit: args.status !== 'SIGNED',
+    canEdit: args.status === 'DRAFT' || args.status === 'VALIDATED',
     canValidate: args.canValidate && !validated,
     date: { day: 3, month: 12, year: 2026 },
     headings: [
@@ -259,7 +287,7 @@ const meta = {
     status: {
       control: 'inline-radio',
       description:
-        "Le document en brouillon, validé par le SG ou signé par le président. Signé, il n'est plus modifiable et le bandeau ouvre sa version signée.",
+        "Le document en brouillon, validé par le SG, signé par le président ou publié avec son appel. Signé ou publié, il n'est plus modifiable et le bandeau ouvre sa version signée.",
       options: Object.keys(STATUSES),
     },
   },
@@ -297,7 +325,7 @@ const meta = {
         HttpResponse.json<ListedCallForApplicationsAttachmentsDto>({
           items: [],
           signedDocument:
-            args.status === 'SIGNED'
+            args.status === 'SIGNED' || args.status === 'PUBLISHED'
               ? {
                   addedAt: '2026-12-05T16:40:00.000Z',
                   addedBy: STORY_AUTHORS.sg,

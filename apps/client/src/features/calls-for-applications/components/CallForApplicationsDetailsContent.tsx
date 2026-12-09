@@ -12,9 +12,7 @@ import { Collapse } from '@/shared/ui/collapse';
 import { ExpandableText } from '@/shared/ui/expandable-text';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { whoWrote } from '@/utils/user.utils';
 import type { FoundCallForApplicationsDto } from '@api/types';
-import { useUser } from '@queries/auth.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 import {
@@ -22,31 +20,14 @@ import {
   CallForApplicationsAttachments,
   CallForApplicationsSignedDocument,
 } from './CallForApplicationsAttachments';
+import { CallForApplicationsChange } from './CallForApplicationsChange';
 import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
 import { PostApplications } from './PostApplications';
 import { PositionPrecision } from './ProfiledPositionBadge';
-import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
+import { callTargetsOf, TargetTags, targetsShownOf } from './TargetTags';
 
 type Call = FoundCallForApplicationsDto['call'];
-
-function LastUpdate(props: { lastUpdate: Call['lastUpdate'] }) {
-  const { formatDate } = useIntl();
-  const { user } = useUser();
-  const last = props.lastUpdate;
-  if (!last) return <FormattedMessage defaultMessage="Aucune" />;
-
-  return (
-    <FormattedMessage
-      defaultMessage="{date}{who, select, self { par vous} someone { par {name}} other {}}"
-      values={{
-        date: formatDate(last.at, { format: 'zonedDateShort' }),
-        name: last.by?.name,
-        who: whoWrote({ currentUserId: user?.id, writer: last.by }),
-      }}
-    />
-  );
-}
 
 function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto }) {
   const { call, period } = props.found;
@@ -75,10 +56,23 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
       </span>,
     ],
     [<FormattedMessage defaultMessage="Créé le" key="label" />, formatDateOnly(call.createdOn)],
-    [
-      <FormattedMessage defaultMessage="Dernière mise à jour" key="label" />,
-      <LastUpdate key="value" lastUpdate={call.lastUpdate} />,
-    ],
+    ...(call.published
+      ? [
+          [
+            <FormattedMessage defaultMessage="Appel publié le" key="label" />,
+            <CallForApplicationsChange change={call.published} key="value" />,
+          ] satisfies [ReactNode, ReactNode],
+        ]
+      : []),
+    // once published the publication stands for the updates before it
+    ...(call.lastUpdate || !call.published
+      ? [
+          [
+            <FormattedMessage defaultMessage="Dernière mise à jour" key="label" />,
+            <CallForApplicationsChange change={call.lastUpdate} key="value" />,
+          ] satisfies [ReactNode, ReactNode],
+        ]
+      : []),
   ];
 
   return (
@@ -161,6 +155,7 @@ function CallForApplicationsTargets(props: { call: Call }) {
   const [showsAll, setShowsAll] = useState(false);
   const items = callTargetsOf(call, { precisionsInBadges: false });
   const count = call.targetCourts.length + call.targetPositions.length;
+  const shown = targetsShownOf(call);
 
   return (
     <CallForApplicationsCard
@@ -173,8 +168,8 @@ function CallForApplicationsTargets(props: { call: Call }) {
       }
     >
       <div className="flex flex-col gap-4">
-        <TargetTags targets={showsAll ? items : items.slice(0, TARGETS_SHOWN)} />
-        {items.length > TARGETS_SHOWN && (
+        <TargetTags targets={showsAll ? items : items.slice(0, shown)} />
+        {items.length > shown && (
           <button
             aria-expanded={showsAll}
             className={`fr-link fr-link--sm fr-link--icon-right self-start ${showsAll ? 'fr-icon-arrow-up-s-line' : 'fr-icon-arrow-down-s-line'}`}
@@ -186,7 +181,7 @@ function CallForApplicationsTargets(props: { call: Call }) {
             ) : (
               <FormattedMessage
                 defaultMessage="{count, plural, one {Voir l'autre} other {Voir les # autres}}"
-                values={{ count: items.length - TARGETS_SHOWN }}
+                values={{ count: items.length - shown }}
               />
             )}
           </button>

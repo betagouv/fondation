@@ -15,6 +15,11 @@ function todayInParis() {
   return { day, month, year };
 }
 
+/** the day in Paris as the summaries of a document read it */
+function todayInFrench() {
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' }).format(new Date());
+}
+
 test.describe('Calls for applications E2E', () => {
   test('should list a general call for applications once created, dated today, unpublished and signed by its author', async ({
     agent,
@@ -59,6 +64,8 @@ test.describe('Calls for applications E2E', () => {
       id: created.id,
       lastUpdate: null,
       profiledPositions: [],
+      publication: null,
+      published: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -101,13 +108,18 @@ test.describe('Calls for applications E2E', () => {
     const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
 
     const courtsOf = (typeId: string) => data.targetCourtTypes.find(({ type }) => type.id === typeId)?.courts;
-    expect(courtsOf('COURT_OF_APPEAL')).toContainEqual({ ...jurisdictions['CA  LYON'], type: 'COURT_OF_APPEAL' });
+    expect(courtsOf('COURT_OF_APPEAL')).toContainEqual({
+      ...jurisdictions['CA  LYON'],
+      shortLabel: 'CA Lyon',
+      type: 'COURT_OF_APPEAL',
+    });
     expect(data.targetCourtTypes.flatMap(({ courts }) => courts)).not.toContainEqual(
       expect.objectContaining({ id: 'CC  PARIS' }),
     );
     expect(courtsOf('JUDICIAL_COURT')).toContainEqual({
       id: jurisdictions['TJ  GRASSE'].id,
       label: jurisdictions['TJ  GRASSE'].label,
+      shortLabel: 'TJ Grasse',
       type: 'JUDICIAL_COURT',
     });
   });
@@ -291,6 +303,24 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(data.items.map(({ id }) => id)).toContain(created.id);
     expect(data.years).toContain(2001);
+  });
+
+  test('should list the calls created the same day from the last one without a sort picked', async ({
+    agent,
+    expect,
+  }) => {
+    const body = { deadline: '2093-02-10', publishedOn: '2093-01-10', type: 'GENERAL' } as const;
+    const created: string[] = [];
+    for (let index = 0; index < 3; index++) {
+      const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
+      created.unshift(data.id);
+    }
+
+    const { data } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', years: ['2093'] },
+      throwOnError: true,
+    });
+    expect(data.items.slice(0, 3).map(({ id }) => id)).toEqual(created);
   });
 
   test('should note in the history of the call what an update did to each field', async ({ agent, expect }) => {
@@ -656,7 +686,10 @@ test.describe('Calls for applications E2E', () => {
     expect(found.call).toMatchObject({
       canGenerateDocument: false,
       deadline: { day: 15, month: 1, year: 2100 },
-      document: { status: { id: 'DRAFT', label: 'Brouillon' }, summary: 'Document en brouillon' },
+      document: {
+        status: { id: 'DRAFT', label: 'Brouillon' },
+        summary: `Document de l'appel en brouillon depuis le ${todayInFrench()}`,
+      },
     });
     const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
       path: { callId: created.id },
@@ -1655,7 +1688,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(found.call.document).toMatchObject({
       status: { id: 'SIGNED' },
-      summary: 'Document signé',
+      summary: `Document de l'appel signé le ${todayInFrench()}`,
     });
     const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
       path: { callId: created.id },
@@ -1672,6 +1705,51 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(validated).toMatchObject({ canEdit: true, status: { id: 'VALIDATED', label: 'Validé SG' } });
+  });
+
+  test('should publish a call once the president signed its document', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    const { data: signed } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(signed.call.publication).toEqual({
+      deadline: { day: 15, month: 1, year: 2100 },
+      publishedOn: { day: 1, month: 12, year: 2099 },
+    });
+
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call).toMatchObject({
+      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      document: {
+        status: { id: 'PUBLISHED', label: 'Publié' },
+        summary: `Document de l'appel publié le ${todayInFrench()}`,
+      },
+      publication: null,
+      published: { at: expect.any(String), by: { id: agent['@user']!.id } },
+      status: { id: 'PUBLISHED', label: 'Publié' },
+    });
+    expect(found.call.history[0]).toMatchObject({ action: 'PUBLISHED', changes: [] });
   });
 
   test('should let the SGA validate the document with its pdf then send it back to draft once the call changes', async ({

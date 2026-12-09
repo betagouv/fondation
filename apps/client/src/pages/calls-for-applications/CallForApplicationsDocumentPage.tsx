@@ -187,7 +187,7 @@ export function CallForApplicationsDocumentPage() {
             {data?.status.id === 'VALIDATED' && (
               <DocumentValidatedBanner kind="callForApplications" validation={data.trace.validated} />
             )}
-            {data?.status.id === 'SIGNED' && (
+            {(data?.status.id === 'SIGNED' || data?.status.id === 'PUBLISHED') && (
               <CallForApplicationsDocumentSignedBanner callId={callId} validation={data.trace.validated} />
             )}
             {data?.isOutdated && (

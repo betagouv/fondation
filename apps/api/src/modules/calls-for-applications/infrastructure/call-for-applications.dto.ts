@@ -38,6 +38,7 @@ export const callForApplicationsStatusSchema = z.object({
 export const targetCourtSchema = z.object({
   id: z.string(),
   label: z.string(),
+  shortLabel: z.string(),
   type: z.enum(TARGET_COURT_TYPES),
 });
 export const targetCourtTypeSchema = z.object({ id: z.enum(TARGET_COURT_TYPES), label: z.string() });
@@ -113,6 +114,9 @@ export const callForApplicationsSchema = z.object({
       precisionLabel: z.string(),
     }),
   ),
+  /** the dates the user checks before publishing the call (null until the president signed its document) */
+  publication: z.object({ deadline: dateOnlyJsonSchema, publishedOn: dateOnlyJsonSchema }).nullable(),
+  published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */
   guidelinesAdaptationCheckRequired: z.boolean(),
@@ -176,6 +180,11 @@ export class ListCallsForApplicationsDto extends createSortableDto(
         .transform(Number),
     ),
   }),
+) {}
+
+/** the dates the user checked before confirming: the call is refused if they changed since */
+export class PublishCallForApplicationsDto extends createZodDto(
+  z.object({ deadline: typedDateSchema, publishedOn: typedDateSchema }),
 ) {}
 
 export class CreatedCallForApplicationsDto extends createZodDto(z.object({ id: z.uuid() })) {}

@@ -18,10 +18,12 @@ import {
   canChange,
   canDelete,
   canListApplications,
+  canPublish,
   changeNeedsConfirmation,
   deletionRefusalOf,
   documentMetadataRequired,
   positionPrecisionLabelOf,
+  publicationOf,
   guidelinesAdaptationCheckRequired,
   sortedByHierarchy,
   sortedCourts,
@@ -35,7 +37,7 @@ import {
   callForApplicationsDocumentStatusOf,
   callForApplicationsDocumentSummaryOf,
   canGenerateDocument,
-  documentTraceOf,
+  documentStatusSinceOf,
 } from '../../domain/call-for-applications-document';
 import {
   type ChangedItem,
@@ -153,7 +155,7 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {
-      status: documentStatusOf(row.document.pdfId, attachments),
+      status: documentStatusOf(row.status, row.document.pdfId, attachments),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     guidelinesAdaptedPositions: sortedByHierarchy(
@@ -173,7 +175,7 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
   };
 }
 
-function validatedOnOf(change: { at: Date } | null): DateOnly | null {
+function dayOf(change: { at: Date } | null): DateOnly | null {
   return change && DateOnly.fromInstantInParis(change.at);
 }
 
@@ -187,22 +189,23 @@ export function callDtoOf(command: {
 }): z.infer<typeof callForApplicationsSchema> {
   const { call } = command;
   const lastUpdate = lastUpdateOf(command.changes);
-  const deletable = { ...call, documentStatus: call.document?.status ?? null };
+  const published = publicationOf(command.changes);
+  const withDocumentStatus = { ...call, documentStatus: call.document?.status ?? null };
   return {
     canChange: canChange(call, command.actor),
-    canDelete: canDelete(deletable, command.actor),
+    canDelete: canDelete(withDocumentStatus, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     canListApplications: canListApplications(call),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),
     deadline: call.deadline?.toJson() ?? null,
-    deletionRefusal: deletionRefusalOf(deletable, command.actor),
+    deletionRefusal: deletionRefusalOf(withDocumentStatus, command.actor),
     document: call.document && {
       status: callForApplicationsDocumentStatusOf(call.document.status),
       summary: callForApplicationsDocumentSummaryOf(
         call.document.status,
-        validatedOnOf(documentTraceOf(command.changes).validated),
+        dayOf(documentStatusSinceOf(call.document.status, command.changes)),
       ),
       typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isDocumentEdited }),
     },
@@ -235,6 +238,13 @@ export function callDtoOf(command: {
       precision,
       precisionLabel: positionPrecisionLabelOf(position),
     })),
+    publication: canPublish(withDocumentStatus)
+      ? {
+          deadline: withDocumentStatus.deadline.toJson(),
+          publishedOn: withDocumentStatus.publishedOn.toJson(),
+        }
+      : null,
+    published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: call.publishedOn?.toJson() ?? null,
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),
     status: callForApplicationsStatusOf(call.status),

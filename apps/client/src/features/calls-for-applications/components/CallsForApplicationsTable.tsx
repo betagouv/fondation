@@ -21,22 +21,18 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsChange } from './CallForApplicationsChange';
 import { CallForApplicationsDocumentIcon } from './CallForApplicationsDocumentIcon';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
-import { callTargetsOf, TARGETS_SHOWN, TargetTags } from './TargetTags';
+import { callTargetsOf, TargetTags, targetsShownOf } from './TargetTags';
 
 const h = createColumnHelper<CallForApplications>();
 
 function CallTargetsCell(props: { call: CallForApplications }) {
   const targets = callTargetsOf(props.call, { precisionsInBadges: true });
+  const shown = targetsShownOf(props.call);
 
-  return (
-    <TargetTags
-      more={Math.max(targets.length - TARGETS_SHOWN, 0)}
-      small
-      targets={targets.slice(0, TARGETS_SHOWN)}
-    />
-  );
+  return <TargetTags others={targets.slice(shown)} small targets={targets.slice(0, shown)} />;
 }
 
 type FilterValues = { id: string; label: string }[];
@@ -135,10 +131,20 @@ function useCallsForApplicationsColumns(props: {
       }),
       h.accessor('status', {
         cell: ({ getValue, row }) => (
-          // a div since the tooltip of the icon renders one
-          <div className="flex items-center gap-1.5">
-            <CallForApplicationsStatusBadge status={getValue()} />
-            <CallForApplicationsDocumentIcon document={row.original.document} />
+          // divs since the tooltip of the icon renders one
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <CallForApplicationsStatusBadge status={getValue()} />
+              <CallForApplicationsDocumentIcon document={row.original.document} />
+            </div>
+            {row.original.published && (
+              <span className="text-xs leading-4.5 text-(--text-mention-grey)">
+                <FormattedMessage
+                  defaultMessage="Appel publié le {change}"
+                  values={{ change: <CallForApplicationsChange change={row.original.published} /> }}
+                />
+              </span>
+            )}
           </div>
         ),
         header: formatMessage({ defaultMessage: 'Statut' }),
@@ -173,8 +179,7 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
   'type',
 ] satisfies NonNullable<CallsForApplicationsSorting[number]>['id'][]);
-/** the order of the spec, which the API keeps without a column picked */
-const DEFAULT_SORTING: CallsForApplicationsSorting = [];
+const DEFAULT_SORTING: CallsForApplicationsSorting = [{ desc: true, id: 'createdOn' }];
 const KNOWN_STATUSES: Record<CallForApplicationsStatus, true> = { PUBLISHED: true, UNPUBLISHED: true };
 const KNOWN_TYPES: Record<CallForApplicationsType, true> = { CCASS: true, GENERAL: true, SPECIFIC: true };
 const NO_VALUES: FilterValues = [];
