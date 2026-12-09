@@ -4012,12 +4012,19 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
+     * a general call splits the heads of the courts of appeal from those of the other courts, any other call has one group
      */
-    items: Array<{
-        activeApplicationCount: number;
-        id: string;
+    groups: Array<{
+        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
+        /**
+         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court or a position removed from the call)
+         */
+        posts: Array<{
+            activeApplicationCount: number;
+            id: string;
+            label: string;
+        }>;
     }>;
 };
 

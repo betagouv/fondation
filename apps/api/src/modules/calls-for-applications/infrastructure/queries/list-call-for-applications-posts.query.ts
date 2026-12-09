@@ -9,7 +9,7 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
 import { stateOf } from '../../domain/listed-application';
-import { callPostsOf } from '../../domain/targeted-posts';
+import { CALL_POST_GROUPS, callPostGroupsOf } from '../../domain/targeted-posts';
 
 const COURT_SELECT = {
   codejur: true,
@@ -76,7 +76,7 @@ export class ListCallForApplicationsPostsQuery {
     const appliedPositions = new Set(applications.flatMap(({ position }) => position ?? []));
 
     return {
-      items: callPostsOf(
+      groups: callPostGroupsOf(
         {
           guidelinesAdaptedPositions: call.targetPositions
             .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -104,24 +104,38 @@ export class ListCallForApplicationsPostsQuery {
   }
 }
 
-/** the options of a selector: every post of the call, unpaginated */
+/** the options of the selectors, one per group: every post of the call, unpaginated */
 export class ListedCallForApplicationsPostsDto extends createZodDto(
   z.object({
-    items: z
+    groups: z
       .array(
         z.object({
-          /** a withdrawn or closed application excluded: the list of the post still shows it */
-          activeApplicationCount: z.number().int(),
-          /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
-          id: z.string(),
-          /** as displayed: « Président – Tribunal judiciaire de Grasse » for the head of a court, or a position */
+          id: z.enum(CALL_POST_GROUPS),
+          /** the label of its selector: « Premier président de cour d'appel », or « Poste » for the only group */
           label: z.string(),
+          posts: z
+            .array(
+              z.object({
+                /** a withdrawn or closed application excluded: the list of the post still shows it */
+                activeApplicationCount: z.number().int(),
+                /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
+                id: z.string(),
+                /** as displayed: « Président – Tribunal judiciaire de Grasse » for the head of a court, or a position */
+                label: z.string(),
+              }),
+            )
+            .meta({
+              description:
+                'the posts with an active application first, then the others; each part lists the posts the call ' +
+                'targets, then those it no longer targets that received applications (a court closed since, a ' +
+                'court or a position removed from the call)',
+            }),
         }),
       )
       .meta({
         description:
-          'the posts the call targets, then those it no longer targets that received applications (a court closed ' +
-          'since, a court or a position removed from the call)',
+          'a general call splits the heads of the courts of appeal from those of the other courts, any other call has ' +
+          'one group',
       }),
   }),
 ) {}

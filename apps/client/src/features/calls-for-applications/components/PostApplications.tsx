@@ -12,6 +12,7 @@ import {
 import { LoadFailure } from '@/shared/ui/load-failure';
 import {
   type CallForApplicationsPost,
+  type CallForApplicationsPostGroup,
   useCallForApplicationsPostsQuery,
 } from '@queries/calls-for-applications.queries';
 
@@ -19,21 +20,21 @@ import { ApplicationSidePanel } from './ApplicationSidePanel';
 import { PostApplicationsTable } from './PostApplicationsTable';
 
 function PostSelector(props: {
+  group: CallForApplicationsPostGroup;
   onChange: (post: CallForApplicationsPost | null) => void;
-  posts: CallForApplicationsPost[];
   selected: CallForApplicationsPost | null;
 }) {
   const { formatMessage } = useIntl();
 
   return (
     <ComboboxRoot
-      items={props.posts}
+      items={props.group.posts}
       itemToStringLabel={(post) => post.label}
       onValueChange={props.onChange}
       value={props.selected}
     >
       <ComboboxInput
-        label={formatMessage({ defaultMessage: 'Poste' })}
+        label={props.group.label}
         placeholder={formatMessage({ defaultMessage: 'Rechercher un poste' })}
       />
       <ComboboxContent>
@@ -58,12 +59,16 @@ function PostSelector(props: {
   );
 }
 
-/** the applications received for one post of the call, chosen among its posts when it has more than one */
+/**
+ * the applications received for one post of the call, chosen among its posts when it has more than one: one selector
+ * per group of posts, choosing in one empties the others
+ */
 export function PostApplications(props: { callId: string }) {
   const { data, isError, isFetching, refetch } = useCallForApplicationsPostsQuery(props.callId);
   const [postId, setPostId] = useQueryState('poste', parseAsString);
   const [applicationId, setApplicationId] = useQueryState('candidature', parseAsString);
-  const posts = data?.items ?? [];
+  const groups = (data?.groups ?? []).filter((group) => group.posts.length > 0);
+  const posts = groups.flatMap((group) => group.posts);
   // an address can name a post the call no longer has: nothing is chosen then
   const selected = posts.length === 1 ? posts[0]! : (posts.find((post) => post.id === postId) ?? null);
 
@@ -82,16 +87,20 @@ export function PostApplications(props: { callId: string }) {
   return (
     <div className="flex flex-col gap-4">
       {posts.length > 1 && (
-        <div className="max-w-xl">
-          <PostSelector
-            onChange={(post) => {
-              void setPostId(post?.id ?? null);
-              // the application opened belongs to the post left
-              void setApplicationId(null);
-            }}
-            posts={posts}
-            selected={selected}
-          />
+        <div className="flex flex-wrap gap-4">
+          {groups.map((group) => (
+            <div className="w-xl max-w-full" key={group.id}>
+              <PostSelector
+                group={group}
+                onChange={(post) => {
+                  void setPostId(post?.id ?? null);
+                  // the application opened belongs to the post left
+                  void setApplicationId(null);
+                }}
+                selected={selected && group.posts.includes(selected) ? selected : null}
+              />
+            </div>
+          ))}
         </div>
       )}
       {selected ? (

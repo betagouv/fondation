@@ -9,7 +9,7 @@ import {
   targetPickOf,
   targetPositionOf,
 } from './call-for-applications';
-import { headFunctionOf } from './call-for-applications-posts';
+import { HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 
 export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 
@@ -67,12 +67,36 @@ function headPostOf(head: { function: { label: string }; id: string; label: stri
   return { id: head.id, label: `${head.function.label} – ${head.label}` };
 }
 
+export const CALL_POST_GROUPS = ['ALL', ...HEAD_FUNCTIONS] as const;
+export type CallPostGroup = (typeof CALL_POST_GROUPS)[number];
+
+const CALL_POST_GROUP_LABELS = {
+  ALL: 'Poste',
+  FIRST_PRESIDENT: "Premier président de cour d'appel",
+  PRESIDENT: 'Président de tribunal',
+} as const satisfies Record<CallPostGroup, string>;
+
+type CallPost = { activeApplicationCount: number; id: string; label: string };
+
+/** the posts with an active application first, each part in its own order */
+function appliedFirst(posts: readonly CallPost[]): CallPost[] {
+  return [
+    ...posts.filter(({ activeApplicationCount }) => activeApplicationCount > 0),
+    ...posts.filter(({ activeApplicationCount }) => activeApplicationCount === 0),
+  ];
+}
+
 /**
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
- * applications (a court closed since, a court or a position removed from the call). A position of the Cour de
- * cassation keeps its own label
+ * applications (a court closed since, a court or a position removed from the call), the posts with an active
+ * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
+ * call keeps one group. A position of the Cour de cassation keeps its own label
  */
-export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], applied: AppliedPosts) {
+export function callPostGroupsOf(
+  call: TargetingCall,
+  openCourts: readonly LolfiCourt[],
+  applied: AppliedPosts,
+) {
   const targeted = targetedPostsOf(call, openCourts);
   const targetedIds = new Set([...targeted.courts, ...targeted.positions].map(({ id }) => id));
   const counts = new Map<string, number>([
@@ -81,13 +105,29 @@ export function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt
     ),
     ...applied.positions.map(({ activeApplicationCount, id }) => [id, activeApplicationCount] as const),
   ]);
+  const counted = (post: { id: string; label: string }) => ({
+    activeApplicationCount: counts.get(post.id) ?? 0,
+    ...post,
+  });
   const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
   const untargetedPositions = applied.positions.map(({ id }) => id).filter((id) => !targetedIds.has(id));
+  const heads = [...targeted.courts, ...sortedCourts(untargetedCourts).map(headOf)];
+  const groupOf = (id: CallPostGroup, posts: readonly { id: string; label: string }[]) => ({
+    id,
+    label: CALL_POST_GROUP_LABELS[id],
+    posts: appliedFirst(posts.map(counted)),
+  });
 
+  if (call.type === 'GENERAL') {
+    return HEAD_FUNCTIONS.map((head) =>
+      groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
+    );
+  }
   return [
-    ...targeted.courts.map(headPostOf),
-    ...sortedCourts(untargetedCourts).map((court) => headPostOf(headOf(court))),
-    ...targeted.positions.map(({ id, label }) => ({ id, label })),
-    ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
-  ].map((post) => ({ activeApplicationCount: counts.get(post.id) ?? 0, ...post }));
+    groupOf('ALL', [
+      ...heads.map(headPostOf),
+      ...targeted.positions.map(({ id, label }) => ({ id, label })),
+      ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
+    ]),
+  ];
 }

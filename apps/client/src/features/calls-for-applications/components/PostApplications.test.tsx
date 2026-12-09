@@ -23,7 +23,8 @@ class NoopObserver {
 }
 vi.stubGlobal('IntersectionObserver', NoopObserver);
 
-type Post = ListedCallForApplicationsPostsDto['items'][number];
+type Group = ListedCallForApplicationsPostsDto['groups'][number];
+type Post = Group['posts'][number];
 type Application = ListedApplicationsDto['items'][number];
 
 const GRASSE: Post = {
@@ -48,10 +49,24 @@ const ACTIVE: Application = {
   withdrawnOn: null,
 };
 
-function posts(items: Post[]) {
+const AGEN: Post = {
+  activeApplicationCount: 1,
+  id: 'CA  AGEN',
+  label: "Premier président – Cour d'appel d'Agen",
+};
+
+function onlyGroup(posts: Post[]): Group[] {
+  return [{ id: 'ALL', label: 'Poste', posts }];
+}
+
+function groups(items: Group[]) {
   return vi
     .spyOn($api.callsForApplications, 'listCallForApplicationsPosts')
-    .mockResolvedValue({ data: { items } satisfies ListedCallForApplicationsPostsDto } as never);
+    .mockResolvedValue({ data: { groups: items } satisfies ListedCallForApplicationsPostsDto } as never);
+}
+
+function posts(items: Post[]) {
+  return groups(onlyGroup(items));
 }
 
 function applications(items: Application[]) {
@@ -148,7 +163,7 @@ describe('PostApplications', () => {
     expect(await screen.findByText("Les postes de l'appel n'ont pas pu être chargés")).toBeInTheDocument();
     expect(list).not.toHaveBeenCalled();
 
-    load.mockResolvedValue({ data: { items: [NICE, GRASSE] } } as never);
+    load.mockResolvedValue({ data: { groups: onlyGroup([NICE, GRASSE]) } } as never);
     await user.click(screen.getByRole('button', { name: 'Réessayer' }));
 
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
@@ -198,6 +213,28 @@ describe('PostApplications', () => {
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({ query: expect.objectContaining({ postId: 'TJ  GRASSE' }) }),
     );
+  });
+
+  it('offers one selector per group of posts and empties the others once a post is chosen in one', async () => {
+    groups([
+      { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN] },
+      { id: 'PRESIDENT', label: 'Président de tribunal', posts: [GRASSE, NICE] },
+    ]);
+    applications([ACTIVE]);
+    renderPostApplications('?poste=CA++AGEN');
+    const user = userEvent.setup();
+    const firstPresidents = await screen.findByRole('combobox', {
+      name: "Premier président de cour d'appel",
+    });
+    expect(firstPresidents).toHaveValue("Premier président – Cour d'appel d'Agen");
+
+    await user.type(screen.getByRole('combobox', { name: 'Président de tribunal' }), 'Grasse');
+    await user.click(await screen.findByRole('option', { name: /Tribunal judiciaire de Grasse/ }));
+
+    expect(screen.getByRole('combobox', { name: 'Président de tribunal' })).toHaveValue(
+      'Président – Tribunal judiciaire de Grasse',
+    );
+    expect(firstPresidents).toHaveValue('');
   });
 
   it('lists the applications of the only post of the call without a selector', async () => {
