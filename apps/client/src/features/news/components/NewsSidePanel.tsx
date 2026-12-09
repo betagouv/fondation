@@ -1,6 +1,9 @@
+import Button from '@codegouvfr/react-dsfr/Button';
+import { useCallback, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useNewsPanel } from '../context/news-panel.context';
+import { useLoadMoreOnScroll } from '@/shared/hooks/useLoadMoreOnScroll';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { SidePanel } from '@/shared/ui/side-panel';
 import { dateOnlyToIso } from '@/utils/date-only.util';
@@ -36,11 +39,26 @@ function NewsEditions(props: { isOpen: boolean }) {
   const {
     data: editions,
     error,
+    fetchNextPage,
+    hasNextPage,
     isFetching,
+    isFetchingNextPage,
     refetch,
   } = useInfiniteNewsEditionsQuery({
     enabled: props.isOpen,
   });
+  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage });
+
+  // the button would otherwise keep the focus below the editions it adds, or lose it with the last page
+  const [firstShownMoreIndex, setFirstShownMoreIndex] = useState<number>();
+  const showMore = async (shownCount: number) => {
+    const result = await fetchNextPage();
+    if (result.isSuccess) setFirstShownMoreIndex(shownCount);
+  };
+  const focusFirstShownMore = useCallback((title: HTMLHeadingElement | null) => {
+    title?.focus();
+    setFirstShownMoreIndex(undefined);
+  }, []);
 
   if (!editions) {
     if (!error) return null;
@@ -63,9 +81,25 @@ function NewsEditions(props: { isOpen: boolean }) {
 
   return (
     <div className="flex flex-col gap-12">
-      {editions.map((edition) => (
-        <NewsEdition edition={edition} key={dateOnlyToIso(edition.publishedOn)} />
+      {editions.map((edition, index) => (
+        <NewsEdition
+          edition={edition}
+          key={dateOnlyToIso(edition.publishedOn)}
+          titleRef={index === firstShownMoreIndex ? focusFirstShownMore : undefined}
+        />
       ))}
+      {hasNextPage && (
+        <div className="flex justify-center" ref={loadMoreOnScroll}>
+          {/* an explicit control for assistive technologies, which do not always scroll */}
+          <Button
+            disabled={isFetchingNextPage}
+            onClick={() => void showMore(editions.length)}
+            priority="secondary"
+          >
+            <FormattedMessage defaultMessage="Voir les éditions précédentes" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

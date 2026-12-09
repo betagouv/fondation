@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Link } from 'react-router';
 
@@ -9,13 +9,13 @@ import type { ListedNewsEdition } from '@queries/news.queries';
 
 import { NewsText } from './NewsText';
 
-export function NewsEdition(props: { edition: ListedNewsEdition }) {
+export function NewsEdition(props: { edition: ListedNewsEdition; titleRef?: Ref<HTMLHeadingElement> }) {
   const titleId = useId();
 
   return (
     <article aria-labelledby={titleId} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h3 className="fr-h4 fr-mb-0" id={titleId}>
+        <h3 className="fr-h4 fr-mb-0" id={titleId} ref={props.titleRef} tabIndex={-1}>
           <FormattedMessage
             defaultMessage="Les nouveautés du {date}"
             values={{ date: formatLongDateOnly(props.edition.publishedOn) }}

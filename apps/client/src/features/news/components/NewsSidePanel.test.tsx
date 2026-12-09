@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -14,6 +14,28 @@ import { authKeys } from '@queries/auth.queries';
 
 import { NewsHeaderButton } from './NewsHeaderButton';
 import { NewsSidePanel } from './NewsSidePanel';
+
+// jsdom implements no IntersectionObserver: the test reports the end of the list in view itself
+const endOfListObservers: IntersectionObserverCallback[] = [];
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    constructor(callback: IntersectionObserverCallback) {
+      endOfListObservers.push(callback);
+    }
+    disconnect() {}
+    observe() {}
+  },
+);
+
+function scrollToEndOfList() {
+  act(() =>
+    endOfListObservers.at(-1)?.(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    ),
+  );
+}
 
 const FIRST_PAGE: ListedNewsEditionsDto = {
   currentPageIndex: 1,
@@ -66,6 +88,32 @@ const FIRST_PAGE: ListedNewsEditionsDto = {
     },
   ],
   totalCount: 2,
+};
+
+const FIRST_OF_TWO_PAGES: ListedNewsEditionsDto = { ...FIRST_PAGE, nextPageIndex: 2, totalCount: 3 };
+
+const LAST_PAGE: ListedNewsEditionsDto = {
+  currentPageIndex: 2,
+  items: [
+    {
+      publishedOn: { day: 4, month: 11, year: 2026 },
+      sections: [
+        {
+          category: { id: 'FIX', label: 'Corrections' },
+          news: [
+            {
+              help: false,
+              id: 'FON-910',
+              route: null,
+              screenshot: null,
+              text: 'Les comptes rendus s’impriment à nouveau en entier.',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  totalCount: 3,
 };
 
 function newsEditions(...pages: ListedNewsEditionsDto[]) {
@@ -148,6 +196,33 @@ describe('NewsSidePanel', () => {
 
     // the closed panel stays in the page, inert, to slide out
     expect(panel).toHaveAttribute('inert');
+  });
+
+  it('loads the earlier editions once the end of the list comes into view, until the last page', async () => {
+    const list = newsEditions(FIRST_OF_TWO_PAGES, LAST_PAGE);
+    const panel = await openPanel();
+    await within(panel).findByRole('article', { name: 'Les nouveautés du 18 novembre 2026' });
+
+    scrollToEndOfList();
+
+    expect(
+      await within(panel).findByRole('article', { name: 'Les nouveautés du 4 novembre 2026' }),
+    ).toBeVisible();
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ query: { limit: 5, page: 2 } }));
+    expect(within(panel).queryByRole('button', { name: 'Voir les éditions précédentes' })).toBeNull();
+  });
+
+  it('loads the earlier editions from a button, then moves the focus to the first of them', async () => {
+    newsEditions(FIRST_OF_TWO_PAGES, LAST_PAGE);
+    const panel = await openPanel();
+
+    await userEvent.click(
+      await within(panel).findByRole('button', { name: 'Voir les éditions précédentes' }),
+    );
+
+    expect(
+      await within(panel).findByRole('heading', { name: 'Les nouveautés du 4 novembre 2026' }),
+    ).toHaveFocus();
   });
 
   it('says when no news has been published yet', async () => {
