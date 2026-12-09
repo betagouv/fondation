@@ -30,6 +30,8 @@ export function periodStart(period: ActionLogPeriod, now: Date): Date {
 }
 
 /** A line is kept a year, the longest period one can read */
+export const ACTION_LOG_RETENTION: ActionLogPeriod = 'LAST_YEAR';
+
 export function purgedBefore(now: Date): Date {
-  return periodStart('LAST_YEAR', now);
+  return periodStart(ACTION_LOG_RETENTION, now);
 }

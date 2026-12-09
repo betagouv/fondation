@@ -56,6 +56,7 @@ function stubFilters() {
         { id: 'LAST_YEAR', label: '1 an' },
       ],
       persons: [JEAN, SOPHIE],
+      retention: { id: 'LAST_YEAR', label: '1 an' },
       sessions: [],
     } satisfies ListedActionLogFiltersDto,
   } as never);
@@ -114,13 +115,15 @@ describe('AdminActionLogPage', () => {
     );
   });
 
-  it('tells from when the log holds the actions', async () => {
+  it('tells how long the log keeps an action and from when it holds them', async () => {
     stubFilters();
     vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
     renderPage();
 
     expect(
-      await screen.findByText(/^Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/),
+      await screen.findByText(
+        /^Chaque action est conservée 1 an : celles qui ont dépassé cette durée sont supprimées chaque nuit\. Le journal remonte au .+ : les actions plus anciennes n'y figurent pas\.$/,
+      ),
     ).toBeInTheDocument();
   });
 

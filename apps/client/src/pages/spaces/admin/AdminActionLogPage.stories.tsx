@@ -91,6 +91,7 @@ const FILTERS: ListedActionLogFiltersDto = {
     { id: 'LAST_YEAR', label: '1 an' },
   ],
   persons: [ADMIN, MEMBER, SECRETARY],
+  retention: { id: 'LAST_YEAR', label: '1 an' },
   sessions: [SESSION, { id: DELETED_SESSION.id, label: `${DELETED_SESSION.label} (supprimée)` }],
 };
 

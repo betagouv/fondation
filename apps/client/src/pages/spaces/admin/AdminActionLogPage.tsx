@@ -230,12 +230,21 @@ export function AdminActionLogPage() {
                 <FormattedMessage defaultMessage="Journal des actions" />
                 {data && <DataTableCount loaded={lines.length} total={data.totalCount} />}
               </h1>
-              {options?.oldestAt && (
+              {options && (
                 <p className="fr-text--sm fr-mb-0">
                   <FormattedMessage
-                    defaultMessage="Le journal remonte au {date} : les actions plus anciennes n'y figurent pas."
-                    values={{ date: formatDate(options.oldestAt, { format: 'zonedDateShort' }) }}
+                    defaultMessage="Chaque action est conservée {retention} : celles qui ont dépassé cette durée sont supprimées chaque nuit."
+                    values={{ retention: options.retention.label }}
                   />
+                  {options.oldestAt && (
+                    <>
+                      {' '}
+                      <FormattedMessage
+                        defaultMessage="Le journal remonte au {date} : les actions plus anciennes n'y figurent pas."
+                        values={{ date: formatDate(options.oldestAt, { format: 'zonedDateShort' }) }}
+                      />
+                    </>
+                  )}
                 </p>
               )}
             </div>
