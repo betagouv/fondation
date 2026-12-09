@@ -89,7 +89,8 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
  * applications (a court closed since, a court or a position removed from the call), the posts with an active
  * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
- * call keeps one group; a group without any post is left out. A position of the Cour de cassation keeps its own label
+ * call keeps one group; a group without any post is left out. A position of the Cour de cassation keeps its own label.
+ * A general call lists no position: a call that received applications keeps its type (FON-941)
  */
 export function callPostGroupsOf(
   call: TargetingCall,

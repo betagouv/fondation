@@ -128,7 +128,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
               description:
                 'the posts with an active application first, then the others; each part lists the posts the call ' +
                 'targets, then those it no longer targets that received applications (a court closed since, a ' +
-                'court or a position removed from the call)',
+                'court removed from the call, or a position removed from a call of the Cour de cassation)',
             }),
         }),
       )
