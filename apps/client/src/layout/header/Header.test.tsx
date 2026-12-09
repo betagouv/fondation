@@ -1,26 +1,38 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { generatePath, MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ArchivedSessionContext } from '@/shared/context/archived-session';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
 import { authKeys } from '@queries/auth.queries';
 import { sessionKeys } from '@queries/nomination-sessions.queries';
 
 import { AppHeader } from './Header';
 
-function renderHeader(pathname: string) {
+const SG_USER = {
+  displayedRole: { label: 'Secrétaire générale adjointe' },
+  firstName: 'Sophie',
+  id: 'sg-1',
+  lastName: 'Bernard',
+  role: 'ADJOINT_SECRETAIRE_GENERAL',
+};
+
+const MEMBER_USER = {
+  displayedRole: { label: 'Membre commun' },
+  firstName: 'Nadia',
+  id: 'member-1',
+  lastName: 'Lemoine',
+  role: 'MEMBRE_COMMUN',
+};
+
+function renderHeader(pathname: string, user: object = SG_USER) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(authKeys.introspectSession(), {
-    displayedRole: { label: 'Secrétaire générale adjointe' },
-    firstName: 'Sophie',
-    id: 'sg-1',
-    lastName: 'Bernard',
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
-  });
+  client.setQueryData(authKeys.introspectSession(), user);
   client.setQueryData(sessionKeys.countUsersNewSessions(), { count: 0 });
 
   return render(
@@ -38,6 +50,7 @@ function renderHeader(pathname: string) {
 
 afterEach(() => {
   sessionStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe('AppHeader', () => {
@@ -59,5 +72,25 @@ describe('AppHeader', () => {
     renderHeader(pathname);
 
     expect(screen.getByRole('link', { name: 'Gérer les membres' })).toBeInTheDocument();
+  });
+
+  it.each([
+    [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    [ROUTE_PATHS.SG.DASHBOARD, SG_USER],
+  ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {
+    vi.spyOn($api.news, 'listNewsEditions').mockResolvedValue({
+      data: { currentPageIndex: 1, items: [], totalCount: 0 },
+    } as never);
+    renderHeader(pathname, user);
+    const [panel, ...others] = screen.getAllByRole('dialog', { hidden: true, name: 'Nouveautés' });
+    expect(others).toEqual([]);
+
+    // react-dsfr renders the quick access items twice: in the header and in the mobile menu
+    for (const button of screen.getAllByRole('button', { name: 'Nouveautés' })) {
+      expect(button).toHaveAttribute('aria-controls', panel!.id);
+      await userEvent.click(button);
+      expect(panel).not.toHaveAttribute('inert');
+      await userEvent.click(within(panel!).getByRole('button', { name: 'Fermer' }));
+    }
   });
 });

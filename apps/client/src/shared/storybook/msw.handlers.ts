@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   CreatedSummaryDto,
   DetailedNominationFileAttachmentDto,
@@ -8,6 +9,7 @@ import type {
   DetailedUserResponseDto,
   GeneratedSummaryAttachmentPublicUrlDto,
   GetObservationFileUrlResponseDto,
+  ListedNewsEditionsDto,
 } from '@api/types';
 
 const noContent = () => new HttpResponse(null, { status: 204 });
@@ -116,4 +118,79 @@ export const sidePanelHandlers = [
         url: FILE_URL,
       }),
   ),
+];
+
+/** a capture served by Storybook from .storybook/public */
+const NEWS_SCREENSHOT_URL = '/news-screenshot.png';
+
+const NEWS_EDITIONS: ListedNewsEditionsDto = {
+  currentPageIndex: 1,
+  items: [
+    {
+      publishedOn: { day: 1, month: 12, year: 2026 },
+      sections: [
+        {
+          category: { id: 'FEATURE', label: 'Nouvelles fonctionnalités' },
+          news: [
+            {
+              help: true,
+              id: 'FON-950',
+              route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+              screenshot: {
+                alt: 'La recherche d’un magistrat, ouverte depuis le header',
+                url: NEWS_SCREENSHOT_URL,
+              },
+              text: 'Vous pouvez désormais **rechercher un magistrat** par son nom depuis le header. Sa fiche rassemble ses dossiers et ses observations. 🔎',
+            },
+          ],
+        },
+        {
+          category: { id: 'IMPROVEMENT', label: 'Améliorations' },
+          news: [
+            {
+              help: false,
+              id: 'FON-951',
+              route: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS,
+              screenshot: null,
+              text: 'Les sessions archivées se trient par date de séance.',
+            },
+          ],
+        },
+        {
+          category: { id: 'FIX', label: 'Corrections' },
+          news: [
+            {
+              help: false,
+              id: 'FON-952',
+              route: null,
+              screenshot: null,
+              text: 'Le tri des dossiers suit à nouveau l’**ordre protocolaire**, accents compris.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      publishedOn: { day: 18, month: 11, year: 2026 },
+      sections: [
+        {
+          category: { id: 'IMPROVEMENT', label: 'Améliorations' },
+          news: [
+            {
+              help: true,
+              id: 'FON-930',
+              route: null,
+              screenshot: null,
+              text: 'Les pièces jointes d’un dossier s’ouvrent dans un nouvel onglet.',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  totalCount: 2,
+};
+
+export const newsHandlers = [
+  http.get('*/api/news/v1', () => HttpResponse.json<ListedNewsEditionsDto>(NEWS_EDITIONS)),
 ];
