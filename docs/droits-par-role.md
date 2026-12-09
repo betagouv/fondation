@@ -470,6 +470,12 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Rédiger une page d'aide                              | `PUT /help/v1/pages/:page/content`      | —                            | —                   | ✓              | —       |
 | Ajouter des captures ou des vidéos à une page d'aide | `POST /help/v1/pages/:page/screenshots` | —                            | —                   | ✓              | —       |
 
+### Nouveautés
+
+| Action                                        | Endpoint       | Membre | Secrétariat général | Administrateur | Journal |
+| --------------------------------------------- | -------------- | ------ | ------------------- | -------------- | ------- |
+| Lire les éditions de nouveautés de son espace | `GET /news/v1` | ✓      | ✓                   | ✓              | —       |
+
 ### Administration
 
 | Action                            | Endpoint                                                          | Membre | Secrétariat général | Administrateur        | Journal                           |

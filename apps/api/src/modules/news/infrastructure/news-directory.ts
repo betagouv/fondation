@@ -1,12 +1,15 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { Injectable, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
 import { type News, newsSchema } from '../domain/news';
 
 const NEWS_FILE = /^(FON-\d+(?:-\d+)?)\.json$/;
+
+/** the directory of the news files, which the e2e point at their fixtures */
+export const NEWS_PATH = Symbol();
 
 export class InvalidNewsFiles extends Error {}
 
@@ -18,13 +21,15 @@ export class NewsDirectory implements OnModuleInit {
 
   #news: ReadonlyMap<string, News> = new Map();
 
+  constructor(@Inject(NEWS_PATH) private readonly path: string) {}
+
   /** keyed by the file name without its extension, such as FON-891 */
   get news(): ReadonlyMap<string, News> {
     return this.#news;
   }
 
   async onModuleInit(): Promise<void> {
-    this.#news = await NewsDirectory.read(NewsDirectory.PATH);
+    this.#news = await NewsDirectory.read(this.path);
   }
 
   /** @throws InvalidNewsFiles listing every faulty file at once */

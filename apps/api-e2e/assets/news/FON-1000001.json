@@ -1,0 +1,7 @@
+{
+  "audiences": ["MEMBRE"],
+  "category": "FEATURE",
+  "help": true,
+  "route": "/aide/manuel",
+  "text": "Vous pouvez désormais **lire le manuel** depuis le centre d'aide."
+}

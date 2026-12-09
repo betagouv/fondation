@@ -8,8 +8,8 @@ date: 2026-12-09
 ## En une phrase
 
 Chaque nouveauté annoncée aux utilisateurs est un fichier écrit dans la PR qui livre le changement ;
-le déploiement l'enregistre comme publiée, et une édition regroupe les nouveautés publiées par un même
-déploiement.
+le déploiement l'enregistre comme publiée, et une édition regroupe les nouveautés publiées un même
+jour.
 
 ## Contexte
 

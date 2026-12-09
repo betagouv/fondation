@@ -34,6 +34,14 @@ async function truncate() {
     truncate "nominations_context"."call_for_applications" cascade;
     truncate "nominations_context"."call_for_applications_recipient";
     truncate "nominations_context"."news_publications";
+    -- the files of assets/news, published at fixed dates: two news of a same day of Paris, one later, one whose
+    -- file left the build. FON-1000004 is never published
+    insert into "nominations_context"."news_publications" ("news_id", "published_at", "tag")
+    values
+      ('FON-1000001', '2026-03-02T08:00:00', 'e2e'),
+      ('FON-1000002', '2026-03-02T16:00:00', 'e2e'),
+      ('FON-1000003', '2026-04-10T08:00:00', 'e2e'),
+      ('FON-1000099', '2026-05-20T08:00:00', 'e2e');
 
     truncate "reports_context"."reports" cascade;
   

@@ -4,7 +4,7 @@ import { readdir } from 'node:fs/promises';
 import pg from 'pg';
 
 // Publishes the news of a deployment: each file of the directory not published yet gets the date of this run and
-// the deployed tag, and the news of one run form an edition. A published file keeps its first date and tag, so a
+// the deployed tag; the news of a day of Paris form an edition. A published file keeps its first date and tag, so a
 // second run publishes nothing. Its text stays in the file, which the API reads.
 // Usage: node publish-news.mjs <directory> <tag>, with DATABASE_URL set
 

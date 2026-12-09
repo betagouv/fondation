@@ -1,5 +1,5 @@
 /// A file of apps/api/news published by a deployment (apps/api/scripts/publish-news.mjs); its text stays in the file.
-/// The news one run publishes share their publishedAt: they form an edition
+/// The news one run publishes share their publishedAt; the news of a day of Paris form an edition
 model NewsPublication {
   /// The file name without .json, such as FON-891: no foreign key, a deleted file only hides its news
   newsId      String   @id @map("news_id") @db.VarChar

@@ -1,0 +1,52 @@
+import { test } from '../fixtures.ts';
+
+// the files of assets/news, published by the global setup
+test.describe('News E2E', () => {
+  test('should let a member read the news of its space, those of a day of Paris in one edition', async ({
+    expect,
+    member,
+  }) => {
+    const editions = await member.news.listNewsEditions({ throwOnError: true });
+
+    expect(editions.data.items).toEqual([
+      {
+        publishedOn: { day: 2, month: 3, year: 2026 },
+        sections: [
+          {
+            category: { label: 'Nouvelles fonctionnalités', value: 'FEATURE' },
+            news: [
+              {
+                help: true,
+                id: 'FON-1000001',
+                route: '/aide/manuel',
+                text: "Vous pouvez désormais **lire le manuel** depuis le centre d'aide.",
+              },
+            ],
+          },
+          {
+            category: { label: 'Corrections', value: 'FIX' },
+            news: [
+              { help: false, id: 'FON-1000002', route: null, text: 'Le tri des dossiers par **date** est rétabli.' },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  test('should let the secretariat read its editions page by page, newest first', async ({ agent, expect }) => {
+    const first = await agent.news.listNewsEditions({ query: { limit: 1 }, throwOnError: true });
+    const second = await agent.news.listNewsEditions({ query: { limit: 1, page: 2 }, throwOnError: true });
+
+    expect(first.data.totalCount).toBe(2);
+    expect(
+      [...first.data.items, ...second.data.items].map(({ publishedOn, sections }) => ({
+        publishedOn,
+        news: sections.flatMap(({ news }) => news.map(({ id }) => id)),
+      })),
+    ).toEqual([
+      { news: ['FON-1000003'], publishedOn: { day: 10, month: 4, year: 2026 } },
+      { news: ['FON-1000002'], publishedOn: { day: 2, month: 3, year: 2026 } },
+    ]);
+  });
+});

@@ -1,6 +1,6 @@
 # Nouveautés
 
-Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans « Nouveautés », le bouton du header. On l'écrit dans la PR qui livre le changement ; le déploiement la publie, et les nouveautés publiées par un même déploiement forment une édition. Le pourquoi : [l'ADR](../../../docs/adr/2026-12-09-nouveautes-ecrites-dans-le-depot.md).
+Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans « Nouveautés », le bouton du header. On l'écrit dans la PR qui livre le changement ; le déploiement la publie, et les nouveautés publiées un même jour forment une édition. Le pourquoi : [l'ADR](../../../docs/adr/2026-12-09-nouveautes-ecrites-dans-le-depot.md).
 
 ## Quand en écrire une
 

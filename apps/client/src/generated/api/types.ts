@@ -4334,6 +4334,36 @@ export type ListedActionLogFiltersDto = {
     }>;
 };
 
+export type ListedNewsEditionsDto = {
+    items: Array<{
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        sections: Array<{
+            category: {
+                label: string;
+                value: 'FEATURE' | 'IMPROVEMENT' | 'FIX';
+            };
+            news: Array<{
+                help: boolean;
+                id: string;
+                route: string | null;
+                text: string;
+            }>;
+        }>;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
 export type GetFileByFileUrlData = {
     body?: never;
     headers?: {
@@ -8642,3 +8672,19 @@ export type ListActionLogFiltersResponses = {
 };
 
 export type ListActionLogFiltersResponse = ListActionLogFiltersResponses[keyof ListActionLogFiltersResponses];
+
+export type ListNewsEditionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/news/v1';
+};
+
+export type ListNewsEditionsResponses = {
+    200: ListedNewsEditionsDto;
+};
+
+export type ListNewsEditionsResponse = ListNewsEditionsResponses[keyof ListNewsEditionsResponses];

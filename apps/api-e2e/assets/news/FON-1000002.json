@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FIX",
+  "text": "Le tri des dossiers par **date** est rétabli."
+}
