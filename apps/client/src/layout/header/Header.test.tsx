@@ -1,5 +1,7 @@
+import { startReactDsfr } from '@codegouvfr/react-dsfr/spa';
+import { prDsfrLoaded } from '@codegouvfr/react-dsfr/start';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { generatePath, MemoryRouter } from 'react-router';
@@ -13,6 +15,19 @@ import { authKeys } from '@queries/auth.queries';
 import { sessionKeys } from '@queries/nomination-sessions.queries';
 
 import { AppHeader } from './Header';
+
+// the script of the DSFR, as main.tsx starts it, unfolds and folds the mobile menu.
+// It reads the breakpoints and the support of aspect-ratio, which jsdom lacks
+vi.stubGlobal('matchMedia', () => ({
+  addEventListener() {},
+  addListener() {},
+  matches: false,
+  removeEventListener() {},
+  removeListener() {},
+}));
+vi.stubGlobal('CSS', { supports: () => true });
+startReactDsfr({ defaultColorScheme: 'light' });
+await prDsfrLoaded;
 
 const SG_USER = {
   displayedRole: { label: 'Secrétaire générale adjointe' },
@@ -104,6 +119,18 @@ describe('AppHeader', () => {
       expect(panel).not.toHaveAttribute('inert');
       await userEvent.click(within(panel!).getByRole('button', { name: 'Fermer' }));
     }
+  });
+
+  it('folds the mobile menu as it opens the news panel', async () => {
+    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = await screen.findByRole('dialog', { name: 'Menu' });
+
+    await userEvent.click(within(menu).getByRole('button', { name: 'Nouveautés' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'Nouveautés' })).not.toHaveAttribute('inert');
   });
 
   it.each([

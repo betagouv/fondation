@@ -1,3 +1,4 @@
+import { headerMenuModalIdPrefix } from '@codegouvfr/react-dsfr/Header/Header';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { useReadNewsMutation } from '@queries/news.queries';
@@ -30,7 +31,13 @@ export function useNewsPanel() {
   return context;
 }
 
-/** the mobile menu is a DSFR modal: left open, it would stand above the panel and keep the focus */
+/**
+ * The mobile menu is a DSFR modal: left open, it would stand above the panel and keep the focus.
+ * The DSFR folds it after a click on a button inside, but not on one that controls another element, as this one does.
+ */
 function foldMobileMenu() {
-  document.querySelector<HTMLButtonElement>('.fr-header__menu.fr-modal--opened .fr-btn--close')?.click();
+  // found as react-dsfr's useIsHeaderMenuModalOpen finds it
+  const menu = document.querySelector(`[id^='${headerMenuModalIdPrefix}']`);
+  // open only once the DSFR script, which holds the API, has unfolded it
+  if (menu?.hasAttribute('open')) window.dsfr?.(menu).modal.conceal();
 }
