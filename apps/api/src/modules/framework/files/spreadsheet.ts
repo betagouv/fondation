@@ -40,7 +40,9 @@ export type SheetOf<T> = {
 };
 
 /** a sheet whose columns were checked against its rows by `Spreadsheet.sheet` */
-export type Sheet = { readonly addTo: (workbook: Workbook, exportedAt: ExportedAt) => void };
+export interface Sheet {
+  readonly addTo: (workbook: Workbook, exportedAt: ExportedAt) => void;
+}
 
 type ExportedAt = { now: Date; today: DateOnly };
 

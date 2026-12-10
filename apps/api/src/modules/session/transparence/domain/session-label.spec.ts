@@ -1,4 +1,5 @@
 import { DateOnly } from '../../../../utils/date-only';
+import { FormationEnum } from '../../../shared/formation.enum';
 
 import { sessionExportContext, sessionLabel } from './session-label';
 
@@ -15,7 +16,7 @@ describe('sessionExportContext', () => {
     expect(
       sessionExportContext({
         date: new DateOnly(2026, 3, 2),
-        formation: 'SIEGE',
+        formation: FormationEnum.SIEGE,
         name: "Transparence d'été",
       }),
     ).toBe("Transparence d'été · Siège · 02/03/2026");

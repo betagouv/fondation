@@ -6,7 +6,10 @@ import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
-import { formationLabel } from '../../../../shared/mappers/formation.mapper';
+import {
+  formationLabel,
+  prismaFormationEnumToFormationEnum,
+} from '../../../../shared/mappers/formation.mapper';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
@@ -90,7 +93,11 @@ export class ListMissingEvaluationsAsExcelQuery {
           name: 'Évaluations manquantes',
           rows: session.dossierDeNominations,
           title: {
-            context: sessionExportContext({ ...session, date: DateOnly.fromUtcDate(session.date) }),
+            context: sessionExportContext({
+              date: DateOnly.fromUtcDate(session.date),
+              formation: prismaFormationEnumToFormationEnum(session.formation),
+              name: session.name,
+            }),
             subject: 'Évaluations manquantes',
           },
         }),

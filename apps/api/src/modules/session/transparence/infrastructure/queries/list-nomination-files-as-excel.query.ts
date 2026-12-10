@@ -136,7 +136,11 @@ export class ListNominationFilesAsExcelQuery {
           name: 'Dossiers de nomination',
           rows: session.dossierDeNominations,
           title: {
-            context: sessionExportContext({ ...session, date: DateOnly.fromUtcDate(session.date) }),
+            context: sessionExportContext({
+              date: DateOnly.fromUtcDate(session.date),
+              formation,
+              name: session.name,
+            }),
             subject: 'Dossiers de nomination',
           },
         }),
