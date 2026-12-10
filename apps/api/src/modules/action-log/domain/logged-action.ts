@@ -118,7 +118,7 @@ const DEFINITIONS = {
   },
   CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED: {
     kind: 'VALIDATION',
-    label: "Signature du document d'un appel à candidatures",
+    label: "Ajout de la version signée du document d'un appel à candidatures",
   },
   CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED: {
     kind: 'VALIDATION',

@@ -175,10 +175,9 @@ export class CallForApplicationsAttachments {
   }
 
   /**
-   * removing the signed document brings the document back to the status it had: the action log tells its own route
-   * apart
+   * removing the signed document brings the document back to the status it had
    *
-   * @param command.signed whether the route removes the signed document: it finds no other file
+   * @param command.signed whether the signed version is removed: it is never removed as an attachment, nor an attachment as it
    */
   remove(command: { actor: Actor; fileId: string; signed: boolean }): void {
     const attachment = this.#attachmentToChange(command);
