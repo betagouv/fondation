@@ -1001,8 +1001,11 @@ test.describe('Observation', () => {
         formation: 'PARQUET',
         search: observant.lastName,
         sessionStatuses: 'TO_VALIDATE,ONGOING',
+        // the session sits on 22/04/2026 and its bloc is in progress
+        sessionYears: '2025,2026',
         sortBy: 'dateReception',
         sortDesc: 'false',
+        trackingStatuses: 'IN_PROGRESS',
       },
       throwOnError: true,
     });
@@ -1015,7 +1018,7 @@ test.describe('Observation', () => {
     // the sort is left out
     expect(sheets[0]!.subtitle).toMatch(
       new RegExp(
-        ` · Recherche : ${observant.lastName} · Suites : Signalement · Statuts de session : Nouvelles sessions, Sessions en cours$`,
+        ` · Recherche : ${observant.lastName} · Suites : Signalement · Statuts de session : Nouvelles sessions, Sessions en cours · Années : 2025, 2026 · Statuts de suivi : En cours$`,
       ),
     );
     // the tracking of the bloc on each of its observations, in the order of the table

@@ -1,4 +1,4 @@
-import { Workbook, type Worksheet } from 'exceljs';
+import { type ConditionalFormattingOptions, Workbook, type Worksheet } from 'exceljs';
 
 import { DateOnly } from '../../../utils/date-only';
 import type { TimeOnly } from '../../../utils/time-only';
@@ -116,6 +116,39 @@ describe('Spreadsheet', () => {
         (address) => sheet.getCell(address).alignment.horizontal,
       ),
     ).toEqual(['center', 'center', undefined, undefined, 'center', 'center', 'center', 'center']);
+  });
+
+  it('stripes every other visible row by counting the rows of the required column', async () => {
+    const { sheet } = await exportOf([
+      sheetOf([
+        { name: 'DUPONT Jean', number: 1, observants: [], receivedOn: null },
+        { name: 'MARTIN Léa', number: 2, observants: [], receivedOn: null },
+      ]),
+    ]);
+
+    // read back by exceljs, though left out of its types
+    const { conditionalFormattings } = sheet as Worksheet & {
+      conditionalFormattings: ConditionalFormattingOptions[];
+    };
+    expect(conditionalFormattings).toEqual([
+      {
+        ref: 'A4:E5',
+        rules: [expect.objectContaining({ formulae: ['MOD(SUBTOTAL(3,$B$4:$B4),2)=0'], type: 'expression' })],
+      },
+    ]);
+  });
+
+  it('refuses to stripe rows without a required column', async () => {
+    const sheet = Spreadsheet.sheet<Row>({
+      columns: [{ label: 'Magistrat', type: 'text', valueOf: (row) => row.name, width: 20 }],
+      count: { one: 'dossier', other: 'dossiers' },
+      emptyText: 'Aucun dossier',
+      name: 'Dossiers',
+      rows: [{ name: 'DUPONT Jean', number: 1, observants: [], receivedOn: null }],
+      title: { subject: 'Dossiers' },
+    });
+
+    await expect(exportOf([sheet])).rejects.toThrow('Dossiers: no required column to stripe the rows on');
   });
 
   it('leaves the cell of an empty list empty', async () => {
