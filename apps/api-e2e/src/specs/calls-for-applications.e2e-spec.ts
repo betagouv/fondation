@@ -2073,6 +2073,43 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
+  test('should keep a validated document with its pdf once only its publication date changes from it', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-05' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path,
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ pdfUrl: expect.any(String), status: { id: 'VALIDATED' } });
+  });
+
   test('should delete a draft document and let the call generate another', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },

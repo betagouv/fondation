@@ -512,17 +512,16 @@ export class CallForApplicationsDocument {
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
     const printed = html !== undefined || changesPrinted(this.call.type, fields);
-    const published = this.document?.status === 'PUBLISHED';
     this.#messages.push(
       new CallForApplicationsDocumentUpdated(
         actor.id,
-        printed || !published,
+        printed,
         [...fields, ...text],
         html,
         this.call.id,
         metadata,
         precisions,
-        printed && published,
+        printed && this.document?.status === 'PUBLISHED',
         changedRecipients,
       ),
     );

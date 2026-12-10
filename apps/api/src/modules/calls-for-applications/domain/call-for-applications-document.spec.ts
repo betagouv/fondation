@@ -458,6 +458,20 @@ describe('CallForApplicationsDocument', () => {
       },
     );
 
+    it.each([
+      { backToDraft: true, changed: { date: new DateOnly(2026, 11, 21) } },
+      { backToDraft: false, changed: { publishedOn: new DateOnly(2026, 12, 8) } },
+    ])(
+      'sends a validated document back to draft only once what it prints changes: $changed',
+      ({ backToDraft, changed }) => {
+        const document = documentOf({ document: { status: 'VALIDATED' } });
+
+        document.update({ ...DATES, ...changed, actor: AGENT });
+
+        expect(document.messages).toMatchObject([{ backToDraft }]);
+      },
+    );
+
     it('refuses a call without document', () => {
       expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT })).toThrow(
         MissingDocument,
