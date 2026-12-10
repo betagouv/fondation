@@ -496,6 +496,7 @@ type StoryArgs = {
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
+  signedVersionOutdated: boolean;
   singlePost: boolean;
   status: Call['status']['id'];
   type: Call['type']['id'];
@@ -532,6 +533,7 @@ const meta = {
     document: 'TO_GENERATE',
     found: true,
     period: 'ONGOING',
+    signedVersionOutdated: false,
     singlePost: false,
     status: 'UNPUBLISHED',
     type: 'CCASS',
@@ -593,6 +595,11 @@ const meta = {
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
+    signedVersionOutdated: {
+      control: 'boolean',
+      description:
+        "L'appel publié a changé ce que son document imprime : sa version signée en ligne ne correspond plus à l'appel jusqu'au dépôt de la nouvelle.",
+    },
     singlePost: {
       control: 'boolean',
       description: "L'appel n'a qu'un poste : ses candidatures s'affichent sans sélecteur.",
@@ -647,6 +654,8 @@ const meta = {
                   args.document === 'SIGNED' ||
                   args.document === 'PUBLISHED'
                     ? {
+                        editNeedsConfirmation: args.document === 'PUBLISHED',
+                        signedVersionOutdated: args.signedVersionOutdated,
                         status: DOCUMENT_STATUSES[args.document],
                         summary: SUMMARIES[args.document],
                         typeChangeDiscardsText: false,

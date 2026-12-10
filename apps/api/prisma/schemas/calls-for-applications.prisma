@@ -145,16 +145,18 @@ model CallForApplicationsChangedPosition {
 
 // who did what to it lives in the journal of the call
 model CallForApplicationsDocument {
-  callId    String              @id @map("call_id") @db.Uuid
-  date      DateTime            @db.Date
+  callId                String              @id @map("call_id") @db.Uuid
+  date                  DateTime            @db.Date
   // null while the text follows the call
-  html      String?
+  html                  String?
   // the call changed since its text was edited by hand
-  outdated  Boolean             @default(false)
+  outdated              Boolean             @default(false)
   // a document with its pdf is validated
-  pdfId     String?             @unique @map("pdf_id") @db.Uuid
+  pdfId                 String?             @unique @map("pdf_id") @db.Uuid
+  // a published call changed what its document prints: the signed version stays online until the next one replaces it
+  signedVersionOutdated Boolean             @default(false) @map("signed_version_outdated")
   // only a call of the Cour de cassation may be signed by the deputy of the president
-  signatory PrismaUserTitleEnum @default(PRESIDENT_SIEGE)
+  signatory             PrismaUserTitleEnum @default(PRESIDENT_SIEGE)
 
   call       CallForApplications                    @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   pdf        File?                                  @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)

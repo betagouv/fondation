@@ -44,6 +44,7 @@ import {
   DocumentValidationRefused,
   MissingDocument,
   PastCallDocument,
+  PublishedDocumentKept,
   SignatoryRefused,
 } from '../domain/call-for-applications-document';
 
@@ -94,6 +95,10 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof DocumentLocked)
             return new ConflictException({
               validationError: 'Un document validé ne peut plus être supprimé',
+            });
+          if (err instanceof PublishedDocumentKept)
+            return new ConflictException({
+              validationError: "Le document d'un appel publié ne peut pas être supprimé",
             });
           if (err instanceof DocumentValidationRefused)
             return new ConflictException({

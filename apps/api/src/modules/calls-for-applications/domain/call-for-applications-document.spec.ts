@@ -3,6 +3,7 @@ import { DateOnly } from '../../../utils/date-only';
 import {
   type CallForApplicationsAction,
   type CallForApplicationsField,
+  type CallForApplicationsFieldChange,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
   DeadlineBeforePublication,
@@ -28,6 +29,7 @@ import {
   DocumentValidationRefused,
   MissingDocument,
   PastCallDocument,
+  PublishedDocumentKept,
   SignatoryRefused,
   printedMetadataOf,
   signatoryChoicesOf,
@@ -419,11 +421,42 @@ describe('CallForApplicationsDocument', () => {
       expect(document.messages).toEqual([]);
     });
 
-    it('refuses a published call', () => {
-      expect(() => documentOf({ call: { status: 'PUBLISHED' } }).update({ ...DATES, actor: ADMIN })).toThrow(
-        PublishedCallLocked,
-      );
+    it('refuses an agent a published call', () => {
+      expect(() =>
+        documentOf({ call: { status: 'PUBLISHED' }, document: { status: 'PUBLISHED' } }).update({
+          ...DATES,
+          actor: AGENT,
+          date: new DateOnly(2026, 11, 21),
+        }),
+      ).toThrow(PublishedCallLocked);
     });
+
+    it.each([
+      {
+        changed: { date: new DateOnly(2026, 11, 21) },
+        expected: { backToDraft: true, signedVersionOutdated: true },
+        status: 'PUBLISHED',
+      },
+      {
+        changed: { publishedOn: new DateOnly(2026, 12, 8) },
+        expected: { backToDraft: false, signedVersionOutdated: false },
+        status: 'PUBLISHED',
+      },
+      {
+        changed: { date: new DateOnly(2026, 11, 21) },
+        expected: { backToDraft: true, signedVersionOutdated: false },
+        status: 'DRAFT',
+      },
+    ] as const)(
+      'has the $status document of a published call signed again only once what it prints changes: $changed',
+      ({ changed, expected, status }) => {
+        const document = documentOf({ call: { status: 'PUBLISHED' }, document: { status } });
+
+        document.update({ ...DATES, ...changed, actor: ADMIN });
+
+        expect(document.messages).toMatchObject([expected]);
+      },
+    );
 
     it('refuses a call without document', () => {
       expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT })).toThrow(
@@ -538,6 +571,14 @@ describe('CallForApplicationsDocument', () => {
         documentOf({ document: { status: 'VALIDATED' } }).validate({ actor: SGA, pdfId: 'pdf' }),
       ).toThrow(DocumentValidationRefused);
     });
+
+    it('lets a secretary validate the document a published call has signed again', () => {
+      const document = documentOf({ call: { status: 'PUBLISHED' } });
+
+      document.validate({ actor: SGA, pdfId: 'pdf' });
+
+      expect(document.messages).toEqual([new CallForApplicationsDocumentValidated('sga', 'call', 'pdf')]);
+    });
   });
 
   describe('delete', () => {
@@ -552,13 +593,19 @@ describe('CallForApplicationsDocument', () => {
     it('refuses a validated document', () => {
       expect(() => documentOf({ document: { status: 'VALIDATED' } }).delete(ADMIN)).toThrow(DocumentLocked);
     });
+
+    it('keeps the document of a published call even in draft', () => {
+      expect(() => documentOf({ call: { status: 'PUBLISHED' } }).delete(ADMIN)).toThrow(
+        PublishedDocumentKept,
+      );
+    });
   });
 
   describe('once the president signed it', () => {
     const signed = () => documentOf({ document: { status: 'SIGNED' } });
 
     it('is no longer editable since the signed version would no longer be its text', () => {
-      expect(canEditDocument(CALL, { status: 'SIGNED' })).toBe(false);
+      expect(canEditDocument(CALL, { status: 'SIGNED' }, ADMIN)).toBe(false);
     });
 
     it.each([
@@ -597,9 +644,18 @@ describe('documentStatusOf', () => {
   ] as const)(
     'is $expected for a call $status with the pdf $pdfId and $attachments',
     ({ attachments, expected, pdfId, status }) => {
-      expect(documentStatusOf(status, pdfId, attachments)).toBe(expected);
+      expect(documentStatusOf(status, { pdfId, signedVersionOutdated: false }, attachments)).toBe(expected);
     },
   );
+
+  it.each([
+    { expected: 'DRAFT', pdfId: null },
+    { expected: 'VALIDATED', pdfId: 'pdf' },
+  ] as const)('is $expected for a published call signed again with the pdf $pdfId', ({ expected, pdfId }) => {
+    expect(
+      documentStatusOf('PUBLISHED', { pdfId, signedVersionOutdated: true }, [{ type: 'SIGNED_DOCUMENT' }]),
+    ).toBe(expected);
+  });
 });
 
 describe('documentTraceOf', () => {
@@ -632,16 +688,34 @@ describe('documentStatusSinceOf', () => {
   type Change = {
     action: CallForApplicationsAction;
     at: string;
-    fields: { field: CallForApplicationsField }[];
+    fields: { field: CallForApplicationsField; fieldChange: CallForApplicationsFieldChange }[];
   };
+  const signature = (at: string, fieldChange: CallForApplicationsFieldChange): Change => ({
+    action: 'UPDATED',
+    at,
+    fields: [{ field: 'DOCUMENT_SIGNED', fieldChange }],
+  });
   const GENERATED: Change = { action: 'DOCUMENT_GENERATED', at: '1', fields: [] };
   const VALIDATED: Change = { action: 'DOCUMENT_VALIDATED', at: '2', fields: [] };
   const BACK_TO_DRAFT: Change = { action: 'DOCUMENT_UPDATED', at: '3', fields: [] };
   const UPDATED: Change = { action: 'DOCUMENT_UPDATED', at: '4', fields: [] };
   const PUBLISHED: Change = { action: 'PUBLISHED', at: '5', fields: [] };
-  const SIGNED: Change = { action: 'UPDATED', at: '6', fields: [{ field: 'DOCUMENT_SIGNED' }] };
-  const REPLACED: Change = { action: 'UPDATED', at: '7', fields: [{ field: 'DOCUMENT_SIGNED' }] };
-  const ANNEX_ADDED: Change = { action: 'UPDATED', at: '8', fields: [{ field: 'ATTACHMENT' }] };
+  const SIGNED = signature('6', 'ADDED');
+  const REPLACED = signature('7', 'CHANGED');
+  const ANNEX_ADDED: Change = {
+    action: 'UPDATED',
+    at: '8',
+    fields: [{ field: 'ATTACHMENT', fieldChange: 'ADDED' }],
+  };
+  const SIGNATURE_REMOVED = signature('9', 'REMOVED');
+  const SIGNED_AGAIN: Change = { action: 'DOCUMENT_UPDATED', at: '10', fields: [] };
+  const UPDATED_AGAIN: Change = { action: 'DOCUMENT_UPDATED', at: '11', fields: [] };
+  const PUBLICATION_POSTPONED: Change = {
+    action: 'UPDATED',
+    at: '12',
+    fields: [{ field: 'PUBLISHED_ON', fieldChange: 'CHANGED' }],
+  };
+  const DELETED: Change = { action: 'DOCUMENT_DELETED', at: '13', fields: [] };
 
   it.each([
     ['a draft never validated', 'DRAFT', [UPDATED, GENERATED], GENERATED],
@@ -650,6 +724,42 @@ describe('documentStatusSinceOf', () => {
       'DRAFT',
       [UPDATED, BACK_TO_DRAFT, VALIDATED, GENERATED],
       BACK_TO_DRAFT,
+    ],
+    [
+      'a draft by its update rather than its generation once its signed version is removed',
+      'DRAFT',
+      [SIGNATURE_REMOVED, SIGNED, UPDATED, VALIDATED, GENERATED],
+      UPDATED,
+    ],
+    [
+      'a draft by its generation once the signed version deposited on it is removed',
+      'DRAFT',
+      [SIGNATURE_REMOVED, REPLACED, SIGNED, UPDATED, GENERATED],
+      GENERATED,
+    ],
+    [
+      'a draft a published call signs again without a validation',
+      'DRAFT',
+      [UPDATED, BACK_TO_DRAFT, PUBLISHED, SIGNED, GENERATED],
+      BACK_TO_DRAFT,
+    ],
+    [
+      'a draft by its update since the signed version deposited without a validation',
+      'DRAFT',
+      [UPDATED_AGAIN, REPLACED, SIGNED_AGAIN, PUBLISHED, SIGNED, VALIDATED, GENERATED],
+      UPDATED_AGAIN,
+    ],
+    [
+      'a draft by its update rather than a change of the call it does not print',
+      'DRAFT',
+      [UPDATED_AGAIN, PUBLICATION_POSTPONED, PUBLISHED, SIGNED, VALIDATED, GENERATED],
+      UPDATED_AGAIN,
+    ],
+    [
+      'a draft generated again after a deletion',
+      'DRAFT',
+      [GENERATED, DELETED, UPDATED, GENERATED],
+      GENERATED,
     ],
     ['a validated document', 'VALIDATED', [VALIDATED, GENERATED], VALIDATED],
     ['a published document', 'PUBLISHED', [PUBLISHED, VALIDATED, GENERATED], PUBLISHED],

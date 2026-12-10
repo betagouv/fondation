@@ -49,12 +49,19 @@ export function CallForApplicationsActions(props: {
     if (props.call.changeNeedsConfirmation) {
       const { isConfirmed } = await waitForConfirmation({
         content: (
-          <p className="fr-mb-0">
-            <FormattedMessage
-              defaultMessage="L'appel à candidatures {type} créé le {createdOn} est déjà publié"
-              values={named}
-            />
-          </p>
+          <>
+            <p>
+              <FormattedMessage
+                defaultMessage="L'appel à candidatures {type} créé le {createdOn} est déjà publié"
+                values={named}
+              />
+            </p>
+            {props.call.document?.editNeedsConfirmation && (
+              <p className="fr-mb-0">
+                <FormattedMessage defaultMessage="Si vous modifiez ce que son document imprime, celui-ci repassera en brouillon pour être signé de nouveau. Sa version signée reste en ligne jusqu'au dépôt de la nouvelle." />
+              </p>
+            )}
+          </>
         ),
         i18n: { confirm: formatMessage({ defaultMessage: 'Modifier' }) },
         title: formatMessage({ defaultMessage: "Modifier l'appel à candidatures publié ?" }),

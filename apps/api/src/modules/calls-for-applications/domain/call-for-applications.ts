@@ -275,6 +275,13 @@ export function printedFieldsOf(type: CallForApplicationsType): readonly CallFor
   return PRINTED_FIELDS[type];
 }
 
+export function changesPrinted(
+  type: CallForApplicationsType,
+  fields: readonly { field: CallForApplicationsField }[],
+): boolean {
+  return fields.some(({ field }) => PRINTED_FIELDS[type].includes(field));
+}
+
 /** what an update did to a field: the ones changed before this distinction read as CHANGED */
 export const CALL_FOR_APPLICATIONS_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type CallForApplicationsFieldChange = (typeof CALL_FOR_APPLICATIONS_FIELD_CHANGES)[number];
@@ -652,6 +659,8 @@ export class CallForApplicationsUpdated {
     readonly positions: AddedAndRemoved<CourtOfCassationPosition>,
     readonly precisions: readonly PrecisionChange[],
     readonly profiled: AddedAndRemoved<CourtOfCassationPosition>,
+    /** the signed version stays online until the next one replaces it */
+    readonly signedVersionOutdated: boolean,
   ) {}
 }
 
@@ -767,11 +776,11 @@ export class CallForApplications {
       precisions,
       profiled,
     });
-    const printed = fields.some(({ field }) => printedFieldsOf(metadata.type).includes(field));
+    const printed = changesPrinted(metadata.type, fields);
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
-    // a published call keeps the document its candidates read: only an unpublished call locks a signed document
-    if (printed && this.status === 'UNPUBLISHED' && this.document?.status === 'SIGNED')
-      throw new SignedDocumentLocked();
+    // an unpublished call has its signed version removed first: a published one keeps it online until it is signed again
+    if (printed && this.document?.status === 'SIGNED') throw new SignedDocumentLocked();
+    const signedVersionOutdated = printed && this.document?.status === 'PUBLISHED';
     const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
       this.#messages.push(
@@ -780,8 +789,7 @@ export class CallForApplications {
           adaptedPositions,
           actor.id,
           courts,
-          // a published call keeps the document its candidates read
-          printed && this.status === 'UNPUBLISHED' && this.document?.status === 'VALIDATED',
+          (printed && this.document?.status === 'VALIDATED') || signedVersionOutdated,
           editedText,
           editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
           this.id,
@@ -789,6 +797,7 @@ export class CallForApplications {
           positions,
           precisions,
           profiled,
+          signedVersionOutdated,
         ),
       );
   }

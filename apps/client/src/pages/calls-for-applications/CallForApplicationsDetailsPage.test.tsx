@@ -761,12 +761,41 @@ describe('CallForApplicationsDetailsPage', () => {
     vi.useRealTimers();
   });
 
+  it('warns that the signed version online no longer matches a published call', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: {
+          editNeedsConfirmation: false,
+          signedVersionOutdated: true,
+          status: { id: 'DRAFT', label: 'Brouillon' },
+          summary: "Document de l'appel en brouillon",
+          typeChangeDiscardsText: false,
+        },
+        status: { id: 'PUBLISHED', label: 'Publié' },
+      },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument').mockReturnValue(
+      new Promise(() => {}) as never,
+    );
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'au dépôt de la nouvelle version signée.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('opens the pdf of a validated document from its name beside its state and who created and validated it', async () => {
     found({
       ...FOUND,
       call: {
         ...FOUND.call,
         document: {
+          editNeedsConfirmation: false,
+          signedVersionOutdated: false,
           status: { id: 'VALIDATED', label: 'Validé SG' },
           summary: "Document de l'appel validé par le SG",
           typeChangeDiscardsText: false,
@@ -808,6 +837,8 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         document: {
+          editNeedsConfirmation: false,
+          signedVersionOutdated: false,
           status: { id: 'VALIDATED', label: 'Validé SG' },
           summary: "Document de l'appel validé par le SG",
           typeChangeDiscardsText: false,
@@ -876,6 +907,8 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         canGenerateDocument: true,
         document: {
+          editNeedsConfirmation: false,
+          signedVersionOutdated: false,
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: "Document de l'appel en brouillon",
           typeChangeDiscardsText: false,
@@ -897,6 +930,8 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         document: {
+          editNeedsConfirmation: false,
+          signedVersionOutdated: false,
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: "Document de l'appel en brouillon",
           typeChangeDiscardsText: false,

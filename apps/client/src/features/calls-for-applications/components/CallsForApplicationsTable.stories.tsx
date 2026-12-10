@@ -210,6 +210,8 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 22, month: 1, year: 2027 },
       deletionRefusal: null,
       document: {
+        editNeedsConfirmation: false,
+        signedVersionOutdated: false,
         status: { id: 'DRAFT', label: 'Brouillon' },
         summary: "Document de l'appel en brouillon depuis le 24/11/2026",
         typeChangeDiscardsText: false,
@@ -287,6 +289,8 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       deadline: { day: 15, month: 1, year: 2027 },
       deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
       document: {
+        editNeedsConfirmation: false,
+        signedVersionOutdated: false,
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: "Document de l'appel validé par le SG le 03/12/2026",
         typeChangeDiscardsText: false,

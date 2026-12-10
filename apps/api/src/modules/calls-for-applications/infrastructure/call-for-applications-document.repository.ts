@@ -67,6 +67,7 @@ export class CallForApplicationsDocumentRepository {
             pdfId: true,
             recipients: { select: { gender: true, office: true } },
             signatory: true,
+            signedVersionOutdated: true,
           },
         },
         id: true,
@@ -99,7 +100,7 @@ export class CallForApplicationsDocumentRepository {
         html: document.html,
         recipients: printedRecipientsOf(document.recipients, proposedRecipients),
         signatory: document.signatory,
-        status: documentStatusOf(call.status, document.pdfId, call.attachments),
+        status: documentStatusOf(call.status, document, call.attachments),
       },
       proposedRecipients,
     });
@@ -153,12 +154,13 @@ export class CallForApplicationsDocumentRepository {
         html: message.html,
         // a text edited or generated again catches up with its call while a kept one stays behind
         ...(message.html !== undefined && { outdated: false }),
-        pdfId: null,
+        ...(message.backToDraft && { pdfId: null }),
         signatory: message.metadata.signatory,
+        ...(message.signedVersionOutdated && { signedVersionOutdated: true }),
       },
       where: { callId: message.id },
     });
-    if (previous?.pdf) this.files.delete([previous.pdf]);
+    if (message.backToDraft && previous?.pdf) this.files.delete([previous.pdf]);
     if (message.fields.some(({ field }) => field === 'DOCUMENT_RECIPIENTS')) {
       await this.db.tx.callForApplicationsDocumentRecipient.deleteMany({ where: { callId: message.id } });
       await this.db.tx.callForApplicationsDocumentRecipient.createMany({
@@ -167,7 +169,9 @@ export class CallForApplicationsDocumentRepository {
       await this.proposeRecipients(message.changedRecipients);
     }
 
-    await this.journal('DOCUMENT_UPDATED', message);
+    // a change the document does not print is an update of the call as from its form: the trace of the document dates
+    // its draft from its updates
+    await this.journal(message.backToDraft ? 'DOCUMENT_UPDATED' : 'UPDATED', message);
   }
 
   private async persistValidated(message: CallForApplicationsDocumentValidated) {

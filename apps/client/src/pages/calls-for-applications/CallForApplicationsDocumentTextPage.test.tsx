@@ -14,6 +14,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundCallForApplicationsDocumentDto } from '@api/types';
 
+import { EDIT_CONFIRMED } from './CallForApplicationsDocumentPage';
 import { CallForApplicationsDocumentTextPage } from './CallForApplicationsDocumentTextPage';
 
 class NoopObserver {
@@ -33,6 +34,7 @@ const EDITED: FoundCallForApplicationsDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  editNeedsConfirmation: false,
   headings: [
     { label: 'Date limite', level: 2 },
     { label: 'Signature', level: 3 },
@@ -47,7 +49,7 @@ const EDITED: FoundCallForApplicationsDocumentDto = {
   trace: { generated: null, updated: null, validated: null },
 };
 
-function renderPage(document: FoundCallForApplicationsDocumentDto) {
+function renderPage(document: FoundCallForApplicationsDocumentDto, state?: unknown) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
@@ -77,7 +79,14 @@ function renderPage(document: FoundCallForApplicationsDocumentDto) {
                     path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT,
                   },
                 ],
-                { initialEntries: ['/secretariat-general/csm/appels-a-candidature/call-1/document/texte'] },
+                {
+                  initialEntries: [
+                    {
+                      pathname: '/secretariat-general/csm/appels-a-candidature/call-1/document/texte',
+                      state,
+                    },
+                  ],
+                },
               )}
             />
           </ConfirmModalProvider>
@@ -110,6 +119,19 @@ describe('CallForApplicationsDocumentTextPage', () => {
     renderPage({ ...EDITED, canEdit: false });
 
     expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['sends back to its preview a published document whose edit was not confirmed', undefined, true],
+    ['opens a published document whose edit its preview confirmed', EDIT_CONFIRMED, false],
+  ] as const)('%s', async (_case, state, sentBack) => {
+    renderPage(
+      { ...EDITED, editNeedsConfirmation: true, status: { id: 'PUBLISHED', label: 'Publié' } },
+      state,
+    );
+
+    if (sentBack) expect(await screen.findByText('Aperçu du document')).toBeInTheDocument();
+    else expect(await screen.findByRole('button', { name: 'Revenir au texte généré' })).toBeInTheDocument();
   });
 
   it('leaves to the error page a document whose page cannot be rendered', async () => {

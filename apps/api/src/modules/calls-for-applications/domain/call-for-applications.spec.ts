@@ -162,6 +162,7 @@ describe('CallForApplications', () => {
           { added: [], removed: [] },
           [],
           { added: [], removed: [] },
+          false,
         ),
       ]);
     });
@@ -292,11 +293,11 @@ describe('CallForApplications', () => {
       {
         actor: ADMIN,
         changed: { deadline: new DateOnly(2027, 1, 20) },
-        documentBackToDraft: false,
+        documentBackToDraft: true,
         status: 'PUBLISHED',
       },
     ] as const)(
-      'sends a validated document back to draft once what it prints changes unless the call is published: $changed $status',
+      'sends a validated document back to draft once what it prints changes: $changed $status',
       ({ actor, changed, documentBackToDraft, status }) => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
         const call = CallForApplications.from({
@@ -340,17 +341,40 @@ describe('CallForApplications', () => {
         ).toThrow(SignedDocumentLocked);
       });
 
+      it('changes what the document does not print', () => {
+        const call = signed('UNPUBLISHED');
+
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, actor: AGENT, comment: 'Postes vacants' });
+
+        expect(call.messages).toMatchObject([{ documentBackToDraft: false, signedVersionOutdated: false }]);
+      });
+    });
+
+    describe('once the call is published with its signed document', () => {
+      const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
+      const published = () =>
+        CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: false, status: 'PUBLISHED' },
+          hasApplications: false,
+          id: 'call',
+          status: 'PUBLISHED',
+        });
+
       it.each([
-        { actor: AGENT, changed: { comment: 'Postes vacants' }, status: 'UNPUBLISHED' },
-        { actor: ADMIN, changed: { deadline: new DateOnly(2027, 1, 20) }, status: 'PUBLISHED' },
+        { changed: { deadline: new DateOnly(2027, 1, 20) }, signedAgain: true },
+        { changed: { comment: 'Postes vacants' }, signedAgain: false },
       ] as const)(
-        'changes what the document does not print or a published call: $changed $status',
-        ({ actor, changed, status }) => {
-          const call = signed(status);
+        'has the document signed again once what it prints changes: $changed',
+        ({ changed, signedAgain }) => {
+          const call = published();
 
-          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor });
+          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: ADMIN });
 
-          expect(call.messages).toMatchObject([{ documentBackToDraft: false }]);
+          expect(call.messages).toMatchObject([
+            { documentBackToDraft: signedAgain, signedVersionOutdated: signedAgain },
+          ]);
         },
       );
     });

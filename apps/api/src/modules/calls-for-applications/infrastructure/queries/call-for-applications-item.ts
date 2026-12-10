@@ -35,6 +35,7 @@ import {
   typeChangeRefusalOf,
 } from '../../domain/call-for-applications';
 import {
+  documentEditNeedsConfirmation,
   documentStatusOf,
   callForApplicationsDocumentStatusOf,
   callForApplicationsDocumentSummaryOf,
@@ -56,7 +57,7 @@ export const CALL_SELECT = {
   comment: true,
   createdOn: true,
   deadline: true,
-  document: { select: { pdfId: true } },
+  document: { select: { pdfId: true, signedVersionOutdated: true } },
   id: true,
   publishedOn: true,
   status: true,
@@ -157,7 +158,8 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: row.document && {
-      status: documentStatusOf(row.status, row.document.pdfId, attachments),
+      signedVersionOutdated: row.document.signedVersionOutdated,
+      status: documentStatusOf(row.status, row.document, attachments),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     guidelinesAdaptedPositions: sortedByHierarchy(
@@ -206,6 +208,8 @@ export function callDtoOf(command: {
     deadline: call.deadline?.toJson() ?? null,
     deletionRefusal: deletionRefusalOf(withDocumentStatus, command.actor),
     document: call.document && {
+      editNeedsConfirmation: documentEditNeedsConfirmation(call.document),
+      signedVersionOutdated: call.document.signedVersionOutdated,
       status: callForApplicationsDocumentStatusOf(call.document.status),
       summary: callForApplicationsDocumentSummaryOf(
         call.document.status,

@@ -51,6 +51,8 @@ const SIGNED: CallForApplications = {
   canPublish: true,
   deadline: { day: 15, month: 1, year: 2027 },
   document: {
+    editNeedsConfirmation: false,
+    signedVersionOutdated: false,
     status: { id: 'SIGNED', label: 'Validé Pdt' },
     summary: "Document de l'appel signé",
     typeChangeDiscardsText: false,
@@ -134,6 +136,28 @@ describe('CallForApplicationsActions', () => {
 
     expect(
       await screen.findByRole('heading', { name: "Modifier l'appel à candidatures" }),
+    ).toBeInTheDocument();
+  });
+
+  it('tells before changing a published call that its document would be signed again', async () => {
+    renderActions({
+      ...PUBLISHED,
+      canChange: true,
+      changeNeedsConfirmation: true,
+      document: {
+        ...SIGNED.document!,
+        editNeedsConfirmation: true,
+        status: { id: 'PUBLISHED', label: 'Publié' },
+      },
+    });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: "Modifier l'appel à candidatures" }));
+
+    expect(
+      await screen.findByText(
+        "Si vous modifiez ce que son document imprime, celui-ci repassera en brouillon pour être signé de nouveau. Sa version signée reste en ligne jusqu'au dépôt de la nouvelle.",
+      ),
     ).toBeInTheDocument();
   });
 

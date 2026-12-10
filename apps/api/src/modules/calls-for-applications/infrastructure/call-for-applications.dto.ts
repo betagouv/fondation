@@ -78,6 +78,10 @@ export const callForApplicationsSchema = z.object({
   deletionRefusal: z.string().nullable(),
   document: z
     .object({
+      /** once published its signed version is online: a change of what it prints has it signed again */
+      editNeedsConfirmation: z.boolean(),
+      /** the signed version online on the website of the CSM no longer matches the call until the next one replaces it */
+      signedVersionOutdated: z.boolean(),
       status: callForApplicationsDocumentStatusSchema,
       summary: z.string(),
       typeChangeDiscardsText: z.boolean(),

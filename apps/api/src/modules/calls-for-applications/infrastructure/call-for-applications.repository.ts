@@ -41,7 +41,7 @@ export class CallForApplicationsRepository {
         attachments: SIGNED_DOCUMENT_SELECT,
         comment: true,
         deadline: true,
-        document: { select: { html: true, pdfId: true } },
+        document: { select: { html: true, pdfId: true, signedVersionOutdated: true } },
         id: true,
         publishedOn: true,
         status: true,
@@ -61,7 +61,7 @@ export class CallForApplicationsRepository {
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       document: call.document && {
         isEdited: call.document.html !== null,
-        status: documentStatusOf(call.status, call.document.pdfId, attachments),
+        status: documentStatusOf(call.status, call.document, attachments),
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -150,7 +150,7 @@ export class CallForApplicationsRepository {
       where: { id: message.id },
     });
     if (count === 0) throw new NotFoundException();
-    if (message.documentBackToDraft) await this.documentBackToDraft(message.id);
+    if (message.documentBackToDraft) await this.documentBackToDraft(message);
     if (message.editedText !== 'KEPT')
       await this.db.tx.callForApplicationsDocument.update({
         data: message.editedText === 'DISCARDED' ? { html: null, outdated: false } : { outdated: true },
@@ -219,14 +219,17 @@ export class CallForApplicationsRepository {
     if (message.documentBackToDraft) await this.journal('DOCUMENT_UPDATED', message);
   }
 
-  private async documentBackToDraft(callId: string) {
+  private async documentBackToDraft({ id: callId, signedVersionOutdated }: CallForApplicationsUpdated) {
     const document = await this.db.tx.callForApplicationsDocument.findUnique({
       select: {
         pdf: { select: { id: true, path: true } },
       } satisfies Prisma.CallForApplicationsDocumentSelect,
       where: { callId },
     });
-    await this.db.tx.callForApplicationsDocument.update({ data: { pdfId: null }, where: { callId } });
+    await this.db.tx.callForApplicationsDocument.update({
+      data: { pdfId: null, ...(signedVersionOutdated && { signedVersionOutdated }) },
+      where: { callId },
+    });
     if (document?.pdf) this.files.delete([document.pdf]);
   }
 

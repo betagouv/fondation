@@ -354,6 +354,8 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       document: {
+        editNeedsConfirmation: false,
+        signedVersionOutdated: false,
         status: { id: 'DRAFT', label: 'Brouillon' },
         summary: 'Brouillon',
         typeChangeDiscardsText: true,

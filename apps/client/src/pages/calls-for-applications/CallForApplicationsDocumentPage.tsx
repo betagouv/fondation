@@ -1,5 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link, Navigate, useParams } from 'react-router';
 
@@ -26,6 +26,9 @@ import {
   useValidateCallForApplicationsDocumentMutation,
 } from '@queries/calls-for-applications.queries';
 
+/** the page of the text opens a published document only once this one confirmed its edit */
+export const EDIT_CONFIRMED = { editConfirmed: true } as const;
+
 export function CallForApplicationsDocumentPage() {
   const { formatMessage } = useIntl();
   const { callId = '' } = useParams();
@@ -41,6 +44,15 @@ export function CallForApplicationsDocumentPage() {
   // the modal outlives the closing to fade out with its content
   const [editingDates, setEditingDates] = useState<{ open: boolean } | null>(null);
   const [editingRecipients, setEditingRecipients] = useState<{ open: boolean } | null>(null);
+  const [editConfirmed, setEditConfirmed] = useState(false);
+  // the focus goes to the first edit once the button pressed goes away
+  const [focusesAfterConfirmation, setFocusesAfterConfirmation] = useState(false);
+
+  useEffect(() => {
+    if (!focusesAfterConfirmation) return;
+    metadataRef.current?.focus();
+    setFocusesAfterConfirmation(false);
+  }, [focusesAfterConfirmation]);
   const detailsPath = generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId });
   const title = found.data?.heading ?? formatMessage({ defaultMessage: 'Appel à candidatures' });
 
@@ -79,13 +91,39 @@ export function CallForApplicationsDocumentPage() {
     });
   };
 
+  const confirmEdit = async () => {
+    const { isConfirmed } = await waitForConfirmation({
+      content: (
+        <p className="fr-mb-0">
+          <FormattedMessage defaultMessage="Si vous modifiez ce qu'il imprime, le document repassera en brouillon pour être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle." />
+        </p>
+      ),
+      i18n: { confirm: formatMessage({ defaultMessage: 'Modifier' }) },
+      title: formatMessage({ defaultMessage: 'Modifier le document publié ?' }),
+    });
+    if (!isConfirmed) return;
+    setEditConfirmed(true);
+    setFocusesAfterConfirmation(true);
+  };
+
   const data = document.data;
+  const editable = !!data?.canEdit && (!data.editNeedsConfirmation || editConfirmed);
   return (
     <DocumentScreen
       actions={
         data && (
           <>
-            {data.canEdit && (
+            {data.canEdit && !editable && (
+              <Button
+                className="min-h-9! py-1.5!"
+                onClick={() => void confirmEdit()}
+                priority="secondary"
+                size="small"
+              >
+                <FormattedMessage defaultMessage="Modifier le document publié" />
+              </Button>
+            )}
+            {editable && (
               <>
                 {found.data && (
                   <Button
@@ -109,7 +147,7 @@ export function CallForApplicationsDocumentPage() {
                 <Button
                   className="min-h-9! py-1.5!"
                   linkProps={{
-                    state: FROM_PARENT,
+                    state: { ...FROM_PARENT, ...(editConfirmed && EDIT_CONFIRMED) },
                     to: generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT, { callId }),
                   }}
                   priority="secondary"
@@ -197,7 +235,7 @@ export function CallForApplicationsDocumentPage() {
                 message={<FormattedMessage defaultMessage="Ce document ne correspond plus à l'appel" />}
                 tone="warning"
               >
-                {data.canEdit && (
+                {editable && (
                   <AlertBannerAction disabled={revert.isPending} onClick={() => void updateFromCall()}>
                     <FormattedMessage defaultMessage="Mettre à jour le document" />
                   </AlertBannerAction>

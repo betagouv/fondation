@@ -10,8 +10,10 @@ import {
   type CallForApplicationsAction,
   type CallForApplicationsChangedField,
   type CallForApplicationsField,
+  type CallForApplicationsFieldChange,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
+  changesPrinted,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   type PrecisionChange,
@@ -22,6 +24,7 @@ import {
   publicationOf,
   PublishedCallLocked,
   SignedDocumentLocked,
+  canChange,
   valueChangeOf,
 } from './call-for-applications';
 import type { CallForApplicationsAttachmentType } from './call-for-applications-attachments';
@@ -33,16 +36,17 @@ export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DO
 
 /**
  * signed once the version signed by the president is attached (even before the SG validated it) then published with its
- * call: only the status of the call is stored
+ * call: only the status of the call is stored. A published call that changed what its document prints has it signed
+ * again while the former signed version stays online
  */
 export function documentStatusOf(
   callStatus: CallForApplicationsStatus,
-  pdfId: string | null,
+  document: { pdfId: string | null; signedVersionOutdated: boolean },
   attachments: readonly { type: CallForApplicationsAttachmentType }[],
 ): CallForApplicationsDocumentStatus {
-  if (attachments.some(({ type }) => type === 'SIGNED_DOCUMENT'))
+  if (!document.signedVersionOutdated && attachments.some(({ type }) => type === 'SIGNED_DOCUMENT'))
     return callStatus === 'PUBLISHED' ? 'PUBLISHED' : 'SIGNED';
-  return pdfId ? 'VALIDATED' : 'DRAFT';
+  return document.pdfId ? 'VALIDATED' : 'DRAFT';
 }
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {
@@ -100,33 +104,54 @@ export function documentTraceOf<Change extends { action: CallForApplicationsActi
   };
 }
 
+type JournaledChange = {
+  action: CallForApplicationsAction;
+  fields: readonly { field: CallForApplicationsField; fieldChange: CallForApplicationsFieldChange }[];
+};
+
+/** what a change did to the signed version (null when it left it) */
+function signatureChangeOf(change: JournaledChange): CallForApplicationsFieldChange | null {
+  return change.fields.find(({ field }) => field === 'DOCUMENT_SIGNED')?.fieldChange ?? null;
+}
+
 /**
- * the change of the journal (latest first) from which the document holds its status: a validated document goes back
- * to draft with its first update since and a signed one dates from its latest signed version
+ * replays the journal: a validation or a signed version ends a draft and the next update of what the document prints
+ * opens it again. A signed version removed opens again the draft it ended (a publication always follows one)
  */
-export function documentStatusSinceOf<
-  Change extends {
-    action: CallForApplicationsAction;
-    fields: readonly { field: CallForApplicationsField }[];
-  },
->(status: CallForApplicationsDocumentStatus, changesLatestFirst: readonly Change[]): Change | null {
-  const { generated, validated } = documentTraceOf(changesLatestFirst);
+function draftSinceOf<Change extends JournaledChange>(changesLatestFirst: readonly Change[]): Change | null {
+  let since: Change | null = null;
+  // the draft the signed version ended and that its removal opens again (undefined while none is attached)
+  let beforeSignature: Change | null | undefined;
+  for (const change of changesLatestFirst.toReversed()) {
+    const signature = signatureChangeOf(change);
+    if (change.action === 'DOCUMENT_GENERATED') since = change;
+    else if (change.action === 'DOCUMENT_UPDATED') since ??= change;
+    else if (change.action === 'DOCUMENT_VALIDATED') since = null;
+    else if (signature === 'REMOVED') {
+      since = beforeSignature ?? null;
+      beforeSignature = undefined;
+    } else if (signature) {
+      if (beforeSignature === undefined) beforeSignature = since;
+      since = null;
+    }
+  }
+  return since;
+}
+
+/** the change of the journal (latest first) from which the document holds its status */
+export function documentStatusSinceOf<Change extends JournaledChange>(
+  status: CallForApplicationsDocumentStatus,
+  changesLatestFirst: readonly Change[],
+): Change | null {
   switch (status) {
     case 'DRAFT':
-      return validated
-        ? (changesLatestFirst
-            .slice(0, changesLatestFirst.indexOf(validated))
-            .findLast(({ action }) => action === 'DOCUMENT_UPDATED') ?? null)
-        : generated;
+      return draftSinceOf(changesLatestFirst);
     case 'PUBLISHED':
       return publicationOf(changesLatestFirst);
     case 'SIGNED':
-      return (
-        changesLatestFirst.find(({ fields }) => fields.some(({ field }) => field === 'DOCUMENT_SIGNED')) ??
-        null
-      );
+      return changesLatestFirst.find((change) => signatureChangeOf(change) !== null) ?? null;
     case 'VALIDATED':
-      return validated;
+      return documentTraceOf(changesLatestFirst).validated;
   }
 }
 
@@ -155,29 +180,34 @@ export function canGenerateDocument(call: Call, document: DocumentState, today: 
   return document === null && call.status === 'UNPUBLISHED' && periodOf(call, today) === 'ONGOING';
 }
 
-/** the signed version is removed first: it would no longer match the text */
-export function canEditDocument(call: Pick<Call, 'status'>, document: DocumentState): boolean {
-  return (document?.status === 'DRAFT' || document?.status === 'VALIDATED') && call.status === 'UNPUBLISHED';
+/**
+ * the signed version is removed first: it would no longer match the text. Once its call is published only an
+ * administrator edits it: a change has it signed again
+ */
+export function canEditDocument(
+  call: Pick<Call, 'status'>,
+  document: DocumentState,
+  actor: Pick<DocumentActor, 'isAdmin'>,
+): boolean {
+  return !!document && document.status !== 'SIGNED' && canChange({ status: call.status }, actor);
 }
 
 /**
  * an outdated document stays validatable, as a notice whose agendas changed: its banner tells the SG, who may
  * validate the text as it was rewritten or update it first
  */
-export function canValidateDocument(
-  call: Pick<Call, 'status'>,
-  document: DocumentState,
-  actor: Omit<DocumentActor, 'id'>,
-): boolean {
-  return (
-    canEditDocument(call, document) &&
-    document?.status === 'DRAFT' &&
-    (actor.isAdmin || actor.duty === 'SECRETARY')
-  );
+export function canValidateDocument(document: DocumentState, actor: Omit<DocumentActor, 'id'>): boolean {
+  return document?.status === 'DRAFT' && (actor.isAdmin || actor.duty === 'SECRETARY');
 }
 
+/** the website of the CSM lists its signed version: a change has it signed again */
+export function documentEditNeedsConfirmation(document: DocumentState): boolean {
+  return document?.status === 'PUBLISHED';
+}
+
+/** the website of the CSM keeps a document for a published call */
 export function canDeleteDocument(call: Pick<Call, 'status'>, document: DocumentState): boolean {
-  return canEditDocument(call, document) && document?.status === 'DRAFT';
+  return call.status === 'UNPUBLISHED' && document?.status === 'DRAFT';
 }
 
 export const CALL_FOR_APPLICATIONS_SIGNATORIES = ['PRESIDENT_SIEGE', 'DEPUTY_PRESIDENT_SIEGE'] as const;
@@ -220,6 +250,8 @@ export function signatoryOf(
 export class DocumentAlreadyGenerated extends Error {}
 export class DocumentChangedWhileValidated extends Error {}
 export class DocumentLocked extends Error {}
+/** the website of the CSM lists a published call with its document */
+export class PublishedDocumentKept extends Error {}
 export class DocumentValidationRefused extends Error {}
 export class MissingDocument extends Error {}
 export class PastCallDocument extends Error {}
@@ -310,16 +342,19 @@ export class CallForApplicationsDocumentGenerated {
   ) {}
 }
 
-/** a validated document edited goes back to draft */
 export class CallForApplicationsDocumentUpdated {
   constructor(
     readonly authorId: string,
+    /** its pdf no longer matches the call: the journal records an update of the document rather than of the call */
+    readonly backToDraft: boolean,
     readonly fields: readonly CallForApplicationsChangedField[],
     /** null follows the call again and undefined keeps the text */
     readonly html: string | null | undefined,
     readonly id: string,
     readonly metadata: DocumentMetadata,
     readonly precisions: readonly PrecisionChange[],
+    /** the signed version stays online until the next one replaces it */
+    readonly signedVersionOutdated: boolean,
     /** only those changed so that another document keeps proposing its own */
     readonly changedRecipients: readonly Recipient[] = [],
   ) {}
@@ -395,7 +430,7 @@ export class CallForApplicationsDocument {
 
   /** a change of what the document prints replaces a rewritten text with a generated one as on a notice */
   update(command: Metadata & { actor: DocumentActor }): void {
-    const document = this.editable();
+    const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.call.type),
       profiledPositions: precisionsOf(this.call, command.precisions),
@@ -409,7 +444,7 @@ export class CallForApplicationsDocument {
       ...this.callDateFields(metadata),
       ...(precisions.length > 0 ? [PRECISION_CHANGED] : []),
     ];
-    const printedChanged = fields.some(({ field }) => printedFieldsOf(this.call.type).includes(field));
+    const printedChanged = changesPrinted(this.call.type, fields);
     if (fields.length > 0)
       this.record(
         command.actor,
@@ -421,7 +456,7 @@ export class CallForApplicationsDocument {
   }
 
   editText(command: { actor: DocumentActor; html: string | null }): void {
-    const document = this.editable();
+    const document = this.editable(command.actor);
     if (command.html === document.html) return;
 
     this.record(command.actor, this.metadataOf(document), [], command.html, []);
@@ -429,7 +464,7 @@ export class CallForApplicationsDocument {
 
   /** a change of what the template prints replaces a rewritten text with a generated one */
   changeRecipients(command: { actor: DocumentActor; recipients: readonly Recipient[] }): void {
-    const document = this.editable();
+    const document = this.editable(command.actor);
     const recipients = recipientsOf(document.recipients, command.recipients);
     const changed = recipients.filter((recipient) => recipientsChanged(document.recipients, [recipient]));
     if (changed.length === 0) return;
@@ -447,8 +482,8 @@ export class CallForApplicationsDocument {
 
   /** checked before the pdf is rendered and again once it is */
   ensureValidatable(actor: DocumentActor): void {
-    const document = this.editable();
-    if (!canValidateDocument(this.call, document, actor)) throw new DocumentValidationRefused();
+    if (!this.document) throw new MissingDocument();
+    if (!canValidateDocument(this.document, actor)) throw new DocumentValidationRefused();
   }
 
   validate(command: { actor: DocumentActor; pdfId: string }): void {
@@ -459,7 +494,8 @@ export class CallForApplicationsDocument {
   }
 
   delete(actor: DocumentActor): void {
-    const document = this.editable();
+    if (this.call.status === 'PUBLISHED') throw new PublishedDocumentKept();
+    const document = this.editable(actor);
     if (!canDeleteDocument(this.call, document)) throw new DocumentLocked();
 
     this.#messages.push(new CallForApplicationsDocumentDeleted(actor.id, this.call.id));
@@ -475,23 +511,27 @@ export class CallForApplicationsDocument {
     changedRecipients: readonly Recipient[] = [],
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
+    const printed = html !== undefined || changesPrinted(this.call.type, fields);
+    const published = this.document?.status === 'PUBLISHED';
     this.#messages.push(
       new CallForApplicationsDocumentUpdated(
         actor.id,
+        printed || !published,
         [...fields, ...text],
         html,
         this.call.id,
         metadata,
         precisions,
+        printed && published,
         changedRecipients,
       ),
     );
   }
 
-  private editable(): Document {
+  private editable(actor: DocumentActor): Document {
     if (!this.document) throw new MissingDocument();
     if (this.document.status === 'SIGNED') throw new SignedDocumentLocked();
-    if (!canEditDocument(this.call, this.document)) throw new PublishedCallLocked();
+    if (!canEditDocument(this.call, this.document, actor)) throw new PublishedCallLocked();
 
     return this.document;
   }
