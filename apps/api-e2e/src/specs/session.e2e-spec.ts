@@ -14,6 +14,7 @@ import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import * as seed from '../utils/seed.ts';
+import { sheetsOf } from '../utils/spreadsheet.ts';
 
 const LODAM_FILE_PATH = fileURLToPath(new URL('../../assets/lodam/lodam_transparence.xlsx', import.meta.url));
 
@@ -1104,14 +1105,28 @@ test.describe('Session E2E', () => {
       await agent.sessions.updateNominationFileMissingEvaluation({
         body: { missingEvaluation: true },
         path: { nominationFileId, sessionId: session.id },
+        throwOnError: true,
+      });
+      await agent.sessions.updateNominationFileMissingEvaluationComment({
+        body: { comment: 'Relancée le 12 août' },
+        path: { nominationFileId, sessionId: session.id },
+        throwOnError: true,
       });
 
       const exported = await agent.sessions.listMissingEvaluationsAsExcel({
+        parseAs: 'arrayBuffer',
         path: { sessionId: session.id },
+        throwOnError: true,
       });
 
-      expect(exported.response?.status).toBe(200);
-      expect(exported.response?.headers.get('content-type')).toContain('spreadsheetml');
+      expect(exported.response.headers.get('content-disposition')).toMatch(
+        /"TEST-evaluations-manquantes-transparence-annuelle-\d+-parquet-\d{4}-\d{2}-\d{2}\.xlsx"/,
+      );
+      const [sheet] = sheetsOf(exported.data);
+      expect(sheet!.title).toBe(`Évaluations manquantes · ${session.name} · Parquet · 22/04/2026`);
+      expect(sheet!.rows).toEqual([
+        expect.objectContaining({ Commentaire: 'Relancée le 12 août', Magistrat: expect.stringMatching(/TREVOUX/i) }),
+      ]);
     });
 
     test('should comment a missing evaluation then drop the comment when it is cleared', async ({
