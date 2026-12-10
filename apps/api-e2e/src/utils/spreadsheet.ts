@@ -4,6 +4,8 @@ export type ExportedSheet = {
   name: string;
   /** each row by the labels of the header */
   rows: Record<string, string>[];
+  /** the count, the export date and the filters */
+  subtitle: string;
   title: string;
 };
 
@@ -13,9 +15,10 @@ export type ExportedSheet = {
  */
 export function sheetsOf(data: unknown): ExportedSheet[] {
   return parse<string[]>(Buffer.from(data as ArrayBuffer), { raw: false }).map(
-    ({ data: [[title = ''] = [], , header = [], ...rows], name }) => ({
+    ({ data: [[title = ''] = [], [subtitle = ''] = [], header = [], ...rows], name }) => ({
       name,
       rows: rows.map((row) => Object.fromEntries(header.map((label, column) => [label, row[column] ?? '']))),
+      subtitle,
       title,
     }),
   );
