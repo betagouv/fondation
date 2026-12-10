@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 
-import { capitalize } from '../../../../../utils/capitalize';
 import { DateOnly } from '../../../../../utils/date-only';
 import { formatPhoneNumber } from '../../../../../utils/format-phone-number';
+import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { formationLabel } from '../../../../shared/mappers/formation.mapper';
@@ -72,10 +72,7 @@ export class ListSessionAuditionsAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (audition) =>
-                audition.reporters.map(
-                  ({ firstName, lastName }) => `${lastName.toUpperCase()} ${capitalize(firstName)}`,
-                ),
+              valueOf: (audition) => audition.reporters.map(lastNameFirst),
               width: 20,
             },
             {

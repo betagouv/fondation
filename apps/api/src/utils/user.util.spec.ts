@@ -1,4 +1,4 @@
-import { fullname, initials } from './user.util';
+import { fullname, initials, lastNameFirst } from './user.util';
 
 describe('initials', () => {
   it.each`
@@ -14,5 +14,11 @@ describe('initials', () => {
 describe('fullname', () => {
   it('capitalizes the first name and uppercases the last name, joined by a non-breaking space', () => {
     expect(fullname({ firstName: 'michel', lastName: 'Foucault' })).toBe('Michel\u00A0FOUCAULT');
+  });
+});
+
+describe('lastNameFirst', () => {
+  it('uppercases the last name, then capitalizes the first name, as a list sorted by last name reads', () => {
+    expect(lastNameFirst({ firstName: 'michel', lastName: 'Foucault' })).toBe('FOUCAULT Michel');
   });
 });

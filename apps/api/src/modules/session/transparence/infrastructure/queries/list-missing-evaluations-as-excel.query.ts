@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { capitalize } from '../../../../../utils/capitalize';
 import { DateOnly } from '../../../../../utils/date-only';
+import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
@@ -75,10 +75,7 @@ export class ListMissingEvaluationsAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (nf) =>
-                nf.reporterIds.map(
-                  ({ user }) => `${user.lastName.toUpperCase()} ${capitalize(user.firstName)}`,
-                ),
+              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
               width: 30,
             },
             {
