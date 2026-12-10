@@ -51,6 +51,7 @@
     "cookie-parser": "1.4.7",
     "date-fns": "4.4.0",
     "documents-assets": "workspace:*",
+    "exceljs": "4.4.0",
     "exif-be-gone": "1.5.1",
     "nest-commander": "3.21.0",
     "nestjs-cls": "6.3.1",

@@ -1,13 +1,13 @@
 import * as crypto from 'node:crypto';
 
 import type { LolfiArchiveContent } from 'lolfi';
-import { parse } from 'node-xlsx';
 
 import { test as base } from '../fixtures.ts';
 import * as api from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { observationForm } from '../utils/observation.ts';
 import * as seed from '../utils/seed.ts';
+import { sheetsOf } from '../utils/spreadsheet.ts';
 
 const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
   candidates: [
@@ -656,10 +656,10 @@ test.describe('Magistrat E2E', () => {
       throwOnError: true,
     });
 
-    const [header, ...rows] = parse(Buffer.from(exported.data as ArrayBuffer))[0]!.data as string[][];
-    const observants = header!.indexOf('Observants');
-    const row = rows.find((cells) => cells.some((cell) => /valrose/i.test(String(cell))));
-    expect(row![observants]).toBe('VALROSE Honorine (ép. DUBOIS)');
+    const [sheet] = sheetsOf(exported.data);
+    expect(sheet!.title).toBe(`Dossiers de nomination · ${valrose.session.name} · Parquet · 22/04/2026`);
+    const row = sheet!.rows.find((cells) => /valrose/i.test(cells['Magistrat']!));
+    expect(row!['Observants']).toBe('VALROSE Honorine (ép. DUBOIS)');
   });
 
   test('should list the observations of the most recent session first, without the deleted ones', async ({

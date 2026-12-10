@@ -1,0 +1,135 @@
+import { Workbook, type Worksheet } from 'exceljs';
+
+import { DateOnly } from '../../../utils/date-only';
+import type { Clock } from '../clock';
+import type { ApiConfig } from '../config';
+
+import { type Sheet, Spreadsheet } from './spreadsheet';
+
+type Row = { name: string; number: number | null; observants: string[]; receivedOn: DateOnly | null };
+
+function sheetOf(rows: Row[], props: { name?: string } = {}): Sheet {
+  return Spreadsheet.sheet({
+    columns: [
+      { label: 'N°', type: 'number', valueOf: (row) => row.number, width: 8 },
+      { label: 'Magistrat', required: true, type: 'text', valueOf: (row) => row.name, width: 20 },
+      { label: 'Observants', type: 'text', valueOf: (row) => row.observants, width: 20 },
+      { label: 'Reçu le', type: 'date', valueOf: (row) => row.receivedOn, width: 12 },
+    ],
+    count: { one: 'dossier', other: 'dossiers' },
+    emptyText: 'Aucun dossier dans cette session',
+    filters: [{ label: 'Formation', value: 'Siège' }],
+    name: props.name ?? 'Dossiers de nomination',
+    rows,
+    title: { context: "Transparence d'été", subject: 'Dossiers de nomination' },
+  });
+}
+
+async function exportOf(
+  sheets: readonly [Sheet, ...Sheet[]],
+  props: { isTestEnvironment?: boolean; now?: string } = {},
+) {
+  const clock = { now: () => new Date(props.now ?? '2026-12-09T13:32:00Z') } as Clock;
+  const config = { isTestEnvironment: props.isTestEnvironment ?? false } as ApiConfig;
+  const file = await new Spreadsheet(clock, config).toFile({
+    fileName: ['Dossiers nomination', "Transparence d'été", 'Siège'],
+    sheets,
+  });
+
+  const chunks: Buffer[] = [];
+  for await (const chunk of file.getStream()) chunks.push(chunk as Buffer);
+  const workbook = new Workbook();
+  await workbook.xlsx.load(Buffer.concat(chunks) as unknown as ArrayBuffer);
+  return {
+    disposition: file.getHeaders().disposition,
+    sheet: workbook.worksheets[0] as Worksheet,
+    sheets: workbook.worksheets,
+  };
+}
+
+describe('Spreadsheet', () => {
+  it('titles the sheet, counts its rows and says when and how it was filtered', async () => {
+    const { sheet } = await exportOf([
+      sheetOf([
+        { name: 'DUPONT Jean', number: 1, observants: [], receivedOn: null },
+        { name: 'MARTIN Léa', number: 2, observants: [], receivedOn: null },
+      ]),
+    ]);
+
+    expect(sheet.getCell('A1').value).toBe("Dossiers de nomination · Transparence d'été");
+    expect(sheet.getCell('A2').value).toBe(
+      '2 dossiers · Exporté le 09/12/2026 à 14 h 32 · Formation : Siège',
+    );
+    expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 3 });
+    expect(sheet.autoFilter).toBe('A3:D5');
+  });
+
+  it('writes numbers, calendar dates and one value of a list per line', async () => {
+    const { sheet } = await exportOf([
+      sheetOf([
+        { name: 'DUPONT Jean', number: 7, observants: ['Ana', 'Bob'], receivedOn: new DateOnly(2026, 3, 12) },
+      ]),
+    ]);
+
+    expect(sheet.getCell('A4').value).toBe(7);
+    expect(sheet.getCell('C4').value).toBe('Ana\nBob');
+    expect(sheet.getCell('D4').value).toEqual(new Date('2026-03-12T00:00:00Z'));
+    expect(sheet.getCell('D4').numFmt).toBe('dd/mm/yyyy');
+  });
+
+  it('prints in Arial 11, the title in 14, and centres the numbers and the dates', async () => {
+    const { sheet } = await exportOf([
+      sheetOf([
+        { name: 'DUPONT Jean', number: 7, observants: ['Ana'], receivedOn: new DateOnly(2026, 3, 12) },
+      ]),
+    ]);
+
+    expect(sheet.getCell('A1').font).toMatchObject({ name: 'Arial', size: 14 });
+    for (const address of ['A2', 'A3', 'A4', 'B4', 'C4', 'D4']) {
+      expect(sheet.getCell(address).font).toMatchObject({ name: 'Arial', size: 11 });
+    }
+    expect(
+      ['A3', 'A4', 'B4', 'C4', 'D3', 'D4'].map((address) => sheet.getCell(address).alignment.horizontal),
+    ).toEqual(['center', 'center', undefined, undefined, 'center', 'center']);
+  });
+
+  it('leaves the cell of an empty list empty', async () => {
+    const { sheet } = await exportOf([
+      sheetOf([{ name: 'DUPONT Jean', number: null, observants: [], receivedOn: null }]),
+    ]);
+
+    expect(sheet.getCell('A4').value).toBeNull();
+    expect(sheet.getCell('C4').value).toBeNull();
+  });
+
+  it('says so when there is nothing to export', async () => {
+    const { sheet } = await exportOf([sheetOf([])]);
+
+    expect(sheet.getCell('A2').value).toBe('0 dossier · Exporté le 09/12/2026 à 14 h 32 · Formation : Siège');
+    expect(sheet.getCell('A4').value).toBe('Aucun dossier dans cette session');
+  });
+
+  it('writes each sheet in its own tab, titled and counted on its own', async () => {
+    const { sheets } = await exportOf([
+      sheetOf([{ name: 'DUPONT Jean', number: 1, observants: [], receivedOn: null }], { name: 'Siège' }),
+      sheetOf([], { name: 'Parquet' }),
+    ]);
+
+    expect(sheets.map(({ name }) => name)).toEqual(['Siège', 'Parquet']);
+    expect(sheets.map((sheet) => sheet.getCell('A2').text.split(' · ')[0])).toEqual([
+      '1 dossier',
+      '0 dossier',
+    ]);
+    expect(sheets[1]!.getCell('A4').value).toBe('Aucun dossier dans cette session');
+  });
+  it('dates the file name on the Paris calendar and marks the test environment', async () => {
+    const { disposition } = await exportOf([sheetOf([])], {
+      isTestEnvironment: true,
+      now: '2026-12-08T23:30:00Z',
+    });
+
+    expect(disposition).toContain(
+      'filename="TEST-dossiers-nomination-transparence-d-ete-siege-2026-12-09.xlsx"',
+    );
+  });
+});

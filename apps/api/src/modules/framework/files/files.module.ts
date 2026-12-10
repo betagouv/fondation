@@ -4,13 +4,14 @@ import { Files } from './files';
 import { FilesController } from './files.controller';
 import { StoreFileInterceptor } from './multipart/store-file.interceptor';
 import { Sanitizer } from './sanitizers';
+import { Spreadsheet } from './spreadsheet';
 import { StorableModule } from './storable/storable.module';
 
 @Global()
 @Module({
   imports: [StorableModule],
-  exports: [Files, Sanitizer, StorableModule],
+  exports: [Files, Sanitizer, Spreadsheet, StorableModule],
   controllers: [FilesController],
-  providers: [Sanitizer, StoreFileInterceptor, Files],
+  providers: [Sanitizer, Spreadsheet, StoreFileInterceptor, Files],
 })
 export class FilesModule {}

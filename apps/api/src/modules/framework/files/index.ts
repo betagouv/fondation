@@ -17,5 +17,6 @@ export {
 export { FileMissingFromStorage } from './missing-from-storage';
 export { UseMultipartBody, type Multipart, type MultipartDestinationFactory } from './multipart';
 export { RenameAttachmentDto } from './rename-attachment.dto';
+export { type Sheet, Spreadsheet } from './spreadsheet';
 
 export { Objects } from './storable/objects.storable';
