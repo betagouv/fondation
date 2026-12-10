@@ -12,6 +12,8 @@ export const NEWS_CATEGORY_LABELS: Record<NewsCategory, string> = {
 };
 
 export type NewsEdition = {
+  /** the edition before it among those of the reader, null for the oldest */
+  previousEdition: { publishedOn: DateOnly } | null;
   publishedOn: DateOnly;
   sections: { category: NewsCategory; news: (News & { id: string })[] }[];
 };
@@ -43,11 +45,16 @@ export function editionsOf(
     days.set(key, day);
   }
 
-  return [...days.values()].toReversed().map(({ news: published, publishedOn }) => ({
-    publishedOn,
-    sections: NEWS_CATEGORIES.map((category) => ({
-      category,
-      news: published.filter((item) => item.category === category),
-    })).filter((section) => section.news.length > 0),
-  }));
+  const newestFirst = [...days.values()].toReversed();
+  return newestFirst.map(({ news: published, publishedOn }, index) => {
+    const previous = newestFirst.at(index + 1);
+    return {
+      previousEdition: previous ? { publishedOn: previous.publishedOn } : null,
+      publishedOn,
+      sections: NEWS_CATEGORIES.map((category) => ({
+        category,
+        news: published.filter((item) => item.category === category),
+      })).filter((section) => section.news.length > 0),
+    };
+  });
 }

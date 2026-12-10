@@ -21,6 +21,7 @@ describe('editionsOf', () => {
 
     expect(editions).toEqual([
       {
+        previousEdition: null,
         publishedOn: new DateOnly(2026, 3, 3),
         sections: [{ category: 'FEATURE', news: [{ ...feature, id: 'FON-1' }] }],
       },
@@ -53,6 +54,7 @@ describe('editionsOf', () => {
 
     expect(editions).toEqual([
       {
+        previousEdition: { publishedOn: new DateOnly(2026, 3, 2) },
         publishedOn: new DateOnly(2026, 3, 3),
         sections: [
           {
@@ -67,6 +69,7 @@ describe('editionsOf', () => {
         ],
       },
       {
+        previousEdition: null,
         publishedOn: new DateOnly(2026, 3, 2),
         sections: [
           { category: 'FEATURE', news: [{ ...feature, id: 'FON-5' }] },
@@ -98,9 +101,33 @@ describe('editionsOf', () => {
 
     expect(editions).toEqual([
       {
+        previousEdition: null,
         publishedOn: new DateOnly(2026, 3, 2),
         sections: [{ category: 'FEATURE', news: [{ ...forBoth, id: 'FON-1' }] }],
       },
+    ]);
+  });
+
+  it('dates the previous edition among those of the reader, past a day the reader has nothing', () => {
+    const forSecretariat: News = { ...feature, audiences: ['SECRETARIAT_GENERAL'] };
+
+    const editions = editionsOf(
+      [
+        { newsId: 'FON-1', publishedAt: new Date('2026-03-02T08:00:00Z') },
+        { newsId: 'FON-2', publishedAt: new Date('2026-04-10T08:00:00Z') },
+        { newsId: 'FON-3', publishedAt: new Date('2026-05-20T08:00:00Z') },
+      ],
+      new Map([
+        ['FON-1', feature],
+        ['FON-2', forSecretariat],
+        ['FON-3', feature],
+      ]),
+      'MEMBRE',
+    );
+
+    expect(editions.map(({ previousEdition }) => previousEdition)).toEqual([
+      { publishedOn: new DateOnly(2026, 3, 2) },
+      null,
     ]);
   });
 });

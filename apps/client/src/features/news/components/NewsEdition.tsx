@@ -22,7 +22,20 @@ export function NewsEdition(props: { edition: ListedNewsEdition; titleRef?: Ref<
           />
         </h3>
         <p className="fr-mb-0">
-          <FormattedMessage defaultMessage="Bonjour à toutes et à tous, voici les dernières améliorations apportées à Fondation pour faciliter votre quotidien." />
+          {props.edition.previousEdition ? (
+            <FormattedMessage
+              defaultMessage="Bonjour, voici les dernières améliorations apportées à Fondation depuis le {date}."
+              values={{ date: formatLongDateOnly(props.edition.previousEdition.publishedOn) }}
+            />
+          ) : (
+            <FormattedMessage defaultMessage="Bonjour, voici les dernières améliorations apportées à Fondation." />
+          )}
+        </p>
+        <p className="fr-mb-0">
+          <FormattedMessage
+            defaultMessage="Pour rappel, le <link>centre d'aide</link> décrit le fonctionnement de Fondation."
+            values={{ link: (chunks) => <NewsLink to={ROUTE_PATHS.HELP}>{chunks}</NewsLink> }}
+          />
         </p>
       </div>
 
@@ -71,11 +84,16 @@ export function NewsEdition(props: { edition: ListedNewsEdition; titleRef?: Ref<
 }
 
 /** leads to another screen of Fondation in the same tab: the panel gives way */
-function NewsLink(props: { children: ReactNode; icon: string; to: string }) {
+function NewsLink(props: { children: ReactNode; icon?: string; to: string }) {
   const { close } = useNewsPanel();
 
   return (
-    <Link className={`fr-link fr-link--icon-left ${props.icon}`} onClick={close} to={props.to} viewTransition>
+    <Link
+      className={props.icon ? `fr-link fr-link--icon-left ${props.icon}` : 'fr-link'}
+      onClick={close}
+      to={props.to}
+      viewTransition
+    >
       {props.children}
     </Link>
   );

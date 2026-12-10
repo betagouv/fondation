@@ -13,6 +13,7 @@ test.describe('News E2E', () => {
 
     expect(editions.data.items).toEqual([
       {
+        previousEdition: null,
         publishedOn: { day: 2, month: 3, year: 2026 },
         sections: [
           {
@@ -47,19 +48,27 @@ test.describe('News E2E', () => {
     ]);
   });
 
-  test('should let the secretariat read its editions page by page, newest first', async ({ agent, expect }) => {
+  test('should let the secretariat read its editions page by page, newest first, each dated from the previous one', async ({
+    agent,
+    expect,
+  }) => {
     const first = await agent.news.listNewsEditions({ query: { limit: 1 }, throwOnError: true });
     const second = await agent.news.listNewsEditions({ query: { limit: 1, page: 2 }, throwOnError: true });
 
     expect(first.data.totalCount).toBe(2);
     expect(
-      [...first.data.items, ...second.data.items].map(({ publishedOn, sections }) => ({
-        publishedOn,
+      [...first.data.items, ...second.data.items].map(({ previousEdition, publishedOn, sections }) => ({
         news: sections.flatMap(({ news }) => news.map(({ id }) => id)),
+        previousEdition,
+        publishedOn,
       })),
     ).toEqual([
-      { news: ['FON-1000003'], publishedOn: { day: 10, month: 4, year: 2026 } },
-      { news: ['FON-1000002'], publishedOn: { day: 2, month: 3, year: 2026 } },
+      {
+        news: ['FON-1000003'],
+        previousEdition: { publishedOn: { day: 2, month: 3, year: 2026 } },
+        publishedOn: { day: 10, month: 4, year: 2026 },
+      },
+      { news: ['FON-1000002'], previousEdition: null, publishedOn: { day: 2, month: 3, year: 2026 } },
     ]);
   });
 

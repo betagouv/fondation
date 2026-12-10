@@ -29,7 +29,8 @@ export class ListNewsEditionsQuery {
     const editions = editionsOf(publications, this.directory.news, spaceOf(query.user));
 
     return paginate({
-      items: pageOf(editions, query.pagination).map(({ publishedOn, sections }) => ({
+      items: pageOf(editions, query.pagination).map(({ previousEdition, publishedOn, sections }) => ({
+        previousEdition: previousEdition ? { publishedOn: previousEdition.publishedOn.toJson() } : null,
         publishedOn: publishedOn.toJson(),
         sections: sections.map(({ category, news }) => ({
           category: { id: category, label: NEWS_CATEGORY_LABELS[category] },
@@ -53,6 +54,8 @@ export class ListNewsEditionsQuery {
 /** the news a deployment published, merged by day of Paris; the client writes the title, the greeting and the footer */
 export class ListedNewsEditionsDto extends createPaginatedZodDto(
   z.object({
+    /** the edition before it among those of the reader, null for the oldest: the greeting dates the news from it */
+    previousEdition: z.object({ publishedOn: dateOnlyJsonSchema }).nullable(),
     publishedOn: dateOnlyJsonSchema,
     /** the categories in their order, an empty one left out */
     sections: z.array(

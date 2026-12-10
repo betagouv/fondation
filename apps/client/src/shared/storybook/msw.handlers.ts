@@ -135,6 +135,7 @@ const NEWS_EDITIONS: ListedNewsEditionsDto = {
   currentPageIndex: 1,
   items: [
     {
+      previousEdition: { publishedOn: { day: 18, month: 11, year: 2026 } },
       publishedOn: { day: 1, month: 12, year: 2026 },
       sections: [
         {
@@ -179,6 +180,7 @@ const NEWS_EDITIONS: ListedNewsEditionsDto = {
       ],
     },
     {
+      previousEdition: null,
       publishedOn: { day: 18, month: 11, year: 2026 },
       sections: [
         {
