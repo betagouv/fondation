@@ -17,6 +17,7 @@ import {
   DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
+  OnlineCallPostponed,
   PrecisionRequired,
   PublicationDatesChanged,
   PublishedCallLocked,
@@ -140,6 +141,11 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof AttachmentNotPdf)
             return new BadRequestException({
               validationError: `La pièce "${callForApplicationsAttachmentTypeOf(err.type).label}" doit être un PDF`,
+            });
+          if (err instanceof OnlineCallPostponed)
+            return new ConflictException({
+              validationError:
+                "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
             });
           if (err instanceof CallAlreadyPublished)
             return new ConflictException({ validationError: 'Cet appel est déjà publié' });

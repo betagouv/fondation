@@ -16,6 +16,7 @@ import {
   changesPrinted,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  ensureStaysOnline,
   type PrecisionChange,
   precisionChangesOf,
   PrecisionRequired,
@@ -429,13 +430,14 @@ export class CallForApplicationsDocument {
   }
 
   /** a change of what the document prints replaces a rewritten text with a generated one as on a notice */
-  update(command: Metadata & { actor: DocumentActor }): void {
+  update(command: Metadata & { actor: DocumentActor; today: DateOnly }): void {
     const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.call.type),
       profiledPositions: precisionsOf(this.call, command.precisions),
       recipients: document.recipients,
     };
+    ensureStaysOnline(this.call, metadata.publishedOn, command.today);
     const signatoryChanged = signatoryOf(this.call.type, document.signatory) !== metadata.signatory;
     const precisions = precisionChangesOf(this.call.profiledPositions, metadata.profiledPositions);
     const fields = [

@@ -9,6 +9,7 @@ import {
 } from '../../shared/court-of-cassation-position.enum';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
+import { isVisibleToCandidates } from './call-for-applications-period';
 import { GENERAL_CALL_HEAD_OF_COURT_TITLES, headOfCourtTitlesOf } from './call-for-applications-posts';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
@@ -332,6 +333,7 @@ export class DocumentDatesRequired extends Error {}
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
+export class OnlineCallPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
 export class PublishedCallLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
@@ -368,6 +370,16 @@ export function publicationOf<Change extends { action: CallForApplicationsAction
   changesLatestFirst: readonly Change[],
 ): Change | null {
   return changesLatestFirst.find(({ action }) => action === 'PUBLISHED') ?? null;
+}
+
+/** candidates already reading the call would lose it from the website of the CSM until its new publication date */
+export function ensureStaysOnline(
+  call: { publishedOn: DateOnly | null; status: CallForApplicationsStatus },
+  publishedOn: DateOnly | null,
+  today: DateOnly,
+): void {
+  if (isVisibleToCandidates(call, today) && !isVisibleToCandidates({ ...call, publishedOn }, today))
+    throw new OnlineCallPostponed();
 }
 
 /** a published call is already read by the magistrats */
@@ -735,8 +747,10 @@ export class CallForApplications {
   }
 
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
-  update(command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean } }): void {
-    const { actor, knownCourts, ...requested } = command;
+  update(
+    command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+  ): void {
+    const { actor, knownCourts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -754,6 +768,11 @@ export class CallForApplications {
     const metadata = validated(requested, allowed);
     const required = documentMetadataRequired({ document: this.document });
     if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
+    ensureStaysOnline(
+      { publishedOn: this.metadata.publishedOn, status: this.status },
+      metadata.publishedOn,
+      today,
+    );
     if (required && metadata.profiledPositions.some(({ precision }) => !precision))
       throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);

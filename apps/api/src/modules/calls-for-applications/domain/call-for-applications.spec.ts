@@ -17,10 +17,12 @@ import {
   canPublish,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
+  ensureStaysOnline,
   deletionRefusalOf,
   DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
+  OnlineCallPostponed,
   positionPrecisionLabelOf,
   PrecisionRequired,
   PublicationDatesChanged,
@@ -57,6 +59,7 @@ const metadata = {
   targetPositions: [],
   type: 'GENERAL',
 } as const;
+const TODAY = new DateOnly(2026, 11, 23);
 const NO_KNOWN_COURT = { knownCourts: new Map<string, KnownCourt>() };
 /** the referential as the finder serves it: a removed court stays known but no longer targetable */
 const KNOWN_COURTS = new Map<string, KnownCourt>([
@@ -143,7 +146,7 @@ describe('CallForApplications', () => {
       const call = saved();
       const changed = { ...metadata, comment: 'Postes vacants', deadline: new DateOnly(2027, 1, 15) };
 
-      call.update({ ...NO_KNOWN_COURT, ...changed, actor: AGENT });
+      call.update({ ...NO_KNOWN_COURT, ...changed, actor: AGENT, today: TODAY });
 
       expect(call.messages).toEqual([
         new CallForApplicationsUpdated(
@@ -178,7 +181,7 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       });
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, comment: 'Postes créés' });
+      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, comment: 'Postes créés', today: TODAY });
 
       expect(call.messages).toMatchObject([
         {
@@ -193,7 +196,7 @@ describe('CallForApplications', () => {
     it('leaves no trace when nothing changed', () => {
       const call = saved();
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT });
+      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, today: TODAY });
 
       expect(call.messages).toEqual([]);
     });
@@ -206,20 +209,70 @@ describe('CallForApplications', () => {
           actor: AGENT,
           deadline: new DateOnly(2026, 11, 30),
           publishedOn: new DateOnly(2026, 12, 1),
+          today: TODAY,
         }),
       ).toThrow(DeadlineBeforePublication);
     });
 
     it('refuses an agent once the call is published', () => {
       expect(() =>
-        saved('PUBLISHED').update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, comment: 'Corrigé' }),
+        saved('PUBLISHED').update({
+          ...NO_KNOWN_COURT,
+          ...metadata,
+          actor: AGENT,
+          comment: 'Corrigé',
+          today: TODAY,
+        }),
       ).toThrow(PublishedCallLocked);
+    });
+
+    it('refuses an administrator to postpone a call the candidates already see', () => {
+      const online = CallForApplications.from({
+        ...metadata,
+        document: null,
+        hasApplications: false,
+        id: 'call',
+        publishedOn: TODAY,
+        status: 'PUBLISHED',
+      });
+
+      expect(() =>
+        online.update({
+          ...NO_KNOWN_COURT,
+          ...metadata,
+          actor: ADMIN,
+          publishedOn: new DateOnly(2026, 11, 24),
+          today: TODAY,
+        }),
+      ).toThrow(OnlineCallPostponed);
+    });
+
+    it('asks for the publication date its document prints rather than refusing to take an online call off', () => {
+      const online = CallForApplications.from({
+        ...metadata,
+        deadline: new DateOnly(2027, 1, 15),
+        document: { isEdited: false, status: 'PUBLISHED' },
+        hasApplications: false,
+        id: 'call',
+        publishedOn: TODAY,
+        status: 'PUBLISHED',
+      });
+
+      expect(() =>
+        online.update({
+          ...NO_KNOWN_COURT,
+          ...metadata,
+          actor: ADMIN,
+          deadline: new DateOnly(2027, 1, 15),
+          today: TODAY,
+        }),
+      ).toThrow(DocumentDatesRequired);
     });
 
     it('lets an administrator change a published call', () => {
       const call = saved('PUBLISHED');
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé' });
+      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
     });
@@ -237,6 +290,7 @@ describe('CallForApplications', () => {
             ...metadata,
             ...toCourOfCassation,
             actor: ADMIN,
+            today: TODAY,
           }),
         ).toThrow(TypeLocked);
       });
@@ -244,7 +298,7 @@ describe('CallForApplications', () => {
       it('changes while the call is neither published nor received an application', () => {
         const call = saved();
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT });
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT, today: TODAY });
 
         expect(call.messages).toMatchObject([
           {
@@ -259,14 +313,20 @@ describe('CallForApplications', () => {
       it('lets an administrator change another field of a published call that received an application sending its type back', () => {
         const call = saved('PUBLISHED', true);
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé' });
+        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
 
         expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
       });
 
       it('tells an agent the call is published rather than that its type stays', () => {
         expect(() =>
-          saved('PUBLISHED').update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT }),
+          saved('PUBLISHED').update({
+            ...NO_KNOWN_COURT,
+            ...metadata,
+            ...toCourOfCassation,
+            actor: AGENT,
+            today: TODAY,
+          }),
         ).toThrow(PublishedCallLocked);
       });
     });
@@ -309,7 +369,7 @@ describe('CallForApplications', () => {
           status,
         });
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor });
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor, today: TODAY });
 
         expect(call.messages).toMatchObject([{ documentBackToDraft }]);
       },
@@ -337,6 +397,7 @@ describe('CallForApplications', () => {
             ...dates,
             actor: AGENT,
             deadline: new DateOnly(2027, 1, 20),
+            today: TODAY,
           }),
         ).toThrow(SignedDocumentLocked);
       });
@@ -344,7 +405,14 @@ describe('CallForApplications', () => {
       it('changes what the document does not print', () => {
         const call = signed('UNPUBLISHED');
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, actor: AGENT, comment: 'Postes vacants' });
+        call.update({
+          ...NO_KNOWN_COURT,
+          ...metadata,
+          ...dates,
+          actor: AGENT,
+          comment: 'Postes vacants',
+          today: TODAY,
+        });
 
         expect(call.messages).toMatchObject([{ documentBackToDraft: false, signedVersionOutdated: false }]);
       });
@@ -370,7 +438,7 @@ describe('CallForApplications', () => {
         ({ changed, signedAgain }) => {
           const call = published();
 
-          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: ADMIN });
+          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: ADMIN, today: TODAY });
 
           expect(call.messages).toMatchObject([
             { documentBackToDraft: signedAgain, signedVersionOutdated: signedAgain },
@@ -396,7 +464,7 @@ describe('CallForApplications', () => {
           status: 'UNPUBLISHED',
         });
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT });
+        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT, today: TODAY });
 
         expect(call.messages).toMatchObject([{ editedText }]);
       },
@@ -419,6 +487,7 @@ describe('CallForApplications', () => {
         ...dates,
         actor: AGENT,
         targetPositions: ['COUNSELLOR'],
+        today: TODAY,
         type: 'CCASS',
       });
 
@@ -446,7 +515,13 @@ describe('CallForApplications', () => {
       });
 
       expect(() =>
-        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, publishedOn: new DateOnly(2026, 12, 7) }),
+        call.update({
+          ...NO_KNOWN_COURT,
+          ...metadata,
+          actor: AGENT,
+          publishedOn: new DateOnly(2026, 12, 7),
+          today: TODAY,
+        }),
       ).toThrow(DocumentDatesRequired);
     });
   });
@@ -661,6 +736,7 @@ describe('CallForApplications', () => {
         ...ccass,
         actor: AGENT,
         targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'],
+        today: TODAY,
       });
 
       expect(call.messages).toEqual([]);
@@ -681,6 +757,7 @@ describe('CallForApplications', () => {
         ...ccass,
         actor: AGENT,
         targetPositions: ['COUNSELLOR', 'CHAMBER_PRESIDENT'],
+        today: TODAY,
       });
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
@@ -716,6 +793,7 @@ describe('CallForApplications', () => {
         actor: AGENT,
         guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE'],
         targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
+        today: TODAY,
       });
 
       expect(call.messages).toMatchObject([
@@ -776,6 +854,7 @@ describe('CallForApplications', () => {
             { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
           ],
           targetPositions: ['COUNSELLOR' as const, 'REFERENDARY_COUNSELLOR' as const],
+          today: TODAY,
         });
 
         it.each([
@@ -813,6 +892,7 @@ describe('CallForApplications', () => {
             ...profiling(SRI, null),
             profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
             ...changed,
+            today: TODAY,
           });
 
           expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
@@ -847,6 +927,7 @@ describe('CallForApplications', () => {
           actor: AGENT,
           profiledPositions: [{ position: 'REFERENDARY_COUNSELLOR', precision: SRI }],
           targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+          today: TODAY,
         });
 
         expect(call.messages).toMatchObject([
@@ -909,6 +990,7 @@ describe('CallForApplications', () => {
             actor: AGENT,
             profiledPositions: profiledOf(after),
             targetPositions,
+            today: TODAY,
           });
 
           expect(call.messages).toMatchObject([
@@ -954,6 +1036,7 @@ describe('CallForApplications', () => {
         actor: AGENT,
         guidelinesAdaptations: ['TJ  AUCH'],
         targetCourts: ['CA  AGEN', 'TJ  AUCH'],
+        today: TODAY,
       });
 
       expect(call.messages).toMatchObject([
@@ -980,7 +1063,7 @@ describe('CallForApplications', () => {
         targetCourts: ['TJ  AUCH'],
       });
 
-      call.update({ ...specific, ...dates, ...changed, actor: AGENT });
+      call.update({ ...specific, ...dates, ...changed, actor: AGENT, today: TODAY });
 
       expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
     });
@@ -1001,6 +1084,7 @@ describe('CallForApplications', () => {
         actor: AGENT,
         guidelinesAdaptations: ['CA  AGEN'],
         targetCourts: ['TJ  AUCH'],
+        today: TODAY,
       });
 
       expect(call.messages).toMatchObject([
@@ -1049,6 +1133,7 @@ describe('CallForApplications', () => {
         actor: AGENT,
         comment: 'Corrigé',
         targetCourts: ['TSA MAMOUDZOU', 'CA  AGEN'],
+        today: TODAY,
       });
 
       expect(call.messages).toMatchObject([
@@ -1071,7 +1156,7 @@ describe('CallForApplications', () => {
         targetCourts: ['TJ  AUCH', 'CA  AGEN'],
       });
 
-      call.update({ ...specific, actor: AGENT, targetCourts: ['CA  AGEN', 'TJ  AUCH'] });
+      call.update({ ...specific, actor: AGENT, targetCourts: ['CA  AGEN', 'TJ  AUCH'], today: TODAY });
 
       expect(call.messages).toEqual([]);
     });
@@ -1111,7 +1196,7 @@ describe('the changes of a list of courts', () => {
       status: 'UNPUBLISHED',
       targetCourts: before,
     });
-    call.update({ ...specific, actor: AGENT, targetCourts: after });
+    call.update({ ...specific, actor: AGENT, targetCourts: after, today: TODAY });
     return call.messages;
   };
 
@@ -1285,6 +1370,37 @@ describe('a change of a call', () => {
     expect(changeNeedsConfirmation({ status: 'PUBLISHED' })).toBe(true);
     expect(changeNeedsConfirmation({ status: 'UNPUBLISHED' })).toBe(false);
   });
+
+  it.each([
+    {
+      allowed: false,
+      before: new DateOnly(2026, 11, 20),
+      publishedOn: new DateOnly(2026, 11, 24),
+      status: 'PUBLISHED',
+    },
+    { allowed: false, before: TODAY, publishedOn: null, status: 'PUBLISHED' },
+    { allowed: true, before: new DateOnly(2026, 11, 20), publishedOn: TODAY, status: 'PUBLISHED' },
+    {
+      allowed: true,
+      before: new DateOnly(2026, 11, 25),
+      publishedOn: new DateOnly(2026, 11, 30),
+      status: 'PUBLISHED',
+    },
+    {
+      allowed: true,
+      before: new DateOnly(2026, 11, 20),
+      publishedOn: new DateOnly(2026, 11, 24),
+      status: 'UNPUBLISHED',
+    },
+  ] as const)(
+    'keeps online a call the candidates see: $status from $before to $publishedOn',
+    ({ allowed, before, publishedOn, status }) => {
+      const change = () => ensureStaysOnline({ publishedOn: before, status }, publishedOn, TODAY);
+
+      if (allowed) expect(change).not.toThrow();
+      else expect(change).toThrow(OnlineCallPostponed);
+    },
+  );
 });
 
 describe('the applications of a call', () => {

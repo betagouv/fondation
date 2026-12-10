@@ -9,6 +9,7 @@ import {
   DeadlineBeforePublication,
   DocumentDatesRequired,
   PrecisionRequired,
+  OnlineCallPostponed,
   PublishedCallLocked,
   SignedDocumentLocked,
 } from './call-for-applications';
@@ -325,7 +326,7 @@ describe('CallForApplicationsDocument', () => {
     it('keeps the history quiet when nothing changes', () => {
       const document = documentOf({});
 
-      document.update({ ...DATES, actor: AGENT });
+      document.update({ ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -334,7 +335,7 @@ describe('CallForApplicationsDocument', () => {
       const document = documentOf({});
       const date = new DateOnly(2026, 12, 3);
 
-      document.update({ ...DATES, actor: AGENT, date });
+      document.update({ ...DATES, actor: AGENT, date, today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -347,7 +348,7 @@ describe('CallForApplicationsDocument', () => {
     it('generates again a text edited by hand with the new metadata', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, deadline: new DateOnly(2027, 1, 20) });
+      document.update({ ...DATES, actor: AGENT, deadline: new DateOnly(2027, 1, 20), today: TODAY });
 
       expect(document.messages).toMatchObject([
         { fields: [{ field: 'DEADLINE' }, { field: 'DOCUMENT_TEXT' }], html: null },
@@ -357,7 +358,7 @@ describe('CallForApplicationsDocument', () => {
     it('keeps a text edited by hand when a date it does not print changes', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, publishedOn: new DateOnly(2026, 12, 8) });
+      document.update({ ...DATES, actor: AGENT, publishedOn: new DateOnly(2026, 12, 8), today: TODAY });
 
       expect(document.messages).toMatchObject([{ fields: [{ field: 'PUBLISHED_ON' }], html: undefined }]);
     });
@@ -367,7 +368,7 @@ describe('CallForApplicationsDocument', () => {
       (type) => {
         const document = documentOf({ call: { type }, document: { html: '<p>Texte</p>' } });
 
-        document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3) });
+        document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3), today: TODAY });
 
         expect(document.messages).toMatchObject([
           { fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }], html: null },
@@ -378,7 +379,7 @@ describe('CallForApplicationsDocument', () => {
     it('generates again a text edited by hand once its signatory changes', () => {
       const document = documentOf({ call: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE' });
+      document.update({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE', today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -402,6 +403,7 @@ describe('CallForApplicationsDocument', () => {
         ...DATES,
         actor: AGENT,
         precisions: [{ position: 'COUNSELLOR', precision: 'affecté au service de documentation' }],
+        today: TODAY,
       });
 
       expect(document.messages).toMatchObject([
@@ -416,7 +418,7 @@ describe('CallForApplicationsDocument', () => {
     it('keeps the history quiet for a deputy kept by a call no longer of the Cour de cassation', () => {
       const document = documentOf({ document: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } });
 
-      document.update({ ...DATES, actor: AGENT });
+      document.update({ ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -427,6 +429,7 @@ describe('CallForApplicationsDocument', () => {
           ...DATES,
           actor: AGENT,
           date: new DateOnly(2026, 11, 21),
+          today: TODAY,
         }),
       ).toThrow(PublishedCallLocked);
     });
@@ -452,7 +455,7 @@ describe('CallForApplicationsDocument', () => {
       ({ changed, expected, status }) => {
         const document = documentOf({ call: { status: 'PUBLISHED' }, document: { status } });
 
-        document.update({ ...DATES, ...changed, actor: ADMIN });
+        document.update({ ...DATES, ...changed, actor: ADMIN, today: TODAY });
 
         expect(document.messages).toMatchObject([expected]);
       },
@@ -466,14 +469,36 @@ describe('CallForApplicationsDocument', () => {
       ({ backToDraft, changed }) => {
         const document = documentOf({ document: { status: 'VALIDATED' } });
 
-        document.update({ ...DATES, ...changed, actor: AGENT });
+        document.update({ ...DATES, ...changed, actor: AGENT, today: TODAY });
 
         expect(document.messages).toMatchObject([{ backToDraft }]);
       },
     );
 
+    it('refuses an administrator to postpone a call the candidates already see', () => {
+      const online = documentOf({
+        call: { publishedOn: TODAY, status: 'PUBLISHED' },
+        document: { status: 'PUBLISHED' },
+      });
+
+      expect(() =>
+        online.update({ ...DATES, actor: ADMIN, publishedOn: new DateOnly(2026, 12, 3), today: TODAY }),
+      ).toThrow(OnlineCallPostponed);
+    });
+
+    it('asks for the publication date it prints rather than refusing to take an online call off', () => {
+      const online = documentOf({
+        call: { publishedOn: TODAY, status: 'PUBLISHED' },
+        document: { status: 'PUBLISHED' },
+      });
+
+      expect(() => online.update({ ...DATES, actor: ADMIN, publishedOn: null, today: TODAY })).toThrow(
+        DocumentDatesRequired,
+      );
+    });
+
     it('refuses a call without document', () => {
-      expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT })).toThrow(
+      expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT, today: TODAY })).toThrow(
         MissingDocument,
       );
     });
@@ -623,7 +648,10 @@ describe('CallForApplicationsDocument', () => {
     });
 
     it.each([
-      ['update', (document: CallForApplicationsDocument) => document.update({ ...DATES, actor: AGENT })],
+      [
+        'update',
+        (document: CallForApplicationsDocument) => document.update({ ...DATES, actor: AGENT, today: TODAY }),
+      ],
       [
         'editText',
         (document: CallForApplicationsDocument) => document.editText({ actor: AGENT, html: '<p>Texte</p>' }),

@@ -470,6 +470,35 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
+  test('should keep online a call the candidates already see', async ({ admin, expect, signedCall }) => {
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
+    const path = { callId: (await signedCall(form)).id };
+
+    const fromCall = await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, publishedOn: '2099-12-01' },
+      path,
+    });
+    const fromDocument = await admin.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: form.publishedOn, deadline: form.deadline, publishedOn: '2099-12-01' },
+      path,
+    });
+
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    const kept = expect.objectContaining({
+      validationError:
+        "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
+    });
+    expect({
+      fromCall: { error: fromCall.error, status: fromCall.response?.status },
+      fromDocument: { error: fromDocument.error, status: fromDocument.response?.status },
+      publishedOn: found.call.publishedOn,
+    }).toEqual({
+      fromCall: { error: kept, status: 409 },
+      fromDocument: { error: kept, status: 409 },
+      publishedOn: { day: 6, month: 1, year: 2020 },
+    });
+  });
+
   test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
