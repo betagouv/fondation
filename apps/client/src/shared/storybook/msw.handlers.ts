@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   CreatedSummaryDto,
   DetailedNominationFileAttachmentDto,
@@ -8,7 +9,9 @@ import type {
   DetailedUserResponseDto,
   GeneratedSummaryAttachmentPublicUrlDto,
   GetObservationFileUrlResponseDto,
+  ListedNewsEditionsDto,
 } from '@api/types';
+import type { SessionUser } from '@queries/auth.queries';
 
 const noContent = () => new HttpResponse(null, { status: 204 });
 
@@ -26,6 +29,7 @@ const STORY_USER: DetailedUserResponseDto = {
   firstName: 'Nadia',
   formation: null,
   gender: 'FEMALE',
+  hasUnreadNews: false,
   isAdmin: false,
   isImpersonated: false,
   lastName: 'Lemoine',
@@ -52,6 +56,13 @@ export const authHandlers = [
 export const sgAuthHandlers = [
   http.get('*/api/auth/v2/introspect', () => HttpResponse.json<DetailedUserResponseDto>(STORY_SG_USER)),
 ];
+
+/** answers the introspection a mutation invalidates with the user the story seeded, unchanged */
+export function introspectionHandler(user: SessionUser) {
+  const { civility: _civility, id, ...rest } = user;
+  const dto: DetailedUserResponseDto = { ...rest, displayTitle: null, duty: null, title: null, userId: id };
+  return http.get('*/api/auth/v2/introspect', () => HttpResponse.json<DetailedUserResponseDto>(dto));
+}
 
 export const sessionDocsHandlers = [
   http.delete('*/api/docs/v1/agendas/:agendaId', noContent),
@@ -115,4 +126,81 @@ export const sidePanelHandlers = [
         url: FILE_URL,
       }),
   ),
+];
+
+/** a capture served by Storybook from .storybook/public */
+const NEWS_SCREENSHOT_URL = '/news-screenshot.png';
+
+const NEWS_EDITIONS: ListedNewsEditionsDto = {
+  currentPageIndex: 1,
+  items: [
+    {
+      publishedOn: { day: 1, month: 12, year: 2026 },
+      sections: [
+        {
+          category: { id: 'FEATURE', label: 'Nouvelles fonctionnalités' },
+          news: [
+            {
+              help: true,
+              id: 'FON-950',
+              route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+              screenshot: {
+                alt: 'La recherche d’un magistrat, ouverte depuis le header',
+                url: NEWS_SCREENSHOT_URL,
+              },
+              text: 'Vous pouvez désormais **rechercher un magistrat** par son nom depuis le header. Sa fiche rassemble ses dossiers et ses observations. 🔎',
+            },
+          ],
+        },
+        {
+          category: { id: 'IMPROVEMENT', label: 'Améliorations' },
+          news: [
+            {
+              help: false,
+              id: 'FON-951',
+              route: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS,
+              screenshot: null,
+              text: 'Les sessions archivées se trient par date de séance.',
+            },
+          ],
+        },
+        {
+          category: { id: 'FIX', label: 'Corrections' },
+          news: [
+            {
+              help: false,
+              id: 'FON-952',
+              route: null,
+              screenshot: null,
+              text: 'Le tri des dossiers suit à nouveau l’**ordre protocolaire**, accents compris.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      publishedOn: { day: 18, month: 11, year: 2026 },
+      sections: [
+        {
+          category: { id: 'IMPROVEMENT', label: 'Améliorations' },
+          news: [
+            {
+              help: true,
+              id: 'FON-930',
+              route: null,
+              screenshot: null,
+              text: 'Les pièces jointes d’un dossier s’ouvrent dans un nouvel onglet.',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  totalCount: 2,
+};
+
+export const newsHandlers = [
+  http.get('*/api/news/v1', () => HttpResponse.json<ListedNewsEditionsDto>(NEWS_EDITIONS)),
+  // marks nothing: the badge follows the user the story seeded
+  http.put('*/api/news/v1/read', noContent),
 ];

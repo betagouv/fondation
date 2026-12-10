@@ -25,6 +25,8 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
     | 'searchNominationFileMembersReport'
     | 'writeNominationFileMemberMemo'
   >;
+  // every reader reads the news of its space
+  news: TestSteps['news'];
   observations: Pick<
     TestSteps['observations'],
     | 'attachMemberCommentScreenshots'
@@ -58,6 +60,7 @@ export type TestStepsAgent = Omit<
   // the secretariat also opens the attachments it serves
   files: TestSteps['files'];
   help: TestStepsMember['help'];
+  news: TestStepsMember['news'];
   // the secretariat also reads the observations it receives
   observations: TestSteps['observations'];
   // the secretariat also reads the summaries it writes

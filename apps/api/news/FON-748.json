@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "text": "Glissez vos fichiers n'importe où dans le cadre « Ajouter ou glisser-déposer des fichiers » : les courriels (.msg, .eml), les documents LibreOffice (.odt) et les classeurs Excel (.xlsx) sont désormais acceptés, jusqu'à 50 Mo par fichier et 20 fichiers à la fois. Le Secrétariat général peut aussi renommer une pièce jointe avec « Renommer »."
+}

@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "files": [
     "dist",
+    "news",
     "scalingo"
   ],
   "scripts": {
@@ -25,7 +26,8 @@
     "prisma": "dotenvx run -- prisma",
     "prisma:generate": "dotenvx run -- prisma generate --sql",
     "sentry": "sentry-cli",
-    "local:empty-except-accounts": "dotenvx run -f .env -- node scripts/empty-local-or-staging-except-accounts.mjs"
+    "local:empty-except-accounts": "dotenvx run -f .env -- node scripts/empty-local-or-staging-except-accounts.mjs",
+    "local:publish-news": "dotenvx run -f .env -- node scripts/publish-news.mjs news local"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1175.0",

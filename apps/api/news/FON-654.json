@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/secretariat-general/membres",
+  "text": "Sur la fiche d'un membre, la rubrique « Magistrats exclus » vous permet d'écarter les magistrats sur lesquels il ne peut pas rapporter, en raison d'un lien personnel. Ce membre ne peut alors être affecté rapporteur d'aucun de leurs dossiers, ni automatiquement ni à la main."
+}

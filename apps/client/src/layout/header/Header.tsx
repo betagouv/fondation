@@ -6,6 +6,9 @@ import { useIntl } from 'react-intl';
 import { matchPath, useLocation } from 'react-router';
 
 import { useIsAdmin, useIsSg } from '@/features/auth/hooks/roles.hook';
+import { NewsHeaderButton } from '@/features/news/components/NewsHeaderButton';
+import { NewsSidePanel } from '@/features/news/components/NewsSidePanel';
+import { NewsPanelProvider } from '@/features/news/context/news-panel.context';
 import { SurveyHeaderButton } from '@/features/survey/components/SurveyHeaderButton';
 import { HelpPageButton } from '@/pages/help/HelpPageButton';
 import { useArchivedSession } from '@/shared/context/archived-session';
@@ -251,18 +254,23 @@ export const AppHeader = () => {
           : sgCommonNavigation;
 
   return (
-    <Header
-      {...brand}
-      className="[view-transition-name:app-header]"
-      // the DSFR spaces a menu of 2 to 4 entries with a left margin, which also beats the search's ml-auto
-      classes={{ menu: 'lg:[&_.fr-nav>ul]:gap-2 lg:[&_.fr-nav>ul>li:not(:last-child)]:ml-0!' }}
-      navigation={navigation}
-      quickAccessItems={[
-        <LolfiCsm key="header lolfi link" />,
-        <HelpPageButton key="header help link" />,
-        <SurveyHeaderButton key="header survey link" />,
-        <Avatar key="header avatar" />,
-      ]}
-    />
+    <NewsPanelProvider>
+      <Header
+        {...brand}
+        className="[view-transition-name:app-header]"
+        // the DSFR spaces a menu of 2 to 4 entries with a left margin, which also beats the search's ml-auto
+        classes={{ menu: 'lg:[&_.fr-nav>ul]:gap-2 lg:[&_.fr-nav>ul>li:not(:last-child)]:ml-0!' }}
+        navigation={navigation}
+        quickAccessItems={[
+          <LolfiCsm key="header lolfi link" />,
+          <NewsHeaderButton key="header news button" />,
+          <HelpPageButton key="header help link" />,
+          <SurveyHeaderButton key="header survey link" />,
+          <Avatar key="header avatar" />,
+        ]}
+      />
+      {/* outside the quick access items, which react-dsfr renders twice */}
+      <NewsSidePanel />
+    </NewsPanelProvider>
   );
 };

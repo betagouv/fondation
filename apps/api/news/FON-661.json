@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/secretariat-general/gds/suivi-des-observations",
+  "text": "Chaque session a désormais un onglet « Observations », et la page « Suivi des observations » réunit, toutes sessions confondues, les observations qui ont une suite. Pour chaque observant d'une session, vous y tenez un « Statut de suivi », « En cours » ou « Terminé », et un commentaire."
+}

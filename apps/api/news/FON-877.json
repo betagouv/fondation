@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/secretariat-general/gds/suivi-des-observations",
+  "text": "Sur la page « Suivi des observations », le bouton « Exporter le fichier Excel » télécharge les observations qui ont une suite. Vous choisissez le siège, le parquet ou les deux (une feuille par formation), et toutes les observations ou seulement celles de vos filtres et de votre recherche."
+}

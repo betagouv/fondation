@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { matchRoutes, type LoaderFunction, type LoaderFunctionArgs, type RouteObject } from 'react-router';
@@ -12,6 +12,8 @@ import { routes } from './routes';
 
 type View = { guards: LoaderFunction[]; path: string };
 type Access = { isPublic: boolean; member: boolean; path: string; secretariat: boolean };
+type NewsAudience = 'MEMBRE' | 'SECRETARIAT_GENERAL';
+type News = { audiences: NewsAudience[]; name: string; route?: string };
 
 // only the loaders made by roleGuard run: they ignore the arguments the test cannot provide
 const roleGuards = vi.hoisted(() => new WeakSet<LoaderFunction>());
@@ -100,6 +102,49 @@ function listedAccesses(listing: string): Access[] {
 
 const byPath = (a: Access, b: Access) => a.path.localeCompare(b.path);
 
+// the raw files of apps/api/news: the API validates their shape, this test the views they link to
+function readNews(): News[] {
+  const directory = join(import.meta.dirname, '../../api/news');
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => ({ ...JSON.parse(readFileSync(join(directory, name), 'utf8')), name }));
+}
+
+function pathsOf(paths: object): string[] {
+  return Object.values(paths).flatMap((path) => (typeof path === 'string' ? [path] : pathsOf(path)));
+}
+
+async function faultsOf(news: readonly News[], router: RouteObject[]): Promise<string[]> {
+  const paths = new Set(pathsOf(ROUTE_PATHS));
+  const faults: string[] = [];
+
+  for (const { audiences, name, route } of news) {
+    if (route === undefined) continue;
+    if (!paths.has(route) || route.includes(':')) {
+      faults.push(`${name}: ${route} is not a path of ROUTE_PATHS without parameter`);
+      continue;
+    }
+
+    const matches = matchRoutes(router, route);
+    if (!matches) {
+      faults.push(`${name}: no view of the router answers ${route}`);
+      continue;
+    }
+
+    const guards = matches
+      .map((match) => match.route.loader)
+      .filter((loader): loader is LoaderFunction => typeof loader === 'function' && roleGuards.has(loader));
+    const access = await accessOf({ guards, path: route });
+    for (const audience of audiences) {
+      if (!access[audience === 'MEMBRE' ? 'member' : 'secretariat']) {
+        faults.push(`${name}: ${audience} cannot enter ${route}`);
+      }
+    }
+  }
+
+  return faults;
+}
+
 describe('routes', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -113,6 +158,48 @@ describe('routes', () => {
     for (const view of views.values()) accesses.push(await accessOf(view));
 
     expect(listedAccesses(listing).toSorted(byPath)).toEqual(accesses.toSorted(byPath));
+  });
+
+  it('link the news of apps/api/news to views their audiences can enter', async () => {
+    const news = readNews();
+
+    expect(news).not.toEqual([]);
+    expect(await faultsOf(news, routes)).toEqual([]);
+  });
+
+  it('find the news linked to a view their audiences cannot enter', async () => {
+    const news: News[] = [
+      { audiences: ['MEMBRE'], name: 'member.json', route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH },
+      {
+        audiences: ['SECRETARIAT_GENERAL'],
+        name: 'secretariat.json',
+        route: ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
+      },
+      { audiences: ['MEMBRE', 'SECRETARIAT_GENERAL'], name: 'none.json' },
+      {
+        audiences: ['MEMBRE', 'SECRETARIAT_GENERAL'],
+        name: 'members-page.json',
+        route: ROUTE_PATHS.SG.MANAGE_MEMBERS,
+      },
+      { audiences: ['SECRETARIAT_GENERAL'], name: 'parameter.json', route: ROUTE_PATHS.SG.GDS.SESSION_ID },
+      { audiences: ['SECRETARIAT_GENERAL'], name: 'unknown.json', route: '/secretariat-general/inconnue' },
+    ];
+
+    expect(await faultsOf(news, routes)).toEqual([
+      `members-page.json: MEMBRE cannot enter ${ROUTE_PATHS.SG.MANAGE_MEMBERS}`,
+      `parameter.json: ${ROUTE_PATHS.SG.GDS.SESSION_ID} is not a path of ROUTE_PATHS without parameter`,
+      'unknown.json: /secretariat-general/inconnue is not a path of ROUTE_PATHS without parameter',
+    ]);
+  });
+
+  it('find the news linked to a path of ROUTE_PATHS that no view answers', async () => {
+    const news: News[] = [
+      { audiences: ['MEMBRE'], name: 'member.json', route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH },
+    ];
+
+    expect(await faultsOf(news, [])).toEqual([
+      `member.json: no view of the router answers ${ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH}`,
+    ]);
   });
 
   it.each([

@@ -15,26 +15,37 @@ import { MagistratSearch } from './MagistratSearch';
 
 const searchMagistrats = vi.spyOn($api.magistrats, 'searchMagistrats');
 
-// jsdom implements no IntersectionObserver: the test reports the end of the list in view itself
-const endOfListObservers: IntersectionObserverCallback[] = [];
-vi.stubGlobal(
-  'IntersectionObserver',
-  class {
-    constructor(callback: IntersectionObserverCallback) {
-      endOfListObservers.push(callback);
-    }
-    disconnect() {}
-    observe() {}
-  },
-);
+// jsdom implements no IntersectionObserver: the test scrolls to the end of the list itself.
+// Like a browser, an observer reports at once an end of the list already in view.
+class EndOfListObserver {
+  static inView = false;
+  static readonly observing = new Set<EndOfListObserver>();
+  target?: Element;
+
+  constructor(readonly callback: IntersectionObserverCallback) {}
+
+  disconnect() {
+    EndOfListObserver.observing.delete(this);
+  }
+
+  observe(target: Element) {
+    this.target = target;
+    EndOfListObserver.observing.add(this);
+    if (EndOfListObserver.inView) this.report();
+  }
+
+  report() {
+    this.callback(
+      [{ isIntersecting: true, target: this.target } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+vi.stubGlobal('IntersectionObserver', EndOfListObserver);
 
 function scrollToEndOfList() {
-  act(() =>
-    endOfListObservers.at(-1)?.(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    ),
-  );
+  EndOfListObserver.inView = true;
+  act(() => EndOfListObserver.observing.forEach((observer) => observer.report()));
 }
 
 function renderSearch(props?: { path?: string; searchParams?: string }) {
@@ -59,7 +70,8 @@ function renderSearch(props?: { path?: string; searchParams?: string }) {
 describe('MagistratSearch', () => {
   beforeEach(() => {
     searchMagistrats.mockReset();
-    endOfListObservers.length = 0;
+    EndOfListObserver.inView = false;
+    EndOfListObserver.observing.clear();
   });
 
   it('leads back to the home from its breadcrumb', () => {
@@ -273,6 +285,55 @@ describe('MagistratSearch', () => {
       expect.objectContaining({ query: { page: 2, search: 'valr' } }),
     );
   });
+
+  it('stops loading the next magistrats once they fail, until "Voir plus" asks for them again', async () => {
+    searchMagistrats.mockResolvedValueOnce(firstPageOfValrose()).mockImplementation(failLater);
+    const user = userEvent.setup();
+    renderSearch({ searchParams: '?recherche=valr' });
+    await screen.findByRole('article', { name: 'VALROSE Honorine' });
+
+    scrollToEndOfList();
+
+    expect(
+      await within(screen.getByRole('region', { name: 'Notifications' })).findByText(
+        "La recherche n'a pas pu aboutir",
+      ),
+    ).toBeInTheDocument();
+    expect(searchMagistrats).toHaveBeenCalledTimes(2);
+    searchMagistrats.mockResolvedValueOnce(lastPageOfValrose());
+    await user.click(screen.getByRole('button', { name: 'Voir plus' }));
+    expect(await screen.findByRole('article', { name: 'VALROSE Marc' })).toBeInTheDocument();
+  });
+
+  it('keeps the focus on "Voir plus" while the next magistrats load, without asking for them twice', async () => {
+    searchMagistrats
+      .mockResolvedValueOnce(firstPageOfValrose())
+      .mockReturnValue(new Promise(() => {}) as never);
+    const user = userEvent.setup();
+    renderSearch({ searchParams: '?recherche=valr' });
+    const showMore = await screen.findByRole('button', { name: 'Voir plus' });
+    // a browser scrolls the focused element into view: the end of the list must not hold it
+    showMore.focus();
+    scrollToEndOfList();
+
+    await waitFor(() => expect(showMore).toHaveAttribute('aria-disabled', 'true'));
+    await user.keyboard('{Enter}');
+
+    expect(showMore).toHaveFocus();
+    expect(showMore).toBeEnabled();
+    expect(searchMagistrats).toHaveBeenCalledTimes(2);
+  });
+
+  it('observes an end of the list that holds nothing to focus', async () => {
+    mockTwoPagesOfValrose();
+    renderSearch({ searchParams: '?recherche=valr' });
+    await screen.findByRole('button', { name: 'Voir plus' });
+
+    expect([...EndOfListObserver.observing].map((observer) => observer.target)).toEqual([
+      expect.any(HTMLElement),
+    ]);
+    expect([...EndOfListObserver.observing][0]!.target).toBeEmptyDOMElement();
+  });
 });
 
 function found(
@@ -295,39 +356,46 @@ function found(
   } as unknown as Awaited<ReturnType<typeof $api.magistrats.searchMagistrats>>;
 }
 
+function firstPageOfValrose() {
+  return found(
+    [
+      {
+        currentPosition: null,
+        grade: null,
+        gradeAndJurisdiction: null,
+        id: 'magistrat-1',
+        name: 'VALROSE Honorine',
+      },
+    ],
+    {
+      nextPageIndex: 2,
+      totalCount: 2,
+    },
+  );
+}
+
+function lastPageOfValrose() {
+  return found(
+    [
+      {
+        currentPosition: null,
+        grade: null,
+        gradeAndJurisdiction: null,
+        id: 'magistrat-2',
+        name: 'VALROSE Marc',
+      },
+    ],
+    {
+      totalCount: 2,
+    },
+  );
+}
+
 function mockTwoPagesOfValrose() {
-  searchMagistrats
-    .mockResolvedValueOnce(
-      found(
-        [
-          {
-            currentPosition: null,
-            grade: null,
-            gradeAndJurisdiction: null,
-            id: 'magistrat-1',
-            name: 'VALROSE Honorine',
-          },
-        ],
-        {
-          nextPageIndex: 2,
-          totalCount: 2,
-        },
-      ),
-    )
-    .mockResolvedValueOnce(
-      found(
-        [
-          {
-            currentPosition: null,
-            grade: null,
-            gradeAndJurisdiction: null,
-            id: 'magistrat-2',
-            name: 'VALROSE Marc',
-          },
-        ],
-        {
-          totalCount: 2,
-        },
-      ),
-    );
+  searchMagistrats.mockResolvedValueOnce(firstPageOfValrose()).mockResolvedValueOnce(lastPageOfValrose());
+}
+
+/** a while later, as over the network: the list renders its loading in between */
+function failLater(): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error('Internal Server Error')), 10));
 }

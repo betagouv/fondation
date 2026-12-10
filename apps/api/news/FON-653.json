@@ -1,0 +1,5 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "text": "Dans l'onglet « Documents » d'une session, le bouton « Générer un procès-verbal » d'un ordre du jour ouvre désormais le formulaire avec cet ordre du jour déjà choisi."
+}

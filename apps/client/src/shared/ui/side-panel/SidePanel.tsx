@@ -105,11 +105,16 @@ export function SidePanel(props: {
       aria-labelledby={ariaLabelledBy}
       aria-modal="true"
       className={clsx(
-        'fixed inset-y-0 right-0 z-(--z-index-panel) flex h-full w-full max-w-full flex-col bg-(--background-default-grey) shadow-[-8px_0_24px_rgba(0,0,0,0.16)] transition duration-300 ease-out outline-none md:w-[48%]',
-        open ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0',
+        'fixed inset-y-0 right-0 z-(--z-index-panel) flex h-full w-full max-w-full flex-col bg-(--background-default-grey) shadow-[-8px_0_24px_rgba(0,0,0,0.16)] duration-300 ease-out outline-none md:w-[48%]',
+        // the visibility only transitions on close, so that it slides out before hiding but is visible as soon as it opens to take the focus
+        open
+          ? 'translate-x-0 opacity-100 transition-[opacity,translate]'
+          : 'pointer-events-none translate-x-full opacity-0 transition-[opacity,translate,visibility]',
       )}
       id={id}
       inert={!open}
+      // inline so that the closed panel leaves the accessibility tree, in tests too: off-screen, it would remain a second dialog in the page
+      style={open ? undefined : { visibility: 'hidden' }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           if (!disableClose) onClose();

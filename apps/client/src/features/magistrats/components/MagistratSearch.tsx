@@ -8,6 +8,7 @@ import { useDebounce } from 'use-debounce';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
+import { useLoadMoreOnScroll } from '@/shared/hooks/useLoadMoreOnScroll';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { SearchInput } from '@/shared/ui/search-input';
 import { useToasts } from '@/shared/ui/toast';
@@ -28,9 +29,10 @@ export function MagistratSearch() {
   const [search, setSearch] = useQueryState('recherche', parseAsString.withDefault(''));
   const [debouncedSearch] = useDebounce(search.trim(), 400);
   const isSearchable = debouncedSearch.length >= MAGISTRAT_SEARCH_MIN_LENGTH;
-  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useMagistratSearchQuery({
-    search: debouncedSearch,
-  });
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useMagistratSearchQuery({
+      search: debouncedSearch,
+    });
   const totalCount = isSearchable ? data?.pages[0]?.totalCount : undefined;
   const shownCount = data?.pages.reduce((count, page) => count + page.items.length, 0) ?? 0;
   const isPrompting = totalCount === undefined;
@@ -45,26 +47,12 @@ export function MagistratSearch() {
     else toasts.close(SEARCH_FAILED_TOAST);
   }, [error, formatMessage, toasts]);
 
-  // observes again once a page is loaded: the end of the list may still be in view, and an observer only reports changes
-  const loadMoreOnScroll = useCallback(
-    (element: HTMLDivElement | null) => {
-      if (!element || isFetchingNextPage) return;
-
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry?.isIntersecting) fetchNextPage();
-        },
-        { rootMargin: '200px' },
-      );
-      observer.observe(element);
-      return () => observer.disconnect();
-    },
-    [fetchNextPage, isFetchingNextPage],
-  );
+  const loadMoreOnScroll = useLoadMoreOnScroll({ fetchNextPage, isFetchingNextPage, isFetchNextPageError });
 
   // "Voir plus" would otherwise keep the focus below the magistrats it adds, unknown to a screen reader
   const [firstShownMoreId, setFirstShownMoreId] = useState<string>();
   const showMore = async () => {
+    if (isFetchingNextPage) return;
     const result = await fetchNextPage();
     if (result.isSuccess) setFirstShownMoreId(result.data.pages.at(-1)?.items[0]?.id);
   };
@@ -150,9 +138,16 @@ export function MagistratSearch() {
                 )}
               </ul>
               {hasNextPage && (
-                <div className="fr-mt-6v flex justify-center" ref={loadMoreOnScroll}>
-                  {/* an explicit control for assistive technologies, which do not always scroll */}
-                  <Button disabled={isFetchingNextPage} onClick={showMore} priority="secondary">
+                <div className="fr-mt-6v flex flex-col items-center">
+                  <div className="self-stretch" ref={loadMoreOnScroll} />
+                  {/* an explicit control for assistive technologies, which do not always scroll.
+                      aria-disabled rather than disabled: a disabled button loses the focus */}
+                  <Button
+                    className="aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey) aria-disabled:shadow-[inset_0_0_0_1px_var(--border-disabled-grey)]"
+                    nativeButtonProps={isFetchingNextPage ? { 'aria-disabled': true } : undefined}
+                    onClick={showMore}
+                    priority="secondary"
+                  >
                     <FormattedMessage defaultMessage="Voir plus" />
                   </Button>
                 </div>
