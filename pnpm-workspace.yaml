@@ -28,6 +28,10 @@ overrides:
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
   '@hey-api/shared>cross-spawn': 7.1.2
   '@prisma/config>effect': 3.22.5
+  # Security updates: exceljs has had no release since 4.4.0 (October 2023) and its ranges exclude the fixes.
+  # See apps/api/docs/adr/2026-12-10-exports-excel-par-spreadsheet.md
+  exceljs>unzipper: 0.12.5
+  exceljs>uuid: 11.1.1
   node-xlsx>xlsx: '-'
   # Only dist/paged.polyfill.min.js is used, which bundles everything it needs
   pagedjs>@babel/polyfill: '-'

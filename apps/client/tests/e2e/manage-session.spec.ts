@@ -161,7 +161,9 @@ test.describe('Gérer les sessions', () => {
       ]);
 
       // Alors le fichier reçu porte le nom daté envoyé par le serveur
-      test.expect(download.suggestedFilename()).toMatch(/^dossiers-nomination-\d{4}-\d{2}-\d{2}\.xlsx$/);
+      test
+        .expect(download.suggestedFilename())
+        .toMatch(/^TEST-dossiers-nomination-[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.xlsx$/);
       test.expect(await download.failure()).toBeNull();
     });
   });

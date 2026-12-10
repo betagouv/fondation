@@ -2,7 +2,6 @@ import * as assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 
 import type { LolfiArchiveContent } from 'lolfi';
-import { parse } from 'node-xlsx';
 
 import { test } from '../fixtures.ts';
 import type { makeCreateSessionFixture } from '../fixtures/session.fixture.ts';
@@ -10,6 +9,7 @@ import type { TestStepsAgent } from '../steps.ts';
 import { makeFile } from '../utils/files.ts';
 import { observationForm } from '../utils/observation.ts';
 import * as seed from '../utils/seed.ts';
+import { type ExportedSheet, sheetsOf } from '../utils/spreadsheet.ts';
 
 const SESSION: LolfiArchiveContent['sessions'][number] = {
   candidates: [
@@ -936,10 +936,14 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
 
-    expect(response.headers.get('content-disposition')).toMatch(/"suivi-des-observations-\d{4}-\d{2}-\d{2}\.xlsx"/);
-    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"TEST-suivi-des-observations-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const sheets = sheetsOf(data);
     expect(sheets.map(({ name }) => name)).toEqual(['Siège', 'Parquet']);
-    expect(sheets[1]!.data[0]).toEqual([
+    expect(sheets[1]!.title).toBe('Suivi des observations · Parquet');
+    const rows = rowsOf(sheets[1]!, observant);
+    expect(Object.keys(rows[0] ?? {})).toEqual([
       'Session',
       'Date de la session',
       'Observant',
@@ -953,7 +957,7 @@ test.describe('Observation', () => {
       'Commentaire de suivi',
       'Proposé depuis',
     ]);
-    expect(rowsOf(sheets[1]!, observant)).toEqual([
+    expect(rows).toEqual([
       expect.objectContaining({
         'Commentaire de suite': 'Propos à vérifier',
         'Commentaire de suivi': 'Signalement transmis',
@@ -992,15 +996,31 @@ test.describe('Observation', () => {
 
     const { data, response } = await agent.observations.listFollowedUpObservationsAsExcel({
       parseAs: 'arrayBuffer',
-      query: { formation: 'PARQUET', search: observant.lastName, sortBy: 'dateReception', sortDesc: 'false' },
+      query: {
+        followUps: 'ALERT',
+        formation: 'PARQUET',
+        search: observant.lastName,
+        sessionStatuses: 'TO_VALIDATE,ONGOING',
+        // the session sits on 22/04/2026 and its bloc is in progress
+        sessionYears: '2025,2026',
+        sortBy: 'dateReception',
+        sortDesc: 'false',
+        trackingStatuses: 'IN_PROGRESS',
+      },
       throwOnError: true,
     });
 
     expect(response.headers.get('content-disposition')).toMatch(
-      /"suivi-des-observations-parquet-filtre-\d{4}-\d{2}-\d{2}\.xlsx"/,
+      /"TEST-suivi-des-observations-parquet-filtre-\d{4}-\d{2}-\d{2}\.xlsx"/,
     );
-    const sheets = parse(Buffer.from(data as ArrayBuffer));
+    const sheets = sheetsOf(data);
     expect(sheets.map(({ name }) => name)).toEqual(['Parquet']);
+    // the sort is left out
+    expect(sheets[0]!.subtitle).toMatch(
+      new RegExp(
+        ` · Recherche : ${observant.lastName} · Suites : Signalement · Statuts de session : Nouvelles sessions, Sessions en cours · Années : 2025, 2026 · Statuts de suivi : En cours$`,
+      ),
+    );
     // the tracking of the bloc on each of its observations, in the order of the table
     expect(rowsOf(sheets[0]!, observant).map((row) => [row['Date de réception'], row['Commentaire de suivi']])).toEqual(
       [
@@ -1011,12 +1031,9 @@ test.describe('Observation', () => {
   });
 });
 
-// the rows of the observant, keyed by the header row
-function rowsOf(sheet: { data: unknown[][] }, observant: { lastName: string }) {
-  const [header, ...rows] = sheet.data as string[][];
-  return rows
-    .filter((row) => row[header!.indexOf('Observant')]?.includes(observant.lastName))
-    .map((row) => Object.fromEntries(header!.map((label, index) => [label, row[index] ?? ''])));
+// the rows of the observant among those of the other scenarios
+function rowsOf(sheet: ExportedSheet, observant: { lastName: string }) {
+  return sheet.rows.filter((row) => row['Observant']?.includes(observant.lastName));
 }
 
 // a name of its own lets the search find this observant among the observations of the other scenarios

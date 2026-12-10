@@ -1,6 +1,34 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "ignorePatterns": ["jest*.config.js", "dist", "src/generated"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "node-xlsx",
+            "allowImportNames": ["parse"],
+            "message": "node-xlsx ne sert qu'à lire (parse) : un export Excel passe par Spreadsheet (framework/files)."
+          },
+          {
+            "name": "xlsx",
+            "message": "Un export Excel passe par Spreadsheet (framework/files), une lecture par parse de node-xlsx."
+          },
+          {
+            "name": "exceljs",
+            "message": "Un export Excel passe par Spreadsheet (framework/files), seul à importer exceljs."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["exceljs/**", "node-xlsx/**", "xlsx/**"],
+            "message": "Un export Excel passe par Spreadsheet (framework/files), une lecture par parse de node-xlsx."
+          }
+        ]
+      }
+    ]
+  },
   "overrides": [
     {
       "files": ["./scripts/**/*.js"],
@@ -10,6 +38,33 @@
       "files": ["./src/**/*.{dto,controller}.ts"],
       "rules": {
         "typescript/no-misused-spread": "off"
+      }
+    },
+    {
+      "files": ["./src/modules/framework/files/spreadsheet*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node-xlsx",
+                "allowImportNames": ["parse"],
+                "message": "node-xlsx ne sert qu'à lire (parse) : un export Excel passe par Spreadsheet (framework/files)."
+              },
+              {
+                "name": "xlsx",
+                "message": "Un export Excel passe par Spreadsheet (framework/files), une lecture par parse de node-xlsx."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["node-xlsx/**", "xlsx/**"],
+                "message": "Un export Excel passe par Spreadsheet (framework/files), une lecture par parse de node-xlsx."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

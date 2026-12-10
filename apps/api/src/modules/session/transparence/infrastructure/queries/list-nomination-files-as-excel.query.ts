@@ -1,15 +1,20 @@
 import { forwardRef, Inject, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
-import { build } from 'node-xlsx';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { capitalize } from '../../../../../utils/capitalize';
+import { DateOnly } from '../../../../../utils/date-only';
+import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES } from '../../../../framework/files';
+import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { ObservationService } from '../../../../observation/observation.service';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
+import {
+  formationLabel,
+  prismaFormationEnumToFormationEnum,
+} from '../../../../shared/mappers/formation.mapper';
 import { PriorityEnumLabels } from '../../../../shared/mappers/priorite.mapper';
 import { nominationFileOutcomeLabel } from '../../../../shared/nomination-file-outcome.enum';
+import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
 @Injectable()
@@ -19,6 +24,7 @@ export class ListNominationFilesAsExcelQuery {
     private readonly versions: AffectationVersionFinder,
     @Inject(forwardRef(() => ObservationService))
     private readonly observations: ObservationService,
+    private readonly spreadsheet: Spreadsheet,
   ) {}
 
   async handle(query: { sessionId: string }): Promise<StreamableFile> {
@@ -30,7 +36,9 @@ export class ListNominationFilesAsExcelQuery {
       const txSession = await this.db.tx.session.findUnique({
         where: { id: query.sessionId, deletedAt: null },
         select: {
+          date: true,
           formation: true,
+          name: true,
           dossierDeNominations: {
             orderBy: { number: 'asc' },
             select: {
@@ -72,77 +80,71 @@ export class ListNominationFilesAsExcelQuery {
       throw new NotFoundException();
     }
 
-    const rows = session.dossierDeNominations.map((nf) => [
-      nf.number !== null ? String(nf.number) : '',
-      proposedMagistratName(nf),
-      nf.currentPosition || '',
-      nf.grade || '',
-      nf.targetedPosition || '',
-      nf.targetedGrade || '',
-      nf.reporterIds
-        .map(({ user }) => `${user.lastName.toUpperCase()} ${capitalize(user.firstName)}`)
-        .join(', '),
-      (observants.get(nf.id) ?? [])
-        .map(({ name }) => name)
-        .concat(nf.observers || [])
-        .join(','),
-      nf.priorities.map((x) => PriorityEnumLabels[x]).join(', '),
-      nf.outcome
-        ? capitalize(
-            nominationFileOutcomeLabel({
-              outcome: nf.outcome,
-              formation: prismaFormationEnumToFormationEnum(session.formation),
-            }),
-          )
-        : '',
-      nf.outcome && nf.outcomeComment ? nf.outcomeComment : '',
-    ]);
+    const formation = prismaFormationEnumToFormationEnum(session.formation);
 
-    const sessionData = [
-      [
-        'N°',
-        'Magistrat',
-        'Poste actuel',
-        'Grade actuel',
-        'Poste cible',
-        'Grade cible',
-        'Rapporteur(s)',
-        'Observants',
-        'Priorité',
-        'Issue',
-        'Commentaire issue',
-      ],
-      ...rows,
-    ];
-
-    const xlsx = build([
-      {
-        data: sessionData,
-        name: 'Dossiers de nomination',
-        options: {
-          '!cols': [
-            { wch: 10 }, // N°
-            { wch: 25 }, // Magistrat
-            { wch: 70 }, // Poste actuel
-            { wch: 10 }, // Grade actuel
-            { wch: 70 }, // Poste cible
-            { wch: 10 }, // Grade cible
-            { wch: 30 }, // Rapporteur(s)
-            { wch: 70 }, // Observants
-            { wch: 15 }, // Priorité
-            { wch: 20 }, // Issue
-            { wch: 30 }, // Commentaire Issue
+    return this.spreadsheet.toFile({
+      fileName: ['dossiers nomination', session.name, formationLabel(session.formation)],
+      sheets: [
+        Spreadsheet.sheet({
+          columns: [
+            { label: 'N°', type: 'number', valueOf: (nf) => nf.number, width: 6 },
+            {
+              label: 'Magistrat',
+              required: true,
+              type: 'longText',
+              valueOf: (nf) => proposedMagistratName(nf),
+              width: 22,
+            },
+            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPosition, width: 30 },
+            { label: 'Grade actuel', type: 'text', valueOf: (nf) => nf.grade, width: 8 },
+            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPosition, width: 30 },
+            { label: 'Grade cible', type: 'text', valueOf: (nf) => nf.targetedGrade, width: 8 },
+            {
+              label: 'Rapporteurs',
+              type: 'longText',
+              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
+              width: 20,
+            },
+            {
+              label: 'Observants',
+              type: 'longText',
+              valueOf: (nf) => [...(observants.get(nf.id) ?? []).map(({ name }) => name), ...nf.observers],
+              width: 20,
+            },
+            {
+              label: 'Priorité',
+              type: 'text',
+              valueOf: (nf) => nf.priorities.map((x) => PriorityEnumLabels[x]),
+              width: 10,
+            },
+            {
+              label: 'Issue',
+              type: 'longText',
+              valueOf: (nf) =>
+                nf.outcome && capitalize(nominationFileOutcomeLabel({ formation, outcome: nf.outcome })),
+              width: 16,
+            },
+            {
+              label: "Commentaire de l'issue",
+              type: 'longText',
+              valueOf: (nf) => (nf.outcome ? nf.outcomeComment : null),
+              width: 30,
+            },
           ],
-        },
-      },
-    ]);
-
-    return new StreamableFile(Buffer.from(xlsx), {
-      type: FILE_MIME_TYPES.xlsx,
-      disposition: contentDisposition({
-        download: true,
-        name: `dossiers-nomination-${new Date().toISOString().split('T')[0]}.xlsx`,
-      }),
+          count: { one: 'dossier', other: 'dossiers' },
+          emptyText: 'Aucun dossier dans cette session',
+          name: 'Dossiers de nomination',
+          rows: session.dossierDeNominations,
+          title: {
+            context: sessionExportContext({
+              date: DateOnly.fromUtcDate(session.date),
+              formation,
+              name: session.name,
+            }),
+            subject: 'Dossiers de nomination',
+          },
+        }),
+      ],
     });
   }
 }

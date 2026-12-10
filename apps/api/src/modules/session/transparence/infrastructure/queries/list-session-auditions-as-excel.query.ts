@@ -1,77 +1,107 @@
-import { Injectable, StreamableFile } from '@nestjs/common';
-import { build } from 'node-xlsx';
+import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 
-import { capitalize } from '../../../../../utils/capitalize';
-import type { DateOnlyJson } from '../../../../../utils/date-only';
+import { DateOnly } from '../../../../../utils/date-only';
 import { formatPhoneNumber } from '../../../../../utils/format-phone-number';
-import { timeOnlyToString } from '../../../../../utils/time-only';
+import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES } from '../../../../framework/files';
+import { Spreadsheet } from '../../../../framework/files';
+import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import type { RoleEnum } from '../../../../shared/role.enum';
+import { sessionExportContext } from '../../domain/session-label';
 import { SessionAuditionsFinder } from '../finders/session-auditions.finder';
+import { NominationSessionFinder } from '../finders/transparence-session.finder';
 
 import { sortByName } from './list-session-auditions.query';
 
-const COLUMNS = [
-  { label: 'Magistrat', width: 30 },
-  { label: 'Poste actuel', width: 50 },
-  { label: 'Qualité', width: 12 },
-  { label: 'Proposition(s)', width: 70 },
-  { label: 'Date', width: 12 },
-  { label: 'Heure', width: 8 },
-  { label: 'Rapporteur(s)', width: 30 },
-  { label: 'Téléphone', width: 16 },
-  { label: 'Étiquette', width: 16 },
-  { label: 'Courriel', width: 35 },
-];
-
 const ROLE_LABELS = { OBSERVANT: 'Observant', PROPOSED: 'Proposé' } as const;
-
-function frenchDate(date: DateOnlyJson): string {
-  return [date.day, date.month]
-    .map((part) => String(part).padStart(2, '0'))
-    .concat(String(date.year))
-    .join('/');
-}
 
 @Injectable()
 export class ListSessionAuditionsAsExcelQuery {
   constructor(
     private readonly db: Db,
     private readonly sessionAuditions: SessionAuditionsFinder,
+    private readonly sessions: NominationSessionFinder,
+    private readonly spreadsheet: Spreadsheet,
   ) {}
 
   async handle(query: { role: RoleEnum; sessionId: string }): Promise<StreamableFile> {
-    const auditions = await this.db.withTransaction(() => this.sessionAuditions.find(query));
+    const { auditions, session } = await this.db.withTransaction(async () => ({
+      auditions: await this.sessionAuditions.find(query),
+      session: (await this.sessions.find({ sessionIds: [query.sessionId] })).get(query.sessionId),
+    }));
+    if (!session) throw new NotFoundException();
 
-    const rows = auditions
-      .sort(sortByName)
-      .map((audition) => [
-        audition.magistrat.name,
-        audition.magistrat.currentPosition ?? '',
-        ROLE_LABELS[audition.role],
-        audition.propositions.map(({ label }) => label).join('\n'),
-        audition.audition ? frenchDate(audition.audition.date) : 'À programmer',
-        audition.audition ? timeOnlyToString(audition.audition.time) : '',
-        audition.reporters
-          .map(({ firstName, lastName }) => `${lastName.toUpperCase()} ${capitalize(firstName)}`)
-          .join(', '),
-        audition.contact?.phoneNumber ? formatPhoneNumber(audition.contact.phoneNumber.number) : '',
-        audition.contact?.phoneNumber?.label ?? '',
-        audition.contact?.email ?? '',
-      ]);
-
-    const xlsx = build([
-      {
-        data: [COLUMNS.map(({ label }) => label), ...rows],
-        name: 'Auditions',
-        options: { '!cols': COLUMNS.map(({ width }) => ({ wch: width })) },
-      },
-    ]);
-
-    return new StreamableFile(Buffer.from(xlsx), {
-      disposition: contentDisposition({ download: true, name: 'auditions.xlsx' }),
-      type: FILE_MIME_TYPES.xlsx,
+    return this.spreadsheet.toFile({
+      fileName: ['auditions', session.name, formationLabel(session.formation)],
+      sheets: [
+        Spreadsheet.sheet({
+          columns: [
+            {
+              label: 'Magistrat',
+              required: true,
+              type: 'longText',
+              valueOf: (audition) => audition.magistrat.name,
+              width: 25,
+            },
+            {
+              label: 'Poste actuel',
+              type: 'longText',
+              valueOf: (audition) => audition.magistrat.currentPosition,
+              width: 35,
+            },
+            { label: 'Qualité', type: 'text', valueOf: (audition) => ROLE_LABELS[audition.role], width: 10 },
+            {
+              label: 'Propositions',
+              type: 'longText',
+              valueOf: (audition) => audition.propositions.map(({ label }) => label),
+              width: 35,
+            },
+            {
+              label: 'Date',
+              type: 'date',
+              valueOf: (audition) => audition.audition && DateOnly.fromJson(audition.audition.date),
+              whenEmpty: 'À programmer',
+              width: 12,
+            },
+            {
+              label: 'Heure',
+              type: 'time',
+              valueOf: (audition) => audition.audition?.time ?? null,
+              width: 7,
+            },
+            {
+              label: 'Rapporteurs',
+              type: 'longText',
+              valueOf: (audition) => audition.reporters.map(lastNameFirst),
+              width: 20,
+            },
+            {
+              label: 'Téléphone',
+              type: 'text',
+              valueOf: (audition) =>
+                audition.contact?.phoneNumber ? formatPhoneNumber(audition.contact.phoneNumber.number) : null,
+              width: 15,
+            },
+            {
+              label: 'Étiquette',
+              type: 'text',
+              valueOf: (audition) => audition.contact?.phoneNumber?.label ?? null,
+              width: 12,
+            },
+            {
+              label: 'Courriel',
+              type: 'text',
+              valueOf: (audition) => audition.contact?.email ?? null,
+              width: 26,
+            },
+          ],
+          count: { one: 'audition', other: 'auditions' },
+          emptyText: 'Aucune audition dans cette session',
+          name: 'Auditions',
+          rows: auditions.sort(sortByName),
+          title: { context: sessionExportContext(session), subject: 'Auditions' },
+        }),
+      ],
     });
   }
 }

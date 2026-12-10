@@ -1,29 +1,24 @@
 import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
-import { build } from 'node-xlsx';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { capitalize } from '../../../../../utils/capitalize';
+import { DateOnly } from '../../../../../utils/date-only';
+import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES } from '../../../../framework/files';
+import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
+import {
+  formationLabel,
+  prismaFormationEnumToFormationEnum,
+} from '../../../../shared/mappers/formation.mapper';
+import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-
-const COLUMNS = [
-  { label: 'N°', width: 10 },
-  { label: 'Magistrat', width: 25 },
-  { label: 'Grade actuel', width: 10 },
-  { label: 'Poste actuel', width: 70 },
-  { label: 'Grade cible', width: 10 },
-  { label: 'Poste cible', width: 70 },
-  { label: 'Rapporteur(s)', width: 30 },
-  { label: 'Commentaire', width: 40 },
-];
 
 @Injectable()
 export class ListMissingEvaluationsAsExcelQuery {
   constructor(
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
+    private readonly spreadsheet: Spreadsheet,
   ) {}
 
   async handle(query: { sessionId: string }): Promise<StreamableFile> {
@@ -33,6 +28,9 @@ export class ListMissingEvaluationsAsExcelQuery {
       return this.db.tx.session.findUnique({
         where: { id: query.sessionId, deletedAt: null },
         select: {
+          date: true,
+          formation: true,
+          name: true,
           dossierDeNominations: {
             where: { missingEvaluation: true },
             orderBy: { number: 'asc' },
@@ -60,37 +58,50 @@ export class ListMissingEvaluationsAsExcelQuery {
       throw new NotFoundException();
     }
 
-    const rows = session.dossierDeNominations.map((nf) => [
-      nf.number !== null ? String(nf.number) : '',
-      proposedMagistratName(nf),
-      nf.grade || '',
-      nf.currentPosition || '',
-      nf.targetedGrade || '',
-      nf.targetedPosition || '',
-      nf.reporterIds
-        .map(({ user }) => `${user.lastName.toUpperCase()} ${capitalize(user.firstName)}`)
-        .join(', '),
-      nf.missingEvaluationComment || '',
-    ]);
-
-    const sessionData = [COLUMNS.map(({ label }) => label), ...rows];
-
-    const xlsx = build([
-      {
-        data: sessionData,
-        name: 'Évaluations manquantes',
-        options: {
-          '!cols': COLUMNS.map(({ width }) => ({ wch: width })),
-        },
-      },
-    ]);
-
-    return new StreamableFile(Buffer.from(xlsx), {
-      type: FILE_MIME_TYPES.xlsx,
-      disposition: contentDisposition({
-        download: true,
-        name: `evaluations-manquantes-${new Date().toISOString().split('T')[0]}.xlsx`,
-      }),
+    return this.spreadsheet.toFile({
+      fileName: ['evaluations manquantes', session.name, formationLabel(session.formation)],
+      sheets: [
+        Spreadsheet.sheet({
+          columns: [
+            { label: 'N°', type: 'number', valueOf: (nf) => nf.number, width: 6 },
+            {
+              label: 'Magistrat',
+              required: true,
+              type: 'longText',
+              valueOf: (nf) => proposedMagistratName(nf),
+              width: 25,
+            },
+            { label: 'Grade actuel', type: 'text', valueOf: (nf) => nf.grade, width: 8 },
+            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPosition, width: 35 },
+            { label: 'Grade cible', type: 'text', valueOf: (nf) => nf.targetedGrade, width: 8 },
+            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPosition, width: 35 },
+            {
+              label: 'Rapporteurs',
+              type: 'longText',
+              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
+              width: 30,
+            },
+            {
+              label: 'Commentaire',
+              type: 'longText',
+              valueOf: (nf) => nf.missingEvaluationComment,
+              width: 35,
+            },
+          ],
+          count: { one: 'dossier', other: 'dossiers' },
+          emptyText: 'Aucune évaluation manquante dans cette session',
+          name: 'Évaluations manquantes',
+          rows: session.dossierDeNominations,
+          title: {
+            context: sessionExportContext({
+              date: DateOnly.fromUtcDate(session.date),
+              formation: prismaFormationEnumToFormationEnum(session.formation),
+              name: session.name,
+            }),
+            subject: 'Évaluations manquantes',
+          },
+        }),
+      ],
     });
   }
 }

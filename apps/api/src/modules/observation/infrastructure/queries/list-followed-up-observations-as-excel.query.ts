@@ -1,41 +1,22 @@
 import assert from 'node:assert';
 
 import { forwardRef, Inject, Injectable, StreamableFile } from '@nestjs/common';
-import { build } from 'node-xlsx';
 
 import { DateOnly } from '../../../../utils/date-only';
 import { frenchDate } from '../../../../utils/french-date';
-import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES } from '../../../framework/files';
+import { type Sheet, Spreadsheet } from '../../../framework/files';
+import type { SessionStatus } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../shared/formation.enum';
+import { formationLabel } from '../../../shared/mappers/formation.mapper';
 import type { ObservationBlockTrackingStatus } from '../../domain/observation-block';
 import type { ObservationFollowUpEnum } from '../../domain/observation-follow-up';
 import {
+  type FollowedUpObservation,
   type FollowedUpObservationsFilters,
   FollowedUpObservationsFinder,
 } from '../finders/followed-up-observations.finder';
-
-const COLUMNS = [
-  { label: 'Session', width: 30 },
-  { label: 'Date de la session', width: 12 },
-  { label: 'Observant', width: 30 },
-  { label: 'Suite', width: 16 },
-  { label: 'Commentaire de suite', width: 50 },
-  { label: "Poste actuel de l'observant", width: 50 },
-  { label: 'Date de réception', width: 12 },
-  { label: 'Magistrat observé', width: 30 },
-  { label: 'Poste cible', width: 50 },
-  { label: 'Statut de suivi', width: 12 },
-  { label: 'Commentaire de suivi', width: 50 },
-  { label: 'Proposé depuis', width: 70 },
-];
-
-const FORMATIONS = [
-  { file: 'siege', formation: FormationEnum.SIEGE, sheet: 'Siège' },
-  { file: 'parquet', formation: FormationEnum.PARQUET, sheet: 'Parquet' },
-] as const;
 
 const FOLLOW_UP_LABELS = {
   ALERT: 'Signalement',
@@ -43,10 +24,24 @@ const FOLLOW_UP_LABELS = {
   REFERENCE: 'Recommandation',
 } as const satisfies Record<ObservationFollowUpEnum, string>;
 
+// TODO: see FollowedUpObservationsTable.tsx
+const SESSION_STATUS_LABELS = {
+  ARCHIVED: 'Sessions archivées',
+  ONGOING: 'Sessions en cours',
+  REPORTED: 'Sessions restituées',
+  TO_VALIDATE: 'Nouvelles sessions',
+} as const satisfies Record<SessionStatus, string>;
+
 const TRACKING_STATUS_LABELS = {
   DONE: 'Terminé',
   IN_PROGRESS: 'En cours',
 } as const satisfies Record<ObservationBlockTrackingStatus, string>;
+
+type Row = {
+  file: { name: string; targetedGrade: string | null; targetedPosition: string | null };
+  observation: FollowedUpObservation;
+  propositions: string[];
+};
 
 // as the tables write it: the position alone without a grade, nothing without a position
 function gradeAndPosition(targeted: { grade: string | null; position: string | null }): string {
@@ -54,12 +49,32 @@ function gradeAndPosition(targeted: { grade: string | null; position: string | n
   return targeted.grade ? `${targeted.grade} - ${targeted.position}` : targeted.position;
 }
 
+// the sort is left out: it does not change which observations are exported
+function appliedFilters(filters: FollowedUpObservationsFilters): { label: string; value: string }[] {
+  return [
+    { label: 'Recherche', values: filters.search === null ? [] : [filters.search] },
+    {
+      label: 'Suites',
+      values: filters.followUps.map((followUp) => (followUp ? FOLLOW_UP_LABELS[followUp] : 'Aucune')),
+    },
+    {
+      label: 'Statuts de session',
+      values: filters.sessionStatuses.map((status) => SESSION_STATUS_LABELS[status]),
+    },
+    { label: 'Années', values: filters.sessionYears.map(String) },
+    {
+      label: 'Statuts de suivi',
+      values: filters.trackingStatuses.map((status) => TRACKING_STATUS_LABELS[status]),
+    },
+  ].flatMap(({ label, values }) => (values.length ? [{ label, value: values.join(', ') }] : []));
+}
+
 @Injectable()
 export class ListFollowedUpObservationsAsExcelQuery {
   constructor(
-    private readonly clock: Clock,
     private readonly db: Db,
     private readonly followedUpObservations: FollowedUpObservationsFinder,
+    private readonly spreadsheet: Spreadsheet,
 
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
@@ -83,63 +98,113 @@ export class ListFollowedUpObservationsAsExcelQuery {
       };
     });
 
-    const formations = FORMATIONS.filter(
-      ({ formation }) => !query.filters.formation || formation === query.filters.formation,
-    );
-    const xlsx = build(
-      formations.map(({ formation, sheet }) => ({
-        // a formation without any observation keeps its header row
-        data: [
-          COLUMNS.map(({ label }) => label),
-          ...observations
-            .filter(({ session }) => session.formation === formation)
-            .map((observation) => {
-              const file = files.get(observation.nominationFileId);
-              assert.ok(file, `no nomination file ${observation.nominationFileId}`);
-              return [
-                observation.session.name,
-                frenchDate(observation.session.date),
-                observation.observant.name,
-                FOLLOW_UP_LABELS[observation.followUp],
-                observation.followUpComment ?? '',
-                observation.observant.currentPosition ?? '',
-                frenchDate(DateOnly.fromUtcDate(observation.dateReception)),
-                file.name,
-                gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
-                TRACKING_STATUS_LABELS[observation.tracking.status],
-                observation.tracking.comment ?? '',
-                (propositions.get(observation.id) ?? [])
-                  .map(
-                    ({ number, session, targetedGrade, targetedPosition }) =>
-                      `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPosition({ grade: targetedGrade, position: targetedPosition })}`,
-                  )
-                  .join('\n'),
-              ];
-            }),
-        ],
-        name: sheet,
-        options: { '!cols': COLUMNS.map(({ width }) => ({ wch: width })) },
-      })),
-    );
-
+    const rows = observations.map((observation): Row => {
+      const file = files.get(observation.nominationFileId);
+      assert.ok(file, `no nomination file ${observation.nominationFileId}`);
+      return {
+        file,
+        observation,
+        propositions: (propositions.get(observation.id) ?? []).map(
+          ({ number, session, targetedGrade, targetedPosition }) =>
+            `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPosition({ grade: targetedGrade, position: targetedPosition })}`,
+        ),
+      };
+    });
     const { filters } = query;
-    const filtered =
-      filters.search !== null ||
-      [filters.followUps, filters.sessionStatuses, filters.sessionYears, filters.trackingStatuses].some(
-        (values) => values.length > 0,
-      );
-    const { day, month, year } = DateOnly.fromInstantInParis(this.clock.now()).toJson();
-    const name = [
-      'suivi-des-observations',
-      // both formations go unnamed
-      ...(filters.formation ? formations.map(({ file }) => file) : []),
-      ...(filtered ? ['filtre'] : []),
-      [year, month, day].map((part) => String(part).padStart(2, '0')).join('-'),
-    ].join('-');
+    const applied = appliedFilters(filters);
+    const sheetOf = (formation: FormationEnum): Sheet =>
+      Spreadsheet.sheet<Row>({
+        columns: [
+          {
+            label: 'Session',
+            type: 'longText',
+            valueOf: ({ observation }) => observation.session.name,
+            width: 16,
+          },
+          {
+            label: 'Date de la session',
+            type: 'date',
+            valueOf: ({ observation }) => observation.session.date,
+            width: 11,
+          },
+          {
+            label: 'Observant',
+            required: true,
+            type: 'longText',
+            valueOf: ({ observation }) => observation.observant.name,
+            width: 18,
+          },
+          {
+            label: 'Suite',
+            type: 'text',
+            valueOf: ({ observation }) => FOLLOW_UP_LABELS[observation.followUp],
+            width: 14,
+          },
+          {
+            label: 'Commentaire de suite',
+            type: 'longText',
+            valueOf: ({ observation }) => observation.followUpComment,
+            width: 18,
+          },
+          {
+            label: "Poste actuel de l'observant",
+            type: 'longText',
+            valueOf: ({ observation }) => observation.observant.currentPosition,
+            width: 18,
+          },
+          {
+            label: 'Date de réception',
+            type: 'date',
+            valueOf: ({ observation }) => DateOnly.fromUtcDate(observation.dateReception),
+            width: 11,
+          },
+          { label: 'Magistrat observé', type: 'longText', valueOf: ({ file }) => file.name, width: 18 },
+          {
+            label: 'Poste cible',
+            type: 'longText',
+            valueOf: ({ file }) =>
+              gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
+            width: 18,
+          },
+          {
+            label: 'Statut de suivi',
+            type: 'text',
+            valueOf: ({ observation }) => TRACKING_STATUS_LABELS[observation.tracking.status],
+            width: 10,
+          },
+          {
+            label: 'Commentaire de suivi',
+            type: 'longText',
+            valueOf: ({ observation }) => observation.tracking.comment,
+            width: 18,
+          },
+          {
+            label: 'Proposé depuis',
+            type: 'longText',
+            valueOf: ({ propositions }) => propositions,
+            width: 30,
+          },
+        ],
+        count: { one: 'observation', other: 'observations' },
+        emptyText: applied.length
+          ? 'Aucune observation ne correspond aux valeurs filtrées'
+          : 'Aucune observation n’a de suite',
+        filters: applied,
+        name: formationLabel(formation),
+        rows: rows.filter(({ observation }) => observation.session.formation === formation),
+        title: { context: formationLabel(formation), subject: 'Suivi des observations' },
+      });
 
-    return new StreamableFile(Buffer.from(xlsx), {
-      disposition: contentDisposition({ download: true, name: `${name}.xlsx` }),
-      type: FILE_MIME_TYPES.xlsx,
+    return this.spreadsheet.toFile({
+      fileName: [
+        'suivi-des-observations',
+        ...(filters.formation ? [formationLabel(filters.formation)] : []),
+        ...(applied.length ? ['filtre'] : []),
+      ],
+      // both formations go unnamed, a sheet each
+      sheets: filters.formation
+        ? [sheetOf(filters.formation)]
+        : [sheetOf(FormationEnum.SIEGE), sheetOf(FormationEnum.PARQUET)],
     });
   }
 }

@@ -2,7 +2,7 @@ import { setTimeout } from 'node:timers/promises';
 import { inspect } from 'node:util';
 
 import { Logger } from '@nestjs/common';
-import * as xlsx from 'node-xlsx';
+import { parse } from 'node-xlsx';
 
 import { DateOnly } from '../../../../utils/date-only';
 import { GradeEnum } from '../../../shared/grade.enum';
@@ -16,7 +16,7 @@ export function lodamXlsxToNominationFiles(input: {
 }): Promise<
   { success: false; errors: LineResultFailure['error'][] } | { success: true; files: LodamTransparenceFile[] }
 > {
-  const [result] = xlsx.parse<RawLodamLine>(input.file, {
+  const [result] = parse<RawLodamLine>(input.file, {
     raw: false,
     range: 3,
     dateNF: 'dd/mm/yyyy',

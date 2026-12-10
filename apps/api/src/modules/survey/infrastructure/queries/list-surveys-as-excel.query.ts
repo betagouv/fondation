@@ -1,11 +1,9 @@
-import { Inject, Injectable, StreamableFile } from '@nestjs/common';
-import { build } from 'node-xlsx';
+import { Injectable, StreamableFile } from '@nestjs/common';
 
 import { Prisma } from '../../../../generated/prisma/client';
-import { Clock } from '../../../framework/clock';
-import { API_CONFIG_TOKEN, ApiConfig } from '../../../framework/config';
+import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES } from '../../../framework/files';
+import { type Sheet, Spreadsheet } from '../../../framework/files';
 import type {
   DebateContribution,
   SurveyAnswers,
@@ -20,12 +18,12 @@ type MemberAnswers = SurveyAnswers & {
 type SecretariatAnswers = SurveyAnswers & {
   secretariat: NonNullable<SurveyAnswers['secretariat']>;
 };
-type SurveyRow<T> = { answeredAt: Date; answers: T; respondent: number };
-type Question<T> = {
-  label: string;
-  valueOf: (answers: T) => number | string;
-  width: number;
-};
+type Submission<T> = { answeredAt: Date; answers: T; respondent: number };
+type Row<T> = T & { answeredOn: DateOnly; changes: string[]; respondent: number; sendNumber: number };
+type Question<T> = { label: string; width: number } & (
+  | { type: 'longText' | 'text'; valueOf: (answers: T) => string | null }
+  | { type: 'number'; valueOf: (answers: T) => number }
+);
 
 const MANUAL_WORK_SHARE_LABELS: Record<ManualWorkShare, string> = {
   FROM_10_TO_25: '10 à 25 %',
@@ -55,40 +53,41 @@ const OTHER_TOOL_USAGE_LABELS: Record<OtherToolUsage, string> = {
 };
 
 const RATING_QUESTIONS: Question<SurveyAnswers>[] = [
-  {
-    label: 'Facilité (1 à 5)',
-    valueOf: (answers) => answers.easeRating,
-    width: 16,
-  },
+  { label: 'Facilité (1 à 5)', type: 'number', valueOf: (answers) => answers.easeRating, width: 10 },
   {
     label: 'Satisfaction (1 à 10)',
+    type: 'number',
     valueOf: (answers) => answers.satisfactionRating,
-    width: 20,
+    width: 12,
   },
 ];
 
 const COMMENT_QUESTION: Question<SurveyAnswers> = {
   label: 'Ce qui a aidé ou est à améliorer',
-  valueOf: (answers) => answers.comment ?? '',
-  width: 60,
+  type: 'longText',
+  valueOf: (answers) => answers.comment,
+  width: 40,
 };
 
 const MEMBER_QUESTIONS: Question<MemberAnswers>[] = [
   ...RATING_QUESTIONS,
   {
     label: 'Temps de manipulation',
+    type: 'text',
     valueOf: (answers) => MANUAL_WORK_SHARE_LABELS[answers.member.manualWorkShare],
-    width: 22,
+    width: 14,
   },
   {
     label: 'Contribution au débat',
+    type: 'text',
     valueOf: (answers) => DEBATE_CONTRIBUTION_LABELS[answers.member.debateContribution],
-    width: 22,
+    width: 17,
   },
   {
     label: 'Préparation des rapports',
+    type: 'longText',
     valueOf: (answers) => REVIEW_THOROUGHNESS_LABELS[answers.member.reviewThoroughness],
-    width: 32,
+    width: 24,
   },
   COMMENT_QUESTION,
 ];
@@ -97,18 +96,21 @@ const SECRETARIAT_QUESTIONS: Question<SecretariatAnswers>[] = [
   ...RATING_QUESTIONS,
   {
     label: 'Temps de ressaisie',
+    type: 'text',
     valueOf: (answers) => MANUAL_WORK_SHARE_LABELS[answers.secretariat.manualWorkShare],
-    width: 22,
+    width: 14,
   },
   {
     label: 'Autre outil que Fondation',
+    type: 'longText',
     valueOf: (answers) => OTHER_TOOL_USAGE_LABELS[answers.secretariat.otherToolUsage],
-    width: 30,
+    width: 22,
   },
   {
     label: 'Usage de cet autre outil',
-    valueOf: (answers) => answers.secretariat.otherToolPurpose ?? '',
-    width: 60,
+    type: 'longText',
+    valueOf: (answers) => answers.secretariat.otherToolPurpose,
+    width: 28,
   },
   COMMENT_QUESTION,
 ];
@@ -117,29 +119,24 @@ function signed(gap: number): string {
   return gap > 0 ? `+${gap}` : String(gap);
 }
 
-// rows grouped by respondent, then from the oldest to the newest: each one is compared to the one before
+// submissions grouped by respondent, then from the oldest to the newest: each one is compared to the one before
 function sheetOf<T>(props: {
   name: string;
   questions: readonly Question<T>[];
-  rows: readonly SurveyRow<T>[];
-}) {
-  const columns = [
-    { label: 'Répondant', width: 14 },
-    { label: 'Envoi n°', width: 10 },
-    { label: 'Rempli le', width: 14 },
-    ...props.questions,
-    { label: 'Réponses modifiées', width: 80 },
-  ];
-
+  submissions: readonly Submission<T>[];
+}): Sheet {
   let sendNumber = 0;
-  const data = props.rows.map((row, index) => {
-    const previous = props.rows[index - 1]?.respondent === row.respondent ? props.rows[index - 1] : undefined;
+  const rows = props.submissions.map((submission, index): Row<T> => {
+    const previous =
+      props.submissions[index - 1]?.respondent === submission.respondent
+        ? props.submissions[index - 1]
+        : undefined;
     sendNumber = previous ? sendNumber + 1 : 1;
 
     const changes = previous
       ? props.questions.flatMap((question) => {
           const before = question.valueOf(previous.answers);
-          const after = question.valueOf(row.answers);
+          const after = question.valueOf(submission.answers);
           if (before === after) return [];
           const gap =
             typeof after === 'number' && typeof before === 'number' ? ` (${signed(after - before)})` : '';
@@ -147,29 +144,37 @@ function sheetOf<T>(props: {
         })
       : [];
 
-    return [
-      `Répondant ${row.respondent}`,
+    return {
+      ...submission.answers,
+      answeredOn: DateOnly.fromInstantInParis(submission.answeredAt),
+      changes,
+      respondent: submission.respondent,
       sendNumber,
-      row.answeredAt.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }),
-      ...props.questions.map((question) => question.valueOf(row.answers)),
-      changes.join(' ; '),
-    ];
+    };
   });
 
-  return {
+  return Spreadsheet.sheet<Row<T>>({
+    columns: [
+      { label: 'Répondant', required: true, type: 'number', valueOf: (row) => row.respondent, width: 11 },
+      { label: 'Envoi n°', type: 'number', valueOf: (row) => row.sendNumber, width: 9 },
+      { label: 'Rempli le', type: 'date', valueOf: (row) => row.answeredOn, width: 12 },
+      ...props.questions,
+      { label: 'Réponses modifiées', type: 'longText', valueOf: (row) => row.changes, width: 40 },
+    ],
+    count: { one: 'réponse', other: 'réponses' },
     // an empty tab would look like answers went missing, when they are in the other one
-    data: [columns.map(({ label }) => label), ...(data.length ? data : [["Aucune réponse pour l'instant"]])],
+    emptyText: "Aucune réponse pour l'instant",
     name: props.name,
-    options: { '!cols': columns.map(({ width }) => ({ wch: width })) },
-  };
+    rows,
+    title: { context: props.name, subject: 'Avis des utilisateurs' },
+  });
 }
 
 @Injectable()
 export class ListSurveysAsExcelQuery {
   constructor(
-    private readonly clock: Clock,
-    @Inject(API_CONFIG_TOKEN) private readonly config: ApiConfig,
     private readonly db: Db,
+    private readonly spreadsheet: Spreadsheet,
   ) {}
 
   async handle(): Promise<StreamableFile> {
@@ -190,7 +195,7 @@ export class ListSurveysAsExcelQuery {
     const respondents = new Map<string, number>();
     for (const { userId } of surveys)
       if (!respondents.has(userId)) respondents.set(userId, respondents.size + 1);
-    const rows = surveys
+    const submissions = surveys
       .map(({ answeredAt, userId, ...answers }) => ({
         answeredAt,
         answers,
@@ -198,29 +203,24 @@ export class ListSurveysAsExcelQuery {
       }))
       .toSorted((a, b) => a.respondent - b.respondent);
 
-    const xlsx = build([
-      sheetOf({
-        name: 'Membres',
-        questions: MEMBER_QUESTIONS,
-        rows: rows.filter((row): row is SurveyRow<MemberAnswers> => !!row.answers.member),
-      }),
-      sheetOf({
-        name: 'Secrétariat général',
-        questions: SECRETARIAT_QUESTIONS,
-        rows: rows.filter((row): row is SurveyRow<SecretariatAnswers> => !!row.answers.secretariat),
-      }),
-    ]);
-
-    const day = this.clock
-      .now()
-      .toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })
-      .replaceAll('/', '-');
-    return new StreamableFile(Buffer.from(xlsx), {
-      disposition: contentDisposition({
-        download: true,
-        name: `fondation-avis-utilisateurs-${this.config.isTestEnvironment ? 'TEST-' : ''}au-${day}.xlsx`,
-      }),
-      type: FILE_MIME_TYPES.xlsx,
+    return this.spreadsheet.toFile({
+      fileName: ['avis-utilisateurs'],
+      sheets: [
+        sheetOf({
+          name: 'Membres',
+          questions: MEMBER_QUESTIONS,
+          submissions: submissions.filter(
+            (submission): submission is Submission<MemberAnswers> => !!submission.answers.member,
+          ),
+        }),
+        sheetOf({
+          name: 'Secrétariat général',
+          questions: SECRETARIAT_QUESTIONS,
+          submissions: submissions.filter(
+            (submission): submission is Submission<SecretariatAnswers> => !!submission.answers.secretariat,
+          ),
+        }),
+      ],
     });
   }
 }
