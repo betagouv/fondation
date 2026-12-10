@@ -107,6 +107,9 @@ describe('Spreadsheet', () => {
       ]),
     ]);
 
+    expect(sheet.headerFooter.oddFooter).toBe(
+      '&L&"Arial,Normal"&11Fondation · exporté le 09/12/2026&R&"Arial,Normal"&11Page &P / &N',
+    );
     expect(sheet.getCell('A1').font).toMatchObject({ name: 'Arial', size: 14 });
     for (const address of ['A2', 'A3', 'A4', 'B4', 'C4', 'D4']) {
       expect(sheet.getCell(address).font).toMatchObject({ name: 'Arial', size: 11 });

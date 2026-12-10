@@ -187,8 +187,8 @@ export class ListFollowedUpObservationsAsExcelQuery {
         ],
         count: { one: 'observation', other: 'observations' },
         emptyText: applied.length
-          ? 'Aucune observation ne correspond aux filtres'
-          : 'Aucune observation avec une suite',
+          ? 'Aucune observation ne correspond aux valeurs filtrées'
+          : 'Aucune observation n’a de suite',
         filters: applied,
         name: formationLabel(formation),
         rows: rows.filter(({ observation }) => observation.session.formation === formation),

@@ -134,7 +134,7 @@ class SheetWriter<T> {
   }
 
   private setUpPage({ today }: ExportedAt): void {
-    const footerFont = `&"${FONT.name}"&${FONT.size}`;
+    const footerFont = `&"${FONT.name},Normal"&${FONT.size}`;
     this.worksheet.headerFooter.oddFooter = `&L${footerFont}Fondation · exporté le ${frenchDate(today)}&R${footerFont}Page &P / &N`;
     Object.assign(this.worksheet.pageSetup, {
       fitToHeight: 0,
