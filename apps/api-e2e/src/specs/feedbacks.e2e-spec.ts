@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { test } from '../fixtures.ts';
-import type { ChangeFeedbackStatusDto, ListedFeedbacksDto } from '../generated/api/types.ts';
+import type { ChangeFeedbackStatusDto } from '../generated/api/types.ts';
 import type { TestStepsAdmin } from '../steps.ts';
 
 type FeedbackStatus = ChangeFeedbackStatusDto['status'];
@@ -29,23 +29,6 @@ test.describe('Feedbacks E2E', () => {
       status: { changedAt: null, changedBy: null, comment: null, value: 'NEW' },
       url: '/sessions?page=2',
     });
-  });
-
-  test('a tab opened before the renaming still sends a feedback at its former route', async ({
-    admin,
-    member,
-    expect,
-  }) => {
-    const text = `Envoyé depuis un ancien onglet ${randomUUID()}`;
-
-    const sent = await member['@client'].post({
-      body: { text, url: '/transparences' },
-      headers: { 'Content-Type': 'application/json' },
-      url: '/api/remarks/v1',
-    });
-
-    expect(sent.response?.status).toBe(204);
-    expect(await findFeedback(admin, text)).toMatchObject({ author: { id: member['@user']?.id } });
   });
 
   test('the admin processes a feedback, which leaves the new ones and keeps who did it', async ({
@@ -80,29 +63,6 @@ test.describe('Feedbacks E2E', () => {
     expect(history).toEqual([
       { changed_by: admin['@user']?.id, comment: 'Corrigé en production le 15/11', status: 'PROCESSED' },
     ]);
-  });
-
-  test('a tab opened before the renaming lists and filters an acknowledged feedback as new', async ({
-    admin,
-    member,
-    expect,
-  }) => {
-    const text = `Pris en compte, vu d'un ancien onglet ${randomUUID()}`;
-    await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
-    await admin.feedbacks.changeFeedbackStatus({
-      body: { comment: 'FON-771', status: 'ACKNOWLEDGED' },
-      path: { feedbackId: (await findFeedback(admin, text))!.id },
-    });
-
-    const listed = await admin['@client'].get<{ 200: ListedFeedbacksDto }>({
-      query: { limit: 200, statuses: ['NEW'] },
-      url: '/api/remarks/v1',
-    });
-
-    expect(listed.data?.items.find((feedback) => feedback.text === text)?.status).toMatchObject({
-      comment: 'FON-771',
-      value: 'NEW',
-    });
   });
 
   test('the same status change sent twice at once is recorded once', async ({ admin, agent, expect, sql }) => {

@@ -22,14 +22,14 @@ import { FoundSurveyDto } from './queries/find-survey.query';
 import { AnswerSurveyDto } from './survey.dto';
 import { SurveyFilter } from './survey.filter';
 
-export type AuthedRespondent = {
+type AuthedRespondent = {
   id: string;
   impersonation?: { impersonatorId: string };
   isAdmin: boolean;
   role: RoleEnum;
 };
 
-export function toRespondent(user: AuthedRespondent) {
+function toRespondent(user: AuthedRespondent) {
   return { id: user.id, isAdmin: user.isAdmin, isImpersonated: !!user.impersonation, role: user.role };
 }
 

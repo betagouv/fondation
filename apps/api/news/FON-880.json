@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "route": "/secretariat-general/gds/suivi-des-observations",
+  "text": "La page « Suivi des observations » range désormais les observations dans deux onglets, « Siège » et « Parquet », selon la formation de la session. Vos filtres et votre recherche vous suivent d'un onglet à l'autre."
+}

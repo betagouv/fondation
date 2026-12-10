@@ -1,0 +1,5 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FIX",
+  "text": "Un procès-verbal validé ne change plus : il garde les noms et les dates imprimés dans son PDF, même si un membre change de nom ou si la date de la session change ensuite. Un procès-verbal en brouillon suit, lui, les noms à jour."
+}

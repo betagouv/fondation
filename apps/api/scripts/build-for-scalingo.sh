@@ -21,7 +21,7 @@ temp=$(basename $(mktemp -d)) && \
     -or -iname '*.tsbuildinfo' -type f -delete && \
   mv bin pnpm-lock.yaml pnpm-workspace.yaml vendor "$temp" && \
   mkdir -p "$temp/apps/api" "$temp/packages/documents-assets" "$temp/packages/lolfi" && \
-  mv apps/api/dist "$temp/apps/api" && \
+  mv apps/api/{dist,news} "$temp/apps/api" && \
   mv packages/documents-assets/{dist,assets} "$temp/packages/documents-assets" && \
   jq 'del(.scripts)' package.json > "$temp/package.json" && \
   jq 'del(.scripts)' apps/api/package.json > "$temp/apps/api/package.json" && \

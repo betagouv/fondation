@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FIX",
+  "route": "/secretariat-general/csm/veille-des-postes",
+  "text": "Dans la « Veille des postes », le filtre « Échéance » oubliait les vacances déclarées et les juridictions sans président : il les compte désormais."
+}

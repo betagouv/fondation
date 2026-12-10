@@ -1,0 +1,5 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "text": "Les déports des membres sont désormais enregistrés dans Fondation : le Secrétariat général les saisit dans chaque dossier, et chaque membre voit qui s'est déporté en ouvrant le dossier. Un membre déporté ne peut plus être rapporteur du dossier, et le procès-verbal mentionne son déport sous la proposition."
+}

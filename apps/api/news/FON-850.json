@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "route": "/secretariat-general/gds/suivi-des-observations",
+  "text": "Sur la page « Suivi des observations », l'interrupteur « Afficher uniquement les suivis en cours » est activé à l'ouverture. Désactivez-le pour voir aussi les suivis terminés."
+}

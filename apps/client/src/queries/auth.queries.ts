@@ -16,6 +16,7 @@ export type SessionUser = Pick<
   | 'firstName'
   | 'formation'
   | 'gender'
+  | 'hasUnreadNews'
   | 'isAdmin'
   | 'isImpersonated'
   | 'lastName'
@@ -44,6 +45,7 @@ function introspectSession(): Promise<SessionUser | null> {
             firstName: data.firstName,
             formation: data.formation,
             gender: data.gender,
+            hasUnreadNews: data.hasUnreadNews,
             id: data.userId,
             isAdmin: data.isAdmin,
             isImpersonated: data.isImpersonated,
@@ -64,6 +66,8 @@ export const sessionQueryOptions = queryOptions({
   queryFn: introspectSession,
   queryKey: authKeys.introspectSession(),
   refetchOnWindowFocus: false,
+  // hasUnreadNews does not need a shorter delay: news are only published by a release, whose API
+  // answers with a new X-App-Version, and AppVersion reloads the page at the next navigation
   staleTime: 10 * 60 * 1_000,
 });
 

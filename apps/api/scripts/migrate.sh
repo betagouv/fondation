@@ -10,7 +10,7 @@ set -euo pipefail
 #  preventing to generate a role on the fly
 ###
 
-for var in SCALINGO_APP_REGION SCALINGO_API_APP_NAME SCALINGO_SSH_KEY SCALINGO_API_TOKEN; do
+for var in APP_VERSION SCALINGO_APP_REGION SCALINGO_API_APP_NAME SCALINGO_SSH_KEY SCALINGO_API_TOKEN; do
   [[ -n "${!var:-}" ]] || { echo "missing $var"; exit 1; }
 done
 
@@ -45,6 +45,13 @@ DB_HOST_PATH="${DB_URL_PARTS#*@}"
 DB_NAME="${DB_HOST_PATH#*/}"
 DB_USERPASS="${DB_URL_PARTS%%@*}"
 DATABASE_URL="postgresql://${DB_USERPASS}@localhost:${LOCAL_PORT}/${DB_NAME}"
+# pg reads sslmode=require as verify-full, which fails through the tunnel (localhost is not the certificate's host):
+# uselibpqcompat gives sslmode libpq's meaning
+if [[ "$DATABASE_URL" == *\?* ]]; then
+  PUBLISH_URL="${DATABASE_URL}&uselibpqcompat=true"
+else
+  PUBLISH_URL="${DATABASE_URL}?uselibpqcompat=true"
+fi
 
 run_prisma() {
   DATABASE_URL="$DATABASE_URL" pnpm --filter api exec prisma --config ./prisma.config.ts "$@"
@@ -65,6 +72,8 @@ run_prisma migrate diff --from-config-datasource --to-schema=./prisma | tee -a "
 # run_prisma db execute --schema ./prisma --file ./scripts/gen-group-role.sql
 
 run_prisma migrate deploy
+
+DATABASE_URL="$PUBLISH_URL" node apps/api/scripts/publish-news.mjs apps/api/news "$APP_VERSION" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 # TODO:(restricted_user)
 # UPDATED_URL="postgresql://${ROLE_NAME}:${ROLE_PASSWORD}@${DB_HOST_PATH}"

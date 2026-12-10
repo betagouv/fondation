@@ -5,8 +5,9 @@ import { isDefined } from '../../utils/is-defined';
 import { Db } from '../framework/database';
 import { Files } from '../framework/files';
 import type { RoleEnum } from '../shared/role.enum';
+import { spaceOf } from '../shared/space';
 
-import { helpPageOf, type HelpPageEnum } from './domain/help-page';
+import type { HelpPageEnum } from './domain/help-page';
 import { HelpPageRepository } from './infrastructure/help-page.repository';
 import { IncludedFilesInHelpPageContentDto } from './infrastructure/help.dto';
 import { DetailedHelpPageDto, DetailHelpPageQuery } from './infrastructure/queries/detail-help-page.query';
@@ -27,7 +28,7 @@ export class HelpService {
 
   @Transactional()
   detailReaderHelpPage(query: { user: { role: RoleEnum } }): Promise<DetailedHelpPageDto> {
-    return this.detailHelpPageQuery.handle({ page: helpPageOf(query.user), user: query.user });
+    return this.detailHelpPageQuery.handle({ page: spaceOf(query.user), user: query.user });
   }
 
   async includeFilesIntoContent(command: {

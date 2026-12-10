@@ -25,6 +25,16 @@ describe('SidePanel', () => {
     expect(screen.getByRole('dialog')).toHaveFocus();
   });
 
+  it('exposes no dialog while closed, so that it never stands beside another one', () => {
+    renderPanel({ open: false });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('exposes the dialog while open', () => {
+    renderPanel({ open: true });
+    expect(screen.getByRole('dialog', { name: 'Détails' })).toBeVisible();
+  });
+
   it('wraps focus from the last element back to the first on Tab', async () => {
     const user = userEvent.setup();
     renderPanel();

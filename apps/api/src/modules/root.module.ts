@@ -13,6 +13,7 @@ import { MagistratHistoryModule } from './magistrat-history/magistrat-history.mo
 import { MagistratModule } from './magistrat/magistrat.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { MembersModule } from './members';
+import { NewsModule } from './news/news.module';
 import { ObservationModule } from './observation/observation.module';
 import { ReportModule } from './report/report.module';
 import { TransparenceModule } from './session/transparence/transparence.module';
@@ -40,6 +41,7 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
     VeilleDesPostesModule,
     CallsForApplicationsModule,
     ActionLogModule,
+    NewsModule,
   ],
 })
 class FondationModule {}

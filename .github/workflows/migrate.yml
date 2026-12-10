@@ -53,6 +53,7 @@ jobs:
       - name: Run migration
         shell: bash
         env:
+          APP_VERSION: ${{ inputs.tags_current }}
           SCALINGO_APP_REGION: ${{ vars.SCALINGO_APP_REGION }}
           SCALINGO_API_APP_NAME: ${{ vars.SCALINGO_API_APP_NAME }}
           SCALINGO_SSH_KEY: ${{ secrets.SCALINGO_SSH_KEY }}

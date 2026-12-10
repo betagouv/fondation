@@ -13,6 +13,7 @@ import {
 } from '../../../administration/infrastructure/dto/administration.dto';
 import { Db } from '../../../framework/database';
 import { canListDeactivatedMembers } from '../../../members/domain/member-list.policy';
+import { NewsService } from '../../../news/news.service';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enum.mapper';
@@ -24,7 +25,10 @@ import { AuthUser, PASSWORD_CHANGES } from '../../domain/auth-user';
 
 @Injectable()
 export class DetailsUserQuery {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly news: NewsService,
+  ) {}
 
   @Transactional()
   async handle(query: {
@@ -65,6 +69,7 @@ export class DetailsUserQuery {
       ),
       formation: roleToFormation(role) ?? null,
       gender,
+      hasUnreadNews: await this.news.internalHasUnreadNews({ user: { id: userId, role } }),
       isImpersonated,
       passwordChange: AuthUser.passwordChangeOf({ isImpersonated }),
       role,
@@ -85,6 +90,8 @@ export class DetailedUserResponseDto extends createZodDto(
     formation: z.enum(FormationEnum).nullable(),
     gender: z.enum(GenderEnum),
     isImpersonated: z.boolean(),
+    /** whether news of the user's space were published since it last read them, or since its account was created */
+    hasUnreadNews: z.boolean(),
     passwordChange: z.enum(PASSWORD_CHANGES),
     isAdmin: z.boolean(),
     displayTitle: z.string().nullable(),

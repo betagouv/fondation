@@ -1,0 +1,5 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "IMPROVEMENT",
+  "text": "Quand vous archivez une session, vous restez désormais sur sa page, qui passe en lecture seule, au lieu de revenir à la liste des sessions."
+}

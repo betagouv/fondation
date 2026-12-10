@@ -1,0 +1,24 @@
+/// A file of apps/api/news published by a deployment (apps/api/scripts/publish-news.mjs); its text stays in the file.
+/// The news one run publishes share their publishedAt; the news of a day of Paris form an edition
+model NewsPublication {
+  /// The file name without .json, such as FON-891: no foreign key, a deleted file only hides its news
+  newsId      String   @id @map("news_id") @db.VarChar
+  publishedAt DateTime @map("published_at") @db.Timestamp(6)
+  /// The deployed tag, such as IT12S3-4
+  tag         String   @db.VarChar
+
+  @@map("news_publications")
+  @@schema("nominations_context")
+}
+
+/// How far a user read the news of its space; without a row, it has read those published before its account was created
+model NewsReading {
+  userId String   @id @map("user_id") @db.Uuid
+  /// The latest publication the user could see when it opened the news, not the time it did: a news published
+  /// in the meantime stays unread, a publication only counts when strictly later
+  readAt DateTime @map("read_at") @db.Timestamp(6)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("news_readings")
+  @@schema("nominations_context")
+}

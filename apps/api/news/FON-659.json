@@ -1,0 +1,6 @@
+{
+  "audiences": ["SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/secretariat-general/csm/veille-des-postes",
+  "text": "Depuis l'accueil, la carte « Pouvoir de proposition CSM » ouvre la « Veille des postes » : les chefs de cour, les présidents de tribunal et les magistrats du siège de la Cour de cassation, avec les postes « Susceptible de devenir vacant » (retraite, 7 ans en poste, proposition en session). Le crayon de la colonne « Alerte / statut » vous permet de déclarer une vacance, avec ses justificatifs, ou de commenter le poste."
+}

@@ -27,6 +27,7 @@ export type DetailedUserResponseDto = {
     formation: 'SIEGE' | 'PARQUET' | null;
     gender: 'MALE' | 'FEMALE';
     isImpersonated: boolean;
+    hasUnreadNews: boolean;
     passwordChange: 'ALLOWED' | 'IMPERSONATED';
     isAdmin: boolean;
     displayTitle: string | null;
@@ -52,6 +53,40 @@ export type ListedOpenIdProvidersDto = {
 
 export type PreparedOpenIdRequestDto = {
     url: string;
+};
+
+export type ListedNewsEditionsDto = {
+    items: Array<{
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        sections: Array<{
+            category: {
+                id: 'FEATURE' | 'IMPROVEMENT' | 'FIX';
+                label: string;
+            };
+            news: Array<{
+                help: boolean;
+                id: string;
+                route: string | null;
+                screenshot: {
+                    alt: string;
+                    url: string;
+                } | null;
+                text: string;
+            }>;
+        }>;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
 };
 
 export type AuthenticateApiClientDto = {
@@ -4468,6 +4503,51 @@ export type CallbackData = {
 export type CallbackResponses = {
     200: unknown;
 };
+
+export type ListNewsEditionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/news/v1';
+};
+
+export type ListNewsEditionsResponses = {
+    200: ListedNewsEditionsDto;
+};
+
+export type ListNewsEditionsResponse = ListNewsEditionsResponses[keyof ListNewsEditionsResponses];
+
+export type FindNewsScreenshotData = {
+    body?: never;
+    path: {
+        newsId: string;
+    };
+    query?: never;
+    url: '/api/news/v1/{newsId}/screenshot';
+};
+
+export type FindNewsScreenshotResponses = {
+    /**
+     * The screenshot of a published news the reader can read, 404 otherwise
+     */
+    200: unknown;
+};
+
+export type ReadNewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/news/v1/read';
+};
+
+export type ReadNewsResponses = {
+    204: void;
+};
+
+export type ReadNewsResponse = ReadNewsResponses[keyof ReadNewsResponses];
 
 export type AuthenticateApiClientData = {
     body: AuthenticateApiClientDto;

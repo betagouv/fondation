@@ -1,0 +1,6 @@
+{
+  "audiences": ["MEMBRE", "SECRETARIAT_GENERAL"],
+  "category": "FEATURE",
+  "route": "/mon-compte",
+  "text": "En haut à droite, cliquez sur votre nom puis sur « Mon compte » pour retrouver vos informations et **changer vous-même votre mot de passe**. Le nouveau mot de passe compte au moins 12 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial."
+}

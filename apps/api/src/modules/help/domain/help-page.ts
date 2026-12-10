@@ -1,19 +1,7 @@
-import { isSecretariat, type RoleEnum } from '../../shared/role.enum';
+import { SPACES, type Space } from '../../shared/space';
 
-export const HELP_PAGES = ['MEMBRE', 'SECRETARIAT_GENERAL'] as const;
-export type HelpPageEnum = (typeof HELP_PAGES)[number];
-
-/**
- * the help of the secretariat describes its own tools: a member only reads the help of the member space.
- * An admin reads through the rule of the secretariat, the admin right only existing within it
- */
-export function canReadHelpPage(page: HelpPageEnum, reader: { role: RoleEnum }): boolean {
-  return page === 'MEMBRE' || isSecretariat(reader.role);
-}
-
-export function helpPageOf(reader: { role: RoleEnum }): HelpPageEnum {
-  return isSecretariat(reader.role) ? 'SECRETARIAT_GENERAL' : 'MEMBRE';
-}
+export const HELP_PAGES = SPACES;
+export type HelpPageEnum = Space;
 
 export class HelpPageContentWritten {
   constructor(

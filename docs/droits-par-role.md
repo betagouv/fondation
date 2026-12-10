@@ -30,6 +30,7 @@ La colonne Journal des actions de l'API dit ce que chacune écrit dans le journa
   - _appel sans candidature_ : l'appel n'a reçu aucune candidature du site du CSM, même retirée depuis. Passé sa première candidature, personne ne le supprime ;
   - _comptes actifs_ : la liste ne montre que les comptes actifs. Les comptes désactivés sont réservés à l'Administrateur ;
   - _page de l'espace membre_ : la page d'aide demandée est celle de l'espace membre ;
+  - _nouveauté des membres_ : la nouveauté s'adresse aux membres ;
   - _compte technique_ : l'Administrateur est un compte technique.
 
 ## Vues
@@ -470,6 +471,14 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Lire une page d'aide                                 | `GET /help/v1/pages/:page`              | ✓ si page de l'espace membre | ✓                   | ✓              | —       |
 | Rédiger une page d'aide                              | `PUT /help/v1/pages/:page/content`      | —                            | —                   | ✓              | —       |
 | Ajouter des captures ou des vidéos à une page d'aide | `POST /help/v1/pages/:page/screenshots` | —                            | —                   | ✓              | —       |
+
+### Nouveautés
+
+| Action                                        | Endpoint                          | Membre                     | Secrétariat général | Administrateur | Journal |
+| --------------------------------------------- | --------------------------------- | -------------------------- | ------------------- | -------------- | ------- |
+| Lire les éditions de nouveautés de son espace | `GET /news/v1`                    | ✓                          | ✓                   | ✓              | —       |
+| Télécharger la capture d'une nouveauté        | `GET /news/v1/:newsId/screenshot` | ✓ si nouveauté des membres | ✓                   | ✓              | —       |
+| Marquer les nouveautés comme lues             | `PUT /news/v1/read`               | ✓                          | ✓                   | ✓              | —       |
 
 ### Administration
 

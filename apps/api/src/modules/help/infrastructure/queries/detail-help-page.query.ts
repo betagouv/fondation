@@ -8,7 +8,8 @@ import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
 import type { RoleEnum } from '../../../shared/role.enum';
-import { canReadHelpPage, type HelpPageEnum } from '../../domain/help-page';
+import { canReadSpace } from '../../../shared/space';
+import type { HelpPageEnum } from '../../domain/help-page';
 
 @Injectable()
 export class DetailHelpPageQuery {
@@ -18,7 +19,7 @@ export class DetailHelpPageQuery {
   ) {}
 
   async handle(query: { page: HelpPageEnum; user: { role: RoleEnum } }): Promise<DetailedHelpPageDto> {
-    if (!canReadHelpPage(query.page, query.user)) throw new NotFoundException();
+    if (!canReadSpace(query.page, query.user)) throw new NotFoundException();
 
     const helpPage = await this.db.tx.helpPage.findUnique({
       select: {

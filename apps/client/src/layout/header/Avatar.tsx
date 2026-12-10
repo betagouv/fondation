@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useNavigate } from 'react-router';
 
-import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@/shared/ui/menu';
+import { MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRoot, MenuTrigger } from '@/shared/ui/menu';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { memberFullName, toInitials } from '@/utils/user.utils';
 import { useLogout, useUser } from '@queries/auth.queries';
@@ -25,26 +25,29 @@ export const Avatar: FC = () => {
   }
 
   return (
-    <>
-      <Badge className="fr-mx-2v fr-mt-0 fr-ml-3v self-center" noIcon small>
-        {user.isAdmin ? <FormattedMessage defaultMessage="Administrateur" /> : user.displayedRole.label}
-      </Badge>
-      <MenuRoot>
-        <MenuTrigger
-          className="fr-mb-0 after:ml-1! after:transition-transform data-popup-open:after:rotate-180"
-          iconId="fr-icon-arrow-down-s-line"
-          iconPosition="right"
-          priority="tertiary no outline"
+    <MenuRoot>
+      <MenuTrigger
+        className="fr-mb-0 after:ml-1! after:transition-transform data-popup-open:after:rotate-180"
+        iconId="fr-icon-arrow-down-s-line"
+        iconPosition="right"
+        priority="tertiary no outline"
+      >
+        <span
+          aria-hidden
+          className="mr-2 inline-flex size-8 items-center justify-center rounded-full bg-(--background-default-grey-active) text-sm font-medium text-(--text-default-grey)"
         >
-          <span
-            aria-hidden
-            className="mr-2 inline-flex size-8 items-center justify-center rounded-full bg-(--background-default-grey-active) text-sm font-medium text-(--text-default-grey)"
-          >
-            {toInitials(user)}
-          </span>
-          {memberFullName(user)}
-        </MenuTrigger>
-        <MenuContent>
+          {toInitials(user)}
+        </span>
+        {memberFullName(user)}
+      </MenuTrigger>
+      <MenuContent>
+        {/* the role heads the menu, under the name of its trigger, to leave room to the labels of the header */}
+        <MenuGroup>
+          <MenuGroupLabel className="px-4 pt-3 pb-1">
+            <Badge as="span" noIcon small>
+              {user.isAdmin ? <FormattedMessage defaultMessage="Administrateur" /> : user.displayedRole.label}
+            </Badge>
+          </MenuGroupLabel>
           <MenuItem
             className="px-4! py-3!"
             iconId="fr-icon-account-circle-line"
@@ -61,8 +64,8 @@ export const Avatar: FC = () => {
           >
             <FormattedMessage defaultMessage="Se déconnecter" />
           </MenuItem>
-        </MenuContent>
-      </MenuRoot>
-    </>
+        </MenuGroup>
+      </MenuContent>
+    </MenuRoot>
   );
 };
