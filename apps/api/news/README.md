@@ -1,11 +1,12 @@
 # Nouveautés
 
-Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans « Nouveautés », le bouton du header. On l'écrit dans la PR qui livre le changement ; le déploiement la publie, et les nouveautés publiées un même jour forment une édition. Le pourquoi : [l'ADR](../../../docs/adr/2026-12-09-nouveautes-ecrites-dans-le-depot.md).
+Chaque fichier de ce dossier est une nouveauté annoncée aux utilisateurs dans « Nouveautés », le bouton du header. On l'écrit avant la mise en production qui livre le changement ; le déploiement la publie, et les nouveautés publiées un même jour forment une édition. Le pourquoi : [l'ADR](../../../docs/adr/2026-12-09-nouveautes-ecrites-dans-le-depot.md).
 
 ## Quand en écrire une
 
-- Une PR `feat` ou `fix` ajoute une nouveauté, ou porte le label `sans nouveauté`.
-- Une correction n'est annoncée que si les utilisateurs ont pu remarquer le défaut : la correction d'une fonctionnalité pas encore en production porte le label.
+- Avant chaque mise en production, une seule PR sur `develop` ajoute les nouveautés de tout ce qui part. La liste des tickets vient de `node scripts/changelog.js origin/develop origin/production`. Staging les publie, le product owner les relit avant la mise en production.
+- Une fonctionnalité livrée en plusieurs PR s'annonce une fois, quand elle est finie.
+- Une correction n'est annoncée que si les utilisateurs ont pu remarquer le défaut : la correction d'une fonctionnalité pas encore en production ne s'annonce pas.
 - Corriger une faute dans un texte publié ne renotifie personne. Supprimer le fichier retire la nouveauté.
 
 ## Le fichier
