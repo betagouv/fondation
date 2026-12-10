@@ -10,7 +10,7 @@ import { usePublishCallForApplicationsMutation } from '@queries/calls-for-applic
 
 export function CallForApplicationsPublishButton(props: {
   callId: string;
-  onPublished: () => void;
+  onSettled: () => void;
   publication: { deadline: PlainDateOnly; publishedOn: PlainDateOnly };
   type: string;
 }) {
@@ -56,10 +56,9 @@ export function CallForApplicationsPublishButton(props: {
             formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
           title: formatMessage({ defaultMessage: "L'appel à candidatures n'a pas été publié" }),
         }),
-      onSuccess: () => {
-        toasts.success({ title: formatMessage({ defaultMessage: "L'appel à candidatures a été publié" }) });
-        props.onPublished();
-      },
+      onSettled: props.onSettled,
+      onSuccess: () =>
+        toasts.success({ title: formatMessage({ defaultMessage: "L'appel à candidatures a été publié" }) }),
     });
   };
 

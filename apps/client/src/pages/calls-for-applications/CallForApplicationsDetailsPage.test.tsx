@@ -56,6 +56,7 @@ const FOUND: FoundCallForApplicationsDto = {
     canDelete: true,
     canGenerateDocument: false,
     canListApplications: false,
+    canPublish: false,
     changeNeedsConfirmation: false,
     comment: null,
     createdOn: { day: 20, month: 11, year: 2026 },
@@ -69,7 +70,6 @@ const FOUND: FoundCallForApplicationsDto = {
     id: 'call-1',
     lastUpdate: null,
     profiledPositions: [],
-    publication: null,
     published: null,
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
@@ -541,7 +541,7 @@ describe('CallForApplicationsDetailsPage', () => {
     });
     renderPage();
 
-    expect((await screen.findByText('Appel publié le')).nextElementSibling).toHaveTextContent(
+    expect((await screen.findByText('Publication confirmée le')).nextElementSibling).toHaveTextContent(
       '05/12/2026 par Agnès MARTIN',
     );
   });
@@ -556,7 +556,7 @@ describe('CallForApplicationsDetailsPage', () => {
     });
     renderPage();
 
-    await screen.findByText('Appel publié le');
+    await screen.findByText('Publication confirmée le');
     expect(screen.queryByText('Dernière mise à jour')).not.toBeInTheDocument();
   });
 
@@ -565,7 +565,7 @@ describe('CallForApplicationsDetailsPage', () => {
     renderPage();
 
     await screen.findByText('Dernière mise à jour');
-    expect(screen.queryByText('Appel publié le')).not.toBeInTheDocument();
+    expect(screen.queryByText('Publication confirmée le')).not.toBeInTheDocument();
   });
 
   it('says a call only created was never changed', async () => {

@@ -678,7 +678,7 @@ describe('callForApplicationsDocumentSummaryOf', () => {
     { expected: "Document de l'appel signé le 03/12/2026", id: 'SIGNED', since: new DateOnly(2026, 12, 3) },
     { expected: "Document de l'appel signé", id: 'SIGNED', since: null },
     {
-      expected: "Document de l'appel publié le 03/12/2026",
+      expected: 'Publication confirmée le 03/12/2026',
       id: 'PUBLISHED',
       since: new DateOnly(2026, 12, 3),
     },

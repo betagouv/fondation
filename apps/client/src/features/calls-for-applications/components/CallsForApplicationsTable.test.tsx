@@ -59,6 +59,7 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
+  canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 26, month: 11, year: 2026 },
@@ -72,7 +73,6 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   id: 'call-1',
   lastUpdate: null,
   profiledPositions: [],
-  publication: null,
   published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
@@ -232,6 +232,7 @@ describe('CallsForApplicationsTable', () => {
           canDelete: true,
           canGenerateDocument: false,
           canListApplications: false,
+          canPublish: false,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
@@ -256,7 +257,6 @@ describe('CallsForApplicationsTable', () => {
               precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
             },
           ],
-          publication: null,
           published: null,
           publishedOn: null,
           guidelinesAdaptationCheckRequired: false,
@@ -290,6 +290,7 @@ describe('CallsForApplicationsTable', () => {
       canDelete: true,
       canGenerateDocument: false,
       canListApplications: false,
+      canPublish: false,
       changeNeedsConfirmation: false,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
@@ -301,7 +302,6 @@ describe('CallsForApplicationsTable', () => {
       history: [],
       lastUpdate: null,
       profiledPositions: [],
-      publication: null,
       published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
@@ -331,6 +331,7 @@ describe('CallsForApplicationsTable', () => {
       canDelete: false,
       canGenerateDocument: false,
       canListApplications: false,
+      canPublish: false,
       changeNeedsConfirmation: false,
       comment: null,
       createdOn: { day: 26, month: 11, year: 2026 },
@@ -348,7 +349,6 @@ describe('CallsForApplicationsTable', () => {
       id: 'validated',
       lastUpdate: null,
       profiledPositions: [],
-      publication: null,
       published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
@@ -394,7 +394,9 @@ describe('CallsForApplicationsTable', () => {
     );
     renderTable();
 
-    expect(await screen.findByText('Appel publié le 05/12/2026 par Agnès MARTIN')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Publication confirmée le 05/12/2026 par Agnès MARTIN'),
+    ).toBeInTheDocument();
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

@@ -3630,6 +3630,7 @@ export type ListedCallsForApplicationsDto = {
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
+        canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3696,18 +3697,6 @@ export type ListedCallsForApplicationsDto = {
             precision: string | null;
             precisionLabel: string;
         }>;
-        publication: {
-            deadline: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            publishedOn: {
-                year: number;
-                month: number;
-                day: number;
-            };
-        } | null;
         published: {
             at: string;
             by: {
@@ -3769,6 +3758,7 @@ export type FoundCallForApplicationsDto = {
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
+        canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3835,18 +3825,6 @@ export type FoundCallForApplicationsDto = {
             precision: string | null;
             precisionLabel: string;
         }>;
-        publication: {
-            deadline: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            publishedOn: {
-                year: number;
-                month: number;
-                day: number;
-            };
-        } | null;
         published: {
             at: string;
             by: {

@@ -54,10 +54,14 @@ export function defaultCallsForApplicationsYears(): string[] {
   return [String(new Date().getFullYear())];
 }
 
+export const CALLS_FOR_APPLICATIONS_DEFAULT_SORTING: CallsForApplicationsSorting = [
+  { desc: true, id: 'createdOn' },
+];
+
 export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPeriod) {
   return useCallsForApplicationsQuery({
     period,
-    sorting: [],
+    sorting: CALLS_FOR_APPLICATIONS_DEFAULT_SORTING,
     statuses: [],
     types: [],
     years: defaultCallsForApplicationsYears(),

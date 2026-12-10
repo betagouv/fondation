@@ -199,6 +199,7 @@ export function callDtoOf(command: {
     canDelete: canDelete(withDocumentStatus, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     canListApplications: canListApplications(call),
+    canPublish: canPublish(withDocumentStatus),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),
@@ -241,12 +242,6 @@ export function callDtoOf(command: {
       precision,
       precisionLabel: positionPrecisionLabelOf(position),
     })),
-    publication: canPublish(withDocumentStatus)
-      ? {
-          deadline: withDocumentStatus.deadline.toJson(),
-          publishedOn: withDocumentStatus.publishedOn.toJson(),
-        }
-      : null,
     published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: call.publishedOn?.toJson() ?? null,
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),

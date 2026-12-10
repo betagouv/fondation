@@ -67,6 +67,8 @@ export const callForApplicationsSchema = z.object({
   canGenerateDocument: z.boolean(),
   /** false on an unpublished call that never received an application: the block of applications explains why it is empty */
   canListApplications: z.boolean(),
+  /** once the president signed its document */
+  canPublish: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
@@ -116,8 +118,6 @@ export const callForApplicationsSchema = z.object({
       precisionLabel: z.string(),
     }),
   ),
-  /** the dates the user checks before publishing the call (null until the president signed its document) */
-  publication: z.object({ deadline: dateOnlyJsonSchema, publishedOn: dateOnlyJsonSchema }).nullable(),
   published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */

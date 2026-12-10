@@ -315,8 +315,8 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
   return { id, label: STATUS_LABELS[id] };
 }
 
-/** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
 export class CallAlreadyPublished extends Error {}
+/** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
 export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
 /** the document of a call prints both its dates */

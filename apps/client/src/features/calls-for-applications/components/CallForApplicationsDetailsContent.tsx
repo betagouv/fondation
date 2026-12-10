@@ -59,7 +59,7 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
     ...(call.published
       ? [
           [
-            <FormattedMessage defaultMessage="Appel publié le" key="label" />,
+            <FormattedMessage defaultMessage="Publication confirmée le" key="label" />,
             <CallForApplicationsChange change={call.published} key="value" />,
           ] satisfies [ReactNode, ReactNode],
         ]

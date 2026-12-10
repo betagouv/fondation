@@ -19,6 +19,7 @@ const CALL: CallForApplications = {
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
+  canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
@@ -32,7 +33,6 @@ const CALL: CallForApplications = {
   id: 'call-1',
   lastUpdate: null,
   profiledPositions: [],
-  publication: null,
   published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
@@ -48,15 +48,12 @@ const CALL: CallForApplications = {
 const SIGNED: CallForApplications = {
   ...CALL,
   canDelete: false,
+  canPublish: true,
   deadline: { day: 15, month: 1, year: 2027 },
   document: {
     status: { id: 'SIGNED', label: 'Validé Pdt' },
     summary: "Document de l'appel signé",
     typeChangeDiscardsText: false,
-  },
-  publication: {
-    deadline: { day: 15, month: 1, year: 2027 },
-    publishedOn: { day: 1, month: 12, year: 2026 },
   },
   deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
   publishedOn: { day: 1, month: 12, year: 2026 },
@@ -253,7 +250,23 @@ describe('CallForApplicationsActions', () => {
     const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
     await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
     await screen.findByText("L'appel à candidatures a été publié");
-    rerender({ ...SIGNED, publication: null });
+    rerender({ ...SIGNED, canPublish: false });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Historique' })).toHaveFocus());
+  });
+
+  it('moves the focus to the history once a call published meanwhile loses its button', async () => {
+    vi.spyOn($api.callsForApplications, 'publishCallForApplications').mockRejectedValue(
+      refused('Cet appel est déjà publié'),
+    );
+    const rerender = renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
+    await screen.findByText('Cet appel est déjà publié');
+    rerender({ ...SIGNED, canPublish: false });
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Historique' })).toHaveFocus());
   });

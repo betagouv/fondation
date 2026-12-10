@@ -11,6 +11,7 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
+  CALLS_FOR_APPLICATIONS_DEFAULT_SORTING,
   type CallForApplications,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
@@ -140,7 +141,7 @@ function useCallsForApplicationsColumns(props: {
             {row.original.published && (
               <span className="text-xs leading-4.5 text-(--text-mention-grey)">
                 <FormattedMessage
-                  defaultMessage="Appel publié le {change}"
+                  defaultMessage="Publication confirmée le {change}"
                   values={{ change: <CallForApplicationsChange change={row.original.published} /> }}
                 />
               </span>
@@ -179,7 +180,6 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
   'type',
 ] satisfies NonNullable<CallsForApplicationsSorting[number]>['id'][]);
-const DEFAULT_SORTING: CallsForApplicationsSorting = [{ desc: true, id: 'createdOn' }];
 const KNOWN_STATUSES: Record<CallForApplicationsStatus, true> = { PUBLISHED: true, UNPUBLISHED: true };
 const KNOWN_TYPES: Record<CallForApplicationsType, true> = { CCASS: true, GENERAL: true, SPECIFIC: true };
 const NO_VALUES: FilterValues = [];
@@ -198,11 +198,12 @@ export function CallsForApplicationsTable(props: {
       | { id: 'types'; value: unknown }
       | { id: 'years'; value: unknown }
     )[],
-    sorting: DEFAULT_SORTING,
+    sorting: CALLS_FOR_APPLICATIONS_DEFAULT_SORTING,
   });
   // a saved link can carry a sort the API does not accept
   const [sort] = tableState.sorting;
-  const sorting = sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : DEFAULT_SORTING;
+  const sorting =
+    sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : CALLS_FOR_APPLICATIONS_DEFAULT_SORTING;
   const filterOf = (id: string) => tableState.columnFilters.find((filter) => filter.id === id)?.value;
   const checkedYears = stringValues(filterOf('years')).filter((year) => YEAR.test(year));
   const {

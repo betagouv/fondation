@@ -45,6 +45,7 @@ test.describe('Calls for applications E2E', () => {
       canDelete: true,
       canGenerateDocument: true,
       canListApplications: false,
+      canPublish: false,
       changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
       createdOn: todayInParis(),
@@ -65,7 +66,6 @@ test.describe('Calls for applications E2E', () => {
       id: created.id,
       lastUpdate: null,
       profiledPositions: [],
-      publication: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
       guidelinesAdaptationCheckRequired: false,
@@ -1758,10 +1758,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     const { data: signed } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
-    expect(signed.call.publication).toEqual({
-      deadline: { day: 15, month: 1, year: 2100 },
-      publishedOn: { day: 1, month: 12, year: 2099 },
-    });
+    expect(signed.call.canPublish).toBe(true);
 
     await agent.callsForApplications.publishCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
@@ -1771,12 +1768,12 @@ test.describe('Calls for applications E2E', () => {
 
     const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call).toMatchObject({
+      canPublish: false,
       deletionRefusal: 'Un appel publié ne peut plus être supprimé',
       document: {
         status: { id: 'PUBLISHED', label: 'Publié' },
-        summary: `Document de l'appel publié le ${todayInFrench()}`,
+        summary: `Publication confirmée le ${todayInFrench()}`,
       },
-      publication: null,
       published: { at: expect.any(String), by: { id: agent['@user']!.id } },
       status: { id: 'PUBLISHED', label: 'Publié' },
     });

@@ -36,10 +36,10 @@ export function CallForApplicationsActions(props: {
   const [focusesAfterPublication, setFocusesAfterPublication] = useState(false);
 
   useEffect(() => {
-    if (!focusesAfterPublication || props.call.publication) return;
+    if (!focusesAfterPublication || props.call.canPublish) return;
     historyRef.current?.focus();
     setFocusesAfterPublication(false);
-  }, [focusesAfterPublication, props.call.publication]);
+  }, [focusesAfterPublication, props.call.canPublish]);
   const named = {
     createdOn: formatDateOnly(props.call.createdOn),
     type: props.call.typeInSentence,
@@ -131,11 +131,11 @@ export function CallForApplicationsActions(props: {
               <FormattedMessage defaultMessage="Supprimer" />
             </Button>
           )}
-          {props.call.publication && (
+          {props.call.canPublish && props.call.deadline && props.call.publishedOn && (
             <CallForApplicationsPublishButton
               callId={props.call.id}
-              onPublished={() => setFocusesAfterPublication(true)}
-              publication={props.call.publication}
+              onSettled={() => setFocusesAfterPublication(true)}
+              publication={{ deadline: props.call.deadline, publishedOn: props.call.publishedOn }}
               type={props.call.typeInSentence}
             />
           )}
