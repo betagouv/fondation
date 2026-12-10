@@ -417,9 +417,9 @@ export function typeChangeRefusalOf(call: Reach): string | null {
 
 export const CALL_WITH_APPLICATIONS_KEPT =
   'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
-export const PUBLISHED_CALL_KEPT = 'Un appel publié ne peut plus être supprimé';
+export const PUBLISHED_CALL_KEPT = 'Seul un administrateur peut supprimer un appel publié';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
-  'Un appel dont le document est validé ou signé ne peut plus être supprimé';
+  'Seul un administrateur peut supprimer un appel dont le document est validé ou signé';
 
 type DeletableCall = {
   documentStatus: CallForApplicationsDocumentStatus | null;
@@ -432,6 +432,8 @@ function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Erro
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (call.hasApplications) return new CallHasApplications();
   if (!canChange(call, actor)) return new PublishedCallLocked();
+  // an administrator withdraws any call without applications: a published one leaves the website of the CSM
+  if (actor.isAdmin) return null;
   if (call.documentStatus !== null && call.documentStatus !== 'DRAFT') return new ValidatedDocumentLocked();
   return null;
 }
@@ -457,8 +459,7 @@ export function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean
   const error = deletionErrorOf(call, actor);
   if (error instanceof CallHasApplications) return CALL_WITH_APPLICATIONS_KEPT;
   if (error instanceof PublishedCallLocked) return PUBLISHED_CALL_KEPT;
-  if (error instanceof ValidatedDocumentLocked)
-    return call.status === 'PUBLISHED' ? PUBLISHED_CALL_KEPT : VALIDATED_DOCUMENT_KEEPS_CALL;
+  if (error instanceof ValidatedDocumentLocked) return VALIDATED_DOCUMENT_KEEPS_CALL;
   return null;
 }
 

@@ -62,7 +62,7 @@ export const callForApplicationsSchema = z.object({
   canChange: z.boolean(),
   /** whether the form of an update lets the type change: never once the call is published or received an application */
   canChangeType: z.boolean(),
-  /** whether the user may delete the call: never once it received an application or its document is validated */
+  /** whether the user may delete the call: never once it received an application and only by an administrator once it is published or its document validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
   /** false on an unpublished call that never received an application: the block of applications explains why it is empty */

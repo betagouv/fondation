@@ -1673,6 +1673,65 @@ test.describe('Calls for applications E2E', () => {
       .toBe(0);
   });
 
+  test('should let an administrator delete a published call with its document and its signed version', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+    sql,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    const fileIds = await sql<{ id: string }[]>`
+      select pdf_id as id from nominations_context.call_for_applications_document where call_id = ${created.id}
+      union all
+      select file_id as id from nominations_context.call_for_applications_attachment where call_id = ${created.id}
+    `.then((rows) => rows.map(({ id }) => id));
+    expect(fileIds).toHaveLength(2);
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call).toMatchObject({ canDelete: true, deletionRefusal: null });
+
+    await admin.callsForApplications.deleteCallForApplications({ path, throwOnError: true });
+
+    // the files are deleted once the transaction is committed: after the response
+    await expect
+      .poll(async () => {
+        const [files] = await sql<{ count: number }[]>`
+          select count(*)::int as count from files_context.files where id = any(${fileIds}::uuid[])
+        `;
+        return files?.count;
+      })
+      .toBe(0);
+  });
+
   test('should mark the document validated by the president once its signed version is attached then by the SG once removed', async ({
     admin,
     agent,
@@ -1769,7 +1828,7 @@ test.describe('Calls for applications E2E', () => {
     const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call).toMatchObject({
       canPublish: false,
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: {
         status: { id: 'PUBLISHED', label: 'Publié' },
         summary: `Publication confirmée le ${todayInFrench()}`,
@@ -1826,7 +1885,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(found.call).toMatchObject({
       canDelete: false,
-      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
     });
 
     await agent.callsForApplications.updateCallForApplications({

@@ -637,9 +637,9 @@ const meta = {
                 deletionRefusal: !args.canDelete
                   ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
                   : !args.canChange
-                    ? 'Un appel publié ne peut plus être supprimé'
+                    ? 'Seul un administrateur peut supprimer un appel publié'
                     : validated
-                      ? 'Un appel dont le document est validé ou signé ne peut plus être supprimé'
+                      ? 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé'
                       : null,
                 document:
                   args.document === 'DRAFT' ||

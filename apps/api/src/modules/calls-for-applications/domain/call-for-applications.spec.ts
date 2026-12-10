@@ -458,7 +458,7 @@ describe('CallForApplications', () => {
       },
       { actor: AGENT, documentStatus: 'DRAFT', refusal: null, status: 'UNPUBLISHED' },
       { actor: AGENT, documentStatus: null, refusal: PUBLISHED_CALL_KEPT, status: 'PUBLISHED' },
-      { actor: ADMIN, documentStatus: 'PUBLISHED', refusal: PUBLISHED_CALL_KEPT, status: 'PUBLISHED' },
+      { actor: ADMIN, documentStatus: 'PUBLISHED', refusal: null, status: 'PUBLISHED' },
       {
         actor: AGENT,
         documentStatus: 'SIGNED',
@@ -551,7 +551,7 @@ describe('CallForApplications', () => {
   });
 
   describe('delete', () => {
-    it('refuses even an administrator once the SG validated the document of the call', () => {
+    it('refuses an agent once the SG validated the document of the call', () => {
       const call = CallForApplications.from({
         ...metadata,
         document: { isEdited: false, status: 'VALIDATED' },
@@ -560,7 +560,7 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       });
 
-      expect(() => call.delete(ADMIN)).toThrow(ValidatedDocumentLocked);
+      expect(() => call.delete(AGENT)).toThrow(ValidatedDocumentLocked);
     });
 
     it('deletes an unpublished call', () => {
@@ -1303,21 +1303,21 @@ describe('the deletion of a call', () => {
       'a call whose document is validated',
       ADMIN,
       { ...unpublished, documentStatus: 'VALIDATED' },
-      false,
+      true,
     ],
     [
       'an administrator',
       'a call whose document the president signed',
       ADMIN,
       { ...unpublished, documentStatus: 'SIGNED' },
-      false,
+      true,
     ],
     [
       'an administrator',
       'a call published with its document',
       ADMIN,
       { ...published, documentStatus: 'PUBLISHED' },
-      false,
+      true,
     ],
   ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {
     expect(canDelete(call, actor)).toBe(allowed);

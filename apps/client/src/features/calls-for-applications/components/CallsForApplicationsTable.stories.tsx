@@ -285,7 +285,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canPublish: false,
       createdOn: { day: 3, month: 11, year: 2026 },
       deadline: { day: 15, month: 1, year: 2027 },
-      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
       document: {
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: "Document de l'appel validé par le SG le 03/12/2026",
@@ -318,7 +318,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canPublish: false,
       createdOn: { day: 2, month: 11, year: 2026 },
       deadline: { day: 20, month: 12, year: 2026 },
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
@@ -338,7 +338,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canPublish: false,
       createdOn: { day: 2, month: 10, year: 2026 },
       deadline: { day: 15, month: 11, year: 2026 },
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
       history: [
@@ -360,7 +360,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canPublish: false,
       createdOn: { day: 1, month: 9, year: 2026 },
       deadline: { day: 30, month: 9, year: 2026 },
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
       history: [
@@ -388,7 +388,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       canPublish: false,
       createdOn: { day: 2, month: 6, year: 2026 },
       deadline: { day: 30, month: 6, year: 2026 },
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
       history: [

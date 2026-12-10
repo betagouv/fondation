@@ -72,6 +72,12 @@ export function CallForApplicationsActions(props: {
             defaultMessage="L'appel à candidatures {type} créé le {createdOn} sera définitivement supprimé"
             values={named}
           />
+          {props.call.changeNeedsConfirmation && (
+            <>
+              {' '}
+              <FormattedMessage defaultMessage="et retiré du site du CSM avec ses pièces jointes et sa version signée" />
+            </>
+          )}
         </p>
       ),
       i18n: { confirm: formatMessage({ defaultMessage: 'Supprimer' }) },

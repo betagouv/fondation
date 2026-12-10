@@ -119,6 +119,12 @@ export class CallForApplicationsRepository {
       } satisfies Prisma.CallForApplicationsAttachmentSelect,
       where: { callId: message.id },
     });
+    const document = await this.db.tx.callForApplicationsDocument.findUnique({
+      select: {
+        pdf: { select: { id: true, path: true } },
+      } satisfies Prisma.CallForApplicationsDocumentSelect,
+      where: { callId: message.id },
+    });
     const { count } = await this.db.tx.callForApplications
       .deleteMany({ where: { id: message.id } })
       .catch((err: unknown) => {
@@ -127,7 +133,7 @@ export class CallForApplicationsRepository {
         throw err;
       });
     if (count === 0) throw new NotFoundException();
-    this.files.delete(attachments.map(({ file }) => file));
+    this.files.delete([...attachments.map(({ file }) => file), ...(document?.pdf ? [document.pdf] : [])]);
 
     await this.journal('DELETED', message);
   }

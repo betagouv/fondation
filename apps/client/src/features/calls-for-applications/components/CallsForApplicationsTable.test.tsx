@@ -336,7 +336,7 @@ describe('CallsForApplicationsTable', () => {
       comment: null,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
-      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
       document: {
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: "Document de l'appel validé par le SG",
@@ -368,7 +368,7 @@ describe('CallsForApplicationsTable', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" })).toBeDisabled();
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toContain(
-      'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
     );
   });
 
