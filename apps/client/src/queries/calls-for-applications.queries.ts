@@ -472,9 +472,11 @@ export function useOpenCallForApplicationsAttachmentMutation() {
 
 export function useRemoveCallForApplicationsAttachmentMutation(callId: string) {
   return useMutation({
-    mutationFn: (fileId: string) =>
+    mutationFn: ({ fileId, signed }: { fileId: string; signed: boolean }) =>
       withValidationError(() =>
-        $api.callsForApplications.removeCallForApplicationsAttachment({
+        (signed
+          ? $api.callsForApplications.removeCallForApplicationsSignedDocument
+          : $api.callsForApplications.removeCallForApplicationsAttachment)({
           path: { callId, fileId },
           throwOnError: true,
         }),

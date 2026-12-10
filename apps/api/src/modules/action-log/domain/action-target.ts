@@ -5,6 +5,7 @@ export type SessionDocumentTarget = { type: 'AGENDA' | 'OFFICIAL_REPORT'; docume
 export type ReportTarget = { type: 'REPORT'; reportId: string };
 
 export type ActionTarget =
+  | { type: 'CALL_FOR_APPLICATIONS'; callId: string }
   | { type: 'NOMINATION_FILE'; nominationFileId: string; sessionId: string }
   | { type: 'OBSERVATION'; nominationFileId: string; observationId: string; sessionId: string }
   | { type: 'PRESENTATION_PLAN'; documentId: string }
@@ -28,6 +29,8 @@ export function isWithoutSession(target: RoutedTarget): target is ReportTarget |
 
 export function targetIdOf(target: ActionTarget): string {
   switch (target.type) {
+    case 'CALL_FOR_APPLICATIONS':
+      return target.callId;
     case 'REPORT':
       return target.reportId;
     case 'USER':
@@ -70,15 +73,16 @@ export function targetOfNominationFiles(props: {
     : { sessionId: props.sessionId, type: 'SESSION' };
 }
 
-/** What the owner of a session or a nomination file tells of it today, `deleted` when its session was */
+/** What the owner of a session, a nomination file or a call tells of it today, `deleted` when it or its session was */
 export type FoundTarget = { deleted: boolean; label: string };
 
 /**
- * What the owners tell of a target today: its session or nomination file, the label of its document, the name of the
- * magistrat who sent its observation, the name of the holder of its account
+ * What the owners tell of a target today: the label of its call for applications, its session or nomination file,
+ * the label of its document, the name of the magistrat who sent its observation, the name of the holder of its account
  */
 export type FoundOwners = {
   account?: string | undefined;
+  call?: FoundTarget | undefined;
   document?: string | undefined;
   observant?: string | undefined;
   owner?: FoundTarget | undefined;
@@ -93,9 +97,12 @@ const GONE_DOCUMENTS = {
 /** The label shows the current values of the target, not those of the day of the action */
 export function describeTarget(
   target: ActionTarget,
-  { account, document, observant, owner }: FoundOwners,
+  { account, call, document, observant, owner }: FoundOwners,
 ): { label: string; page: ActionPage | null } {
   switch (target.type) {
+    case 'CALL_FOR_APPLICATIONS':
+      if (!call) return { label: 'Appel à candidatures supprimé', page: null };
+      return { label: call.label, page: call.deleted ? null : target };
     case 'NOMINATION_FILE':
     case 'SESSION':
       return describeOwner(target, owner);

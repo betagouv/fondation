@@ -1,4 +1,5 @@
-import type { DateOnly } from '../../../utils/date-only';
+import { DateOnly } from '../../../utils/date-only';
+import { frenchDate } from '../../../utils/french-date';
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import { makeId } from '../../../utils/id';
 import { COURT_OF_APPEAL_TYPE_IDS } from '../../shared/court';
@@ -173,6 +174,29 @@ export function callForApplicationsTypeInSentenceOf(type: CallForApplicationsTyp
 
 export function callForApplicationsHeadingOf(type: CallForApplicationsType): string {
   return `Appel à candidatures ${TYPES_IN_SENTENCE[type]}`;
+}
+
+const parisTime = new Intl.DateTimeFormat('fr', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Paris',
+});
+
+/** a call has no name of its own: the action log tells two calls apart by the time of their creation */
+export function callForApplicationsLogLabelOf(call: {
+  createdAt: Date;
+  type: CallForApplicationsType;
+}): string {
+  return `${callForApplicationsHeadingOf(call.type)} ${creationOf(call.createdAt)}`;
+}
+
+/** its history outlives it, but not its type */
+export function deletedCallForApplicationsLogLabelOf(call: { createdAt: Date }): string {
+  return `Appel à candidatures ${creationOf(call.createdAt)} (supprimé)`;
+}
+
+function creationOf(createdAt: Date): string {
+  return `créé le ${frenchDate(DateOnly.fromInstantInParis(createdAt))} à ${parisTime.format(createdAt)}`;
 }
 
 /** the positions a call targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */

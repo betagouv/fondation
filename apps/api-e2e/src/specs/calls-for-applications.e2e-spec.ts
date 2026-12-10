@@ -1514,7 +1514,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    const refused = await admin.callsForApplications.removeCallForApplicationsAttachment({
+    const refused = await admin.callsForApplications.removeCallForApplicationsSignedDocument({
       path: { callId, fileId: attachments.signedDocument!.id },
     });
 
@@ -1530,6 +1530,37 @@ test.describe('Calls for applications E2E', () => {
       }),
       status: 409,
     });
+  });
+
+  test('should find no signed version among the attachments another route removes', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+
+    const refused = await agent.callsForApplications.removeCallForApplicationsAttachment({
+      path: { ...path, fileId: attachments.signedDocument!.id },
+    });
+
+    expect(refused.response?.status).toBe(404);
   });
 
   test('should note in the history of a call the annex attached then removed', async ({ agent, expect }) => {
@@ -1983,7 +2014,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(attachments).toMatchObject({ items: [], signedDocument: { name: 'Appel signé.pdf' } });
 
-    await agent.callsForApplications.removeCallForApplicationsAttachment({
+    await agent.callsForApplications.removeCallForApplicationsSignedDocument({
       path: { callId: created.id, fileId: attachments.signedDocument!.id },
       throwOnError: true,
     });

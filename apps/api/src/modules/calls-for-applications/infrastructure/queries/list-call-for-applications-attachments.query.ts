@@ -11,6 +11,7 @@ import {
   CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES,
   callForApplicationsAttachmentTypeOf,
   canRemove,
+  signsDocument,
   takesOnlyPdf,
   takesSeveralFiles,
 } from '../../domain/call-for-applications-attachments';
@@ -60,7 +61,7 @@ export class ListCallForApplicationsAttachmentsQuery {
       size: file.sizeInBytes,
       type: callForApplicationsAttachmentTypeOf(type),
     }));
-    const signedDocument = attachments.find(({ type }) => type.id === 'SIGNED_DOCUMENT') ?? null;
+    const signedDocument = attachments.find(({ type }) => signsDocument(type.id)) ?? null;
     return {
       items: attachments.filter((attachment) => attachment !== signedDocument),
       signedDocument,

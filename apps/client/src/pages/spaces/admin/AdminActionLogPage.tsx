@@ -61,6 +61,8 @@ const targetCell = rowCell<ListedActionLog>(({ target }) => {
 
 function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
   switch (page.type) {
+    case 'CALL_FOR_APPLICATIONS':
+      return generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: page.callId });
     case 'AGENDA':
       return generatePath(ROUTE_PATHS.SG.GDS.AGENDA_PREVIEW, {
         agendaId: page.documentId,

@@ -23,6 +23,7 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import z from 'zod';
 
 import { DateOnly } from '../../utils/date-only';
+import { callOfRoute, createdCall, LogAction, when } from '../action-log';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
@@ -35,6 +36,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
+import { signsDocument } from './domain/call-for-applications-attachments';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
   AddCallForApplicationsAttachmentsDto,
@@ -77,6 +79,10 @@ function documentMetadataOf(
   };
 }
 
+function isSignedDocument(body: unknown): boolean {
+  return signsDocument((body as Multipart<typeof AddCallForApplicationsAttachmentsDto>).form.type);
+}
+
 function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicationsDto) {
   return {
     comment: body.comment ?? null,
@@ -104,6 +110,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedCallForApplicationsDto })
+  @LogAction('CALL_FOR_APPLICATIONS_CREATED', createdCall)
   createCallForApplications(
     @AuthedUserId() authorId: string,
     @Body() body: CreateCallForApplicationsDto,
@@ -114,6 +121,7 @@ export class CallsForApplicationsController {
   @Delete('/:callId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DELETED', callOfRoute)
   async deleteCallForApplications(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -223,6 +231,8 @@ export class CallsForApplicationsController {
     schema: AddCallForApplicationsAttachmentsDto,
   })
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED', when((body) => !isSignedDocument(body), callOfRoute))
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED', when(isSignedDocument, callOfRoute))
   async addCallForApplicationsAttachments(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
     @Body() { files, form }: Multipart<typeof AddCallForApplicationsAttachmentsDto>,
@@ -251,18 +261,42 @@ export class CallsForApplicationsController {
   @Delete('/:callId/attachments/:fileId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED', callOfRoute)
   async removeCallForApplicationsAttachment(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
     @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
     @AuthedUser() actor: { id: string; isAdmin: boolean },
   ): Promise<void> {
-    await this.callsForApplications.removeCallForApplicationsAttachment({ actor, callId, fileId });
+    await this.callsForApplications.removeCallForApplicationsAttachment({
+      actor,
+      callId,
+      fileId,
+      signed: false,
+    });
+  }
+
+  @Delete('/:callId/signed-document/:fileId')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED', callOfRoute)
+  async removeCallForApplicationsSignedDocument(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+    @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
+    @AuthedUser() actor: { id: string; isAdmin: boolean },
+  ): Promise<void> {
+    await this.callsForApplications.removeCallForApplicationsAttachment({
+      actor,
+      callId,
+      fileId,
+      signed: true,
+    });
   }
 
   @Patch('/:callId/attachments/:fileId')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED', callOfRoute)
   async renameCallForApplicationsAttachment(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
     @Param('fileId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) fileId: string,
@@ -285,6 +319,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_UPDATED', callOfRoute)
   async updateCallForApplications(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -297,6 +332,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_PUBLISHED', callOfRoute)
   async publishCallForApplications(
     @AuthedUser() actor: { id: string },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -314,6 +350,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_CREATED', callOfRoute)
   async generateCallForApplicationsDocument(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -350,6 +387,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED', callOfRoute)
   async updateCallForApplicationsDocument(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -366,6 +404,7 @@ export class CallsForApplicationsController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED', callOfRoute)
   async changeCallForApplicationsDocumentRecipients(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -399,6 +438,7 @@ export class CallsForApplicationsController {
       limits: { fileSize: 5_242_880 /* 5 Mo */ },
     }),
   )
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED', callOfRoute)
   async updateCallForApplicationsDocumentText(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -418,6 +458,7 @@ export class CallsForApplicationsController {
   @Delete('/:callId/document/text')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED', callOfRoute)
   async resetCallForApplicationsDocumentText(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -428,6 +469,7 @@ export class CallsForApplicationsController {
   @Post('/:callId/document/validation')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED', callOfRoute)
   async validateCallForApplicationsDocument(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,
@@ -438,6 +480,7 @@ export class CallsForApplicationsController {
   @Delete('/:callId/document')
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_DELETED', callOfRoute)
   async deleteCallForApplicationsDocument(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('callId', ParseUUIDPipe) callId: string,

@@ -28,7 +28,7 @@ import {
   canChange,
   valueChangeOf,
 } from './call-for-applications';
-import type { CallForApplicationsAttachmentType } from './call-for-applications-attachments';
+import { type CallForApplicationsAttachmentType, signsDocument } from './call-for-applications-attachments';
 import { periodOf } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
 
@@ -45,7 +45,7 @@ export function documentStatusOf(
   document: { pdfId: string | null; signedVersionOutdated: boolean },
   attachments: readonly { type: CallForApplicationsAttachmentType }[],
 ): CallForApplicationsDocumentStatus {
-  if (!document.signedVersionOutdated && attachments.some(({ type }) => type === 'SIGNED_DOCUMENT'))
+  if (!document.signedVersionOutdated && attachments.some(({ type }) => signsDocument(type)))
     return callStatus === 'PUBLISHED' ? 'PUBLISHED' : 'SIGNED';
   return document.pdfId ? 'VALIDATED' : 'DRAFT';
 }
