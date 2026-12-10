@@ -138,10 +138,11 @@ export function TargetCourtsPicker(props: {
         </>
       ) : (
         <TargetTags
-          targets={chosen.map(({ id, label }) => ({
+          targets={chosen.map(({ id, label, shortLabel }) => ({
             badge: props.guidelinesAdaptations.includes(id) && <GuidelinesAdaptationBadge />,
             id,
             label,
+            shortLabel,
           }))}
         />
       )}

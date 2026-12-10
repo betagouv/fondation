@@ -19,6 +19,7 @@ import {
   PrecisionRequired,
   type ProfiledPosition,
   printedFieldsOf,
+  publicationOf,
   PublishedCallLocked,
   SignedDocumentLocked,
   valueChangeOf,
@@ -27,20 +28,26 @@ import type { CallForApplicationsAttachmentType } from './call-for-applications-
 import { periodOf } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
 
-export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED'] as const;
+export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
 
-/** signed once the version signed by the president is attached, even before the SG validated it */
+/**
+ * signed once the version signed by the president is attached (even before the SG validated it) then published with its
+ * call: only the status of the call is stored
+ */
 export function documentStatusOf(
+  callStatus: CallForApplicationsStatus,
   pdfId: string | null,
   attachments: readonly { type: CallForApplicationsAttachmentType }[],
 ): CallForApplicationsDocumentStatus {
-  if (attachments.some(({ type }) => type === 'SIGNED_DOCUMENT')) return 'SIGNED';
+  if (attachments.some(({ type }) => type === 'SIGNED_DOCUMENT'))
+    return callStatus === 'PUBLISHED' ? 'PUBLISHED' : 'SIGNED';
   return pdfId ? 'VALIDATED' : 'DRAFT';
 }
 
 const STATUS_LABELS: Record<CallForApplicationsDocumentStatus, string> = {
   DRAFT: 'Brouillon',
+  PUBLISHED: 'Publié',
   SIGNED: 'Validé Pdt',
   VALIDATED: 'Validé SG',
 };
@@ -51,13 +58,21 @@ export function callForApplicationsDocumentStatusOf(id: CallForApplicationsDocum
 
 export function callForApplicationsDocumentSummaryOf(
   id: CallForApplicationsDocumentStatus,
-  validatedOn: DateOnly | null,
+  since: DateOnly | null,
 ): string {
-  if (id === 'DRAFT') return 'Document en brouillon';
-  if (id === 'SIGNED') return 'Document signé';
-  return validatedOn
-    ? `Document validé par le SG le ${frenchDate(validatedOn)}`
-    : 'Document validé par le SG';
+  const summary = {
+    DRAFT: {
+      dated: "Document de l'appel en brouillon depuis le",
+      undated: "Document de l'appel en brouillon",
+    },
+    PUBLISHED: { dated: 'Publication confirmée le', undated: 'Publication confirmée' },
+    SIGNED: { dated: "Document de l'appel signé le", undated: "Document de l'appel signé" },
+    VALIDATED: {
+      dated: "Document de l'appel validé par le SG le",
+      undated: "Document de l'appel validé par le SG",
+    },
+  }[id];
+  return since ? `${summary.dated} ${frenchDate(since)}` : summary.undated;
 }
 
 export const DOCUMENT_ACTIONS = [
@@ -83,6 +98,36 @@ export function documentTraceOf<Change extends { action: CallForApplicationsActi
     updated: latest('DOCUMENT_UPDATED'),
     validated: latest('DOCUMENT_VALIDATED'),
   };
+}
+
+/**
+ * the change of the journal (latest first) from which the document holds its status: a validated document goes back
+ * to draft with its first update since and a signed one dates from its latest signed version
+ */
+export function documentStatusSinceOf<
+  Change extends {
+    action: CallForApplicationsAction;
+    fields: readonly { field: CallForApplicationsField }[];
+  },
+>(status: CallForApplicationsDocumentStatus, changesLatestFirst: readonly Change[]): Change | null {
+  const { generated, validated } = documentTraceOf(changesLatestFirst);
+  switch (status) {
+    case 'DRAFT':
+      return validated
+        ? (changesLatestFirst
+            .slice(0, changesLatestFirst.indexOf(validated))
+            .findLast(({ action }) => action === 'DOCUMENT_UPDATED') ?? null)
+        : generated;
+    case 'PUBLISHED':
+      return publicationOf(changesLatestFirst);
+    case 'SIGNED':
+      return (
+        changesLatestFirst.find(({ fields }) => fields.some(({ field }) => field === 'DOCUMENT_SIGNED')) ??
+        null
+      );
+    case 'VALIDATED':
+      return validated;
+  }
 }
 
 /** the SG and the SGA hold the duty of secretary and the agents that of officer */
@@ -112,7 +157,7 @@ export function canGenerateDocument(call: Call, document: DocumentState, today: 
 
 /** the signed version is removed first: it would no longer match the text */
 export function canEditDocument(call: Pick<Call, 'status'>, document: DocumentState): boolean {
-  return document !== null && document.status !== 'SIGNED' && call.status === 'UNPUBLISHED';
+  return (document?.status === 'DRAFT' || document?.status === 'VALIDATED') && call.status === 'UNPUBLISHED';
 }
 
 /**

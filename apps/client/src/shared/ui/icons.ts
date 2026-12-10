@@ -10,4 +10,5 @@ export const ACTION_ICONS = {
   download: 'fr-icon-download-line',
   edit: 'fr-icon-edit-fill',
   history: 'ri-history-fill',
+  publish: 'ri-megaphone-fill',
 } as const satisfies Record<string, IconClassName>;

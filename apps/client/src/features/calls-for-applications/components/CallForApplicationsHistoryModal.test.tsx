@@ -96,6 +96,19 @@ describe('CallForApplicationsHistoryModal', () => {
     ).toBeInTheDocument();
   });
 
+  it('tells who published the call', () => {
+    renderHistory([
+      {
+        action: 'PUBLISHED',
+        at: '2026-12-05T09:00:00.000Z',
+        by: { id: 'paul', name: 'Paul MARTIN' },
+        changes: [],
+      },
+    ]);
+
+    expect(screen.getByText("Paul MARTIN a publié l'appel")).toBeInTheDocument();
+  });
+
   it('names in a tooltip the courts too many for the sentence', () => {
     renderHistory([
       {

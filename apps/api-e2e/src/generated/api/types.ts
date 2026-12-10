@@ -3600,6 +3600,7 @@ export type FoundCallForApplicationsFormDto = {
         courts: Array<{
             id: string;
             label: string;
+            shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         type: {
@@ -3629,6 +3630,7 @@ export type ListedCallsForApplicationsDto = {
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
+        canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3644,7 +3646,7 @@ export type ListedCallsForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             status: {
-                id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
                 label: string;
             };
             summary: string;
@@ -3654,6 +3656,7 @@ export type ListedCallsForApplicationsDto = {
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
+            shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         guidelinesAdaptedPositions: Array<{
@@ -3661,7 +3664,7 @@ export type ListedCallsForApplicationsDto = {
             label: string;
         }>;
         history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
             by: {
                 id: string;
@@ -3694,6 +3697,13 @@ export type ListedCallsForApplicationsDto = {
             precision: string | null;
             precisionLabel: string;
         }>;
+        published: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
         publishedOn: {
             year: number;
             month: number;
@@ -3707,6 +3717,7 @@ export type ListedCallsForApplicationsDto = {
         targetCourts: Array<{
             id: string;
             label: string;
+            shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         targetLabel: string;
@@ -3747,6 +3758,7 @@ export type FoundCallForApplicationsDto = {
         canDelete: boolean;
         canGenerateDocument: boolean;
         canListApplications: boolean;
+        canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
@@ -3762,7 +3774,7 @@ export type FoundCallForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             status: {
-                id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
                 label: string;
             };
             summary: string;
@@ -3772,6 +3784,7 @@ export type FoundCallForApplicationsDto = {
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
+            shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         guidelinesAdaptedPositions: Array<{
@@ -3779,7 +3792,7 @@ export type FoundCallForApplicationsDto = {
             label: string;
         }>;
         history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED';
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
             by: {
                 id: string;
@@ -3812,6 +3825,13 @@ export type FoundCallForApplicationsDto = {
             precision: string | null;
             precisionLabel: string;
         }>;
+        published: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
         publishedOn: {
             year: number;
             month: number;
@@ -3825,6 +3845,7 @@ export type FoundCallForApplicationsDto = {
         targetCourts: Array<{
             id: string;
             label: string;
+            shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
         targetLabel: string;
@@ -4049,6 +4070,11 @@ export type UpdateCallForApplicationsDto = {
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
 
+export type PublishCallForApplicationsDto = {
+    deadline: string;
+    publishedOn: string;
+};
+
 export type GenerateCallForApplicationsDocumentDto = {
     date: string;
     deadline?: string | null;
@@ -4089,7 +4115,7 @@ export type FoundCallForApplicationsDocumentDto = {
     }>;
     signatory: 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE';
     status: {
-        id: 'DRAFT' | 'VALIDATED' | 'SIGNED';
+        id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
         label: string;
     };
     trace: {
@@ -8355,6 +8381,21 @@ export type ListCallForApplicationsPostsResponses = {
 };
 
 export type ListCallForApplicationsPostsResponse = ListCallForApplicationsPostsResponses[keyof ListCallForApplicationsPostsResponses];
+
+export type PublishCallForApplicationsData = {
+    body: PublishCallForApplicationsDto;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/publication';
+};
+
+export type PublishCallForApplicationsResponses = {
+    204: void;
+};
+
+export type PublishCallForApplicationsResponse = PublishCallForApplicationsResponses[keyof PublishCallForApplicationsResponses];
 
 export type DeleteCallForApplicationsDocumentData = {
     body?: never;

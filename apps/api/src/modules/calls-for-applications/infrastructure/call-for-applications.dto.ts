@@ -38,6 +38,7 @@ export const callForApplicationsStatusSchema = z.object({
 export const targetCourtSchema = z.object({
   id: z.string(),
   label: z.string(),
+  shortLabel: z.string(),
   type: z.enum(TARGET_COURT_TYPES),
 });
 export const targetCourtTypeSchema = z.object({ id: z.enum(TARGET_COURT_TYPES), label: z.string() });
@@ -66,6 +67,8 @@ export const callForApplicationsSchema = z.object({
   canGenerateDocument: z.boolean(),
   /** false on an unpublished call that never received an application: the block of applications explains why it is empty */
   canListApplications: z.boolean(),
+  /** once the president signed its document */
+  canPublish: z.boolean(),
   changeNeedsConfirmation: z.boolean(),
   /** shown in the form of an update */
   comment: z.string().nullable(),
@@ -115,6 +118,7 @@ export const callForApplicationsSchema = z.object({
       precisionLabel: z.string(),
     }),
   ),
+  published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */
   guidelinesAdaptationCheckRequired: z.boolean(),
@@ -180,6 +184,11 @@ export class ListCallsForApplicationsDto extends createSortableDto(
         .transform(Number),
     ),
   }),
+) {}
+
+/** the dates the user checked before confirming: the call is refused if they changed since */
+export class PublishCallForApplicationsDto extends createZodDto(
+  z.object({ deadline: typedDateSchema, publishedOn: typedDateSchema }),
 ) {}
 
 export class CreatedCallForApplicationsDto extends createZodDto(z.object({ id: z.uuid() })) {}

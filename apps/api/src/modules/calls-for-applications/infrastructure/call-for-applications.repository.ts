@@ -15,6 +15,7 @@ import {
   type CallForApplicationsAction,
   CallForApplicationsCreated,
   CallForApplicationsDeleted,
+  CallForApplicationsPublished,
   CallForApplicationsUpdated,
   CallHasApplications,
 } from '../domain/call-for-applications';
@@ -60,7 +61,7 @@ export class CallForApplicationsRepository {
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       document: call.document && {
         isEdited: call.document.html !== null,
-        status: documentStatusOf(call.document.pdfId, attachments),
+        status: documentStatusOf(call.status, call.document.pdfId, attachments),
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -90,6 +91,7 @@ export class CallForApplicationsRepository {
     for (const message of call.messages) {
       if (message instanceof CallForApplicationsCreated) await this.persistCreated(message);
       else if (message instanceof CallForApplicationsDeleted) await this.persistDeleted(message);
+      else if (message instanceof CallForApplicationsPublished) await this.persistPublished(message);
       else if (message instanceof CallForApplicationsUpdated) await this.persistUpdated(message);
       else assertNever(message);
     }
@@ -128,6 +130,11 @@ export class CallForApplicationsRepository {
     this.files.delete(attachments.map(({ file }) => file));
 
     await this.journal('DELETED', message);
+  }
+
+  private async persistPublished(message: CallForApplicationsPublished) {
+    await this.db.tx.callForApplications.update({ data: { status: 'PUBLISHED' }, where: { id: message.id } });
+    await this.journal('PUBLISHED', message);
   }
 
   private async persistUpdated(message: CallForApplicationsUpdated) {

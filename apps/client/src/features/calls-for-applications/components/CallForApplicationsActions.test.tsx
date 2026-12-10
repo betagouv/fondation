@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
 import * as $api from '@api/sdk';
 import type { CallForApplications } from '@queries/calls-for-applications.queries';
 
@@ -18,6 +19,7 @@ const CALL: CallForApplications = {
   canDelete: true,
   canGenerateDocument: false,
   canListApplications: false,
+  canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,
   createdOn: { day: 20, month: 11, year: 2026 },
@@ -31,6 +33,7 @@ const CALL: CallForApplications = {
   id: 'call-1',
   lastUpdate: null,
   profiledPositions: [],
+  published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -42,22 +45,55 @@ const CALL: CallForApplications = {
   typeInSentence: 'général',
 };
 
-function renderActions(call: CallForApplications) {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+const SIGNED: CallForApplications = {
+  ...CALL,
+  canDelete: false,
+  canPublish: true,
+  deadline: { day: 15, month: 1, year: 2027 },
+  document: {
+    status: { id: 'SIGNED', label: 'Validé Pdt' },
+    summary: "Document de l'appel signé",
+    typeChangeDiscardsText: false,
+  },
+  deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+  publishedOn: { day: 1, month: 12, year: 2026 },
+};
 
-  render(
+const PUBLISHED: CallForApplications = {
+  ...CALL,
+  canChange: false,
+  canDelete: false,
+  deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+  published: { at: '2026-12-01T09:00:00.000Z', by: { id: 'user-2', name: 'Paul MARTIN' } },
+  status: { id: 'PUBLISHED', label: 'Publié' },
+};
+
+function refused(validationError: string): unknown {
+  try {
+    httpAssert(new Response(JSON.stringify({ validationError }), { status: 409 }));
+  } catch (error) {
+    return error;
+  }
+}
+
+function renderActions(call: CallForApplications, withText = false) {
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const tree = (shown: CallForApplications) => (
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter>
-              <CallForApplicationsActions call={call} />
+              <CallForApplicationsActions call={shown} withText={withText} />
             </MemoryRouter>
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>
-    </IntlProvider>,
+    </IntlProvider>
   );
+
+  const { rerender } = render(tree(call));
+  return (changed: CallForApplications) => rerender(tree(changed));
 }
 
 describe('CallForApplicationsActions', () => {
@@ -136,5 +172,132 @@ describe('CallForApplicationsActions', () => {
     await user.click(await screen.findByRole('button', { name: 'Supprimer' }));
 
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
+  });
+
+  it.each([
+    [
+      'validated',
+      {
+        ...CALL,
+        canDelete: false,
+        deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      },
+    ],
+    ['signed', SIGNED],
+    ['published', PUBLISHED],
+  ] as const)(
+    'greys the deletion of a %s call in the table but leaves it out of its page',
+    (_state, call) => {
+      renderActions(call);
+      expect(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" })).toBeDisabled();
+      expect(
+        screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent),
+      ).toContain(call.deletionRefusal);
+      cleanup();
+
+      renderActions(call, true);
+      expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['offers', SIGNED, ['Publier']],
+    ['does not offer', CALL, []],
+  ] as const)(
+    '%s the publication of a call depending on whether the president signed its document',
+    (_offers, call, buttons) => {
+      renderActions(call, true);
+
+      expect(
+        screen.queryAllByRole('button', { name: 'Publier' }).map((button) => button.textContent),
+      ).toEqual(buttons);
+    },
+  );
+
+  it('shows the dates to check then publishes the call once confirmed', async () => {
+    const publish = vi
+      .spyOn($api.callsForApplications, 'publishCallForApplications')
+      .mockResolvedValue({ data: undefined } as never);
+    renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    expect(dialog).toHaveTextContent(
+      'Date de publication : 01/12/2026 (les candidats le verront à partir de ce jour)',
+    );
+    expect(dialog).toHaveTextContent('Date limite : 15/01/2027');
+    expect(publish).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
+
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { deadline: '2027-01-15', publishedOn: '2026-12-01' },
+        path: { callId: 'call-1' },
+      }),
+    );
+    expect(await screen.findByText("L'appel à candidatures a été publié")).toBeInTheDocument();
+  });
+
+  it('moves the focus to the history once the published call loses its button', async () => {
+    vi.spyOn($api.callsForApplications, 'publishCallForApplications').mockResolvedValue({
+      data: undefined,
+    } as never);
+    const rerender = renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
+    await screen.findByText("L'appel à candidatures a été publié");
+    rerender({ ...SIGNED, canPublish: false });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Historique' })).toHaveFocus());
+  });
+
+  it('moves the focus to the history once a call published meanwhile loses its button', async () => {
+    vi.spyOn($api.callsForApplications, 'publishCallForApplications').mockRejectedValue(
+      refused('Cet appel est déjà publié'),
+    );
+    const rerender = renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
+    await screen.findByText('Cet appel est déjà publié');
+    rerender({ ...SIGNED, canPublish: false });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Historique' })).toHaveFocus());
+  });
+
+  it('does not publish a call whose publication the user cancels', async () => {
+    const publish = vi.spyOn($api.callsForApplications, 'publishCallForApplications');
+    renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    await user.click(within(dialog).getByRole('button', { name: 'Ne rien faire' }));
+
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('tells why the publication was refused', async () => {
+    vi.spyOn($api.callsForApplications, 'publishCallForApplications').mockRejectedValue(
+      refused('Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau'),
+    );
+    renderActions(SIGNED, true);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    const dialog = await screen.findByRole('dialog', { name: "Publier l'appel à candidatures ?" });
+    await user.click(within(dialog).getByRole('button', { name: 'Publier' }));
+
+    expect(
+      await screen.findByText(
+        'Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau',
+      ),
+    ).toBeInTheDocument();
   });
 });

@@ -3,14 +3,14 @@ import { DateOnly } from '../../../utils/date-only';
 import { sortedCalls } from './call-for-applications-sorting';
 
 function callOf(props: {
-  createdOn?: DateOnly;
+  createdAt?: Date;
   deadline?: DateOnly | null;
   id: string;
   status?: 'PUBLISHED';
   type?: 'CCASS';
 }) {
   return {
-    createdOn: props.createdOn ?? new DateOnly(2026, 11, 1),
+    createdAt: props.createdAt ?? new Date('2026-11-01T09:00:00Z'),
     deadline: props.deadline ?? null,
     id: props.id,
     publishedOn: null,
@@ -57,15 +57,33 @@ describe('sortedCalls', () => {
     ]);
   });
 
+  it('lists the latest created first without a column picked even when created the same day', () => {
+    const calls = [
+      callOf({ createdAt: new Date('2026-11-20T09:00:00Z'), id: 'morning' }),
+      callOf({
+        createdAt: new Date('2026-11-02T15:00:00Z'),
+        deadline: new DateOnly(2027, 1, 15),
+        id: 'older',
+      }),
+      callOf({ createdAt: new Date('2026-11-20T15:00:00Z'), id: 'afternoon' }),
+    ];
+
+    expect(sortedCalls(calls, { sortBy: undefined, sortDesc: false }).map(({ id }) => id)).toEqual([
+      'afternoon',
+      'morning',
+      'older',
+    ]);
+  });
+
   it('breaks a tie by the latest created', () => {
     const calls = [
-      callOf({ createdOn: new DateOnly(2026, 11, 2), id: 'older' }),
-      callOf({ createdOn: new DateOnly(2026, 11, 20), id: 'newer' }),
+      callOf({ createdAt: new Date('2026-11-20T09:00:00Z'), id: 'early' }),
+      callOf({ createdAt: new Date('2026-11-20T15:00:00Z'), id: 'late' }),
     ];
 
     expect(sortedCalls(calls, { sortBy: 'status', sortDesc: false }).map(({ id }) => id)).toEqual([
-      'newer',
-      'older',
+      'late',
+      'early',
     ]);
   });
 });

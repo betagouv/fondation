@@ -6,7 +6,6 @@ import {
   type CallForApplicationsStatus,
   type CallForApplicationsType,
 } from './call-for-applications';
-import { byPublication } from './call-for-applications-period';
 
 export const CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS = [
   'createdOn',
@@ -18,7 +17,8 @@ export const CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS = [
 export type CallForApplicationsSortableColumn = (typeof CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS)[number];
 
 type SortedCall = {
-  createdOn: DateOnly;
+  /** the hour of creation from the history tells apart two calls created the same day */
+  createdAt: Date;
   deadline: DateOnly | null;
   id: string;
   publishedOn: DateOnly | null;
@@ -29,7 +29,7 @@ type SortedCall = {
 function sortValueOf(call: SortedCall, column: CallForApplicationsSortableColumn): number | null {
   switch (column) {
     case 'createdOn':
-      return call.createdOn.toDate().getTime();
+      return call.createdAt.getTime();
     case 'deadline':
       return call.deadline?.toDate().getTime() ?? null;
     case 'publishedOn':
@@ -42,23 +42,22 @@ function sortValueOf(call: SortedCall, column: CallForApplicationsSortableColumn
 }
 
 /**
- * without a column picked, the order of the spec. With one, a call without value comes last whatever the direction,
- * and ties go to the latest created then to the id, so that the order stays the same from one page to the next
+ * without a column picked the latest created comes first so that a new call shows on top. With one a call without
+ * value comes last whatever the direction and ties go to the latest created then to the id: the order stays the same
+ * from one page to the next
  */
 export function sortedCalls<Call extends SortedCall>(
   calls: readonly Call[],
   sorting: { sortBy: CallForApplicationsSortableColumn | undefined; sortDesc: boolean },
 ): Call[] {
-  const { sortBy } = sorting;
-  if (!sortBy) return calls.toSorted(byPublication);
-
-  const direction = sorting.sortDesc ? -1 : 1;
+  const sortBy = sorting.sortBy ?? 'createdOn';
+  const direction = sorting.sortBy && !sorting.sortDesc ? 1 : -1;
   return calls.toSorted((a, b) => {
     const [first, second] = [sortValueOf(a, sortBy), sortValueOf(b, sortBy)];
     if (first === null || second === null) {
       if (first !== second) return first === null ? 1 : -1;
     } else if (first !== second) return (first - second) * direction;
 
-    return b.createdOn.toDate().getTime() - a.createdOn.toDate().getTime() || a.id.localeCompare(b.id);
+    return b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id);
   });
 }

@@ -149,16 +149,16 @@ export const test = base
     const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
     return data.id;
   })
-  /** until the action « Publier » exists (FON-791) */
+  /** published straight in the base without the signed version that the action "Publier" requires */
   .extend('publishedCall', ({ createCall, sql }) => async (body: CreateCallForApplicationsDto) => {
     const id = await createCall(body);
     await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
-  /** published with the version its signatory signed, as FON-791 requires: only an administrator attaches it after */
+  /** published with the version its signatory signed: only an administrator replaces it after */
   .extend(
     'signedCall',
-    ({ agent, createCall, sql }) =>
+    ({ agent, createCall }) =>
       async (body: CreateCallForApplicationsDto & { deadline: string; publishedOn: string }) => {
         const id = await createCall(body);
         const path = { callId: id };
@@ -173,7 +173,11 @@ export const test = base
           path,
           throwOnError: true,
         });
-        await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+        await agent.callsForApplications.publishCallForApplications({
+          body: { deadline: body.deadline, publishedOn: body.publishedOn },
+          path,
+          throwOnError: true,
+        });
         return { id, signed };
       },
   );

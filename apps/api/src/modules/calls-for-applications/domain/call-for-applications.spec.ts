@@ -4,14 +4,17 @@ import {
   CALL_WITH_APPLICATIONS_KEPT,
   CallForApplications,
   CallForApplicationsCreated,
+  CallAlreadyPublished,
   CallForApplicationsDeleted,
   callForApplicationsHeadingOf,
+  CallForApplicationsPublished,
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
   CallHasApplications,
   canChangeType,
   canDelete,
   canListApplications,
+  canPublish,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   deletionRefusalOf,
@@ -20,11 +23,15 @@ import {
   MissingTargetPosition,
   positionPrecisionLabelOf,
   PrecisionRequired,
+  PublicationDatesChanged,
+  PUBLISHED_CALL_KEPT,
   PublishedCallLocked,
   SignedDocumentLocked,
+  SignedDocumentRequired,
   guidelinesAdaptationCheckRequired,
   sortedCourts,
   targetCourtTypeInSentenceOf,
+  targetCourtOf,
   targetCourtTypeOf,
   targetLabelOf,
   typeChangeDiscardsText,
@@ -450,13 +457,79 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       },
       { actor: AGENT, documentStatus: 'DRAFT', refusal: null, status: 'UNPUBLISHED' },
-      { actor: AGENT, documentStatus: 'VALIDATED', refusal: null, status: 'PUBLISHED' },
+      { actor: AGENT, documentStatus: null, refusal: PUBLISHED_CALL_KEPT, status: 'PUBLISHED' },
+      { actor: ADMIN, documentStatus: 'PUBLISHED', refusal: PUBLISHED_CALL_KEPT, status: 'PUBLISHED' },
+      {
+        actor: AGENT,
+        documentStatus: 'SIGNED',
+        refusal: VALIDATED_DOCUMENT_KEEPS_CALL,
+        status: 'UNPUBLISHED',
+      },
     ] as const)(
-      'explains a deletion refused to someone who may change the call: $documentStatus $status',
+      'explains a refused deletion: $documentStatus $status',
       ({ actor, documentStatus, refusal, status }) => {
         expect(deletionRefusalOf({ documentStatus, hasApplications: false, status }, actor)).toBe(refusal);
       },
     );
+  });
+
+  describe('publish', () => {
+    const PUBLISHED_ON = DateOnly.fromString('2027-01-04', 'yyyy-MM-dd');
+    const DEADLINE = DateOnly.fromString('2027-02-01', 'yyyy-MM-dd');
+    const dated = (
+      status: CallForApplicationsStatus,
+      documentStatus: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED' | null,
+    ) =>
+      CallForApplications.from({
+        ...metadata,
+        deadline: DEADLINE,
+        document: documentStatus && { isEdited: false, status: documentStatus },
+        hasApplications: false,
+        id: 'call',
+        publishedOn: PUBLISHED_ON,
+        status,
+      });
+    const confirmed = { actor: AGENT, deadline: DEADLINE, publishedOn: PUBLISHED_ON };
+
+    it('publishes a call whose document the president signed', () => {
+      const call = dated('UNPUBLISHED', 'SIGNED');
+
+      call.publish(confirmed);
+
+      expect(call.messages).toEqual([new CallForApplicationsPublished('agent', 'call')]);
+    });
+
+    it.each([
+      ['its publication', { publishedOn: null }],
+      ['its deadline', { deadline: null }],
+    ] as const)('cannot be published without %s that the user checks', (_date, missing) => {
+      expect(
+        canPublish({
+          deadline: DEADLINE,
+          documentStatus: 'SIGNED',
+          publishedOn: PUBLISHED_ON,
+          ...missing,
+        }),
+      ).toBe(false);
+    });
+
+    it('refuses a call already published', () => {
+      expect(() => dated('PUBLISHED', 'PUBLISHED').publish(confirmed)).toThrow(CallAlreadyPublished);
+    });
+
+    it.each([null, 'DRAFT', 'VALIDATED'] as const)(
+      'refuses a call whose document is %s since the website publishes the signed version',
+      (documentStatus) => {
+        expect(() => dated('UNPUBLISHED', documentStatus).publish(confirmed)).toThrow(SignedDocumentRequired);
+      },
+    );
+
+    it.each([
+      ['publication', { ...confirmed, publishedOn: DateOnly.fromString('2027-01-05', 'yyyy-MM-dd') }],
+      ['deadline', { ...confirmed, deadline: DateOnly.fromString('2027-02-02', 'yyyy-MM-dd') }],
+    ] as const)('refuses a %s date that changed since the user checked it', (_date, command) => {
+      expect(() => dated('UNPUBLISHED', 'SIGNED').publish(command)).toThrow(PublicationDatesChanged);
+    });
   });
 
   describe('canChangeType', () => {
@@ -1077,6 +1150,24 @@ describe('targetLabelOf', () => {
   });
 });
 
+describe('targetCourtOf', () => {
+  it.each([
+    ['CA', "Cour d'appel de Nancy", 'CA Nancy'],
+    ['TJ', "Tribunal judiciaire d'Albi", 'TJ Albi'],
+    ['TJ', 'Tribunal judiciaire de Saint-Nazaire', 'TJ Saint-Nazaire'],
+    ['TJ', 'Tribunal judiciaire du Havre', 'TJ Le Havre'],
+    ['TJ', 'Tribunal judiciaire de la Rochelle', 'TJ La Rochelle'],
+    ['TJ', "Tribunal judiciaire des Sables d'Olonne", "TJ Les Sables d'Olonne"],
+    ['TPI', 'Tribunal de première instance de Nouméa', 'TPI Nouméa'],
+    ['TSA', "Tribunal supérieur d'appel de Saint-Pierre et Miquelon", 'TSA Saint-Pierre et Miquelon'],
+    ['TJ', 'Tribunal judiciaire', 'Tribunal judiciaire'],
+  ])('shortens %s "%s" into "%s"', (typeJur, libelle, shortLabel) => {
+    expect(targetCourtOf({ codejur: 'court', libelle, typeJur, ville_jur: null }).shortLabel).toBe(
+      shortLabel,
+    );
+  });
+});
+
 describe('targetCourtTypeOf', () => {
   it.each([
     ['CA', 'COURT_OF_APPEAL'],
@@ -1219,6 +1310,13 @@ describe('the deletion of a call', () => {
       'a call whose document the president signed',
       ADMIN,
       { ...unpublished, documentStatus: 'SIGNED' },
+      false,
+    ],
+    [
+      'an administrator',
+      'a call published with its document',
+      ADMIN,
+      { ...published, documentStatus: 'PUBLISHED' },
       false,
     ],
   ] as const)('tells whether %s may delete %s', (_actor, _call, actor, call, allowed) => {

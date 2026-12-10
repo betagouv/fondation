@@ -86,7 +86,7 @@ export class FindCallForApplicationsDocumentQuery {
     });
     const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
-    const document = { status: documentStatusOf(pdfId, call.attachments) };
+    const document = { status: documentStatusOf(call.status, pdfId, call.attachments) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
     return {
       canDelete: canDeleteDocument(call, document),

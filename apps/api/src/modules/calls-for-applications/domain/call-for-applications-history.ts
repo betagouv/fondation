@@ -3,11 +3,13 @@ import { lowerFirst, requiresElision } from '../../../utils/french-words';
 
 import {
   type AddedAndRemoved,
+  type CallForApplicationsAction,
   type CallForApplicationsChangedField,
   type CallForApplicationsField,
   type CallForApplicationsFieldChange,
   callForApplicationsTypeOf,
   GUIDELINES_ADAPTATION_LABEL,
+  publicationOf,
 } from './call-for-applications';
 import { callForApplicationsAttachmentTypeOf } from './call-for-applications-attachments';
 
@@ -99,14 +101,18 @@ function ofPosition({ label }: ChangedItem): string {
   return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
 }
 
-/** a change of the document counts when it moves the dates of the call but not when it touches only its own date or its text */
-export function lastUpdateOf<Change extends { fields: readonly { field: string }[] }>(
-  changesLatestFirst: readonly Change[],
-): Change | null {
-  return (
-    changesLatestFirst.find(({ fields }) => fields.some(({ field }) => !field.startsWith('DOCUMENT_'))) ??
-    null
-  );
+/**
+ * a change of the document counts when it moves the dates of the call but not when it touches only its own date or its
+ * text. Once the call is published only the updates since count: the publication tells the rest
+ */
+export function lastUpdateOf<
+  Change extends { action: CallForApplicationsAction; fields: readonly { field: string }[] },
+>(changesLatestFirst: readonly Change[]): Change | null {
+  const publication = publicationOf(changesLatestFirst);
+  const counted = publication
+    ? changesLatestFirst.slice(0, changesLatestFirst.indexOf(publication))
+    : changesLatestFirst;
+  return counted.find(({ fields }) => fields.some(({ field }) => !field.startsWith('DOCUMENT_'))) ?? null;
 }
 
 type HistoryEntry = {

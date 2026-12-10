@@ -247,6 +247,13 @@ describe('lastUpdateOf', () => {
     expect(lastUpdateOf([signed, attached, UPDATED])).toBe(attached);
   });
 
+  it('counts only the updates since the publication of the call', () => {
+    const published = { action: 'PUBLISHED', fields: [] } as const;
+    const since = { action: 'UPDATED', fields: [{ field: 'DEADLINE' }] } as const;
+    expect(lastUpdateOf([published, UPDATED, CREATED])).toBeNull();
+    expect(lastUpdateOf([since, published, UPDATED, CREATED])).toBe(since);
+  });
+
   it('gives nothing for a call only created', () => {
     expect(lastUpdateOf([CREATED])).toBeNull();
   });

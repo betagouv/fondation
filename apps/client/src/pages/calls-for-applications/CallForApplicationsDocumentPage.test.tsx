@@ -230,6 +230,15 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.queryByText(/pour signature/)).not.toBeInTheDocument();
   });
 
+  it('keeps the banner of the signed version once the document is published with its call', async () => {
+    found({ ...SIGNED, status: { id: 'PUBLISHED', label: 'Publié' } });
+    renderPage();
+
+    expect(
+      await screen.findByText('Le document a été validé le 03/12/2026 par Claire DUPONT puis signé.'),
+    ).toBeInTheDocument();
+  });
+
   it('tells only that the document is signed when its validation is unknown', async () => {
     found({ ...SIGNED, trace: { ...SIGNED.trace, validated: null } });
     renderPage();
