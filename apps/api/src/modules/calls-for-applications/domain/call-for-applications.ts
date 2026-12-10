@@ -10,6 +10,7 @@ import {
 } from '../../shared/court-of-cassation-position.enum';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
+import { isVisibleToCandidates } from './call-for-applications-period';
 import { GENERAL_CALL_HEAD_OF_COURT_TITLES, headOfCourtTitlesOf } from './call-for-applications-posts';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
@@ -299,6 +300,21 @@ export function printedFieldsOf(type: CallForApplicationsType): readonly CallFor
   return PRINTED_FIELDS[type];
 }
 
+export function changesPrinted(
+  type: CallForApplicationsType,
+  fields: readonly { field: CallForApplicationsField }[],
+): boolean {
+  return fields.some(({ field }) => PRINTED_FIELDS[type].includes(field));
+}
+
+/** the website of the CSM keeps the signed version of a published document until the next one */
+export function outdatesSignedVersion(
+  printed: boolean,
+  document: { status: CallForApplicationsDocumentStatus } | null,
+): boolean {
+  return printed && document?.status === 'PUBLISHED';
+}
+
 /** what an update did to a field: the ones changed before this distinction read as CHANGED */
 export const CALL_FOR_APPLICATIONS_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type CallForApplicationsFieldChange = (typeof CALL_FOR_APPLICATIONS_FIELD_CHANGES)[number];
@@ -349,6 +365,7 @@ export class DocumentDatesRequired extends Error {}
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
+export class OnlineCallPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
 export class PublishedCallLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
@@ -385,6 +402,16 @@ export function publicationOf<Change extends { action: CallForApplicationsAction
   changesLatestFirst: readonly Change[],
 ): Change | null {
   return changesLatestFirst.find(({ action }) => action === 'PUBLISHED') ?? null;
+}
+
+/** candidates already reading the call would lose it from the website of the CSM until its new publication date */
+export function ensureStaysOnline(
+  call: { publishedOn: DateOnly | null; status: CallForApplicationsStatus },
+  publishedOn: DateOnly | null,
+  today: DateOnly,
+): void {
+  if (isVisibleToCandidates(call, today) && !isVisibleToCandidates({ ...call, publishedOn }, today))
+    throw new OnlineCallPostponed();
 }
 
 /** a published call is already read by the magistrats */
@@ -441,9 +468,9 @@ export function typeChangeRefusalOf(call: Reach): string | null {
 
 export const CALL_WITH_APPLICATIONS_KEPT =
   'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
-export const PUBLISHED_CALL_KEPT = 'Un appel publié ne peut plus être supprimé';
+export const PUBLISHED_CALL_KEPT = 'Seul un administrateur peut supprimer un appel publié';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
-  'Un appel dont le document est validé ou signé ne peut plus être supprimé';
+  'Seul un administrateur peut supprimer un appel dont le document est validé ou signé';
 
 type DeletableCall = {
   documentStatus: CallForApplicationsDocumentStatus | null;
@@ -456,6 +483,8 @@ function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Erro
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (call.hasApplications) return new CallHasApplications();
   if (!canChange(call, actor)) return new PublishedCallLocked();
+  // an administrator withdraws any call without applications: a published one leaves the website of the CSM
+  if (actor.isAdmin) return null;
   if (call.documentStatus !== null && call.documentStatus !== 'DRAFT') return new ValidatedDocumentLocked();
   return null;
 }
@@ -481,8 +510,7 @@ export function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean
   const error = deletionErrorOf(call, actor);
   if (error instanceof CallHasApplications) return CALL_WITH_APPLICATIONS_KEPT;
   if (error instanceof PublishedCallLocked) return PUBLISHED_CALL_KEPT;
-  if (error instanceof ValidatedDocumentLocked)
-    return call.status === 'PUBLISHED' ? PUBLISHED_CALL_KEPT : VALIDATED_DOCUMENT_KEEPS_CALL;
+  if (error instanceof ValidatedDocumentLocked) return VALIDATED_DOCUMENT_KEEPS_CALL;
   return null;
 }
 
@@ -675,6 +703,8 @@ export class CallForApplicationsUpdated {
     readonly positions: AddedAndRemoved<CourtOfCassationPosition>,
     readonly precisions: readonly PrecisionChange[],
     readonly profiled: AddedAndRemoved<CourtOfCassationPosition>,
+    /** the signed version stays online until the next one replaces it */
+    readonly signedVersionOutdated: boolean,
   ) {}
 }
 
@@ -749,8 +779,10 @@ export class CallForApplications {
   }
 
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
-  update(command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean } }): void {
-    const { actor, knownCourts, ...requested } = command;
+  update(
+    command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+  ): void {
+    const { actor, knownCourts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -768,6 +800,11 @@ export class CallForApplications {
     const metadata = validated(requested, allowed);
     const required = documentMetadataRequired({ document: this.document });
     if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
+    ensureStaysOnline(
+      { publishedOn: this.metadata.publishedOn, status: this.status },
+      metadata.publishedOn,
+      today,
+    );
     if (required && metadata.profiledPositions.some(({ precision }) => !precision))
       throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
@@ -790,11 +827,11 @@ export class CallForApplications {
       precisions,
       profiled,
     });
-    const printed = fields.some(({ field }) => printedFieldsOf(metadata.type).includes(field));
+    const printed = changesPrinted(metadata.type, fields);
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
-    // a published call keeps the document its candidates read: only an unpublished call locks a signed document
-    if (printed && this.status === 'UNPUBLISHED' && this.document?.status === 'SIGNED')
-      throw new SignedDocumentLocked();
+    // an unpublished call has its signed version removed first: a published one keeps it online until it is signed again
+    if (printed && this.document?.status === 'SIGNED') throw new SignedDocumentLocked();
+    const signedVersionOutdated = outdatesSignedVersion(printed, this.document);
     const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
       this.#messages.push(
@@ -803,8 +840,7 @@ export class CallForApplications {
           adaptedPositions,
           actor.id,
           courts,
-          // a published call keeps the document its candidates read
-          printed && this.status === 'UNPUBLISHED' && this.document?.status === 'VALIDATED',
+          (printed && this.document?.status === 'VALIDATED') || signedVersionOutdated,
           editedText,
           editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
           this.id,
@@ -812,6 +848,7 @@ export class CallForApplications {
           positions,
           precisions,
           profiled,
+          signedVersionOutdated,
         ),
       );
   }

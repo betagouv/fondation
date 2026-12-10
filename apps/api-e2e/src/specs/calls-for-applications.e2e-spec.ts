@@ -470,6 +470,35 @@ test.describe('Calls for applications E2E', () => {
     });
   });
 
+  test('should keep online a call the candidates already see', async ({ admin, expect, signedCall }) => {
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' } as const;
+    const path = { callId: (await signedCall(form)).id };
+
+    const fromCall = await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, publishedOn: '2099-12-01' },
+      path,
+    });
+    const fromDocument = await admin.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: form.publishedOn, deadline: form.deadline, publishedOn: '2099-12-01' },
+      path,
+    });
+
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    const kept = expect.objectContaining({
+      validationError:
+        "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
+    });
+    expect({
+      fromCall: { error: fromCall.error, status: fromCall.response?.status },
+      fromDocument: { error: fromDocument.error, status: fromDocument.response?.status },
+      publishedOn: found.call.publishedOn,
+    }).toEqual({
+      fromCall: { error: kept, status: 409 },
+      fromDocument: { error: kept, status: 409 },
+      publishedOn: { day: 6, month: 1, year: 2020 },
+    });
+  });
+
   test('should find a call for applications with its targets and its period', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
@@ -1704,6 +1733,233 @@ test.describe('Calls for applications E2E', () => {
       .toBe(0);
   });
 
+  test('should let an administrator delete a published call with its document and its signed version', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+    sql,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    const fileIds = await sql<{ id: string }[]>`
+      select pdf_id as id from nominations_context.call_for_applications_document where call_id = ${created.id}
+      union all
+      select file_id as id from nominations_context.call_for_applications_attachment where call_id = ${created.id}
+    `.then((rows) => rows.map(({ id }) => id));
+    expect(fileIds).toHaveLength(2);
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call).toMatchObject({ canDelete: true, deletionRefusal: null });
+
+    await admin.callsForApplications.deleteCallForApplications({ path, throwOnError: true });
+
+    // the files are deleted once the transaction is committed: after the response
+    await expect
+      .poll(async () => {
+        const [files] = await sql<{ count: number }[]>`
+          select count(*)::int as count from files_context.files where id = any(${fileIds}::uuid[])
+        `;
+        return files?.count;
+      })
+      .toBe(0);
+  });
+
+  test('should have the document of a published call signed again once an administrator changes what it prints', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    await admin.callsForApplications.updateCallForApplications({
+      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: reworked } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(reworked.call.document).toMatchObject({ signedVersionOutdated: true, status: { id: 'DRAFT' } });
+    const { data: online } = await admin.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    expect(online.signedDocument).toMatchObject({ name: 'Appel signé.pdf' });
+    const refused = await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-21', deadline: '2100-01-20', publishedOn: '2099-12-01' },
+      path,
+    });
+    expect(refused.response?.status).toBe(409);
+    await admin.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-21', deadline: '2100-01-20', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    await admin.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé de nouveau.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ replacedFileId: online.signedDocument!.id, type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    const { data: signedAgain } = await admin.callsForApplications.findCallForApplications({
+      path,
+      throwOnError: true,
+    });
+    expect(signedAgain.call.document).toMatchObject({ signedVersionOutdated: false, status: { id: 'PUBLISHED' } });
+  });
+
+  test('should keep published a document whose call changes only its publication date as an update of the call', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    await admin.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-05' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call.document).toMatchObject({ signedVersionOutdated: false, status: { id: 'PUBLISHED' } });
+    expect(found.call.history[0]).toMatchObject({
+      action: 'UPDATED',
+      changes: [expect.objectContaining({ label: 'la date de publication du 01/12/2099 au 05/12/2099' })],
+    });
+  });
+
+  test('should have a published document changed by an administrator signed again then validated by the SGA', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    const { data: published } = await admin.callsForApplications.findCallForApplicationsDocument({
+      path,
+      throwOnError: true,
+    });
+    expect(published).toMatchObject({ canEdit: true, editNeedsConfirmation: true });
+
+    await admin.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-21', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    const { data: reworked } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(reworked.call.document).toMatchObject({ signedVersionOutdated: true, status: { id: 'DRAFT' } });
+
+    await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+    const { data: validated } = await sga.callsForApplications.findCallForApplicationsDocument({
+      path,
+      throwOnError: true,
+    });
+    expect(validated).toMatchObject({ canEdit: false, status: { id: 'VALIDATED' } });
+  });
+
   test('should mark the document validated by the president once its signed version is attached then by the SG once removed', async ({
     admin,
     agent,
@@ -1800,7 +2056,7 @@ test.describe('Calls for applications E2E', () => {
     const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call).toMatchObject({
       canPublish: false,
-      deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: {
         status: { id: 'PUBLISHED', label: 'Publié' },
         summary: `Publication confirmée le ${todayInFrench()}`,
@@ -1857,7 +2113,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(found.call).toMatchObject({
       canDelete: false,
-      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+      deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
     });
 
     await agent.callsForApplications.updateCallForApplications({
@@ -1875,6 +2131,43 @@ test.describe('Calls for applications E2E', () => {
       status: { id: 'DRAFT' },
       trace: { updated: { by: { id: agent['@user']!.id } }, validated: null },
     });
+  });
+
+  test('should keep a validated document with its pdf once only its publication date changes from it', async ({
+    admin,
+    agent,
+    expect,
+    logIn,
+  }) => {
+    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETARY' },
+      path: { userId: sga['@user']!.id },
+      throwOnError: true,
+    });
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+    await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
+
+    await agent.callsForApplications.updateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-05' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: document } = await agent.callsForApplications.findCallForApplicationsDocument({
+      path,
+      throwOnError: true,
+    });
+    expect(document).toMatchObject({ pdfUrl: expect.any(String), status: { id: 'VALIDATED' } });
   });
 
   test('should delete a draft document and let the call generate another', async ({ agent, expect }) => {

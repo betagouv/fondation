@@ -37,7 +37,7 @@ export class CallForApplicationsAttachmentsRepository {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         attachments: { select: { fileId: true, type: true } },
-        document: { select: { pdfId: true } },
+        document: { select: { pdfId: true, signedVersionOutdated: true } },
         status: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
@@ -47,7 +47,7 @@ export class CallForApplicationsAttachmentsRepository {
     return CallForApplicationsAttachments.from({
       attachments: call.attachments,
       callId,
-      documentStatus: call.document && documentStatusOf(call.status, call.document.pdfId, call.attachments),
+      documentStatus: call.document && documentStatusOf(call.status, call.document, call.attachments),
       status: call.status,
     });
   }
@@ -92,6 +92,10 @@ export class CallForApplicationsAttachmentsRepository {
     this.files.delete([previous.file]);
     await this.db.tx.callForApplicationsAttachment.create({
       data: { callId: message.callId, fileId: message.fileId, type: 'SIGNED_DOCUMENT' },
+    });
+    await this.db.tx.callForApplicationsDocument.update({
+      data: { signedVersionOutdated: false },
+      where: { callId: message.callId },
     });
     await this.journal('DOCUMENT_SIGNED', 'CHANGED', message, 1);
   }

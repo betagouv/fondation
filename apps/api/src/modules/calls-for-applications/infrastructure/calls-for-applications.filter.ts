@@ -17,6 +17,7 @@ import {
   DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
+  OnlineCallPostponed,
   PrecisionRequired,
   PublicationDatesChanged,
   PublishedCallLocked,
@@ -44,6 +45,7 @@ import {
   DocumentValidationRefused,
   MissingDocument,
   PastCallDocument,
+  PublishedDocumentKept,
   SignatoryRefused,
 } from '../domain/call-for-applications-document';
 
@@ -95,6 +97,10 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError: 'Un document validé ne peut plus être supprimé',
             });
+          if (err instanceof PublishedDocumentKept)
+            return new ConflictException({
+              validationError: "Le document d'un appel publié ne peut pas être supprimé",
+            });
           if (err instanceof DocumentValidationRefused)
             return new ConflictException({
               validationError: 'Seuls le secrétaire général et son adjoint valident un document en brouillon',
@@ -135,6 +141,11 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof AttachmentNotPdf)
             return new BadRequestException({
               validationError: `La pièce "${callForApplicationsAttachmentTypeOf(err.type).label}" doit être un PDF`,
+            });
+          if (err instanceof OnlineCallPostponed)
+            return new ConflictException({
+              validationError:
+                "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
             });
           if (err instanceof CallAlreadyPublished)
             return new ConflictException({ validationError: 'Cet appel est déjà publié' });

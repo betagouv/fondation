@@ -387,7 +387,11 @@ export class CallsForApplicationsService {
   }): Promise<void> {
     const { id, ...update } = command;
     const call = await this.calls.find({ id });
-    call.update({ ...update, knownCourts: await this.knownCourts.among(command.targetCourts) });
+    call.update({
+      ...update,
+      knownCourts: await this.knownCourts.among(command.targetCourts),
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
     await this.calls.persist(call);
   }
 
@@ -403,7 +407,11 @@ export class CallsForApplicationsService {
   }): Promise<void> {
     const { actor, callId, ...update } = command;
     const document = await this.documents.find({ callId });
-    document.update({ ...update, actor: await this.documents.actorOf(actor) });
+    document.update({
+      ...update,
+      actor: await this.documents.actorOf(actor),
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
     await this.documents.persist(document);
   }
 

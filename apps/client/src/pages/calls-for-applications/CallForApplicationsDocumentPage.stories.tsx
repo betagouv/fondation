@@ -48,6 +48,8 @@ const GENERAL: FoundCallForApplicationsDto = {
     deadline: { day: 15, month: 1, year: 2027 },
     deletionRefusal: null,
     document: {
+      editNeedsConfirmation: false,
+      signedVersionOutdated: false,
       status: STATUSES.DRAFT,
       summary: "Document de l'appel en brouillon",
       typeChangeDiscardsText: false,
@@ -215,9 +217,10 @@ function documentOf(args: StoryArgs): FoundCallForApplicationsDocumentDto {
   const validated = args.status !== 'DRAFT';
   return {
     canDelete: !validated,
-    canEdit: args.status === 'DRAFT' || args.status === 'VALIDATED',
+    canEdit: args.status !== 'SIGNED',
     canValidate: args.canValidate && !validated,
     date: { day: 3, month: 12, year: 2026 },
+    editNeedsConfirmation: args.status === 'PUBLISHED',
     headings: [
       { label: 'Date limite', level: 2 },
       { label: 'Signature', level: 3 },
@@ -289,7 +292,7 @@ const meta = {
     status: {
       control: 'inline-radio',
       description:
-        "Le document en brouillon, validé par le SG, signé par le président ou publié avec son appel. Signé ou publié, il n'est plus modifiable et le bandeau ouvre sa version signée.",
+        "Le document en brouillon, validé par le SG, signé par le président ou publié avec son appel. Signé, il n'est plus modifiable et le bandeau ouvre sa version signée. Publié, un administrateur le modifie après confirmation pour le faire signer de nouveau.",
       options: Object.keys(STATUSES),
     },
   },

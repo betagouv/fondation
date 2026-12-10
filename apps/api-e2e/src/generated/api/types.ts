@@ -3680,6 +3680,8 @@ export type ListedCallsForApplicationsDto = {
         } | null;
         deletionRefusal: string | null;
         document: {
+            editNeedsConfirmation: boolean;
+            signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
                 label: string;
@@ -3808,6 +3810,8 @@ export type FoundCallForApplicationsDto = {
         } | null;
         deletionRefusal: string | null;
         document: {
+            editNeedsConfirmation: boolean;
+            signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
                 label: string;
@@ -4130,6 +4134,7 @@ export type FoundCallForApplicationsDocumentDto = {
         month: number;
         day: number;
     };
+    editNeedsConfirmation: boolean;
     headings: Array<{
         label: string;
         level: 2 | 3;

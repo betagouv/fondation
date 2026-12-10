@@ -61,6 +61,7 @@ function CallForApplicationsDocumentRow(props: {
   callId: string;
   name: string;
   onDeleted: () => void;
+  signedVersionOutdated: boolean;
   status: NonNullable<Call['document']>['status'];
 }) {
   const { formatMessage } = useIntl();
@@ -145,6 +146,12 @@ function CallForApplicationsDocumentRow(props: {
           {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
         </>
       )}
+      {props.signedVersionOutdated && (
+        <p className="fr-m-0 text-sm text-(--text-default-warning)">
+          <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
+          <FormattedMessage defaultMessage="La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'au dépôt de la nouvelle version signée." />
+        </p>
+      )}
     </div>
   );
 }
@@ -176,6 +183,7 @@ export function CallForApplicationsDocumentSection(props: {
         callId={call.id}
         name={props.name}
         onDeleted={() => setFocusesAfterDeletion(true)}
+        signedVersionOutdated={call.document.signedVersionOutdated}
         status={call.document.status}
       />
     );

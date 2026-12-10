@@ -14,6 +14,7 @@ import {
   callForApplicationsDocumentStatusOf,
   canDeleteDocument,
   canEditDocument,
+  documentEditNeedsConfirmation,
   canValidateDocument,
   DOCUMENT_ACTIONS,
   documentTraceOf,
@@ -55,6 +56,7 @@ export class FindCallForApplicationsDocumentQuery {
             pdfId: true,
             recipients: { select: { gender: true, office: true } },
             signatory: true,
+            signedVersionOutdated: true,
           },
         },
         status: true,
@@ -86,16 +88,17 @@ export class FindCallForApplicationsDocumentQuery {
     });
     const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
-    const document = { status: documentStatusOf(call.status, pdfId, call.attachments) };
+    const document = { status: documentStatusOf(call.status, call.document, call.attachments) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
     return {
       canDelete: canDeleteDocument(call, document),
-      canEdit: canEditDocument(call, document),
-      canValidate: canValidateDocument(call, document, {
+      canEdit: canEditDocument(call, document, query.actor),
+      canValidate: canValidateDocument(document, {
         duty: user?.duty ?? null,
         isAdmin: query.actor.isAdmin,
       }),
       date: DateOnly.fromUtcDate(call.document.date).toJson(),
+      editNeedsConfirmation: documentEditNeedsConfirmation(document),
       headings: [...CALL_FOR_APPLICATIONS_DOCUMENT_HEADINGS[call.type]],
       isEdited: call.document.html !== null,
       isOutdated: call.document.outdated,
@@ -124,6 +127,8 @@ export class FoundCallForApplicationsDocumentDto extends createZodDto(
     canEdit: z.boolean(),
     canValidate: z.boolean(),
     date: dateOnlyJsonSchema,
+    /** once published its signed version is online: a change has it signed again */
+    editNeedsConfirmation: z.boolean(),
     /** the headings the template styles that the editor offers */
     headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
     isEdited: z.boolean(),

@@ -34,6 +34,7 @@ const DRAFT: FoundCallForApplicationsDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  editNeedsConfirmation: false,
   headings: [],
   isEdited: false,
   isOutdated: false,
@@ -237,6 +238,33 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(
       await screen.findByText('Le document a été validé le 03/12/2026 par Claire DUPONT puis signé.'),
     ).toBeInTheDocument();
+  });
+
+  it('asks an administrator to confirm before the edits of a published document then focuses the first one', async () => {
+    found({
+      ...SIGNED,
+      canEdit: true,
+      editNeedsConfirmation: true,
+      status: { id: 'PUBLISHED', label: 'Publié' },
+    });
+    vi.spyOn($api.callsForApplications, 'findCallForApplications').mockResolvedValue({
+      data: { call: {}, heading: 'Appel à candidatures général', title: "Premier président de cour d'appel" },
+    } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Modifier le document publié' }));
+    expect(screen.queryByRole('button', { name: 'Civilité des destinataires' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Si vous modifiez une information reprise dans le document, comme sa date, la date limite, ses destinataires ou son texte, il repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle.",
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Modifier' }));
+
+    expect(await screen.findByRole('button', { name: 'Civilité des destinataires' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Modifier le document publié' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Éditer les métadonnées' })).toHaveFocus());
   });
 
   it('tells only that the document is signed when its validation is unknown', async () => {

@@ -49,12 +49,19 @@ export function CallForApplicationsActions(props: {
     if (props.call.changeNeedsConfirmation) {
       const { isConfirmed } = await waitForConfirmation({
         content: (
-          <p className="fr-mb-0">
-            <FormattedMessage
-              defaultMessage="L'appel à candidatures {type} créé le {createdOn} est déjà publié"
-              values={named}
-            />
-          </p>
+          <>
+            <p>
+              <FormattedMessage
+                defaultMessage="L'appel à candidatures {type} créé le {createdOn} est déjà publié"
+                values={named}
+              />
+            </p>
+            {props.call.document?.editNeedsConfirmation && (
+              <p className="fr-mb-0">
+                <FormattedMessage defaultMessage="Si vous modifiez une information reprise dans son document, comme la date limite, celui-ci repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle." />
+              </p>
+            )}
+          </>
         ),
         i18n: { confirm: formatMessage({ defaultMessage: 'Modifier' }) },
         title: formatMessage({ defaultMessage: "Modifier l'appel à candidatures publié ?" }),
@@ -72,6 +79,12 @@ export function CallForApplicationsActions(props: {
             defaultMessage="L'appel à candidatures {type} créé le {createdOn} sera définitivement supprimé"
             values={named}
           />
+          {props.call.changeNeedsConfirmation && (
+            <>
+              {' '}
+              <FormattedMessage defaultMessage="et retiré du site du CSM avec ses pièces jointes et sa version signée" />
+            </>
+          )}
         </p>
       ),
       i18n: { confirm: formatMessage({ defaultMessage: 'Supprimer' }) },

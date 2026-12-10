@@ -1,11 +1,12 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { useCallback, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Link, Navigate, useParams } from 'react-router';
+import { generatePath, Link, Navigate, useLocation, useParams } from 'react-router';
 
 import { CallForApplicationsDocumentBreadcrumb } from '@/features/calls-for-applications/components/CallForApplicationsDocumentBreadcrumb';
 import { DocumentHtmlEditor } from '@/features/documents/components/DocumentHtmlEditor';
 import { DocumentScreen } from '@/features/documents/components/DocumentScreen';
+import { EDIT_CONFIRMED } from '@/pages/calls-for-applications/CallForApplicationsDocumentPage';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
@@ -24,6 +25,7 @@ import {
 export function CallForApplicationsDocumentTextPage() {
   const { formatMessage } = useIntl();
   const { callId = '' } = useParams();
+  const location = useLocation();
   const { goBack, onBackLinkClick } = useBackThroughHistory();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
@@ -108,7 +110,10 @@ export function CallForApplicationsDocumentTextPage() {
   if (isNotFound(document.error) || isNotFound(html.error)) return <Navigate replace to={documentPath} />;
   if (document.error && !data) throw document.error;
   if (html.error && !html.data) throw html.error;
-  if (data && !data.canEdit) return <Navigate replace to={documentPath} />;
+  // a published document is edited once its page confirmed it: an address typed directly goes back there
+  const editConfirmed = (location.state as typeof EDIT_CONFIRMED | null)?.editConfirmed === true;
+  if (data && (!data.canEdit || (data.editNeedsConfirmation && !editConfirmed)))
+    return <Navigate replace to={documentPath} />;
 
   const isSaving = updateText.isPending;
   return (

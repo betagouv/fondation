@@ -51,11 +51,13 @@ const SIGNED: CallForApplications = {
   canPublish: true,
   deadline: { day: 15, month: 1, year: 2027 },
   document: {
+    editNeedsConfirmation: false,
+    signedVersionOutdated: false,
     status: { id: 'SIGNED', label: 'Validé Pdt' },
     summary: "Document de l'appel signé",
     typeChangeDiscardsText: false,
   },
-  deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+  deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
 
@@ -63,7 +65,7 @@ const PUBLISHED: CallForApplications = {
   ...CALL,
   canChange: false,
   canDelete: false,
-  deletionRefusal: 'Un appel publié ne peut plus être supprimé',
+  deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
   published: { at: '2026-12-01T09:00:00.000Z', by: { id: 'user-2', name: 'Paul MARTIN' } },
   status: { id: 'PUBLISHED', label: 'Publié' },
 };
@@ -137,6 +139,28 @@ describe('CallForApplicationsActions', () => {
     ).toBeInTheDocument();
   });
 
+  it('tells before changing a published call that its document would be signed again', async () => {
+    renderActions({
+      ...PUBLISHED,
+      canChange: true,
+      changeNeedsConfirmation: true,
+      document: {
+        ...SIGNED.document!,
+        editNeedsConfirmation: true,
+        status: { id: 'PUBLISHED', label: 'Publié' },
+      },
+    });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: "Modifier l'appel à candidatures" }));
+
+    expect(
+      await screen.findByText(
+        "Si vous modifiez une information reprise dans son document, comme la date limite, celui-ci repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('opens the form of an unpublished call right away', async () => {
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockReturnValue(
       new Promise(() => {}) as never,
@@ -174,13 +198,30 @@ describe('CallForApplicationsActions', () => {
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
+  it('warns that a published call leaves the website of the CSM once deleted', async () => {
+    renderActions({ ...CALL, changeNeedsConfirmation: true });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" }));
+
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent ===
+            "L'appel à candidatures général créé le 20/11/2026 sera définitivement supprimé et retiré du site du CSM avec ses pièces jointes et sa version signée",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it.each([
     [
       'validated',
       {
         ...CALL,
         canDelete: false,
-        deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
+        deletionRefusal:
+          'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
       },
     ],
     ['signed', SIGNED],

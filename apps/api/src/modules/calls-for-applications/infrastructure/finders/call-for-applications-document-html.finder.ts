@@ -31,6 +31,7 @@ export class CallForApplicationsDocumentHtmlFinder {
             pdfId: true,
             recipients: { select: { gender: true, office: true } },
             signatory: true,
+            signedVersionOutdated: true,
           },
         },
       } satisfies Prisma.CallForApplicationsSelect,
