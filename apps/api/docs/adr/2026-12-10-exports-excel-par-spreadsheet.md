@@ -32,10 +32,12 @@ vraies dates et vrais nombres, Arial 11, paysage ajusté à la largeur.
   plusieurs onglets. `sheet<T>` vérifie à la compilation que chaque colonne lit le type des lignes
   de sa feuille et rend une feuille opaque ; chaque feuille a son nom d'onglet, son titre, son
   compte, son texte vide et ses filtres. Une colonne a un type (`text`, `longText`, `number`,
-  `date`) qui décide de la cellule : `date` ne prend qu'un `DateOnly` (un instant se convertit
-  avant, par `DateOnly.fromInstantInParis`), une liste s'écrit une valeur par ligne.
+  `date`, `time`) qui décide de la cellule : `date` ne prend qu'un `DateOnly` (un instant se
+  convertit avant, par `DateOnly.fromInstantInParis` ; `whenEmpty` écrit un texte à la place d'une
+  date absente qui a un sens, comme une audition à programmer), `time` un `TimeOnly`, écrit en vraie heure
+  Excel, une liste s'écrit une valeur par ligne.
 - **Le rendu est commun** : Arial 11 partout, titre en 14 bleu France, en-tête gris figé avec le
-  titre, nombres et dates centrés, zébrage par mise en forme conditionnelle sur une colonne jamais
+  titre, nombres, dates et heures centrés, zébrage par mise en forme conditionnelle sur une colonne jamais
   vide (`SUBTOTAL`, juste après un tri ou un filtre), paysage A4 ajusté à la largeur, marges
   étroites, en-tête répété sur chaque page, pied de page « Fondation · exporté le … » et
   « Page n / N ». Chaque export règle ses largeurs de colonnes, autour de 200 caractères au total
@@ -75,5 +77,7 @@ vraies dates et vrais nombres, Arial 11, paysage ajusté à la largeur.
 - Les overrides de `unzipper` et `uuid` sortent de `pnpm-workspace.yaml` si exceljs publie une
   version qui les relève, ou si on le remplace.
 - Le rendu réel dans Excel et à l'impression ne se vérifie pas en test : le test unitaire de
-  `Spreadsheet` relit le classeur avec exceljs (valeurs, types, polices, alignements, onglets, nom
-  du fichier) et les e2e relisent chaque export avec `node-xlsx` (requête, colonnes, titre).
+  `Spreadsheet` relit le classeur avec exceljs (valeurs, types, polices, alignements, zébrage, pied
+  de page, onglets, nom du fichier) ; les e2e relisent avec `node-xlsx` les exports des dossiers,
+  des évaluations manquantes, des auditions et du suivi des observations (requête, colonnes,
+  titre), et le test unitaire de `ListSurveysAsExcelQuery` celui de l'avis des utilisateurs.
