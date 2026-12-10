@@ -51,7 +51,7 @@ export class ListSessionAuditionsAsExcelQuery {
             },
             { label: 'Qualité', type: 'text', valueOf: (audition) => ROLE_LABELS[audition.role], width: 10 },
             {
-              label: 'Proposition(s)',
+              label: 'Propositions',
               type: 'longText',
               valueOf: (audition) => audition.propositions.map(({ label }) => label),
               width: 35,
