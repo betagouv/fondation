@@ -58,7 +58,7 @@ export function CallForApplicationsActions(props: {
             </p>
             {props.call.document?.editNeedsConfirmation && (
               <p className="fr-mb-0">
-                <FormattedMessage defaultMessage="Si vous modifiez ce que son document imprime, celui-ci repassera en brouillon pour être signé de nouveau. Sa version signée reste en ligne jusqu'au dépôt de la nouvelle." />
+                <FormattedMessage defaultMessage="Si vous modifiez une information reprise dans son document, comme la date limite, celui-ci repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle." />
               </p>
             )}
           </>

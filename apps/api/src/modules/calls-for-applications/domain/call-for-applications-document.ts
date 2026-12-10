@@ -14,6 +14,7 @@ import {
   type CallForApplicationsStatus,
   type CallForApplicationsType,
   changesPrinted,
+  outdatesSignedVersion,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   ensureStaysOnline,
@@ -523,7 +524,7 @@ export class CallForApplicationsDocument {
         this.call.id,
         metadata,
         precisions,
-        printed && this.document?.status === 'PUBLISHED',
+        outdatesSignedVersion(printed, this.document),
         changedRecipients,
       ),
     );

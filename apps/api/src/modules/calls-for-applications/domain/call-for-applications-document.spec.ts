@@ -533,6 +533,20 @@ describe('CallForApplicationsDocument', () => {
       expect(document.messages).toMatchObject([{ fields: [{ field: 'DOCUMENT_TEXT' }], html: null }]);
     });
 
+    it.each([
+      { call: 'UNPUBLISHED', document: 'VALIDATED', signedVersionOutdated: false },
+      { call: 'PUBLISHED', document: 'PUBLISHED', signedVersionOutdated: true },
+    ] as const)(
+      'sends the $document document of an $call call back to draft once its text changes',
+      ({ call, document, signedVersionOutdated }) => {
+        const edited = documentOf({ call: { status: call }, document: { status: document } });
+
+        edited.editText({ actor: ADMIN, html: '<p>Texte</p>' });
+
+        expect(edited.messages).toMatchObject([{ backToDraft: true, signedVersionOutdated }]);
+      },
+    );
+
     it('keeps the history quiet for the same text', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 

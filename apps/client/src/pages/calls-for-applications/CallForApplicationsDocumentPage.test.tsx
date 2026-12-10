@@ -257,7 +257,7 @@ describe('CallForApplicationsDocumentPage', () => {
     expect(screen.queryByRole('button', { name: 'Civilité des destinataires' })).not.toBeInTheDocument();
     expect(
       await screen.findByText(
-        "Si vous modifiez ce qu'il imprime, le document repassera en brouillon pour être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle.",
+        "Si vous modifiez une information reprise dans le document, comme sa date, la date limite, ses destinataires ou son texte, il repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle.",
       ),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Modifier' }));

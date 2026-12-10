@@ -307,6 +307,14 @@ export function changesPrinted(
   return fields.some(({ field }) => PRINTED_FIELDS[type].includes(field));
 }
 
+/** the website of the CSM keeps the signed version of a published document until the next one */
+export function outdatesSignedVersion(
+  printed: boolean,
+  document: { status: CallForApplicationsDocumentStatus } | null,
+): boolean {
+  return printed && document?.status === 'PUBLISHED';
+}
+
 /** what an update did to a field: the ones changed before this distinction read as CHANGED */
 export const CALL_FOR_APPLICATIONS_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type CallForApplicationsFieldChange = (typeof CALL_FOR_APPLICATIONS_FIELD_CHANGES)[number];
@@ -823,7 +831,7 @@ export class CallForApplications {
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
     // an unpublished call has its signed version removed first: a published one keeps it online until it is signed again
     if (printed && this.document?.status === 'SIGNED') throw new SignedDocumentLocked();
-    const signedVersionOutdated = printed && this.document?.status === 'PUBLISHED';
+    const signedVersionOutdated = outdatesSignedVersion(printed, this.document);
     const editedText = editedTextFateOf({ isEdited: this.document?.isEdited === true, printed, typeChanged });
     if (fields.length > 0)
       this.#messages.push(

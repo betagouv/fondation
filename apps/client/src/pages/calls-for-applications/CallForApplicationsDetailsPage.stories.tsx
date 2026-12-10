@@ -598,7 +598,7 @@ const meta = {
     signedVersionOutdated: {
       control: 'boolean',
       description:
-        "L'appel publié a changé ce que son document imprime : sa version signée en ligne ne correspond plus à l'appel jusqu'au dépôt de la nouvelle.",
+        "L'appel publié a changé une information reprise dans son document : sa version signée en ligne ne correspond plus à l'appel jusqu'au dépôt de la nouvelle.",
     },
     singlePost: {
       control: 'boolean',
