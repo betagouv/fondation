@@ -2,7 +2,9 @@
 export { targetOfNominationFiles } from './domain/action-target';
 export {
   accountOfRoute,
+  callOfRoute,
   createdAccount,
+  createdCall,
   createdDocument,
   documentOfRoute,
   impersonatedAccount,
@@ -12,6 +14,5 @@ export {
   pathParam,
   presentationPlanOfRoute,
   reportOfRoute,
-  reportOfRouteWhen,
-  targetOfPathWhen,
+  when,
 } from './log-action.decorator';

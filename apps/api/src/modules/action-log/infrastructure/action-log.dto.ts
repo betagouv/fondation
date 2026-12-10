@@ -39,6 +39,7 @@ export class ListedActionLogsDto extends createPaginatedZodDto(
           z.object({ type: z.literal('OFFICIAL_REPORT'), sessionId: z.uuid(), documentId: z.uuid() }),
           z.object({ type: z.literal('PRESENTATION_PLAN'), documentId: z.uuid() }),
           z.object({ type: z.literal('USER'), userId: z.uuid() }),
+          z.object({ type: z.literal('CALL_FOR_APPLICATIONS'), callId: z.uuid() }),
         ])
         .nullable(),
     }),

@@ -167,17 +167,31 @@ describe('CallForApplicationsAttachments', () => {
   it('removes an attachment of the call with its type', () => {
     const attachments = attachmentsOf('SIGNED', [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
 
-    attachments.remove({ actor: AGENT, fileId: 'signed' });
+    attachments.remove({ actor: AGENT, fileId: 'signed', signed: true });
 
     expect(attachments.messages).toEqual([
       new CallForApplicationsAttachmentRemoved('agent', 'call', 'signed', 'SIGNED_DOCUMENT'),
     ]);
   });
 
+  it.each([
+    { fileId: 'signed', route: 'the attachments', signed: false },
+    { fileId: 'annex', route: 'the signed document', signed: true },
+  ])('leaves the $fileId file out of reach of the route of $route', ({ fileId, signed }) => {
+    const attachments = attachmentsOf('SIGNED', [
+      { fileId: 'signed', type: 'SIGNED_DOCUMENT' },
+      { fileId: 'annex', type: 'OTHER' },
+    ]);
+
+    expect(() => attachments.remove({ actor: AGENT, fileId, signed })).toThrow(AttachmentNotFound);
+  });
+
   it('refuses to remove a file the call does not have', () => {
     const attachments = attachmentsOf(null, [{ fileId: 'file-1', type: 'OTHER' }]);
 
-    expect(() => attachments.remove({ actor: AGENT, fileId: 'file-2' })).toThrow(AttachmentNotFound);
+    expect(() => attachments.remove({ actor: AGENT, fileId: 'file-2', signed: false })).toThrow(
+      AttachmentNotFound,
+    );
   });
 
   it('renames an attachment of the call', () => {
@@ -205,7 +219,9 @@ describe('CallForApplicationsAttachments', () => {
       expect(() =>
         published().add({ actor: AGENT, files: filesOf('file-2'), replacedFileId: null, type: 'OTHER' }),
       ).toThrow(PublishedCallLocked);
-      expect(() => published().remove({ actor: AGENT, fileId: 'file-1' })).toThrow(PublishedCallLocked);
+      expect(() => published().remove({ actor: AGENT, fileId: 'file-1', signed: false })).toThrow(
+        PublishedCallLocked,
+      );
       expect(() => published().rename({ actor: AGENT, fileId: 'file-1', name: 'Annexe' })).toThrow(
         PublishedCallLocked,
       );
@@ -216,7 +232,7 @@ describe('CallForApplicationsAttachments', () => {
 
       attachments.add({ actor: ADMIN, files: filesOf('file-2'), replacedFileId: null, type: 'OTHER' });
       attachments.rename({ actor: ADMIN, fileId: 'file-1', name: 'Annexe' });
-      attachments.remove({ actor: ADMIN, fileId: 'file-1' });
+      attachments.remove({ actor: ADMIN, fileId: 'file-1', signed: false });
 
       expect(attachments.messages).toEqual([
         new CallForApplicationsAttachmentsAdded('admin', 'call', ['file-2'], 'OTHER'),
@@ -232,7 +248,7 @@ describe('CallForApplicationsAttachments', () => {
         'PUBLISHED',
       );
 
-      expect(() => attachments.remove({ actor: ADMIN, fileId: 'signed' })).toThrow(
+      expect(() => attachments.remove({ actor: ADMIN, fileId: 'signed', signed: true })).toThrow(
         PublishedSignedDocumentKept,
       );
       attachments.add({

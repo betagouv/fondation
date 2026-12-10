@@ -50,9 +50,13 @@ export function canRemove(
   return canChange(call, actor) && (type !== 'SIGNED_DOCUMENT' || call.status === 'UNPUBLISHED');
 }
 
+export function signsDocument(type: CallForApplicationsAttachmentType): boolean {
+  return type === 'SIGNED_DOCUMENT';
+}
+
 /** the signed document has its own line in the history: the status of the document depends on it */
 export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallForApplicationsField {
-  return type === 'SIGNED_DOCUMENT' ? 'DOCUMENT_SIGNED' : 'ATTACHMENT';
+  return signsDocument(type) ? 'DOCUMENT_SIGNED' : 'ATTACHMENT';
 }
 
 export class AttachmentNotFound extends Error {}
@@ -154,12 +158,12 @@ export class CallForApplicationsAttachments {
       throw new AttachmentNotPdf(command.type);
 
     const [file] = command.files;
-    const signed = this.attachments.find(({ type }) => type === 'SIGNED_DOCUMENT');
+    const signed = this.attachments.find(({ type }) => signsDocument(type));
     // another signed version attached meanwhile would be replaced without the user knowing it
-    if (command.type === 'SIGNED_DOCUMENT' && (signed?.fileId ?? null) !== command.replacedFileId)
+    if (signsDocument(command.type) && (signed?.fileId ?? null) !== command.replacedFileId)
       throw new SignedDocumentChanged();
     this.#messages.push(
-      command.type === 'SIGNED_DOCUMENT' && signed && file
+      signsDocument(command.type) && signed && file
         ? new CallForApplicationsSignedDocumentReplaced(command.actor.id, this.callId, file.id, signed.fileId)
         : new CallForApplicationsAttachmentsAdded(
             command.actor.id,
@@ -170,9 +174,14 @@ export class CallForApplicationsAttachments {
     );
   }
 
-  /** removing the signed document brings the document back to the status it had */
-  remove(command: { actor: Actor; fileId: string }): void {
+  /**
+   * removing the signed document brings the document back to the status it had
+   *
+   * @param command.signed whether the signed version is removed: it is never removed as an attachment, nor an attachment as it
+   */
+  remove(command: { actor: Actor; fileId: string; signed: boolean }): void {
     const attachment = this.#attachmentToChange(command);
+    if (signsDocument(attachment.type) !== command.signed) throw new AttachmentNotFound();
     if (!canRemove({ status: this.status }, command.actor, attachment.type))
       throw new PublishedSignedDocumentKept();
     this.#messages.push(

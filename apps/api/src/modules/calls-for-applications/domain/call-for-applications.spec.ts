@@ -7,6 +7,7 @@ import {
   CallAlreadyPublished,
   CallForApplicationsDeleted,
   callForApplicationsHeadingOf,
+  callForApplicationsLogLabelOf,
   CallForApplicationsPublished,
   callForApplicationsTitleOf,
   CallForApplicationsUpdated,
@@ -17,6 +18,7 @@ import {
   canPublish,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
+  deletedCallForApplicationsLogLabelOf,
   deletionRefusalOf,
   DocumentDatesRequired,
   MissingTargetCourt,
@@ -1337,5 +1339,19 @@ describe('the heading of the page of a call', () => {
     ['CCASS', 'Appel à candidatures de la Cour de cassation'],
   ] as const)('names a %s call %j', (type, heading) => {
     expect(callForApplicationsHeadingOf(type)).toBe(heading);
+  });
+});
+
+describe('the label of a call in the action log', () => {
+  it('names it by its type and the time of its creation in Paris', () => {
+    expect(
+      callForApplicationsLogLabelOf({ createdAt: new Date('2026-12-09T23:32:00.000Z'), type: 'SPECIFIC' }),
+    ).toBe('Appel à candidatures spécifique créé le 10/12/2026 à 00:32');
+  });
+
+  it('names a deleted call by the time of its creation only', () => {
+    expect(deletedCallForApplicationsLogLabelOf({ createdAt: new Date('2026-12-09T14:32:00.000Z') })).toBe(
+      'Appel à candidatures créé le 09/12/2026 à 15:32 (supprimé)',
+    );
   });
 });

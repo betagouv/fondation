@@ -35,6 +35,7 @@ import { CallForApplicationsRepository } from './infrastructure/call-for-applica
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
 import {
@@ -99,11 +100,19 @@ export class CallsForApplicationsService {
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
+    private readonly loggedCalls: LoggedCallsFinder,
     private readonly knownCourts: KnownCourtFinder,
     private readonly objects: Objects,
     private readonly openCallForApplicationsAttachmentQuery: OpenCallForApplicationsAttachmentQuery,
     private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
+
+  /** @internal the label of each call the action log names, by its id */
+  internalFindCallLabels(query: {
+    callIds: readonly string[];
+  }): Promise<Map<string, { deleted: boolean; label: string }>> {
+    return this.loggedCalls.labels(query);
+  }
 
   @Transactional()
   async createCallForApplications(command: {
@@ -194,6 +203,7 @@ export class CallsForApplicationsService {
     actor: { id: string; isAdmin: boolean };
     callId: string;
     fileId: string;
+    signed: boolean;
   }): Promise<void> {
     const attachments = await this.callAttachments.find(command);
     attachments.remove(command);

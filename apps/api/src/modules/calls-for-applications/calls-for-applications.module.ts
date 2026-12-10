@@ -14,6 +14,7 @@ import { CallForApplicationsRepository } from './infrastructure/call-for-applica
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery } from './infrastructure/queries/find-application.query';
 import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/find-call-for-applications-document.query';
@@ -34,6 +35,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     CallsForApplicationsController,
     CallsForApplicationsPublicController,
   ],
+  exports: [CallsForApplicationsService],
   imports: [ApiClientsModule],
   providers: [
     ApplicationAttachmentRepository,
@@ -56,6 +58,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     ListCallForApplicationsPostsQuery,
     ListCallsForApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
+    LoggedCallsFinder,
     OpenCallForApplicationsAttachmentQuery,
     ValidateCallForApplicationsDocumentUseCase,
   ],

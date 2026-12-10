@@ -344,6 +344,24 @@ describe('CallForApplicationsDetailsPage', () => {
     ).toBeVisible();
   });
 
+  it('removes the signed version by its own route once confirmed', async () => {
+    found();
+    signedVersionAttached(true);
+    const remove = vi
+      .spyOn($api.callsForApplications, 'removeCallForApplicationsSignedDocument')
+      .mockResolvedValue({} as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    const signed = await screen.findByRole('list', { name: 'Version signée' });
+    await user.click(within(signed).getByRole('button', { name: 'Supprimer Appel signé.pdf' }));
+    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+
+    expect(remove).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { callId: FOUND.call.id, fileId: 'signed' } }),
+    );
+  });
+
   it('offers to rename the signed version of a published call, not to remove it', async () => {
     found({ ...FOUND, call: { ...FOUND.call, changeNeedsConfirmation: true } });
     signedVersionAttached(false);

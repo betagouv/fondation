@@ -20,7 +20,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../../utils/date-only';
-import { LogAction, pathParam, targetOfNominationFiles, targetOfPathWhen } from '../../action-log';
+import { LogAction, pathParam, targetOfNominationFiles, when } from '../../action-log';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
@@ -518,7 +518,7 @@ export class SessionController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   // withdrawing an audition is not one of the actions logged
-  @LogAction('AUDITION_ADDED', targetOfPathWhen((body) => (body as UpdateAuditionRequestDto).requested))
+  @LogAction('AUDITION_ADDED', when((body) => (body as UpdateAuditionRequestDto).requested))
   async updateNominationFileAuditionRequest(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,

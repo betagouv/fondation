@@ -41,9 +41,12 @@ export function LogAction(
   };
 }
 
-/** The nomination file or the session the path names, only when `when` holds for the body of the request */
-export function targetOfPathWhen(when: (body: unknown) => boolean): ActionTargets {
-  return (request, responseBody) => (when(request.body) ? targetOfPath(request, responseBody) : []);
+/** The targets (those of the path by default) only when the body of the request satisfies `holds` */
+export function when(
+  holds: (body: unknown) => boolean,
+  targets: ActionTargets = targetOfPath,
+): ActionTargets {
+  return (request, responseBody) => (holds(request.body) ? targets(request, responseBody) : []);
 }
 
 /** The observation the path names, or the one the route created */
@@ -85,10 +88,15 @@ export const reportOfRoute: ActionTargets = (request) => [
   { reportId: pathParam(request, 'reportId'), type: 'REPORT' },
 ];
 
-/** The report the path names, only when `when` holds for the body of the request */
-export function reportOfRouteWhen(when: (body: unknown) => boolean): ActionTargets {
-  return (request, responseBody) => (when(request.body) ? reportOfRoute(request, responseBody) : []);
-}
+/** The call for applications the path names */
+export const callOfRoute: ActionTargets = (request) => [
+  { callId: pathParam(request, 'callId'), type: 'CALL_FOR_APPLICATIONS' },
+];
+
+/** The call for applications the route created */
+export const createdCall: ActionTargets = (_request, responseBody) => [
+  { callId: createdId(responseBody), type: 'CALL_FOR_APPLICATIONS' },
+];
 
 /** The account the path names */
 export const accountOfRoute: ActionTargets = (request) => [

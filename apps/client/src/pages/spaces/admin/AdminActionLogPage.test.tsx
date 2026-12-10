@@ -179,6 +179,10 @@ describe('AdminActionLogPage', () => {
       href: '/admin/utilisateurs/user-1',
       page: { type: 'USER' as const, userId: 'user-1' },
     },
+    {
+      href: '/secretariat-general/csm/appels-a-candidature/call-1',
+      page: { callId: 'call-1', type: 'CALL_FOR_APPLICATIONS' as const },
+    },
   ])('opens the $page.type a line is about', async ({ href, page }) => {
     stubFilters();
     const target = { label: 'Document de séance', page };
