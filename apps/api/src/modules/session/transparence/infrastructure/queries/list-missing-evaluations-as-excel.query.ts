@@ -3,6 +3,8 @@ import { build } from 'node-xlsx';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { capitalize } from '../../../../../utils/capitalize';
+import { DateOnly } from '../../../../../utils/date-only';
+import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { contentDisposition, FILE_MIME_TYPES } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
@@ -22,6 +24,7 @@ const COLUMNS = [
 @Injectable()
 export class ListMissingEvaluationsAsExcelQuery {
   constructor(
+    private readonly clock: Clock,
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
   ) {}
@@ -89,7 +92,7 @@ export class ListMissingEvaluationsAsExcelQuery {
       type: FILE_MIME_TYPES.xlsx,
       disposition: contentDisposition({
         download: true,
-        name: `evaluations-manquantes-${new Date().toISOString().split('T')[0]}.xlsx`,
+        name: `evaluations-manquantes-${DateOnly.fromInstantInParis(this.clock.now()).toDate().toISOString().split('T')[0]}.xlsx`,
       }),
     });
   }
