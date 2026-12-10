@@ -346,9 +346,6 @@ importers:
       unzipper:
         specifier: 0.12.5
         version: 0.12.5
-      xlsx:
-        specifier: file:../../vendor/xlsx-0.20.3.tgz
-        version: file:vendor/xlsx-0.20.3.tgz
       zod:
         specifier: 'catalog:'
         version: 4.4.3

@@ -62,7 +62,6 @@
     "rxjs": "7.8.2",
     "sax": "1.6.1",
     "unzipper": "0.12.5",
-    "xlsx": "file:../../vendor/xlsx-0.20.3.tgz",
     "zod": "catalog:"
   },
   "devDependencies": {
