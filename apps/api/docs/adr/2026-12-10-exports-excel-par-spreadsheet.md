@@ -63,7 +63,9 @@ vraies dates et vrais nombres, Arial 11, paysage ajusté à la largeur.
 
 - exceljs n'a plus de version depuis la 4.4.0 (octobre 2023) : l'argument opposé à xlsx-js-style
   vaut en partie pour lui. `Spreadsheet` est le seul fichier qui l'importe : le remplacer ne
-  toucherait pas les exports.
+  toucherait pas les exports. La règle `no-restricted-imports` d'oxlint (`apps/api/.oxlintrc.json`)
+  le garantit : exceljs n'est permis que dans `framework/files/spreadsheet*.ts`, `node-xlsx` que
+  pour `parse`, et SheetJS (`xlsx`) nulle part.
 - Ses sous-dépendances vieillissent sans lui. `glob@7`, déprécié, reste, tiré par archiver, et
   son alerte (GHSA-c6wh-w8c3-cv3g, un motif `ignore` contourné) est acceptée : archiver ne sert
   qu'à l'écriture en flux d'exceljs, que l'api n'utilise pas (`writeBuffer` passe par JSZip), et

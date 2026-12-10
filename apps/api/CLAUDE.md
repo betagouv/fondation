@@ -3,6 +3,7 @@
 ## Modules
 
 - Le back-end est organisé en `modules`, chacun ayant trait à une portion du métier. La seule exception est le module [framework](src/modules/framework), qui regroupe les utilitaires techniques propres à Nest.js. Les utilitaires plus atomiques se trouvent dans [src/utils](src/utils)
+- Tout export Excel passe par `Spreadsheet` ([framework/files](src/modules/framework/files)), qui porte la présentation commune et le nom du fichier ; oxlint refuse les autres bibliothèques d'écriture (voir [l'ADR](docs/adr/2026-12-10-exports-excel-par-spreadsheet.md))
 - Chaque module expose un fichier `<module_name>.module.ts` à sa racine et un service (`<module_name>.service.ts`) qui est l'API de ce module. Pour utiliser un concept propre à cette entité métier, on passe par ce service
 - Chaque requête (query) du service récupère les données de la façon la plus directe possible. Privilégier Prisma dans la mesure du possible et, sinon, ne pas hésiter à écrire une requête SQL avec [TypedSQL](https://www.prisma.io/docs/orm/prisma-client/using-raw-sql/typedsql). Ces requêtes suivent idéalement les règles [sqlfluff](.sqlfluff). Leur contenu peut être préparé par les mutations (voir le point suivant)
 - Chaque mutation du service est ACID et, autant que possible, idempotente. On suit majoritairement une approche guidée par les évènements : chaque mutation passe par un objet orchestrateur qui vérifie les invariants et émet un évènement servant de source à la persistance en base. Par exemple :
