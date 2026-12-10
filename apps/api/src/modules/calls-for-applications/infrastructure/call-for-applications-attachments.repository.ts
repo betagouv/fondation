@@ -47,7 +47,7 @@ export class CallForApplicationsAttachmentsRepository {
     return CallForApplicationsAttachments.from({
       attachments: call.attachments,
       callId,
-      documentStatus: call.document && documentStatusOf(call.document.pdfId, call.attachments),
+      documentStatus: call.document && documentStatusOf(call.status, call.document.pdfId, call.attachments),
       status: call.status,
     });
   }

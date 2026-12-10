@@ -50,6 +50,7 @@ export const LOGGED_ACTIONS = [
   'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED',
   'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED',
   'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED',
+  'CALL_FOR_APPLICATIONS_PUBLISHED',
 ] as const;
 export type LoggedAction = (typeof LOGGED_ACTIONS)[number];
 
@@ -123,6 +124,7 @@ const DEFINITIONS = {
     kind: 'VALIDATION',
     label: "Validation du document d'un appel à candidatures",
   },
+  CALL_FOR_APPLICATIONS_PUBLISHED: { kind: 'VALIDATION', label: "Publication d'un appel à candidatures" },
   CALL_FOR_APPLICATIONS_UPDATED: { kind: 'UPDATE', label: "Modification d'un appel à candidatures" },
   DOCUMENT_CONTENT_UPDATED: {
     continuous: true,

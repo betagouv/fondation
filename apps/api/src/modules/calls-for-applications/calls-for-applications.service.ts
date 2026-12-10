@@ -432,6 +432,18 @@ export class CallsForApplicationsService {
     await this.documents.persist(document);
   }
 
+  @Transactional()
+  async publishCallForApplications(command: {
+    actor: { id: string };
+    deadline: DateOnly;
+    id: string;
+    publishedOn: DateOnly;
+  }): Promise<void> {
+    const call = await this.calls.find(command);
+    call.publish(command);
+    await this.calls.persist(call);
+  }
+
   validateCallForApplicationsDocument(command: {
     actor: { id: string; isAdmin: boolean };
     callId: string;

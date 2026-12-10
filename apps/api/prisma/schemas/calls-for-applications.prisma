@@ -59,6 +59,7 @@ enum PrismaCallForApplicationsActionEnum {
   DOCUMENT_GENERATED
   DOCUMENT_UPDATED
   DOCUMENT_VALIDATED
+  PUBLISHED
   UPDATED
 
   @@map("call_for_applications_action_enum")

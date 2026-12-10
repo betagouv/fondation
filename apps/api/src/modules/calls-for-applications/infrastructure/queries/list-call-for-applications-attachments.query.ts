@@ -51,7 +51,8 @@ export class ListCallForApplicationsAttachmentsQuery {
     });
     if (!call) throw new NotFoundException();
 
-    const documentStatus = call.document && documentStatusOf(call.document.pdfId, call.attachments);
+    const documentStatus =
+      call.document && documentStatusOf(call.status, call.document.pdfId, call.attachments);
     const attachments = call.attachments.map(({ file, type }) => ({
       addedAt: file.createdAt.toISOString(),
       addedBy: writerOf(file.createdBy),

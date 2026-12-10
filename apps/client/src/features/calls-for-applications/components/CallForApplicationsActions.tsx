@@ -1,6 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import clsx from 'clsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
@@ -8,7 +7,6 @@ import { IconButton } from '@/shared/ui/icon-button';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { onceModalsClosed } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
-import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { ValidationError } from '@/utils/validation-error';
 import {
@@ -18,6 +16,7 @@ import {
 
 import { CallForApplicationsHistoryModal } from './CallForApplicationsHistoryModal';
 import { CallForApplicationsModal } from './CallForApplicationsModal';
+import { CallForApplicationsPublishButton } from './CallForApplicationsPublishButton';
 
 export function CallForApplicationsActions(props: {
   call: CallForApplications;
@@ -32,6 +31,15 @@ export function CallForApplicationsActions(props: {
   // the modal outlives the closing to fade out with its content
   const [editing, setEditing] = useState<{ open: boolean } | null>(null);
   const [showingHistory, setShowingHistory] = useState<{ open: boolean } | null>(null);
+  // the focus goes to the history that now tells the publication once the button pressed goes away
+  const historyRef = useRef<HTMLButtonElement>(null);
+  const [focusesAfterPublication, setFocusesAfterPublication] = useState(false);
+
+  useEffect(() => {
+    if (!focusesAfterPublication || props.call.canPublish) return;
+    historyRef.current?.focus();
+    setFocusesAfterPublication(false);
+  }, [focusesAfterPublication, props.call.canPublish]);
   const named = {
     createdOn: formatDateOnly(props.call.createdOn),
     type: props.call.typeInSentence,
@@ -106,24 +114,30 @@ export function CallForApplicationsActions(props: {
             iconId={ACTION_ICONS.history}
             onClick={() => setShowingHistory({ open: true })}
             priority="tertiary"
+            ref={historyRef}
             size="small"
           >
             <FormattedMessage defaultMessage="Historique" />
           </Button>
-          {(props.call.canDelete || refusal) && (
-            <Tooltip focusable={!!refusal} label={refusal}>
-              <Button
-                // a disabled button swallows the pointer and would never open the tooltip
-                className={clsx('min-h-9! py-1.5!', refusal && 'pointer-events-none')}
-                disabled={remove.isPending || !!refusal}
-                iconId={ACTION_ICONS.delete}
-                onClick={() => void confirmDeletion()}
-                priority="tertiary"
-                size="small"
-              >
-                <FormattedMessage defaultMessage="Supprimer" />
-              </Button>
-            </Tooltip>
+          {props.call.canDelete && (
+            <Button
+              className="min-h-9! py-1.5!"
+              disabled={remove.isPending}
+              iconId={ACTION_ICONS.delete}
+              onClick={() => void confirmDeletion()}
+              priority="tertiary"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Supprimer" />
+            </Button>
+          )}
+          {props.call.canPublish && props.call.deadline && props.call.publishedOn && (
+            <CallForApplicationsPublishButton
+              callId={props.call.id}
+              onSettled={() => setFocusesAfterPublication(true)}
+              publication={{ deadline: props.call.deadline, publishedOn: props.call.publishedOn }}
+              type={props.call.typeInSentence}
+            />
           )}
         </>
       ) : (

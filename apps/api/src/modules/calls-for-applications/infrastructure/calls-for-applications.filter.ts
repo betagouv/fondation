@@ -11,14 +11,17 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   CALL_WITH_APPLICATIONS_KEPT,
+  CallAlreadyPublished,
   CallHasApplications,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   MissingTargetCourt,
   MissingTargetPosition,
   PrecisionRequired,
+  PublicationDatesChanged,
   PublishedCallLocked,
   SignedDocumentLocked,
+  SignedDocumentRequired,
   TYPE_KEPT,
   TypeLocked,
   UnprofilablePosition,
@@ -132,6 +135,17 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof AttachmentNotPdf)
             return new BadRequestException({
               validationError: `La pièce "${callForApplicationsAttachmentTypeOf(err.type).label}" doit être un PDF`,
+            });
+          if (err instanceof CallAlreadyPublished)
+            return new ConflictException({ validationError: 'Cet appel est déjà publié' });
+          if (err instanceof SignedDocumentRequired)
+            return new ConflictException({
+              validationError: `Joignez la pièce "${SIGNED_DOCUMENT_LABEL}" avant de publier l'appel`,
+            });
+          if (err instanceof PublicationDatesChanged)
+            return new ConflictException({
+              validationError:
+                'Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau',
             });
           if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
             return new NotFoundException();

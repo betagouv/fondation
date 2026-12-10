@@ -91,8 +91,28 @@ export function sortedCourts<T extends LolfiCourt>(courts: readonly T[]): T[] {
   );
 }
 
+const ARTICLES_IN_SHORT_LABEL: Record<string, string> = {
+  "d'": '',
+  'de ': '',
+  'de la ': 'La ',
+  'des ': 'Les ',
+  'du ': 'Le ',
+};
+
+function shortCourtLabelOf(court: LolfiCourt): string {
+  const match = court.libelle && /^.+? (d'|de la |de |des |du )(\p{Lu}.*)$/u.exec(court.libelle);
+  return match
+    ? `${court.typeJur} ${ARTICLES_IN_SHORT_LABEL[match[1]!]}${match[2]}`
+    : (court.libelle ?? court.codejur);
+}
+
 export function targetCourtOf(court: LolfiCourt) {
-  return { id: court.codejur, label: court.libelle ?? court.codejur, type: targetCourtTypeOf(court.typeJur) };
+  return {
+    id: court.codejur,
+    label: court.libelle ?? court.codejur,
+    shortLabel: shortCourtLabelOf(court),
+    type: targetCourtTypeOf(court.typeJur),
+  };
 }
 
 /** each position once from the highest to the lowest since the base returns them in any order */
@@ -226,6 +246,7 @@ export const CALL_FOR_APPLICATIONS_ACTIONS = [
   'DOCUMENT_UPDATED',
   'DOCUMENT_VALIDATED',
   'DOCUMENT_DELETED',
+  'PUBLISHED',
 ] as const;
 export type CallForApplicationsAction = (typeof CALL_FOR_APPLICATIONS_ACTIONS)[number];
 
@@ -318,6 +339,7 @@ export function callForApplicationsStatusOf(id: CallForApplicationsStatus) {
   return { id, label: STATUS_LABELS[id] };
 }
 
+export class CallAlreadyPublished extends Error {}
 /** a withdrawn application counts: the call stays the trace of what the magistrats applied to */
 export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
@@ -327,8 +349,10 @@ export class DocumentDatesRequired extends Error {}
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetPosition extends Error {}
+export class PublicationDatesChanged extends Error {}
 export class PublishedCallLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
+export class SignedDocumentRequired extends Error {}
 export class TypeLocked extends Error {}
 export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
@@ -356,6 +380,12 @@ export type KnownCourt = { targetable: boolean; type: TargetCourtType };
 
 /** the courts of the referential among those requested (a court of another type is left out) */
 type KnownCourts = { knownCourts: ReadonlyMap<string, KnownCourt> };
+
+export function publicationOf<Change extends { action: CallForApplicationsAction }>(
+  changesLatestFirst: readonly Change[],
+): Change | null {
+  return changesLatestFirst.find(({ action }) => action === 'PUBLISHED') ?? null;
+}
 
 /** a published call is already read by the magistrats */
 export function changeNeedsConfirmation(call: { status: CallForApplicationsStatus }): boolean {
@@ -411,8 +441,9 @@ export function typeChangeRefusalOf(call: Reach): string | null {
 
 export const CALL_WITH_APPLICATIONS_KEPT =
   'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
+export const PUBLISHED_CALL_KEPT = 'Un appel publié ne peut plus être supprimé';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
-  'Un appel dont le document est validé ne peut plus être supprimé';
+  'Un appel dont le document est validé ou signé ne peut plus être supprimé';
 
 type DeletableCall = {
   documentStatus: CallForApplicationsDocumentStatus | null;
@@ -425,21 +456,33 @@ function deletionErrorOf(call: DeletableCall, actor: { isAdmin: boolean }): Erro
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (call.hasApplications) return new CallHasApplications();
   if (!canChange(call, actor)) return new PublishedCallLocked();
-  // a validated or signed document keeps its call
-  if (call.documentStatus === 'VALIDATED' || call.documentStatus === 'SIGNED')
-    return new ValidatedDocumentLocked();
+  if (call.documentStatus !== null && call.documentStatus !== 'DRAFT') return new ValidatedDocumentLocked();
   return null;
+}
+
+type PublishableCall = {
+  deadline: DateOnly | null;
+  documentStatus: CallForApplicationsDocumentStatus | null;
+  publishedOn: DateOnly | null;
+};
+
+export function canPublish<T extends PublishableCall>(
+  call: T,
+): call is T & { deadline: DateOnly; publishedOn: DateOnly } {
+  // a published call has its document published rather than signed
+  return call.documentStatus === 'SIGNED' && call.deadline !== null && call.publishedOn !== null;
 }
 
 export function canDelete(call: DeletableCall, actor: { isAdmin: boolean }): boolean {
   return deletionErrorOf(call, actor) === null;
 }
 
-/** the reason shown beside a disabled deletion: none for a published call, whose other actions are gone too */
 export function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean }): string | null {
   const error = deletionErrorOf(call, actor);
   if (error instanceof CallHasApplications) return CALL_WITH_APPLICATIONS_KEPT;
-  if (error instanceof ValidatedDocumentLocked) return VALIDATED_DOCUMENT_KEEPS_CALL;
+  if (error instanceof PublishedCallLocked) return PUBLISHED_CALL_KEPT;
+  if (error instanceof ValidatedDocumentLocked)
+    return call.status === 'PUBLISHED' ? PUBLISHED_CALL_KEPT : VALIDATED_DOCUMENT_KEEPS_CALL;
   return null;
 }
 
@@ -642,9 +685,17 @@ export class CallForApplicationsDeleted {
   ) {}
 }
 
+export class CallForApplicationsPublished {
+  constructor(
+    readonly authorId: string,
+    readonly id: string,
+  ) {}
+}
+
 export type CallForApplicationsEvent =
   | CallForApplicationsCreated
   | CallForApplicationsDeleted
+  | CallForApplicationsPublished
   | CallForApplicationsUpdated;
 
 export class CallForApplications {
@@ -763,6 +814,17 @@ export class CallForApplications {
           profiled,
         ),
       );
+  }
+
+  /** the dates the user confirmed: the publication date stays editable once the document is signed */
+  publish(command: { actor: { id: string }; deadline: DateOnly; publishedOn: DateOnly }): void {
+    if (this.status === 'PUBLISHED') throw new CallAlreadyPublished();
+    const { deadline, publishedOn } = this.metadata;
+    if (!deadline?.equals(command.deadline) || !publishedOn?.equals(command.publishedOn))
+      throw new PublicationDatesChanged();
+    if (!canPublish({ deadline, documentStatus: this.document?.status ?? null, publishedOn }))
+      throw new SignedDocumentRequired();
+    this.#messages.push(new CallForApplicationsPublished(command.actor.id, this.id));
   }
 
   delete(actor: { id: string; isAdmin: boolean }): void {

@@ -10,6 +10,7 @@ ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FO
 ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED';
 ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED';
 ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED';
+ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FOR_APPLICATIONS_PUBLISHED';
 ALTER TYPE "identity_and_access_context"."logged_action_enum" ADD VALUE 'CALL_FOR_APPLICATIONS_UPDATED';
 
 ALTER TYPE "identity_and_access_context"."action_target_type_enum" ADD VALUE 'CALL_FOR_APPLICATIONS';

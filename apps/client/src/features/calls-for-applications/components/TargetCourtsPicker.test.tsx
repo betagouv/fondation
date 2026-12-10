@@ -8,6 +8,7 @@ import { TargetCourtsPicker } from './TargetCourtsPicker';
 const COURTS = Array.from({ length: 12 }, (_, index) => ({
   id: `TJ  ${index}`,
   label: `Tribunal judiciaire ${index}`,
+  shortLabel: `TJ ${index}`,
   type: 'JUDICIAL_COURT' as const,
 }));
 
@@ -31,10 +32,12 @@ function renderPicker(checked: string[]) {
 }
 
 describe('TargetCourtsPicker', () => {
-  it('shows every court chosen once folded', async () => {
+  it('shows every court chosen once folded by its short name', async () => {
     const { container } = renderPicker(COURTS.map(({ id }) => id));
 
     expect(screen.getAllByRole('listitem')).toHaveLength(12);
+    expect(screen.getByText('TJ 3')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Tribunal judiciaire 3')).toHaveClass('fr-sr-only');
     expect(await axe(container)).toHaveNoViolations();
   });
 

@@ -53,6 +53,38 @@ function renderTable() {
   );
 }
 
+const CALL: ListedCallsForApplicationsDto['items'][number] = {
+  canChange: true,
+  canChangeType: true,
+  canDelete: true,
+  canGenerateDocument: false,
+  canListApplications: false,
+  canPublish: false,
+  changeNeedsConfirmation: false,
+  comment: null,
+  createdOn: { day: 26, month: 11, year: 2026 },
+  deadline: null,
+  deletionRefusal: null,
+  document: null,
+  documentMetadataRequired: false,
+  guidelinesAdaptations: [],
+  guidelinesAdaptedPositions: [],
+  history: [],
+  id: 'call-1',
+  lastUpdate: null,
+  profiledPositions: [],
+  published: null,
+  publishedOn: null,
+  guidelinesAdaptationCheckRequired: false,
+  status: { id: 'UNPUBLISHED', label: 'Non publié' },
+  targetCourts: [],
+  targetLabel: "Cours d'appel et tribunaux judiciaires",
+  targetPositions: [],
+  type: { id: 'GENERAL', label: 'Général' },
+  typeChangeRefusal: null,
+  typeInSentence: 'général',
+};
+
 describe('CallsForApplicationsTable', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -74,6 +106,19 @@ describe('CallsForApplicationsTable', () => {
     );
   });
 
+  it('lists the latest created first until another column is picked', async () => {
+    const list = vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed());
+    renderTable();
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          query: expect.objectContaining({ sortBy: 'createdOn', sortDesc: 'true' }),
+        }),
+      ),
+    );
+  });
+
   it('asks the API to sort by the column picked and leaves the target unsortable', async () => {
     const list = vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed());
     renderTable();
@@ -90,61 +135,89 @@ describe('CallsForApplicationsTable', () => {
   });
 
   it.each([
-    { count: 5, last: 'Tribunal judiciaire 5' },
-    { count: 6, last: 'Tribunal judiciaire 5+1et 1 autre' },
-    { count: 7, last: 'Tribunal judiciaire 5+2et 2 autres' },
-  ])('shows five of $count targets and counts the others with the last', async ({ count, last }) => {
-    const courts = Array.from({ length: count }, (_, index) => ({
-      id: `TJ  ${index}`,
-      label: `Tribunal judiciaire ${index + 1}`,
-      type: 'JUDICIAL_COURT' as const,
-    }));
+    { count: 10, read: null, shown: [] },
+    { count: 11, read: 'et 1 autre : Tribunal judiciaire 11', shown: ['TJ 11'] },
+    {
+      count: 13,
+      read: 'et 3 autres : Tribunal judiciaire 11, Tribunal judiciaire 12 et Tribunal judiciaire 13',
+      shown: ['TJ 11, TJ 12 et TJ 13'],
+    },
+  ])(
+    'shows ten of the $count courts of a specific call by their short name and names the others on hover',
+    async ({ count, read, shown }) => {
+      const courts = Array.from({ length: count }, (_, index) => ({
+        id: `TJ  ${index}`,
+        label: `Tribunal judiciaire ${index + 1}`,
+        shortLabel: `TJ ${index + 1}`,
+        type: 'JUDICIAL_COURT' as const,
+      }));
+      vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
+        listed([
+          {
+            ...CALL,
+            guidelinesAdaptations: [courts[0]!],
+            targetCourts: courts,
+            type: { id: 'SPECIFIC', label: 'Spécifique' },
+            typeInSentence: 'spécifique',
+          },
+        ]),
+      );
+      renderTable();
+
+      const tags = within((await screen.findByText('Tribunal judiciaire 1')).closest('ul')!).getAllByRole(
+        'listitem',
+      );
+      expect(tags.map((tag) => tag.textContent)).toEqual(
+        Array.from({ length: 10 }, (_, index) =>
+          expect.stringContaining(`TJ ${index + 1}Tribunal judiciaire ${index + 1}`),
+        ),
+      );
+      expect(tags[0]).toHaveTextContent('LDG');
+      expect(screen.getByText('TJ 2')).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.getByText('Tribunal judiciaire 2')).toHaveClass('fr-sr-only');
+      expect(screen.queryByText(/^et \d+ autres? :/)?.textContent ?? null).toBe(read);
+      expect(
+        screen.queryAllByText(/^TJ /, { selector: '[role="tooltip"]' }).map((bubble) => bubble.textContent),
+      ).toEqual(shown);
+    },
+  );
+
+  it('shows five positions of a call for the Cour de cassation and names the others on hover', async () => {
+    const positions = [
+      { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      { id: 'COUNSELLOR', label: 'Conseiller' },
+      { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' },
+      { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+    ] as const;
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
-          canChange: true,
-          canChangeType: true,
-          canDelete: true,
-          canGenerateDocument: false,
-          canListApplications: false,
-          changeNeedsConfirmation: false,
-          comment: null,
-          createdOn: { day: 26, month: 11, year: 2026 },
-          deadline: null,
-          deletionRefusal: null,
-          document: null,
-          documentMetadataRequired: false,
-          guidelinesAdaptations: [courts[0]!],
-          guidelinesAdaptedPositions: [],
-          history: [],
-          id: 'call',
-          lastUpdate: null,
-          profiledPositions: [],
-          publishedOn: null,
-          guidelinesAdaptationCheckRequired: false,
-          status: { id: 'UNPUBLISHED', label: 'Non publié' },
-          targetCourts: courts,
-          targetLabel: 'Tribunal judiciaire 1, Tribunal judiciaire 2, Tribunal judiciaire 3 et 4 autres',
-          targetPositions: [],
-          type: { id: 'SPECIFIC', label: 'Spécifique' },
-          typeChangeRefusal: null,
-          typeInSentence: 'spécifique',
+          ...CALL,
+          targetPositions: [...positions],
+          type: { id: 'CCASS', label: 'Cour de cassation' },
+          typeInSentence: 'de la Cour de cassation',
         },
       ]),
     );
     renderTable();
 
-    const tags = within((await screen.findByText('Tribunal judiciaire 1')).closest('ul')!).getAllByRole(
+    const tags = within((await screen.findByText('Premier président')).closest('ul')!).getAllByRole(
       'listitem',
     );
     expect(tags.map((tag) => tag.textContent)).toEqual([
-      expect.stringContaining('Tribunal judiciaire 1'),
-      'Tribunal judiciaire 2',
-      'Tribunal judiciaire 3',
-      'Tribunal judiciaire 4',
-      last,
+      'Premier président',
+      'Président de chambre',
+      'Conseiller',
+      'Conseiller référendaire',
+      'Auditeur 2nd grade+1et 1 autre : Auditeur 1er gradeAuditeur 1er grade',
     ]);
-    expect(tags[0]).toHaveTextContent('LDG');
+    expect(screen.getByText('et 1 autre : Auditeur 1er grade')).toHaveClass('fr-sr-only');
+    expect(screen.getByText('Auditeur 1er grade', { selector: '[role="tooltip"]' })).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 
   it('gives in the badge of each profiled position its precision and marks a position whose guidelines are adapted', async () => {
@@ -159,6 +232,7 @@ describe('CallsForApplicationsTable', () => {
           canDelete: true,
           canGenerateDocument: false,
           canListApplications: false,
+          canPublish: false,
           changeNeedsConfirmation: false,
           comment: null,
           createdOn: { day: 26, month: 11, year: 2026 },
@@ -183,6 +257,7 @@ describe('CallsForApplicationsTable', () => {
               precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
             },
           ],
+          published: null,
           publishedOn: null,
           guidelinesAdaptationCheckRequired: false,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -215,6 +290,7 @@ describe('CallsForApplicationsTable', () => {
       canDelete: true,
       canGenerateDocument: false,
       canListApplications: false,
+      canPublish: false,
       changeNeedsConfirmation: false,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
@@ -226,6 +302,7 @@ describe('CallsForApplicationsTable', () => {
       history: [],
       lastUpdate: null,
       profiledPositions: [],
+      published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -254,14 +331,15 @@ describe('CallsForApplicationsTable', () => {
       canDelete: false,
       canGenerateDocument: false,
       canListApplications: false,
+      canPublish: false,
       changeNeedsConfirmation: false,
       comment: null,
       createdOn: { day: 26, month: 11, year: 2026 },
       deadline: null,
-      deletionRefusal: 'Un appel dont le document est validé ne peut plus être supprimé',
+      deletionRefusal: 'Un appel dont le document est validé ou signé ne peut plus être supprimé',
       document: {
         status: { id: 'VALIDATED', label: 'Validé SG' },
-        summary: 'Document validé par le SG',
+        summary: "Document de l'appel validé par le SG",
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
@@ -271,6 +349,7 @@ describe('CallsForApplicationsTable', () => {
       id: 'validated',
       lastUpdate: null,
       profiledPositions: [],
+      published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
@@ -284,50 +363,40 @@ describe('CallsForApplicationsTable', () => {
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));
     renderTable();
 
-    expect(await screen.findByRole('img', { name: 'Document validé par le SG' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('img', { name: "Document de l'appel validé par le SG" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: "Supprimer l'appel à candidatures" })).toBeDisabled();
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toContain(
-      'Un appel dont le document est validé ne peut plus être supprimé',
+      'Un appel dont le document est validé ou signé ne peut plus être supprimé',
     );
   });
 
   it('opens a call from its type', async () => {
-    const call: ListedCallsForApplicationsDto['items'][number] = {
-      canChange: true,
-      canChangeType: true,
-      canDelete: true,
-      canGenerateDocument: false,
-      canListApplications: false,
-      changeNeedsConfirmation: false,
-      comment: null,
-      createdOn: { day: 26, month: 11, year: 2026 },
-      deadline: null,
-      deletionRefusal: null,
-      document: null,
-      documentMetadataRequired: false,
-      guidelinesAdaptations: [],
-      guidelinesAdaptedPositions: [],
-      history: [],
-      id: 'call-1',
-      lastUpdate: null,
-      profiledPositions: [],
-      publishedOn: null,
-      guidelinesAdaptationCheckRequired: false,
-      status: { id: 'UNPUBLISHED', label: 'Non publié' },
-      targetCourts: [],
-      targetLabel: "Cours d'appel et tribunaux judiciaires",
-      targetPositions: [],
-      type: { id: 'GENERAL', label: 'Général' },
-      typeChangeRefusal: null,
-      typeInSentence: 'général',
-    };
-    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([call]));
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(listed([CALL]));
     renderTable();
 
     expect(await screen.findByRole('link', { name: 'Général' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/appels-a-candidature/call-1',
     );
+  });
+
+  it('tells under its status who published the call and when', async () => {
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
+      listed([
+        {
+          ...CALL,
+          published: { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-3', name: 'Agnès MARTIN' } },
+          status: { id: 'PUBLISHED', label: 'Publié' },
+        },
+      ]),
+    );
+    renderTable();
+
+    expect(
+      await screen.findByText('Publication confirmée le 05/12/2026 par Agnès MARTIN'),
+    ).toBeInTheDocument();
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

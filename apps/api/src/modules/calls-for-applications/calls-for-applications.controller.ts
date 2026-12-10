@@ -45,6 +45,7 @@ import {
   CreatedCallForApplicationsDto,
   GenerateCallForApplicationsDocumentDto,
   ListCallsForApplicationsDto,
+  PublishCallForApplicationsDto,
   UpdateCallForApplicationsDocumentDto,
   UpdateCallForApplicationsDto,
 } from './infrastructure/call-for-applications.dto';
@@ -325,6 +326,24 @@ export class CallsForApplicationsController {
     @Body() body: UpdateCallForApplicationsDto,
   ): Promise<void> {
     await this.callsForApplications.updateCallForApplications({ ...metadataOf(body), actor, id: callId });
+  }
+
+  @Post('/:callId/publication')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CALL_FOR_APPLICATIONS_PUBLISHED', callOfRoute)
+  async publishCallForApplications(
+    @AuthedUser() actor: { id: string },
+    @Param('callId', ParseUUIDPipe) callId: string,
+    @Body() body: PublishCallForApplicationsDto,
+  ): Promise<void> {
+    await this.callsForApplications.publishCallForApplications({
+      actor,
+      deadline: DateOnly.fromString(body.deadline, 'yyyy-MM-dd'),
+      id: callId,
+      publishedOn: DateOnly.fromString(body.publishedOn, 'yyyy-MM-dd'),
+    });
   }
 
   @Post('/:callId/document')

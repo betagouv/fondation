@@ -51,7 +51,14 @@ export class ListCallsForApplicationsQuery {
     const rows = await this.db.tx.callForApplications.findMany({
       select: CALL_SELECT satisfies Prisma.CallForApplicationsSelect,
     });
-    const calls = rows.map(callOf).filter((call) => periodOf(call, today) === query.period);
+    const creations = await this.db.tx.callForApplicationsChange.findMany({
+      select: { at: true, callId: true } satisfies Prisma.CallForApplicationsChangeSelect,
+      where: { action: 'CREATED' },
+    });
+    const createdAtOf = new Map(creations.map(({ at, callId }) => [callId, at]));
+    const calls = rows
+      .map((row) => ({ ...callOf(row), createdAt: createdAtOf.get(row.id) ?? row.createdOn }))
+      .filter((call) => periodOf(call, today) === query.period);
     // an empty filter keeps every value
     const listed = sortedCalls(
       calls
