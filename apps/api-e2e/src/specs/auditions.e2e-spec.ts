@@ -1,10 +1,10 @@
 import type { LolfiArchiveContent } from 'lolfi';
-import { parse } from 'node-xlsx';
 
 import { test as base } from '../fixtures.ts';
 import * as api from '../generated/api/sdk.ts';
 import { observationForm } from '../utils/observation.ts';
 import * as seed from '../utils/seed.ts';
+import { sheetsOf } from '../utils/spreadsheet.ts';
 
 const SESSION: LolfiArchiveContent['sessions'][number] = {
   candidates: [
@@ -51,7 +51,7 @@ const SIEGE_SESSION: LolfiArchiveContent['sessions'][number] = {
 const test = base.extend('session', async ({ sessions }) => {
   const session = await sessions.createOne(SESSION);
 
-  return { id: session.id, montferrand: session.files[1]!, valrose: session.files[0]! };
+  return { id: session.id, montferrand: session.files[1]!, name: session.name, valrose: session.files[0]! };
 });
 
 test.describe('Auditions E2E', () => {
@@ -278,11 +278,38 @@ test.describe('Auditions E2E', () => {
       throwOnError: true,
     });
 
-    const [header, ...rows] = parse(Buffer.from(exported.data as ArrayBuffer))[0]!.data as string[][];
-    const phone = header!.indexOf('Téléphone');
-    expect(rows.map((row) => [row[0], row[phone], row[phone + 1] ?? ''])).toEqual([
+    const [sheet] = sheetsOf(exported.data);
+    expect(sheet!.rows.map((row) => [row['Magistrat'], row['Téléphone'], row['Étiquette']])).toEqual([
       [expect.stringContaining('MONTFERRAND'), '01 02 03 04 05', ''],
       [expect.stringContaining('VALROSE'), '07 00 00 00 00', 'Conjointe'],
+    ]);
+  });
+
+  test('should export the auditions of a session, those without a date as to schedule', async ({
+    agent,
+    expect,
+    session,
+  }) => {
+    await agent.sessions.updateNominationFileAuditionDate({
+      body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
+      path: { nominationFileId: session.montferrand.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const exported = await agent.sessions.listSessionAuditionsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+
+    expect(exported.response.headers.get('content-disposition')).toMatch(
+      /"TEST-auditions-transparence-annuelle-\d+-parquet-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const [sheet] = sheetsOf(exported.data);
+    expect(sheet!.title).toBe(`Auditions · ${session.name} · Parquet · 22/04/2026`);
+    expect(sheet!.rows.map((row) => [row['Magistrat'], row['Date'], row['Heure']])).toEqual([
+      [expect.stringContaining('MONTFERRAND'), '12/12/2028', '09:30'],
+      [expect.stringContaining('VALROSE'), 'À programmer', ''],
     ]);
   });
 });

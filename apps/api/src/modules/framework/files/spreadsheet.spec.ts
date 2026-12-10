@@ -1,12 +1,19 @@
 import { Workbook, type Worksheet } from 'exceljs';
 
 import { DateOnly } from '../../../utils/date-only';
+import type { TimeOnly } from '../../../utils/time-only';
 import type { Clock } from '../clock';
 import type { ApiConfig } from '../config';
 
 import { type Sheet, Spreadsheet } from './spreadsheet';
 
-type Row = { name: string; number: number | null; observants: string[]; receivedOn: DateOnly | null };
+type Row = {
+  heardAt?: TimeOnly;
+  name: string;
+  number: number | null;
+  observants: string[];
+  receivedOn: DateOnly | null;
+};
 
 function sheetOf(rows: Row[], props: { name?: string } = {}): Sheet {
   return Spreadsheet.sheet({
@@ -15,6 +22,7 @@ function sheetOf(rows: Row[], props: { name?: string } = {}): Sheet {
       { label: 'Magistrat', required: true, type: 'text', valueOf: (row) => row.name, width: 20 },
       { label: 'Observants', type: 'text', valueOf: (row) => row.observants, width: 20 },
       { label: 'Reçu le', type: 'date', valueOf: (row) => row.receivedOn, width: 12 },
+      { label: 'Heure', type: 'time', valueOf: (row) => row.heardAt ?? null, width: 8 },
     ],
     count: { one: 'dossier', other: 'dossiers' },
     emptyText: 'Aucun dossier dans cette session',
@@ -61,13 +69,19 @@ describe('Spreadsheet', () => {
       '2 dossiers · Exporté le 09/12/2026 à 14 h 32 · Formation : Siège',
     );
     expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 3 });
-    expect(sheet.autoFilter).toBe('A3:D5');
+    expect(sheet.autoFilter).toBe('A3:E5');
   });
 
-  it('writes numbers, calendar dates and one value of a list per line', async () => {
+  it('writes numbers, calendar dates, times of day and one value of a list per line', async () => {
     const { sheet } = await exportOf([
       sheetOf([
-        { name: 'DUPONT Jean', number: 7, observants: ['Ana', 'Bob'], receivedOn: new DateOnly(2026, 3, 12) },
+        {
+          heardAt: { hours: 9, minutes: 30, seconds: 0 },
+          name: 'DUPONT Jean',
+          number: 7,
+          observants: ['Ana', 'Bob'],
+          receivedOn: new DateOnly(2026, 3, 12),
+        },
       ]),
     ]);
 
@@ -75,12 +89,21 @@ describe('Spreadsheet', () => {
     expect(sheet.getCell('C4').value).toBe('Ana\nBob');
     expect(sheet.getCell('D4').value).toEqual(new Date('2026-03-12T00:00:00Z'));
     expect(sheet.getCell('D4').numFmt).toBe('dd/mm/yyyy');
+    // a time of day is a fraction of a day in Excel, read back as a time on its epoch
+    expect(sheet.getCell('E4').value).toEqual(new Date('1899-12-30T09:30:00Z'));
+    expect(sheet.getCell('E4').numFmt).toBe('hh:mm');
   });
 
-  it('prints in Arial 11, the title in 14, and centres the numbers and the dates', async () => {
+  it('prints in Arial 11, the title in 14, and centres the numbers, the dates and the times', async () => {
     const { sheet } = await exportOf([
       sheetOf([
-        { name: 'DUPONT Jean', number: 7, observants: ['Ana'], receivedOn: new DateOnly(2026, 3, 12) },
+        {
+          heardAt: { hours: 14, minutes: 0, seconds: 0 },
+          name: 'DUPONT Jean',
+          number: 7,
+          observants: ['Ana'],
+          receivedOn: new DateOnly(2026, 3, 12),
+        },
       ]),
     ]);
 
@@ -89,8 +112,10 @@ describe('Spreadsheet', () => {
       expect(sheet.getCell(address).font).toMatchObject({ name: 'Arial', size: 11 });
     }
     expect(
-      ['A3', 'A4', 'B4', 'C4', 'D3', 'D4'].map((address) => sheet.getCell(address).alignment.horizontal),
-    ).toEqual(['center', 'center', undefined, undefined, 'center', 'center']);
+      ['A3', 'A4', 'B4', 'C4', 'D3', 'D4', 'E3', 'E4'].map(
+        (address) => sheet.getCell(address).alignment.horizontal,
+      ),
+    ).toEqual(['center', 'center', undefined, undefined, 'center', 'center', 'center', 'center']);
   });
 
   it('leaves the cell of an empty list empty', async () => {
@@ -100,6 +125,35 @@ describe('Spreadsheet', () => {
 
     expect(sheet.getCell('A4').value).toBeNull();
     expect(sheet.getCell('C4').value).toBeNull();
+    expect(sheet.getCell('E4').value).toBeNull();
+  });
+
+  it('writes the text of a missing date that means something', async () => {
+    const sheet = Spreadsheet.sheet<Row>({
+      columns: [
+        { label: 'Magistrat', required: true, type: 'text', valueOf: (row) => row.name, width: 20 },
+        {
+          label: 'Date',
+          type: 'date',
+          valueOf: (row) => row.receivedOn,
+          whenEmpty: 'À programmer',
+          width: 12,
+        },
+      ],
+      count: { one: 'audition', other: 'auditions' },
+      emptyText: 'Aucune audition',
+      name: 'Auditions',
+      rows: [
+        { name: 'DUPONT Jean', number: null, observants: [], receivedOn: null },
+        { name: 'MARTIN Léa', number: null, observants: [], receivedOn: new DateOnly(2026, 3, 12) },
+      ],
+      title: { subject: 'Auditions' },
+    });
+
+    const { sheet: written } = await exportOf([sheet]);
+
+    expect(written.getCell('B4').value).toBe('À programmer');
+    expect(written.getCell('B5').value).toEqual(new Date('2026-03-12T00:00:00Z'));
   });
 
   it('says so when there is nothing to export', async () => {

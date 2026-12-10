@@ -3,6 +3,7 @@ import { type Alignment, type Cell, type Font, Workbook, type Worksheet } from '
 
 import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
+import type { TimeOnly } from '../../../utils/time-only';
 import { unaccent } from '../../../utils/unaccent';
 import { Clock } from '../clock';
 import { API_CONFIG_TOKEN, ApiConfig } from '../config';
@@ -16,8 +17,14 @@ export type ColumnOf<T> = {
   required?: true;
   width: number;
 } & (
-  | { type: 'date'; valueOf: (row: T) => DateOnly | null }
+  | {
+      type: 'date';
+      valueOf: (row: T) => DateOnly | null;
+      /** written as text in place of a missing date that means something, such as an audition to schedule */
+      whenEmpty?: string;
+    }
   | { type: 'number'; valueOf: (row: T) => number | null }
+  | { type: 'time'; valueOf: (row: T) => TimeOnly | null }
   | { type: 'longText' | 'text'; valueOf: (row: T) => readonly string[] | string | null }
 );
 
@@ -186,10 +193,15 @@ class SheetWriter<T> {
 
         if (column.type === 'date') {
           const date = column.valueOf(item);
-          cell.value = date?.toDate() ?? null;
+          cell.value = date?.toDate() ?? column.whenEmpty ?? null;
           cell.numFmt = 'dd/mm/yyyy';
         } else if (column.type === 'number') {
           cell.value = column.valueOf(item);
+        } else if (column.type === 'time') {
+          const time = column.valueOf(item);
+          // Excel holds a time of day as a fraction of a day
+          cell.value = time && (time.hours * 3600 + time.minutes * 60 + time.seconds) / 86_400;
+          cell.numFmt = 'hh:mm';
         } else {
           const value = column.valueOf(item);
           if (typeof value === 'string' || value === null) {
@@ -241,7 +253,7 @@ class SheetWriter<T> {
 }
 
 function alignmentOf<T>(column: ColumnOf<T>): Partial<Alignment> {
-  return column.type === 'date' || column.type === 'number'
+  return column.type === 'date' || column.type === 'number' || column.type === 'time'
     ? { horizontal: 'center', vertical: 'top' }
     : { vertical: 'top' };
 }
