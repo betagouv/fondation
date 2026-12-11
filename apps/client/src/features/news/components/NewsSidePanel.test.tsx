@@ -226,7 +226,6 @@ describe('NewsSidePanel', () => {
       'src',
       'https://api.test/FON-950',
     );
-    expect(latest.getByRole('link', { name: 'Donner mon avis' })).toHaveAttribute('href', ROUTE_PATHS.SURVEY);
   });
 
   it('closes when a link leads to another screen', async () => {

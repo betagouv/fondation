@@ -72,13 +72,6 @@ export function NewsEdition(props: { edition: ListedNewsEdition; titleRef?: Ref<
           </ul>
         </section>
       ))}
-
-      <p className="fr-mb-0">
-        <FormattedMessage defaultMessage="Une idée, une remarque ?" />{' '}
-        <NewsLink icon="fr-icon-feedback-line" to={ROUTE_PATHS.SURVEY}>
-          <FormattedMessage defaultMessage="Donner mon avis" />
-        </NewsLink>
-      </p>
     </article>
   );
 }
