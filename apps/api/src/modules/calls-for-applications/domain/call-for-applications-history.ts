@@ -41,6 +41,7 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   POSITION_PRECISION: always('la précision des postes profilés'),
   PROFILED_POSITIONS: always('les postes profilés'),
   PUBLISHED_ON: always('la date de publication'),
+  TARGET_COURT_TYPES: always('les présidences cibles'),
   TARGET_COURTS: always('les juridictions cibles'),
   TARGET_POSITIONS: always('les postes cibles'),
   TYPE: always("le type d'appel"),

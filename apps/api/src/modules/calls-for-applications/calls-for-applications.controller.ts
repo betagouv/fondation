@@ -36,6 +36,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
+import { TARGET_COURT_TYPES } from './domain/call-for-applications';
 import { signsDocument } from './domain/call-for-applications-attachments';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
@@ -95,6 +96,7 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     })),
     publishedOn: dateOf(body.publishedOn),
     targetCourts: body.targetCourts ?? [],
+    targetCourtTypes: body.targetCourtTypes ?? TARGET_COURT_TYPES,
     targetPositions: body.targetPositions ?? [],
     type: body.type,
   };

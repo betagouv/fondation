@@ -3615,6 +3615,7 @@ export type CreateCallForApplicationsDto = {
     }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
+    targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -3629,6 +3630,10 @@ export type FoundCallForApplicationsFormDto = {
         max: string;
         min: string;
     };
+    generalCallHeads: Array<{
+        id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        label: string;
+    }>;
     positionPrecisionMaxLength: number;
     profilablePositions: Array<{
         id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
@@ -3653,7 +3658,7 @@ export type FoundCallForApplicationsFormDto = {
     }>;
     types: Array<{
         scope: string;
-        targetPick: 'NONE' | 'COURTS' | 'POSITIONS';
+        targetPick: 'COURT_TYPES' | 'COURTS' | 'POSITIONS';
         type: {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
@@ -3759,6 +3764,10 @@ export type ListedCallsForApplicationsDto = {
             label: string;
             shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        targetCourtTypes: Array<{
+            id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            label: string;
         }>;
         targetLabel: string;
         targetPositions: Array<{
@@ -3889,6 +3898,10 @@ export type FoundCallForApplicationsDto = {
             label: string;
             shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        }>;
+        targetCourtTypes: Array<{
+            id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            label: string;
         }>;
         targetLabel: string;
         targetPositions: Array<{
@@ -4108,6 +4121,7 @@ export type UpdateCallForApplicationsDto = {
     }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
+    targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
     targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -4252,7 +4266,7 @@ export type ListedPublishedCallsForApplicationsDto = {
         publishedOn: string;
         target: {
             /**
-             * the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (courts of appeal, judicial courts or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
              */
             courts: Array<{
                 /**

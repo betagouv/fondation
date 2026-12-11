@@ -15,6 +15,10 @@ import { CallForApplicationsModal } from './CallForApplicationsModal';
 const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
+  generalCallHeads: [
+    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  ],
   positionPrecisionMaxLength: 500,
   profilablePositions: [
     { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
@@ -73,8 +77,8 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       type: { id: 'GENERAL', label: 'Général' },
-      scope: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
-      targetPick: 'NONE',
+      scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
+      targetPick: 'COURT_TYPES',
     },
     {
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -114,6 +118,10 @@ const SAVED = {
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
+  targetCourtTypes: [
+    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
   type: { id: 'GENERAL', label: 'Général' },
@@ -163,7 +171,7 @@ describe('CallForApplicationsModal', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('creates a general call telling what it targets without the dates left empty', async () => {
+  it('creates a general call on the heads it keeps checked without the dates left empty', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -172,8 +180,12 @@ describe('CallForApplicationsModal', () => {
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'GENERAL');
     expect(
-      screen.getByText("Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires"),
+      screen.getByText(
+        "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
+      ),
     ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Présidents de tribunal judiciaire' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: "Premiers présidents de cour d'appel" }));
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -186,12 +198,24 @@ describe('CallForApplicationsModal', () => {
           profiledPositions: [],
           publishedOn: null,
           targetCourts: [],
+          targetCourtTypes: ['JUDICIAL_COURT'],
           targetPositions: [],
           type: 'GENERAL',
         },
       }),
     );
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('waits for a head checked before creating a general call', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'GENERAL');
+    await user.click(screen.getByRole('checkbox', { name: "Premiers présidents de cour d'appel" }));
+    await user.click(screen.getByRole('checkbox', { name: 'Présidents de tribunal judiciaire' }));
+
+    expect(screen.getByRole('button', { name: "Créer l'appel à candidatures" })).toBeDisabled();
   });
 
   it('stays open and says so when the creation fails', async () => {
@@ -232,6 +256,7 @@ describe('CallForApplicationsModal', () => {
       comment: 'Postes vacants',
       deadline: { day: 15, month: 1, year: 2027 },
       publishedOn: { day: 1, month: 12, year: 2026 },
+      targetCourtTypes: [{ id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' }],
     });
     const user = userEvent.setup();
 
@@ -248,6 +273,7 @@ describe('CallForApplicationsModal', () => {
           profiledPositions: [],
           publishedOn: '2026-12-01',
           targetCourts: [],
+          targetCourtTypes: ['JUDICIAL_COURT'],
           targetPositions: [],
           type: 'GENERAL',
         },
@@ -380,6 +406,19 @@ describe('CallForApplicationsModal', () => {
     expect(save).toBeDisabled();
     await user.type(comment, 'Postes vacants');
     expect(save).toBeEnabled();
+  });
+
+  it('saves nothing once a head unchecked is checked again', async () => {
+    renderModal(SAVED);
+    const user = userEvent.setup();
+    const courtsOfAppeal = await screen.findByRole('checkbox', {
+      name: "Premiers présidents de cour d'appel",
+    });
+
+    await user.click(courtsOfAppeal);
+    await user.click(courtsOfAppeal);
+
+    expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeDisabled();
   });
 
   it('opens a call for the Cour de cassation on its positions and saves a position added', async () => {

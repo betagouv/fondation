@@ -22,6 +22,7 @@ import {
   targetCourtTypeOptionOf,
   targetPositionOf,
 } from '../../domain/call-for-applications';
+import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
 import {
   callForApplicationsTypeSchema,
   targetCourtSchema,
@@ -55,6 +56,7 @@ export class FindCallForApplicationsFormQuery {
     return {
       commentMaxLength: COMMENT_MAX_LENGTH,
       dateRange: TYPED_DATE_RANGE,
+      generalCallHeads: TARGET_COURT_TYPES.map(generalCallHeadOf),
       positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
       profilablePositions: PROFILABLE_POSITIONS.map(targetPositionOf),
       targetCourtTypes: TARGET_COURT_TYPES.map((type) => ({
@@ -72,6 +74,8 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
   z.object({
     commentMaxLength: z.number().int(),
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
+    /** the heads a general call may target, one per type of court: both checked on a new call */
+    generalCallHeads: z.array(targetCourtTypeSchema),
     positionPrecisionMaxLength: z.number().int(),
     profilablePositions: z.array(targetPositionSchema),
     /** the courts a specific call may target grouped by type */

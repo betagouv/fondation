@@ -71,6 +71,7 @@ export class CallForApplicationsDocumentHtmlFinder {
         recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
         signatory: { holder: signatory ?? null, title },
         targetCourts: call.courts,
+        targetCourtTypes: call.targetCourtTypes,
         targetPositions: call.targetPositions,
         title: callForApplicationsTitleOf(call),
         type: call.type,
