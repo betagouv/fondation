@@ -227,6 +227,33 @@ function CallForApplicationsFields(props: {
 
   return (
     <>
+      <fieldset className="fr-m-0 fr-p-0 border-0">
+        <legend className="fr-mb-2v fr-text--md mx-0 px-0 pb-0 font-bold text-(--text-label-grey)">
+          <FormattedMessage defaultMessage="Période de candidature" />
+        </legend>
+        <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
+          <Input
+            className="fr-mb-0"
+            label={
+              <>
+                <FormattedMessage defaultMessage="Date de publication" />
+                {props.metadataRequired && <RequiredLabel />}
+              </>
+            }
+            nativeInputProps={dateInput('publishedOn')}
+          />
+          <Input
+            className="fr-mb-0"
+            label={
+              <>
+                <FormattedMessage defaultMessage="Date limite" />
+                {props.metadataRequired && <RequiredLabel />}
+              </>
+            }
+            nativeInputProps={{ ...dateInput('deadline'), min: draft.publishedOn || form.dateRange.min }}
+          />
+        </div>
+      </fieldset>
       <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
         <div>
           <Select
@@ -287,33 +314,6 @@ function CallForApplicationsFields(props: {
           profiled={draft.profiledPositions ?? []}
         />
       )}
-      <fieldset className="fr-m-0 fr-p-0 border-0">
-        <legend className="fr-mb-2v fr-text--md mx-0 px-0 pb-0 font-bold text-(--text-label-grey)">
-          <FormattedMessage defaultMessage="Période de candidature" />
-        </legend>
-        <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
-          <Input
-            className="fr-mb-0"
-            label={
-              <>
-                <FormattedMessage defaultMessage="Date de publication" />
-                {props.metadataRequired && <RequiredLabel />}
-              </>
-            }
-            nativeInputProps={dateInput('publishedOn')}
-          />
-          <Input
-            className="fr-mb-0"
-            label={
-              <>
-                <FormattedMessage defaultMessage="Date limite" />
-                {props.metadataRequired && <RequiredLabel />}
-              </>
-            }
-            nativeInputProps={{ ...dateInput('deadline'), min: draft.publishedOn || form.dateRange.min }}
-          />
-        </div>
-      </fieldset>
       <Input
         className="fr-mb-0"
         label={

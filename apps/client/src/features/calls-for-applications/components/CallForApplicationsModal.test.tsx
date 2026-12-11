@@ -218,6 +218,16 @@ describe('CallForApplicationsModal', () => {
     expect(screen.getByRole('button', { name: "Créer l'appel à candidatures" })).toBeDisabled();
   });
 
+  it('asks for the application period before the type of the call', async () => {
+    renderModal();
+
+    const type = await screen.findByRole('combobox', { name: /Type d'appel/ });
+    expect(
+      screen.getByLabelText(/Date de publication/).compareDocumentPosition(type) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('stays open and says so when the creation fails', async () => {
     vi.spyOn($api.callsForApplications, 'createCallForApplications').mockRejectedValue(new Error('500'));
     const { onClose } = renderModal();
