@@ -30,6 +30,7 @@ export class ListCallForApplicationsPostsQuery {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
+        targetCourtTypes: { select: { type: true } },
         targetPositions: { select: { adaptsGuidelines: true, position: true } },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
@@ -85,6 +86,7 @@ export class ListCallForApplicationsPostsQuery {
             ...court,
             adaptsGuidelines,
           })),
+          targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
           targetPositions: call.targetPositions.map(({ position }) => position),
           type: call.type,
         },

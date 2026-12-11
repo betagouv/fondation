@@ -9,7 +9,12 @@ const MAMOUDZOU = {
   typeJur: 'TSA',
   ville_jur: 'MAMOUDZOU',
 };
-const NO_TARGET = { guidelinesAdaptedPositions: [], targetCourts: [], targetPositions: [] };
+const NO_TARGET = {
+  guidelinesAdaptedPositions: [],
+  targetCourts: [],
+  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const,
+  targetPositions: [],
+};
 
 describe('headFunctionOf', () => {
   it('makes a first president the head of a court of appeal', () => {
@@ -40,6 +45,19 @@ describe('targetedPostsOf', () => {
       ],
       positions: [],
     });
+  });
+
+  it.each([
+    [['COURT_OF_APPEAL'], ['CA  AGEN', 'TSA MAMOUDZOU']],
+    [['JUDICIAL_COURT'], ['TJ  AUCH']],
+  ] as const)('targets for a general call of %j only the heads of %j', (targetCourtTypes, heads) => {
+    const posts = targetedPostsOf({ ...NO_TARGET, targetCourtTypes, type: 'GENERAL' }, [
+      AUCH,
+      AGEN,
+      MAMOUDZOU,
+    ]);
+
+    expect(posts.courts.map(({ id }) => id)).toEqual(heads);
   });
 
   it('targets the head of the courts picked for a specific call, removed since or not, with their adaptation', () => {

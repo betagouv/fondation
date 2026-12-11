@@ -212,6 +212,12 @@ describe('callForApplicationsHistoryChangesOf', () => {
   it('reads a list change journaled before its items were like any other field', () => {
     expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURTS' })).toBe('modifié les juridictions cibles');
   });
+
+  it('tells that the types of courts of a general call changed without naming them', () => {
+    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURT_TYPES' })).toBe(
+      'modifié les présidences cibles',
+    );
+  });
 });
 
 describe('lastUpdateOf', () => {

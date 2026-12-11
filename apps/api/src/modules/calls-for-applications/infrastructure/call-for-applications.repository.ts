@@ -46,6 +46,7 @@ export class CallForApplicationsRepository {
         publishedOn: true,
         status: true,
         targetCourts: { select: { adaptsGuidelines: true, courtId: true } },
+        targetCourtTypes: { select: { type: true } },
         targetPositions: {
           select: { adaptsGuidelines: true, position: true, precision: true, profiled: true },
         },
@@ -76,6 +77,7 @@ export class CallForApplicationsRepository {
         .map(({ position, precision }) => ({ position, precision })),
       publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
       targetCourts: call.targetCourts.map(({ courtId }) => courtId),
+      targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
       targetPositions: call.targetPositions.map(({ position }) => position),
     });
   }
@@ -104,6 +106,7 @@ export class CallForApplicationsRepository {
         createdOn: message.createdOn.toDate(),
         id: message.id,
         targetCourts: { create: targetCourtsOf(message.metadata) },
+        targetCourtTypes: { create: message.metadata.targetCourtTypes.map((type) => ({ type })) },
         targetPositions: { create: targetPositionsOf(message.metadata) },
       },
     });
@@ -157,6 +160,10 @@ export class CallForApplicationsRepository {
         where: { callId: message.id },
       });
 
+    await this.db.tx.callForApplicationsTargetCourtType.deleteMany({ where: { callId: message.id } });
+    await this.db.tx.callForApplicationsTargetCourtType.createMany({
+      data: message.metadata.targetCourtTypes.map((type) => ({ callId: message.id, type })),
+    });
     await this.db.tx.callForApplicationsTargetCourt.deleteMany({ where: { callId: message.id } });
     await this.db.tx.callForApplicationsTargetCourt.createMany({
       data: targetCourtsOf(message.metadata).map((court) => ({ ...court, callId: message.id })),

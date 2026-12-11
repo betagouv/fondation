@@ -31,6 +31,7 @@ const GENERAL = {
     title: 'PRESIDENT_SIEGE',
   },
   targetCourts: [],
+  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
   targetPositions: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
@@ -68,6 +69,31 @@ describe('callForApplicationsDocumentHtml', () => {
       expect(blocks.eq(2).find('strong').last().text()).toBe(
         "premier président de cour d'appel et président de tribunal judiciaire",
       );
+    });
+
+    it.each([
+      [
+        ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        "aux fonctions de premier président de cour d'appel et de président de tribunal judiciaire, postes",
+        'à des postes de premier président et de président ne doivent pas',
+      ],
+      [
+        ['COURT_OF_APPEAL'],
+        "aux fonctions de premier président de cour d'appel, postes",
+        'à des postes de premier président ne doivent pas',
+      ],
+      [
+        ['JUDICIAL_COURT'],
+        'aux fonctions de président de tribunal judiciaire, postes',
+        'à des postes de président ne doivent pas',
+      ],
+    ] as const)('speaks of the heads of %j only', (targetCourtTypes, nominations, candidates) => {
+      const text = load(callForApplicationsDocumentHtml({ ...GENERAL, targetCourtTypes }))('.content')
+        .text()
+        .replace(/\s+/g, ' ');
+
+      expect(text).toContain(nominations);
+      expect(text).toContain(candidates);
     });
 
     it('prints the deadline at midnight and the signature of the president', () => {

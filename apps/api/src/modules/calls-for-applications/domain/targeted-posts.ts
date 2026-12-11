@@ -3,9 +3,11 @@ import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-p
 import {
   type CallForApplicationsType,
   type LolfiCourt,
+  type TargetCourtType,
   sortedByHierarchy,
   sortedCourts,
   targetCourtOf,
+  targetCourtTypeOf,
   targetPickOf,
   targetPositionOf,
 } from './call-for-applications';
@@ -16,6 +18,7 @@ export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 type TargetingCall = {
   guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   targetCourts: readonly TargetedCourt[];
+  targetCourtTypes: readonly TargetCourtType[];
   targetPositions: readonly CourtOfCassationPosition[];
   type: CallForApplicationsType;
 };
@@ -25,15 +28,17 @@ function headOf(court: LolfiCourt) {
 }
 
 /**
- * the posts a candidate may apply to: the head of each court of appeal and judicial court still open for a general
- * call, of each court picked for a specific call, or a position of the Cour de cassation picked for a call of the Cour
+ * the posts a candidate may apply to: the head of each court still open of the types a general call picks, of each
+ * court picked for a specific call, or a position of the Cour de cassation picked for a call of the Cour
  * de cassation
  */
 export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[]) {
   const pick = targetPickOf(call.type);
   const courts: readonly TargetedCourt[] =
-    pick === 'NONE'
-      ? openCourts.map((court) => ({ ...court, adaptsGuidelines: false }))
+    pick === 'COURT_TYPES'
+      ? openCourts
+          .filter((court) => call.targetCourtTypes.includes(targetCourtTypeOf(court.typeJur)))
+          .map((court) => ({ ...court, adaptsGuidelines: false }))
       : pick === 'COURTS'
         ? call.targetCourts
         : [];

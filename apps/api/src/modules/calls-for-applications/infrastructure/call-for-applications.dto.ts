@@ -129,6 +129,8 @@ export const callForApplicationsSchema = z.object({
   status: callForApplicationsStatusSchema,
   /** the courts picked to fill the form of an update */
   targetCourts: z.array(targetCourtSchema),
+  /** the heads of the types of courts a general call targets to fill the form of an update */
+  targetCourtTypes: z.array(targetCourtTypeSchema),
   /** what the call targets as the list shows it */
   targetLabel: z.string(),
   /** the positions picked to fill the form of an update */
@@ -164,6 +166,8 @@ const callForApplicationsForm = z.object({
   publishedOn: typedDateSchema.nullish(),
   /** the ids of the courts in the referential (a few hundred at most) */
   targetCourts: z.array(z.string().max(100)).max(500).nullish(),
+  /** the types of courts whose heads a general call targets: all of them when absent */
+  targetCourtTypes: z.array(z.enum(TARGET_COURT_TYPES)).max(TARGET_COURT_TYPES.length).nullish(),
   targetPositions: z
     .array(z.enum(COURT_OF_CASSATION_POSITIONS))
     .max(COURT_OF_CASSATION_POSITIONS.length)

@@ -25,8 +25,9 @@ import { TargetPositionsPicker } from './TargetPositionsPicker';
 
 type CourtGroup = FoundCallForApplicationsFormDto['targetCourtTypes'][number];
 type SavedCourts = CallForApplications['targetCourts'];
-/** the types of courts checked stay in the draft only: the API reads them from the courts */
-type Draft = Partial<CreateCallForApplicationsDto> & { targetCourtTypes?: CourtGroup['type']['id'][] };
+type CourtType = CourtGroup['type']['id'];
+/** the types of courts checked for a specific call stay in the draft only: the API reads them from the courts */
+type Draft = Partial<CreateCallForApplicationsDto> & { checkedCourtTypes?: CourtType[] };
 type DateField = 'deadline' | 'publishedOn';
 
 /** a court removed from the referential since the call targeted it is no longer offered but stays shown */
@@ -43,9 +44,9 @@ function courtGroupsOf(form: FoundCallForApplicationsFormDto, savedCourts: Saved
 }
 
 /** the types of an edited call are those of its courts */
-function checkedTypesOf(draft: Draft, groups: readonly CourtGroup[]): CourtGroup['type']['id'][] {
+function checkedTypesOf(draft: Draft, groups: readonly CourtGroup[]): CourtType[] {
   return (
-    draft.targetCourtTypes ??
+    draft.checkedCourtTypes ??
     groups
       .filter(({ courts }) => courts.some(({ id }) => draft.targetCourts?.includes(id)))
       .map(({ type }) => type.id)
@@ -54,6 +55,12 @@ function checkedTypesOf(draft: Draft, groups: readonly CourtGroup[]): CourtGroup
 
 function isEmptyGroup(draft: Draft, group: CourtGroup): boolean {
   return !group.courts.some(({ id }) => draft.targetCourts?.includes(id));
+}
+
+/** a new general call targets the heads of both types of courts, in the order of the form whatever the order of the clicks */
+function generalCallTypesOf(draft: Draft, form: FoundCallForApplicationsFormDto): CourtType[] {
+  const ids = form.generalCallHeads.map(({ id }) => id);
+  return draft.targetCourtTypes ? ids.filter((id) => draft.targetCourtTypes?.includes(id)) : ids;
 }
 
 /** null while the type is missing or nothing is picked as the target its type requires (a court in each type checked) */
@@ -77,6 +84,8 @@ function completeOf(
     groups.some((group) => checked.includes(group.type.id) && group.courts.some((court) => court.id === id));
   // sorted so that a court unchecked then checked again does not count as a change
   const targetCourts = pick === 'COURTS' ? (draft.targetCourts ?? []).filter(isOfCheckedType).toSorted() : [];
+  const targetCourtTypes = pick === 'COURT_TYPES' ? generalCallTypesOf(draft, form) : [];
+  if (pick === 'COURT_TYPES' && targetCourtTypes.length === 0) return null;
   if (pick === 'POSITIONS' && targetPositions.length === 0) return null;
   if (pick === 'COURTS' && targetCourts.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
@@ -96,6 +105,7 @@ function completeOf(
     profiledPositions,
     publishedOn: draft.publishedOn || null,
     targetCourts,
+    targetCourtTypes,
     targetPositions,
     type,
   };
@@ -129,7 +139,7 @@ function TargetCourtsFields(props: {
             checked: checkedTypes.includes(group.type.id),
             onChange: (event) =>
               onChange({
-                targetCourtTypes: event.target.checked
+                checkedCourtTypes: event.target.checked
                   ? [...checkedTypes, group.type.id]
                   : checkedTypes.filter((id) => id !== group.type.id),
               }),
@@ -148,12 +158,47 @@ function TargetCourtsFields(props: {
             isEmpty={isEmptyGroup(draft, group)}
             key={group.type.id}
             onGuidelinesAdaptationsChange={(guidelinesAdaptations) =>
-              onChange({ guidelinesAdaptations, targetCourtTypes: checkedTypes })
+              onChange({ checkedCourtTypes: checkedTypes, guidelinesAdaptations })
             }
-            onChange={(targetCourts) => onChange({ targetCourts, targetCourtTypes: checkedTypes })}
+            onChange={(targetCourts) => onChange({ checkedCourtTypes: checkedTypes, targetCourts })}
           />
         ))}
     </>
+  );
+}
+
+function GeneralCallHeadsFields(props: {
+  draft: Draft;
+  form: FoundCallForApplicationsFormDto;
+  onChange: (changes: Draft) => void;
+}) {
+  const checked = generalCallTypesOf(props.draft, props.form);
+
+  return (
+    <Checkbox
+      className="fr-mb-0"
+      legend={
+        <RequiredLabel>
+          <span className="font-bold">
+            <FormattedMessage defaultMessage="Présidences cibles" />
+          </span>
+        </RequiredLabel>
+      }
+      options={props.form.generalCallHeads.map(({ id, label }) => ({
+        label,
+        nativeInputProps: {
+          checked: checked.includes(id),
+          onChange: (event) =>
+            props.onChange({
+              targetCourtTypes: event.target.checked
+                ? [...checked, id]
+                : checked.filter((type) => type !== id),
+            }),
+          value: id,
+        },
+      }))}
+      orientation="horizontal"
+    />
   );
 }
 
@@ -226,6 +271,9 @@ function CallForApplicationsFields(props: {
           )}
         </div>
       </div>
+      {type?.targetPick === 'COURT_TYPES' && (
+        <GeneralCallHeadsFields draft={draft} form={form} onChange={onChange} />
+      )}
       {type?.targetPick === 'COURTS' && (
         <TargetCourtsFields draft={draft} form={form} onChange={onChange} savedCourts={props.savedCourts} />
       )}
@@ -297,6 +345,9 @@ function draftOf(call: CallForApplications): Draft {
     })),
     publishedOn: dateOnlyToIso(call.publishedOn) ?? '',
     targetCourts: call.targetCourts.map(({ id }) => id),
+    // a call of another type has none: a general call picked instead starts with both checked
+    targetCourtTypes:
+      call.targetCourtTypes.length > 0 ? call.targetCourtTypes.map(({ id }) => id) : undefined,
     targetPositions: call.targetPositions.map(({ id }) => id),
     type: call.type.id,
   };

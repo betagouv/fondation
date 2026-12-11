@@ -19,6 +19,7 @@ import {
   type CallForApplicationsStatus,
   type CallForApplicationsType,
   type ProfiledPosition,
+  type TargetCourtType,
 } from './domain/call-for-applications';
 import type { CallForApplicationsAttachmentType } from './domain/call-for-applications-attachments';
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
@@ -124,6 +125,7 @@ export class CallsForApplicationsService {
     profiledPositions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
+    targetCourtTypes: readonly TargetCourtType[];
     targetPositions: readonly CourtOfCassationPosition[];
     type: CallForApplicationsType;
   }): Promise<CreatedCallForApplicationsDto> {
@@ -382,6 +384,7 @@ export class CallsForApplicationsService {
     id: string;
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
+    targetCourtTypes: readonly TargetCourtType[];
     targetPositions: readonly CourtOfCassationPosition[];
     type: CallForApplicationsType;
   }): Promise<void> {
