@@ -1,8 +1,8 @@
-import { addDays, addYears } from 'date-fns';
+import { addDays } from 'date-fns';
 
 import { expect, test } from '../fixtures';
 import { lodam } from '../utils/lodam.util';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, jurisdictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
@@ -16,9 +16,7 @@ test.describe('Gérer les sessions', () => {
       type: lodamExcel.type,
     });
 
-    // the list only draws the rows in sight, the last published first: next year, only the sessions that
-    // manage-session-list.spec.ts publishes in 2100 come before
-    const date = addYears(new Date(), 1);
+    const date = publicationDates.nextYear;
     const sessionName = `transparence ${crypto.randomUUID()}`;
 
     // Quand j'importe le fichier

@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, jurisdictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer une liste de sessions', () => {
   test.describe('Soit 2 sessions', () => {
@@ -12,14 +12,12 @@ test.describe('Gérer une liste de sessions', () => {
       },
     ] as const;
 
-    // the list only draws the rows in sight: at the far ends of the calendar, no session of another test comes before
-
     test(`les sessions doivent être triées par ordre décroissant de date de publication par défaut`, async ({
       app,
       sessions,
     }) => {
-      const older = await sessions.createOne({ candidates, publishedAt: new Date(2100, 0, 1) });
-      const newer = await sessions.createOne({ candidates, publishedAt: new Date(2100, 1, 1) });
+      const older = await sessions.createOne({ candidates, publishedAt: publicationDates.latest.older });
+      const newer = await sessions.createOne({ candidates, publishedAt: publicationDates.latest.newer });
 
       // Quand je visualise la liste des sessions
       await app.pages.manageSessions.goto();
@@ -30,8 +28,8 @@ test.describe('Gérer une liste de sessions', () => {
     });
 
     test(`les sessions sont triables`, async ({ app, sessions }) => {
-      const newer = await sessions.createOne({ candidates, publishedAt: new Date(1990, 1, 1) });
-      const older = await sessions.createOne({ candidates, publishedAt: new Date(1990, 0, 1) });
+      const newer = await sessions.createOne({ candidates, publishedAt: publicationDates.earliest.newer });
+      const older = await sessions.createOne({ candidates, publishedAt: publicationDates.earliest.older });
 
       // Quand je visualise la liste des sessions
       await app.pages.manageSessions.goto();

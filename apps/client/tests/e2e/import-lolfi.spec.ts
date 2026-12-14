@@ -1,7 +1,7 @@
-import { addYears, format } from 'date-fns';
+import { format } from 'date-fns';
 
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, jurisdictions, publicationDates } from '../utils/seed';
 
 test.describe('Importer une archive LOLFI', () => {
   test("je dépose une archive, je suis son ingestion et j'ouvre la session créée", async ({
@@ -22,9 +22,7 @@ test.describe('Importer une archive LOLFI', () => {
               targetPosition: { function: functions.P, grade: 'G3', jurisdiction: jurisdictions['TJ  CAEN'] },
             },
           ],
-          // the list only draws the rows in sight, the last published first: next year, only the sessions that
-          // manage-session-list.spec.ts publishes in 2100 come before
-          createdAt: format(addYears(new Date(), 1), 'dd/MM/yyyy'),
+          createdAt: format(publicationDates.nextYear, 'dd/MM/yyyy'),
           name,
         },
       ],
