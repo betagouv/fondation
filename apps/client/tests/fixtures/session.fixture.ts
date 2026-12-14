@@ -4,6 +4,7 @@ import { generateLolfiArchive, type LolfiCandidate } from 'lolfi';
 
 import type {
   AffectReportersDto,
+  CreateObservationDto,
   DefineNominationFilesOutcomeDto,
   IngestedLolfiArchiveDto,
   PaginatedNominationFiles,
@@ -14,7 +15,7 @@ type Candidates = readonly [LolfiCandidate, ...LolfiCandidate[]];
 
 /** what the session has gone through before the test starts, the same for each of its nomination files */
 export type SessionStage = {
-  outcome?: NonNullable<DefineNominationFilesOutcomeDto['outcome']>;
+  outcome?: { comment: string | null; value: NonNullable<DefineNominationFilesOutcomeDto['outcome']> };
   /** affected to every nomination file, then published to the members */
   reporters?: readonly [{ id: string }, ...{ id: string }[]];
 };
@@ -47,6 +48,27 @@ export class SessionFixture {
     await this.bringTo(id, files, stage);
 
     return { files, id, name };
+  }
+
+  /** received today */
+  async addObservation({
+    file,
+    observant,
+    session,
+  }: {
+    file: { id: string };
+    observant: { magistratId: string };
+    session: { id: string };
+  }): Promise<void> {
+    const form: CreateObservationDto['form'] = {
+      dateReception: new Date().toISOString().split('T')[0],
+      magistratId: observant.magistratId,
+    };
+    await this.http.post(`/api/sessions/v2/${session.id}/files/${file.id}/observations`, {
+      multipart: {
+        form: { buffer: Buffer.from(JSON.stringify(form)), mimeType: 'application/json', name: 'form' },
+      },
+    });
   }
 
   private async sendArchive(archive: ArrayBuffer): Promise<{ jobId: number }> {
@@ -93,10 +115,11 @@ export class SessionFixture {
     }
 
     if (outcome) {
+      const { comment, value } = outcome;
       await this.http.put(`/api/sessions/v2/${sessionId}/files/outcome`, {
         data: {
-          items: files.map(({ id }) => ({ comment: null, nominationFileId: id })),
-          outcome,
+          items: files.map(({ id }) => ({ comment, nominationFileId: id })),
+          outcome: value,
         } satisfies DefineNominationFilesOutcomeDto,
       });
     }
