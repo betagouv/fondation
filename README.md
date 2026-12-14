@@ -279,9 +279,9 @@ test('un membre du siège ouvre la session où il est affecté', async ({ sessio
 Pour reproduire un test instable, le répéter avec `--repeat-each=5`. Au-delà, les sessions s'accumulent dans la
 liste, qui ne dessine que les lignes visibles, et les tests d'import ne retrouvent plus la leur.
 
-La CI réessaie deux fois un test en échec. Elle publie la trace du premier réessai dans l'artefact
-`playwright-traces-1` ou `playwright-traces-2` de l'exécution, selon la machine. Une fois l'artefact
-décompressé, elle s'ouvre ainsi :
+La CI réessaie deux fois un test en échec. Elle publie la trace de son premier échec, même si un réessai
+réussit, dans l'artefact `playwright-traces-1` ou `playwright-traces-2` de l'exécution, selon la machine. Une
+fois l'artefact décompressé, elle s'ouvre ainsi :
 
 ```bash
 pnpm --filter client playwright show-trace <chemin absolu de trace.zip>

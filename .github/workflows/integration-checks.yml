@@ -162,8 +162,9 @@ jobs:
       - name: Test Client E2E
         run: pnpm --filter client test:e2e --shard=${{ matrix.shard }}/2
 
-      # the job stays green when a test passes on its second try: its trace is published all the same
-      - name: Upload the traces of the retried tests
+      # the job stays green when a test passes on a retry: the trace of its first try, the one that failed, is
+      # published all the same
+      - name: Upload the traces of the failed tests
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
