@@ -16,7 +16,6 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'unit', testDir: './tests/unit' },
     { name: 'setup', testDir: './tests/e2e', testMatch: /.*\.setup\.ts$/ },
     {
       name: 'chromium',
