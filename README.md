@@ -215,6 +215,16 @@ pnpm --filter api-e2e test
 Playwright teste le front contre un back lancé en mode test. Il démarre les deux lui-même et a besoin,
 comme les tests bout-en-bout de l'api, des services de l'étape 3 et d'une base migrée.
 
+Il lui faut aussi son propre navigateur, à installer une première fois, puis à chaque nouvelle version de
+Playwright. La CI se contente de la version sans fenêtre (`--only-shell`). Sous Debian ou Ubuntu, ajouter
+`--with-deps` pour installer les bibliothèques système, comme la CI.
+
+```bash
+pnpm --filter client playwright install chromium
+```
+
+Les tests se lancent ensuite ainsi :
+
 ```bash
 pnpm --filter client test:e2e                      # toute la suite, sur 4 workers
 pnpm --filter client test:e2e observations         # un seul fichier
