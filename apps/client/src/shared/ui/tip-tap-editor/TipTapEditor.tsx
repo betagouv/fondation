@@ -13,6 +13,7 @@ import type { FilesUploader } from './extensions/editor-file-uploader';
 import { withoutUnreachableImages } from './extensions/pasted-images';
 import { useTipTapExtensions } from './extensions/useTipTapExtensions';
 import { MenuBar } from './MenuBar';
+import { isSameContent } from './same-content';
 import { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';
 
 type TipTapEditorProps = {
@@ -78,7 +79,7 @@ export const TipTapEditor = ({
     [setHtml, onChangeDebounced],
   );
 
-  const isDirty = useMemo(() => (value ?? '') !== html, [value, html]);
+  const isDirty = useMemo(() => autosave && !isSameContent(value ?? '', html), [autosave, value, html]);
 
   const editor = useEditor({
     content: value,

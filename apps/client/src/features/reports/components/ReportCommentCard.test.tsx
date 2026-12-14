@@ -8,11 +8,14 @@ import { ReportCommentCard } from './ReportCommentCard';
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn() }) }));
 
 function renderComment(comment: string | null) {
-  return render(
+  const cardWith = (saved: string | null) => (
     <IntlProvider defaultLocale="fr" locale="fr">
-      <ReportCommentCard comment={comment} onUpdate={() => undefined} />
-    </IntlProvider>,
+      <ReportCommentCard comment={saved} onUpdate={() => undefined} />
+    </IntlProvider>
   );
+  const { rerender } = render(cardWith(comment));
+
+  return { rerender: (saved: string) => rerender(cardWith(saved)) };
 }
 
 describe('ReportCommentCard', () => {
@@ -33,5 +36,21 @@ describe('ReportCommentCard', () => {
 
     expect(await screen.findByText('Enregistrement…')).toBeInTheDocument();
     expect(report).toHaveTextContent('');
+  });
+
+  it('announces no save once the address of a screenshot has been renewed', async () => {
+    const commentAt = (address: string) =>
+      `<p>Avis</p><img src="${address}" data-file-id="file-1" data-file-name="capture.png">`;
+    const { rerender } = renderComment(commentAt('https://api.test/expired'));
+    const report = await screen.findByRole('textbox', { name: 'Rapport' });
+
+    rerender(commentAt('https://api.test/renewed'));
+
+    expect(screen.queryByText('Enregistrement…')).not.toBeInTheDocument();
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
+
+    await userEvent.clear(report);
+
+    expect(await screen.findByText('Enregistrement…')).toBeInTheDocument();
   });
 });
