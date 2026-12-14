@@ -1,5 +1,4 @@
 import { DateOnly } from '../../../utils/date-only';
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
 
 import type {
   CallForApplicationsStatus,
@@ -8,6 +7,7 @@ import type {
   TargetCourtType,
 } from './call-for-applications';
 import { isVisibleToCandidates, periodOf } from './call-for-applications-period';
+import type { TargetPosition } from './target-position';
 import { type TargetedCourt, targetedPostsOf } from './targeted-posts';
 
 export const APPLICATION_STATUSES = ['SUBMITTED', 'WITHDRAWN'] as const;
@@ -36,26 +36,32 @@ export type SentApplication = {
   spouse: { profession: string; workplace: string } | null;
   status: ApplicationStatus;
   submittedAt: Date;
-  /** the code of a court whose head the call targets, or a position of the Cour de cassation it targets */
+  /** the code of a court whose head the call targets or the id of a post of the Cour de cassation it targets */
   targetId: string;
 };
 
-/** the post of an application: the head of a court or a position of the Cour de cassation */
+/**
+ * the post of an application: the head of a court or a post of the Cour de cassation that keeps what it was should
+ * the call remove it
+ */
 export type ApplicationTarget =
-  | { id: CourtOfCassationPosition; type: 'POSITION' }
+  | {
+      id: string;
+      post: Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled'>;
+      type: 'POSITION';
+    }
   | { id: string; type: 'COURT' };
 
 /** the call an application names, as the candidates see it */
 export type CallForCandidates = {
   deadline: DateOnly | null;
-  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   /** for a general call, the court the application targets while it is open, none otherwise */
   openCourts: readonly LolfiCourt[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
   targetCourts: readonly TargetedCourt[];
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
 
@@ -195,6 +201,7 @@ function targetOf(targetId: string, call: CallForCandidates): ApplicationTarget 
   const posts = targetedPostsOf(call, call.openCourts);
   if (posts.courts.some(({ id }) => id === targetId)) return { id: targetId, type: 'COURT' };
 
-  const position = posts.positions.find(({ id }) => id === targetId);
-  return position && { id: position.id, type: 'POSITION' };
+  if (!posts.positions.some(({ id }) => id === targetId)) return undefined;
+  const { chamber, position, precision, profiled } = call.targetPositions.find(({ id }) => id === targetId)!;
+  return { id: targetId, post: { chamber, position, precision, profiled }, type: 'POSITION' };
 }

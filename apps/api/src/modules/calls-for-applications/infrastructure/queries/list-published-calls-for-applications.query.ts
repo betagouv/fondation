@@ -8,7 +8,6 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation-position.enum';
 import { callForApplicationsTypeOf, targetLabelOf } from '../../domain/call-for-applications';
 import {
   CALL_FOR_APPLICATIONS_PERIODS,
@@ -19,7 +18,11 @@ import {
 import { HEAD_FUNCTIONS } from '../../domain/call-for-applications-posts';
 import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/published-documents';
 import { targetedPostsOf } from '../../domain/targeted-posts';
-import { callForApplicationsTypeSchema } from '../call-for-applications.dto';
+import {
+  callForApplicationsTypeSchema,
+  courtOfCassationChamberSchema,
+  targetPositionSchema,
+} from '../call-for-applications.dto';
 
 import { CALL_SELECT, callOf } from './call-for-applications-item';
 
@@ -172,15 +175,30 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                 z.object({
                   adaptsGuidelines: z.boolean().meta({
                     description:
-                      'whether the call waives, for this position, the time on the current post the management guidelines ask',
+                      'whether the call waives for this post the time on the current post the management guidelines ask',
                   }),
-                  id: z.enum(COURT_OF_CASSATION_POSITIONS),
-                  label: z.string(),
+                  chamber: courtOfCassationChamberSchema.nullable().meta({
+                    description: 'the chamber a chamber president heads (null for another position)',
+                  }),
+                  id: z.uuid().meta({
+                    description:
+                      'the post a candidate applies to: it keeps its `id` while its position, its chamber and its ' +
+                      'profiling stay the same',
+                  }),
+                  label: z
+                    .string()
+                    .meta({ description: 'the post as the candidates read it and ready to show' }),
+                  position: targetPositionSchema,
+                  precision: z.string().nullable().meta({
+                    description:
+                      'the duties of a profiled post as its document prints them (null for another post)',
+                  }),
                 }),
               )
               .meta({
                 description:
-                  'the positions of the Cour de cassation a `CCASS` call targets, none for another call',
+                  'the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may ' +
+                  'have several posts: one per chamber for a chamber president or a profiled post beside the others',
               }),
           }),
           type: callForApplicationsTypeSchema,

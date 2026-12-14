@@ -31,7 +31,17 @@ export class ListCallForApplicationsPostsQuery {
       select: {
         targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
         targetCourtTypes: { select: { type: true } },
-        targetPositions: { select: { adaptsGuidelines: true, position: true } },
+        targetPositions: {
+          orderBy: { rank: 'asc' },
+          select: {
+            adaptsGuidelines: true,
+            chamber: true,
+            id: true,
+            position: true,
+            precision: true,
+            profiled: true,
+          },
+        },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },
@@ -55,8 +65,12 @@ export class ListCallForApplicationsPostsQuery {
         courtId: true,
         magistrat: { select: { nominationDate: true } },
         position: true,
+        positionChamber: true,
+        positionPrecision: true,
+        positionProfiled: true,
         status: true,
         submittedAt: true,
+        targetPositionId: true,
       } satisfies Prisma.ApplicationSelect,
       where: { callId: query.callId },
     });
@@ -64,7 +78,7 @@ export class ListCallForApplicationsPostsQuery {
     const activeApplicationCounts = new Map<string, number>();
     const today = DateOnly.fromInstantInParis(now);
     for (const application of applications) {
-      const post = application.courtId ?? application.position;
+      const post = application.courtId ?? application.targetPositionId;
       const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
       if (!post || stateOf(application, nominatedOn, today) !== 'ACTIVE') continue;
       activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
@@ -74,20 +88,35 @@ export class ListCallForApplicationsPostsQuery {
       select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
       where: { codejur: { in: applications.flatMap(({ courtId }) => courtId ?? []) } },
     });
-    const appliedPositions = new Set(applications.flatMap(({ position }) => position ?? []));
+    // what an application recorded of its post: the call may have removed it since
+    const appliedPositions = new Map(
+      applications.flatMap(
+        ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
+          position && targetPositionId
+            ? [
+                [
+                  targetPositionId,
+                  {
+                    chamber: positionChamber,
+                    position,
+                    precision: positionPrecision,
+                    profiled: positionProfiled === true,
+                  },
+                ] as const,
+              ]
+            : [],
+      ),
+    );
 
     return {
       groups: callPostGroupsOf(
         {
-          guidelinesAdaptedPositions: call.targetPositions
-            .filter(({ adaptsGuidelines }) => adaptsGuidelines)
-            .map(({ position }) => position),
           targetCourts: call.targetCourts.map(({ adaptsGuidelines, court }) => ({
             ...court,
             adaptsGuidelines,
           })),
           targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
-          targetPositions: call.targetPositions.map(({ position }) => position),
+          targetPositions: call.targetPositions,
           type: call.type,
         },
         openCourts,
@@ -96,7 +125,8 @@ export class ListCallForApplicationsPostsQuery {
             ...court,
             activeApplicationCount: activeApplicationCount(court.codejur),
           })),
-          positions: [...appliedPositions].map((id) => ({
+          positions: [...appliedPositions].map(([id, post]) => ({
+            ...post,
             activeApplicationCount: activeApplicationCount(id),
             id,
           })),
@@ -120,9 +150,9 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
               z.object({
                 /** a withdrawn or closed application excluded: the list of the post still shows it */
                 activeApplicationCount: z.number().int(),
-                /** the code of a court, or a position of the Cour de cassation: the post of the list of its applications */
+                /** the code of a court or the id of a post of the Cour de cassation: the post of the list of its applications */
                 id: z.string(),
-                /** as displayed: « Président – Tribunal judiciaire de Grasse » for the head of a court, or a position */
+                /** as displayed: "Président – Tribunal judiciaire de Grasse" for the head of a court or "Conseiller (profilé)" for a post of the Cour de cassation */
                 label: z.string(),
               }),
             )
@@ -130,7 +160,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
               description:
                 'the posts with an active application first, then the others; each part lists the posts the call ' +
                 'targets, then those it no longer targets that received applications (a court closed since, a ' +
-                'court removed from the call, or a position removed from a call of the Cour de cassation)',
+                'court removed from the call, or a post removed from a call of the Cour de cassation)',
             }),
         }),
       )

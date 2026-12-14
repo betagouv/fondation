@@ -141,7 +141,7 @@ function useCallsForApplicationsColumns(props: {
             {row.original.published && (
               <span className="text-xs leading-4.5 text-(--text-mention-grey)">
                 <FormattedMessage
-                  defaultMessage="Publication confirmée le {change}"
+                  defaultMessage="le {change}"
                   values={{ change: <CallForApplicationsChange change={row.original.published} /> }}
                 />
               </span>

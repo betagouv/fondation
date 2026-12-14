@@ -33,7 +33,7 @@ function todayIso(): string {
 export function CallForApplicationsDocumentModal(props: {
   call: Pick<
     CallForApplications,
-    'deadline' | 'id' | 'profiledPositions' | 'publishedOn' | 'guidelinesAdaptationCheckRequired'
+    'deadline' | 'id' | 'publishedOn' | 'guidelinesAdaptationCheckRequired' | 'targetPositions'
   >;
   /** null to generate the document */
   document: {
@@ -63,14 +63,12 @@ export function CallForApplicationsDocumentModal(props: {
   const [draft, setDraft] = useState<Draft>(initial);
   const initialSignatory = props.document?.signatory ?? props.signatories[0]?.id ?? null;
   const [signatory, setSignatory] = useState(initialSignatory);
+  const profiledPosts = props.call.targetPositions.filter(({ profiled }) => profiled);
   const [precisions, setPrecisions] = useState(() =>
-    props.call.profiledPositions.map(({ position, precision }) => ({
-      position: position.id,
-      precision: precision ?? '',
-    })),
+    profiledPosts.map(({ id, precision }) => ({ id, precision: precision ?? '' })),
   );
   const precisionsChanged = precisions.some(
-    ({ precision }, index) => precision.trim() !== (props.call.profiledPositions[index]?.precision ?? ''),
+    ({ precision }, index) => precision.trim() !== (profiledPosts[index]?.precision ?? ''),
   );
   const isUnchanged =
     !!props.document &&
@@ -195,10 +193,10 @@ export function CallForApplicationsDocumentModal(props: {
             nativeInputProps={{ ...dateInput('deadline'), min: draft.publishedOn || undefined }}
           />
         </div>
-        {props.call.profiledPositions.map(({ position, precisionLabel }, index) => (
+        {profiledPosts.map(({ id, precisionLabel }, index) => (
           <Input
             className="fr-mb-0"
-            key={position.id}
+            key={id}
             label={<RequiredLabel>{precisionLabel}</RequiredLabel>}
             nativeTextAreaProps={{
               onChange: (event) =>

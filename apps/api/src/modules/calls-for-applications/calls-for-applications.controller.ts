@@ -89,15 +89,15 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     comment: body.comment ?? null,
     deadline: dateOf(body.deadline),
     guidelinesAdaptations: body.guidelinesAdaptations ?? [],
-    guidelinesAdaptedPositions: body.guidelinesAdaptedPositions ?? [],
-    profiledPositions: (body.profiledPositions ?? []).map(({ position, precision }) => ({
-      position,
-      precision: precision ?? null,
-    })),
     publishedOn: dateOf(body.publishedOn),
     targetCourts: body.targetCourts ?? [],
     targetCourtTypes: body.targetCourtTypes ?? [],
-    targetPositions: body.targetPositions ?? [],
+    targetPositions: (body.targetPositions ?? []).map((line) => ({
+      ...line,
+      chamber: line.chamber ?? null,
+      id: line.id ?? null,
+      precision: line.precision ?? null,
+    })),
     type: body.type,
   };
 }

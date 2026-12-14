@@ -23,24 +23,45 @@ export class ApplicationRepository {
         magistrat: { select: { nominationDate: true } },
         magistratId: true,
         position: true,
+        positionChamber: true,
+        positionPrecision: true,
+        positionProfiled: true,
         status: true,
         submittedAt: true,
+        targetPositionId: true,
       } satisfies Prisma.ApplicationSelect,
       where: { id },
     });
 
-    return Application.from(
-      stored && {
-        ...stored,
-        magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
-        // both or none: the CHECK of the table holds it
-        attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
-        // a court or a position, never both nor none: the CHECK of the table holds it
-        target: stored.courtId
-          ? { id: stored.courtId, type: 'COURT' }
-          : { id: stored.position!, type: 'POSITION' },
-      },
-    );
+    if (!stored) return Application.from(null);
+    const {
+      courtId,
+      position,
+      positionChamber,
+      positionPrecision,
+      positionProfiled,
+      targetPositionId,
+      ...props
+    } = stored;
+    return Application.from({
+      ...props,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
+      // both or none: the CHECK of the table holds it
+      attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
+      // a court or a post (never both nor none) and a post with what it was: the CHECKs of the table hold it
+      target: courtId
+        ? { id: courtId, type: 'COURT' }
+        : {
+            id: targetPositionId!,
+            post: {
+              chamber: positionChamber,
+              position: position!,
+              precision: positionPrecision,
+              profiled: positionProfiled!,
+            },
+            type: 'POSITION',
+          },
+    });
   }
 
   @Transactional(Propagation.Mandatory)
@@ -61,7 +82,13 @@ export class ApplicationRepository {
         courtId: target.type === 'COURT' ? target.id : null,
         id: application.id,
         magistratId: application.magistratId,
-        position: target.type === 'POSITION' ? target.id : null,
+        ...(target.type === 'POSITION' && {
+          position: target.post.position,
+          positionChamber: target.post.chamber,
+          positionPrecision: target.post.precision,
+          positionProfiled: target.post.profiled,
+          targetPositionId: target.id,
+        }),
         relatedMagistrats: { create: relatedMagistratsOf(application) },
       },
     });

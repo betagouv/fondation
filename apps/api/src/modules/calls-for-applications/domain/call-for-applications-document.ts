@@ -17,11 +17,12 @@ import {
   outdatesSignedVersion,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  ensureDistinctPrecisions,
   ensureStaysOnline,
   type PrecisionChange,
+  type PositionPrecision,
   precisionChangesOf,
   PrecisionRequired,
-  type ProfiledPosition,
   printedFieldsOf,
   publicationOf,
   PublishedCallLocked,
@@ -32,6 +33,7 @@ import {
 import { type CallForApplicationsAttachmentType, signsDocument } from './call-for-applications-attachments';
 import { periodOf } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
+import type { TargetPosition } from './target-position';
 
 export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
@@ -71,7 +73,7 @@ export function callForApplicationsDocumentSummaryOf(
       dated: "Document de l'appel en brouillon depuis le",
       undated: "Document de l'appel en brouillon",
     },
-    PUBLISHED: { dated: 'Publication confirmée le', undated: 'Publication confirmée' },
+    PUBLISHED: { dated: "Document de l'appel publié le", undated: "Document de l'appel publié" },
     SIGNED: { dated: "Document de l'appel signé le", undated: "Document de l'appel signé" },
     VALIDATED: {
       dated: "Document de l'appel validé par le SG le",
@@ -163,9 +165,9 @@ export type DocumentActor = { duty: UserDutyEnum | null; id: string; isAdmin: bo
 type Call = {
   deadline: DateOnly | null;
   id: string;
-  profiledPositions: readonly ProfiledPosition[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
+  targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
 
@@ -259,25 +261,25 @@ export class MissingDocument extends Error {}
 export class PastCallDocument extends Error {}
 export class SignatoryRefused extends Error {}
 
-/** a null signatory is the president and a profiled position without a precision typed keeps its own */
+/** a null signatory is the president and a profiled post without a precision typed keeps its own */
 type Metadata = {
   date: DateOnly;
   deadline: DateOnly | null;
-  precisions: readonly ProfiledPosition[];
+  precisions: readonly PositionPrecision[];
   publishedOn: DateOnly | null;
   signatory: CallForApplicationsSignatory | null;
 };
 type DocumentDates = { date: DateOnly; deadline: DateOnly; publishedOn: DateOnly };
 type DocumentMetadata = DocumentDates & {
-  profiledPositions: readonly ProfiledPosition[];
   recipients: readonly Recipient[];
   signatory: CallForApplicationsSignatory;
+  targetPositions: readonly TargetPosition[];
 };
 
 function validated(
   metadata: Omit<Metadata, 'precisions'>,
   type: CallForApplicationsType,
-): Omit<DocumentMetadata, 'profiledPositions' | 'recipients'> {
+): Omit<DocumentMetadata, 'recipients' | 'targetPositions'> {
   const { deadline, publishedOn } = metadata;
   if (!deadline || !publishedOn) throw new DocumentDatesRequired();
   if (deadline.toDate() < publishedOn.toDate()) throw new DeadlineBeforePublication();
@@ -287,13 +289,16 @@ function validated(
   return { date: metadata.date, deadline, publishedOn, signatory };
 }
 
-/** a precision typed replaces the one of the call */
-function precisionsOf(call: Call, typed: readonly ProfiledPosition[]): ProfiledPosition[] {
-  return call.profiledPositions.map(({ position, precision }) => {
-    const value = (typed.find((item) => item.position === position) ?? { precision }).precision?.trim();
+/** a precision typed replaces the one of the profiled post */
+function precisionsOf(call: Call, typed: readonly PositionPrecision[]): TargetPosition[] {
+  const lines = call.targetPositions.map((line) => {
+    if (!line.profiled) return line;
+    const value = (typed.find(({ id }) => id === line.id) ?? line).precision?.trim();
     if (!value) throw new PrecisionRequired();
-    return { position, precision: value };
+    return { ...line, precision: value };
   });
+  ensureDistinctPrecisions(lines);
+  return lines;
 }
 
 const NO_TYPE = { typeAfter: null, typeBefore: null };
@@ -411,14 +416,14 @@ export class CallForApplicationsDocument {
     if (this.call.status === 'PUBLISHED') throw new PublishedCallLocked();
     const metadata = {
       ...validated(command, this.call.type),
-      profiledPositions: precisionsOf(this.call, command.precisions),
       recipients: this.proposedRecipients,
+      targetPositions: precisionsOf(this.call, command.precisions),
     };
     // the deadline confirmed rather than the one saved
     if (!canGenerateDocument({ ...this.call, deadline: metadata.deadline }, this.document, command.today))
       throw new PastCallDocument();
 
-    const precisions = precisionChangesOf(this.call.profiledPositions, metadata.profiledPositions);
+    const precisions = precisionChangesOf(this.call.targetPositions, metadata.targetPositions);
     this.#messages.push(
       new CallForApplicationsDocumentGenerated(
         command.actor.id,
@@ -435,12 +440,12 @@ export class CallForApplicationsDocument {
     const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.call.type),
-      profiledPositions: precisionsOf(this.call, command.precisions),
       recipients: document.recipients,
+      targetPositions: precisionsOf(this.call, command.precisions),
     };
     ensureStaysOnline(this.call, metadata.publishedOn, command.today);
     const signatoryChanged = signatoryOf(this.call.type, document.signatory) !== metadata.signatory;
-    const precisions = precisionChangesOf(this.call.profiledPositions, metadata.profiledPositions);
+    const precisions = precisionChangesOf(this.call.targetPositions, metadata.targetPositions);
     const fields = [
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
       ...(signatoryChanged ? [SIGNATORY_CHANGED] : []),
@@ -539,12 +544,12 @@ export class CallForApplicationsDocument {
   }
 
   private metadataOf(document: Document): DocumentMetadata {
-    const { deadline, profiledPositions, publishedOn, type } = this.call;
+    const { deadline, publishedOn, targetPositions, type } = this.call;
     const signatory = signatoryOf(type, document.signatory);
     return {
       ...validated({ date: document.date, deadline, publishedOn, signatory }, type),
-      profiledPositions,
       recipients: document.recipients,
+      targetPositions,
     };
   }
 

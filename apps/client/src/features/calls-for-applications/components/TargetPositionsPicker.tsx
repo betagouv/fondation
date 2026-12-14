@@ -1,183 +1,232 @@
-import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
+import Button from '@codegouvfr/react-dsfr/Button';
 import Input from '@codegouvfr/react-dsfr/Input';
-import Tag from '@codegouvfr/react-dsfr/Tag';
-import { useRef } from 'react';
-import { FormattedMessage } from 'react-intl';
+import Select from '@codegouvfr/react-dsfr/Select';
+import { useRef, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { RequiredLabel } from '@/shared/ui/required-label';
+import { Tooltip } from '@/shared/ui/tooltip';
+import { requiresElision } from '@/utils/string.utils';
 import type { CreateCallForApplicationsDto, FoundCallForApplicationsFormDto } from '@api/types';
 
-type ProfiledPosition = NonNullable<CreateCallForApplicationsDto['profiledPositions']>[number];
-type Position = ProfiledPosition['position'];
+import { GuidelinesAdaptationTag } from './GuidelinesAdaptationTag';
 
-/**
- * the positions of the Cour de cassation a call targets with those it adapts the guidelines for and those it
- * profiles with the duties they cover
- */
-export function TargetPositionsPicker(props: {
-  adapted: readonly Position[];
-  checked: readonly Position[];
-  form: Pick<
-    FoundCallForApplicationsFormDto,
-    'positionPrecisionMaxLength' | 'profilablePositions' | 'targetPositions'
-  >;
-  onChange: (changes: {
-    guidelinesAdaptedPositions?: Position[];
-    profiledPositions?: ProfiledPosition[];
-    targetPositions?: Position[];
-  }) => void;
-  /** the document of the call prints each precision */
-  precisionRequired: boolean;
-  profiled: readonly ProfiledPosition[];
-}) {
-  const { adapted, checked, form, onChange, profiled } = props;
-  const checkedProfilable = form.targetPositions.filter(
-    ({ id }) => checked.includes(id) && form.profilablePositions.some((profilable) => profilable.id === id),
+type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
+type Form = Pick<FoundCallForApplicationsFormDto, 'positionPrecisionMaxLength' | 'targetPositions'>;
+type PostOption = Form['targetPositions'][number];
+
+/** a post of the form: its key tells apart the new ones that have no id yet */
+export type DraftPost = TargetPost & { key: string; label: string };
+
+function isPostOf(option: PostOption, post: Pick<TargetPost, 'chamber' | 'position' | 'profiled'>): boolean {
+  return (
+    option.position.id === post.position &&
+    (option.chamber?.id ?? null) === post.chamber &&
+    option.profiled === post.profiled
   );
-  // a click on the tag by mistake would otherwise lose the precision typed
-  const unprofiledPrecisions = useRef(new Map<Position, string | null>());
-  const profiledOf = (id: Position) => profiled.find(({ position }) => position === id);
-  const withPrecision = (id: Position, precision: string) =>
-    profiled.map((item) => (item.position === id ? { ...item, precision } : item));
+}
+
+/** the posts in the order the form offers them and in the order of the clicks within one option */
+export function sortedPosts<T extends Pick<TargetPost, 'chamber' | 'position' | 'profiled'>>(
+  posts: readonly T[],
+  options: readonly PostOption[],
+): T[] {
+  const rankOf = (post: T) => options.findIndex((option) => isPostOf(option, post));
+  return posts.toSorted((a, b) => rankOf(a) - rankOf(b));
+}
+
+function TargetPostFields(props: {
+  form: Form;
+  isTaken: (option: PostOption) => boolean;
+  /** "Conseiller (profilé) n° 2" among several posts of the same name */
+  name: string;
+  onChange: (change: Pick<DraftPost, 'adaptsGuidelines'> | Pick<DraftPost, 'precision'>) => void;
+  onPick: (option: PostOption) => void;
+  onRemove: () => void;
+  /** null until the list picks its post */
+  post: DraftPost | null;
+  precisionRequired: boolean;
+}) {
+  const { formatMessage } = useIntl();
+  const { onChange, post } = props;
+  const picked = post ? props.form.targetPositions.findIndex((option) => isPostOf(option, post)) : -1;
+  const removal = post
+    ? formatMessage(
+        { defaultMessage: 'Retirer le poste {elided, select, true {d’} other {de }}{name}' },
+        { elided: requiresElision(props.name), name: props.name },
+      )
+    : formatMessage({ defaultMessage: 'Retirer {name}' }, { name: props.name });
 
   return (
-    <div className="flex flex-col gap-8">
-      <Checkbox
-        className="fr-mb-0"
-        legend={
-          <RequiredLabel>
-            <span className="font-bold">
-              <FormattedMessage defaultMessage="Postes cibles" />
+    <fieldset className="fr-m-0 fr-p-0 flex flex-col gap-3 border-0">
+      <legend className="fr-sr-only">{props.name}</legend>
+      <div className="flex items-end gap-2">
+        <Select
+          className="fr-mb-0 grow"
+          label={
+            <span className="fr-sr-only">
+              <FormattedMessage defaultMessage="Intitulé du poste" />
             </span>
-          </RequiredLabel>
-        }
-        options={form.targetPositions.map(({ id, label }) => ({
-          label,
-          nativeInputProps: {
-            checked: checked.includes(id),
-            onChange: (event) =>
-              onChange({
-                targetPositions: event.target.checked
-                  ? [...checked, id]
-                  : checked.filter((position) => position !== id),
-              }),
-            value: id,
-          },
-        }))}
-        orientation="horizontal"
-      />
-      {checked.length > 0 && (
-        <fieldset className="fr-m-0 fr-p-0 flex flex-col gap-6 border-0">
-          <legend className="fr-fieldset__legend fr-text--regular mx-0 px-0 font-bold">
-            <FormattedMessage defaultMessage="Adaptation des lignes directrices de gestion" />
-            <span className="fr-hint-text fr-mt-1v font-normal">
-              <FormattedMessage defaultMessage="Les postes pour lesquels le Conseil peut adapter la durée d'affectation dans le poste actuel" />
-            </span>
-          </legend>
-          <ul className="fr-tags-group -mb-2">
-            {form.targetPositions
-              .filter(({ id }) => checked.includes(id))
-              .map(({ id, label }) => (
-                <li key={id}>
-                  <Tag
-                    nativeButtonProps={{
-                      onClick: () =>
-                        onChange({
-                          guidelinesAdaptedPositions: adapted.includes(id)
-                            ? adapted.filter((position) => position !== id)
-                            : [...adapted, id],
-                        }),
-                      // a button in a form submits it by default
-                      type: 'button',
-                    }}
-                    pressed={adapted.includes(id)}
-                  >
-                    {label}{' '}
-                    <span className="fr-sr-only">
-                      <FormattedMessage defaultMessage="lignes directrices de gestion adaptées" />
-                    </span>
-                  </Tag>
-                </li>
-              ))}
-          </ul>
-        </fieldset>
+          }
+          nativeSelectProps={{
+            onChange: (event) => {
+              const option = props.form.targetPositions[Number(event.target.value)];
+              if (option) props.onPick(option);
+            },
+            value: picked === -1 ? '' : picked,
+          }}
+        >
+          <option disabled hidden value="">
+            {formatMessage({ defaultMessage: 'Choisir un poste' })}
+          </option>
+          {props.form.targetPositions.map((option, index) => (
+            <option disabled={index !== picked && props.isTaken(option)} key={option.label} value={index}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
+        <Tooltip isVisualOnly label={removal}>
+          <Button
+            className="max-h-10! min-h-10! w-10! max-w-10! items-center justify-center p-0! text-(--text-default-error)! before:m-0!"
+            iconId="fr-icon-delete-line"
+            nativeButtonProps={{ type: 'button' }}
+            onClick={props.onRemove}
+            priority="tertiary"
+            size="small"
+          >
+            <span className="fr-sr-only">{removal}</span>
+          </Button>
+        </Tooltip>
+      </div>
+      {post?.profiled && (
+        <Input
+          className="fr-mb-0"
+          hintText={
+            props.precisionRequired ? undefined : <FormattedMessage defaultMessage="Précision facultative" />
+          }
+          label={
+            <>
+              <FormattedMessage defaultMessage="Précision du poste profilé" />
+              {props.precisionRequired && <RequiredLabel />}
+            </>
+          }
+          nativeTextAreaProps={{
+            maxLength: props.form.positionPrecisionMaxLength,
+            onChange: (event) => onChange({ precision: event.target.value }),
+            required: props.precisionRequired,
+            rows: 3,
+            value: post.precision ?? '',
+          }}
+          textArea
+        />
       )}
-      {checkedProfilable.length > 0 && (
-        <fieldset className="fr-m-0 fr-p-0 flex flex-col gap-6 border-0">
-          <legend className="fr-fieldset__legend fr-text--regular mx-0 px-0 font-bold">
-            <FormattedMessage defaultMessage="Postes profilés" />
-            <span className="fr-hint-text fr-mt-1v font-normal">
-              <FormattedMessage defaultMessage="Les postes dont les fonctions associées sont à préciser" />
-            </span>
-          </legend>
-          <ul className="fr-tags-group -mb-2">
-            {checkedProfilable.map(({ id, label }) => {
-              const item = profiledOf(id);
-              return (
-                <li key={id}>
-                  <Tag
-                    nativeButtonProps={{
-                      onClick: () => {
-                        if (item) unprofiledPrecisions.current.set(id, item.precision ?? null);
-                        onChange({
-                          profiledPositions: item
-                            ? profiled.filter(({ position }) => position !== id)
-                            : [
-                                ...profiled,
-                                { position: id, precision: unprofiledPrecisions.current.get(id) ?? null },
-                              ],
-                        });
-                      },
-                      // a button in a form submits it by default
-                      type: 'button',
-                    }}
-                    pressed={!!item}
-                  >
-                    {label}{' '}
-                    <span className="fr-sr-only">
-                      <FormattedMessage defaultMessage="profilé" />
-                    </span>
-                  </Tag>
-                </li>
-              );
-            })}
-          </ul>
-          {checkedProfilable.map(({ id, label }) => {
-            const item = profiledOf(id);
-            return (
-              item && (
-                <Input
-                  className="fr-mb-0"
-                  hintText={
-                    props.precisionRequired ? undefined : (
-                      <FormattedMessage defaultMessage="Précision facultative" />
-                    )
-                  }
-                  key={id}
-                  label={
-                    <>
-                      <span className="fr-sr-only">
-                        <FormattedMessage defaultMessage="Précision du poste" />{' '}
-                      </span>
-                      {label}
-                      {props.precisionRequired && <RequiredLabel />}
-                    </>
-                  }
-                  nativeTextAreaProps={{
-                    maxLength: form.positionPrecisionMaxLength,
-                    onChange: (event) =>
-                      onChange({ profiledPositions: withPrecision(id, event.target.value) }),
-                    required: props.precisionRequired,
-                    rows: 3,
-                    value: item.precision ?? '',
-                  }}
-                  textArea
-                />
-              )
-            );
-          })}
-        </fieldset>
+      {post && (
+        <GuidelinesAdaptationTag
+          onToggle={() => onChange({ adaptsGuidelines: !post.adaptsGuidelines })}
+          pressed={post.adaptsGuidelines}
+          target={props.name}
+        />
       )}
-    </div>
+    </fieldset>
+  );
+}
+
+export function TargetPositionsPicker(props: {
+  form: Form;
+  onChange: (posts: DraftPost[]) => void;
+  posts: readonly DraftPost[];
+  /** the document of the call prints each precision */
+  precisionRequired: boolean;
+}) {
+  const { formatMessage } = useIntl();
+  const { form, onChange, posts } = props;
+  // a post removed takes the focus with it: it goes to the button that adds one
+  const addButton = useRef<HTMLButtonElement>(null);
+  // the lists that have not picked their post yet: the call does not hold them
+  const [blanks, setBlanks] = useState<string[]>(() => (posts.length === 0 ? [crypto.randomUUID()] : []));
+  const isTaken = (option: PostOption) => !option.repeatable && posts.some((post) => isPostOf(option, post));
+  const lines = [
+    ...posts.map((post) => ({ key: post.key, label: post.label, post })),
+    ...blanks.map((key) => ({
+      key,
+      label: formatMessage({ defaultMessage: 'le poste à choisir' }),
+      post: null,
+    })),
+  ];
+
+  return (
+    <fieldset className="fr-m-0 fr-p-0 flex flex-col gap-4 border-0">
+      <legend className="fr-label fr-mb-2v p-0">
+        <RequiredLabel>
+          <span className="font-bold">
+            <FormattedMessage defaultMessage="Postes cibles" />
+          </span>
+        </RequiredLabel>
+        <span className="fr-hint-text">
+          <FormattedMessage defaultMessage="Un poste profilé peut être ajouté plusieurs fois, chacun avec sa propre précision" />
+        </span>
+      </legend>
+      {lines.map(({ key, label, post }) => {
+        const same = lines.filter((line) => line.label === label);
+        return (
+          <TargetPostFields
+            form={form}
+            isTaken={isTaken}
+            key={key}
+            name={
+              same.length > 1
+                ? formatMessage(
+                    { defaultMessage: '{label} n° {rank}' },
+                    { label, rank: same.findIndex((line) => line.key === key) + 1 },
+                  )
+                : label
+            }
+            onChange={(change) =>
+              onChange(posts.map((line) => (line.key === key ? { ...line, ...change } : line)))
+            }
+            onPick={(option) => {
+              const picked = {
+                chamber: option.chamber?.id ?? null,
+                // the API gives back its id to a post not profiled picked again
+                id: null,
+                label: option.label,
+                position: option.position.id,
+                profiled: option.profiled,
+              };
+              if (post)
+                return onChange(
+                  posts.map((line) =>
+                    line.key === key
+                      ? { ...line, ...picked, precision: option.profiled ? line.precision : null }
+                      : line,
+                  ),
+                );
+              setBlanks(blanks.filter((blank) => blank !== key));
+              onChange([...posts, { ...picked, adaptsGuidelines: false, key, precision: null }]);
+            }}
+            onRemove={() => {
+              if (post) onChange(posts.filter((line) => line.key !== key));
+              else setBlanks(blanks.filter((blank) => blank !== key));
+              addButton.current?.focus();
+            }}
+            post={post}
+            precisionRequired={props.precisionRequired}
+          />
+        );
+      })}
+      <div>
+        <Button
+          className="btn-compact"
+          iconId="fr-icon-add-line"
+          nativeButtonProps={{ type: 'button' }}
+          onClick={() => setBlanks([...blanks, crypto.randomUUID()])}
+          priority="secondary"
+          ref={addButton}
+          size="small"
+        >
+          <FormattedMessage defaultMessage="Ajouter un poste" />
+        </Button>
+      </div>
+    </fieldset>
   );
 }

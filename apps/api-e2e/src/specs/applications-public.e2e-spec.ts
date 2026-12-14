@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 
 import type { Sql } from 'postgres';
 
-import { sendAttachment, test } from '../fixtures.ts';
+import { sendAttachment, targetPost, test } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
 import { runCli } from '../utils/cli.ts';
@@ -298,19 +298,24 @@ test.describe('public applications routes', () => {
     expect(stored).toEqual([{ court_id: 'CA  LYON', position: null }]);
   });
 
-  test('should store a deposit on a call of the Cour de cassation for the position it names', async ({
+  test('should store a deposit on a call of the Cour de cassation for the post it names with what the post is', async ({
     apiClients,
     expect,
     magistratId,
+    postsOf,
     publishedCall,
     sql,
   }) => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+      targetPositions: [
+        targetPost('COUNSELLOR'),
+        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+      ],
       type: 'CCASS',
     });
+    const postId = (await postsOf(callId)).get('Conseiller (profilé)')!.id;
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const applicationId = crypto.randomUUID();
 
@@ -318,7 +323,7 @@ test.describe('public applications routes', () => {
       body: {
         callForApplications: { id: callId },
         magistrat: { id: magistratId },
-        target: { id: 'COUNSELLOR' },
+        target: { id: postId },
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
         changedAt: '2026-12-03T10:15:00+01:00',
@@ -335,9 +340,18 @@ test.describe('public applications routes', () => {
     });
 
     const stored = await sql`
-      select court_id, position from nominations_context.application where id = ${applicationId}
+      select court_id, position, position_chamber, position_profiled, target_position_id
+      from nominations_context.application where id = ${applicationId}
     `;
-    expect(stored).toEqual([{ court_id: null, position: 'COUNSELLOR' }]);
+    expect(stored).toEqual([
+      {
+        court_id: null,
+        position: 'COUNSELLOR',
+        position_chamber: null,
+        position_profiled: true,
+        target_position_id: postId,
+      },
+    ]);
   });
 
   test('should replace an application with a change, not with an older sending that comes in after it', async ({

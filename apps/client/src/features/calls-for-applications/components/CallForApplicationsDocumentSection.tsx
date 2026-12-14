@@ -30,9 +30,9 @@ type Call = Pick<
   | 'deadline'
   | 'document'
   | 'id'
-  | 'profiledPositions'
   | 'publishedOn'
   | 'guidelinesAdaptationCheckRequired'
+  | 'targetPositions'
 >;
 
 type Change = { at: string; by: { id: string; name: string } | null };

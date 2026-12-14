@@ -131,16 +131,20 @@ model CallForApplicationsChangedCourt {
   @@schema("nominations_context")
 }
 
-// the positions of the Cour de cassation a change added to the targets of a call or to its profiled positions or removed from them
+// the posts of the Cour de cassation a change added to the targets of a call or to its profiled posts or removed from them
 model CallForApplicationsChangedPosition {
-  changeId    String                                   @map("change_id") @db.Uuid
-  field       PrismaCallForApplicationsFieldEnum       @default(TARGET_POSITIONS)
-  fieldChange PrismaCallForApplicationsFieldChangeEnum @map("field_change")
-  position    PrismaCourtOfCassationPositionEnum
+  chamber          PrismaCourtOfCassationChamberEnum?
+  changeId         String                                   @map("change_id") @db.Uuid
+  field            PrismaCallForApplicationsFieldEnum       @default(TARGET_POSITIONS)
+  fieldChange      PrismaCallForApplicationsFieldChangeEnum @map("field_change")
+  position         PrismaCourtOfCassationPositionEnum
+  profiled         Boolean                                  @default(false)
+  // the line as it was and without a key to it since the line may leave the call
+  targetPositionId String                                   @map("target_position_id") @db.Uuid
 
   change CallForApplicationsChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([changeId, field, position], name: "primaryKey")
+  @@id([changeId, field, targetPositionId], name: "primaryKey")
   @@map("call_for_applications_changed_position")
   @@schema("nominations_context")
 }
@@ -258,18 +262,36 @@ enum PrismaCallForApplicationsTargetCourtTypeEnum {
   @@schema("nominations_context")
 }
 
-// the positions of the Cour de cassation targeted by a call and the duties of each profiled one
+// the posts of the Cour de cassation a call targets (one per line of its form) with the duties of each profiled one
 model CallForApplicationsTargetPosition {
   adaptsGuidelines Boolean                            @default(false) @map("adapts_guidelines")
   callId           String                             @map("call_id") @db.Uuid
+  // a chamber president only
+  chamber          PrismaCourtOfCassationChamberEnum?
+  // kept while the line stays the same post: the applications name it
+  id               String                             @id @db.Uuid
   position         PrismaCourtOfCassationPositionEnum
   precision        String?
   profiled         Boolean                            @default(false)
+  // the order of the form: two posts of the same name keep their number
+  rank             Int                                @db.SmallInt
 
   call CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([callId, position], name: "primaryKey")
+  @@index([callId])
   @@map("call_for_applications_target_position")
+  @@schema("nominations_context")
+}
+
+enum PrismaCourtOfCassationChamberEnum {
+  COMMERCIAL
+  CRIMINAL
+  FIRST_CIVIL
+  SECOND_CIVIL
+  SOCIAL
+  THIRD_CIVIL
+
+  @@map("court_of_cassation_chamber_enum")
   @@schema("nominations_context")
 }
 
@@ -302,7 +324,11 @@ model Application {
   id                     String                               @id @db.Uuid
   magistratId            String                               @map("magistrat_id") @db.Uuid
   magistratStatus        PrismaApplicationMagistratStatusEnum @map("magistrat_status")
+  // the post of the Cour de cassation as the line of the call named it: it outlives a line removed since
   position               PrismaCourtOfCassationPositionEnum?
+  positionChamber        PrismaCourtOfCassationChamberEnum?   @map("position_chamber")
+  positionPrecision      String?                              @map("position_precision")
+  positionProfiled       Boolean?                             @map("position_profiled")
   priorProfession        String?                              @map("prior_profession")
   priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date
   priorWorkplace         String?                              @map("prior_workplace")
@@ -313,6 +339,8 @@ model Application {
   spouseWorkplace        String?                              @map("spouse_workplace")
   status                 PrismaApplicationStatusEnum
   submittedAt            DateTime                             @map("submitted_at") @db.Timestamp(3)
+  // the line of the call it targets without a key to it since the line may leave the call
+  targetPositionId       String?                              @map("target_position_id") @db.Uuid
 
   attachment        ApplicationAttachment?        @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   call              CallForApplications           @relation(fields: [callId], references: [id], onDelete: Restrict, onUpdate: NoAction)

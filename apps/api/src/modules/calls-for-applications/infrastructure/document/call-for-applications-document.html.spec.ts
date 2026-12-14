@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../utils/date-only';
 import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
+import type { TargetPosition } from '../../domain/target-position';
 
 import { callForApplicationsDocumentHtml } from './call-for-applications-document.html';
 
@@ -10,9 +11,7 @@ const GENERAL = {
   deadline: new DateOnly(2027, 1, 15),
   edited: null,
   guidelinesAdaptations: [],
-  guidelinesAdaptedPositions: [],
   presidentGender: 'FEMALE',
-  profiledPositions: [],
   recipients: [
     { gender: 'FEMALE', office: 'PROSECUTOR_GENERAL' },
     { gender: 'FEMALE', office: 'INSPECTION_HEAD' },
@@ -281,19 +280,19 @@ describe('callForApplicationsDocumentHtml', () => {
   });
 
   describe('of a call of the Cour de cassation', () => {
-    const textOf = (call: {
-      guidelinesAdaptedPositions?: CourtOfCassationPosition[];
-      profiledPositions?: { position: CourtOfCassationPosition; precision: string | null }[];
-      targetPositions: CourtOfCassationPosition[];
-    }) => {
-      const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, ...call, type: 'CCASS' }));
+    const post = (
+      position: CourtOfCassationPosition,
+      props: Partial<Omit<TargetPosition, 'id' | 'position'>> = {},
+    ) => ({ adaptsGuidelines: false, chamber: null, position, precision: null, profiled: false, ...props });
+    const textOf = (targetPositions: ReturnType<typeof post>[]) => {
+      const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, targetPositions, type: 'CCASS' }));
       return $('.content > p')
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
         .get();
     };
 
     it('speaks of one post that may become vacant', () => {
-      expect(textOf({ targetPositions: ['COUNSELLOR'] }).slice(2)).toEqual([
+      expect(textOf([post('COUNSELLOR')]).slice(2)).toEqual([
         'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - conseiller à la Cour de cassation',
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de conseiller à la Cour de cassation, poste susceptible de devenir vacant.",
         'Il appartient aux personnes souhaitant se porter candidates à cette fonction de le faire avant le :',
@@ -302,7 +301,7 @@ describe('callForApplicationsDocumentHtml', () => {
     });
 
     it('speaks of several posts with the grades of the auditors', () => {
-      const text = textOf({ targetPositions: ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'] });
+      const text = textOf([post('AUDITOR_SECOND_GRADE'), post('AUDITOR_FIRST_GRADE')]);
 
       expect(text[2]).toContain('pour les postes relevant');
       expect(text[3]).toContain(
@@ -311,13 +310,21 @@ describe('callForApplicationsDocumentHtml', () => {
       expect(text[4]).toContain('à ces fonctions de le faire');
     });
 
+    it('names the chamber of each chamber president', () => {
+      const text = textOf([
+        post('CHAMBER_PRESIDENT', { chamber: 'FIRST_CIVIL' }),
+        post('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+      ]);
+
+      expect(text[3]).toContain(
+        'aux fonctions de président de la première chambre civile et de président de la chambre criminelle à la Cour de cassation',
+      );
+    });
+
     it('details a profiled post without saying it may become vacant', () => {
-      const text = textOf({
-        profiledPositions: [
-          { position: 'REFERENDARY_COUNSELLOR', precision: 'affecté au secrétariat général' },
-        ],
-        targetPositions: ['REFERENDARY_COUNSELLOR'],
-      });
+      const text = textOf([
+        post('REFERENDARY_COUNSELLOR', { precision: 'affecté au secrétariat général', profiled: true }),
+      ]);
 
       expect(text[2]).toMatch(
         /conseiller référendaire - affecté au secrétariat général à la Cour de cassation$/,
@@ -328,21 +335,22 @@ describe('callForApplicationsDocumentHtml', () => {
     });
 
     it('says no post may become vacant once one of them is profiled', () => {
-      const text = textOf({
-        profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
-        targetPositions: ['CHAMBER_PRESIDENT', 'COUNSELLOR'],
-      });
+      const text = textOf([
+        post('COUNSELLOR'),
+        post('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+      ]);
 
       expect(text[3]).toMatch(
-        /aux fonctions de président de chambre et de conseiller - chargé de mission à la Cour de cassation\.$/,
+        /aux fonctions de conseiller et de conseiller - chargé de mission à la Cour de cassation\.$/,
       );
     });
 
     it('adapts the guidelines for both grades of auditor as two movements', () => {
-      const text = textOf({
-        guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
-        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
-      });
+      const text = textOf([
+        post('COUNSELLOR'),
+        post('AUDITOR_SECOND_GRADE', { adaptsGuidelines: true }),
+        post('AUDITOR_FIRST_GRADE', { adaptsGuidelines: true }),
+      ]);
 
       expect(text[4]).toBe(
         "Au regard du nombre limité de candidatures aux fonctions d'auditeur (G1 et G2) à la Cour de cassation, le Conseil se réserve la possibilité, pour l'examen de ces mouvements, d'adapter ses lignes directrices de gestion, notamment celle tenant à la durée d'affectation dans le poste actuel.",
@@ -350,19 +358,18 @@ describe('callForApplicationsDocumentHtml', () => {
     });
 
     it('adapts the guidelines for a single post with its precision', () => {
-      const text = textOf({
-        guidelinesAdaptedPositions: ['COUNSELLOR'],
-        profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
-        targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
-      });
+      const text = textOf([
+        post('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+        post('REFERENDARY_COUNSELLOR'),
+      ]);
 
       expect(text[4]).toMatch(
         /^Au regard du nombre limité de candidatures à la fonction de conseiller - chargé de mission à la Cour de cassation, .* pour l'examen de ce mouvement,/,
       );
     });
 
-    it('leaves the guidelines alone without a position to adapt them for', () => {
-      expect(textOf({ targetPositions: ['COUNSELLOR'] }).join()).not.toContain('lignes directrices');
+    it('leaves the guidelines alone without a post to adapt them for', () => {
+      expect(textOf([post('COUNSELLOR')]).join()).not.toContain('lignes directrices');
     });
   });
 

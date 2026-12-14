@@ -31,7 +31,17 @@ export class CallForCandidatesFinder {
         status: true,
         targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
         targetCourtTypes: { select: { type: true } },
-        targetPositions: { select: { adaptsGuidelines: true, position: true } },
+        targetPositions: {
+          orderBy: { rank: 'asc' },
+          select: {
+            adaptsGuidelines: true,
+            chamber: true,
+            id: true,
+            position: true,
+            precision: true,
+            profiled: true,
+          },
+        },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: application.callId },
@@ -54,14 +64,10 @@ export class CallForCandidatesFinder {
       call: row && {
         ...row,
         deadline: DateOnly.fromOptionalUtcDate(row.deadline),
-        guidelinesAdaptedPositions: row.targetPositions
-          .filter(({ adaptsGuidelines }) => adaptsGuidelines)
-          .map(({ position }) => position),
         openCourts,
         publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
         targetCourts: row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
         targetCourtTypes: row.targetCourtTypes.map(({ type }) => type),
-        targetPositions: row.targetPositions.map(({ position }) => position),
       },
       magistratKnown: magistrat !== null,
     };

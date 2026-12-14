@@ -98,8 +98,24 @@ function precisionItemsOf(
   return { ADDED: items.added, CHANGED: items.changed, REMOVED: items.removed }[gesture];
 }
 
-function ofPosition({ label }: ChangedItem): string {
-  return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+/** "2 postes de conseiller (profilé)": several profiled posts of a position share its name */
+function postsCounted(label: string, count: number): string {
+  return `${count} postes ${requiresElision(label) ? "d'" : 'de '}${lowerFirst(label)}`;
+}
+
+/** "le conseiller (profilé)" or "2 postes de conseiller (profilé)" */
+function namedItems(items: readonly ChangedItem[]): string[] {
+  return [...Map.groupBy(items, ({ label }) => label)].map(([, same]) =>
+    same.length > 1 ? postsCounted(same[0]!.label, same.length) : inSentence(same[0]!),
+  );
+}
+
+/** "du conseiller" or "de 2 postes de conseiller" */
+function ofPositions(items: readonly ChangedItem[]): string[] {
+  return [...Map.groupBy(items, ({ label }) => label)].map(([label, { length }]) => {
+    if (length > 1) return `de ${postsCounted(label, length)}`;
+    return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+  });
 }
 
 /**
@@ -150,7 +166,7 @@ export function callForApplicationsHistoryChangesOf(
     if (changed.field === 'POSITION_PRECISION' && precisions.some(([, items]) => items.length > 0)) {
       for (const [gesture, items] of precisions) {
         if (items.length === 0) continue;
-        const label = `la précision ${LIST_FORMAT.format(items.map(ofPosition))}`;
+        const label = `la précision ${LIST_FORMAT.format(ofPositions(items))}`;
         const group = pending.find(({ change, shared }) => shared && change === gesture);
         if (group) group.labels.push(label);
         else pending.push({ change: gesture, labels: [label], shared: true, targets: null });
@@ -178,7 +194,7 @@ export function callForApplicationsHistoryChangesOf(
         const counted = items.length > NAMED_ITEMS_MAX;
         const named = counted
           ? `${items.length} ${COUNTED_NOUNS[items[0]!.kind]} ${words.counted}`
-          : LIST_FORMAT.format(items.map(inSentence));
+          : LIST_FORMAT.format(namedItems(items));
         pending.push({
           change: gesture,
           labels: [both || counted ? named : `${named} ${fieldWords}`],

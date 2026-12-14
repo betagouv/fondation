@@ -4,10 +4,6 @@ import type { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { writerOf } from '../../../../utils/user.util';
 import {
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../../shared/court-of-cassation-position.enum';
-import {
   CALL_FOR_APPLICATIONS_FIELDS,
   type CallForApplicationsField,
   type CallForApplicationsFieldChange,
@@ -26,7 +22,6 @@ import {
   positionPrecisionLabelOf,
   publicationOf,
   guidelinesAdaptationCheckRequired,
-  sortedByHierarchy,
   sortedCourts,
   TARGET_COURT_TYPES,
   targetCourtOf,
@@ -50,6 +45,13 @@ import {
   lastUpdateOf,
 } from '../../domain/call-for-applications-history';
 import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
+import { courtOfCassationChamberOf } from '../../domain/court-of-cassation-chamber';
+import {
+  postTitleOf,
+  sortedTargetPositions,
+  type TargetPosition,
+  targetPositionLabelOf,
+} from '../../domain/target-position';
 import type { callForApplicationsSchema } from '../call-for-applications.dto';
 import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
@@ -70,7 +72,17 @@ export const CALL_SELECT = {
     },
   },
   targetCourtTypes: { select: { type: true } },
-  targetPositions: { select: { adaptsGuidelines: true, position: true, precision: true, profiled: true } },
+  targetPositions: {
+    orderBy: { rank: 'asc' },
+    select: {
+      adaptsGuidelines: true,
+      chamber: true,
+      id: true,
+      position: true,
+      precision: true,
+      profiled: true,
+    },
+  },
   type: true,
 } satisfies Prisma.CallForApplicationsSelect;
 
@@ -86,7 +98,9 @@ export const CHANGE_SELECT = {
       fieldChange: true,
     },
   },
-  changedPositions: { select: { field: true, fieldChange: true, position: true } },
+  changedPositions: {
+    select: { chamber: true, field: true, fieldChange: true, position: true, profiled: true },
+  },
   fields: {
     select: {
       dateAfter: true,
@@ -101,6 +115,8 @@ export const CHANGE_SELECT = {
 
 type CallRow = Prisma.CallForApplicationsGetPayload<{ select: typeof CALL_SELECT }>;
 type ChangeRow = Prisma.CallForApplicationsChangeGetPayload<{ select: typeof CHANGE_SELECT }>;
+
+const PROFILED_FIELDS: readonly CallForApplicationsField[] = ['POSITION_PRECISION', 'PROFILED_POSITIONS'];
 
 type JournaledItem = ChangedItem & { fieldChange: CallForApplicationsFieldChange };
 
@@ -119,11 +135,10 @@ function changedItemsOf(
       field: CallForApplicationsField;
       fieldChange: CallForApplicationsFieldChange;
     }[];
-    changedPositions: readonly {
+    changedPositions: readonly (Pick<TargetPosition, 'chamber' | 'position' | 'profiled'> & {
       field: CallForApplicationsField;
       fieldChange: CallForApplicationsFieldChange;
-      position: CourtOfCassationPosition;
-    }[];
+    })[];
   },
 ): ChangedItems {
   // an adaptation of the guidelines journals courts or positions after the type of its call
@@ -137,14 +152,13 @@ function changedItemsOf(
       kind: 'COURT' as const,
       label: targetCourtOf(court).label,
     })),
-    ...COURT_OF_CASSATION_POSITIONS.flatMap((position) =>
-      change.changedPositions
-        .filter((changed) => changed.field === field && changed.position === position)
-        .map(({ fieldChange }) => ({
-          fieldChange,
-          kind: 'POSITION' as const,
-          label: targetPositionOf(position).label,
-        })),
+    ...sortedTargetPositions(change.changedPositions.filter((changed) => changed.field === field)).map(
+      (line) => ({
+        fieldChange: line.fieldChange,
+        kind: 'POSITION' as const,
+        // the field already says the post is profiled
+        label: PROFILED_FIELDS.includes(field) ? postTitleOf(line) : targetPositionLabelOf(line),
+      }),
     ),
   ]);
 }
@@ -165,23 +179,14 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
       status: documentStatusOf(row.status, row.document, attachments),
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
-    guidelinesAdaptedPositions: sortedByHierarchy(
-      row.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(({ position }) => position),
-    ),
     // a withdrawn one included
     hasApplications: _count.applications > 0,
-    profiledPositions: sortedByHierarchy(
-      row.targetPositions.filter(({ profiled }) => profiled).map(({ position }) => position),
-    ).map((position) => ({
-      position,
-      precision: row.targetPositions.find((target) => target.position === position)?.precision ?? null,
-    })),
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
     targetCourts: courts.map(targetCourtOf),
     targetCourtTypes: TARGET_COURT_TYPES.filter((type) =>
       row.targetCourtTypes.some((target) => target.type === type),
     ),
-    targetPositions: sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
+    targetPositions: sortedTargetPositions(row.targetPositions),
   };
 }
 
@@ -225,7 +230,6 @@ export function callDtoOf(command: {
     },
     documentMetadataRequired: documentMetadataRequired(call),
     guidelinesAdaptations: call.guidelinesAdaptations,
-    guidelinesAdaptedPositions: call.guidelinesAdaptedPositions.map(targetPositionOf),
     history: command.changes.map((change) => ({
       action: change.action,
       at: change.at.toISOString(),
@@ -247,11 +251,6 @@ export function callDtoOf(command: {
     })),
     id: call.id,
     lastUpdate: lastUpdate && { at: lastUpdate.at.toISOString(), by: writerOf(lastUpdate.author) },
-    profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
-      position: targetPositionOf(position),
-      precision,
-      precisionLabel: positionPrecisionLabelOf(position),
-    })),
     published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: call.publishedOn?.toJson() ?? null,
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),
@@ -259,7 +258,17 @@ export function callDtoOf(command: {
     targetCourts: call.targetCourts,
     targetCourtTypes: call.targetCourtTypes.map(generalCallHeadOf),
     targetLabel: targetLabelOf(call),
-    targetPositions: call.targetPositions.map(targetPositionOf),
+    targetPositions: call.targetPositions.map((line) => ({
+      adaptsGuidelines: line.adaptsGuidelines,
+      chamber: line.chamber && courtOfCassationChamberOf(line.chamber),
+      id: line.id,
+      label: targetPositionLabelOf(line),
+      position: targetPositionOf(line.position),
+      precision: line.precision,
+      precisionLabel: line.profiled ? positionPrecisionLabelOf(line, call.targetPositions) : null,
+      profiled: line.profiled,
+      title: postTitleOf(line),
+    })),
     type: callForApplicationsTypeOf(call.type),
     typeChangeRefusal: typeChangeRefusalOf(call),
     typeInSentence: callForApplicationsTypeInSentenceOf(call.type),

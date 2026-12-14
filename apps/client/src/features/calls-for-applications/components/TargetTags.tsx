@@ -10,7 +10,15 @@ import type { CallForApplications } from '@queries/calls-for-applications.querie
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
 import { ProfiledBadge, ProfiledPositionBadge } from './ProfiledPositionBadge';
 
-type Target = { badge: ReactNode; id: string; label: string; shortLabel?: string };
+type Target = {
+  badge: ReactNode;
+  id: string;
+  /** the full name the lists read: "Conseiller (profilé)" */
+  label: string;
+  shortLabel?: string;
+  /** what the tag shows beside its badges: "Conseiller" */
+  title?: string;
+};
 
 export function targetsShownOf(call: Pick<CallForApplications, 'targetCourts'>): number {
   return call.targetCourts.length > 0 ? 10 : 5;
@@ -20,35 +28,27 @@ export function targetsShownOf(call: Pick<CallForApplications, 'targetCourts'>):
 export function callTargetsOf(
   call: Pick<
     CallForApplications,
-    | 'guidelinesAdaptations'
-    | 'guidelinesAdaptedPositions'
-    | 'profiledPositions'
-    | 'targetCourts'
-    | 'targetLabel'
-    | 'targetPositions'
+    'guidelinesAdaptations' | 'targetCourts' | 'targetLabel' | 'targetPositions'
   >,
   options: { precisionsInBadges: boolean },
 ): Target[] {
   if (call.targetPositions.length > 0)
-    return call.targetPositions.map(({ id, label }) => {
-      const profiled = call.profiledPositions.find(({ position }) => position.id === id);
-      const adapted = call.guidelinesAdaptedPositions.some((position) => position.id === id);
-      return {
-        badge: (adapted || profiled) && (
-          <>
-            {adapted && <GuidelinesAdaptationBadge />}
-            {profiled &&
-              (options.precisionsInBadges ? (
-                <ProfiledPositionBadge precision={profiled.precision} />
-              ) : (
-                <ProfiledBadge />
-              ))}
-          </>
-        ),
-        id,
-        label,
-      };
-    });
+    return call.targetPositions.map(({ adaptsGuidelines, id, label, precision, profiled, title }) => ({
+      badge: (adaptsGuidelines || profiled) && (
+        <>
+          {adaptsGuidelines && <GuidelinesAdaptationBadge />}
+          {profiled &&
+            (options.precisionsInBadges ? (
+              <ProfiledPositionBadge precision={precision} />
+            ) : (
+              <ProfiledBadge />
+            ))}
+        </>
+      ),
+      id,
+      label,
+      title,
+    }));
   if (call.targetCourts.length > 0)
     return call.targetCourts.map(({ id, label, shortLabel }) => ({
       badge: call.guidelinesAdaptations.some((adaptation) => adaptation.id === id) && (
@@ -62,7 +62,8 @@ export function callTargetsOf(
 }
 
 function TargetLabel(props: { target: Target }) {
-  const { label, shortLabel } = props.target;
+  const { label, shortLabel, title } = props.target;
+  if (title) return title;
   return shortLabel ? (
     <>
       <span aria-hidden>{shortLabel}</span>

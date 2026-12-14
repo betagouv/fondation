@@ -20,6 +20,7 @@ import { CreateCallForApplicationsButton } from './CreateCallForApplicationsButt
 type ListedCall = ListedCallsForApplicationsDto['items'][number];
 type HistoryEntry = ListedCall['history'][number];
 type Change = HistoryEntry['changes'][number];
+type TargetPost = ListedCall['targetPositions'][number];
 
 const ME = { id: STORY_USERS.sg.id, name: 'Sophie BERNARD' };
 const HELENE = { id: 'user-2', name: 'Hélène GARNIER' };
@@ -98,9 +99,7 @@ function call(
     | 'changeNeedsConfirmation'
     | 'comment'
     | 'guidelinesAdaptations'
-    | 'guidelinesAdaptedPositions'
     | 'lastUpdate'
-    | 'profiledPositions'
     | 'targetCourts'
     | 'targetCourtTypes'
     | 'targetLabel'
@@ -116,9 +115,7 @@ function call(
         | 'changeNeedsConfirmation'
         | 'comment'
         | 'guidelinesAdaptations'
-        | 'guidelinesAdaptedPositions'
         | 'lastUpdate'
-        | 'profiledPositions'
         | 'targetCourts'
         | 'targetCourtTypes'
         | 'targetLabel'
@@ -134,9 +131,7 @@ function call(
     changeNeedsConfirmation: false,
     comment: null,
     guidelinesAdaptations: [],
-    guidelinesAdaptedPositions: [],
     lastUpdate: null,
-    profiledPositions: [],
     targetCourts: [],
     targetCourtTypes: [
       { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
@@ -148,6 +143,20 @@ function call(
     typeChangeRefusal: null,
     typeInSentence: 'général',
     ...listed,
+  };
+}
+
+/** a post of the Cour de cassation the call targets: neither profiled nor adapted by default */
+function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>): TargetPost {
+  return {
+    adaptsGuidelines: false,
+    chamber: null,
+    label: target.position.label,
+    precision: null,
+    precisionLabel: null,
+    profiled: false,
+    title: target.position.label,
+    ...target,
   };
 }
 
@@ -184,23 +193,30 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       ],
       id: 'call-ccass',
       lastUpdate: { at: '2026-11-25T10:00:00.000Z', by: ME },
-      profiledPositions: [
-        {
-          position: { id: 'COUNSELLOR', label: 'Conseiller' },
-          precision:
-            'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
-          precisionLabel: 'Précision du poste profilé de conseiller',
-        },
-      ],
       published: null,
       publishedOn: { day: 5, month: 1, year: 2027 },
       guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
-      targetLabel: 'Premier président, Président de chambre et Conseiller',
+      targetLabel: 'Premier président, Président de la chambre sociale, Conseiller et Conseiller (profilé)',
       targetPositions: [
-        { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
-        { id: 'COUNSELLOR', label: 'Conseiller' },
+        post({ id: 'post-1', position: { id: 'FIRST_PRESIDENT', label: 'Premier président' } }),
+        post({
+          chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+          id: 'post-2',
+          label: 'Président de la chambre sociale',
+          position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+          title: 'Président de la chambre sociale',
+        }),
+        post({ id: 'post-3', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
+        post({
+          id: 'post-4',
+          label: 'Conseiller (profilé)',
+          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          precision:
+            'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
+          precisionLabel: 'Précision du poste profilé de conseiller',
+          profiled: true,
+        }),
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
       typeInSentence: 'de la Cour de cassation',
@@ -224,7 +240,6 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       },
       documentMetadataRequired: true,
       guidelinesAdaptations: [COURTS['TJ  AUCH']],
-      guidelinesAdaptedPositions: [],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
           changed(ADDED, "le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion"),
@@ -413,7 +428,9 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
       targetLabel: 'Conseiller référendaire',
-      targetPositions: [{ id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' }],
+      targetPositions: [
+        post({ id: 'post-5', position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' } }),
+      ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
       typeInSentence: 'de la Cour de cassation',
     }),
@@ -428,12 +445,6 @@ const FORM: FoundCallForApplicationsFormDto = {
     { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
-  profilablePositions: [
-    { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
-    { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
-    { id: 'COUNSELLOR', label: 'Conseiller' },
-    { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
-  ],
   targetCourtTypes: [
     {
       courts: [COURTS['CA  AGEN'], COURTS['CA  LYON']],
@@ -455,12 +466,111 @@ const FORM: FoundCallForApplicationsFormDto = {
     },
   ],
   targetPositions: [
-    { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-    { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
-    { id: 'COUNSELLOR', label: 'Conseiller' },
-    { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
-    { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
-    { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+    {
+      chamber: null,
+      label: 'Premier président',
+      position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+      label: 'Président de la première chambre civile',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
+      label: 'Président de la deuxième chambre civile',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
+      label: 'Président de la troisième chambre civile',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
+      label: 'Président de la chambre commerciale, financière et économique',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+      label: 'Président de la chambre sociale',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
+      label: 'Président de la chambre criminelle',
+      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: null,
+      label: 'Conseiller',
+      position: { id: 'COUNSELLOR', label: 'Conseiller' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: null,
+      label: 'Conseiller (profilé)',
+      position: { id: 'COUNSELLOR', label: 'Conseiller' },
+      profiled: true,
+      repeatable: true,
+    },
+    {
+      chamber: null,
+      label: 'Conseiller référendaire',
+      position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: null,
+      label: 'Conseiller référendaire (profilé)',
+      position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      profiled: true,
+      repeatable: true,
+    },
+    {
+      chamber: null,
+      label: 'Auditeur 2e grade',
+      position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: null,
+      label: 'Auditeur 2e grade (profilé)',
+      position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      profiled: true,
+      repeatable: true,
+    },
+    {
+      chamber: null,
+      label: 'Auditeur 1er grade',
+      position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      profiled: false,
+      repeatable: false,
+    },
+    {
+      chamber: null,
+      label: 'Auditeur 1er grade (profilé)',
+      position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      profiled: true,
+      repeatable: true,
+    },
   ],
   types: [
     {

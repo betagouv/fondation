@@ -13,12 +13,10 @@ import {
   indentedHtml as html,
   SafeHtml,
 } from '../../../docs/shared/infrastructure/services/renderers/safe-html';
-import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 import type { GenderEnum } from '../../../shared/gender.enum';
 import type {
   CallForApplicationsType,
   LolfiCourt,
-  ProfiledPosition,
   TargetCourtType,
 } from '../../domain/call-for-applications';
 import type { CallForApplicationsSignatory } from '../../domain/call-for-applications-document';
@@ -30,6 +28,7 @@ import {
   targetPostsOf,
 } from '../../domain/call-for-applications-posts';
 import { type Recipient, recipientLinesOf } from '../../domain/call-for-applications-recipients';
+import type { TargetPosition } from '../../domain/target-position';
 
 type Holder = { displayTitle: string | null; firstName: string; gender: GenderEnum; lastName: string };
 
@@ -42,16 +41,14 @@ type Context = {
   date: DateOnly;
   deadline: DateOnly;
   guidelinesAdaptations: readonly Court[];
-  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   /** the deputy names the president they replace: null while no one holds the title */
   presidentGender: GenderEnum | null;
-  profiledPositions: readonly ProfiledPosition[];
   recipients: readonly Recipient[];
   /** null while no one holds the title */
   signatory: Signatory;
   targetCourts: readonly Court[];
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly Omit<TargetPosition, 'id'>[];
   title: string;
 };
 
@@ -259,10 +256,11 @@ function specificContent(ctx: Context): SafeHtml {
 
 /** the template of a profiled call drops the vacancy for every post of the call: profiled or not */
 function courtOfCassationContent(ctx: Context): SafeHtml {
-  const posts = courtOfCassationPostsOf(ctx.targetPositions, ctx.profiledPositions);
+  const posts = courtOfCassationPostsOf(ctx.targetPositions);
   const several = ctx.targetPositions.length > 1;
+  const adaptedPositions = ctx.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines);
   // both grades of auditor make one post but two movements
-  const adapted = ctx.guidelinesAdaptedPositions.length > 1;
+  const adapted = adaptedPositions.length > 1;
   const vacancy = several
     ? ', postes susceptibles de devenir vacants'
     : ', poste susceptible de devenir vacant';
@@ -277,10 +275,10 @@ function courtOfCassationContent(ctx: Context): SafeHtml {
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
       prochainement établir ${several ? 'des propositions' : 'une proposition'} de nomination
       ${several ? 'aux fonctions' : 'à la fonction'} ${postsInSentence(posts)} à la Cour de
-      cassation${ctx.profiledPositions.length > 0 ? '' : vacancy}.
+      cassation${ctx.targetPositions.some(({ profiled }) => profiled) ? '' : vacancy}.
     </p>
     ${guidelinesAdaptation(
-      courtOfCassationPostsOf(ctx.guidelinesAdaptedPositions, ctx.profiledPositions),
+      courtOfCassationPostsOf(adaptedPositions),
       { movements: adapted, posts: adapted },
       ' à la Cour de cassation',
     )}

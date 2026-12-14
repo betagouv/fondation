@@ -1,4 +1,5 @@
 import { DateOnly } from '../../../utils/date-only';
+import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
 
 import {
   CALL_WITH_APPLICATIONS_KEPT,
@@ -27,6 +28,7 @@ import {
   MissingTargetPosition,
   OnlineCallPostponed,
   positionPrecisionLabelOf,
+  PrecisionRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
   PUBLISHED_CALL_KEPT,
@@ -49,14 +51,15 @@ import {
   ValidatedDocumentLocked,
   type CallForApplicationsStatus,
   type KnownCourt,
+  ChamberRequired,
+  TargetPositionRepeated,
 } from './call-for-applications';
+import type { RequestedTargetPosition, TargetPosition } from './target-position';
 
 const metadata = {
   comment: null,
   deadline: null,
   guidelinesAdaptations: [],
-  guidelinesAdaptedPositions: [],
-  profiledPositions: [],
   publishedOn: null,
   targetCourts: [],
   targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
@@ -64,6 +67,19 @@ const metadata = {
   type: 'GENERAL',
 } as const;
 const TODAY = new DateOnly(2026, 11, 23);
+
+/** a post of the Cour de cassation named by its position unless told otherwise: a form sends it back as the call has it */
+function post(position: CourtOfCassationPosition, props: Partial<TargetPosition> = {}): TargetPosition {
+  return {
+    adaptsGuidelines: false,
+    chamber: null,
+    id: position,
+    position,
+    precision: null,
+    profiled: false,
+    ...props,
+  };
+}
 const NO_KNOWN_COURT = { knownCourts: new Map<string, KnownCourt>() };
 /** the referential as the finder serves it: a removed court stays known but no longer targetable */
 const KNOWN_COURTS = new Map<string, KnownCourt>([
@@ -168,7 +184,6 @@ describe('CallForApplications', () => {
           changed,
           { added: [], removed: [] },
           [],
-          { added: [], removed: [] },
           false,
         ),
       ]);
@@ -282,7 +297,7 @@ describe('CallForApplications', () => {
     });
 
     describe('its type', () => {
-      const toCourOfCassation = { targetPositions: ['COUNSELLOR'], type: 'CCASS' } as const;
+      const toCourOfCassation = { targetPositions: [post('COUNSELLOR')], type: 'CCASS' } as const;
 
       it.each([
         ['a published call', 'PUBLISHED', false],
@@ -490,7 +505,7 @@ describe('CallForApplications', () => {
         ...metadata,
         ...dates,
         actor: AGENT,
-        targetPositions: ['COUNSELLOR'],
+        targetPositions: [post('COUNSELLOR')],
         today: TODAY,
         type: 'CCASS',
       });
@@ -532,18 +547,18 @@ describe('CallForApplications', () => {
 
   describe('guidelinesAdaptationCheckRequired', () => {
     it.each([
-      { adaptations: [], positions: [], reminds: false, type: 'GENERAL' },
-      { adaptations: [], positions: [], reminds: true, type: 'SPECIFIC' },
-      { adaptations: ['TJ  AUCH'], positions: [], reminds: false, type: 'SPECIFIC' },
-      { adaptations: [], positions: [], reminds: true, type: 'CCASS' },
-      { adaptations: [], positions: ['COUNSELLOR'], reminds: false, type: 'CCASS' },
+      { adaptations: [], adapts: false, reminds: false, type: 'GENERAL' },
+      { adaptations: [], adapts: false, reminds: true, type: 'SPECIFIC' },
+      { adaptations: ['TJ  AUCH'], adapts: false, reminds: false, type: 'SPECIFIC' },
+      { adaptations: [], adapts: false, reminds: true, type: 'CCASS' },
+      { adaptations: [], adapts: true, reminds: false, type: 'CCASS' },
     ] as const)(
-      'reminds a $type call adapting $adaptations and $positions: $reminds',
-      ({ adaptations, positions, reminds, type }) => {
+      'reminds a $type call adapting $adaptations and a post adapting: $adapts => $reminds',
+      ({ adaptations, adapts, reminds, type }) => {
         expect(
           guidelinesAdaptationCheckRequired({
             guidelinesAdaptations: adaptations,
-            guidelinesAdaptedPositions: positions,
+            targetPositions: [post('COUNSELLOR', { adaptsGuidelines: adapts })],
             type,
           }),
         ).toBe(reminds);
@@ -707,127 +722,285 @@ describe('CallForApplications', () => {
       targetCourtTypes: [],
       type: 'CCASS',
     } as const;
+    const savedWith = (targetPositions: readonly TargetPosition[]) =>
+      CallForApplications.from({
+        document: null,
+        ...ccass,
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+        targetPositions,
+      });
+    const updating = (targetPositions: readonly RequestedTargetPosition[]) => ({
+      ...NO_KNOWN_COURT,
+      ...ccass,
+      actor: AGENT,
+      targetPositions,
+      today: TODAY,
+    });
 
-    it('refuses a call that targets no position', () => {
+    it('refuses a call that targets no post', () => {
       expect(() => CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions: [] })).toThrow(
         MissingTargetPosition,
       );
     });
 
-    it('keeps each position once, in the order of the hierarchy', () => {
+    it('sorts the posts by the hierarchy then the chambers with the post not profiled before the profiled ones', () => {
       const call = CallForApplications.create({
         ...NO_KNOWN_COURT,
         ...ccass,
-        targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT', 'COUNSELLOR'],
-      });
-
-      expect(call.messages).toMatchObject([
-        { metadata: { targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'] } },
-      ]);
-    });
-
-    it('notes nothing when the positions read come back in another order', () => {
-      const call = CallForApplications.from({
-        document: null,
-        ...ccass,
-        hasApplications: false,
-        id: 'call',
-        status: 'UNPUBLISHED',
-        targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
-      });
-
-      call.update({
-        ...NO_KNOWN_COURT,
-        ...ccass,
-        actor: AGENT,
-        targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'],
-        today: TODAY,
-      });
-
-      expect(call.messages).toEqual([]);
-    });
-
-    it('names the positions an update changed', () => {
-      const call = CallForApplications.from({
-        document: null,
-        ...ccass,
-        hasApplications: false,
-        id: 'call',
-        status: 'UNPUBLISHED',
-        targetPositions: ['COUNSELLOR'],
-      });
-
-      call.update({
-        ...NO_KNOWN_COURT,
-        ...ccass,
-        actor: AGENT,
-        targetPositions: ['COUNSELLOR', 'CHAMBER_PRESIDENT'],
-        today: TODAY,
-      });
-
-      expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
-    });
-
-    it('keeps an adaptation of the guidelines only for a position the call targets', () => {
-      const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
-        ...ccass,
-        guidelinesAdaptedPositions: ['AUDITOR_SECOND_GRADE', 'COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
-        targetPositions: ['AUDITOR_FIRST_GRADE', 'AUDITOR_SECOND_GRADE'],
-      });
-
-      expect(call.messages).toMatchObject([
-        { metadata: { guidelinesAdaptedPositions: ['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'] } },
-      ]);
-    });
-
-    it('carries the positions added to the adaptation and removed from it for the journal', () => {
-      const call = CallForApplications.from({
-        document: null,
-        ...ccass,
-        guidelinesAdaptedPositions: ['COUNSELLOR'],
-        hasApplications: false,
-        id: 'call',
-        status: 'UNPUBLISHED',
-        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
-      });
-
-      call.update({
-        ...NO_KNOWN_COURT,
-        ...ccass,
-        actor: AGENT,
-        guidelinesAdaptedPositions: ['AUDITOR_FIRST_GRADE'],
-        targetPositions: ['COUNSELLOR', 'AUDITOR_FIRST_GRADE'],
-        today: TODAY,
+        targetPositions: [
+          post('COUNSELLOR', { profiled: true }),
+          post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+          post('COUNSELLOR'),
+          post('CHAMBER_PRESIDENT', { chamber: 'FIRST_CIVIL' }),
+          post('FIRST_PRESIDENT'),
+        ],
       });
 
       expect(call.messages).toMatchObject([
         {
-          adaptedPositions: { added: ['AUDITOR_FIRST_GRADE'], removed: ['COUNSELLOR'] },
+          metadata: {
+            targetPositions: [
+              { position: 'FIRST_PRESIDENT' },
+              { chamber: 'FIRST_CIVIL', position: 'CHAMBER_PRESIDENT' },
+              { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
+              { position: 'COUNSELLOR', profiled: false },
+              { position: 'COUNSELLOR', profiled: true },
+            ],
+          },
+        },
+      ]);
+    });
+
+    it.each([
+      ['the first president', [post('FIRST_PRESIDENT'), post('FIRST_PRESIDENT', { id: 'other' })]],
+      [
+        'the president of a chamber',
+        [
+          post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+          post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL', id: 'other' }),
+        ],
+      ],
+      ['a post not profiled', [post('COUNSELLOR'), post('COUNSELLOR', { id: 'other' })]],
+    ])('refuses %s twice', (_, targetPositions) => {
+      expect(() => CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions })).toThrow(
+        TargetPositionRepeated,
+      );
+    });
+
+    it('refuses two profiled posts of a position with the same precision whatever its case and its spaces', () => {
+      expect(() =>
+        CallForApplications.create({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          targetPositions: [
+            post('AUDITOR_FIRST_GRADE', { precision: 'Affecté au SDER', profiled: true }),
+            post('AUDITOR_FIRST_GRADE', { id: 'other', precision: ' affecté au SDER ', profiled: true }),
+          ],
+        }),
+      ).toThrow(PrecisionRepeated);
+    });
+
+    it.each([
+      [
+        'two profiled posts of a position still without a precision',
+        [post('COUNSELLOR', { profiled: true }), post('COUNSELLOR', { id: 'other', profiled: true })],
+      ],
+      [
+        'a precision shared by two positions',
+        [
+          post('AUDITOR_FIRST_GRADE', { precision: 'affecté au SDER', profiled: true }),
+          post('AUDITOR_SECOND_GRADE', { precision: 'affecté au SDER', profiled: true }),
+        ],
+      ],
+    ])('accepts %s', (_, targetPositions) => {
+      expect(() =>
+        CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions }),
+      ).not.toThrow();
+    });
+
+    it('targets several profiled posts of a position beside its post not profiled', () => {
+      const call = CallForApplications.create({
+        ...NO_KNOWN_COURT,
+        ...ccass,
+        targetPositions: [
+          post('COUNSELLOR'),
+          post('COUNSELLOR', { id: 'sri', precision: 'SRI', profiled: true }),
+          post('COUNSELLOR', { id: 'scd', precision: 'SCD', profiled: true }),
+        ],
+      });
+
+      expect(call.messages).toMatchObject([
+        {
+          metadata: {
+            targetPositions: [
+              { profiled: false },
+              { precision: 'SRI', profiled: true },
+              { precision: 'SCD', profiled: true },
+            ],
+          },
+        },
+      ]);
+    });
+
+    it('refuses a chamber president without a chamber', () => {
+      expect(() =>
+        CallForApplications.create({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          targetPositions: [post('CHAMBER_PRESIDENT')],
+        }),
+      ).toThrow(ChamberRequired);
+    });
+
+    it('drops the chamber of another position and the precision of a post not profiled', () => {
+      const call = CallForApplications.create({
+        ...NO_KNOWN_COURT,
+        ...ccass,
+        targetPositions: [post('COUNSELLOR', { chamber: 'SOCIAL', precision: 'SRI' })],
+      });
+
+      expect(call.messages).toMatchObject([
+        { metadata: { targetPositions: [{ chamber: null, precision: null }] } },
+      ]);
+    });
+
+    it('notes nothing when the posts read come back in another order', () => {
+      const call = savedWith([post('COUNSELLOR'), post('FIRST_PRESIDENT')]);
+
+      call.update(updating([post('FIRST_PRESIDENT'), post('COUNSELLOR')]));
+
+      expect(call.messages).toEqual([]);
+    });
+
+    it('names the period before the posts as the form does', () => {
+      const call = savedWith([post('COUNSELLOR')]);
+
+      call.update({
+        ...updating([post('COUNSELLOR'), post('FIRST_PRESIDENT')]),
+        publishedOn: new DateOnly(2026, 12, 1),
+      });
+
+      expect(call.messages).toMatchObject([
+        { fields: [{ field: 'PUBLISHED_ON' }, { field: 'TARGET_POSITIONS' }] },
+      ]);
+    });
+
+    it('names the posts an update changed', () => {
+      const call = savedWith([post('COUNSELLOR')]);
+
+      call.update(updating([post('COUNSELLOR'), post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })]));
+
+      expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
+    });
+
+    describe('the id of a post its applications name', () => {
+      it('stays while the post changes only its precision or its adaptation', () => {
+        const call = savedWith([post('COUNSELLOR', { precision: 'SRI', profiled: true })]);
+
+        call.update(
+          updating([post('COUNSELLOR', { adaptsGuidelines: true, precision: 'SCD', profiled: true })]),
+        );
+
+        expect(call.messages).toMatchObject([
+          { metadata: { targetPositions: [{ id: 'COUNSELLOR' }] }, positions: { added: [], removed: [] } },
+        ]);
+      });
+
+      it.each([
+        ['another chamber', post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }), { chamber: 'CRIMINAL' }],
+        ['profiled', post('COUNSELLOR'), { profiled: true }],
+        ['no longer profiled', post('COUNSELLOR', { profiled: true }), { profiled: false }],
+      ] as const)('changes once the post becomes %s: it is another post', (_, before, change) => {
+        const call = savedWith([before]);
+
+        call.update(updating([{ ...before, ...change }]));
+
+        const [updated] = call.messages as [CallForApplicationsUpdated];
+        expect(updated.metadata.targetPositions[0]!.id).not.toBe(before.id);
+        expect(updated.positions).toMatchObject({ added: [change], removed: [{ id: before.id }] });
+      });
+
+      it('comes back to a post not profiled the form removed then added again without it', () => {
+        const call = savedWith([post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })]);
+
+        call.update(
+          updating([
+            { ...post('CHAMBER_PRESIDENT', { adaptsGuidelines: true, chamber: 'SOCIAL' }), id: null },
+          ]),
+        );
+
+        expect(call.messages).toMatchObject([
+          {
+            metadata: { targetPositions: [{ id: 'CHAMBER_PRESIDENT' }] },
+            positions: { added: [], removed: [] },
+          },
+        ]);
+      });
+
+      it('changes for a profiled post the form removed then added again without it', () => {
+        const before = post('COUNSELLOR', { precision: 'SRI', profiled: true });
+        const call = savedWith([before]);
+
+        call.update(updating([{ ...before, id: null, precision: 'SCD' }]));
+
+        const [updated] = call.messages as [CallForApplicationsUpdated];
+        expect(updated.metadata.targetPositions[0]!.id).not.toBe(before.id);
+        expect(updated.positions).toMatchObject({
+          added: [{ precision: 'SCD' }],
+          removed: [{ id: before.id }],
+        });
+      });
+
+      it('is given once when the form sends it twice', () => {
+        const call = savedWith([post('COUNSELLOR', { profiled: true })]);
+
+        call.update(
+          updating([
+            post('COUNSELLOR', { precision: 'SRI', profiled: true }),
+            post('COUNSELLOR', { precision: 'SCD', profiled: true }),
+          ]),
+        );
+
+        const [updated] = call.messages as [CallForApplicationsUpdated];
+        expect(new Set(updated.metadata.targetPositions.map(({ id }) => id)).size).toBe(2);
+      });
+    });
+
+    it('carries the posts added to the adaptation and removed from it for the journal', () => {
+      const call = savedWith([post('COUNSELLOR', { adaptsGuidelines: true }), post('AUDITOR_FIRST_GRADE')]);
+
+      call.update(updating([post('COUNSELLOR'), post('AUDITOR_FIRST_GRADE', { adaptsGuidelines: true })]));
+
+      expect(call.messages).toMatchObject([
+        {
+          adaptedPositions: {
+            added: [{ position: 'AUDITOR_FIRST_GRADE' }],
+            removed: [{ position: 'COUNSELLOR' }],
+          },
           fields: [{ change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' }],
         },
       ]);
     });
 
-    describe('a profiled position', () => {
+    describe('a profiled post', () => {
       const SRI = 'chargé de mission à la première présidence, chef du service des relations internationales';
 
-      it('keeps the targeted profiled positions with their precision without the surrounding spaces', () => {
+      it('keeps its precision without the surrounding spaces', () => {
         const call = CallForApplications.create({
           ...NO_KNOWN_COURT,
           ...ccass,
-          profiledPositions: [
-            { position: 'REFERENDARY_COUNSELLOR', precision: '  ' },
-            { position: 'AUDITOR_FIRST_GRADE', precision: ` ${SRI} ` },
-            { position: 'COUNSELLOR', precision: 'no longer targeted' },
+          targetPositions: [
+            post('REFERENDARY_COUNSELLOR', { precision: '  ', profiled: true }),
+            post('AUDITOR_FIRST_GRADE', { precision: ` ${SRI} `, profiled: true }),
           ],
-          targetPositions: ['AUDITOR_FIRST_GRADE', 'REFERENDARY_COUNSELLOR'],
         });
 
         expect(call.messages).toMatchObject([
           {
             metadata: {
-              profiledPositions: [
+              targetPositions: [
                 { position: 'REFERENDARY_COUNSELLOR', precision: null },
                 { position: 'AUDITOR_FIRST_GRADE', precision: SRI },
               ],
@@ -838,67 +1011,48 @@ describe('CallForApplications', () => {
 
       describe('with a document that prints the precisions', () => {
         const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
-        const printed = () =>
+        const SAVED = [
+          post('COUNSELLOR', { precision: SRI, profiled: true }),
+          post('REFERENDARY_COUNSELLOR'),
+        ];
+        const printed = (isEdited = false) =>
           CallForApplications.from({
             ...ccass,
             ...dates,
-            document: { isEdited: false, status: 'DRAFT' },
+            document: { isEdited, status: 'DRAFT' },
             hasApplications: false,
             id: 'call',
-            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
             status: 'UNPUBLISHED',
-            targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
+            targetPositions: SAVED,
           });
         const profiling = (counsellor: string | null, referendary: string | null) => ({
-          ...NO_KNOWN_COURT,
-          ...ccass,
+          ...updating([
+            post('COUNSELLOR', { precision: counsellor, profiled: true }),
+            post('REFERENDARY_COUNSELLOR', { precision: referendary, profiled: true }),
+          ]),
           ...dates,
-          actor: AGENT,
-          profiledPositions: [
-            { position: 'COUNSELLOR' as const, precision: counsellor },
-            { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
-          ],
-          targetPositions: ['COUNSELLOR' as const, 'REFERENDARY_COUNSELLOR' as const],
-          today: TODAY,
         });
 
         it.each([
-          ['a position newly profiled without its precision', SRI, null],
+          ['a post newly profiled without its precision', SRI, null],
           ['an emptied precision', ' ', SRI],
         ])('refuses %s', (_, counsellor, referendary) => {
           expect(() => printed().update(profiling(counsellor, referendary))).toThrow(PrecisionRequired);
         });
 
-        it('profiles a new position with its precision', () => {
+        it('profiles a new post with its precision', () => {
           expect(() => printed().update(profiling(SRI, SRI))).not.toThrow();
         });
 
         it.each([
-          [
-            'a position',
-            { targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR', 'AUDITOR_FIRST_GRADE'] },
-          ],
-          ['a profiled position', { profiledPositions: [] }],
-          ['a precision', { profiledPositions: [{ position: 'COUNSELLOR', precision: 'Autre précision' }] }],
-          ['an adapted position', { guidelinesAdaptedPositions: ['COUNSELLOR'] }],
-        ] as const)('outdates a text edited by hand once %s changes', (_, changed) => {
-          const call = CallForApplications.from({
-            ...ccass,
-            ...dates,
-            document: { isEdited: true, status: 'DRAFT' },
-            hasApplications: false,
-            id: 'call',
-            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
-            status: 'UNPUBLISHED',
-            targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
-          });
+          ['a post', [...SAVED, post('AUDITOR_FIRST_GRADE')]],
+          ['a profiled post', [post('COUNSELLOR'), SAVED[1]!]],
+          ['a precision', [{ ...SAVED[0]!, precision: 'Autre précision' }, SAVED[1]!]],
+          ['an adapted post', [{ ...SAVED[0]!, adaptsGuidelines: true }, SAVED[1]!]],
+        ] as const)('outdates a text edited by hand once %s changes', (_, targetPositions) => {
+          const call = printed(true);
 
-          call.update({
-            ...profiling(SRI, null),
-            profiledPositions: [{ position: 'COUNSELLOR', precision: SRI }],
-            ...changed,
-            today: TODAY,
-          });
+          call.update({ ...updating(targetPositions), ...dates });
 
           expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
         });
@@ -909,40 +1063,35 @@ describe('CallForApplications', () => {
           CallForApplications.create({
             ...NO_KNOWN_COURT,
             ...ccass,
-            profiledPositions: [{ position: 'CHAMBER_PRESIDENT', precision: null }],
-            targetPositions: ['CHAMBER_PRESIDENT'],
+            targetPositions: [post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL', profiled: true })],
           }),
         ).toThrow(UnprofilablePosition);
       });
 
-      it('notes the profiled positions an update added and removed with the precision typed while profiling', () => {
-        const call = CallForApplications.from({
-          document: null,
-          ...ccass,
-          hasApplications: false,
-          id: 'call',
-          profiledPositions: [{ position: 'COUNSELLOR', precision: null }],
-          status: 'UNPUBLISHED',
-          targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
-        });
+      it('notes a post profiled or no longer as another post with the precision typed while profiling', () => {
+        const call = savedWith([post('COUNSELLOR', { profiled: true }), post('REFERENDARY_COUNSELLOR')]);
 
-        call.update({
-          ...NO_KNOWN_COURT,
-          ...ccass,
-          actor: AGENT,
-          profiledPositions: [{ position: 'REFERENDARY_COUNSELLOR', precision: SRI }],
-          targetPositions: ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'],
-          today: TODAY,
-        });
+        call.update(
+          updating([post('COUNSELLOR'), post('REFERENDARY_COUNSELLOR', { precision: SRI, profiled: true })]),
+        );
 
         expect(call.messages).toMatchObject([
           {
             fields: [
-              { change: 'CHANGED', field: 'PROFILED_POSITIONS' },
+              { change: 'CHANGED', field: 'TARGET_POSITIONS' },
               { change: 'CHANGED', field: 'POSITION_PRECISION' },
             ],
-            precisions: [{ change: 'ADDED', position: 'REFERENDARY_COUNSELLOR' }],
-            profiled: { added: ['REFERENDARY_COUNSELLOR'], removed: ['COUNSELLOR'] },
+            positions: {
+              added: [
+                { position: 'COUNSELLOR', profiled: false },
+                { position: 'REFERENDARY_COUNSELLOR', profiled: true },
+              ],
+              removed: [
+                { position: 'COUNSELLOR', profiled: true },
+                { position: 'REFERENDARY_COUNSELLOR', profiled: false },
+              ],
+            },
+            precisions: [{ change: 'ADDED', line: { position: 'REFERENDARY_COUNSELLOR' } }],
           },
         ]);
       });
@@ -951,58 +1100,56 @@ describe('CallForApplications', () => {
         {
           after: [SRI, null],
           before: [null, null],
-          precisions: [{ change: 'ADDED', position: 'COUNSELLOR' }],
+          precisions: [{ change: 'ADDED', line: { position: 'COUNSELLOR' } }],
         },
         {
           after: [null, null],
           before: [SRI, null],
-          precisions: [{ change: 'REMOVED', position: 'COUNSELLOR' }],
+          precisions: [{ change: 'REMOVED', line: { position: 'COUNSELLOR' } }],
         },
         {
           after: ['affecté au service de documentation', null],
           before: [SRI, null],
-          precisions: [{ change: 'CHANGED', position: 'COUNSELLOR' }],
+          precisions: [{ change: 'CHANGED', line: { position: 'COUNSELLOR' } }],
         },
         {
           after: [SRI, null],
           before: [null, SRI],
           precisions: [
-            { change: 'ADDED', position: 'COUNSELLOR' },
-            { change: 'REMOVED', position: 'REFERENDARY_COUNSELLOR' },
+            { change: 'ADDED', line: { position: 'COUNSELLOR' } },
+            { change: 'REMOVED', line: { position: 'REFERENDARY_COUNSELLOR' } },
           ],
         },
       ] as const)(
-        'notes the precision of each position from $before to $after',
+        'notes the precision of each post from $before to $after',
         ({ after, before, precisions }) => {
           const profiledOf = ([counsellor, referendary]: readonly [string | null, string | null]) => [
-            { position: 'COUNSELLOR' as const, precision: counsellor },
-            { position: 'REFERENDARY_COUNSELLOR' as const, precision: referendary },
+            post('COUNSELLOR', { precision: counsellor, profiled: true }),
+            post('REFERENDARY_COUNSELLOR', { precision: referendary, profiled: true }),
           ];
-          const targetPositions = ['COUNSELLOR', 'REFERENDARY_COUNSELLOR'] as const;
-          const call = CallForApplications.from({
-            document: null,
-            ...ccass,
-            hasApplications: false,
-            id: 'call',
-            profiledPositions: profiledOf(before),
-            status: 'UNPUBLISHED',
-            targetPositions,
-          });
+          const call = savedWith(profiledOf(before));
 
-          call.update({
-            ...NO_KNOWN_COURT,
-            ...ccass,
-            actor: AGENT,
-            profiledPositions: profiledOf(after),
-            targetPositions,
-            today: TODAY,
-          });
+          call.update(updating(profiledOf(after)));
 
           expect(call.messages).toMatchObject([
             { fields: [{ change: 'CHANGED', field: 'POSITION_PRECISION' }], precisions },
           ]);
         },
       );
+
+      it('notes only the precision changed among two profiled posts of a position', () => {
+        const counsellors = (first: string) => [
+          post('COUNSELLOR', { id: 'counsellor-1', precision: first, profiled: true }),
+          post('COUNSELLOR', { id: 'counsellor-2', precision: SRI, profiled: true }),
+        ];
+        const call = savedWith(counsellors('affecté au service de documentation'));
+
+        call.update(updating(counsellors('chargé de mission')));
+
+        expect(call.messages).toMatchObject([
+          { precisions: [{ change: 'CHANGED', line: { id: 'counsellor-1' } }] },
+        ]);
+      });
     });
   });
 
@@ -1177,7 +1324,7 @@ describe('CallForApplications', () => {
         knownCourts: KNOWN_COURTS,
         targetCourts: ['CA  AGEN'],
         guidelinesAdaptations: ['CA  AGEN'],
-        targetPositions: ['COUNSELLOR'],
+        targetPositions: [post('COUNSELLOR')],
       });
 
       expect(call.messages).toMatchObject([
@@ -1217,7 +1364,7 @@ describe('CallForApplications', () => {
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
-        targetPositions: ['COUNSELLOR'],
+        targetPositions: [post('COUNSELLOR')],
         type: 'CCASS',
       });
 
@@ -1291,15 +1438,19 @@ describe('the changes of a list of courts', () => {
 });
 
 describe('targetLabelOf', () => {
-  it('lists the positions of a call for the Cour de cassation', () => {
+  it('lists the posts of a call for the Cour de cassation in their order', () => {
     expect(
       targetLabelOf({
         targetCourts: [],
         targetCourtTypes: [],
-        targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'],
+        targetPositions: [
+          post('COUNSELLOR', { profiled: true }),
+          post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+          post('FIRST_PRESIDENT'),
+        ],
         type: 'CCASS',
       }),
-    ).toBe('Premier président et Conseiller');
+    ).toBe('Premier président, Président de la chambre sociale et Conseiller (profilé)');
   });
 
   it.each([
@@ -1380,7 +1531,24 @@ describe('positionPrecisionLabelOf', () => {
     ['COUNSELLOR', 'Précision du poste profilé de conseiller'],
     ['AUDITOR_FIRST_GRADE', "Précision du poste profilé d'auditeur 1er grade"],
   ] as const)('names the precision of a profiled %s', (position, label) => {
-    expect(positionPrecisionLabelOf(position)).toBe(label);
+    const line = post(position, { profiled: true });
+
+    expect(positionPrecisionLabelOf(line, [line, post('REFERENDARY_COUNSELLOR', { profiled: true })])).toBe(
+      label,
+    );
+  });
+
+  it('numbers the profiled posts of a position in their order', () => {
+    const lines = [
+      post('COUNSELLOR'),
+      post('COUNSELLOR', { id: 'sri', profiled: true }),
+      post('COUNSELLOR', { id: 'scd', profiled: true }),
+    ];
+
+    expect(lines.slice(1).map((line) => positionPrecisionLabelOf(line, lines))).toEqual([
+      'Précision du poste profilé de conseiller n° 1',
+      'Précision du poste profilé de conseiller n° 2',
+    ]);
   });
 });
 
@@ -1451,12 +1619,27 @@ describe('the title of the page of a call', () => {
       "Président de tribunal supérieur d'appel et président de tribunal de première instance",
     ],
     [
-      { courts: [], targetCourtTypes: [], targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'], type: 'CCASS' },
+      {
+        courts: [],
+        targetCourtTypes: [],
+        targetPositions: [{ position: 'FIRST_PRESIDENT' }, { position: 'COUNSELLOR' }],
+        type: 'CCASS',
+      },
       'Premier président et conseiller',
     ],
     [
-      { courts: [], targetCourtTypes: [], targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'], type: 'CCASS' },
-      'Premier président et conseiller',
+      {
+        courts: [],
+        targetCourtTypes: [],
+        targetPositions: [
+          { position: 'COUNSELLOR' },
+          { position: 'CHAMBER_PRESIDENT' },
+          { position: 'CHAMBER_PRESIDENT' },
+          { position: 'COUNSELLOR' },
+        ],
+        type: 'CCASS',
+      },
+      'Président de chambre et conseiller',
     ],
   ] as const)('names the positions of %j as %j', (call, title) => {
     expect(callForApplicationsTitleOf(call)).toBe(title);

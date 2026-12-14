@@ -25,6 +25,7 @@ import {
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
 import { RECIPIENT_OFFICES } from '../domain/call-for-applications-recipients';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
+import { COURT_OF_CASSATION_CHAMBERS } from '../domain/court-of-cassation-chamber';
 
 export const callForApplicationsTypeSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_TYPES),
@@ -45,6 +46,30 @@ export const targetCourtTypeSchema = z.object({ id: z.enum(TARGET_COURT_TYPES), 
 /** a court or a position an update added to the targets of a call or removed from them */
 export const changedTargetSchema = z.object({ label: z.string() });
 export const targetPositionSchema = z.object({ id: z.enum(COURT_OF_CASSATION_POSITIONS), label: z.string() });
+export const courtOfCassationChamberSchema = z.object({
+  id: z.enum(COURT_OF_CASSATION_CHAMBERS),
+  label: z.string(),
+});
+/** a post of the Cour de cassation a call targets: several of a position differ by their chamber or their precision */
+export const targetPostSchema = z.object({
+  adaptsGuidelines: z.boolean(),
+  /** the chamber a chamber president heads (null for another position) */
+  chamber: courtOfCassationChamberSchema.nullable(),
+  /** what the applications to this post name */
+  id: z.uuid(),
+  /** "Président de la chambre sociale", "Conseiller (profilé)" */
+  label: z.string(),
+  position: targetPositionSchema,
+  /** the duties of a profiled post (null for another post) */
+  precision: z.string().nullable(),
+  /** "Précision du poste profilé de conseiller" (null for a post not profiled) */
+  precisionLabel: z.string().nullable(),
+  profiled: z.boolean(),
+  /** "Président de la chambre sociale" or "Conseiller": the label without the profiling that a badge tells */
+  title: z.string(),
+});
+/** a call targets a few posts of the Cour de cassation: a hundred is far beyond */
+const TARGET_POSTS_MAX = 100;
 export const callForApplicationsFieldChangeSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_FIELD_CHANGES),
   label: z.string(),
@@ -87,12 +112,10 @@ export const callForApplicationsSchema = z.object({
       typeChangeDiscardsText: z.boolean(),
     })
     .nullable(),
-  /** the form of an update requires both dates and the precision of each profiled position */
+  /** the form of an update requires both dates and the precision of each profiled post */
   documentMetadataRequired: z.boolean(),
   /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */
   guidelinesAdaptations: z.array(targetCourtSchema),
-  /** the targeted positions for which a call of the Cour de cassation adapts the guidelines */
-  guidelinesAdaptedPositions: z.array(targetPositionSchema),
   /** what was done to the call, the latest first: never empty, it holds at least the creation */
   history: z.array(
     z.object({
@@ -114,14 +137,6 @@ export const callForApplicationsSchema = z.object({
   id: z.uuid(),
   /** the latest update (null for a call only created) */
   lastUpdate: lastChangeSchema.nullable(),
-  /** the targeted positions whose duties the call details to fill the form of an update */
-  profiledPositions: z.array(
-    z.object({
-      position: targetPositionSchema,
-      precision: z.string().nullable(),
-      precisionLabel: z.string(),
-    }),
-  ),
   published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */
@@ -133,8 +148,8 @@ export const callForApplicationsSchema = z.object({
   targetCourtTypes: z.array(targetCourtTypeSchema),
   /** what the call targets as the list shows it */
   targetLabel: z.string(),
-  /** the positions picked to fill the form of an update */
-  targetPositions: z.array(targetPositionSchema),
+  /** the posts of the Cour de cassation picked to fill the form of an update */
+  targetPositions: z.array(targetPostSchema),
   type: callForApplicationsTypeSchema,
   /** shown on the disabled type in the form of an update (null when the type may still change) */
   typeChangeRefusal: z.string().nullable(),
@@ -148,29 +163,27 @@ const callForApplicationsForm = z.object({
   deadline: typedDateSchema.nullish(),
   /** the targeted courts of a specific call for which it waives the time in post the management guidelines ask */
   guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
-  /** the targeted positions of a call of the Cour de cassation for which it adapts the guidelines */
-  guidelinesAdaptedPositions: z
-    .array(z.enum(COURT_OF_CASSATION_POSITIONS))
-    .max(COURT_OF_CASSATION_POSITIONS.length)
-    .nullish(),
-  /** the targeted positions whose duties the call details */
-  profiledPositions: z
-    .array(
-      z.object({
-        position: z.enum(COURT_OF_CASSATION_POSITIONS),
-        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
-      }),
-    )
-    .max(COURT_OF_CASSATION_POSITIONS.length)
-    .nullish(),
   publishedOn: typedDateSchema.nullish(),
   /** the ids of the courts in the referential (a few hundred at most) */
   targetCourts: z.array(z.string().max(100)).max(500).nullish(),
   /** the types of courts whose heads a general call targets: all of them when absent */
   targetCourtTypes: z.array(z.enum(TARGET_COURT_TYPES)).max(TARGET_COURT_TYPES.length).nullish(),
+  /** the posts of a call of the Cour de cassation (one per line of the form) */
   targetPositions: z
-    .array(z.enum(COURT_OF_CASSATION_POSITIONS))
-    .max(COURT_OF_CASSATION_POSITIONS.length)
+    .array(
+      z.object({
+        adaptsGuidelines: z.boolean(),
+        /** required for a chamber president and ignored for another position */
+        chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).nullish(),
+        /** the post as the call targeted it (absent for a new line) */
+        id: z.uuid().nullish(),
+        position: z.enum(COURT_OF_CASSATION_POSITIONS),
+        /** the duties of a profiled post */
+        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
+        profiled: z.boolean(),
+      }),
+    )
+    .max(TARGET_POSTS_MAX)
     .nullish(),
   type: z.enum(CALL_FOR_APPLICATIONS_TYPES),
 });
@@ -205,15 +218,10 @@ export class CreatedCallForApplicationsDto extends createZodDto(z.object({ id: z
 const callForApplicationsDocumentForm = z.object({
   date: typedDateSchema,
   deadline: typedDateSchema.nullish(),
-  /** the precision of the profiled positions that the document prints: those left out keep their own */
+  /** the precision by id of the profiled posts that the document prints: those left out keep their own */
   precisions: z
-    .array(
-      z.object({
-        position: z.enum(COURT_OF_CASSATION_POSITIONS),
-        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH),
-      }),
-    )
-    .max(COURT_OF_CASSATION_POSITIONS.length)
+    .array(z.object({ id: z.uuid(), precision: z.string().max(POSITION_PRECISION_MAX_LENGTH) }))
+    .max(TARGET_POSTS_MAX)
     .nullish(),
   publishedOn: typedDateSchema.nullish(),
   /** the president by default: only a call of the Cour de cassation offers another */

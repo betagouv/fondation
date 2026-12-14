@@ -82,6 +82,16 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
   });
 
+  it('counts the posts of the same name an update added', () => {
+    expect(
+      sentenceOf({
+        added: ['Conseiller (profilé)', 'Auditeur 1er grade (profilé)', 'Conseiller (profilé)'],
+        field: 'TARGET_POSITIONS',
+        kind: 'POSITION',
+      }),
+    ).toBe("ajouté 2 postes de conseiller (profilé) et l'auditeur 1er grade (profilé) aux postes cibles");
+  });
+
   it('names the positions an update profiled and the ones it no longer profiles', () => {
     expect(
       sentenceOf({
@@ -103,6 +113,23 @@ describe('callForApplicationsHistoryChangesOf', () => {
       }),
     ).toBe(
       "ajouté la précision du conseiller | modifié la précision de l'auditeur 1er grade et du conseiller référendaire",
+    );
+  });
+
+  it('counts the profiled posts of a position whose precisions changed together', () => {
+    expect(
+      sentenceOf({
+        changed: [
+          'Conseiller',
+          'Auditeur 1er grade',
+          'Conseiller',
+          'Auditeur 1er grade',
+          'Conseiller référendaire',
+        ],
+        field: 'POSITION_PRECISION',
+      }),
+    ).toBe(
+      "modifié la précision de 2 postes de conseiller, de 2 postes d'auditeur 1er grade et du conseiller référendaire",
     );
   });
 

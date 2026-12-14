@@ -3,10 +3,6 @@ import { FormattedMessage } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
 
-export function PositionPrecision(props: { precision: string | null }) {
-  return props.precision ?? <FormattedMessage defaultMessage="Précision à renseigner" />;
-}
-
 /** the badge alone where the page writes the precision next to the tags */
 export function ProfiledBadge(props: { children?: ReactNode }) {
   return (
@@ -17,9 +13,10 @@ export function ProfiledBadge(props: { children?: ReactNode }) {
   );
 }
 
-/** the badge with the precision of the position in a tooltip where nothing else writes it */
+/** the badge with the precision in a tooltip where nothing else writes it */
 export function ProfiledPositionBadge(props: { precision: string | null }) {
-  const precision = <PositionPrecision precision={props.precision} />;
+  const { precision } = props;
+  if (!precision) return <ProfiledBadge />;
 
   return (
     <Tooltip focusable isVisualOnly label={precision}>
