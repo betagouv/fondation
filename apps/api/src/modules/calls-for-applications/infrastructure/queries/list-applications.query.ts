@@ -7,7 +7,6 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation-position.enum';
 import { applicationStateOf, magistratStatusOf, sortedApplications } from '../../domain/listed-application';
 import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
 
@@ -24,7 +23,8 @@ export class ListApplicationsQuery {
     pagination: Pagination;
     postId: string;
   }): Promise<ListedApplicationsDto> {
-    const position = COURT_OF_CASSATION_POSITIONS.find((id) => id === query.postId);
+    // a court code is never a uuid
+    const isTargetPosition = z.uuid().safeParse(query.postId).success;
     // the call is read with its applications, so that an unknown call answers 404 as its posts do
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
@@ -47,8 +47,8 @@ export class ListApplicationsQuery {
             status: true,
             submittedAt: true,
           },
-          // the post is the head of a court or a position of the Cour de cassation: an unknown one matches nothing
-          where: position ? { position } : { courtId: query.postId },
+          // the post is the head of a court or a post of the Cour de cassation: an unknown one matches nothing
+          where: isTargetPosition ? { targetPositionId: query.postId } : { courtId: query.postId },
         },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },

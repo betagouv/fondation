@@ -10,11 +10,25 @@ const MAMOUDZOU = {
   ville_jur: 'MAMOUDZOU',
 };
 const NO_TARGET = {
-  guidelinesAdaptedPositions: [],
   targetCourts: [],
   targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const,
   targetPositions: [],
 };
+
+const COUNSELLOR = {
+  adaptsGuidelines: false,
+  chamber: null,
+  id: 'counsellor',
+  position: 'COUNSELLOR',
+  precision: null,
+  profiled: false,
+} as const;
+const SOCIAL_CHAMBER_PRESIDENT = {
+  ...COUNSELLOR,
+  chamber: 'SOCIAL',
+  id: 'social-chamber-president',
+  position: 'CHAMBER_PRESIDENT',
+} as const;
 
 describe('headFunctionOf', () => {
   it('makes a first president the head of a court of appeal', () => {
@@ -80,19 +94,35 @@ describe('targetedPostsOf', () => {
     });
   });
 
-  it('targets the positions picked for a call of the Cour de cassation, from the highest, with their adaptation', () => {
+  it('targets the posts picked for a call of the Cour de cassation from the highest with their adaptation and precision', () => {
     const call = {
       ...NO_TARGET,
-      guidelinesAdaptedPositions: ['COUNSELLOR'] as const,
-      targetPositions: ['COUNSELLOR', 'CHAMBER_PRESIDENT'] as const,
+      targetPositions: [
+        { ...COUNSELLOR, adaptsGuidelines: true, precision: 'SRI', profiled: true },
+        SOCIAL_CHAMBER_PRESIDENT,
+      ],
       type: 'CCASS' as const,
     };
 
     expect(targetedPostsOf(call, [AGEN])).toEqual({
       courts: [],
       positions: [
-        { adaptsGuidelines: false, id: 'CHAMBER_PRESIDENT', label: expect.any(String) },
-        { adaptsGuidelines: true, id: 'COUNSELLOR', label: expect.any(String) },
+        {
+          adaptsGuidelines: false,
+          chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+          id: 'social-chamber-president',
+          label: 'Président de la chambre sociale',
+          position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+          precision: null,
+        },
+        {
+          adaptsGuidelines: true,
+          chamber: null,
+          id: 'counsellor',
+          label: 'Conseiller (profilé)',
+          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          precision: 'SRI',
+        },
       ],
     });
   });
@@ -165,11 +195,19 @@ describe('callPostGroupsOf', () => {
     expect(firstPresidents!.posts.map(({ id }) => id)).toEqual(['CA  BASTIA', 'CA  AGEN']);
   });
 
-  it('keeps one group for a call of the Cour de cassation, a position removed since applied first', () => {
-    const call = { ...NO_TARGET, targetPositions: ['COUNSELLOR'] as const, type: 'CCASS' as const };
+  it('keeps one group for a call of the Cour de cassation with a post removed since applied first under what it was', () => {
+    const call = { ...NO_TARGET, targetPositions: [COUNSELLOR], type: 'CCASS' as const };
     const applied = {
       courts: [],
-      positions: [{ activeApplicationCount: 3, id: 'FIRST_PRESIDENT' as const }],
+      positions: [
+        {
+          activeApplicationCount: 3,
+          chamber: 'CRIMINAL',
+          id: 'removed',
+          position: 'CHAMBER_PRESIDENT',
+          profiled: false,
+        },
+      ] as const,
     };
 
     expect(callPostGroupsOf(call, [AGEN], applied)).toEqual([
@@ -177,8 +215,8 @@ describe('callPostGroupsOf', () => {
         id: 'ALL',
         label: 'Poste',
         posts: [
-          { activeApplicationCount: 3, id: 'FIRST_PRESIDENT', label: 'Premier président' },
-          { activeApplicationCount: 0, id: 'COUNSELLOR', label: 'Conseiller' },
+          { activeApplicationCount: 3, id: 'removed', label: 'Président de la chambre criminelle' },
+          { activeApplicationCount: 0, id: 'counsellor', label: 'Conseiller' },
         ],
       },
     ]);

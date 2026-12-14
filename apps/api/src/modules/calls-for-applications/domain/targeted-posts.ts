@@ -1,10 +1,7 @@
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
-
 import {
   type CallForApplicationsType,
   type LolfiCourt,
   type TargetCourtType,
-  sortedByHierarchy,
   sortedCourts,
   targetCourtOf,
   targetCourtTypeOf,
@@ -12,14 +9,15 @@ import {
   targetPositionOf,
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
+import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
+import { sortedTargetPositions, type TargetPosition, targetPositionLabelOf } from './target-position';
 
 export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 
 type TargetingCall = {
-  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
   targetCourts: readonly TargetedCourt[];
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
 
@@ -29,8 +27,8 @@ function headOf(court: LolfiCourt) {
 
 /**
  * the posts a candidate may apply to: the head of each court still open of the types a general call picks, of each
- * court picked for a specific call, or a position of the Cour de cassation picked for a call of the Cour
- * de cassation
+ * court picked for a specific call, or a post of the Cour de cassation picked for a call of the Cour de cassation:
+ * several posts of a position are told apart by their chamber or their precision
  */
 export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[]) {
   const pick = targetPickOf(call.type);
@@ -50,9 +48,13 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
     })),
     positions:
       pick === 'POSITIONS'
-        ? sortedByHierarchy(call.targetPositions).map((position) => ({
-            ...targetPositionOf(position),
-            adaptsGuidelines: call.guidelinesAdaptedPositions.includes(position),
+        ? sortedTargetPositions(call.targetPositions).map((line) => ({
+            adaptsGuidelines: line.adaptsGuidelines,
+            chamber: line.chamber && courtOfCassationChamberOf(line.chamber),
+            id: line.id,
+            label: targetPositionLabelOf(line),
+            position: targetPositionOf(line.position),
+            precision: line.precision,
           }))
         : [],
   };
@@ -64,7 +66,10 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
  */
 export type AppliedPosts = {
   courts: readonly (LolfiCourt & { activeApplicationCount: number })[];
-  positions: readonly { activeApplicationCount: number; id: CourtOfCassationPosition }[];
+  /** a post removed from the call keeps what the application recorded of it */
+  positions: readonly (Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'profiled'> & {
+    activeApplicationCount: number;
+  })[];
 };
 
 /** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
@@ -92,9 +97,9 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
 
 /**
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
- * applications (a court closed since, a court or a position removed from the call), the posts with an active
+ * applications (a court closed since, a court or a post removed from the call), the posts with an active
  * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
- * call keeps one group; a group without any post is left out. A position of the Cour de cassation keeps its own label.
+ * call keeps one group; a group without any post is left out. A post of the Cour de cassation keeps its own label.
  * A general call lists no position: a call that received applications keeps its type (FON-941)
  */
 export function callPostGroupsOf(
@@ -115,7 +120,7 @@ export function callPostGroupsOf(
     ...post,
   });
   const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
-  const untargetedPositions = applied.positions.map(({ id }) => id).filter((id) => !targetedIds.has(id));
+  const untargetedPositions = applied.positions.filter(({ id }) => !targetedIds.has(id));
   const heads = [...targeted.courts, ...sortedCourts(untargetedCourts).map(headOf)];
   const groupOf = (id: CallPostGroup, posts: readonly { id: string; label: string }[]) => ({
     id,
@@ -132,7 +137,10 @@ export function callPostGroupsOf(
           groupOf('ALL', [
             ...heads.map(headPostOf),
             ...targeted.positions.map(({ id, label }) => ({ id, label })),
-            ...sortedByHierarchy(untargetedPositions).map(targetPositionOf),
+            ...sortedTargetPositions(untargetedPositions).map((line) => ({
+              id: line.id,
+              label: targetPositionLabelOf(line),
+            })),
           ]),
         ];
   return groups.filter(({ posts }) => posts.length > 0);

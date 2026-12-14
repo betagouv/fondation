@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { sendAttachment, test } from '../fixtures.ts';
+import { sendAttachment, targetPost, test } from '../fixtures.ts';
 import * as seed from '../utils/seed.ts';
 
 test.describe('Applications E2E', () => {
@@ -552,38 +552,45 @@ test.describe('Applications E2E', () => {
     expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
 
-  test('should list and count the applications to a position of a call of the Cour de cassation', async ({
+  test('should list and count the applications to each post of a call of the Cour de cassation', async ({
     agent,
     expect,
     magistratId,
+    postsOf,
     publishedCall,
     sendApplication,
   }) => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+      ],
       type: 'CCASS',
     });
+    const targeted = await postsOf(callId);
+    const profiledCounsellor = targeted.get('Conseiller (profilé)')!.id;
+    const chamberPresident = targeted.get('Président de la chambre sociale')!.id;
     const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
     for (const applicationId of counsellor) {
       await sendApplication({
         applicationId,
         callForApplications: { id: callId },
         magistrat: { id: magistratId },
-        target: { id: 'COUNSELLOR' },
+        target: { id: profiledCounsellor },
       });
     }
     await sendApplication({
       applicationId: crypto.randomUUID(),
       callForApplications: { id: callId },
       magistrat: { id: magistratId },
-      target: { id: 'FIRST_PRESIDENT' },
+      target: { id: chamberPresident },
     });
 
     const applications = await agent.callsForApplications.listApplications({
       path: { callId },
-      query: { postId: 'COUNSELLOR' },
+      query: { postId: profiledCounsellor },
       throwOnError: true,
     });
     const posts = await agent.callsForApplications.listCallForApplicationsPosts({
@@ -596,9 +603,46 @@ test.describe('Applications E2E', () => {
     }).toEqual({
       applications: counsellor.toSorted(),
       posts: [
-        { activeApplicationCount: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
-        { activeApplicationCount: 2, id: 'COUNSELLOR', label: 'Conseiller' },
+        { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: 'Conseiller (profilé)' },
       ],
     });
+  });
+
+  test('should list a post of the Cour de cassation no longer profiled since with its applications under what it was', async ({
+    admin,
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
+    const callId = await publishedCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true })],
+    });
+    const profiled = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: profiled.id },
+    });
+    await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...profiled, profiled: false }] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
+      { activeApplicationCount: 1, id: profiled.id, label: 'Conseiller (profilé)' },
+      { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
+    ]);
   });
 });

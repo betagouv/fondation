@@ -21,13 +21,16 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { TargetCourtsPicker } from './TargetCourtsPicker';
-import { TargetPositionsPicker } from './TargetPositionsPicker';
+import { type DraftPost, sortedPosts, TargetPositionsPicker } from './TargetPositionsPicker';
 
 type CourtGroup = FoundCallForApplicationsFormDto['targetCourtTypes'][number];
 type SavedCourts = CallForApplications['targetCourts'];
 type CourtType = CourtGroup['type']['id'];
 /** the types of courts checked for a specific call stay in the draft only: the API reads them from the courts */
-type Draft = Partial<CreateCallForApplicationsDto> & { checkedCourtTypes?: CourtType[] };
+type Draft = Omit<Partial<CreateCallForApplicationsDto>, 'targetPositions'> & {
+  checkedCourtTypes?: CourtType[];
+  targetPositions?: DraftPost[];
+};
 type DateField = 'deadline' | 'publishedOn';
 
 /** a court removed from the referential since the call targeted it is no longer offered but stays shown */
@@ -73,9 +76,15 @@ function completeOf(
   if (!type || !form) return null;
 
   const pick = form.types.find((option) => option.type.id === type)?.targetPick;
+  // in the order of the form whatever the order of the clicks
   const targetPositions =
     pick === 'POSITIONS'
-      ? form.targetPositions.map(({ id }) => id).filter((id) => draft.targetPositions?.includes(id))
+      ? sortedPosts(draft.targetPositions ?? [], form.targetPositions).map(
+          ({ key: _, label: __, ...post }) => ({
+            ...post,
+            precision: post.precision?.trim() || null,
+          }),
+        )
       : [];
   const groups = courtGroupsOf(form, savedCourts);
   const checked = pick === 'COURTS' ? checkedTypesOf(draft, groups) : [];
@@ -90,19 +99,11 @@ function completeOf(
   if (pick === 'COURTS' && targetCourts.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
   const guidelinesAdaptations = targetCourts.filter((id) => draft.guidelinesAdaptations?.includes(id));
-  const guidelinesAdaptedPositions = targetPositions.filter((id) =>
-    draft.guidelinesAdaptedPositions?.includes(id),
-  );
-  const profiledPositions = targetPositions
-    .flatMap((id) => draft.profiledPositions?.filter(({ position }) => position === id) ?? [])
-    .map(({ position, precision }) => ({ position, precision: precision?.trim() || null }));
 
   return {
     comment: draft.comment?.trim() || null,
     deadline: draft.deadline || null,
     guidelinesAdaptations,
-    guidelinesAdaptedPositions,
-    profiledPositions,
     publishedOn: draft.publishedOn || null,
     targetCourts,
     targetCourtTypes,
@@ -211,6 +212,7 @@ function CallForApplicationsFields(props: {
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedCourts: CallForApplications['targetCourts'];
+  savedPosts: readonly DraftPost[];
   typeChangeRefusal: string | null;
 }) {
   const { formatMessage } = useIntl();
@@ -306,12 +308,11 @@ function CallForApplicationsFields(props: {
       )}
       {type?.targetPick === 'POSITIONS' && (
         <TargetPositionsPicker
-          adapted={draft.guidelinesAdaptedPositions ?? []}
-          checked={draft.targetPositions ?? []}
           form={form}
-          onChange={onChange}
+          onChange={(targetPositions) => onChange({ targetPositions })}
+          posts={draft.targetPositions ?? []}
           precisionRequired={props.metadataRequired}
-          profiled={draft.profiledPositions ?? []}
+          saved={props.savedPosts}
         />
       )}
       <Input
@@ -338,17 +339,21 @@ function draftOf(call: CallForApplications): Draft {
     comment: call.comment ?? '',
     deadline: dateOnlyToIso(call.deadline) ?? '',
     guidelinesAdaptations: call.guidelinesAdaptations.map(({ id }) => id),
-    guidelinesAdaptedPositions: call.guidelinesAdaptedPositions.map(({ id }) => id),
-    profiledPositions: call.profiledPositions.map(({ position, precision }) => ({
-      position: position.id,
-      precision,
-    })),
     publishedOn: dateOnlyToIso(call.publishedOn) ?? '',
     targetCourts: call.targetCourts.map(({ id }) => id),
     // a call of another type has none: a general call picked instead starts with both checked
     targetCourtTypes:
       call.targetCourtTypes.length > 0 ? call.targetCourtTypes.map(({ id }) => id) : undefined,
-    targetPositions: call.targetPositions.map(({ id }) => id),
+    targetPositions: call.targetPositions.map((post) => ({
+      adaptsGuidelines: post.adaptsGuidelines,
+      chamber: post.chamber?.id ?? null,
+      id: post.id,
+      key: post.id,
+      label: post.label,
+      position: post.position.id,
+      precision: post.precision,
+      profiled: post.profiled,
+    })),
     type: call.type.id,
   };
 }
@@ -454,6 +459,7 @@ export function CallForApplicationsModal(props: {
             metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
             savedCourts={savedCourts}
+            savedPosts={initial.targetPositions ?? []}
             typeChangeRefusal={props.edited?.typeChangeRefusal ?? null}
           />
         </form>

@@ -24,7 +24,6 @@ import { CallForApplicationsChange } from './CallForApplicationsChange';
 import { CallForApplicationsDocumentSection } from './CallForApplicationsDocumentSection';
 import { CallForApplicationsStatusBadge } from './CallForApplicationsStatusBadge';
 import { PostApplications } from './PostApplications';
-import { PositionPrecision } from './ProfiledPositionBadge';
 import { callTargetsOf, TargetTags, targetsShownOf } from './TargetTags';
 
 type Call = FoundCallForApplicationsDto['call'];
@@ -156,6 +155,8 @@ function CallForApplicationsTargets(props: { call: Call }) {
   const items = callTargetsOf(call, { precisionsInBadges: false });
   const count = call.targetCourts.length + call.targetPositions.length;
   const shown = targetsShownOf(call);
+  // a precision stays optional until the document prints it: an empty one says nothing
+  const precisions = call.targetPositions.filter(({ precision }) => precision);
 
   return (
     <CallForApplicationsCard
@@ -186,17 +187,15 @@ function CallForApplicationsTargets(props: { call: Call }) {
             )}
           </button>
         )}
-        {call.profiledPositions.length > 0 && (
+        {precisions.length > 0 && (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {call.profiledPositions.map(({ position, precision, precisionLabel }) => (
+            {precisions.map(({ id, precision, precisionLabel }) => (
               <li
                 className="border-0 border-l-4 border-solid border-(--border-action-high-blue-france) pl-4"
-                key={position.id}
+                key={id}
               >
                 <p className="fr-mb-0 text-xs text-(--text-mention-grey)">{precisionLabel}</p>
-                <p className="fr-mb-0 text-sm">
-                  <PositionPrecision precision={precision} />
-                </p>
+                <p className="fr-mb-0 text-sm">{precision}</p>
               </li>
             ))}
           </ul>

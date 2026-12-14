@@ -65,11 +65,9 @@ const FOUND: FoundCallForApplicationsDto = {
     document: null,
     documentMetadataRequired: false,
     guidelinesAdaptations: [AUCH],
-    guidelinesAdaptedPositions: [],
     history: [CREATION],
     id: 'call-1',
     lastUpdate: null,
-    profiledPositions: [],
     published: null,
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
@@ -182,8 +180,6 @@ function emptyLists() {
     data: { items: [], total: 0 },
   } as never);
 }
-
-const COUNSELLOR = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
 
 function courts(count: number) {
   return Array.from({ length: count }, (_, index) => ({
@@ -521,7 +517,6 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
-        guidelinesAdaptedPositions: [],
         targetCourts: [],
         targetCourtTypes: [
           { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
@@ -644,28 +639,48 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(screen.queryByRole('button', { name: /autre/ })?.textContent ?? null).toBe(more);
   });
 
-  it('marks the positions the call profiles and writes the precision of each under the targets', async () => {
-    const auditor = { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } as const;
+  it('marks the posts the call profiles and writes under the targets only the precisions filled', async () => {
+    const post = {
+      adaptsGuidelines: false,
+      chamber: null,
+      precision: null,
+      precisionLabel: null,
+      profiled: false,
+    } as const;
     found({
       ...FOUND,
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
-        guidelinesAdaptedPositions: [],
-        profiledPositions: [
+        targetCourts: [],
+        targetPositions: [
           {
-            position: COUNSELLOR,
+            ...post,
+            id: 'post-1',
+            label: 'Premier président',
+            position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+            title: 'Premier président',
+          },
+          {
+            ...post,
+            id: 'post-2',
+            label: 'Conseiller (profilé)',
+            position: { id: 'COUNSELLOR', label: 'Conseiller' },
             precision: 'chargé de mission à la première présidence',
             precisionLabel: 'Précision du poste profilé de conseiller',
+            profiled: true,
+            title: 'Conseiller',
           },
           {
-            position: auditor,
-            precision: null,
+            ...post,
+            id: 'post-3',
+            label: 'Auditeur 1er grade (profilé)',
+            position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
             precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
+            profiled: true,
+            title: 'Auditeur 1er grade',
           },
         ],
-        targetCourts: [],
-        targetPositions: [{ id: 'FIRST_PRESIDENT', label: 'Premier président' }, COUNSELLOR, auditor],
         type: { id: 'CCASS', label: 'Cour de cassation' },
         typeInSentence: 'de la Cour de cassation',
       },
@@ -679,10 +694,7 @@ describe('CallForApplicationsDetailsPage', () => {
       within(note!)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual([
-      'Précision du poste profilé de conseillerchargé de mission à la première présidence',
-      "Précision du poste profilé d'auditeur 1er gradePrécision à renseigner",
-    ]);
+    ).toEqual(['Précision du poste profilé de conseillerchargé de mission à la première présidence']);
     expect(tagOf('Conseiller')).toHaveTextContent('Profilé');
     expect(tagOf('Premier président')).not.toHaveTextContent('Profilé');
   });

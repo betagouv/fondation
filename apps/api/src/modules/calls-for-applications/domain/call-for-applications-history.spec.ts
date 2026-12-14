@@ -106,6 +106,23 @@ describe('callForApplicationsHistoryChangesOf', () => {
     );
   });
 
+  it('counts the profiled posts of a position whose precisions changed together', () => {
+    expect(
+      sentenceOf({
+        changed: [
+          'Conseiller',
+          'Auditeur 1er grade',
+          'Conseiller',
+          'Auditeur 1er grade',
+          'Conseiller référendaire',
+        ],
+        field: 'POSITION_PRECISION',
+      }),
+    ).toBe(
+      "modifié la précision de 2 postes de conseiller, de 2 postes d'auditeur 1er grade et du conseiller référendaire",
+    );
+  });
+
   it('shares the verb of a precision with the other fields', () => {
     expect(
       sentenceOf(

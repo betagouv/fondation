@@ -11,15 +11,20 @@ import { CallForApplicationsDocumentModal } from './CallForApplicationsDocumentM
 const CALL = {
   deadline: { day: 15, month: 1, year: 2027 },
   id: 'call-1',
-  profiledPositions: [],
   publishedOn: { day: 7, month: 12, year: 2026 },
   guidelinesAdaptationCheckRequired: false,
 };
 
 const PROFILED_COUNSELLOR = {
+  adaptsGuidelines: false,
+  chamber: null,
+  id: 'post-1',
+  label: 'Conseiller (profilé)',
   position: { id: 'COUNSELLOR', label: 'Conseiller' },
   precision: 'chargé de mission',
   precisionLabel: 'Précision du poste profilé de conseiller',
+  profiled: true,
+  title: 'Conseiller',
 } as const;
 
 const SIGNATORIES = [
@@ -34,7 +39,7 @@ function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
     printedFields?: readonly ('deadline' | 'precisions' | 'signatory')[];
-    profiledPositions?: readonly (typeof PROFILED_COUNSELLOR)[];
+    targetPositions?: readonly (typeof PROFILED_COUNSELLOR)[];
     guidelinesAdaptationCheckRequired?: boolean;
     signatories?: readonly (typeof SIGNATORIES)[number][];
   } = {},
@@ -50,7 +55,7 @@ function renderModal(
         <CallForApplicationsDocumentModal
           call={{
             ...CALL,
-            profiledPositions: [...(options.profiledPositions ?? [])],
+            targetPositions: [...(options.targetPositions ?? [])],
             guidelinesAdaptationCheckRequired: options.guidelinesAdaptationCheckRequired ?? false,
           }}
           document={printed}
@@ -154,7 +159,7 @@ describe('CallForApplicationsDocumentModal', () => {
       .mockResolvedValue({} as never);
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { profiledPositions: [PROFILED_COUNSELLOR] },
+      { targetPositions: [PROFILED_COUNSELLOR] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -171,7 +176,7 @@ describe('CallForApplicationsDocumentModal', () => {
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          precisions: [{ position: 'COUNSELLOR', precision: 'affecté au service de documentation' }],
+          precisions: [{ id: 'post-1', precision: 'affecté au service de documentation' }],
         }),
       }),
     );
@@ -199,7 +204,7 @@ describe('CallForApplicationsDocumentModal', () => {
   it('limits each precision to the length the API accepts', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { profiledPositions: [PROFILED_COUNSELLOR] },
+      { targetPositions: [PROFILED_COUNSELLOR] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -211,7 +216,7 @@ describe('CallForApplicationsDocumentModal', () => {
   it('warns that a rewritten text gives way to a new generated one once a precision changes', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: true },
-      { profiledPositions: [PROFILED_COUNSELLOR] },
+      { targetPositions: [PROFILED_COUNSELLOR] },
     );
     const user = userEvent.setup();
 

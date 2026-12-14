@@ -3612,15 +3612,17 @@ export type CreateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
-    guidelinesAdaptedPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
-    profiledPositions?: Array<{
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-        precision?: string | null;
-    }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
     targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
-    targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
+    targetPositions?: Array<{
+        adaptsGuidelines: boolean;
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        id?: string | null;
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+        profiled: boolean;
+    }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
 
@@ -3639,10 +3641,6 @@ export type FoundCallForApplicationsFormDto = {
         label: string;
     }>;
     positionPrecisionMaxLength: number;
-    profilablePositions: Array<{
-        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-        label: string;
-    }>;
     targetCourtTypes: Array<{
         courts: Array<{
             id: string;
@@ -3657,8 +3655,17 @@ export type FoundCallForApplicationsFormDto = {
         typeInSentence: string;
     }>;
     targetPositions: Array<{
-        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        chamber: {
+            id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            label: string;
+        } | null;
         label: string;
+        position: {
+            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            label: string;
+        };
+        profiled: boolean;
+        repeatable: boolean;
     }>;
     types: Array<{
         scope: string;
@@ -3708,10 +3715,6 @@ export type ListedCallsForApplicationsDto = {
             shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
-        guidelinesAdaptedPositions: Array<{
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-            label: string;
-        }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
@@ -3738,14 +3741,6 @@ export type ListedCallsForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
-        profiledPositions: Array<{
-            position: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-                label: string;
-            };
-            precision: string | null;
-            precisionLabel: string;
-        }>;
         published: {
             at: string;
             by: {
@@ -3775,8 +3770,21 @@ export type ListedCallsForApplicationsDto = {
         }>;
         targetLabel: string;
         targetPositions: Array<{
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            adaptsGuidelines: boolean;
+            chamber: {
+                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                label: string;
+            } | null;
+            id: string;
             label: string;
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+            precisionLabel: string | null;
+            profiled: boolean;
+            title: string;
         }>;
         type: {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
@@ -3842,10 +3850,6 @@ export type FoundCallForApplicationsDto = {
             shortLabel: string;
             type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
         }>;
-        guidelinesAdaptedPositions: Array<{
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-            label: string;
-        }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
@@ -3872,14 +3876,6 @@ export type FoundCallForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
-        profiledPositions: Array<{
-            position: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-                label: string;
-            };
-            precision: string | null;
-            precisionLabel: string;
-        }>;
         published: {
             at: string;
             by: {
@@ -3909,8 +3905,21 @@ export type FoundCallForApplicationsDto = {
         }>;
         targetLabel: string;
         targetPositions: Array<{
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            adaptsGuidelines: boolean;
+            chamber: {
+                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                label: string;
+            } | null;
+            id: string;
             label: string;
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+            precisionLabel: string | null;
+            profiled: boolean;
+            title: string;
         }>;
         type: {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
@@ -4104,7 +4113,7 @@ export type ListedCallForApplicationsPostsDto = {
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
-         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court removed from the call, or a position removed from a call of the Cour de cassation)
+         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court removed from the call, or a post removed from a call of the Cour de cassation)
          */
         posts: Array<{
             activeApplicationCount: number;
@@ -4118,15 +4127,17 @@ export type UpdateCallForApplicationsDto = {
     comment?: string | null;
     deadline?: string | null;
     guidelinesAdaptations?: Array<string> | null;
-    guidelinesAdaptedPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
-    profiledPositions?: Array<{
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-        precision?: string | null;
-    }> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
     targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
-    targetPositions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'> | null;
+    targetPositions?: Array<{
+        adaptsGuidelines: boolean;
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        id?: string | null;
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+        profiled: boolean;
+    }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
 
@@ -4139,7 +4150,7 @@ export type GenerateCallForApplicationsDocumentDto = {
     date: string;
     deadline?: string | null;
     precisions?: Array<{
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        id: string;
         precision: string;
     }> | null;
     publishedOn?: string | null;
@@ -4208,7 +4219,7 @@ export type UpdateCallForApplicationsDocumentDto = {
     date: string;
     deadline?: string | null;
     precisions?: Array<{
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        id: string;
         precision: string;
     }> | null;
     publishedOn?: string | null;
@@ -4292,15 +4303,36 @@ export type ListedPublishedCallsForApplicationsDto = {
              */
             label: string;
             /**
-             * the positions of the Cour de cassation a `CCASS` call targets, none for another call
+             * the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others
              */
             positions: Array<{
                 /**
-                 * whether the call waives, for this position, the time on the current post the management guidelines ask
+                 * whether the call waives for this post the time on the current post the management guidelines ask
                  */
                 adaptsGuidelines: boolean;
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                /**
+                 * the chamber a chamber president heads (null for another position)
+                 */
+                chamber: {
+                    id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                    label: string;
+                } | null;
+                /**
+                 * the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same
+                 */
+                id: string;
+                /**
+                 * the post as the candidates read it and ready to show
+                 */
                 label: string;
+                position: {
+                    id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                    label: string;
+                };
+                /**
+                 * the duties of a profiled post as its document prints them (null for another post)
+                 */
+                precision: string | null;
             }>;
         };
         type: {

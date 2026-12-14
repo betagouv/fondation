@@ -32,6 +32,7 @@ import {
   type Recipient,
 } from '../domain/call-for-applications-recipients';
 
+import { changedPositionOf } from './call-for-applications.repository';
 import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
 
 @Injectable()
@@ -73,7 +74,17 @@ export class CallForApplicationsDocumentRepository {
         id: true,
         publishedOn: true,
         status: true,
-        targetPositions: { select: { position: true, precision: true }, where: { profiled: true } },
+        targetPositions: {
+          orderBy: { rank: 'asc' },
+          select: {
+            adaptsGuidelines: true,
+            chamber: true,
+            id: true,
+            position: true,
+            precision: true,
+            profiled: true,
+          },
+        },
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
@@ -90,9 +101,9 @@ export class CallForApplicationsDocumentRepository {
       call: {
         deadline: DateOnly.fromOptionalUtcDate(call.deadline),
         id: call.id,
-        profiledPositions: call.targetPositions,
         publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
         status: call.status,
+        targetPositions: call.targetPositions,
         type: call.type,
       },
       document: document && {
@@ -212,16 +223,14 @@ export class CallForApplicationsDocumentRepository {
     });
     if (count === 0) throw new NotFoundException();
 
-    const changed = message.metadata.profiledPositions.flatMap(({ position, precision }) =>
-      precision !== null && message.precisions.some((change) => change.position === position)
-        ? [{ position, precision }]
-        : [],
+    const changed = message.precisions.flatMap(({ line: { id, precision } }) =>
+      precision === null ? [] : [{ id, precision }],
     );
     if (changed.length > 0)
       await this.db.tx.$queryRawTyped(
         updateCallForApplicationsPrecisionsRawQuery(
           message.id,
-          changed.map(({ position }) => position),
+          changed.map(({ id }) => id),
           changed.map(({ precision }) => precision),
         ),
       );
@@ -243,11 +252,9 @@ export class CallForApplicationsDocumentRepository {
         authorId: message.authorId,
         callId: message.id,
         changedPositions: {
-          create: (message.precisions ?? []).map(({ change, position }) => ({
-            field: 'POSITION_PRECISION' as const,
-            fieldChange: change,
-            position,
-          })),
+          create: (message.precisions ?? []).map(({ change, line }) =>
+            changedPositionOf('POSITION_PRECISION', change, line),
+          ),
         },
         fields: {
           create: (message.fields ?? []).map(({ change, dateAfter, dateBefore, field }) => ({

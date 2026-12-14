@@ -12,6 +12,14 @@ import {
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
 import { isVisibleToCandidates } from './call-for-applications-period';
 import { generalCallHeadOfCourtTitlesOf, headOfCourtTitlesOf } from './call-for-applications-posts';
+import {
+  headsChamber,
+  isProfilable,
+  type RequestedTargetPosition,
+  sortedTargetPositions,
+  type TargetPosition,
+  targetPositionLabelOf,
+} from './target-position';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
 export type CallForApplicationsType = (typeof CALL_FOR_APPLICATIONS_TYPES)[number];
@@ -127,29 +135,21 @@ export function targetPositionOf(id: CourtOfCassationPosition) {
   return { id, label: COURT_OF_CASSATION_POSITION_TITLES[id].man };
 }
 
-export const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
-  'AUDITOR_FIRST_GRADE',
-  'AUDITOR_SECOND_GRADE',
-  'COUNSELLOR',
-  'REFERENDARY_COUNSELLOR',
-];
-
 export const POSITION_PRECISION_MAX_LENGTH = 500;
 
-export function positionPrecisionLabelOf(position: CourtOfCassationPosition): string {
-  const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[position].man);
-  return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}`;
+/** "Précision du poste profilé de conseiller" with a number among several profiled posts of the position */
+export function positionPrecisionLabelOf(
+  line: Pick<TargetPosition, 'id' | 'position'>,
+  lines: readonly Pick<TargetPosition, 'id' | 'position' | 'profiled'>[],
+): string {
+  const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[line.position].man);
+  const profiled = lines.filter(({ position, profiled }) => profiled && position === line.position);
+  const rank = profiled.length > 1 ? ` n° ${profiled.findIndex(({ id }) => id === line.id) + 1}` : '';
+  return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}${rank}`;
 }
 
-/** a targeted position whose duties the call details in its document */
-export type ProfiledPosition = { position: CourtOfCassationPosition; precision: string | null };
-
-/** each profiled position once in the order of the hierarchy */
-function profiledInHierarchy(profiled: readonly ProfiledPosition[]): ProfiledPosition[] {
-  return sortedByHierarchy(profiled.map(({ position }) => position)).map((position) =>
-    profiled.findLast((item) => item.position === position)!,
-  );
-}
+/** what a typed precision changes: the line it details */
+export type PositionPrecision = { id: string; precision: string | null };
 
 const NAMED_TARGETS_MAX = 3;
 
@@ -203,13 +203,13 @@ function creationOf(createdAt: Date): string {
 export function callForApplicationsTitleOf(call: {
   courts: readonly { typeJur: string }[];
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly Pick<TargetPosition, 'position'>[];
   type: CallForApplicationsType;
 }): string {
   const titles = {
     COURTS: headOfCourtTitlesOf(call.courts),
     COURT_TYPES: generalCallHeadOfCourtTitlesOf(call.targetCourtTypes),
-    POSITIONS: sortedByHierarchy(call.targetPositions).map(
+    POSITIONS: sortedByHierarchy(call.targetPositions.map(({ position }) => position)).map(
       (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,
     ),
   }[targetPickOf(call.type)];
@@ -230,7 +230,7 @@ function courtTypesLabelOf(types: readonly TargetCourtType[]): string {
 export function targetLabelOf(call: {
   targetCourts: readonly { label: string }[];
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>[];
   type: CallForApplicationsType;
 }) {
   switch (targetPickOf(call.type)) {
@@ -239,9 +239,7 @@ export function targetLabelOf(call: {
     case 'COURTS':
       return shortList(call.targetCourts.map(({ label }) => label));
     case 'POSITIONS':
-      return shortList(
-        call.targetPositions.map((position) => COURT_OF_CASSATION_POSITION_TITLES[position].man),
-      );
+      return shortList(sortedTargetPositions(call.targetPositions).map(targetPositionLabelOf));
   }
 }
 
@@ -374,10 +372,14 @@ export class DeadlineBeforePublication extends Error {}
 /** the document of a call prints both its dates */
 export class DocumentDatesRequired extends Error {}
 /** the document of a call prints the precision of each profiled position */
+export class PrecisionRepeated extends Error {}
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetCourtType extends Error {}
 export class MissingTargetPosition extends Error {}
+export class ChamberRequired extends Error {}
+/** the first president, a chamber or a post not profiled of a position appears once */
+export class TargetPositionRepeated extends Error {}
 export class OnlineCallPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
 export class PublishedCallLocked extends Error {}
@@ -395,16 +397,17 @@ type Metadata = {
   deadline: DateOnly | null;
   /** the targeted courts for which a specific call waives the time on the current post the management guidelines ask */
   guidelinesAdaptations: readonly string[];
-  /** the targeted positions for which a call of the Cour de cassation adapts the guidelines */
-  guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
-  profiledPositions: readonly ProfiledPosition[];
   publishedOn: DateOnly | null;
   /** the ids of the courts in the referential */
   targetCourts: readonly string[];
   /** the types of courts whose heads a general call targets */
   targetCourtTypes: readonly TargetCourtType[];
-  targetPositions: readonly CourtOfCassationPosition[];
+  targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
+};
+
+type RequestedMetadata = Omit<Metadata, 'targetPositions'> & {
+  targetPositions: readonly RequestedTargetPosition[];
 };
 
 /** a court of the referential with its type and whether a call may target it now */
@@ -442,13 +445,13 @@ export function documentMetadataRequired(call: { document: Pick<DocumentState, '
 /** a call that may adapt the guidelines but adapts none is checked before its document is generated */
 export function guidelinesAdaptationCheckRequired(call: {
   guidelinesAdaptations: readonly unknown[];
-  guidelinesAdaptedPositions: readonly unknown[];
+  targetPositions: readonly Pick<TargetPosition, 'adaptsGuidelines'>[];
   type: CallForApplicationsType;
 }): boolean {
   return (
     call.type !== 'GENERAL' &&
     call.guidelinesAdaptations.length === 0 &&
-    call.guidelinesAdaptedPositions.length === 0
+    !call.targetPositions.some(({ adaptsGuidelines }) => adaptsGuidelines)
   );
 }
 
@@ -534,15 +537,64 @@ function uniqueCourts(courts: readonly string[]): string[] {
   return [...new Set(courts)].toSorted();
 }
 
+/**
+ * A line keeps the id its applications name as long as it stays the same post. Another chamber or a post profiled or no
+ * longer makes another post and its applications stay on the former one. Only a profiled post keeps a precision
+ */
+function targetPositionsOf(
+  requested: readonly RequestedTargetPosition[],
+  previous: readonly TargetPosition[],
+): TargetPosition[] {
+  const ids = new Set<string>();
+  const lines = requested.map(({ id, ...line }) => {
+    const chamber = headsChamber(line.position) ? line.chamber : null;
+    const same = previous.find(
+      (before) =>
+        before.id === id &&
+        before.position === line.position &&
+        before.chamber === chamber &&
+        before.profiled === line.profiled,
+    );
+    const kept = same && !ids.has(same.id) ? same.id : makeId();
+    ids.add(kept);
+    return { ...line, chamber, id: kept, precision: line.profiled ? line.precision?.trim() || null : null };
+  });
+  if (lines.length === 0) throw new MissingTargetPosition();
+  if (lines.some(({ position, profiled }) => profiled && !isProfilable(position)))
+    throw new UnprofilablePosition();
+  if (lines.some(({ chamber, position }) => headsChamber(position) && !chamber)) throw new ChamberRequired();
+  const posts = lines
+    .filter(({ profiled }) => !profiled)
+    .map(({ chamber, position }) => `${position} ${chamber}`);
+  if (new Set(posts).size < posts.length) throw new TargetPositionRepeated();
+  ensureDistinctPrecisions(lines);
+
+  return sortedTargetPositions(lines);
+}
+
+/** two profiled posts of a position with the same precision would be one post for a candidate and for the document */
+export function ensureDistinctPrecisions(
+  lines: readonly Pick<TargetPosition, 'position' | 'precision' | 'profiled'>[],
+) {
+  const posts = lines
+    .filter(({ precision, profiled }) => profiled && precision)
+    .map(({ position, precision }) => `${position} ${precision!.toLocaleLowerCase('fr')}`);
+  if (new Set(posts).size < posts.length) throw new PrecisionRepeated();
+}
+
 /** the deadline cannot precede the publication and a call keeps only the target of its type (one at least) */
-function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCourt>): Metadata {
+function validated(
+  metadata: RequestedMetadata,
+  knownCourts: ReadonlyMap<string, KnownCourt>,
+  previousPositions: readonly TargetPosition[],
+): Metadata {
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
 
   const pick = targetPickOf(metadata.type);
-  const targetPositions = pick === 'POSITIONS' ? sortedByHierarchy(metadata.targetPositions) : [];
-  if (pick === 'POSITIONS' && targetPositions.length === 0) throw new MissingTargetPosition();
+  const targetPositions =
+    pick === 'POSITIONS' ? targetPositionsOf(metadata.targetPositions, previousPositions) : [];
 
   const targetCourtTypes =
     pick === 'COURT_TYPES'
@@ -557,22 +609,10 @@ function validated(metadata: Metadata, knownCourts: ReadonlyMap<string, KnownCou
   const guidelinesAdaptations = uniqueCourts(metadata.guidelinesAdaptations).filter((court) =>
     targetCourts.includes(court),
   );
-  const guidelinesAdaptedPositions = sortedByHierarchy(metadata.guidelinesAdaptedPositions).filter(
-    (position) => targetPositions.includes(position),
-  );
-
-  const profiledPositions = profiledInHierarchy(metadata.profiledPositions)
-    .filter(({ position }) => targetPositions.includes(position))
-    .map(({ position, precision }) => ({ position, precision: precision?.trim() || null }));
-  if (profiledPositions.some(({ position }) => !PROFILABLE_POSITIONS.includes(position)))
-    throw new UnprofilablePosition();
-
   return {
     ...metadata,
     comment: metadata.comment?.trim() || null,
     guidelinesAdaptations,
-    guidelinesAdaptedPositions,
-    profiledPositions,
     targetCourts,
     targetCourtTypes,
     targetPositions,
@@ -598,18 +638,33 @@ function listChangeOf<T>({ added, removed }: AddedAndRemoved<T>): CallForApplica
 
 const NO_VALUE: ChangedValues = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
-export type PrecisionChange = { change: CallForApplicationsFieldChange; position: CourtOfCassationPosition };
+export type PrecisionChange = { change: CallForApplicationsFieldChange; line: TargetPosition };
 
-/** a position profiled with its precision adds it while a position no longer profiled says nothing of its precision */
+/** a post profiled with its precision adds it while a post no longer profiled says nothing of its precision */
 export function precisionChangesOf(
-  before: readonly ProfiledPosition[],
-  after: readonly ProfiledPosition[],
+  before: readonly TargetPosition[],
+  after: readonly TargetPosition[],
 ): PrecisionChange[] {
-  return after.flatMap(({ position, precision }) => {
-    const previous = before.find((profiled) => profiled.position === position)?.precision ?? null;
-    const change = valueChangeOf(previous, precision, (a, b) => a === b);
-    return change ? [{ change, position }] : [];
-  });
+  return after
+    .filter(({ profiled }) => profiled)
+    .flatMap((line) => {
+      const previous = before.find(({ id, profiled }) => profiled && id === line.id)?.precision ?? null;
+      const change = valueChangeOf(previous, line.precision, (a, b) => a === b);
+      return change ? [{ change, line }] : [];
+    });
+}
+
+/** the lines an update added and removed: a line kept keeps its id */
+export function linesAddedAndRemoved(
+  before: readonly TargetPosition[],
+  after: readonly TargetPosition[],
+): AddedAndRemoved<TargetPosition> {
+  const has = (lines: readonly TargetPosition[], line: TargetPosition) =>
+    lines.some(({ id }) => id === line.id);
+  return {
+    added: after.filter((line) => !has(before, line)),
+    removed: before.filter((line) => !has(after, line)),
+  };
 }
 
 function changedFields(
@@ -617,12 +672,11 @@ function changedFields(
   after: Metadata,
   targets: {
     adaptations: AddedAndRemoved<string>;
-    adaptedPositions: AddedAndRemoved<CourtOfCassationPosition>;
+    adaptedPositions: AddedAndRemoved<TargetPosition>;
     courts: AddedAndRemoved<string>;
     courtTypes: AddedAndRemoved<TargetCourtType>;
-    positions: AddedAndRemoved<CourtOfCassationPosition>;
+    positions: AddedAndRemoved<TargetPosition>;
     precisions: readonly PrecisionChange[];
-    profiled: AddedAndRemoved<CourtOfCassationPosition>;
   },
 ): CallForApplicationsChangedField[] {
   const isSame = <T>(a: T, b: T) => a === b;
@@ -648,7 +702,7 @@ function changedFields(
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: {
       ...NO_VALUE,
-      change: listChangeOf<string>({
+      change: listChangeOf<unknown>({
         added: [...targets.adaptations.added, ...targets.adaptedPositions.added],
         removed: [...targets.adaptations.removed, ...targets.adaptedPositions.removed],
       }),
@@ -657,7 +711,8 @@ function changedFields(
       ...NO_VALUE,
       change: targets.precisions.length > 0 ? 'CHANGED' : null,
     },
-    PROFILED_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.profiled) },
+    // a post profiled or no longer is another post: the targeted posts tell it since several may share a position
+    PROFILED_POSITIONS: { ...NO_VALUE, change: null },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
     TARGET_COURT_TYPES: {
       ...NO_VALUE,
@@ -716,7 +771,7 @@ export function typeChangeDiscardsText(document: { isEdited: boolean } | null): 
 export class CallForApplicationsUpdated {
   constructor(
     readonly adaptations: AddedAndRemoved<string>,
-    readonly adaptedPositions: AddedAndRemoved<CourtOfCassationPosition>,
+    readonly adaptedPositions: AddedAndRemoved<TargetPosition>,
     readonly authorId: string,
     /** the courts added and removed */
     readonly courts: AddedAndRemoved<string>,
@@ -727,10 +782,8 @@ export class CallForApplicationsUpdated {
     readonly fields: readonly CallForApplicationsChangedField[],
     readonly id: string,
     readonly metadata: Metadata,
-    /** the positions of the Cour de cassation added and removed */
-    readonly positions: AddedAndRemoved<CourtOfCassationPosition>,
+    readonly positions: AddedAndRemoved<TargetPosition>,
     readonly precisions: readonly PrecisionChange[],
-    readonly profiled: AddedAndRemoved<CourtOfCassationPosition>,
     /** the signed version stays online until the next one replaces it */
     readonly signedVersionOutdated: boolean,
   ) {}
@@ -786,10 +839,9 @@ export class CallForApplications {
       {
         ...metadata,
         guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
-        profiledPositions: profiledInHierarchy(metadata.profiledPositions),
         targetCourts: uniqueCourts(metadata.targetCourts),
         targetCourtTypes: TARGET_COURT_TYPES.filter((type) => metadata.targetCourtTypes.includes(type)),
-        targetPositions: sortedByHierarchy(metadata.targetPositions),
+        targetPositions: sortedTargetPositions(metadata.targetPositions),
       },
       document,
       hasApplications,
@@ -798,10 +850,10 @@ export class CallForApplications {
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
   static create(
-    command: Metadata & KnownCourts & { authorId: string; createdOn: DateOnly },
+    command: RequestedMetadata & KnownCourts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
     const { authorId, createdOn, knownCourts, ...metadata } = command;
-    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts), null);
+    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts, []), null);
     call.#messages.push(new CallForApplicationsCreated(authorId, createdOn, call.id, call.metadata));
 
     return call;
@@ -809,7 +861,7 @@ export class CallForApplications {
 
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
   update(
-    command: Metadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+    command: RequestedMetadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
   ): void {
     const { actor, knownCourts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
@@ -826,7 +878,7 @@ export class CallForApplications {
         this.metadata.targetCourts.includes(id) ? { ...court, targetable: true } : court,
       ]),
     );
-    const metadata = validated(requested, allowed);
+    const metadata = validated(requested, allowed, this.metadata.targetPositions);
     const required = documentMetadataRequired({ document: this.document });
     if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
     ensureStaysOnline(
@@ -834,21 +886,19 @@ export class CallForApplications {
       metadata.publishedOn,
       today,
     );
-    if (required && metadata.profiledPositions.some(({ precision }) => !precision))
+    if (required && metadata.targetPositions.some(({ precision, profiled }) => profiled && !precision))
       throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
-    const adaptedPositions = addedAndRemoved(
-      this.metadata.guidelinesAdaptedPositions,
-      metadata.guidelinesAdaptedPositions,
+    const adapting = (lines: readonly TargetPosition[]) =>
+      lines.filter(({ adaptsGuidelines }) => adaptsGuidelines);
+    const adaptedPositions = linesAddedAndRemoved(
+      adapting(this.metadata.targetPositions),
+      adapting(metadata.targetPositions),
     );
     const courts = addedAndRemoved(this.metadata.targetCourts, metadata.targetCourts);
     const courtTypes = addedAndRemoved(this.metadata.targetCourtTypes, metadata.targetCourtTypes);
-    const positions = addedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
-    const profiled = addedAndRemoved(
-      this.metadata.profiledPositions.map(({ position }) => position),
-      metadata.profiledPositions.map(({ position }) => position),
-    );
-    const precisions = precisionChangesOf(this.metadata.profiledPositions, metadata.profiledPositions);
+    const positions = linesAddedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
+    const precisions = precisionChangesOf(this.metadata.targetPositions, metadata.targetPositions);
     const fields = changedFields(this.metadata, metadata, {
       adaptations,
       adaptedPositions,
@@ -856,7 +906,6 @@ export class CallForApplications {
       courtTypes,
       positions,
       precisions,
-      profiled,
     });
     const printed = changesPrinted(metadata.type, fields);
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
@@ -878,7 +927,6 @@ export class CallForApplications {
           metadata,
           positions,
           precisions,
-          profiled,
           signedVersionOutdated,
         ),
       );

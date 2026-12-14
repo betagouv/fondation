@@ -1,0 +1,89 @@
+import { lowerFirst } from '../../../utils/french-words';
+import {
+  COURT_OF_CASSATION_POSITION_TITLES,
+  COURT_OF_CASSATION_POSITIONS,
+  type CourtOfCassationPosition,
+} from '../../shared/court-of-cassation-position.enum';
+
+import {
+  COURT_OF_CASSATION_CHAMBERS,
+  type CourtOfCassationChamber,
+  courtOfCassationChamberOf,
+} from './court-of-cassation-chamber';
+
+/** a post of the Cour de cassation a call targets (one line of its form): the applications name it by its id */
+export type TargetPosition = {
+  /** the call may waive for it the time on the current post the management guidelines ask */
+  adaptsGuidelines: boolean;
+  /** the chamber a chamber president heads (null for another position) */
+  chamber: CourtOfCassationChamber | null;
+  id: string;
+  position: CourtOfCassationPosition;
+  /** the duties of a profiled post: its document requires them */
+  precision: string | null;
+  profiled: boolean;
+};
+
+/** a line as the form sends it: a new one has no id yet */
+export type RequestedTargetPosition = Omit<TargetPosition, 'id'> & { id: string | null };
+
+type Post = Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>;
+
+const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
+  'AUDITOR_FIRST_GRADE',
+  'AUDITOR_SECOND_GRADE',
+  'COUNSELLOR',
+  'REFERENDARY_COUNSELLOR',
+];
+
+/** a profiled post details the duties it covers */
+export function isProfilable(position: CourtOfCassationPosition): boolean {
+  return PROFILABLE_POSITIONS.includes(position);
+}
+
+/** a chamber president heads one chamber */
+export function headsChamber(position: CourtOfCassationPosition): boolean {
+  return position === 'CHAMBER_PRESIDENT';
+}
+
+/** the hierarchy then the order of the chambers with a post not profiled before the profiled ones of its position */
+export function sortedTargetPositions<T extends Post>(lines: readonly T[]): T[] {
+  const chamberRank = (line: T) => (line.chamber ? COURT_OF_CASSATION_CHAMBERS.indexOf(line.chamber) : -1);
+  return lines.toSorted(
+    (a, b) =>
+      COURT_OF_CASSATION_POSITIONS.indexOf(a.position) - COURT_OF_CASSATION_POSITIONS.indexOf(b.position) ||
+      chamberRank(a) - chamberRank(b) ||
+      Number(a.profiled) - Number(b.profiled),
+  );
+}
+
+/** "Président de la chambre sociale", "Conseiller" */
+export function postTitleOf(line: Pick<TargetPosition, 'chamber' | 'position'>): string {
+  return line.chamber
+    ? `Président de la ${lowerFirst(courtOfCassationChamberOf(line.chamber).label)}`
+    : COURT_OF_CASSATION_POSITION_TITLES[line.position].man;
+}
+
+/** "Président de la chambre sociale", "Conseiller (profilé)" */
+export function targetPositionLabelOf(line: Post): string {
+  return line.profiled ? `${postTitleOf(line)} (profilé)` : postTitleOf(line);
+}
+
+/**
+ * the posts the form offers to add in the order of the hierarchy: one per chamber for a chamber president and a profiled
+ * post after the one not profiled of a position. Only a profiled post repeats since the others differ by their chamber
+ */
+export function targetPostOptions() {
+  return COURT_OF_CASSATION_POSITIONS.flatMap((position): Post[] => {
+    if (headsChamber(position))
+      return COURT_OF_CASSATION_CHAMBERS.map((chamber) => ({ chamber, position, profiled: false }));
+    const plain = { chamber: null, position, profiled: false };
+    return isProfilable(position) ? [plain, { ...plain, profiled: true }] : [plain];
+  }).map((post) => ({
+    chamber: post.chamber && courtOfCassationChamberOf(post.chamber),
+    label: targetPositionLabelOf(post),
+    position: { id: post.position, label: COURT_OF_CASSATION_POSITION_TITLES[post.position].man },
+    profiled: post.profiled,
+    repeatable: post.profiled,
+  }));
+}

@@ -34,6 +34,22 @@ function listed(items: ListedCallsForApplicationsDto['items'] = []): never {
   } as never;
 }
 
+type TargetPost = ListedCallsForApplicationsDto['items'][number]['targetPositions'][number];
+
+/** a post of the Cour de cassation the call targets: neither profiled nor adapted by default */
+function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>): TargetPost {
+  return {
+    adaptsGuidelines: false,
+    chamber: null,
+    label: target.position.label,
+    precision: null,
+    precisionLabel: null,
+    profiled: false,
+    title: target.position.label,
+    ...target,
+  };
+}
+
 function renderTable() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -68,11 +84,9 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   document: null,
   documentMetadataRequired: false,
   guidelinesAdaptations: [],
-  guidelinesAdaptedPositions: [],
   history: [],
   id: 'call-1',
   lastUpdate: null,
-  profiledPositions: [],
   published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
@@ -186,20 +200,26 @@ describe('CallsForApplicationsTable', () => {
     },
   );
 
-  it('shows five positions of a call for the Cour de cassation and names the others on hover', async () => {
-    const positions = [
-      { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-      { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
-      { id: 'COUNSELLOR', label: 'Conseiller' },
-      { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
-      { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' },
-      { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
-    ] as const;
+  it('shows five posts of a call for the Cour de cassation and names the others on hover', async () => {
+    const chamberPresident = (id: 'CRIMINAL' | 'SOCIAL', chamber: string) =>
+      post({
+        chamber: { id, label: chamber },
+        id: `post-${id}`,
+        position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+        title: `Président de la ${chamber.toLowerCase()}`,
+      });
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
           ...CALL,
-          targetPositions: [...positions],
+          targetPositions: [
+            post({ id: 'post-1', position: { id: 'FIRST_PRESIDENT', label: 'Premier président' } }),
+            chamberPresident('SOCIAL', 'Chambre sociale'),
+            chamberPresident('CRIMINAL', 'Chambre criminelle'),
+            post({ id: 'post-2', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
+            post({ id: 'post-3', position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' } }),
+            post({ id: 'post-4', position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } }),
+          ],
           type: { id: 'CCASS', label: 'Cour de cassation' },
           typeInSentence: 'de la Cour de cassation',
         },
@@ -212,9 +232,9 @@ describe('CallsForApplicationsTable', () => {
     );
     expect(tags.map((tag) => tag.textContent)).toEqual([
       'Premier président',
-      'Président de chambre',
+      'Président de la chambre sociale',
+      'Président de la chambre criminelle',
       'Conseiller',
-      'Conseiller référendaire',
       'Auditeur 2nd grade+1et 1 autre : Auditeur 1er gradeAuditeur 1er grade',
     ]);
     expect(screen.getByText('et 1 autre : Auditeur 1er grade')).toHaveClass('fr-sr-only');
@@ -224,10 +244,7 @@ describe('CallsForApplicationsTable', () => {
     );
   });
 
-  it('gives in the badge of each profiled position its precision and marks a position whose guidelines are adapted', async () => {
-    const counsellor = { id: 'COUNSELLOR', label: 'Conseiller' } as const;
-    const auditor = { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } as const;
-    const firstPresident = { id: 'FIRST_PRESIDENT', label: 'Premier président' } as const;
+  it('gives in the badge of each profiled post the precision filled and marks a post whose guidelines are adapted', async () => {
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
@@ -245,30 +262,39 @@ describe('CallsForApplicationsTable', () => {
           document: null,
           documentMetadataRequired: false,
           guidelinesAdaptations: [],
-          guidelinesAdaptedPositions: [firstPresident],
           history: [],
           id: 'call',
           lastUpdate: null,
-          profiledPositions: [
-            {
-              position: counsellor,
-              precision: 'chargé de mission à la première présidence',
-              precisionLabel: 'Précision du poste profilé de conseiller',
-            },
-            {
-              position: auditor,
-              precision: null,
-              precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
-            },
-          ],
           published: null,
           publishedOn: null,
           guidelinesAdaptationCheckRequired: false,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
           targetCourts: [],
           targetCourtTypes: [],
-          targetLabel: 'Premier président, Conseiller et Auditeur 1er grade',
-          targetPositions: [firstPresident, counsellor, auditor],
+          targetLabel: 'Premier président, Conseiller, Conseiller (profilé) et Auditeur 1er grade (profilé)',
+          targetPositions: [
+            post({
+              adaptsGuidelines: true,
+              id: 'post-1',
+              position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+            }),
+            post({ id: 'post-2', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
+            post({
+              id: 'post-3',
+              label: 'Conseiller (profilé)',
+              position: { id: 'COUNSELLOR', label: 'Conseiller' },
+              precision: 'chargé de mission à la première présidence',
+              precisionLabel: 'Précision du poste profilé de conseiller',
+              profiled: true,
+            }),
+            post({
+              id: 'post-4',
+              label: 'Auditeur 1er grade (profilé)',
+              position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
+              profiled: true,
+            }),
+          ],
           type: { id: 'CCASS', label: 'Cour de cassation' },
           typeChangeRefusal: null,
           typeInSentence: 'de la Cour de cassation',
@@ -277,15 +303,15 @@ describe('CallsForApplicationsTable', () => {
     );
     renderTable();
 
-    const counsellorTag = (await screen.findByText('Conseiller')).closest('li');
-    const auditorTag = screen.getByText('Auditeur 1er grade').closest('li');
+    const [firstPresident, counsellor, profiledCounsellor, auditor] = within(
+      (await screen.findByText('Premier président')).closest('ul')!,
+    ).getAllByRole('listitem');
 
-    expect(counsellorTag).toHaveTextContent('Profilé chargé de mission à la première présidence');
-    expect(auditorTag).toHaveTextContent('Profilé Précision à renseigner');
-    expect(screen.getByText('Premier président').closest('li')).toHaveTextContent(
-      'Lignes directrices de gestion adaptées',
-    );
-    expect(counsellorTag).not.toHaveTextContent('Lignes directrices de gestion adaptées');
+    expect(firstPresident).toHaveTextContent('Lignes directrices de gestion adaptées');
+    expect(counsellor).toHaveTextContent(/^Conseiller$/);
+    expect(profiledCounsellor).toHaveTextContent('Profilé chargé de mission à la première présidence');
+    expect(profiledCounsellor).not.toHaveTextContent('Lignes directrices de gestion adaptées');
+    expect(auditor).toHaveTextContent(/^ProfiléAuditeur 1er grade$/);
   });
 
   it('marks only the calls that have a comment', async () => {
@@ -303,10 +329,8 @@ describe('CallsForApplicationsTable', () => {
       document: null,
       documentMetadataRequired: false,
       guidelinesAdaptations: [],
-      guidelinesAdaptedPositions: [],
       history: [],
       lastUpdate: null,
-      profiledPositions: [],
       published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
@@ -355,11 +379,9 @@ describe('CallsForApplicationsTable', () => {
       },
       documentMetadataRequired: true,
       guidelinesAdaptations: [],
-      guidelinesAdaptedPositions: [],
       history: [],
       id: 'validated',
       lastUpdate: null,
-      profiledPositions: [],
       published: null,
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,

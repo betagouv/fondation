@@ -40,6 +40,13 @@ export function sendAttachment(options: {
   });
 }
 
+type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
+
+/** a post of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
+export function targetPost(position: TargetPost['position'], props: Partial<TargetPost> = {}): TargetPost {
+  return { adaptsGuidelines: false, position, profiled: false, ...props };
+}
+
 export const test = base
   .extend('baseUrl', { scope: 'worker' }, () => inject('apiUrl') ?? process.env.API_URL ?? 'http://localhost:3000')
   // for what the API does not serve: a stored file, a recorded anomaly, a state the API cannot reach
@@ -148,6 +155,29 @@ export const test = base
   .extend('createCall', ({ agent }) => async (body: CreateCallForApplicationsDto) => {
     const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
     return data.id;
+  })
+  /**
+   * the posts of a call of the Cour de cassation by their label as its form sends them back: an update keeps a post by
+   * the id its applications name
+   */
+  .extend('postsOf', ({ agent }) => async (callId: string) => {
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    return new Map(
+      data.call.targetPositions.map(({ chamber, label, position, ...line }) => [
+        label,
+        {
+          adaptsGuidelines: line.adaptsGuidelines,
+          chamber: chamber?.id ?? null,
+          id: line.id,
+          position: position.id,
+          precision: line.precision,
+          profiled: line.profiled,
+        } satisfies TargetPost & { id: string },
+      ]),
+    );
   })
   /** published straight in the base without the signed version that the action "Publier" requires */
   .extend('publishedCall', ({ createCall, sql }) => async (body: CreateCallForApplicationsDto) => {

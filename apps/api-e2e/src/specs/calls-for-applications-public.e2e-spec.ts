@@ -1,4 +1,4 @@
-import { test } from '../fixtures.ts';
+import { targetPost, test } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -101,24 +101,41 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
-    'should list a call of the Cour de cassation with the positions it targets and their adaptation',
-    async ({ expect, listPublished, publishedCall }) => {
+    'should list a call of the Cour de cassation with each post it targets, its chamber, its precision and its adaptation',
+    async ({ expect, listPublished, postsOf, publishedCall }) => {
       const id = await publishedCall({
         deadline: '2100-01-15',
-        guidelinesAdaptedPositions: ['COUNSELLOR'],
         publishedOn: '2020-01-06',
-        targetPositions: ['COUNSELLOR', 'FIRST_PRESIDENT'],
+        targetPositions: [
+          targetPost('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+          targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        ],
         type: 'CCASS',
       });
+      const posts = await postsOf(id);
 
       const { data } = await listPublished();
 
       expect(data.items.find((item) => item.id === id)?.target).toEqual({
         courts: [],
-        label: 'Premier président et Conseiller',
+        label: 'Président de la chambre sociale et Conseiller (profilé)',
         positions: [
-          { adaptsGuidelines: false, id: 'FIRST_PRESIDENT', label: 'Premier président' },
-          { adaptsGuidelines: true, id: 'COUNSELLOR', label: 'Conseiller' },
+          {
+            adaptsGuidelines: false,
+            chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+            id: posts.get('Président de la chambre sociale')!.id,
+            label: 'Président de la chambre sociale',
+            position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+            precision: null,
+          },
+          {
+            adaptsGuidelines: true,
+            chamber: null,
+            id: posts.get('Conseiller (profilé)')!.id,
+            label: 'Conseiller (profilé)',
+            position: { id: 'COUNSELLOR', label: 'Conseiller' },
+            precision: 'chargé de mission',
+          },
         ],
       });
     },

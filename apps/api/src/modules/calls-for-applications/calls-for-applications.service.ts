@@ -10,7 +10,6 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
-import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
@@ -18,7 +17,7 @@ import {
   CallForApplications,
   type CallForApplicationsStatus,
   type CallForApplicationsType,
-  type ProfiledPosition,
+  type PositionPrecision,
   type TargetCourtType,
 } from './domain/call-for-applications';
 import type { CallForApplicationsAttachmentType } from './domain/call-for-applications-attachments';
@@ -26,6 +25,7 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import type { RequestedTargetPosition } from './domain/target-position';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
@@ -121,12 +121,10 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
-    guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
-    profiledPositions: readonly ProfiledPosition[];
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
     targetCourtTypes: readonly TargetCourtType[];
-    targetPositions: readonly CourtOfCassationPosition[];
+    targetPositions: readonly RequestedTargetPosition[];
     type: CallForApplicationsType;
   }): Promise<CreatedCallForApplicationsDto> {
     const call = CallForApplications.create({
@@ -262,7 +260,7 @@ export class CallsForApplicationsService {
     callId: string;
     date: DateOnly;
     deadline: DateOnly | null;
-    precisions: readonly ProfiledPosition[];
+    precisions: readonly PositionPrecision[];
     publishedOn: DateOnly | null;
     signatory: CallForApplicationsSignatory | null;
   }): Promise<void> {
@@ -379,13 +377,11 @@ export class CallsForApplicationsService {
     comment: string | null;
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
-    guidelinesAdaptedPositions: readonly CourtOfCassationPosition[];
-    profiledPositions: readonly ProfiledPosition[];
     id: string;
     publishedOn: DateOnly | null;
     targetCourts: readonly string[];
     targetCourtTypes: readonly TargetCourtType[];
-    targetPositions: readonly CourtOfCassationPosition[];
+    targetPositions: readonly RequestedTargetPosition[];
     type: CallForApplicationsType;
   }): Promise<void> {
     const { id, ...update } = command;
@@ -404,7 +400,7 @@ export class CallsForApplicationsService {
     callId: string;
     date: DateOnly;
     deadline: DateOnly | null;
-    precisions: readonly ProfiledPosition[];
+    precisions: readonly PositionPrecision[];
     publishedOn: DateOnly | null;
     signatory: CallForApplicationsSignatory | null;
   }): Promise<void> {

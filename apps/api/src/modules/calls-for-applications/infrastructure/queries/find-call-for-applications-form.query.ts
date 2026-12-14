@@ -8,23 +8,22 @@ import { TYPED_DATE_RANGE } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { COURT_OF_CASSATION_POSITIONS } from '../../../shared/court-of-cassation-position.enum';
 import {
   CALL_FOR_APPLICATIONS_TYPES,
   callForApplicationsTypeOptionOf,
   POSITION_PRECISION_MAX_LENGTH,
-  PROFILABLE_POSITIONS,
   sortedCourts,
   TARGET_COURT_TYPES,
   TARGET_PICKS,
   targetCourtOf,
   targetCourtTypeInSentenceOf,
   targetCourtTypeOptionOf,
-  targetPositionOf,
 } from '../../domain/call-for-applications';
 import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
+import { targetPostOptions } from '../../domain/target-position';
 import {
   callForApplicationsTypeSchema,
+  courtOfCassationChamberSchema,
   targetCourtSchema,
   targetCourtTypeSchema,
   targetPositionSchema,
@@ -58,13 +57,12 @@ export class FindCallForApplicationsFormQuery {
       dateRange: TYPED_DATE_RANGE,
       generalCallHeads: TARGET_COURT_TYPES.map(generalCallHeadOf),
       positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
-      profilablePositions: PROFILABLE_POSITIONS.map(targetPositionOf),
       targetCourtTypes: TARGET_COURT_TYPES.map((type) => ({
         courts: targetable.filter((court) => court.type === type),
         type: targetCourtTypeOptionOf(type),
         typeInSentence: targetCourtTypeInSentenceOf(type),
       })),
-      targetPositions: COURT_OF_CASSATION_POSITIONS.map(targetPositionOf),
+      targetPositions: targetPostOptions(),
       types: CALL_FOR_APPLICATIONS_TYPES.map(callForApplicationsTypeOptionOf),
     };
   }
@@ -77,7 +75,6 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
     /** the heads a general call may target, one per type of court: both checked on a new call */
     generalCallHeads: z.array(targetCourtTypeSchema),
     positionPrecisionMaxLength: z.number().int(),
-    profilablePositions: z.array(targetPositionSchema),
     /** the courts a specific call may target grouped by type */
     targetCourtTypes: z.array(
       z.object({
@@ -86,7 +83,18 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
         typeInSentence: z.string(),
       }),
     ),
-    targetPositions: z.array(targetPositionSchema),
+    /** the posts of the Cour de cassation a call may target in the order of the hierarchy */
+    targetPositions: z.array(
+      z.object({
+        chamber: courtOfCassationChamberSchema.nullable(),
+        /** "Président de la chambre sociale", "Conseiller (profilé)" */
+        label: z.string(),
+        position: targetPositionSchema,
+        profiled: z.boolean(),
+        /** a call may target the post several times with a precision each: only a profiled post */
+        repeatable: z.boolean(),
+      }),
+    ),
     /** each type with the hint shown under the field and what the agent picks as its target */
     types: z.array(
       z.object({ scope: z.string(), targetPick: z.enum(TARGET_PICKS), type: callForApplicationsTypeSchema }),

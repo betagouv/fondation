@@ -56,11 +56,9 @@ const GENERAL: FoundCallForApplicationsDto = {
     },
     documentMetadataRequired: true,
     guidelinesAdaptations: [],
-    guidelinesAdaptedPositions: [],
     history: [],
     id: CALL_ID,
     lastUpdate: null,
-    profiledPositions: [],
     published: null,
     publishedOn: { day: 7, month: 12, year: 2026 },
     guidelinesAdaptationCheckRequired: false,
@@ -134,25 +132,32 @@ function specificOf(
   };
 }
 
-const AUDITORS: FoundCallForApplicationsDto['call']['targetPositions'] = [
-  { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
-  { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
-];
-const REFERENDARY_COUNSELLOR = { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' } as const;
+type TargetPost = FoundCallForApplicationsDto['call']['targetPositions'][number];
+
+/** a post of the Cour de cassation the call targets: neither profiled nor adapted by default */
+function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>): TargetPost {
+  return {
+    adaptsGuidelines: false,
+    chamber: null,
+    label: target.position.label,
+    precision: null,
+    precisionLabel: null,
+    profiled: false,
+    title: target.position.label,
+    ...target,
+  };
+}
 
 function courtOfCassationOf(
-  call: Pick<
-    FoundCallForApplicationsDto['call'],
-    'guidelinesAdaptedPositions' | 'profiledPositions' | 'targetPositions'
-  >,
+  targetPositions: FoundCallForApplicationsDto['call']['targetPositions'],
   title: string,
 ): FoundCallForApplicationsDto {
   return {
     ...GENERAL,
     call: {
       ...GENERAL.call,
-      ...call,
       targetLabel: title,
+      targetPositions,
       type: { id: 'CCASS', label: 'Cour de cassation' },
       typeInSentence: 'de la Cour de cassation',
     },
@@ -170,26 +175,33 @@ function courtOfCassationOf(
 
 const FOUND = {
   COURT_OF_CASSATION: courtOfCassationOf(
-    {
-      guidelinesAdaptedPositions: AUDITORS,
-      profiledPositions: [],
-      targetPositions: AUDITORS,
-    },
+    [
+      post({
+        adaptsGuidelines: true,
+        id: 'post-1',
+        position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      }),
+      post({
+        adaptsGuidelines: true,
+        id: 'post-2',
+        position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      }),
+    ],
     'Auditeur 2e grade et auditeur 1er grade',
   ),
   COURT_OF_CASSATION_PROFILED: courtOfCassationOf(
-    {
-      guidelinesAdaptedPositions: [],
-      profiledPositions: [
-        {
-          position: REFERENDARY_COUNSELLOR,
-          precision:
-            'affecté au secrétariat général de la première présidence de la Cour de cassation, en qualité de secrétaire général adjoint',
-          precisionLabel: 'Précision du poste profilé de conseiller référendaire',
-        },
-      ],
-      targetPositions: [REFERENDARY_COUNSELLOR],
-    },
+    [
+      post({
+        id: 'post-1',
+        label: 'Conseiller référendaire (profilé)',
+        position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+        precision:
+          'affecté au secrétariat général de la première présidence de la Cour de cassation, en qualité de secrétaire général adjoint',
+        precisionLabel: 'Précision du poste profilé de conseiller référendaire',
+        profiled: true,
+        title: 'Conseiller référendaire',
+      }),
+    ],
     'Conseiller référendaire',
   ),
   GENERAL,

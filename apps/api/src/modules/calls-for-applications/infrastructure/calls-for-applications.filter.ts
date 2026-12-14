@@ -11,6 +11,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   CALL_WITH_APPLICATIONS_KEPT,
+  ChamberRequired,
   CallAlreadyPublished,
   CallHasApplications,
   DeadlineBeforePublication,
@@ -19,11 +20,13 @@ import {
   MissingTargetCourtType,
   MissingTargetPosition,
   OnlineCallPostponed,
+  PrecisionRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
   PublishedCallLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
+  TargetPositionRepeated,
   TYPE_KEPT,
   TypeLocked,
   UnprofilablePosition,
@@ -72,6 +75,16 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             });
           if (err instanceof MissingTargetPosition)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
+          if (err instanceof ChamberRequired)
+            return new BadRequestException({
+              validationError:
+                "Un président de chambre n'a pas de chambre : retirez-le puis ajoutez le président de sa chambre",
+            });
+          if (err instanceof TargetPositionRepeated)
+            return new BadRequestException({
+              validationError:
+                "Un poste non profilé ne figure qu'une fois : un seul premier président et un seul président par chambre",
+            });
           if (err instanceof UnprofilablePosition)
             return new BadRequestException({
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
@@ -112,6 +125,11 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError:
                 'Le document a changé pendant sa validation. Relisez-le puis validez-le de nouveau',
+            });
+          if (err instanceof PrecisionRepeated)
+            return new BadRequestException({
+              validationError:
+                'Deux postes profilés de la même fonction ont la même précision : précisez ce qui les distingue',
             });
           if (err instanceof PrecisionRequired)
             return new BadRequestException({

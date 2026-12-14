@@ -26,10 +26,18 @@ const LYON = {
   ville_jur: 'LYON',
 };
 const TODAY = new DateOnly(2026, 12, 5);
+const NOT_PROFILED = { adaptsGuidelines: false, chamber: null, precision: null, profiled: false };
+const FIRST_PRESIDENT = { ...NOT_PROFILED, id: 'first-president', position: 'FIRST_PRESIDENT' } as const;
+const PROFILED_COUNSELLOR = {
+  ...NOT_PROFILED,
+  id: 'profiled-counsellor',
+  position: 'COUNSELLOR',
+  precision: 'chargé de mission',
+  profiled: true,
+} as const;
 
 const SPECIFIC_CALL: CallForCandidates = {
   deadline: new DateOnly(2026, 12, 31),
-  guidelinesAdaptedPositions: [],
   openCourts: [],
   publishedOn: new DateOnly(2026, 12, 1),
   status: 'PUBLISHED',
@@ -80,17 +88,21 @@ describe('Application', () => {
     ]);
   });
 
-  it('stores the deposit on a position of the Cour de cassation the call targets', () => {
+  it('stores the deposit on a post of the Cour de cassation the call targets with what the post is', () => {
     const call: CallForCandidates = {
       ...SPECIFIC_CALL,
       targetCourts: [],
-      targetPositions: ['FIRST_PRESIDENT', 'COUNSELLOR'],
+      targetPositions: [FIRST_PRESIDENT, PROFILED_COUNSELLOR],
       type: 'CCASS',
     };
 
-    const [message] = received({ ...DEPOSIT, targetId: 'COUNSELLOR' }, { call });
+    const [message] = received({ ...DEPOSIT, targetId: PROFILED_COUNSELLOR.id }, { call });
 
-    expect(message?.application.target).toEqual({ id: 'COUNSELLOR', type: 'POSITION' });
+    expect(message?.application.target).toEqual({
+      id: PROFILED_COUNSELLOR.id,
+      post: { chamber: null, position: 'COUNSELLOR', profiled: true },
+      type: 'POSITION',
+    });
   });
 
   it.each<[string, CallForCandidates | null]>([
@@ -122,7 +134,7 @@ describe('Application', () => {
 
   it.each<[string, Partial<CallForCandidates>, string]>([
     ['a court a specific call does not target', {}, 'CA  RENNES'],
-    ['a position for a specific call', {}, 'COUNSELLOR'],
+    ['a post of the Cour de cassation for a specific call', {}, PROFILED_COUNSELLOR.id],
     ['a court no longer open for a general call', { targetCourts: [], type: 'GENERAL' }, 'TJ  LYON'],
     [
       'a court of a type a general call does not target',
@@ -130,9 +142,9 @@ describe('Application', () => {
       'TJ  LYON',
     ],
     [
-      'a position a call of the Cour de cassation does not target',
-      { targetCourts: [], targetPositions: ['FIRST_PRESIDENT'], type: 'CCASS' },
-      'COUNSELLOR',
+      'a post a call of the Cour de cassation does not target',
+      { targetCourts: [], targetPositions: [FIRST_PRESIDENT], type: 'CCASS' },
+      PROFILED_COUNSELLOR.id,
     ],
   ])('refuses a deposit on %s', (_, call, targetId) => {
     expect(() => received({ ...DEPOSIT, targetId }, { call: { ...SPECIFIC_CALL, ...call } })).toThrow(

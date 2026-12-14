@@ -98,8 +98,14 @@ function precisionItemsOf(
   return { ADDED: items.added, CHANGED: items.changed, REMOVED: items.removed }[gesture];
 }
 
-function ofPosition({ label }: ChangedItem): string {
-  return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+/** "du conseiller" or "de 2 postes de conseiller" when several profiled posts of a position share its name */
+function ofPositions(items: readonly ChangedItem[]): string[] {
+  const counts = Map.groupBy(items, ({ label }) => label);
+  return [...counts].map(([label, { length }]) => {
+    const elided = requiresElision(label);
+    if (length > 1) return `de ${length} postes ${elided ? "d'" : 'de '}${lowerFirst(label)}`;
+    return elided ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
+  });
 }
 
 /**
@@ -150,7 +156,7 @@ export function callForApplicationsHistoryChangesOf(
     if (changed.field === 'POSITION_PRECISION' && precisions.some(([, items]) => items.length > 0)) {
       for (const [gesture, items] of precisions) {
         if (items.length === 0) continue;
-        const label = `la précision ${LIST_FORMAT.format(items.map(ofPosition))}`;
+        const label = `la précision ${LIST_FORMAT.format(ofPositions(items))}`;
         const group = pending.find(({ change, shared }) => shared && change === gesture);
         if (group) group.labels.push(label);
         else pending.push({ change: gesture, labels: [label], shared: true, targets: null });

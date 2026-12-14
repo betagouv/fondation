@@ -625,25 +625,71 @@
                         "properties": {
                           "adaptsGuidelines": {
                             "type": "boolean",
-                            "description": "whether the call waives, for this position, the time on the current post the management guidelines ask"
+                            "description": "whether the call waives for this post the time on the current post the management guidelines ask"
+                          },
+                          "chamber": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FIRST_CIVIL",
+                                      "SECOND_CIVIL",
+                                      "THIRD_CIVIL",
+                                      "COMMERCIAL",
+                                      "SOCIAL",
+                                      "CRIMINAL"
+                                    ]
+                                  },
+                                  "label": { "type": "string" }
+                                },
+                                "required": ["id", "label"],
+                                "additionalProperties": false
+                              },
+                              { "type": "null" }
+                            ],
+                            "description": "the chamber a chamber president heads (null for another position)"
                           },
                           "id": {
                             "type": "string",
-                            "enum": [
-                              "FIRST_PRESIDENT",
-                              "CHAMBER_PRESIDENT",
-                              "COUNSELLOR",
-                              "REFERENDARY_COUNSELLOR",
-                              "AUDITOR_SECOND_GRADE",
-                              "AUDITOR_FIRST_GRADE"
-                            ]
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same"
                           },
-                          "label": { "type": "string" }
+                          "label": {
+                            "type": "string",
+                            "description": "the post as the candidates read it and ready to show"
+                          },
+                          "position": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "enum": [
+                                  "FIRST_PRESIDENT",
+                                  "CHAMBER_PRESIDENT",
+                                  "COUNSELLOR",
+                                  "REFERENDARY_COUNSELLOR",
+                                  "AUDITOR_SECOND_GRADE",
+                                  "AUDITOR_FIRST_GRADE"
+                                ]
+                              },
+                              "label": { "type": "string" }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false
+                          },
+                          "precision": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "the duties of a profiled post as its document prints them (null for another post)"
+                          }
                         },
-                        "required": ["adaptsGuidelines", "id", "label"],
+                        "required": ["adaptsGuidelines", "chamber", "id", "label", "position", "precision"],
                         "additionalProperties": false
                       },
-                      "description": "the positions of the Cour de cassation a `CCASS` call targets, none for another call"
+                      "description": "the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others"
                     }
                   },
                   "required": ["courts", "label", "positions"],

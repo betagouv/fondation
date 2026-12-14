@@ -8,6 +8,7 @@ import {
   type CallForApplicationsType,
   DeadlineBeforePublication,
   DocumentDatesRequired,
+  PrecisionRepeated,
   PrecisionRequired,
   OnlineCallPostponed,
   PublishedCallLocked,
@@ -37,6 +38,7 @@ import {
   signatoryOf,
 } from './call-for-applications-document';
 import { RECIPIENT_OFFICES, type Recipient } from './call-for-applications-recipients';
+import type { TargetPosition } from './target-position';
 
 const TODAY = new DateOnly(2026, 12, 2);
 const PUBLISHED_ON = new DateOnly(2026, 12, 7);
@@ -48,11 +50,33 @@ const ADMIN = { duty: null, id: 'admin', isAdmin: true } as const;
 type Call = {
   deadline: DateOnly | null;
   id: string;
-  profiledPositions: readonly { position: 'COUNSELLOR'; precision: string | null }[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
+  targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
+
+/** a counsellor profiled with its precision beside a referendary counsellor the document leaves as it is */
+function profiled(precision: string | null): TargetPosition[] {
+  return [
+    {
+      adaptsGuidelines: false,
+      chamber: null,
+      id: 'counsellor',
+      position: 'COUNSELLOR',
+      precision,
+      profiled: true,
+    },
+    {
+      adaptsGuidelines: false,
+      chamber: null,
+      id: 'referendary',
+      position: 'REFERENDARY_COUNSELLOR',
+      precision: null,
+      profiled: false,
+    },
+  ];
+}
 type Document = {
   date: DateOnly;
   html: string | null;
@@ -64,9 +88,9 @@ type Document = {
 const CALL: Call = {
   deadline: DEADLINE,
   id: 'call',
-  profiledPositions: [],
   publishedOn: PUBLISHED_ON,
   status: 'UNPUBLISHED',
+  targetPositions: [],
   type: 'SPECIFIC',
 };
 const RECIPIENTS: Recipient[] = RECIPIENT_OFFICES.map((office) => ({ gender: 'MALE', office }));
@@ -87,10 +111,10 @@ const DATES = {
 const METADATA = {
   date: TODAY,
   deadline: DEADLINE,
-  profiledPositions: [],
   publishedOn: PUBLISHED_ON,
   recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
+  targetPositions: [],
 };
 
 function documentOf(props: { call?: Partial<Call>; document?: Partial<Document> | null }) {
@@ -250,9 +274,9 @@ describe('CallForApplicationsDocument', () => {
       );
     });
 
-    it('requires the precision of each profiled position since the document prints it', () => {
+    it('requires the precision of each profiled post since the document prints it', () => {
       const document = documentOf({
-        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+        call: { targetPositions: profiled(null), type: 'CCASS' },
         document: null,
       });
 
@@ -260,40 +284,59 @@ describe('CallForApplicationsDocument', () => {
         document.generate({
           ...DATES,
           actor: AGENT,
-          precisions: [{ position: 'COUNSELLOR', precision: '  ' }],
+          precisions: [{ id: 'counsellor', precision: '  ' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRequired);
     });
 
-    it('confirms the precision typed for a profiled position as that of the call', () => {
+    it('refuses the precision of a profiled post typed as that of another post of its position', () => {
       const document = documentOf({
-        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+        call: {
+          targetPositions: [
+            ...profiled(null),
+            { ...profiled('chargé de mission')[0]!, id: 'other-counsellor' },
+          ],
+          type: 'CCASS',
+        },
+        document: null,
+      });
+
+      expect(() =>
+        document.generate({
+          ...DATES,
+          actor: AGENT,
+          precisions: [{ id: 'counsellor', precision: 'chargé de mission' }],
+          today: TODAY,
+        }),
+      ).toThrow(PrecisionRepeated);
+    });
+
+    it('confirms the precision typed for a profiled post as that of the call', () => {
+      const document = documentOf({
+        call: { targetPositions: profiled(null), type: 'CCASS' },
         document: null,
       });
 
       document.generate({
         ...DATES,
         actor: AGENT,
-        precisions: [{ position: 'COUNSELLOR', precision: ' chargé de mission ' }],
+        precisions: [{ id: 'counsellor', precision: ' chargé de mission ' }],
         today: TODAY,
       });
 
       expect(document.messages).toMatchObject([
         {
           fields: [{ field: 'POSITION_PRECISION' }],
-          metadata: { profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }] },
-          precisions: [{ change: 'ADDED', position: 'COUNSELLOR' }],
+          metadata: { targetPositions: profiled('chargé de mission') },
+          precisions: [{ change: 'ADDED', line: { id: 'counsellor' } }],
         },
       ]);
     });
 
-    it('keeps the precision a profiled position already has', () => {
+    it('keeps the precision a profiled post already has', () => {
       const document = documentOf({
-        call: {
-          profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
-          type: 'CCASS',
-        },
+        call: { targetPositions: profiled('chargé de mission'), type: 'CCASS' },
         document: null,
       });
 
@@ -392,17 +435,14 @@ describe('CallForApplicationsDocument', () => {
 
     it('generates again a text edited by hand once a precision it prints changes', () => {
       const document = documentOf({
-        call: {
-          profiledPositions: [{ position: 'COUNSELLOR', precision: 'chargé de mission' }],
-          type: 'CCASS',
-        },
+        call: { targetPositions: profiled('chargé de mission'), type: 'CCASS' },
         document: { html: '<p>Texte</p>' },
       });
 
       document.update({
         ...DATES,
         actor: AGENT,
-        precisions: [{ position: 'COUNSELLOR', precision: 'affecté au service de documentation' }],
+        precisions: [{ id: 'counsellor', precision: 'affecté au service de documentation' }],
         today: TODAY,
       });
 
@@ -410,7 +450,7 @@ describe('CallForApplicationsDocument', () => {
         {
           fields: [{ field: 'POSITION_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          precisions: [{ change: 'CHANGED', position: 'COUNSELLOR' }],
+          precisions: [{ change: 'CHANGED', line: { id: 'counsellor' } }],
         },
       ]);
     });
@@ -515,9 +555,9 @@ describe('CallForApplicationsDocument', () => {
       ]);
     });
 
-    it('records the text of a call whose profiled position lost its precision since', () => {
+    it('records the text of a call whose profiled post lost its precision since', () => {
       const document = documentOf({
-        call: { profiledPositions: [{ position: 'COUNSELLOR', precision: null }], type: 'CCASS' },
+        call: { targetPositions: profiled(null), type: 'CCASS' },
       });
 
       document.editText({ actor: AGENT, html: '<p>Texte</p>' });
