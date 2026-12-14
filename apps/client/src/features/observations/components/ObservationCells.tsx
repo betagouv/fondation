@@ -1,4 +1,3 @@
-import { FormattedMessage } from 'react-intl';
 import { Link } from 'react-router';
 
 import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
@@ -70,11 +69,5 @@ export function TargetedCell(props: { observation: ListedObservation }) {
 }
 
 export function FollowUpCell(props: { observation: ListedObservation }) {
-  return props.observation.followUp ? (
-    <ObservationFollowUpTag followUp={props.observation.followUp} />
-  ) : (
-    <span className="text-(--text-mention-grey)">
-      <FormattedMessage defaultMessage="Aucune" />
-    </span>
-  );
+  return <ObservationFollowUpTag followUp={props.observation.followUp} />;
 }

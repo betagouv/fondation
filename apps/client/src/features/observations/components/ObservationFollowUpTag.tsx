@@ -12,15 +12,19 @@ const FOLLOW_UP_TAG_CLASS: Record<ObservationFollowUpEnum, string> = {
   REFERENCE: 'bg-(--background-contrast-success)! text-(--text-default-success)!',
 };
 
-export function ObservationFollowUpTag(props: { followUp: ObservationFollowUpEnum }) {
+const NO_FOLLOW_UP_TAG_CLASS = 'bg-(--background-contrast-grey)! text-(--text-default-grey)!';
+
+export function ObservationFollowUpTag(props: { followUp: ObservationFollowUpEnum | null }) {
   const intl = useIntl();
 
   return (
     <Tag
-      className={`min-h-5! rounded-sm! px-1.5! py-0.5! text-[0.625rem]! leading-none! font-semibold! whitespace-nowrap uppercase ${FOLLOW_UP_TAG_CLASS[props.followUp]}`}
+      className={`min-h-5! rounded-sm! px-1.5! py-0.5! text-[0.625rem]! leading-none! font-semibold! whitespace-nowrap uppercase ${props.followUp ? FOLLOW_UP_TAG_CLASS[props.followUp] : NO_FOLLOW_UP_TAG_CLASS}`}
       small
     >
-      {intl.formatMessage(ObservationFollowUpEnumMessages[props.followUp])}
+      {props.followUp
+        ? intl.formatMessage(ObservationFollowUpEnumMessages[props.followUp])
+        : intl.formatMessage({ defaultMessage: 'Aucune suite' })}
     </Tag>
   );
 }

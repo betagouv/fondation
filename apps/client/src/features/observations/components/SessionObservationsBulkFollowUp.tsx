@@ -156,7 +156,7 @@ export function SessionObservationsBulkFollowUp(props: {
               label: <ObservationFollowUpTag followUp={value} />,
               value,
             })),
-            { label: <FormattedMessage defaultMessage="Aucune suite" />, value: NO_FOLLOW_UP },
+            { label: <ObservationFollowUpTag followUp={null} />, value: NO_FOLLOW_UP },
           ]}
           placeholder={<FormattedMessage defaultMessage="Sélectionner" />}
           selected={null}
