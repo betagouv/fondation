@@ -66,6 +66,7 @@ export class ListCallForApplicationsPostsQuery {
         magistrat: { select: { nominationDate: true } },
         position: true,
         positionChamber: true,
+        positionPrecision: true,
         positionProfiled: true,
         status: true,
         submittedAt: true,
@@ -89,15 +90,21 @@ export class ListCallForApplicationsPostsQuery {
     });
     // what an application recorded of its post: the call may have removed it since
     const appliedPositions = new Map(
-      applications.flatMap(({ position, positionChamber, positionProfiled, targetPositionId }) =>
-        position && targetPositionId
-          ? [
-              [
-                targetPositionId,
-                { chamber: positionChamber, position, profiled: positionProfiled === true },
-              ] as const,
-            ]
-          : [],
+      applications.flatMap(
+        ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
+          position && targetPositionId
+            ? [
+                [
+                  targetPositionId,
+                  {
+                    chamber: positionChamber,
+                    position,
+                    precision: positionPrecision,
+                    profiled: positionProfiled === true,
+                  },
+                ] as const,
+              ]
+            : [],
       ),
     );
 

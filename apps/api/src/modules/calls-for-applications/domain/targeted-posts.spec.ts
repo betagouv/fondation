@@ -205,6 +205,7 @@ describe('callPostGroupsOf', () => {
           chamber: 'CRIMINAL',
           id: 'removed',
           position: 'CHAMBER_PRESIDENT',
+          precision: null,
           profiled: false,
         },
       ] as const,
@@ -219,6 +220,28 @@ describe('callPostGroupsOf', () => {
           { activeApplicationCount: 0, id: 'counsellor', label: 'Conseiller' },
         ],
       },
+    ]);
+  });
+
+  it('names each profiled post with its precision whether the call still targets it or not', () => {
+    const profiled = (id: string, precision: string) => ({ ...COUNSELLOR, id, precision, profiled: true });
+    const call = {
+      ...NO_TARGET,
+      targetPositions: [
+        profiled('documentation', 'affecté au service de documentation'),
+        profiled('parquet', 'affecté au parquet général'),
+      ],
+      type: 'CCASS' as const,
+    };
+    const applied = {
+      courts: [],
+      positions: [{ ...profiled('removed', 'chargé de mission'), activeApplicationCount: 1 }],
+    };
+
+    expect(callPostGroupsOf(call, [], applied)[0]!.posts.map(({ label }) => label)).toEqual([
+      'Conseiller (profilé) – chargé de mission',
+      'Conseiller (profilé) – affecté au service de documentation',
+      'Conseiller (profilé) – affecté au parquet général',
     ]);
   });
 });

@@ -88,7 +88,7 @@ describe('Application', () => {
     ]);
   });
 
-  it('stores the deposit on a post of the Cour de cassation the call targets with what the post is', () => {
+  it('stores the deposit on a post of the Cour de cassation the call targets with what the post is and its precision', () => {
     const call: CallForCandidates = {
       ...SPECIFIC_CALL,
       targetCourts: [],
@@ -100,7 +100,7 @@ describe('Application', () => {
 
     expect(message?.application.target).toEqual({
       id: PROFILED_COUNSELLOR.id,
-      post: { chamber: null, position: 'COUNSELLOR', profiled: true },
+      post: { chamber: null, position: 'COUNSELLOR', precision: 'chargé de mission', profiled: true },
       type: 'POSITION',
     });
   });

@@ -67,7 +67,7 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
 export type AppliedPosts = {
   courts: readonly (LolfiCourt & { activeApplicationCount: number })[];
   /** a post removed from the call keeps what the application recorded of it */
-  positions: readonly (Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'profiled'> & {
+  positions: readonly (Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'> & {
     activeApplicationCount: number;
   })[];
 };
@@ -75,6 +75,14 @@ export type AppliedPosts = {
 /** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
 function headPostOf(head: { function: { label: string }; id: string; label: string }) {
   return { id: head.id, label: `${head.function.label} – ${head.label}` };
+}
+
+/** a post of the Cour de cassation with its precision: two profiled posts of a position differ only by it */
+function positionPostOf(
+  line: Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'>,
+) {
+  const label = targetPositionLabelOf(line);
+  return { id: line.id, label: line.precision ? `${label} – ${line.precision}` : label };
 }
 
 export const CALL_POST_GROUPS = ['ALL', ...HEAD_FUNCTIONS] as const;
@@ -99,7 +107,7 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
  * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
  * applications (a court closed since, a court or a post removed from the call), the posts with an active
  * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
- * call keeps one group; a group without any post is left out. A post of the Cour de cassation keeps its own label.
+ * call keeps one group; a group without any post is left out. A post of the Cour de cassation keeps its own label with its precision.
  * A general call lists no position: a call that received applications keeps its type (FON-941)
  */
 export function callPostGroupsOf(
@@ -136,11 +144,8 @@ export function callPostGroupsOf(
       : [
           groupOf('ALL', [
             ...heads.map(headPostOf),
-            ...targeted.positions.map(({ id, label }) => ({ id, label })),
-            ...sortedTargetPositions(untargetedPositions).map((line) => ({
-              id: line.id,
-              label: targetPositionLabelOf(line),
-            })),
+            ...sortedTargetPositions(call.targetPositions).map(positionPostOf),
+            ...sortedTargetPositions(untargetedPositions).map(positionPostOf),
           ]),
         ];
   return groups.filter(({ posts }) => posts.length > 0);

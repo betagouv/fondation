@@ -54,7 +54,7 @@ import {
   ChamberRequired,
   TargetPositionRepeated,
 } from './call-for-applications';
-import type { TargetPosition } from './target-position';
+import type { RequestedTargetPosition, TargetPosition } from './target-position';
 
 const metadata = {
   comment: null,
@@ -731,7 +731,7 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
         targetPositions,
       });
-    const updating = (targetPositions: readonly TargetPosition[]) => ({
+    const updating = (targetPositions: readonly RequestedTargetPosition[]) => ({
       ...NO_KNOWN_COURT,
       ...ccass,
       actor: AGENT,
@@ -874,6 +874,19 @@ describe('CallForApplications', () => {
       expect(call.messages).toEqual([]);
     });
 
+    it('names the period before the posts as the form does', () => {
+      const call = savedWith([post('COUNSELLOR')]);
+
+      call.update({
+        ...updating([post('COUNSELLOR'), post('FIRST_PRESIDENT')]),
+        publishedOn: new DateOnly(2026, 12, 1),
+      });
+
+      expect(call.messages).toMatchObject([
+        { fields: [{ field: 'PUBLISHED_ON' }, { field: 'TARGET_POSITIONS' }] },
+      ]);
+    });
+
     it('names the posts an update changed', () => {
       const call = savedWith([post('COUNSELLOR')]);
 
@@ -907,6 +920,37 @@ describe('CallForApplications', () => {
         const [updated] = call.messages as [CallForApplicationsUpdated];
         expect(updated.metadata.targetPositions[0]!.id).not.toBe(before.id);
         expect(updated.positions).toMatchObject({ added: [change], removed: [{ id: before.id }] });
+      });
+
+      it('comes back to a post not profiled the form removed then added again without it', () => {
+        const call = savedWith([post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })]);
+
+        call.update(
+          updating([
+            { ...post('CHAMBER_PRESIDENT', { adaptsGuidelines: true, chamber: 'SOCIAL' }), id: null },
+          ]),
+        );
+
+        expect(call.messages).toMatchObject([
+          {
+            metadata: { targetPositions: [{ id: 'CHAMBER_PRESIDENT' }] },
+            positions: { added: [], removed: [] },
+          },
+        ]);
+      });
+
+      it('changes for a profiled post the form removed then added again without it', () => {
+        const before = post('COUNSELLOR', { precision: 'SRI', profiled: true });
+        const call = savedWith([before]);
+
+        call.update(updating([{ ...before, id: null, precision: 'SCD' }]));
+
+        const [updated] = call.messages as [CallForApplicationsUpdated];
+        expect(updated.metadata.targetPositions[0]!.id).not.toBe(before.id);
+        expect(updated.positions).toMatchObject({
+          added: [{ precision: 'SCD' }],
+          removed: [{ id: before.id }],
+        });
       });
 
       it('is given once when the form sends it twice', () => {

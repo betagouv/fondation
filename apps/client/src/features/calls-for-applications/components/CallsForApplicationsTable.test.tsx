@@ -200,7 +200,7 @@ describe('CallsForApplicationsTable', () => {
     },
   );
 
-  it('shows five posts of a call for the Cour de cassation and names the others on hover', async () => {
+  it('shows five posts of a call for the Cour de cassation and names the others on hover with their profiling', async () => {
     const chamberPresident = (id: 'CRIMINAL' | 'SOCIAL', chamber: string) =>
       post({
         chamber: { id, label: chamber },
@@ -218,7 +218,12 @@ describe('CallsForApplicationsTable', () => {
             chamberPresident('CRIMINAL', 'Chambre criminelle'),
             post({ id: 'post-2', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
             post({ id: 'post-3', position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' } }),
-            post({ id: 'post-4', position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' } }),
+            post({
+              id: 'post-4',
+              label: 'Auditeur 1er grade (profilé)',
+              position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              profiled: true,
+            }),
           ],
           type: { id: 'CCASS', label: 'Cour de cassation' },
           typeInSentence: 'de la Cour de cassation',
@@ -235,13 +240,12 @@ describe('CallsForApplicationsTable', () => {
       'Président de la chambre sociale',
       'Président de la chambre criminelle',
       'Conseiller',
-      'Auditeur 2nd grade+1et 1 autre : Auditeur 1er gradeAuditeur 1er grade',
+      'Auditeur 2nd grade+1et 1 autre : Auditeur 1er grade (profilé)Auditeur 1er grade (profilé)',
     ]);
-    expect(screen.getByText('et 1 autre : Auditeur 1er grade')).toHaveClass('fr-sr-only');
-    expect(screen.getByText('Auditeur 1er grade', { selector: '[role="tooltip"]' })).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(screen.getByText('et 1 autre : Auditeur 1er grade (profilé)')).toHaveClass('fr-sr-only');
+    expect(
+      screen.getByText('Auditeur 1er grade (profilé)', { selector: '[role="tooltip"]' }),
+    ).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('gives in the badge of each profiled post the precision filled and marks a post whose guidelines are adapted', async () => {

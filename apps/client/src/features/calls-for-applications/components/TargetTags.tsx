@@ -10,7 +10,15 @@ import type { CallForApplications } from '@queries/calls-for-applications.querie
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
 import { ProfiledBadge, ProfiledPositionBadge } from './ProfiledPositionBadge';
 
-type Target = { badge: ReactNode; id: string; label: string; shortLabel?: string };
+type Target = {
+  badge: ReactNode;
+  id: string;
+  /** the full name the lists read: "Conseiller (profilé)" */
+  label: string;
+  shortLabel?: string;
+  /** what the tag shows beside its badges: "Conseiller" */
+  title?: string;
+};
 
 export function targetsShownOf(call: Pick<CallForApplications, 'targetCourts'>): number {
   return call.targetCourts.length > 0 ? 10 : 5;
@@ -25,7 +33,7 @@ export function callTargetsOf(
   options: { precisionsInBadges: boolean },
 ): Target[] {
   if (call.targetPositions.length > 0)
-    return call.targetPositions.map(({ adaptsGuidelines, id, precision, profiled, title }) => ({
+    return call.targetPositions.map(({ adaptsGuidelines, id, label, precision, profiled, title }) => ({
       badge: (adaptsGuidelines || profiled) && (
         <>
           {adaptsGuidelines && <GuidelinesAdaptationBadge />}
@@ -38,7 +46,8 @@ export function callTargetsOf(
         </>
       ),
       id,
-      label: title,
+      label,
+      title,
     }));
   if (call.targetCourts.length > 0)
     return call.targetCourts.map(({ id, label, shortLabel }) => ({
@@ -53,7 +62,8 @@ export function callTargetsOf(
 }
 
 function TargetLabel(props: { target: Target }) {
-  const { label, shortLabel } = props.target;
+  const { label, shortLabel, title } = props.target;
+  if (title) return title;
   return shortLabel ? (
     <>
       <span aria-hidden>{shortLabel}</span>

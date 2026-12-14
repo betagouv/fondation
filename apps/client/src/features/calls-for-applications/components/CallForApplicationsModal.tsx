@@ -212,7 +212,6 @@ function CallForApplicationsFields(props: {
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedCourts: CallForApplications['targetCourts'];
-  savedPosts: readonly DraftPost[];
   typeChangeRefusal: string | null;
 }) {
   const { formatMessage } = useIntl();
@@ -312,7 +311,6 @@ function CallForApplicationsFields(props: {
           onChange={(targetPositions) => onChange({ targetPositions })}
           posts={draft.targetPositions ?? []}
           precisionRequired={props.metadataRequired}
-          saved={props.savedPosts}
         />
       )}
       <Input
@@ -459,7 +457,6 @@ export function CallForApplicationsModal(props: {
             metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
             savedCourts={savedCourts}
-            savedPosts={initial.targetPositions ?? []}
             typeChangeRefusal={props.edited?.typeChangeRefusal ?? null}
           />
         </form>

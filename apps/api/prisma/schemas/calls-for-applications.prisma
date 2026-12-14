@@ -327,6 +327,7 @@ model Application {
   // the post of the Cour de cassation as the line of the call named it: it outlives a line removed since
   position               PrismaCourtOfCassationPositionEnum?
   positionChamber        PrismaCourtOfCassationChamberEnum?   @map("position_chamber")
+  positionPrecision      String?                              @map("position_precision")
   positionProfiled       Boolean?                             @map("position_profiled")
   priorProfession        String?                              @map("prior_profession")
   priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date

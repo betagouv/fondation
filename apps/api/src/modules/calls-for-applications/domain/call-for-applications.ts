@@ -262,6 +262,8 @@ export type CallForApplicationsAction = (typeof CALL_FOR_APPLICATIONS_ACTIONS)[n
 
 /** in the order of the form: the history lists them so */
 export const CALL_FOR_APPLICATIONS_FIELDS = [
+  'PUBLISHED_ON',
+  'DEADLINE',
   'TYPE',
   'TARGET_COURT_TYPES',
   'TARGET_COURTS',
@@ -269,8 +271,6 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'TARGET_POSITIONS',
   'PROFILED_POSITIONS',
   'POSITION_PRECISION',
-  'PUBLISHED_ON',
-  'DEADLINE',
   'COMMENT',
   'DOCUMENT_DATE',
   'DOCUMENT_RECIPIENTS',
@@ -371,8 +371,9 @@ export class CallHasApplications extends Error {}
 export class DeadlineBeforePublication extends Error {}
 /** the document of a call prints both its dates */
 export class DocumentDatesRequired extends Error {}
-/** the document of a call prints the precision of each profiled position */
+/** two profiled posts of a position carry the same precision */
 export class PrecisionRepeated extends Error {}
+/** the document of a call prints the precision of each profiled position */
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
 export class MissingTargetCourtType extends Error {}
@@ -538,8 +539,10 @@ function uniqueCourts(courts: readonly string[]): string[] {
 }
 
 /**
- * A line keeps the id its applications name as long as it stays the same post. Another chamber or a post profiled or no
- * longer makes another post and its applications stay on the former one. Only a profiled post keeps a precision
+ * A line keeps the id its applications name as long as it stays the same post. A post not profiled appears once in a call:
+ * added again it is the same post whatever the id sent. A profiled post repeats: only its id tells it, so a profiled post
+ * added again is another post. Another chamber or a post profiled or no longer makes another post and its applications
+ * stay on the former one. Only a profiled post keeps a precision
  */
 function targetPositionsOf(
   requested: readonly RequestedTargetPosition[],
@@ -550,7 +553,7 @@ function targetPositionsOf(
     const chamber = headsChamber(line.position) ? line.chamber : null;
     const same = previous.find(
       (before) =>
-        before.id === id &&
+        (!line.profiled || before.id === id) &&
         before.position === line.position &&
         before.chamber === chamber &&
         before.profiled === line.profiled,

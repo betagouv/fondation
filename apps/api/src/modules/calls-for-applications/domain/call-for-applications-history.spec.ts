@@ -82,6 +82,16 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
   });
 
+  it('counts the posts of the same name an update added', () => {
+    expect(
+      sentenceOf({
+        added: ['Conseiller (profilé)', 'Auditeur 1er grade (profilé)', 'Conseiller (profilé)'],
+        field: 'TARGET_POSITIONS',
+        kind: 'POSITION',
+      }),
+    ).toBe("ajouté 2 postes de conseiller (profilé) et l'auditeur 1er grade (profilé) aux postes cibles");
+  });
+
   it('names the positions an update profiled and the ones it no longer profiles', () => {
     expect(
       sentenceOf({

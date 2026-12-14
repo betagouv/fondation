@@ -604,12 +604,12 @@ test.describe('Applications E2E', () => {
       applications: counsellor.toSorted(),
       posts: [
         { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeApplicationCount: 2, id: profiledCounsellor, label: 'Conseiller (profilé)' },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: 'Conseiller (profilé) – chargé de mission' },
       ],
     });
   });
 
-  test('should list a post of the Cour de cassation no longer profiled since with its applications under what it was', async ({
+  test('should list a post of the Cour de cassation no longer profiled since with its applications under what it was and its precision', async ({
     admin,
     agent,
     expect,
@@ -641,7 +641,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
-      { activeApplicationCount: 1, id: profiled.id, label: 'Conseiller (profilé)' },
+      { activeApplicationCount: 1, id: profiled.id, label: 'Conseiller (profilé) – chargé de mission' },
       { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
     ]);
   });

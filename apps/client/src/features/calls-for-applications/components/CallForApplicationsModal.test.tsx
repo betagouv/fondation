@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
+import { type UserEvent, userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -186,6 +186,20 @@ function savedPost(post: Pick<SavedPost, 'id' | 'position'> & Partial<SavedPost>
 /** a post as the form sends it: a new one has no id yet */
 function sentPost(post: Pick<SentPost, 'position'> & Partial<SentPost>): SentPost {
   return { adaptsGuidelines: false, chamber: null, id: null, precision: null, profiled: false, ...post };
+}
+
+/** picks the post in the list left blank or else in a new one */
+async function addPost(user: UserEvent, post: string) {
+  const blank = () =>
+    screen
+      .queryAllByRole<HTMLSelectElement>('combobox', { name: 'Intitulé du poste' })
+      .find(({ value }) => value === '');
+  if (!blank()) await user.click(screen.getByRole('button', { name: 'Ajouter un poste' }));
+  await user.selectOptions(blank() as HTMLSelectElement, post);
+}
+
+function postList(name: string): HTMLSelectElement {
+  return within(screen.getByRole('group', { name })).getByRole('combobox');
 }
 
 function adaptationOf(court: string): string {
@@ -413,7 +427,7 @@ describe('CallForApplicationsModal', () => {
 
     await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Postes vacants');
     await user.selectOptions(screen.getByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Postes cibles/ }), 'Conseiller');
+    await addPost(user, 'Conseiller');
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(typeKept);
     reload({
@@ -520,15 +534,17 @@ describe('CallForApplicationsModal', () => {
       typeInSentence: 'de la Cour de cassation',
     });
     const user = userEvent.setup();
-    const add = await screen.findByRole('combobox', { name: /^Postes cibles/ });
+    await screen.findByRole('group', { name: /^Postes cibles/ });
     const save = screen.getByRole('button', { name: 'Enregistrer les modifications' });
 
-    expect(screen.getByRole('group', { name: 'Premier président' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Conseiller' })).toBeInTheDocument();
-    await user.selectOptions(add, 'Président de la chambre sociale');
-    await user.click(screen.getByRole('button', { name: 'Retirer Président de la chambre sociale' }));
+    expect(postList('Premier président')).toHaveDisplayValue('Premier président');
+    expect(postList('Conseiller')).toHaveDisplayValue('Conseiller');
+    await addPost(user, 'Président de la chambre sociale');
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer le poste de Président de la chambre sociale' }),
+    );
     expect(save).toBeDisabled();
-    await user.selectOptions(add, 'Président de la chambre sociale');
+    await addPost(user, 'Président de la chambre sociale');
     await user.click(save);
 
     expect(update).toHaveBeenCalledWith(
@@ -544,23 +560,63 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('greys a post the call targets once but adds a profiled post again and gives the focus back to the list once one is removed', async () => {
+  it('changes the post of a list in place and drops the precision of a post no longer profiled', async () => {
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
     renderModal();
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
-    const add = screen.getByRole('combobox', { name: /^Postes cibles/ });
-    await user.selectOptions(add, 'Président de la chambre sociale');
-    await user.selectOptions(add, 'Conseiller (profilé)');
-    await user.selectOptions(add, 'Conseiller (profilé)');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(
+      screen.getByRole('textbox', { name: /^Précision du poste profilé/ }),
+      'chargé de mission',
+    );
+    await user.selectOptions(postList('Conseiller (profilé)'), 'Premier président');
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
-    expect(within(add).getByRole('option', { name: 'Président de la chambre sociale' })).toBeDisabled();
-    expect(within(add).getByRole('option', { name: 'Président de la chambre criminelle' })).toBeEnabled();
-    expect(within(add).getByRole('option', { name: 'Conseiller (profilé)' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'Retirer Conseiller (profilé) n° 2' }));
-    expect(screen.getByRole('group', { name: 'Conseiller (profilé)' })).toBeInTheDocument();
-    expect(add).toHaveFocus();
+    expect(screen.getAllByRole('combobox', { name: 'Intitulé du poste' })).toHaveLength(1);
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ targetPositions: [sentPost({ position: 'FIRST_PRESIDENT' })] }),
+      }),
+    );
   });
+
+  it('greys in the other lists a post the call targets once but offers a profiled post again', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Président de la chambre sociale');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.click(screen.getByRole('button', { name: 'Ajouter un poste' }));
+    const blank = postList('le poste à choisir');
+
+    expect(
+      within(postList('Président de la chambre sociale')).getByRole('option', {
+        name: 'Président de la chambre sociale',
+      }),
+    ).toBeEnabled();
+    expect(within(blank).getByRole('option', { name: 'Président de la chambre sociale' })).toBeDisabled();
+    expect(within(blank).getByRole('option', { name: 'Président de la chambre criminelle' })).toBeEnabled();
+    expect(within(blank).getByRole('option', { name: 'Conseiller (profilé)' })).toBeEnabled();
+  });
+
+  it('numbers the posts of the same name and gives the focus to the button that adds one once a post is removed', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.click(screen.getByRole('button', { name: 'Retirer le poste de Conseiller (profilé) n° 1' }));
+
+    expect(screen.getByRole('group', { name: 'Conseiller (profilé)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ajouter un poste' })).toHaveFocus();
+  });
+
   it('creates a specific call once a court found by a search is picked', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
@@ -810,8 +866,8 @@ describe('CallForApplicationsModal', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
     const save = screen.getByRole('button', { name: "Créer l'appel à candidatures" });
     expect(save).toBeDisabled();
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Postes cibles/ }), 'Conseiller');
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Postes cibles/ }), 'Premier président');
+    await addPost(user, 'Conseiller');
+    await addPost(user, 'Premier président');
     await user.click(save);
 
     expect(create).toHaveBeenCalledWith(
@@ -832,9 +888,8 @@ describe('CallForApplicationsModal', () => {
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
-    const add = screen.getByRole('combobox', { name: /^Postes cibles/ });
-    await user.selectOptions(add, 'Conseiller (profilé)');
-    await user.selectOptions(add, 'Conseiller');
+    await addPost(user, 'Conseiller (profilé)');
+    await addPost(user, 'Conseiller');
 
     expect(
       within(screen.getByRole('group', { name: 'Conseiller' })).queryByRole('textbox'),
@@ -871,12 +926,10 @@ describe('CallForApplicationsModal', () => {
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
-    const add = screen.getByRole('combobox', { name: /^Postes cibles/ });
-    for (const post of ['Premier président', 'Conseiller', 'Auditeur 1er grade'])
-      await user.selectOptions(add, post);
+    for (const post of ['Premier président', 'Conseiller', 'Auditeur 1er grade']) await addPost(user, post);
     for (const post of ['Conseiller', 'Auditeur 1er grade'])
       await user.click(screen.getByRole('button', { name: adaptationOf(post) }));
-    await user.click(screen.getByRole('button', { name: 'Retirer Conseiller' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer le poste de Conseiller' }));
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -922,40 +975,6 @@ describe('CallForApplicationsModal', () => {
         }),
       }),
     );
-  });
-
-  it('gives back a saved post removed then added again with its applications and its precision', async () => {
-    renderModal({
-      ...SAVED,
-      targetLabel: 'Conseiller (profilé)',
-      targetPositions: [
-        savedPost({
-          adaptsGuidelines: true,
-          id: 'post-1',
-          position: { id: 'COUNSELLOR', label: 'Conseiller' },
-          precision: 'affecté au service de documentation',
-          profiled: true,
-        }),
-      ],
-      type: { id: 'CCASS', label: 'Cour de cassation' },
-      typeInSentence: 'de la Cour de cassation',
-    });
-    const user = userEvent.setup();
-
-    await user.click(await screen.findByRole('button', { name: 'Retirer Conseiller (profilé)' }));
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: /^Postes cibles/ }),
-      'Conseiller (profilé)',
-    );
-
-    expect(screen.getByRole('textbox', { name: /^Précision du poste profilé/ })).toHaveValue(
-      'affecté au service de documentation',
-    );
-    expect(screen.getByRole('button', { name: adaptationOf('Conseiller (profilé)') })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeDisabled();
   });
 
   it.each([true, false])(

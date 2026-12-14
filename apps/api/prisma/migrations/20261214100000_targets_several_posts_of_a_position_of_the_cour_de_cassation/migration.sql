@@ -28,10 +28,11 @@ CREATE INDEX "call_for_applications_target_position_call_id_idx" ON "nominations
 -- An application names the line it targets: until now a position had a single line in its call
 ALTER TABLE "nominations_context"."application"
 ADD COLUMN "position_chamber" "nominations_context"."court_of_cassation_chamber_enum",
+ADD COLUMN "position_precision" TEXT,
 ADD COLUMN "position_profiled" BOOLEAN,
 ADD COLUMN "target_position_id" UUID;
 UPDATE "nominations_context"."application" AS application
-SET target_position_id = line.id, position_profiled = line.profiled
+SET target_position_id = line.id, position_precision = line.precision, position_profiled = line.profiled
 FROM "nominations_context"."call_for_applications_target_position" AS line
 WHERE line.call_id = application.call_id AND line.position = application.position;
 -- a position removed from its call since leaves no line to name

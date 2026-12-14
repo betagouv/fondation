@@ -24,6 +24,7 @@ export class ApplicationRepository {
         magistratId: true,
         position: true,
         positionChamber: true,
+        positionPrecision: true,
         positionProfiled: true,
         status: true,
         submittedAt: true,
@@ -33,7 +34,15 @@ export class ApplicationRepository {
     });
 
     if (!stored) return Application.from(null);
-    const { courtId, position, positionChamber, positionProfiled, targetPositionId, ...props } = stored;
+    const {
+      courtId,
+      position,
+      positionChamber,
+      positionPrecision,
+      positionProfiled,
+      targetPositionId,
+      ...props
+    } = stored;
     return Application.from({
       ...props,
       magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
@@ -44,7 +53,12 @@ export class ApplicationRepository {
         ? { id: courtId, type: 'COURT' }
         : {
             id: targetPositionId!,
-            post: { chamber: positionChamber, position: position!, profiled: positionProfiled! },
+            post: {
+              chamber: positionChamber,
+              position: position!,
+              precision: positionPrecision,
+              profiled: positionProfiled!,
+            },
             type: 'POSITION',
           },
     });
@@ -71,6 +85,7 @@ export class ApplicationRepository {
         ...(target.type === 'POSITION' && {
           position: target.post.position,
           positionChamber: target.post.chamber,
+          positionPrecision: target.post.precision,
           positionProfiled: target.post.profiled,
           targetPositionId: target.id,
         }),
