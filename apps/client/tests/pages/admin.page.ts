@@ -1,4 +1,8 @@
+import type { Locator } from '@playwright/test';
 import { generateLolfiArchive, type LolfiArchiveContent } from 'lolfi';
+
+import type { IngestedLolfiArchiveDto } from '../../src/generated/api/types';
+import { importLolfiSessions } from '../utils/lolfi-import.util';
 
 import type { TestApp } from './test-app';
 
@@ -6,15 +10,24 @@ class LolfiIngestPage {
   constructor(private readonly app: TestApp) {}
 
   async goto(): Promise<this> {
-    await this.app.nav.getByText('Administration').click();
-    await this.app.page.getByRole('link', { name: 'Importer une archive LOLFI' }).click();
+    await this.app.page.goto('/admin/lolfi');
     await this.app.page.getByRole('heading', { name: 'Importer une archive LOLFI' }).waitFor();
 
     return this;
   }
 
-  async upload(data: LolfiArchiveContent): Promise<void> {
+  /** comes back once the sessions of the archive are in the lists */
+  async upload(data: LolfiArchiveContent): Promise<{ jobId: number }> {
     const archive = await generateLolfiArchive(data);
+
+    return importLolfiSessions({
+      http: this.app.page.request,
+      names: data.sessions.flatMap(({ name }) => name ?? []),
+      send: () => this.sendArchive(archive),
+    });
+  }
+
+  private async sendArchive(archive: ArrayBuffer): Promise<{ jobId: number }> {
     await this.app.page.getByLabel('Archive LOLFI').setInputFiles([
       {
         buffer: Buffer.from(archive),
@@ -33,17 +46,9 @@ class LolfiIngestPage {
       .click();
     await this.app.page.waitForURL('**/admin/ingestions');
 
-    let { id: jobId } = await (await lolfiIngestionPromise).json();
+    const { id }: IngestedLolfiArchiveDto = await (await lolfiIngestionPromise).json();
 
-    for (let retry = 10; retry >= 0; retry--) {
-      const res = await this.app.page.request.get(`/api/jobs/v1/${jobId}`);
-      const { status } = await res.json();
-      if (!['RUNNING', 'IDLE'].includes(status)) return;
-
-      await this.app.page.waitForTimeout(300);
-    }
-
-    throw new Error(`Could not`);
+    return { jobId: id };
   }
 }
 
@@ -55,5 +60,11 @@ export class AdminPage {
       case 'newIngestion':
         return new LolfiIngestPage(this.app).goto();
     }
+  }
+
+  ingestionRow(jobId: number): Locator {
+    return this.app.page
+      .getByRole('row')
+      .filter({ has: this.app.page.getByRole('link', { exact: true, name: `Ingestion n°${jobId}` }) });
   }
 }

@@ -6,17 +6,17 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: 1, // process.env.CI ? 1 : undefined,
-  reporter: 'html',
-  timeout: process.env.CI ? 10_000 : 5_000,
+  // the LOLFI imports take turns: past four workers, the tests mostly wait for theirs
+  workers: process.env.CI ? 2 : 4,
+  reporter: process.env.CI ? [['list'], ['github']] : 'html',
+  timeout: 30_000,
 
   use: {
     baseURL: 'http://localhost:5173',
-    trace: 'on-first-retry',
+    trace: 'retain-on-first-failure',
   },
 
   projects: [
-    { name: 'unit', testDir: './tests/unit' },
     { name: 'setup', testDir: './tests/e2e', testMatch: /.*\.setup\.ts$/ },
     {
       name: 'chromium',
@@ -24,7 +24,6 @@ export default defineConfig({
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/sg.json',
         viewport: { height: 1000, width: 1280 },
       },
     },

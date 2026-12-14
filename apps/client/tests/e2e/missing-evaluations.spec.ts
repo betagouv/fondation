@@ -1,49 +1,25 @@
 import { expect, test } from '../fixtures';
+import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Évaluations manquantes', () => {
   test('je signale une évaluation manquante, je la commente puis je la marque comme ajoutée', async ({
     app,
+    sessions,
   }) => {
     // Soit une session avec un dossier de nomination
-    const name = `Transparence ${crypto.randomUUID()}`;
-    const today = new Date();
-    const [day, month, year] = [today.getUTCDate(), today.getUTCMonth() + 1, today.getUTCFullYear()].map(
-      (x) => x.toString().padStart(2, '0'),
-    );
-
-    const lolfiForm = await app.pages.admin.goto('newIngestion');
-    await lolfiForm.upload({
-      sessions: [
+    const session = await sessions.createOne({
+      candidates: [
         {
-          name,
-          createdAt: `${day}/${month}/${year}`,
-          candidates: [
-            {
-              firstName: 'pierre',
-              lastName: 'bourdieu',
-              position: {
-                function: { id: 'PR', label: 'procureur général', formation: 'PARQUET' },
-                jurisdiction: { id: 'CA  LYON' },
-                grade: 'G2',
-              },
-              targetPosition: {
-                function: {
-                  id: '1PRA',
-                  label: 'premier procureur de la République adjoint',
-                  formation: 'PARQUET',
-                },
-                jurisdiction: { id: 'CA  LYON' },
-                grade: 'G3',
-              },
-            },
-          ],
+          firstName: 'pierre',
+          lastName: 'bourdieu',
+          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          targetPosition: { function: functions.PG, grade: 'G3', jurisdiction: jurisdictions['CA  LYON'] },
         },
       ],
     });
 
-    await app.pages.manageSessions.goto();
-    await app.pages.manageSessions.sessionRow(name).click();
-    await app.pages.session.waitFor(name);
+    await app.pages.session.goto(session.id);
+    await app.pages.session.waitFor(session.name);
 
     // Quand je signale une évaluation manquante depuis le dossier du magistrat
     const panel = await app.pages.session.openMagistratDetails('BOURDIEU PIERRE');

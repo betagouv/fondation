@@ -6,12 +6,8 @@ export class MemberHomePage {
   constructor(readonly app: TestMemberApp) {}
 
   async goto(): Promise<void> {
-    await this.app.homeLink.click();
-    const civility = `${this.app.member.gender === 'MALE' ? 'Monsieur' : 'Madame'} ${this.app.member.lastName.toUpperCase()}`;
-    const escaped = civility.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    await this.app.page
-      .getByRole('heading', { level: 1, name: new RegExp(`^(Bonjour|Bonsoir), ${escaped}$`) })
-      .waitFor();
+    await this.app.page.goto('/transparences');
+    await this.app.page.getByRole('heading', { level: 1, name: this.app.member.lastName }).waitFor();
   }
 
   affectedSessionLink(sessionName: string): Locator {

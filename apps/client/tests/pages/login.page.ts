@@ -1,5 +1,7 @@
 import type { Locator } from '@playwright/test';
 
+import type { RegisteredUser } from '../fixtures/auth.fixture';
+
 import type { TestAnonymousApp } from './test-anonymous-app';
 
 export class LoginPage {
@@ -9,12 +11,12 @@ export class LoginPage {
     await this.app.page.goto('/login');
   }
 
-  async with(options: { email: string; password: string }): Promise<void> {
-    await this.emailInput.fill(options.email.toLowerCase());
-    await this.passwordInput.fill(options.password);
+  async with(user: Pick<RegisteredUser, 'email' | 'firstName' | 'lastName' | 'password'>): Promise<void> {
+    await this.emailInput.fill(user.email.toLowerCase());
+    await this.passwordInput.fill(user.password);
     await this.submitButton.click();
 
-    await this.app.userMenuButton.waitFor();
+    await this.app.userMenuButton(user).waitFor();
   }
 
   private get emailInput(): Locator {

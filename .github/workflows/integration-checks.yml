@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     services: &services
-      postgres:
+      postgres: &postgres
         image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_USER: fondation
@@ -115,11 +115,35 @@ jobs:
       - name: Test API E2E
         run: pnpm --filter api-e2e test --shard=${{ matrix.shard }}/2
 
-  # the end-to-end tests of the client start the API, hence the database and the storage
+  # the setup migrates the database to generate the Prisma client, hence Postgres without the storage
   front:
     if: github.actor != 'dependabot[bot]'
     timeout-minutes: 10
     runs-on: ubuntu-latest
+    services:
+      postgres: *postgres
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/setup
+
+      - name: Test Front UNIT
+        run: pnpm --filter client test
+
+      - name: Test LOLFI generator
+        run: pnpm --filter lolfi test
+
+  # the browser tests start the API, hence the database and the storage: two machines take half of them each
+  client-e2e:
+    if: github.actor != 'dependabot[bot]'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        shard: [1, 2]
     services: *services
 
     steps:
@@ -132,23 +156,28 @@ jobs:
       - name: Create buckets if necessary
         run: node apps/api/scripts/init-buckets.js
 
-      - name: Test Front UNIT
-        run: pnpm --filter client test
-
-      - name: Test LOLFI generator
-        run: pnpm --filter lolfi test
-
       - name: Install Playwright
         uses: ./.github/playwright
 
       - name: Test Client E2E
-        run: pnpm --filter client test:e2e
+        run: pnpm --filter client test:e2e --shard=${{ matrix.shard }}/2
+
+      # the job stays green when a test passes on a retry: the trace of its first try, the one that failed, is
+      # published all the same
+      - name: Upload the traces of the failed tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: ignore
+          name: playwright-traces-${{ matrix.shard }}
+          path: apps/client/test-results/**/trace.zip
+          retention-days: 7
 
   # the check the protection of develop requires: a skipped job would count as passed, so it runs whatever
-  # the other jobs give and fails unless the three succeeded
+  # the other jobs give and fails unless the four succeeded
   build:
     if: always() && github.actor != 'dependabot[bot]'
-    needs: [checks, api-e2e, front]
+    needs: [checks, api-e2e, front, client-e2e]
     timeout-minutes: 1
     runs-on: ubuntu-latest
     steps:
@@ -157,3 +186,4 @@ jobs:
           test "${{ needs.checks.result }}" = success
           test "${{ needs.api-e2e.result }}" = success
           test "${{ needs.front.result }}" = success
+          test "${{ needs.client-e2e.result }}" = success

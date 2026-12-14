@@ -104,6 +104,24 @@ describe('AppHeader', () => {
   });
 
   it.each([
+    ['Gérer une session', '/secretariat-general/gds/sessions'],
+    ['Gérer les membres', '/secretariat-general/membres'],
+  ])('leads the Secrétariat général to %s', (name, href) => {
+    renderHeader(ROUTE_PATHS.SG.GDS.MANAGE_SESSION);
+
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+  });
+
+  it('leads an administrator to the import of a LOLFI archive', () => {
+    renderHeader(ROUTE_PATHS.SG.DASHBOARD, { ...SG_USER, isAdmin: true });
+
+    expect(screen.getByRole('link', { name: 'Importer une archive LOLFI' })).toHaveAttribute(
+      'href',
+      '/admin/lolfi',
+    );
+  });
+
+  it.each([
     [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
     [ROUTE_PATHS.SG.DASHBOARD, SG_USER],
   ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {

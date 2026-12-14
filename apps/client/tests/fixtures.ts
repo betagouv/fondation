@@ -1,61 +1,71 @@
 /* oxlint-disable react-hooks/rules-of-hooks */
 
-import { test as base } from '@playwright/test';
+import { test as base, type Browser, type Page } from '@playwright/test';
 
 import type { RegisterUserDto } from '../src/generated/api/types';
 
 import { ApiHttpClient } from './fixtures/api.fixture';
-import { type RegisteredUser, type UserRole } from './fixtures/auth.fixture';
+import type { RegisteredUser, UserRole } from './fixtures/auth.fixture';
+import { SessionFixture } from './fixtures/session.fixture';
 import { TestAnonymousApp } from './pages/test-anonymous-app';
 import { TestApp } from './pages/test-app';
 import { TestMemberApp } from './pages/test-member-app';
+import { readAccount, type Account, type AccountName } from './utils/accounts';
 
 export { expect } from '@playwright/test';
 
+/** the apps of a role each have their own browser session: a test can open several side by side */
 type Fixtures = {
-  http: ApiHttpClient;
-
-  app: TestApp;
+  adminApp: TestApp;
   anonymousApp: TestAnonymousApp;
 
-  newMemberApp: <Role extends UserRole>(
-    dto: Partial<RegisterUserDto> & { role: Role },
-  ) => Promise<TestMemberApp<Role>>;
+  /** the Secrétariat général, without the admin right */
+  app: TestApp;
+
+  /** an administrator, whoever the test opens the browser as */
+  http: ApiHttpClient;
+  parquetMemberApp: TestMemberApp;
 
   registerUser: <Role extends UserRole = 'MEMBRE_COMMUN'>(
     dto?: Partial<RegisterUserDto>,
   ) => Promise<RegisteredUser<Role>>;
+
+  sessions: SessionFixture;
+  siegeMemberApp: TestMemberApp;
 };
 
-export const test = base.extend<Fixtures>({
-  anonymousApp: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-    const page = await ctx.newPage();
+async function openAs(
+  browser: Browser,
+  name: AccountName,
+  use: (page: Page, user: Account['user']) => Promise<void>,
+): Promise<void> {
+  const { storageState, user } = await readAccount(name);
+  const context = await browser.newContext({ storageState });
 
-    use(new TestAnonymousApp(page));
+  await use(await context.newPage(), user);
+  await context.close();
+}
+
+export const test = base.extend<Fixtures>({
+  adminApp: async ({ browser }, use) => {
+    await openAs(browser, 'admin', (page) => use(new TestApp(page)));
   },
 
-  app: async ({ page, baseURL }, use) => {
-    if (!baseURL || !page.url().startsWith(baseURL)) {
-      await page.goto('/');
-      await page.getByRole('link', { name: 'Pouvoir de proposition GDS' }).click();
-      await page.getByRole('heading', { level: 1, name: /Gérer une session/ }).waitFor();
-    }
+  anonymousApp: async ({ page }, use) => {
+    await use(new TestAnonymousApp(page));
+  },
 
-    use(new TestApp(page));
+  app: async ({ browser }, use) => {
+    await openAs(browser, 'secretariatGeneral', (page) => use(new TestApp(page)));
   },
 
   http: async ({ playwright }, use) => {
-    // see apps/api/.env.e2e
-    const token = 'jeton-e2e-de-test';
+    const { storageState } = await readAccount('admin');
+    await use(await ApiHttpClient.open(playwright, storageState));
+  },
 
-    const http = await playwright.request.newContext({
-      failOnStatusCode: true,
-      baseURL: 'http://localhost:3000',
-      extraHTTPHeaders: { authorization: `Bearer ${token}` },
-    });
-
-    return use(new ApiHttpClient(http));
+  parquetMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'parquetMember', (page, user) => use(new TestMemberApp(page, user)));
   },
 
   registerUser: async ({ http }, use) =>
@@ -67,18 +77,11 @@ export const test = base.extend<Fixtures>({
         }) as any, // oxlint-disable-line
     ),
 
-  newMemberApp: async ({ anonymousApp: app, registerUser }, use) => {
-    return use(
-      async <Role extends UserRole>(dto: Partial<Omit<RegisterUserDto, 'role'>> & { role: Role }) => {
-        const user = await registerUser<Role>(dto);
-        await app.pages.login.goto();
-        await app.pages.login.with({ email: user.email, password: user.password });
+  sessions: async ({ http }, use) => {
+    await use(new SessionFixture(http.http));
+  },
 
-        const memberApp = new TestMemberApp<Role>(app.page, user);
-        await memberApp.pages.home.goto();
-
-        return memberApp;
-      },
-    );
+  siegeMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'siegeMember', (page, user) => use(new TestMemberApp(page, user)));
   },
 });

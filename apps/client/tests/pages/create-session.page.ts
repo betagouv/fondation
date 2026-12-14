@@ -6,7 +6,7 @@ export class CreateSessionPage {
   constructor(private readonly app: TestApp) {}
 
   async goto(): Promise<void> {
-    await this.app.nav.getByText('Gérer une session').click();
+    await this.app.pages.manageSessions.goto();
     await this.app.page.getByRole('button', { name: 'Créer une session' }).click();
     await this.formName.waitFor();
   }
@@ -84,7 +84,7 @@ export class CreateSessionPage {
   }
 
   private successfullyCreatedSessionAlert(name: string): Locator {
-    return this.app.page.locator('.fr-alert.fr-alert--success', {
+    return this.app.page.getByRole('status').filter({
       hasText: `Session «\u00A0${name}\u00A0» créée`,
     });
   }

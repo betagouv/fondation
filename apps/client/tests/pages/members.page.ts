@@ -12,8 +12,13 @@ class ExcludeJurisdictionModal {
     return this.page.getByRole('dialog');
   }
 
-  get search(): Locator {
-    return this.page.getByRole('textbox', { name: 'Rechercher une juridiction' });
+  /** the list keeps the courts found before until the answer to this search comes */
+  async searchFor(text: string): Promise<void> {
+    const found = this.page.waitForResponse(
+      (response) => new URL(response.url()).searchParams.get('search') === text,
+    );
+    await this.page.getByRole('textbox', { name: 'Rechercher une juridiction' }).fill(text);
+    await found;
   }
 
   async select(name: string): Promise<void> {
@@ -37,18 +42,8 @@ class ExcludeJurisdictionModal {
 export class MembersPage {
   constructor(private readonly app: TestApp) {}
 
-  async goto() {
-    await this.app.nav.getByText('Gérer les membres').click();
-    await this.app.page.getByRole('heading', { name: 'Membres' }).waitFor();
-  }
-
-  memberRow(text: string): Locator {
-    return this.app.page.getByRole('table').getByRole('cell', { name: text });
-  }
-
-  async gotoEditMember(fullName: string) {
-    await this.app.page.getByRole('link', { name: `Éditer ${fullName}` }).click();
-    await this.app.page.getByRole('heading', { name: fullName }).waitFor();
+  async goto(memberId: string): Promise<void> {
+    await this.app.page.goto(`/secretariat-general/membres/${memberId}`);
   }
 
   async openJurisdictionExclusionModal(): Promise<ExcludeJurisdictionModal> {
@@ -58,17 +53,10 @@ export class MembersPage {
     return new ExcludeJurisdictionModal(this.app);
   }
 
-  memberInfo(
-    label:
-      | 'Juridictions exclues'
-      | 'Personnes exclues'
-      | 'Email'
-      | 'Mot de passe'
-      | 'Nom'
-      | 'Prénom'
-      | 'Formation'
-      | 'Titre',
-  ): Locator {
-    return this.app.page.locator(`dt:has-text("${label}") + dd`);
+  /** a definition has no name of its own: the button that edits it tells which one it is */
+  get excludedJurisdictions(): Locator {
+    return this.app.page
+      .getByRole('definition')
+      .filter({ has: this.app.page.getByRole('button', { name: 'Éditer les juridictions exclues' }) });
   }
 }

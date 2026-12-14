@@ -10,6 +10,6 @@ test.describe('Se connecter', () => {
 
     // Et que l'on saisit des identifiants valides
     // Alors on est automatiquement basculé sur la page d'accueil du SG
-    await app.pages.login.with({ email: userSg.email, password: userSg.password });
+    await app.pages.login.with(userSg);
   });
 });
