@@ -1,120 +1,84 @@
-import { faker } from '@faker-js/faker/locale/fr';
-
-import { test } from '../fixtures';
+import { expect, test } from '../fixtures';
+import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Affectations', () => {
+  test.setTimeout(30_000);
+
   test.describe('soit une transparence', () => {
-    let sessionName: string;
-    test.beforeEach(async ({ app }) => {
-      if (sessionName) return;
-
-      sessionName = `Transparence annuelle ${crypto.randomUUID()}`;
-
-      const lolfiIngestionsForm = await app.pages.admin.goto('newIngestion');
-      await lolfiIngestionsForm.upload({
-        sessions: [
-          {
-            name: sessionName,
-            createdAt: '01/03/2026',
-            candidates: [
-              {
-                firstName: 'antoine',
-                lastName: 'dupond',
-                position: {
-                  function: { id: 'P', label: 'président', formation: 'SIEGE', addition: 'du {codejur}' },
-                  jurisdiction: { id: 'TJ  LYON' },
-                  grade: 'G2',
-                },
-                targetPosition: {
-                  function: { id: 'P', label: 'président', formation: 'SIEGE', addition: 'du {codejur}' },
-                  jurisdiction: { id: 'TJ  CAEN' },
-                  grade: 'G2',
-                },
-              },
-              {
-                firstName: 'sarah',
-                lastName: 'clerc',
-                position: {
-                  function: { id: 'P', label: 'président', formation: 'SIEGE', addition: 'du {codejur}' },
-                  jurisdiction: { id: 'TJ  ANNECY' },
-                  grade: 'G2',
-                },
-                targetPosition: {
-                  function: { id: 'P', label: 'président', formation: 'SIEGE', addition: 'du {codejur}' },
-                  jurisdiction: { id: 'TJ  ROUEN:' },
-                  grade: 'G2',
-                },
-              },
-            ],
-          },
-        ],
-      });
-    });
+    const transparence = {
+      candidates: [
+        {
+          firstName: 'antoine',
+          lastName: 'dupond',
+          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+        },
+        {
+          firstName: 'sarah',
+          lastName: 'clerc',
+          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+        },
+      ],
+    } as const;
 
     test('quand je publie la transparence sans affectation, elle apparaît auprès des membres', async ({
       app,
       newMemberApp,
+      sessions,
     }) => {
-      // Et un membre du siège
-      const firstName = faker.person.firstName() + crypto.randomUUID().replaceAll('-', '');
-      const lastName = faker.person.lastName();
-      const memberApp = await newMemberApp({ role: 'MEMBRE_DU_SIEGE', firstName, lastName });
+      const session = await sessions.createOne(transparence);
 
-      await app.pages.manageSessions.goto();
-      await app.pages.manageSessions.sessionRow(sessionName).click();
-      await app.pages.session.waitFor(sessionName);
+      // Et un membre du siège
+      const memberApp = await newMemberApp({ role: 'MEMBRE_DU_SIEGE' });
+
+      await app.pages.session.goto(session.id);
+      await app.pages.session.waitFor(session.name);
 
       // Quand je publie les affectations
-      await app.pages.session.publishAffectationsButton.click();
+      await app.pages.session.publishAffectations();
+      await expect(app.pages.session.publishedAffectationsToast).toBeVisible();
 
       // Et que je bascule sur la vue du membre
       await memberApp.page.reload();
 
-      // Alors la session "Transparence annuelle" apparaît dans toutes les sessions
-      await test.expect(memberApp.pages.home.nonAffectedSessionLink(sessionName)).toBeVisible();
+      // Alors la transparence apparaît dans toutes les sessions
+      await expect(memberApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
     });
 
     test("quand j'affecte la transparence au membre, elle apparait dans ses sessions", async ({
       app,
       newMemberApp,
+      sessions,
     }) => {
-      test.setTimeout(10_000);
+      const session = await sessions.createOne(transparence);
 
       // Et un membre du siège
-      const firstName = faker.person.firstName() + crypto.randomUUID().replaceAll('-', '');
-      const lastName = faker.person.lastName();
-      const memberApp = await newMemberApp({ role: 'MEMBRE_DU_SIEGE', firstName, lastName });
+      const firstName = `louise${crypto.randomUUID().replaceAll('-', '')}`;
+      const memberApp = await newMemberApp({ firstName, lastName: 'michel', role: 'MEMBRE_DU_SIEGE' });
 
-      // Quand je bascule en édition
-      await app.pages.manageSessions.goto();
-      await app.pages.manageSessions.sessionRow(sessionName).click();
-      await app.pages.session.waitFor(sessionName);
-      await test.expect(app.page.getByRole('cell', { name: 'Chargement...' })).toBeHidden();
+      await app.pages.session.goto(session.id);
+      await app.pages.session.waitFor(session.name);
 
       const page = app.pages.session;
 
-      // Et que j'affecte le membre au dossier 1 depuis son panneau
-      await page.editAffectation({ number: 1 }, { reporters: [new RegExp(`${firstName} ${lastName}`, 'i')] });
+      // Quand j'affecte le membre à un dossier depuis son panneau
+      await page.editAffectation('DUPOND ANTOINE', { reporters: [new RegExp(`${firstName} michel`, 'i')] });
 
       await page
-        .sessionRow({ number: 1 })
-        .locator(
-          app.page.getByRole('cell', {
-            name: `${firstName[0].toUpperCase()}${lastName[0].toUpperCase()}`,
-            exact: true,
-          }),
-        )
+        .sessionRow({ name: 'DUPOND ANTOINE' })
+        .getByRole('cell', { exact: true, name: 'LM' })
         .waitFor();
 
       // Et que je publie les affectations
       await page.publishAffectations();
-      await test.expect(page.publishedAffectationsToast).toBeVisible();
+      await expect(page.publishedAffectationsToast).toBeVisible();
 
       // Et que je bascule sur la vue du membre
       await memberApp.page.reload();
 
-      // Alors la session "Transparence annuelle" apparaît dans les sessions affectées
-      await test.expect(memberApp.pages.home.affectedSessionLink(sessionName)).toBeVisible();
+      // Alors la transparence apparaît dans les sessions affectées
+      await expect(memberApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
     });
   });
 });

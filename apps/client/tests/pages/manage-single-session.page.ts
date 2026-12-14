@@ -39,7 +39,7 @@ class ObservationModal {
   }
 
   magistratsSelectedButton(name?: string | RegExp): Locator {
-    return this.page.getByRole('button', { name });
+    return this.dialog.getByRole('button', { name });
   }
 
   get inputHistory(): Locator {
@@ -128,11 +128,6 @@ class MagistratSidePanel {
     await this.editAffectationButton.waitFor();
   }
 
-  async defineOutcome(name: string | RegExp): Promise<void> {
-    await this.dialog.getByRole('button', { name: 'Sélectionner' }).click();
-    await this.page.getByRole('option', { name }).first().click();
-  }
-
   private get observationsSection(): Locator {
     return this.dialog.locator('#magistrat-observations-section');
   }
@@ -201,8 +196,6 @@ class MagistratSidePanel {
   }
 }
 
-type MagistratTarget = string | { number: number } | { name: string };
-
 export class ManageSingleSessionPage {
   constructor(private readonly app: TestApp) {}
 
@@ -210,15 +203,10 @@ export class ManageSingleSessionPage {
     await this.app.page.goto(`/secretariat-general/gds/session/${sessionId}`);
   }
 
-  async openMagistratDetails(target: MagistratTarget): Promise<MagistratSidePanel> {
+  async openMagistratDetails(magistrat: string): Promise<MagistratSidePanel> {
     const panel = new MagistratSidePanel(this.app);
 
-    const trigger =
-      typeof target === 'string'
-        ? this.app.page.getByRole('button', { name: target })
-        : this.sessionRow(target).locator('button[aria-controls="magistrat-panel"]');
-
-    await trigger.first().click();
+    await this.app.page.getByRole('button', { name: magistrat }).first().click();
     await panel.openedDialog.waitFor();
 
     return panel;
@@ -228,12 +216,8 @@ export class ManageSingleSessionPage {
     return this.app.page.locator(`h1:has-text("${sessionName}")`).waitFor();
   }
 
-  sessionRow(selector: { number: number } | { name: string }): Locator {
-    return this.app.page
-      .getByRole('row', {
-        name: 'number' in selector ? selector.number.toString(10) : selector.name,
-      })
-      .first();
+  sessionRow(selector: { name: string }): Locator {
+    return this.app.page.getByRole('row', { name: selector.name }).first();
   }
 
   async cellUnder(row: Locator, header: string): Promise<Locator> {
@@ -242,17 +226,11 @@ export class ManageSingleSessionPage {
   }
 
   async editAffectation(
-    magistrat: MagistratTarget,
+    magistrat: string,
     selection: { priorities?: readonly (string | RegExp)[]; reporters?: readonly (string | RegExp)[] },
   ): Promise<void> {
     const panel = await this.openMagistratDetails(magistrat);
     await panel.editAffectation(selection);
-    await panel.close();
-  }
-
-  async defineOutcome(magistrat: MagistratTarget, outcome: string | RegExp): Promise<void> {
-    const panel = await this.openMagistratDetails(magistrat);
-    await panel.defineOutcome(outcome);
     await panel.close();
   }
 
@@ -291,11 +269,11 @@ export class ManageSingleSessionPage {
   }
 
   async openObservationModal(
-    target: MagistratTarget,
+    magistrat: string,
     mode: 'create' | 'edit' = 'create',
   ): Promise<ObservationModal> {
     const modal = new ObservationModal(this.app);
-    const panel = await this.openMagistratDetails(target);
+    const panel = await this.openMagistratDetails(magistrat);
 
     const trigger = mode === 'create' ? panel.addObservationButton : panel.editObservationButton;
     await trigger.first().click();

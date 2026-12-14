@@ -1,47 +1,24 @@
 import { test } from '../fixtures';
+import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Pièces jointes de dossier de nomination', () => {
-  test("j'ajoute, vois puis supprime une pièce jointe", async ({ app }) => {
-    // Soit une session avec un dossier de nomination
-    const name = `Transparence ${crypto.randomUUID()}`;
-    const today = new Date();
-    const [day, month, year] = [today.getUTCDate(), today.getUTCMonth() + 1, today.getUTCFullYear()].map(
-      (x) => x.toString().padStart(2, '0'),
-    );
+  test.setTimeout(30_000);
 
-    const lolfiForm = await app.pages.admin.goto('newIngestion');
-    await lolfiForm.upload({
-      sessions: [
+  test("j'ajoute, vois puis supprime une pièce jointe", async ({ app, sessions }) => {
+    // Soit une session avec un dossier de nomination
+    const session = await sessions.createOne({
+      candidates: [
         {
-          candidates: [
-            {
-              firstName: 'pierre',
-              lastName: 'bourdieu',
-              position: {
-                function: { formation: 'PARQUET', id: 'PR', label: 'procureur général' },
-                grade: 'G2',
-                jurisdiction: { id: 'CA  LYON' },
-              },
-              targetPosition: {
-                function: {
-                  formation: 'PARQUET',
-                  id: '1PRA',
-                  label: 'premier procureur de la République adjoint',
-                },
-                grade: 'G3',
-                jurisdiction: { id: 'CA  LYON' },
-              },
-            },
-          ],
-          createdAt: `${day}/${month}/${year}`,
-          name,
+          firstName: 'pierre',
+          lastName: 'bourdieu',
+          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          targetPosition: { function: functions.PG, grade: 'G3', jurisdiction: jurisdictions['CA  LYON'] },
         },
       ],
     });
 
-    await app.pages.manageSessions.goto();
-    await app.pages.manageSessions.sessionRow(name).click();
-    await app.pages.session.waitFor(name);
+    await app.pages.session.goto(session.id);
+    await app.pages.session.waitFor(session.name);
 
     // Quand j'ouvre le détail du magistrat
     const modal = await app.pages.session.openMagistratDetails('BOURDIEU PIERRE');
