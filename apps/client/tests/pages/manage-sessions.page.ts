@@ -8,7 +8,6 @@ export class ManageSessionsPage {
   async goto(): Promise<void> {
     await this.app.page.goto('/secretariat-general/gds/sessions');
     await this.app.page.getByRole('columnheader', { name: 'Intitulé de la session' }).waitFor();
-    await this.app.page.waitForLoadState('networkidle');
   }
 
   sessionRow(text: string | RegExp): Locator {
