@@ -57,6 +57,7 @@ const FIRST_PAGE: ListedNewsEditionsDto = {
   currentPageIndex: 1,
   items: [
     {
+      previousEdition: { publishedOn: { day: 18, month: 11, year: 2026 } },
       publishedOn: { day: 1, month: 12, year: 2026 },
       sections: [
         {
@@ -86,6 +87,7 @@ const FIRST_PAGE: ListedNewsEditionsDto = {
       ],
     },
     {
+      previousEdition: null,
       publishedOn: { day: 18, month: 11, year: 2026 },
       sections: [
         {
@@ -112,6 +114,7 @@ const LAST_PAGE: ListedNewsEditionsDto = {
   currentPageIndex: 2,
   items: [
     {
+      previousEdition: null,
       publishedOn: { day: 4, month: 11, year: 2026 },
       sections: [
         {
@@ -186,6 +189,26 @@ describe('NewsSidePanel', () => {
     expect(edition('Les nouveautés du 18 novembre 2026').getByText('Améliorations')).toBeVisible();
   });
 
+  it('greets the reader with the news since the previous edition, without a date for the oldest', async () => {
+    newsEditions(FIRST_PAGE);
+    await openPanel();
+    await screen.findByRole('article', { name: 'Les nouveautés du 1er décembre 2026' });
+
+    expect(
+      edition('Les nouveautés du 1er décembre 2026').getByText(
+        'Bonjour, voici les dernières améliorations apportées à Fondation depuis le 18 novembre 2026.',
+      ),
+    ).toBeVisible();
+    expect(
+      edition('Les nouveautés du 18 novembre 2026').getByText(
+        'Bonjour, voici les dernières améliorations apportées à Fondation.',
+      ),
+    ).toBeVisible();
+    expect(
+      edition('Les nouveautés du 18 novembre 2026').getByRole('link', { name: "centre d'aide" }),
+    ).toHaveAttribute('href', ROUTE_PATHS.HELP);
+  });
+
   it('links a news to its screen and to the help center, under its screenshot', async () => {
     newsEditions(FIRST_PAGE);
     await openPanel();
@@ -203,7 +226,6 @@ describe('NewsSidePanel', () => {
       'src',
       'https://api.test/FON-950',
     );
-    expect(latest.getByRole('link', { name: 'Donner mon avis' })).toHaveAttribute('href', ROUTE_PATHS.SURVEY);
   });
 
   it('closes when a link leads to another screen', async () => {

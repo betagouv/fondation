@@ -54,6 +54,13 @@ export type PreparedOpenIdRequestDto = {
 
 export type ListedNewsEditionsDto = {
     items: Array<{
+        previousEdition: {
+            publishedOn: {
+                year: number;
+                month: number;
+                day: number;
+            };
+        } | null;
         publishedOn: {
             year: number;
             month: number;
