@@ -10,8 +10,7 @@ class LolfiIngestPage {
   constructor(private readonly app: TestApp) {}
 
   async goto(): Promise<this> {
-    await this.app.nav.getByText('Administration').click();
-    await this.app.page.getByRole('link', { name: 'Importer une archive LOLFI' }).click();
+    await this.app.page.goto('/admin/lolfi');
     await this.app.page.getByRole('heading', { name: 'Importer une archive LOLFI' }).waitFor();
 
     return this;

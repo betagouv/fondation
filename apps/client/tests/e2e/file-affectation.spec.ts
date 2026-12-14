@@ -24,13 +24,10 @@ test.describe('Affectations', () => {
 
     test('quand je publie la transparence sans affectation, elle apparaît auprès des membres', async ({
       app,
-      newMemberApp,
       sessions,
+      siegeMemberApp,
     }) => {
       const session = await sessions.createOne(transparence);
-
-      // Et un membre du siège
-      const memberApp = await newMemberApp({ role: 'MEMBRE_DU_SIEGE' });
 
       await app.pages.session.goto(session.id);
       await app.pages.session.waitFor(session.name);
@@ -39,46 +36,45 @@ test.describe('Affectations', () => {
       await app.pages.session.publishAffectations();
       await expect(app.pages.session.publishedAffectationsToast).toBeVisible();
 
-      // Et que je bascule sur la vue du membre
-      await memberApp.page.reload();
+      // Et qu'un membre du siège ouvre son accueil
+      await siegeMemberApp.pages.home.goto();
 
       // Alors la transparence apparaît dans toutes les sessions
-      await expect(memberApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
+      await expect(siegeMemberApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
     });
 
     test("quand j'affecte la transparence au membre, elle apparait dans ses sessions", async ({
       app,
-      newMemberApp,
       sessions,
+      siegeMemberApp,
     }) => {
       const session = await sessions.createOne(transparence);
-
-      // Et un membre du siège
-      const firstName = `louise${crypto.randomUUID().replaceAll('-', '')}`;
-      const memberApp = await newMemberApp({ firstName, lastName: 'michel', role: 'MEMBRE_DU_SIEGE' });
 
       await app.pages.session.goto(session.id);
       await app.pages.session.waitFor(session.name);
 
       const page = app.pages.session;
 
-      // Quand j'affecte le membre à un dossier depuis son panneau
-      await page.editAffectation('DUPOND ANTOINE', { reporters: [new RegExp(`${firstName} michel`, 'i')] });
+      // Quand j'affecte le membre du siège "Sabine Siege" à un dossier depuis son panneau
+      const { firstName, lastName } = siegeMemberApp.member;
+      await page.editAffectation('DUPOND ANTOINE', {
+        reporters: [new RegExp(`${firstName} ${lastName}`, 'i')],
+      });
 
       await page
         .sessionRow({ name: 'DUPOND ANTOINE' })
-        .getByRole('cell', { exact: true, name: 'LM' })
+        .getByRole('cell', { exact: true, name: 'SS' })
         .waitFor();
 
       // Et que je publie les affectations
       await page.publishAffectations();
       await expect(page.publishedAffectationsToast).toBeVisible();
 
-      // Et que je bascule sur la vue du membre
-      await memberApp.page.reload();
+      // Et que le membre ouvre son accueil
+      await siegeMemberApp.pages.home.goto();
 
       // Alors la transparence apparaît dans les sessions affectées
-      await expect(memberApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
+      await expect(siegeMemberApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
     });
   });
 });

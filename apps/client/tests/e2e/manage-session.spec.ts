@@ -7,7 +7,7 @@ import { functions, jurisdictions } from '../utils/seed';
 test.describe('Gérer les sessions', () => {
   test.setTimeout(30_000);
 
-  test('la session importée doit être visible', async ({ app }) => {
+  test('la session importée doit être visible', async ({ adminApp: app }) => {
     // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`
       number | name                 | targetedPosition             | birthDate                 | currentPosition         | lastPositionDate          | lastRankingDate           | movementType | observers | reporters | career | history

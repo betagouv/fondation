@@ -23,7 +23,6 @@ export default defineConfig({
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/sg.json',
         viewport: { height: 1000, width: 1280 },
       },
     },

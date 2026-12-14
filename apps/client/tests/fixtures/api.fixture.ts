@@ -9,10 +9,10 @@ export class ApiHttpClient {
     this.auth = new AuthHttpClient(http);
   }
 
-  /** the session is always given: left out, Playwright lends the client the one of the browser under test */
+  /** without a session, the client is nobody until it logs in */
   static async open(
     playwright: PlaywrightWorkerArgs['playwright'],
-    storageState: NonNullable<BrowserContextOptions['storageState']>,
+    storageState?: BrowserContextOptions['storageState'],
   ): Promise<ApiHttpClient> {
     // see apps/api/.env.e2e
     const token = 'jeton-e2e-de-test';

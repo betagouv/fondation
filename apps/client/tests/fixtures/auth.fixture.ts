@@ -3,9 +3,6 @@ import type { APIRequestContext, APIResponse } from '@playwright/test';
 
 import type { RegisteredUserDto, RegisterUserDto } from '../../src/generated/api/types';
 
-/** written by sg-auth.setup.ts */
-export const ADMIN_STORAGE_STATE = 'playwright/.auth/sg.json';
-
 export type UserRole = NonNullable<RegisterUserDto['role']>;
 export type RegisteredUser<Role extends UserRole = UserRole> = Omit<RegisterUserDto, 'role'> & {
   id: string;

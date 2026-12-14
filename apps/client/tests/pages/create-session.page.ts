@@ -6,7 +6,7 @@ export class CreateSessionPage {
   constructor(private readonly app: TestApp) {}
 
   async goto(): Promise<void> {
-    await this.app.nav.getByText('Gérer une session').click();
+    await this.app.pages.manageSessions.goto();
     await this.app.page.getByRole('button', { name: 'Créer une session' }).click();
     await this.formName.waitFor();
   }

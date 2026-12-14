@@ -1,28 +1,30 @@
 /* oxlint-disable react-hooks/rules-of-hooks */
 
-import { test as base } from '@playwright/test';
+import { test as base, type Browser, type Page } from '@playwright/test';
 
 import type { RegisterUserDto } from '../src/generated/api/types';
 
 import { ApiHttpClient } from './fixtures/api.fixture';
-import { ADMIN_STORAGE_STATE, type RegisteredUser, type UserRole } from './fixtures/auth.fixture';
+import type { RegisteredUser, UserRole } from './fixtures/auth.fixture';
 import { SessionFixture } from './fixtures/session.fixture';
 import { TestAnonymousApp } from './pages/test-anonymous-app';
 import { TestApp } from './pages/test-app';
 import { TestMemberApp } from './pages/test-member-app';
+import { readAccount, type Account, type AccountName } from './utils/accounts';
 
 export { expect } from '@playwright/test';
 
+/** the apps of a role each have their own browser session: a test can open several side by side */
 type Fixtures = {
   /** an administrator, whoever the test opens the browser as */
   http: ApiHttpClient;
 
+  /** the Secrétariat général, without the admin right */
   app: TestApp;
+  adminApp: TestApp;
   anonymousApp: TestAnonymousApp;
-
-  newMemberApp: <Role extends UserRole>(
-    dto: Partial<RegisterUserDto> & { role: Role },
-  ) => Promise<TestMemberApp<Role>>;
+  parquetMemberApp: TestMemberApp;
+  siegeMemberApp: TestMemberApp;
 
   registerUser: <Role extends UserRole = 'MEMBRE_COMMUN'>(
     dto?: Partial<RegisterUserDto>,
@@ -31,26 +33,42 @@ type Fixtures = {
   sessions: SessionFixture;
 };
 
-export const test = base.extend<Fixtures>({
-  anonymousApp: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-    const page = await ctx.newPage();
+async function openAs(
+  browser: Browser,
+  name: AccountName,
+  use: (page: Page, user: Account['user']) => Promise<void>,
+): Promise<void> {
+  const { storageState, user } = await readAccount(name);
+  const context = await browser.newContext({ storageState });
 
+  await use(await context.newPage(), user);
+  await context.close();
+}
+
+export const test = base.extend<Fixtures>({
+  anonymousApp: async ({ page }, use) => {
     await use(new TestAnonymousApp(page));
   },
 
-  app: async ({ page, baseURL }, use) => {
-    if (!baseURL || !page.url().startsWith(baseURL)) {
-      await page.goto('/');
-      await page.getByRole('link', { name: 'Pouvoir de proposition GDS' }).click();
-      await page.getByRole('heading', { level: 1, name: /Gérer une session/ }).waitFor();
-    }
+  app: async ({ browser }, use) => {
+    await openAs(browser, 'secretariatGeneral', (page) => use(new TestApp(page)));
+  },
 
-    await use(new TestApp(page));
+  adminApp: async ({ browser }, use) => {
+    await openAs(browser, 'admin', (page) => use(new TestApp(page)));
+  },
+
+  parquetMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'parquetMember', (page, user) => use(new TestMemberApp(page, user)));
+  },
+
+  siegeMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'siegeMember', (page, user) => use(new TestMemberApp(page, user)));
   },
 
   http: async ({ playwright }, use) => {
-    await use(await ApiHttpClient.open(playwright, ADMIN_STORAGE_STATE));
+    const { storageState } = await readAccount('admin');
+    await use(await ApiHttpClient.open(playwright, storageState));
   },
 
   sessions: async ({ http }, use) => {
@@ -65,19 +83,4 @@ export const test = base.extend<Fixtures>({
           role: dto?.role ?? 'MEMBRE_COMMUN',
         }) as any, // oxlint-disable-line
     ),
-
-  newMemberApp: async ({ anonymousApp: app, registerUser }, use) => {
-    return use(
-      async <Role extends UserRole>(dto: Partial<Omit<RegisterUserDto, 'role'>> & { role: Role }) => {
-        const user = await registerUser<Role>(dto);
-        await app.pages.login.goto();
-        await app.pages.login.with({ email: user.email, password: user.password });
-
-        const memberApp = new TestMemberApp<Role>(app.page, user);
-        await memberApp.pages.home.goto();
-
-        return memberApp;
-      },
-    );
-  },
 });

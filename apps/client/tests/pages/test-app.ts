@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { AdminPage } from './admin.page';
 import { CreateSessionPage } from './create-session.page';
@@ -16,8 +16,4 @@ export class TestApp {
   };
 
   constructor(readonly page: Page) {}
-
-  get nav(): Locator {
-    return this.page.getByRole(`navigation`, { name: 'Menu principal' });
-  }
 }
