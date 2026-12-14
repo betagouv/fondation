@@ -50,7 +50,7 @@ export const TipTapEditor = ({
     [setHtml, onChangeDebounced],
   );
 
-  const isDirty = useMemo(() => value !== html, [value, html]);
+  const isDirty = useMemo(() => (value ?? '') !== html, [value, html]);
 
   const editor = useEditor({
     content: value,
