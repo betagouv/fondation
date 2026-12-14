@@ -212,13 +212,78 @@ pnpm --filter api-e2e test
 
 ### Playwright
 
-Playwright teste le front contre un back lancé en mode test. Il sait démarrer ce back lui-même. Ses logs
-sont cependant plus lisibles dans un terminal à part.
+Playwright teste le front contre un back lancé en mode test. Il démarre les deux lui-même et a besoin,
+comme les tests bout-en-bout de l'api, des services de l'étape 3 et d'une base migrée.
 
 ```bash
-pnpm --filter api start:e2e
-pnpm --filter client dev
-pnpm --filter client playwright test --ui   # ou `test:e2e` pour un lancement sans interface
+pnpm --filter client test:e2e                      # toute la suite, sur 4 workers
+pnpm --filter client test:e2e observations         # un seul fichier
+pnpm --filter client test:e2e --workers=1          # un test à la fois, pour déboguer
+CI=1 pnpm --filter client test:e2e --shard=1/2     # comme la CI, qui répartit la suite sur deux machines
+pnpm --filter client playwright test --ui          # avec l'interface, en y cochant le projet `setup`
+```
+
+> [!WARNING]
+> Chaque lancement commence par vider la base : `fondation_test`, ou celle de `DATABASE_URL`. En local,
+> Playwright réutilise l'api déjà lancée sur le port 3000. Si elle est branchée sur une autre base (celle de
+> `pnpm --filter api dev` par exemple), l'arrêter d'abord.
+
+La préparation crée et connecte un utilisateur par rôle. Chaque fixture ouvre l'application avec l'un d'eux,
+et un même test peut en combiner plusieurs.
+
+| Fixture            | Utilisateur                                         |
+| ------------------ | --------------------------------------------------- |
+| `app`              | Secrétariat général, sans le droit d'administrateur |
+| `adminApp`         | Secrétariat général, avec le droit d'administrateur |
+| `siegeMemberApp`   | Membre du siège                                     |
+| `parquetMemberApp` | Membre du parquet                                   |
+| `anonymousApp`     | Personne, pour tester la connexion                  |
+
+Ajouter un parcours revient à écrire un fichier dans [apps/client/tests/e2e](./apps/client/tests/e2e).
+L'application s'ouvre sur une page vierge, d'où le `goto` avant toute action.
+
+```ts
+import { expect, test } from '../fixtures';
+import { functions, jurisdictions } from '../utils/seed';
+
+test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMemberApp }) => {
+  const session = await sessions.createOne(
+    {
+      candidates: [
+        {
+          firstName: 'antoine',
+          lastName: 'dupond',
+          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+        },
+      ],
+    },
+    { reporters: [siegeMemberApp.member] },
+  );
+
+  await siegeMemberApp.pages.home.goto();
+  await siegeMemberApp.pages.home.affectedSessionLink(session.name).click();
+
+  await expect(siegeMemberApp.page.getByRole('row', { name: 'DUPOND ANTOINE' })).toBeVisible();
+});
+```
+
+- Une archive LOLFI s'importe par `sessions.createOne()` ou, pour un autre envoi, par `importLolfiSessions`.
+  Leur verrou fait passer les imports un par un : lancés ensemble, ils se bloquent ou créent une session en double.
+- Les fonctions et les juridictions viennent de [seed.ts](./apps/client/tests/utils/seed.ts), car chaque import
+  les réécrit pour les sessions de tous les tests.
+- Une vérification réessaie jusqu'à réussir (`await expect(locator).toBeVisible()`, `toHaveText()`). Éviter
+  `networkidle` et les lectures immédiates comme `allInnerTexts()`, qui rendent un test instable.
+
+Pour reproduire un test instable, le répéter avec `--repeat-each=5`. Au-delà, les sessions s'accumulent dans la
+liste, qui ne dessine que les lignes visibles, et les tests d'import ne retrouvent plus la leur.
+
+La CI réessaie deux fois un test en échec. Elle publie la trace du premier réessai dans l'artefact
+`playwright-traces-1` ou `playwright-traces-2` de l'exécution, selon la machine. Une fois l'artefact
+décompressé, elle s'ouvre ainsi :
+
+```bash
+pnpm --filter client playwright show-trace <chemin absolu de trace.zip>
 ```
 
 ## Génération du SDK front
