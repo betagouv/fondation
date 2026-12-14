@@ -270,6 +270,7 @@ test('un membre du siège ouvre la session où il est affecté', async ({ sessio
 
 - Une archive LOLFI s'importe par `sessions.createOne()` ou, pour un autre envoi, par `importLolfiSessions`.
   Leur verrou fait passer les imports un par un : lancés ensemble, ils se bloquent ou créent une session en double.
+  Le temps passé à attendre son tour s'ajoute aux 30 s du test.
 - Les fonctions et les juridictions viennent de [seed.ts](./apps/client/tests/utils/seed.ts), car chaque import
   les réécrit pour les sessions de tous les tests.
 - Une vérification réessaie jusqu'à réussir (`await expect(locator).toBeVisible()`, `toHaveText()`). Éviter
