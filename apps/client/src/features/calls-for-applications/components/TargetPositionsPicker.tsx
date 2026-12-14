@@ -6,6 +6,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { Tooltip } from '@/shared/ui/tooltip';
+import { requiresElision } from '@/utils/string.utils';
 import type { CreateCallForApplicationsDto, FoundCallForApplicationsFormDto } from '@api/types';
 
 import { GuidelinesAdaptationTag } from './GuidelinesAdaptationTag';
@@ -50,7 +51,10 @@ function TargetPostFields(props: {
   const { onChange, post } = props;
   const picked = post ? props.form.targetPositions.findIndex((option) => isPostOf(option, post)) : -1;
   const removal = post
-    ? formatMessage({ defaultMessage: 'Retirer le poste de {name}' }, { name: props.name })
+    ? formatMessage(
+        { defaultMessage: 'Retirer le poste {elided, select, true {d’} other {de }}{name}' },
+        { elided: requiresElision(props.name), name: props.name },
+      )
     : formatMessage({ defaultMessage: 'Retirer {name}' }, { name: props.name });
 
   return (

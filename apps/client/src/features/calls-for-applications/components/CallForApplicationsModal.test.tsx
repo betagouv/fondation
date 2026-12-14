@@ -929,7 +929,7 @@ describe('CallForApplicationsModal', () => {
     for (const post of ['Premier président', 'Conseiller', 'Auditeur 1er grade']) await addPost(user, post);
     for (const post of ['Conseiller', 'Auditeur 1er grade'])
       await user.click(screen.getByRole('button', { name: adaptationOf(post) }));
-    await user.click(screen.getByRole('button', { name: 'Retirer le poste de Conseiller' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer le poste d’Auditeur 1er grade' }));
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -937,7 +937,7 @@ describe('CallForApplicationsModal', () => {
         body: expect.objectContaining({
           targetPositions: [
             sentPost({ position: 'FIRST_PRESIDENT' }),
-            sentPost({ adaptsGuidelines: true, position: 'AUDITOR_FIRST_GRADE' }),
+            sentPost({ adaptsGuidelines: true, position: 'COUNSELLOR' }),
           ],
         }),
       }),
