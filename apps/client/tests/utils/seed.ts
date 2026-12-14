@@ -13,6 +13,8 @@ export const functions = {
 
 export const jurisdictions = {
   'CA  LYON': { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+  // a "TJ  MARSEILLE" would bring its court of appeal along, with the id for a label
+  'CA  MARSEILLE': { id: 'CA  MARSEILLE', label: "Cour d'appel de Marseille" },
   'TJ  CAEN': { id: 'TJ  CAEN', label: 'Tribunal judiciaire de Caen' },
   'TJ  LYON': { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
 } as const satisfies Record<string, LolfiJurisdiction>;

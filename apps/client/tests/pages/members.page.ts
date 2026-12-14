@@ -42,18 +42,8 @@ class ExcludeJurisdictionModal {
 export class MembersPage {
   constructor(private readonly app: TestApp) {}
 
-  async goto() {
-    await this.app.nav.getByText('Gérer les membres').click();
-    await this.app.page.getByRole('heading', { name: 'Membres' }).waitFor();
-  }
-
-  memberRow(text: string): Locator {
-    return this.app.page.getByRole('table').getByRole('cell', { name: text });
-  }
-
-  async gotoEditMember(fullName: string) {
-    await this.app.page.getByRole('link', { name: `Éditer ${fullName}` }).click();
-    await this.app.page.getByRole('heading', { name: fullName }).waitFor();
+  async goto(memberId: string): Promise<void> {
+    await this.app.page.goto(`/secretariat-general/membres/${memberId}`);
   }
 
   async openJurisdictionExclusionModal(): Promise<ExcludeJurisdictionModal> {
