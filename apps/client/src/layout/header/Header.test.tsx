@@ -80,6 +80,7 @@ function stubNewsApi(introspectedUser: typeof MEMBER_USER & { hasUnreadNews: boo
 afterEach(() => {
   sessionStorage.clear();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe('AppHeader', () => {
@@ -110,6 +111,17 @@ describe('AppHeader', () => {
     renderHeader(ROUTE_PATHS.SG.GDS.MANAGE_SESSION);
 
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+  });
+
+  it.each([
+    ['staging', 1],
+    ['production', 0],
+  ])('shows the calls for applications in %s: %i tab', (deployEnv, count) => {
+    vi.stubEnv('VITE_DEPLOY_ENV', deployEnv);
+    renderHeader(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES);
+
+    expect(screen.getByRole('link', { name: 'Veille des postes' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: 'Appels à candidatures' })).toHaveLength(count);
   });
 
   it('leads an administrator to the import of a LOLFI archive', () => {
