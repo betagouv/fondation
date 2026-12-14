@@ -17,23 +17,30 @@ const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fondation:secret@loc
 async function truncate() {
   const sql = postgres(databaseUrl, { onnotice: () => {} });
   await sql`
-    truncate "identity_and_access_context"."users" cascade;
-    truncate "identity_and_access_context"."login_attempts";
-    truncate "identity_and_access_context"."api_clients" cascade;
-    truncate "identity_and_access_context"."unrecognised_magistrat_email";
+    -- one statement: each cascade reaches the same tables, and emptying one again in a transaction takes longer
+    truncate
+      "identity_and_access_context"."users",
+      "identity_and_access_context"."login_attempts",
+      "identity_and_access_context"."api_clients",
+      "identity_and_access_context"."unrecognised_magistrat_email",
+      "data_administration_context"."session",
+      "data_administration_context"."jurisdictions",
+      "data_administration_context"."function",
+      "data_administration_context"."grade",
+      "data_administration_context"."magistrat",
+      "nominations_context"."session",
+      -- the users, the jurisdictions and the magistrats above take with them the journal, the targets and the
+      -- applications of the calls, not the calls
+      "nominations_context"."call_for_applications",
+      "nominations_context"."call_for_applications_recipient",
+      "nominations_context"."news_publications",
+      "reports_context"."reports",
+      "files_context"."files",
+      "jobs"."ingestion_job",
+      "jobs"."lolfi_transparence_anomaly",
+      "docs"."agenda"
+    cascade;
 
-    truncate "data_administration_context"."session" cascade;
-    truncate "data_administration_context"."jurisdictions" cascade;
-    truncate "data_administration_context"."function" cascade;
-    truncate "data_administration_context"."grade" cascade;
-    truncate "data_administration_context"."magistrat" cascade;
-
-    truncate "nominations_context"."session" cascade;
-    -- the users, the jurisdictions and the magistrats above take with them the journal, the targets and the
-    -- applications of the calls, not the calls
-    truncate "nominations_context"."call_for_applications" cascade;
-    truncate "nominations_context"."call_for_applications_recipient";
-    truncate "nominations_context"."news_publications";
     -- the files of assets/news, published at fixed dates: two news of a same day of Paris, one later, one whose
     -- file left the build. FON-1000004 is never published
     insert into "nominations_context"."news_publications" ("news_id", "published_at", "tag")
@@ -42,15 +49,6 @@ async function truncate() {
       ('FON-1000002', '2026-03-02T16:00:00', 'e2e'),
       ('FON-1000003', '2026-04-10T08:00:00', 'e2e'),
       ('FON-1000099', '2026-05-20T08:00:00', 'e2e');
-
-    truncate "reports_context"."reports" cascade;
-  
-    truncate "files_context"."files" cascade;
-
-    truncate "jobs"."ingestion_job" cascade;
-    truncate "jobs"."lolfi_transparence_anomaly" cascade;
-
-    truncate "docs"."agenda" cascade;
 
     -- truncating the users takes the help pages along, which the migration created once
     insert into "nominations_context"."help_pages" ("content", "page", "updated_at")
