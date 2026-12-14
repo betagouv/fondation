@@ -5,7 +5,8 @@ import { test as base } from '@playwright/test';
 import type { RegisterUserDto } from '../src/generated/api/types';
 
 import { ApiHttpClient } from './fixtures/api.fixture';
-import { type RegisteredUser, type UserRole } from './fixtures/auth.fixture';
+import { ADMIN_STORAGE_STATE, type RegisteredUser, type UserRole } from './fixtures/auth.fixture';
+import { SessionFixture } from './fixtures/session.fixture';
 import { TestAnonymousApp } from './pages/test-anonymous-app';
 import { TestApp } from './pages/test-app';
 import { TestMemberApp } from './pages/test-member-app';
@@ -13,6 +14,7 @@ import { TestMemberApp } from './pages/test-member-app';
 export { expect } from '@playwright/test';
 
 type Fixtures = {
+  /** an administrator, whoever the test opens the browser as */
   http: ApiHttpClient;
 
   app: TestApp;
@@ -25,6 +27,8 @@ type Fixtures = {
   registerUser: <Role extends UserRole = 'MEMBRE_COMMUN'>(
     dto?: Partial<RegisterUserDto>,
   ) => Promise<RegisteredUser<Role>>;
+
+  sessions: SessionFixture;
 };
 
 export const test = base.extend<Fixtures>({
@@ -46,16 +50,11 @@ export const test = base.extend<Fixtures>({
   },
 
   http: async ({ playwright }, use) => {
-    // see apps/api/.env.e2e
-    const token = 'jeton-e2e-de-test';
+    await use(await ApiHttpClient.open(playwright, ADMIN_STORAGE_STATE));
+  },
 
-    const http = await playwright.request.newContext({
-      failOnStatusCode: true,
-      baseURL: 'http://localhost:3000',
-      extraHTTPHeaders: { authorization: `Bearer ${token}` },
-    });
-
-    return use(new ApiHttpClient(http));
+  sessions: async ({ http }, use) => {
+    await use(new SessionFixture(http.http));
   },
 
   registerUser: async ({ http }, use) =>

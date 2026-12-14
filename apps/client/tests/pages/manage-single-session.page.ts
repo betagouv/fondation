@@ -206,6 +206,10 @@ type MagistratTarget = string | { number: number } | { name: string };
 export class ManageSingleSessionPage {
   constructor(private readonly app: TestApp) {}
 
+  async goto(sessionId: string): Promise<void> {
+    await this.app.page.goto(`/secretariat-general/gds/session/${sessionId}`);
+  }
+
   async openMagistratDetails(target: MagistratTarget): Promise<MagistratSidePanel> {
     const panel = new MagistratSidePanel(this.app);
 

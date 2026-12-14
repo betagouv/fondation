@@ -1,6 +1,7 @@
 import postgres from 'postgres';
 
-const databaseUrl = process.env.DATABASE_URL || 'postgres://fondation:secret@localhost:5435/fondation_test';
+export const databaseUrl =
+  process.env.DATABASE_URL || 'postgres://fondation:secret@localhost:5435/fondation_test';
 
 /** every run seeds its own sessions: past ones would push the new one out of the first page of the lists */
 export async function emptyDatabase(): Promise<void> {
