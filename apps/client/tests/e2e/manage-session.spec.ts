@@ -16,7 +16,8 @@ test.describe('Gérer les sessions', () => {
       type: lodamExcel.type,
     });
 
-    // the list only draws the rows in sight, the last published first: the sessions of the other tests come after
+    // the list only draws the rows in sight, the last published first: next year, only the sessions that
+    // manage-session-list.spec.ts publishes in 2100 come before
     const date = addYears(new Date(), 1);
     const sessionName = `transparence ${crypto.randomUUID()}`;
 

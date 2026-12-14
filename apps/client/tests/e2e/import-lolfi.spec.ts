@@ -22,7 +22,8 @@ test.describe('Importer une archive LOLFI', () => {
               targetPosition: { function: functions.P, grade: 'G3', jurisdiction: jurisdictions['TJ  CAEN'] },
             },
           ],
-          // the list only draws the rows in sight, the last published first: the sessions of the other tests come after
+          // the list only draws the rows in sight, the last published first: next year, only the sessions that
+          // manage-session-list.spec.ts publishes in 2100 come before
           createdAt: format(addYears(new Date(), 1), 'dd/MM/yyyy'),
           name,
         },
