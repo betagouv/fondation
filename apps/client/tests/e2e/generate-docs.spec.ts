@@ -67,7 +67,7 @@ test.describe('Générer un ordre du jour', () => {
 
     const contact = `Geoffroy de Lagasnerie (${crypto.randomUUID()}), représentant de la direction`;
     await justiceContact.fill(contact);
-    await justiceContact.button(contact).click();
+    await justiceContact.option(contact).click();
     await justiceContact.confirm();
     await justiceContact.blur();
 

@@ -45,7 +45,7 @@ test.describe('observations', () => {
     await modal.saveButton.click();
     // Alors la boite de dialogue se ferme d'elle-même puis je ferme le panneau
     await modal.dialog.waitFor({ state: 'hidden' });
-    await app.pages.session.closeMagistratDetails();
+    await app.pages.session.closeMagistratDetails('DUPOND ANTOINE');
 
     // Et la colonne "Observant(s)" contient "Michel Foucault"
     const row = app.pages.session.sessionRow({ name: 'DUPOND ANTOINE' });

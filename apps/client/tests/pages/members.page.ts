@@ -53,17 +53,10 @@ export class MembersPage {
     return new ExcludeJurisdictionModal(this.app);
   }
 
-  memberInfo(
-    label:
-      | 'Juridictions exclues'
-      | 'Personnes exclues'
-      | 'Email'
-      | 'Mot de passe'
-      | 'Nom'
-      | 'Prénom'
-      | 'Formation'
-      | 'Titre',
-  ): Locator {
-    return this.app.page.locator(`dt:has-text("${label}") + dd`);
+  /** a definition has no name of its own: the button that edits it tells which one it is */
+  get excludedJurisdictions(): Locator {
+    return this.app.page
+      .getByRole('definition')
+      .filter({ has: this.app.page.getByRole('button', { name: 'Éditer les juridictions exclues' }) });
   }
 }

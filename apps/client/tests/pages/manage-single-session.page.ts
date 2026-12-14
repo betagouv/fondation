@@ -1,3 +1,5 @@
+import { parse } from 'node:path';
+
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { GenerateAgendaPage } from './generate-agenda.page';
@@ -11,7 +13,7 @@ class ObservationModal {
   }
 
   get dialog(): Locator {
-    return this.page.locator('#modal-observations');
+    return this.page.getByRole('dialog', { name: /^(Nouvelle observation|Éditer l'observation) - / });
   }
 
   get inputDate(): Locator {
@@ -62,17 +64,21 @@ class ObservationModal {
 
 class MagistratSidePanel {
   private readonly page: Page;
-  constructor(app: TestApp) {
+  constructor(
+    app: TestApp,
+    private readonly magistrat: string,
+  ) {
     this.page = app.page;
   }
 
+  /** the whole name: the modal of an observation also names the magistrat, after its own title */
   get dialog(): Locator {
-    return this.page.locator('#magistrat-panel');
+    return this.page.getByRole('dialog', { name: new RegExp(`^${this.magistrat}$`, 'i') });
   }
 
   /** A closing panel stays visible while it slides out, but is already inert */
-  get openedDialog(): Locator {
-    return this.page.locator('#magistrat-panel:not([inert])');
+  async waitUntilOpen(): Promise<void> {
+    await expect(this.dialog).not.toHaveAttribute('inert');
   }
 
   get closeButton(): Locator {
@@ -84,6 +90,7 @@ class MagistratSidePanel {
     await this.dialog.waitFor({ state: 'hidden' });
   }
 
+  /** by id, as the two sections below: they have no name, and other sections have a button of the same name */
   private get affectationSection(): Locator {
     return this.dialog.locator('#magistrat-affectation-section');
   }
@@ -113,13 +120,13 @@ class MagistratSidePanel {
 
     if (selection.priorities) {
       await this.pick(
-        this.affectationSection.getByRole('button', { name: 'Définir une priorité' }),
+        this.dialog.getByRole('button', { name: 'Définir une priorité' }),
         selection.priorities,
       );
     }
     if (selection.reporters) {
       await this.pick(
-        this.affectationSection.getByRole('button', { name: 'Affecter un rapporteur' }),
+        this.dialog.getByRole('button', { name: 'Affecter un rapporteur' }),
         selection.reporters,
       );
     }
@@ -137,27 +144,32 @@ class MagistratSidePanel {
   }
 
   get editObservationButton(): Locator {
-    return this.observationsSection.getByRole('button', { name: "Éditer l'observation" });
+    return this.dialog.getByRole('button', { name: "Éditer l'observation" });
   }
 
   private get attachmentsSection(): Locator {
     return this.dialog.locator('[id^="magistrat-attachments-"]');
   }
 
-  private get addAttachmentModal(): Locator {
-    return this.page.locator('#modal-add-nomination-file-attachment');
+  private get attachments(): Locator {
+    return this.dialog.getByRole('list', { name: /^Pièces? jointes? du dossier/ });
   }
 
+  private get addAttachmentModal(): Locator {
+    return this.page.getByRole('dialog', { name: 'Ajouter une pièce jointe' });
+  }
+
+  /** the button that opens the file shows its name without the extension */
   attachment(name: string): Locator {
-    return this.dialog.getByTitle(`Ouvrir ${name} dans un nouvel onglet`, { exact: true });
+    return this.attachments.getByRole('button', { exact: true, name: parse(name).name });
   }
 
   attachmentType(label: string): Locator {
-    return this.attachmentsSection.getByText(label, { exact: true });
+    return this.attachments.getByText(label, { exact: true });
   }
 
   attachmentAddedByMe(): Locator {
-    return this.attachmentsSection.getByText(/^Ajoutée le .+ par vous$/);
+    return this.attachments.getByText(/^Ajoutée le .+ par vous$/);
   }
 
   private deleteButton(name: string): Locator {
@@ -165,14 +177,16 @@ class MagistratSidePanel {
   }
 
   private get confirmDeleteButton(): Locator {
-    return this.page.locator('#modal-confirm').getByRole('button', { exact: true, name: 'Supprimer' });
+    return this.page
+      .getByRole('dialog', { name: 'Supprimer la pièce jointe' })
+      .getByRole('button', { exact: true, name: 'Supprimer' });
   }
 
   async addAttachment(file: File, type = 'Fiche de juridiction'): Promise<void> {
     await this.attachmentsSection.getByRole('button', { name: 'Ajouter' }).click();
 
     const modal = this.addAttachmentModal;
-    await modal.locator('input[type="file"]').setInputFiles({
+    await modal.getByLabel('Ajouter ou glisser-déposer des fichiers').setInputFiles({
       buffer: Buffer.from(await file.arrayBuffer()),
       mimeType: file.type,
       name: file.name,
@@ -204,16 +218,16 @@ export class ManageSingleSessionPage {
   }
 
   async openMagistratDetails(magistrat: string): Promise<MagistratSidePanel> {
-    const panel = new MagistratSidePanel(this.app);
+    const panel = new MagistratSidePanel(this.app, magistrat);
 
     await this.app.page.getByRole('button', { name: magistrat }).first().click();
-    await panel.openedDialog.waitFor();
+    await panel.waitUntilOpen();
 
     return panel;
   }
 
   waitFor(sessionName: string): Promise<void> {
-    return this.app.page.locator(`h1:has-text("${sessionName}")`).waitFor();
+    return this.app.page.getByRole('heading', { level: 1, name: sessionName }).waitFor();
   }
 
   sessionRow(selector: { name: string }): Locator {
@@ -264,8 +278,8 @@ export class ManageSingleSessionPage {
       .getByText('Session publiée avec succès');
   }
 
-  closeMagistratDetails(): Promise<void> {
-    return new MagistratSidePanel(this.app).close();
+  closeMagistratDetails(magistrat: string): Promise<void> {
+    return new MagistratSidePanel(this.app, magistrat).close();
   }
 
   async openObservationModal(
@@ -318,7 +332,7 @@ export class ManageSingleSessionPage {
   async commentMissingEvaluation(magistrat: string, comment: string): Promise<void> {
     await this.sessionRow({ name: magistrat }).getByRole('button', { name: 'Ajouter' }).click();
 
-    const modal = this.app.page.locator('#missing-evaluation-comment');
+    const modal = this.app.page.getByRole('dialog', { exact: true, name: 'Commentaire' });
     await modal.getByRole('textbox').fill(comment);
     await modal.getByRole('button', { name: 'Enregistrer' }).click();
     await modal.waitFor({ state: 'hidden' });
@@ -328,7 +342,7 @@ export class ManageSingleSessionPage {
     await this.sessionRow({ name: magistrat }).getByRole('button', { name: 'Marquer comme ajoutée' }).click();
 
     await this.app.page
-      .locator('#modal-confirm')
+      .getByRole('dialog', { name: 'Confirmer la présence de l’évaluation' })
       .getByRole('button', { exact: true, name: 'Confirmer' })
       .click();
   }

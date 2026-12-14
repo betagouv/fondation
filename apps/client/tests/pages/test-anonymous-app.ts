@@ -9,8 +9,8 @@ export class TestAnonymousApp {
 
   constructor(readonly page: Page) {}
 
-  get userMenuButton(): Locator {
-    // the DSFR copies the header's quick access into the mobile menu, hidden on a desktop
-    return this.page.getByRole(`banner`).locator('button[aria-haspopup="menu"]:visible');
+  /** named after the user, whom the page only knows once logged in */
+  userMenuButton(user: { firstName: string; lastName: string }): Locator {
+    return this.page.getByRole('banner').getByRole('button', { name: `${user.firstName} ${user.lastName}` });
   }
 }

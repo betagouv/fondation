@@ -36,6 +36,6 @@ test.describe('Gérer les membres', () => {
     await modal.dialog.waitFor({ state: 'hidden' });
 
     // Alors "Cour d'appel de Marseille" est renseignée comme juridiction exclue du membre
-    await expect(app.pages.members.memberInfo('Juridictions exclues')).toContainText(jurisdiction);
+    await expect(app.pages.members.excludedJurisdictions).toContainText(jurisdiction);
   });
 });

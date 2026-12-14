@@ -20,12 +20,14 @@ class JusticeContactCombobox {
     return this.input.blur();
   }
 
-  button(name: string | RegExp): Locator {
-    return this.page.locator(`[role="option"][type="button"]:has-text("${name}")`).first();
+  option(name: string | RegExp): Locator {
+    return this.page.getByRole('option', { name });
   }
 
   get confirmButton(): Locator {
-    return this.page.getByRole('dialog').locator(this.page.getByRole('button', { name: 'Confirmer' }));
+    return this.page
+      .getByRole('dialog', { name: 'Créer le contact DSJ' })
+      .getByRole('button', { name: 'Confirmer' });
   }
 
   async confirm(): Promise<void> {
