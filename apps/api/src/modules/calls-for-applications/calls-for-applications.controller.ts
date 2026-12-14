@@ -96,7 +96,7 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     })),
     publishedOn: dateOf(body.publishedOn),
     targetCourts: body.targetCourts ?? [],
-    targetCourtTypes: body.targetCourtTypes ?? TARGET_COURT_TYPES,
+    targetCourtTypes: body.targetCourtTypes ?? [],
     targetPositions: body.targetPositions ?? [],
     type: body.type,
   };
@@ -117,7 +117,12 @@ export class CallsForApplicationsController {
     @AuthedUserId() authorId: string,
     @Body() body: CreateCallForApplicationsDto,
   ): Promise<CreatedCallForApplicationsDto> {
-    return this.callsForApplications.createCallForApplications({ ...metadataOf(body), authorId });
+    return this.callsForApplications.createCallForApplications({
+      ...metadataOf(body),
+      authorId,
+      // both types by default for a new call only: an update without them is refused rather than widened
+      targetCourtTypes: body.targetCourtTypes ?? TARGET_COURT_TYPES,
+    });
   }
 
   @Delete('/:callId')

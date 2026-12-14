@@ -661,8 +661,8 @@ function changedFields(
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
     TARGET_COURT_TYPES: {
       ...NO_VALUE,
-      // the history names no type: it tells only that they changed
-      change: listChangeOf(targets.courtTypes) && 'CHANGED',
+      // the history names no type: it tells only that they changed. A change of type already explains them
+      change: before.type === after.type ? listChangeOf(targets.courtTypes) && 'CHANGED' : null,
     },
     TARGET_COURTS: { ...NO_VALUE, change: listChangeOf(targets.courts) },
     TARGET_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.positions) },

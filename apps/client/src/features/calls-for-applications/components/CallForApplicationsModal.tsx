@@ -180,7 +180,7 @@ function GeneralCallHeadsFields(props: {
       legend={
         <RequiredLabel>
           <span className="font-bold">
-            <FormattedMessage defaultMessage="Présidences cibles" />
+            <FormattedMessage defaultMessage="Postes cibles" />
           </span>
         </RequiredLabel>
       }

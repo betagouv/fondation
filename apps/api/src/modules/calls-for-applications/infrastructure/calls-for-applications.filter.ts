@@ -65,7 +65,7 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof MissingTargetCourt)
             return new BadRequestException({ validationError: 'Choisissez au moins une juridiction cible' });
           if (err instanceof MissingTargetCourtType)
-            return new BadRequestException({ validationError: 'Choisissez au moins une présidence cible' });
+            return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
           if (err instanceof UntargetableCourt)
             return new BadRequestException({
               validationError: "Une des juridictions choisies ne peut pas être la cible d'un appel",

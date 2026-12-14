@@ -36,7 +36,7 @@ export class CallForCandidatesFinder {
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: application.callId },
     });
-    // a general call targets every open court: only the one asked for is read
+    // a general call targets every open court of the types it picks: only the one asked for is read
     const court =
       row?.type === 'GENERAL'
         ? await this.db.tx.jurisdiction.findUnique({

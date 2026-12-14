@@ -294,10 +294,25 @@ test.describe('Calls for applications E2E', () => {
     expect(data.call.history[0]?.changes).toEqual([
       {
         change: { id: 'CHANGED', label: 'modifié' },
-        label: 'les présidences cibles',
+        label: 'les postes cibles',
         targets: null,
       },
     ]);
+  });
+
+  test('should refuse an update of a general call that sends no type of court', async ({ agent, expect }) => {
+    const form = { publishedOn: '2092-02-01', type: 'GENERAL' } as const;
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { ...form, targetCourtTypes: ['JUDICIAL_COURT'] },
+      throwOnError: true,
+    });
+
+    const refused = await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, comment: 'Corrigé' },
+      path: { callId: created.id },
+    });
+
+    expect(refused.error).toMatchObject({ validationError: 'Choisissez au moins un poste cible' });
   });
 
   test('should replace the courts a specific call targets and note it in its history', async ({ agent, expect }) => {
@@ -361,10 +376,7 @@ test.describe('Calls for applications E2E', () => {
     const body = { deadline: '2093-02-10', publishedOn: '2093-01-10', type: 'GENERAL' } as const;
     const created: string[] = [];
     for (let index = 0; index < 3; index++) {
-      const { data } = await agent.callsForApplications.createCallForApplications({
-        body,
-        throwOnError: true,
-      });
+      const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
       created.unshift(data.id);
     }
 
@@ -387,7 +399,12 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await agent.callsForApplications.updateCallForApplications({
-      body: { ...form, comment: 'Postes vacants', deadline: '2098-02-15' },
+      body: {
+        ...form,
+        comment: 'Postes vacants',
+        deadline: '2098-02-15',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -525,7 +542,7 @@ test.describe('Calls for applications E2E', () => {
     const path = { callId: (await signedCall(form)).id };
 
     const fromCall = await admin.callsForApplications.updateCallForApplications({
-      body: { ...form, publishedOn: '2099-12-01' },
+      body: { ...form, publishedOn: '2099-12-01', targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] },
       path,
     });
     const fromDocument = await admin.callsForApplications.updateCallForApplicationsDocument({
@@ -533,10 +550,7 @@ test.describe('Calls for applications E2E', () => {
       path,
     });
 
-    const { data: found } = await admin.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     const kept = expect.objectContaining({
       validationError:
         "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
@@ -602,9 +616,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    const refused = await agent.callsForApplications.findCallForApplications({
-      path: { callId: created.id },
-    });
+    const refused = await agent.callsForApplications.findCallForApplications({ path: { callId: created.id } });
 
     expect(refused.response?.status).toBe(404);
   });
@@ -1267,7 +1279,12 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await agent.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1339,12 +1356,7 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await agent.callsForApplications.updateCallForApplications({
-      body: {
-        deadline: '2100-01-15',
-        publishedOn: '2099-12-01',
-        targetPositions: ['COUNSELLOR'],
-        type: 'CCASS',
-      },
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', targetPositions: ['COUNSELLOR'], type: 'CCASS' },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1362,7 +1374,13 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     await agent.callsForApplications.updateCallForApplications({
-      body: { comment: 'Postes vacants', deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        comment: 'Postes vacants',
+        deadline: '2100-01-15',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1398,7 +1416,12 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     await agent.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1433,7 +1456,12 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     await agent.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1478,7 +1506,12 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     await agent.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1528,12 +1561,7 @@ test.describe('Calls for applications E2E', () => {
       ],
       signedDocument: null,
       types: [
-        {
-          multiple: true,
-          pdfOnly: true,
-          replaces: null,
-          type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
-        },
+        { multiple: true, pdfOnly: true, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
         { multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } },
       ],
     });
@@ -1541,11 +1569,7 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id, fileId: attachments.items[0]!.id },
       throwOnError: true,
     });
-    expect(opened).toEqual({
-      id: attachments.items[0]!.id,
-      name: 'Fiche de poste.pdf',
-      url: expect.any(String),
-    });
+    expect(opened).toEqual({ id: attachments.items[0]!.id, name: 'Fiche de poste.pdf', url: expect.any(String) });
   });
 
   test('should refuse an annex that is not a pdf, naming its type', async ({ agent, expect }) => {
@@ -1845,10 +1869,7 @@ test.describe('Calls for applications E2E', () => {
       select file_id as id from nominations_context.call_for_applications_attachment where call_id = ${created.id}
     `.then((rows) => rows.map(({ id }) => id));
     expect(fileIds).toHaveLength(2);
-    const { data: found } = await admin.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call).toMatchObject({ canDelete: true, deletionRefusal: null });
 
     await admin.callsForApplications.deleteCallForApplications({ path, throwOnError: true });
@@ -1894,15 +1915,17 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await admin.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path,
       throwOnError: true,
     });
 
-    const { data: reworked } = await admin.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: reworked } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(reworked.call.document).toMatchObject({ signedVersionOutdated: true, status: { id: 'DRAFT' } });
     const { data: online } = await admin.callsForApplications.listCallForApplicationsAttachments({
       path,
@@ -1932,10 +1955,7 @@ test.describe('Calls for applications E2E', () => {
       path,
       throwOnError: true,
     });
-    expect(signedAgain.call.document).toMatchObject({
-      signedVersionOutdated: false,
-      status: { id: 'PUBLISHED' },
-    });
+    expect(signedAgain.call.document).toMatchObject({ signedVersionOutdated: false, status: { id: 'PUBLISHED' } });
   });
 
   test('should keep published a document whose call changes only its publication date as an update of the call', async ({
@@ -1973,10 +1993,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    const { data: found } = await admin.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call.document).toMatchObject({ signedVersionOutdated: false, status: { id: 'PUBLISHED' } });
     expect(found.call.history[0]).toMatchObject({
       action: 'UPDATED',
@@ -2030,10 +2047,7 @@ test.describe('Calls for applications E2E', () => {
       path,
       throwOnError: true,
     });
-    const { data: reworked } = await admin.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: reworked } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(reworked.call.document).toMatchObject({ signedVersionOutdated: true, status: { id: 'DRAFT' } });
 
     await sga.callsForApplications.validateCallForApplicationsDocument({ path, throwOnError: true });
@@ -2128,10 +2142,7 @@ test.describe('Calls for applications E2E', () => {
       path,
       throwOnError: true,
     });
-    const { data: signed } = await agent.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: signed } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(signed.call.canPublish).toBe(true);
 
     await agent.callsForApplications.publishCallForApplications({
@@ -2140,10 +2151,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
 
-    const { data: found } = await agent.callsForApplications.findCallForApplications({
-      path,
-      throwOnError: true,
-    });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
     expect(found.call).toMatchObject({
       canPublish: false,
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
@@ -2207,7 +2215,12 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await agent.callsForApplications.updateCallForApplications({
-      body: { deadline: '2100-01-20', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });

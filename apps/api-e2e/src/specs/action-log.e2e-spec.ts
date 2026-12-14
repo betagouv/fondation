@@ -492,7 +492,12 @@ test.describe('Action log E2E', () => {
       throwOnError: true,
     });
     await agent.callsForApplications.updateCallForApplications({
-      body: { comment: 'Postes de présidents', publishedOn: '2099-12-01', type: 'GENERAL' },
+      body: {
+        comment: 'Postes de présidents',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
       path: { callId: created.id },
       throwOnError: true,
     });

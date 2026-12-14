@@ -408,6 +408,25 @@ describe('CallForApplicationsModal', () => {
     expect(save).toBeEnabled();
   });
 
+  it('checks both heads of a specific call turned into a general one', async () => {
+    renderModal({
+      ...SAVED,
+      targetCourts: [
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+      ],
+      targetCourtTypes: [],
+      targetLabel: "Cour d'appel d'Agen",
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
+      typeInSentence: 'spécifique',
+    });
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'GENERAL');
+
+    expect(screen.getByRole('checkbox', { name: "Premiers présidents de cour d'appel" })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Présidents de tribunal judiciaire' })).toBeChecked();
+  });
+
   it('saves nothing once a head unchecked is checked again', async () => {
     renderModal(SAVED);
     const user = userEvent.setup();

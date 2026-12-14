@@ -308,7 +308,6 @@ describe('CallForApplications', () => {
           {
             fields: [
               { field: 'TYPE', typeAfter: 'CCASS', typeBefore: 'GENERAL' },
-              { change: 'CHANGED', field: 'TARGET_COURT_TYPES' },
               { field: 'TARGET_POSITIONS' },
             ],
           },
@@ -501,7 +500,6 @@ describe('CallForApplications', () => {
           editedText: 'DISCARDED',
           fields: [
             { field: 'TYPE' },
-            { field: 'TARGET_COURT_TYPES' },
             { field: 'TARGET_POSITIONS' },
             { change: 'CHANGED', field: 'DOCUMENT_TEXT' },
           ],

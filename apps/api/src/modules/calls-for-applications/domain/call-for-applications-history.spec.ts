@@ -214,9 +214,7 @@ describe('callForApplicationsHistoryChangesOf', () => {
   });
 
   it('tells that the types of courts of a general call changed without naming them', () => {
-    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURT_TYPES' })).toBe(
-      'modifié les présidences cibles',
-    );
+    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURT_TYPES' })).toBe('modifié les postes cibles');
   });
 });
 
