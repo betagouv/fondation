@@ -16,21 +16,22 @@ export { expect } from '@playwright/test';
 
 /** the apps of a role each have their own browser session: a test can open several side by side */
 type Fixtures = {
-  /** an administrator, whoever the test opens the browser as */
-  http: ApiHttpClient;
+  adminApp: TestApp;
+  anonymousApp: TestAnonymousApp;
 
   /** the Secrétariat général, without the admin right */
   app: TestApp;
-  adminApp: TestApp;
-  anonymousApp: TestAnonymousApp;
+
+  /** an administrator, whoever the test opens the browser as */
+  http: ApiHttpClient;
   parquetMemberApp: TestMemberApp;
-  siegeMemberApp: TestMemberApp;
 
   registerUser: <Role extends UserRole = 'MEMBRE_COMMUN'>(
     dto?: Partial<RegisterUserDto>,
   ) => Promise<RegisteredUser<Role>>;
 
   sessions: SessionFixture;
+  siegeMemberApp: TestMemberApp;
 };
 
 async function openAs(
@@ -46,6 +47,10 @@ async function openAs(
 }
 
 export const test = base.extend<Fixtures>({
+  adminApp: async ({ browser }, use) => {
+    await openAs(browser, 'admin', (page) => use(new TestApp(page)));
+  },
+
   anonymousApp: async ({ page }, use) => {
     await use(new TestAnonymousApp(page));
   },
@@ -54,25 +59,13 @@ export const test = base.extend<Fixtures>({
     await openAs(browser, 'secretariatGeneral', (page) => use(new TestApp(page)));
   },
 
-  adminApp: async ({ browser }, use) => {
-    await openAs(browser, 'admin', (page) => use(new TestApp(page)));
-  },
-
-  parquetMemberApp: async ({ browser }, use) => {
-    await openAs(browser, 'parquetMember', (page, user) => use(new TestMemberApp(page, user)));
-  },
-
-  siegeMemberApp: async ({ browser }, use) => {
-    await openAs(browser, 'siegeMember', (page, user) => use(new TestMemberApp(page, user)));
-  },
-
   http: async ({ playwright }, use) => {
     const { storageState } = await readAccount('admin');
     await use(await ApiHttpClient.open(playwright, storageState));
   },
 
-  sessions: async ({ http }, use) => {
-    await use(new SessionFixture(http.http));
+  parquetMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'parquetMember', (page, user) => use(new TestMemberApp(page, user)));
   },
 
   registerUser: async ({ http }, use) =>
@@ -83,4 +76,12 @@ export const test = base.extend<Fixtures>({
           role: dto?.role ?? 'MEMBRE_COMMUN',
         }) as any, // oxlint-disable-line
     ),
+
+  sessions: async ({ http }, use) => {
+    await use(new SessionFixture(http.http));
+  },
+
+  siegeMemberApp: async ({ browser }, use) => {
+    await openAs(browser, 'siegeMember', (page, user) => use(new TestMemberApp(page, user)));
+  },
 });
