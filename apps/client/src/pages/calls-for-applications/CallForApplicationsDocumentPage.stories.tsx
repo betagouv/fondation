@@ -66,6 +66,10 @@ const GENERAL: FoundCallForApplicationsDto = {
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [],
+    targetCourtTypes: [
+      { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+      { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: { id: 'GENERAL', label: 'Général' },

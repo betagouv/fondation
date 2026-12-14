@@ -161,7 +161,8 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
               )
               .meta({
                 description:
-                  'the courts whose head the call targets: every court of appeal and judicial court for a `GENERAL` call, ' +
+                  'the courts whose head the call targets: every open court of the types a `GENERAL` call picks (courts of ' +
+                  'appeal, judicial courts or both), ' +
                   'the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in ' +
                   'LOLFI',
               }),

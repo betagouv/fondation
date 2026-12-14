@@ -19,10 +19,13 @@ import type {
   CallForApplicationsType,
   LolfiCourt,
   ProfiledPosition,
+  TargetCourtType,
 } from '../../domain/call-for-applications';
 import type { CallForApplicationsSignatory } from '../../domain/call-for-applications-document';
 import {
   courtOfCassationPostsOf,
+  generalCallHeadFunctionsOf,
+  generalCallHeadOfCourtTitlesOf,
   postsInSentence,
   targetPostsOf,
 } from '../../domain/call-for-applications-posts';
@@ -47,6 +50,7 @@ type Context = {
   /** null while no one holds the title */
   signatory: Signatory;
   targetCourts: readonly Court[];
+  targetCourtTypes: readonly TargetCourtType[];
   targetPositions: readonly CourtOfCassationPosition[];
   title: string;
 };
@@ -167,8 +171,8 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège
       diffusera prochainement plusieurs circulaires de transparence relatives à des propositions de nomination
-      aux fonctions de premier président de cour d'appel et de président de tribunal judiciaire, postes
-      vacants ou susceptibles de le devenir.
+      aux fonctions ${postsInSentence(generalCallHeadOfCourtTitlesOf(ctx.targetCourtTypes).map(lowerFirst))},
+      postes vacants ou susceptibles de le devenir.
     </p>
     <p>
       Il appartient aux personnes souhaitant se porter candidates à ces fonctions d'en informer le Conseil.
@@ -181,10 +185,11 @@ function generalContent(ctx: Context): SafeHtml {
     </p>
     <p>
       <strong>
-        Les magistrats candidats à des postes de premier président et de président ne doivent pas limiter
-        leurs candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour
-        l'ensemble des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point
-        de départ de propositions en chaîne.
+        Les magistrats candidats à des postes
+        ${postsInSentence(generalCallHeadFunctionsOf(ctx.targetCourtTypes))} ne doivent pas limiter leurs
+        candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour l'ensemble
+        des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point de départ de
+        propositions en chaîne.
       </strong>
     </p>
     <p>

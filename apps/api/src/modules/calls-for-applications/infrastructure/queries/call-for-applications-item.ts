@@ -28,6 +28,7 @@ import {
   guidelinesAdaptationCheckRequired,
   sortedByHierarchy,
   sortedCourts,
+  TARGET_COURT_TYPES,
   targetCourtOf,
   targetLabelOf,
   targetPositionOf,
@@ -48,6 +49,7 @@ import {
   callForApplicationsHistoryChangesOf,
   lastUpdateOf,
 } from '../../domain/call-for-applications-history';
+import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
 import type { callForApplicationsSchema } from '../call-for-applications.dto';
 import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
@@ -67,6 +69,7 @@ export const CALL_SELECT = {
       court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
+  targetCourtTypes: { select: { type: true } },
   targetPositions: { select: { adaptsGuidelines: true, position: true, precision: true, profiled: true } },
   type: true,
 } satisfies Prisma.CallForApplicationsSelect;
@@ -175,6 +178,9 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
     })),
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
     targetCourts: courts.map(targetCourtOf),
+    targetCourtTypes: TARGET_COURT_TYPES.filter((type) =>
+      row.targetCourtTypes.some((target) => target.type === type),
+    ),
     targetPositions: sortedByHierarchy(row.targetPositions.map(({ position }) => position)),
   };
 }
@@ -251,6 +257,7 @@ export function callDtoOf(command: {
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),
     status: callForApplicationsStatusOf(call.status),
     targetCourts: call.targetCourts,
+    targetCourtTypes: call.targetCourtTypes.map(generalCallHeadOf),
     targetLabel: targetLabelOf(call),
     targetPositions: call.targetPositions.map(targetPositionOf),
     type: callForApplicationsTypeOf(call.type),

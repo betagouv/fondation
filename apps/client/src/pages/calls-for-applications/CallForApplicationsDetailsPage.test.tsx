@@ -75,6 +75,7 @@ const FOUND: FoundCallForApplicationsDto = {
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [AUCH, CAHORS],
+    targetCourtTypes: [],
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
     targetPositions: [],
     type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -522,6 +523,10 @@ describe('CallForApplicationsDetailsPage', () => {
         guidelinesAdaptations: [],
         guidelinesAdaptedPositions: [],
         targetCourts: [],
+        targetCourtTypes: [
+          { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+          { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+        ],
         targetLabel: "Cours d'appel et tribunaux judiciaires",
         type: { id: 'GENERAL', label: 'Général' },
         typeInSentence: 'général',

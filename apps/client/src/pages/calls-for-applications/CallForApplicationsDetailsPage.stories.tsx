@@ -263,6 +263,10 @@ const TARGETS = {
   },
   GENERAL: {
     call: {
+      targetCourtTypes: [
+        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       type: { id: 'GENERAL', label: 'Général' },
       typeInSentence: 'général',
@@ -287,6 +291,10 @@ const TARGETS = {
 const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
+  generalCallHeads: [
+    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  ],
   positionPrecisionMaxLength: 500,
   profilablePositions: [{ id: 'COUNSELLOR', label: 'Conseiller' }],
   targetCourtTypes: [
@@ -311,8 +319,8 @@ const FORM: FoundCallForApplicationsFormDto = {
   ],
   types: [
     {
-      scope: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
-      targetPick: 'NONE',
+      scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
+      targetPick: 'COURT_TYPES',
       type: { id: 'GENERAL', label: 'Général' },
     },
     {
@@ -701,6 +709,7 @@ const meta = {
                 guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetCourts: [],
+                targetCourtTypes: [],
                 targetPositions: [],
                 typeChangeRefusal: args.canChangeType
                   ? null

@@ -1,7 +1,12 @@
 import { DateOnly } from '../../../utils/date-only';
 import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
 
-import type { CallForApplicationsStatus, CallForApplicationsType, LolfiCourt } from './call-for-applications';
+import type {
+  CallForApplicationsStatus,
+  CallForApplicationsType,
+  LolfiCourt,
+  TargetCourtType,
+} from './call-for-applications';
 import { isVisibleToCandidates, periodOf } from './call-for-applications-period';
 import { type TargetedCourt, targetedPostsOf } from './targeted-posts';
 
@@ -49,6 +54,7 @@ export type CallForCandidates = {
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
   targetCourts: readonly TargetedCourt[];
+  targetCourtTypes: readonly TargetCourtType[];
   targetPositions: readonly CourtOfCassationPosition[];
   type: CallForApplicationsType;
 };

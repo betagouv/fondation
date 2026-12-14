@@ -34,6 +34,7 @@ const SPECIFIC_CALL: CallForCandidates = {
   publishedOn: new DateOnly(2026, 12, 1),
   status: 'PUBLISHED',
   targetCourts: [{ ...LYON, adaptsGuidelines: false }],
+  targetCourtTypes: [],
   targetPositions: [],
   type: 'SPECIFIC',
 };
@@ -110,6 +111,7 @@ describe('Application', () => {
       ...SPECIFIC_CALL,
       openCourts: [LYON],
       targetCourts: [],
+      targetCourtTypes: ['JUDICIAL_COURT'],
       type: 'GENERAL',
     };
 
@@ -122,6 +124,11 @@ describe('Application', () => {
     ['a court a specific call does not target', {}, 'CA  RENNES'],
     ['a position for a specific call', {}, 'COUNSELLOR'],
     ['a court no longer open for a general call', { targetCourts: [], type: 'GENERAL' }, 'TJ  LYON'],
+    [
+      'a court of a type a general call does not target',
+      { openCourts: [LYON], targetCourts: [], targetCourtTypes: ['COURT_OF_APPEAL'], type: 'GENERAL' },
+      'TJ  LYON',
+    ],
     [
       'a position a call of the Cour de cassation does not target',
       { targetCourts: [], targetPositions: ['FIRST_PRESIDENT'], type: 'CCASS' },

@@ -102,6 +102,7 @@ function call(
     | 'lastUpdate'
     | 'profiledPositions'
     | 'targetCourts'
+    | 'targetCourtTypes'
     | 'targetLabel'
     | 'targetPositions'
     | 'type'
@@ -119,6 +120,7 @@ function call(
         | 'lastUpdate'
         | 'profiledPositions'
         | 'targetCourts'
+        | 'targetCourtTypes'
         | 'targetLabel'
         | 'targetPositions'
         | 'type'
@@ -136,6 +138,10 @@ function call(
     lastUpdate: null,
     profiledPositions: [],
     targetCourts: [],
+    targetCourtTypes: [
+      { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+      { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
     type: GENERAL,
@@ -417,6 +423,10 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
 const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
+  generalCallHeads: [
+    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
+    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  ],
   positionPrecisionMaxLength: 500,
   profilablePositions: [
     { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
@@ -455,8 +465,8 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       type: { id: 'GENERAL', label: 'Général' },
-      scope: "Vise la présidence de toutes les cours d'appel et de tous les tribunaux judiciaires",
-      targetPick: 'NONE',
+      scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
+      targetPick: 'COURT_TYPES',
     },
     {
       type: { id: 'SPECIFIC', label: 'Spécifique' },

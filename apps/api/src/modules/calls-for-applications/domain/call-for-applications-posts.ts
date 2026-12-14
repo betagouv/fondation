@@ -4,7 +4,7 @@ import {
   COURT_OF_CASSATION_POSITION_TITLES,
 } from '../../shared/court-of-cassation-position.enum';
 
-import type { LolfiCourt, ProfiledPosition } from './call-for-applications';
+import type { LolfiCourt, ProfiledPosition, TargetCourtType } from './call-for-applications';
 
 export const HEAD_FUNCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
 export type HeadFunction = (typeof HEAD_FUNCTIONS)[number];
@@ -69,10 +69,24 @@ export const HEAD_FUNCTION_GROUP_LABELS = {
   PRESIDENT: `${HEAD_FUNCTION_LABELS.PRESIDENT} de tribunal`,
 } as const satisfies Record<HeadFunction, string>;
 
-/** a general call targets no court but the heads of the courts of appeal and of the judicial courts */
-export const GENERAL_CALL_HEAD_OF_COURT_TITLES = COURT_KINDS.filter(
-  ({ typeJur }) => typeJur === 'CA' || typeJur === 'TJ',
-).map(titleOf);
+/** a general call targets no court but the heads of the courts of appeal or of the judicial courts, or both */
+const GENERAL_CALL_HEADS = {
+  COURT_OF_APPEAL: { kind: COURT_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
+  JUDICIAL_COURT: { kind: COURT_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
+} as const satisfies Record<TargetCourtType, { kind: CourtKind; ofMany: string }>;
+
+export function generalCallHeadOf(id: TargetCourtType) {
+  return { id, label: GENERAL_CALL_HEADS[id].ofMany };
+}
+
+export function generalCallHeadOfCourtTitlesOf(types: readonly TargetCourtType[]): string[] {
+  return types.map((type) => titleOf(GENERAL_CALL_HEADS[type].kind));
+}
+
+/** "premier président", "président" */
+export function generalCallHeadFunctionsOf(types: readonly TargetCourtType[]): string[] {
+  return types.map((type) => lowerFirst(HEAD_FUNCTION_LABELS[GENERAL_CALL_HEADS[type].kind.head]));
+}
 
 /** each head once in the order of the kinds */
 export function headOfCourtTitlesOf(courts: readonly Pick<Court, 'typeJur'>[]): string[] {
