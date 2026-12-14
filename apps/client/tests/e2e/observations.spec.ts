@@ -3,8 +3,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('observations', () => {
-  test.setTimeout(30_000);
-
   /** the observant is searched among the magistrats of every test: the first name is unique */
   function candidates(observant: { firstName: string }) {
     return [

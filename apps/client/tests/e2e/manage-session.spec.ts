@@ -5,8 +5,6 @@ import { lodam } from '../utils/lodam.util';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Gérer les sessions', () => {
-  test.setTimeout(30_000);
-
   test('la session importée doit être visible', async ({ adminApp: app }) => {
     // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`

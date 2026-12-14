@@ -2,8 +2,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Générer un ordre du jour', () => {
-  test.setTimeout(30_000);
-
   const transparence = {
     candidates: [
       {

@@ -2,8 +2,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Gérer une liste de sessions', () => {
-  test.setTimeout(30_000);
-
   test.describe('Soit 2 sessions', () => {
     const candidates = [
       {

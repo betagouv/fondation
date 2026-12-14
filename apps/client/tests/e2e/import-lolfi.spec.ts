@@ -4,8 +4,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Importer une archive LOLFI', () => {
-  test.setTimeout(30_000);
-
   test("je dépose une archive, je suis son ingestion et j'ouvre la session créée", async ({
     adminApp: app,
   }) => {

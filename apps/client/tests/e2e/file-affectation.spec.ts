@@ -2,8 +2,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Affectations', () => {
-  test.setTimeout(30_000);
-
   test.describe('soit une transparence', () => {
     const transparence = {
       candidates: [

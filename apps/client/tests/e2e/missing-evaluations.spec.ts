@@ -2,8 +2,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Évaluations manquantes', () => {
-  test.setTimeout(30_000);
-
   test('je signale une évaluation manquante, je la commente puis je la marque comme ajoutée', async ({
     app,
     sessions,

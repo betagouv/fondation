@@ -2,8 +2,6 @@ import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Gérer les membres', () => {
-  test.setTimeout(30_000);
-
   test("j'exclus une juridiction", async ({ registerUser, app, sessions }) => {
     // Soit une juridiction "Cour d'appel de Marseille", qu'un import LOLFI apporte
     const { id: jurisdictionId, label: jurisdiction } = jurisdictions['CA  MARSEILLE'];

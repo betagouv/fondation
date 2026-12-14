@@ -2,8 +2,6 @@ import { test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
 test.describe('Pièces jointes de dossier de nomination', () => {
-  test.setTimeout(30_000);
-
   test("j'ajoute, vois puis supprime une pièce jointe", async ({ app, sessions }) => {
     // Soit une session avec un dossier de nomination
     const session = await sessions.createOne({
