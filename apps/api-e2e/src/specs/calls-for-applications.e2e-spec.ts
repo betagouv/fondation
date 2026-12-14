@@ -2157,7 +2157,7 @@ test.describe('Calls for applications E2E', () => {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: {
         status: { id: 'PUBLISHED', label: 'Publié' },
-        summary: `Publication confirmée le ${todayInFrench()}`,
+        summary: `Document de l'appel publié le ${todayInFrench()}`,
       },
       published: { at: expect.any(String), by: { id: agent['@user']!.id } },
       status: { id: 'PUBLISHED', label: 'Publié' },

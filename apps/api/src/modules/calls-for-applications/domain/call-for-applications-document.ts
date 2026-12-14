@@ -71,7 +71,7 @@ export function callForApplicationsDocumentSummaryOf(
       dated: "Document de l'appel en brouillon depuis le",
       undated: "Document de l'appel en brouillon",
     },
-    PUBLISHED: { dated: 'Publication confirmée le', undated: 'Publication confirmée' },
+    PUBLISHED: { dated: "Document de l'appel publié le", undated: "Document de l'appel publié" },
     SIGNED: { dated: "Document de l'appel signé le", undated: "Document de l'appel signé" },
     VALIDATED: {
       dated: "Document de l'appel validé par le SG le",

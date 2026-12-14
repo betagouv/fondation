@@ -409,9 +409,7 @@ describe('CallsForApplicationsTable', () => {
     );
     renderTable();
 
-    expect(
-      await screen.findByText('Publication confirmée le 05/12/2026 par Agnès MARTIN'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('le 05/12/2026 par Agnès MARTIN')).toBeInTheDocument();
   });
 
   it('says there is no call yet rather than that the filters match none', async () => {

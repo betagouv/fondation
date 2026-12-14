@@ -345,7 +345,7 @@ const DOCUMENT_STATUSES = {
 
 const SUMMARIES = {
   DRAFT: "Document de l'appel en brouillon depuis le 02/12/2026",
-  PUBLISHED: 'Publication confirmée le 05/12/2026',
+  PUBLISHED: "Document de l'appel publié le 05/12/2026",
   SIGNED: "Document de l'appel signé",
   VALIDATED: "Document de l'appel validé par le SG",
 } as const;
