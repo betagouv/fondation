@@ -15,8 +15,8 @@ import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
 import { ReportService } from '../../report/report.service';
 import { actorsOf } from '../domain/action-line';
-import type { ActionTarget, RoutedTarget } from '../domain/action-target';
 import { isWithoutSession } from '../domain/action-target';
+import type { ActionTarget, RoutedTarget } from '../domain/action-target';
 import type { LoggedAction } from '../domain/logged-action';
 import { type DeclaredAction, loggedActionsOf } from '../log-action.decorator';
 
