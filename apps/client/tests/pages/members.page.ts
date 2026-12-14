@@ -12,8 +12,13 @@ class ExcludeJurisdictionModal {
     return this.page.getByRole('dialog');
   }
 
-  get search(): Locator {
-    return this.page.getByRole('textbox', { name: 'Rechercher une juridiction' });
+  /** the list keeps the courts found before until the answer to this search comes */
+  async searchFor(text: string): Promise<void> {
+    const found = this.page.waitForResponse(
+      (response) => new URL(response.url()).searchParams.get('search') === text,
+    );
+    await this.page.getByRole('textbox', { name: 'Rechercher une juridiction' }).fill(text);
+    await found;
   }
 
   async select(name: string): Promise<void> {

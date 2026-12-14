@@ -52,13 +52,13 @@ test.describe('Gérer les membres', () => {
     const modal = await app.pages.members.openJurisdictionExclusionModal();
 
     // Et que je cherche "Marseille"
-    await modal.search.fill(jurisdictionId);
-    await app.page.waitForResponse('**/api/jurisdictions/v1?search=*');
+    await modal.searchFor(jurisdictionId);
 
-    await modal.select(jurisdictionKey);
     // Et que je sélectionne "Cour d'appel de Marseille"
-    await modal.saveButton.click();
+    await modal.select(jurisdictionKey);
+
     // Et que je sauvegarde mon choix
+    await modal.saveButton.click();
     await modal.dialog.waitFor({ state: 'hidden' });
 
     // Alors "Cours d'appel de Marseille" est renseignée comme juridiction exclue du membre
