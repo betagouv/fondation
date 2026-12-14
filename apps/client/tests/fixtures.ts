@@ -36,7 +36,7 @@ export const test = base.extend<Fixtures>({
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
 
-    use(new TestAnonymousApp(page));
+    await use(new TestAnonymousApp(page));
   },
 
   app: async ({ page, baseURL }, use) => {
@@ -46,7 +46,7 @@ export const test = base.extend<Fixtures>({
       await page.getByRole('heading', { level: 1, name: /Gérer une session/ }).waitFor();
     }
 
-    use(new TestApp(page));
+    await use(new TestApp(page));
   },
 
   http: async ({ playwright }, use) => {
