@@ -31,7 +31,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 
 - Le domaine est testé unitairement au maximum
 - Les e2e de l'API vivent dans [apps/api-e2e](apps/api-e2e) et testent les cas nominaux, un scénario par test. Les 401 et les 403 ne se testent pas fonctionnalité par fonctionnalité : les gardes sont centrales et testées ailleurs. Pas d'assertion triviale
-- Les tests Playwright ([apps/client/tests](apps/client/tests)) couvrent le chemin nominal d'un parcours : les droits, les règles et les cas limites restent au domaine, aux e2e de l'API et à Vitest
+- Les tests Playwright ([apps/client/tests](apps/client/tests)) couvrent le chemin nominal d'un parcours, sur plusieurs écrans et parfois plusieurs rôles : les droits, les règles et les cas limites restent au domaine, aux e2e de l'API et à Vitest
   - Les sélecteurs passent par `getByRole` et `getByLabel`, `getByText` à défaut, jamais par `data-testid`
   - Chaque test crée ses données par l'API (`sessions.createOne()`), n'utilise l'interface que pour l'étape qu'il vérifie et ne dépend d'aucun autre, même dans son fichier
   - L'application s'ouvre par la fixture du rôle (`app`, `siegeMemberApp`...). Un test qui modifie un compte crée le sien
