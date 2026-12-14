@@ -31,7 +31,7 @@ describe('isSameContent', () => {
     ['an image replaced at the same address', TEXT + IMAGE, TEXT + IMAGE.replace('file-1', 'file-2')],
     ['an image moved', TEXT + IMAGE, IMAGE + TEXT],
     ['two images swapped', IMAGE + OTHER_IMAGE, OTHER_IMAGE + IMAGE],
-    ['an image resized', IMAGE, IMAGE.replace('>', ' width="200" height="100">')],
+    ['an image resized', IMAGE, IMAGE.replace('src=', 'width="200" height="100" src=')],
     [
       'another address for an image without a file',
       '<img src="https://a.test">',
