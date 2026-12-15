@@ -75,7 +75,7 @@ Le menu propose Accueil, Archives et Magistrats.
 
 ### Espace Secrétariat général
 
-L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu garde partout Gérer les membres et Rechercher un magistrat. Le pouvoir du garde des Sceaux (GDS) y ajoute Gérer une session, Restitutions, Suivi des observations et Archives. Celui du CSM y ajoute Veille des postes et Appels à candidatures. L'Administrateur a en plus un sous-menu Administration et peut créer une session depuis une extraction Lodam.
+L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu garde partout Gérer les membres et Rechercher un magistrat. Le pouvoir du garde des Sceaux (GDS) y ajoute Gérer une session, Restitutions, Suivi des observations et Archives. Celui du CSM y ajoute Veille des postes et, hors production, Appels à candidatures. L'Administrateur a en plus un sous-menu Administration et peut créer une session depuis une extraction Lodam.
 
 | URL                                                                                                  | Vue                                                                | Membre | Secrétariat général | Administrateur |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------------------- | -------------- |

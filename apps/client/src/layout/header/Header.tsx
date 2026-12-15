@@ -120,11 +120,16 @@ export const AppHeader = () => {
       linkProps: { to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Veille des postes' }),
     },
-    {
-      isActive: routeMatches([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS]),
-      linkProps: { to: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS, viewTransition: true },
-      text: formatMessage({ defaultMessage: 'Appels à candidatures' }),
-    },
+    // not released to the users yet: staging keeps the tab for the product owner to test
+    ...(import.meta.env.VITE_DEPLOY_ENV === 'production'
+      ? []
+      : [
+          {
+            isActive: routeMatches([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS]),
+            linkProps: { to: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS, viewTransition: true },
+            text: formatMessage({ defaultMessage: 'Appels à candidatures' }),
+          },
+        ]),
     ...(SHOW_UPCOMING_CSM_PAGES
       ? [
           {
