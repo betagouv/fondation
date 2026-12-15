@@ -737,6 +737,93 @@ test.describe('Observation', () => {
     expect(data.observations).toEqual([]);
   });
 
+  test('should add one observation with its files to several propositions', async ({ agent, expect, sessions }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    const [earlier, first, second] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
+    const { data: note } = await agent.observations.createObservation({
+      body: {
+        files: [pdf('note.pdf')],
+        form: observationForm({ dateReception: '2026-05-01', magistratId: observant.id }),
+      },
+      path: earlier!,
+      throwOnError: true,
+    });
+    const [noteFile] = (await observationsOf(agent, earlier!))[0]!.files;
+    const linked = { fileId: noteFile!.id, observationId: note.id };
+
+    const added = await agent.observations.createObservations({
+      body: {
+        files: [pdf('courrier.pdf')],
+        form: observationForm({
+          dateReception: '2026-05-02',
+          linkedObservationsAttachments: [linked, linked],
+          magistratId: observant.id,
+          nominationFileIds: [first!.nominationFileId, second!.nominationFileId],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(204);
+    const [onFirst] = await observationsOf(agent, first!);
+    const [onSecond] = await observationsOf(agent, second!);
+    for (const { files } of [onFirst!, onSecond!]) {
+      expect(files.map(({ name }) => name).toSorted()).toEqual(['courrier.pdf', 'note.pdf']);
+    }
+    const { data } = await agent.observations.getObservationDetails({
+      path: { ...first!, observationId: onFirst!.id },
+      throwOnError: true,
+    });
+    expect(data.relatedPropositions).toContainEqual(
+      expect.objectContaining({ nominationFileId: second!.nominationFileId, observationId: onSecond!.id }),
+    );
+  });
+
+  test('should keep serving the file of an observation added to several propositions once the first one is deleted', async ({
+    agent,
+    expect,
+    sessions,
+    sql,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
+    await agent.observations.createObservations({
+      body: {
+        files: [pdf('courrier.pdf')],
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: session.files[1]!.magistratId,
+          nominationFileIds: [first!.nominationFileId, second!.nominationFileId],
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+    const [held] = await observationsOf(agent, first!);
+    const [copied] = await observationsOf(agent, second!);
+
+    // the first proposition holds the uploaded file, the others a copy pointing to the same object
+    await agent.observations.deleteObservation({ path: { ...first!, observationId: held!.id }, throwOnError: true });
+    await expect
+      .poll(async () => {
+        const [files] = await sql<{ count: number }[]>`
+          select count(*)::int as count from files_context.files where id = ${held!.files[0]!.id}
+        `;
+        return files?.count;
+      })
+      .toBe(0);
+
+    const { data: url } = await agent.observations.getObservationFileUrl({
+      path: { ...second!, fileId: copied!.files[0]!.id, observationId: copied!.id },
+      throwOnError: true,
+    });
+    const served = await agent.files.getFileByFileUrl({
+      parseAs: 'arrayBuffer',
+      path: { fileUrlId: new URL(url.url).pathname.split('/').at(-1)! },
+    });
+    expect(served.response?.status).toBe(200);
+  });
+
   test('should list the observations of a session by observed magistrat, dossier by dossier', async ({
     agent,
     expect,
@@ -1149,6 +1236,11 @@ async function sessionWithOwnObservant(sessions: ReturnType<typeof makeCreateSes
   const third = { ...SESSION.candidates[0]!, firstName: 'ANTOINE', lastName: 'FOURCROY' };
   const session = await sessions.createOne({ ...SESSION, candidates: [SESSION.candidates[0]!, candidate, third] });
   return { observant: { id: session.files[1]!.magistratId, lastName: candidate.lastName }, session };
+}
+
+async function observationsOf(agent: TestStepsAgent, path: { nominationFileId: string; sessionId: string }) {
+  const { data } = await agent.observations.listObservations({ path, throwOnError: true });
+  return data.observations;
 }
 
 async function observeWithSuite(

@@ -26,9 +26,8 @@ export class CreateObservationDto extends createZodDto(
 // the same observation on each proposition, all of them or none; an id sent twice counts once
 export class CreateObservationsDto extends createZodDto(
   z.object({
-    form: createObservationFormSchema
-      .omit({ linkedObservationsAttachments: true })
-      .extend({ nominationFileIds: z.array(z.uuid()).min(1).max(500) }),
+    files: attachmentFiles().optional(),
+    form: createObservationFormSchema.extend({ nominationFileIds: z.array(z.uuid()).min(1).max(500) }),
   }),
 ) {}
 

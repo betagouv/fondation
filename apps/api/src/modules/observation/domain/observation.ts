@@ -208,7 +208,10 @@ export class Observation {
     return observation;
   }
 
-  /** the same observation on each proposition, refused on all of them when the observant observed one already */
+  /**
+   * the same observation on each proposition, refused on all of them when the observant observed one already;
+   * the files are uploaded once, held by the first observation, and the others link copies of them
+   */
   static createOnEach(command: {
     nominationFiles: readonly { id: string; observations: readonly { magistratId: string }[] }[];
     magistratId: string;
@@ -216,10 +219,25 @@ export class Observation {
     createdByUserId: string;
     description: string | null | undefined;
     sessionId: string;
+    linkedFiles: readonly { observationId: string; fileId: string }[];
+    files: readonly { id: string }[];
   }): Observation[] {
-    return command.nominationFiles.map((nominationFile) =>
-      Observation.create({ ...command, files: [], linkedFiles: [], nominationFile }),
-    );
+    const [first, ...others] = command.nominationFiles;
+    if (!first) return [];
+
+    const holder = Observation.create({ ...command, nominationFile: first });
+    const copies = command.files.map(({ id }) => ({ fileId: id, observationId: holder.id }));
+    return [
+      holder,
+      ...others.map((nominationFile) =>
+        Observation.create({
+          ...command,
+          files: [],
+          linkedFiles: [...command.linkedFiles, ...copies],
+          nominationFile,
+        }),
+      ),
+    ];
   }
 
   static from(props: {

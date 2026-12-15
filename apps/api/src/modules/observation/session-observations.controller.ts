@@ -16,7 +16,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { LogAction, pathParam, targetOfNominationFiles } from '../action-log';
-import { type Multipart, UseMultipartBody } from '../framework/files';
+import { FILE_EXTENSIONS, type Multipart, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import type { RoleEnum } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
@@ -91,7 +91,12 @@ export class SessionObservationsController {
 
   @Post()
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @UseMultipartBody({ schema: CreateObservationsDto })
+  @UseMultipartBody({
+    // uploaded once for every proposition: the path names none of them
+    destination: ({ request, id, mimetype }) =>
+      `sessions/${request.params.sessionId}/observations/${id}.${FILE_EXTENSIONS[mimetype]}`,
+    schema: CreateObservationsDto,
+  })
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('OBSERVATION_ADDED', (request) => [
@@ -103,11 +108,13 @@ export class SessionObservationsController {
   async createObservations(
     @AuthedUserId() userId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Body() { form }: Multipart<typeof CreateObservationsDto>,
+    @Body() { files, form }: Multipart<typeof CreateObservationsDto>,
   ): Promise<void> {
     await this.observations.createObservations({
       dateReception: new Date(form.dateReception),
       description: form.description,
+      files: files ?? [],
+      linkedAttachments: form.linkedObservationsAttachments,
       magistratId: form.magistratId,
       nominationFileIds: form.nominationFileIds,
       sessionId,

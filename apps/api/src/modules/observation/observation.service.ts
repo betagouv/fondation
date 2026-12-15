@@ -160,6 +160,8 @@ export class ObservationService {
   async createObservations(command: {
     dateReception: Date;
     description: string | undefined | null;
+    files: readonly { id: string }[];
+    linkedAttachments: readonly { fileId: string; observationId: string }[];
     magistratId: string;
     nominationFileIds: readonly string[];
     sessionId: string;
@@ -172,10 +174,26 @@ export class ObservationService {
     });
     if (!nominationFiles) throw new NotFoundException();
 
+    // a file sent twice is linked once, and counted once against the files found
+    const linkedAttachments = [
+      ...new Map(
+        command.linkedAttachments.map((attachment) => [
+          `${attachment.observationId}/${attachment.fileId}`,
+          attachment,
+        ]),
+      ).values(),
+    ];
+    const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
+      files: linkedAttachments.map((attachment) => ({ ...attachment, magistratId: command.magistratId })),
+    });
+    if (linkedFiles.length !== linkedAttachments.length) throw new BadRequestException();
+
     const observations = Observation.createOnEach({
       createdByUserId: command.userId,
       dateReception: command.dateReception,
       description: command.description,
+      files: command.files,
+      linkedFiles,
       magistratId: command.magistratId,
       nominationFiles,
       sessionId: command.sessionId,
