@@ -162,7 +162,18 @@ export class ObservationRepository {
       else if (message instanceof ObservationBlockReopened) {
         const { magistratId, sessionId } = message;
         reopened.set(`${sessionId}/${magistratId}`, { magistratId, sessionId });
-      } else throw new Error(`${message.constructor.name} is not persisted in bulk`);
+      } else if (
+        message instanceof ObservationDeleted ||
+        message instanceof ObservationUpdated ||
+        message instanceof ObservationFilesDetached ||
+        message instanceof ObservationFileRenamed ||
+        message instanceof ObservationMemberCommentWritten ||
+        message instanceof ObservationMemberCommentScreenshotsAttached ||
+        message instanceof ObservationFollowedUp ||
+        message instanceof ObservationBlockEmptied
+      ) {
+        throw new Error(`${message.constructor.name} is not persisted in bulk`);
+      } else assertNever(message);
     }
 
     // a linked file points to the file it copies, which may be attached by this same batch: attached first

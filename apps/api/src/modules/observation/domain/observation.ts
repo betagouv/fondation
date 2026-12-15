@@ -142,6 +142,9 @@ export class ObservationFollowedUp {
   ) {}
 }
 
+/** a proposition with the observations its observant already made on it */
+export type ObservableNominationFile = { id: string; observations: readonly { magistratId: string }[] };
+
 type ObservationEvent =
   | ObservationCreated
   | ObservationFilesAttached
@@ -166,10 +169,7 @@ export class Observation {
   ) {}
 
   static create(command: {
-    nominationFile: {
-      id: string;
-      observations: readonly { magistratId: string }[];
-    };
+    nominationFile: ObservableNominationFile;
     magistratId: string;
     dateReception: Date;
     createdByUserId: string;
@@ -213,18 +213,16 @@ export class Observation {
    * the files are uploaded once, held by the first observation, and the others link copies of them
    */
   static createOnEach(command: {
-    nominationFiles: readonly { id: string; observations: readonly { magistratId: string }[] }[];
-    magistratId: string;
-    dateReception: Date;
     createdByUserId: string;
+    dateReception: Date;
     description: string | null | undefined;
-    sessionId: string;
-    linkedFiles: readonly { observationId: string; fileId: string }[];
     files: readonly { id: string }[];
+    linkedFiles: readonly { fileId: string; observationId: string }[];
+    magistratId: string;
+    nominationFiles: readonly [ObservableNominationFile, ...ObservableNominationFile[]];
+    sessionId: string;
   }): Observation[] {
     const [first, ...others] = command.nominationFiles;
-    if (!first) return [];
-
     const holder = Observation.create({ ...command, nominationFile: first });
     const copies = command.files.map(({ id }) => ({ fileId: id, observationId: holder.id }));
     return [
@@ -384,10 +382,7 @@ export class Observation {
 
   private static assertNominationFileIsObservable(
     magistratId: string,
-    nominationFile: {
-      id: string;
-      observations: readonly { magistratId: string }[];
-    },
+    nominationFile: ObservableNominationFile,
   ): asserts nominationFile {
     const observationExists = nominationFile.observations.some((o) => o.magistratId === magistratId);
 

@@ -118,11 +118,12 @@ export class ObservationService {
       observationId: string;
     }[];
   }): Promise<{ id: string }> {
-    const nominationFile = await this.observationFinder.findExistingObservation({
-      magistratId: command.magistratId,
-      nominationFileId: command.nominationFileId,
-      sessionId: command.sessionId,
-    });
+    const [nominationFile] =
+      (await this.observationFinder.findObservableNominationFiles({
+        magistratId: command.magistratId,
+        nominationFileIds: new Set([command.nominationFileId]),
+        sessionId: command.sessionId,
+      })) ?? [];
     const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
       files: command.linkedAttachments.map((attachment) => ({
         ...attachment,

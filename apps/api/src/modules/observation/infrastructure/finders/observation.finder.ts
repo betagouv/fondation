@@ -4,6 +4,7 @@ import { ForbiddenException, forwardRef, Inject, Injectable } from '@nestjs/comm
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
+import type { ObservableNominationFile } from '../../domain/observation';
 
 @Injectable()
 export class ObservationFinder {
@@ -13,38 +14,13 @@ export class ObservationFinder {
     private readonly sessions: TransparenceService,
   ) {}
 
-  @Transactional()
-  async findExistingObservation(query: {
-    sessionId: string;
-    nominationFileId: string;
-    magistratId: string;
-  }): Promise<{
-    id: string;
-    observations: readonly { magistratId: string }[];
-  } | null> {
-    const files = await this.sessions.internalFindNominationFilesByIds({
-      nominationFileIds: [query.nominationFileId],
-    });
-    if (files.get(query.nominationFileId)?.sessionId !== query.sessionId) return null;
-
-    // same rule as ObservationRepository.findById: an archived session is read-only
-    const state = await this.sessions.internalFindSessionState({ sessionId: query.sessionId });
-    if (state !== 'OPEN') throw new ForbiddenException();
-
-    const observations = await this.db.tx.observation.findMany({
-      select: { magistratId: true } satisfies Prisma.ObservationSelect,
-      where: { magistratId: query.magistratId, nominationFileId: query.nominationFileId },
-    });
-    return { id: query.nominationFileId, observations };
-  }
-
   /** every proposition must belong to the session, or none is returned */
   @Transactional()
   async findObservableNominationFiles(query: {
     magistratId: string;
     nominationFileIds: ReadonlySet<string>;
     sessionId: string;
-  }): Promise<{ id: string; observations: readonly { magistratId: string }[] }[] | null> {
+  }): Promise<readonly [ObservableNominationFile, ...ObservableNominationFile[]] | null> {
     const ids = [...query.nominationFileIds];
     const inSession = await this.sessions.internalFindSessionNominationFileIds({
       ids,
@@ -62,7 +38,8 @@ export class ObservationFinder {
     });
     const byNominationFile = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
 
-    return ids.map((id) => ({ id, observations: byNominationFile.get(id) ?? [] }));
+    const [first, ...others] = ids.map((id) => ({ id, observations: byNominationFile.get(id) ?? [] }));
+    return first ? [first, ...others] : null;
   }
 
   @Transactional()
