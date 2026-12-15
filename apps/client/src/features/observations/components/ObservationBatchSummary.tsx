@@ -1,4 +1,5 @@
 import Alert from '@codegouvfr/react-dsfr/Alert';
+import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
 import type { ActivePropositions } from '../context/ObservationsModalContext';
@@ -45,13 +46,43 @@ export function ObservationBatchSummary(props: { remaining: readonly Proposition
 }
 
 export function ObservationAlreadyObservedStatus(props: {
+  failure: string | null;
+  isRetrying: boolean;
   observant: Observant | null;
   observed: readonly ObservedProposition[];
+  onRetry: () => void;
   remaining: readonly Proposition[];
 }) {
   return (
     // @warning the live region is always rendered: a screen reader ignores one that appears already filled
     <div role="status">
+      {props.observant && props.failure !== null && (
+        <Alert
+          className="fr-mt-4v"
+          description={
+            <>
+              <FormattedMessage
+                defaultMessage="Impossible de vérifier les propositions déjà observées par ce magistrat. {failure}"
+                tagName="p"
+                values={{ failure: props.failure }}
+              />
+              <Button
+                className="fr-mt-2v"
+                disabled={props.isRetrying}
+                onClick={props.onRetry}
+                priority="secondary"
+                size="small"
+                type="button"
+              >
+                <FormattedMessage defaultMessage="Réessayer" />
+              </Button>
+            </>
+          }
+          role={undefined}
+          severity="error"
+          small
+        />
+      )}
       {props.observant && props.observed.length > 0 && (
         <Alert
           className="fr-mt-4v"

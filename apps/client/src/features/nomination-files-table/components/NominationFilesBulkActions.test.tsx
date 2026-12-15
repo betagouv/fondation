@@ -15,6 +15,7 @@ const affectReporters = vi.fn();
 const createObservations = vi.fn();
 const defineOutcome = vi.fn();
 const observedNominationFiles = vi.fn();
+let observedNominationFilesStatus: 'error' | 'pending' | 'success' = 'success';
 const recuseMembers = vi.fn();
 const updatePriorities = vi.fn();
 
@@ -36,9 +37,15 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
   useCreateObservationsMutation: () => ({ error: null, mutate: createObservations, reset: vi.fn() }),
   useDeleteObservationMutation: () => ({ mutate: vi.fn() }),
   useObservationsQuery: () => ({ data: undefined }),
-  useObservedNominationFilesQuery: (props: { magistratId?: string; sessionId: string }) => ({
-    data: props.magistratId ? observedNominationFiles(props) : undefined,
-  }),
+  useObservedNominationFilesQuery: (props: { magistratId?: string; sessionId: string }) => {
+    const status = props.magistratId ? observedNominationFilesStatus : 'pending';
+    return {
+      data: status === 'success' ? observedNominationFiles(props) : undefined,
+      error: status === 'error' ? new Error('observed nomination files') : null,
+      isError: status === 'error',
+      isSuccess: status === 'success',
+    };
+  },
   useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
   useListObservationsAttachments: () => ({
     data: { items: [{ fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' }] },
@@ -696,6 +703,7 @@ describe('NominationFilesBulkActions observation', () => {
     createObservations.mockReset();
     observedNominationFiles.mockReset();
     observedNominationFiles.mockReturnValue({ items: [] });
+    observedNominationFilesStatus = 'success';
   });
 
   const addObservation = () =>
@@ -808,6 +816,33 @@ describe('NominationFilesBulkActions observation', () => {
 
     expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
       'Ce magistrat a déjà une observation sur toutes les propositions sélectionnées.',
+    );
+    expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
+  });
+
+  it('should keep « Créer » disabled until the propositions already observed are known', async () => {
+    const user = userEvent.setup();
+    observedNominationFilesStatus = 'pending';
+    renderActions(selection);
+
+    await addObservation();
+    await chooseObservant(user);
+    await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
+
+    expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
+  });
+
+  it('should say why « Créer » stays disabled when the propositions already observed fail to load', async () => {
+    const user = userEvent.setup();
+    observedNominationFilesStatus = 'error';
+    renderActions(selection);
+
+    await addObservation();
+    await chooseObservant(user);
+    await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
+
+    expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
+      'Impossible de vérifier les propositions déjà observées par ce magistrat.',
     );
     expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
   });

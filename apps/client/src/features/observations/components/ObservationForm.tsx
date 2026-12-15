@@ -103,15 +103,17 @@ export function ObservationForm({
     excludeObservationId: observation?.id,
     magistratId: selectedMagistrat?.id,
   });
-  const { data: observedNominationFiles } = useObservedNominationFilesQuery({
+  const observedNominationFiles = useObservedNominationFilesQuery({
     magistratId: target.kind === 'propositions' ? selectedMagistrat?.id : undefined,
     sessionId,
   });
   const batch = splitObservedPropositions(
     target.kind === 'propositions' ? target.propositions : [],
-    observedNominationFiles?.items ?? [],
+    observedNominationFiles.data?.items ?? [],
   );
-  const nothingToCreate = target.kind === 'propositions' && batch.remaining.length === 0;
+  // the API refuses the whole batch when one proposition is already observed: nothing goes before the list is known
+  const batchBlocked =
+    target.kind === 'propositions' && (!observedNominationFiles.isSuccess || batch.remaining.length === 0);
 
   const {
     mutate: createObservation,
@@ -138,9 +140,9 @@ export function ObservationForm({
   }, [observation]);
 
   useEffect(() => {
-    onFormStateChange?.({ isDirty, isValid: isValid && !nothingToCreate });
+    onFormStateChange?.({ isDirty, isValid: isValid && !batchBlocked });
     return () => onFormStateChange?.({ isDirty: false, isValid: false });
-  }, [isDirty, isValid, nothingToCreate, onFormStateChange]);
+  }, [batchBlocked, isDirty, isValid, onFormStateChange]);
 
   const handleMagistratChange = (magistrat: Observant | null) => {
     setSelectedMagistrat(magistrat);
@@ -185,7 +187,7 @@ export function ObservationForm({
   };
 
   const onSubmit = async (data: FormSchema) => {
-    if (nothingToCreate) return;
+    if (batchBlocked) return;
     if (isEditing && !(await confirmAuditionRemoval(data.magistratId))) return;
 
     const fields = {
@@ -250,7 +252,12 @@ export function ObservationForm({
           ) : (
             <FormattedMessage defaultMessage="Erreur à la création." />
           )}{' '}
-          {ValidationError.messageOf(error) ?? describeFailure(error)}
+          {/* the API cannot tell which proposition of the batch: the list below the observant field, reloaded, names it */}
+          {target.kind === 'propositions' && ValidationError.isConflict(error) ? (
+            <FormattedMessage defaultMessage="Ce magistrat a reçu entre-temps une observation sur l'une des propositions : aucune observation n'a été créée. Cette proposition est indiquée sous le champ « Magistrat observant »." />
+          ) : (
+            (ValidationError.messageOf(error) ?? describeFailure(error))
+          )}
         </p>
       ) : null}
       {/* one block, so the empty live region adds no gap below the field */}
@@ -264,8 +271,11 @@ export function ObservationForm({
         />
         {target.kind === 'propositions' && (
           <ObservationAlreadyObservedStatus
+            failure={observedNominationFiles.isError ? describeFailure(observedNominationFiles.error) : null}
+            isRetrying={observedNominationFiles.isFetching}
             observant={selectedMagistrat}
             observed={batch.observed}
+            onRetry={() => void observedNominationFiles.refetch()}
             remaining={batch.remaining}
           />
         )}
