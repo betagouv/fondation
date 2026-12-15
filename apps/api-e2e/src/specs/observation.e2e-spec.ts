@@ -150,6 +150,41 @@ test.describe('Observation', () => {
     expect((await filesOf(linkingPath!)).map(({ name }) => name)).toEqual(['scan_0042.pdf']);
   });
 
+  test('should link one of the files of an observation that has several', async ({ agent, expect, sessions }) => {
+    const session = await sessions.createOne(SESSION);
+    const observant = session.files[0]!.magistratId;
+    const [originalPath, linkingPath] = session.files.map(({ id }) => ({
+      nominationFileId: id,
+      sessionId: session.id,
+    }));
+
+    const { data: original } = await agent.observations.createObservation({
+      body: {
+        files: [pdf('courrier.pdf'), pdf('note.pdf')],
+        form: observationForm({ dateReception: '2026-05-02', magistratId: observant }),
+      },
+      path: originalPath!,
+      throwOnError: true,
+    });
+    const { data: listed } = await agent.observations.listObservations({ path: originalPath!, throwOnError: true });
+    const letter = listed.observations[0]!.files.find(({ name }) => name === 'courrier.pdf')!;
+
+    const linking = await agent.observations.createObservation({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          linkedObservationsAttachments: [{ fileId: letter.id, observationId: original.id }],
+          magistratId: observant,
+        }),
+      },
+      path: linkingPath!,
+    });
+
+    expect(linking.response?.status).toBe(201);
+    const { data } = await agent.observations.listObservations({ path: linkingPath!, throwOnError: true });
+    expect(data.observations[0]!.files.map(({ name }) => name)).toEqual(['courrier.pdf']);
+  });
+
   test('should detach a file from an observation without touching the files of another one', async ({
     agent,
     expect,

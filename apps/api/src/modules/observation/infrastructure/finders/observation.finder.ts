@@ -46,21 +46,16 @@ export class ObservationFinder {
       fileId: string;
     }[];
   }): Promise<{ items: { observationId: string; fileId: string }[] }> {
-    const observations = await this.db.tx.observation.findMany({
-      select: { files: { select: { observationId: true, fileId: true } } } satisfies Prisma.ObservationSelect,
+    const items = await this.db.tx.observationFile.findMany({
+      select: { fileId: true, observationId: true } satisfies Prisma.ObservationFileSelect,
       where: {
-        OR: query.files.map(({ magistratId, observationId: id, fileId }) => ({
-          id,
-          magistratId,
-          files: { some: { fileId } },
+        OR: query.files.map(({ magistratId, observationId, fileId }) => ({
+          fileId,
+          observation: { magistratId },
+          observationId,
         })),
       },
     });
-
-    return {
-      items: observations.flatMap(({ files }) =>
-        files.map(({ observationId, fileId }) => ({ fileId, observationId })),
-      ),
-    };
+    return { items };
   }
 }
