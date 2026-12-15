@@ -563,7 +563,7 @@ test.describe('Calls for applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    const typeKept = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+    const typeKept = "Le type d'un appel publié ne peut plus être changé.";
     expect({
       canChangeType: found.call.canChangeType,
       error: refused.error,

@@ -831,7 +831,7 @@ const meta = {
                 targetPositions: [],
                 typeChangeRefusal: args.canChangeType
                   ? null
-                  : "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.",
+                  : "Le type d'un appel publié ne peut plus être changé.",
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {
