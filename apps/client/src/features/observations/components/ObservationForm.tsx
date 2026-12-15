@@ -24,7 +24,11 @@ import {
 } from '@queries/observations.queries';
 
 import { MagistratCombobox } from './MagistratCombobox';
-import { ObservationBatchSummary, splitObservedPropositions } from './ObservationBatchSummary';
+import {
+  ObservationAlreadyObservedStatus,
+  ObservationBatchSummary,
+  splitObservedPropositions,
+} from './ObservationBatchSummary';
 import { ObservationExistingFiles } from './ObservationExistingFiles';
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
@@ -238,13 +242,7 @@ export function ObservationForm({
 
   return (
     <form className="flex flex-col gap-6" id="observation-form" onSubmit={handleFormSubmit(onSubmit)}>
-      {target.kind === 'propositions' && (
-        <ObservationBatchSummary
-          observant={selectedMagistrat}
-          observed={batch.observed}
-          remaining={batch.remaining}
-        />
-      )}
+      {target.kind === 'propositions' && <ObservationBatchSummary remaining={batch.remaining} />}
       {error ? (
         <p className="fr-mb-0 text-(--text-default-error)" role="alert">
           {isEditing ? (
@@ -255,13 +253,23 @@ export function ObservationForm({
           {ValidationError.messageOf(error) ?? describeFailure(error)}
         </p>
       ) : null}
-      <MagistratCombobox
-        errorMessage={errors.magistratId?.message}
-        hint={<FormattedMessage defaultMessage="Nom, prénom ou adresse email pro" />}
-        label={<FormattedMessage defaultMessage="Magistrat observant" />}
-        magistrat={selectedMagistrat}
-        onChange={handleMagistratChange}
-      />
+      {/* one block, so the empty live region adds no gap below the field */}
+      <div>
+        <MagistratCombobox
+          errorMessage={errors.magistratId?.message}
+          hint={<FormattedMessage defaultMessage="Nom, prénom ou adresse email pro" />}
+          label={<FormattedMessage defaultMessage="Magistrat observant" />}
+          magistrat={selectedMagistrat}
+          onChange={handleMagistratChange}
+        />
+        {target.kind === 'propositions' && (
+          <ObservationAlreadyObservedStatus
+            observant={selectedMagistrat}
+            observed={batch.observed}
+            remaining={batch.remaining}
+          />
+        )}
+      </div>
 
       <Controller
         control={control}

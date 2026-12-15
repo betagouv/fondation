@@ -22,74 +22,77 @@ export function splitObservedPropositions(
   return { observed, remaining: propositions.filter(({ id }) => !observedIds.has(id)) };
 }
 
-export function ObservationBatchSummary(props: {
+export function ObservationBatchSummary(props: { remaining: readonly Proposition[] }) {
+  if (props.remaining.length === 0) return null;
+  return (
+    <div>
+      <p className="fr-mb-2v">
+        <FormattedMessage
+          defaultMessage={`{count, plural,
+            one {Cette observation sera ajoutée à la proposition suivante :}
+            other {Cette observation sera ajoutée aux {count, number} propositions suivantes :}}`}
+          values={{ count: props.remaining.length }}
+        />
+      </p>
+      {/* Chrome lets the keyboard scroll a long selection without a tabIndex */}
+      <ul className="fr-mb-0 max-h-32 overflow-y-auto">
+        {props.remaining.map(({ id, name }) => (
+          <li key={id}>{name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function ObservationAlreadyObservedStatus(props: {
   observant: Observant | null;
   observed: readonly ObservedProposition[];
   remaining: readonly Proposition[];
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      {props.remaining.length > 0 && (
-        <div>
-          <p className="fr-mb-2v">
-            <FormattedMessage
-              defaultMessage={`{count, plural,
-                one {Cette observation sera ajoutée à la proposition suivante :}
-                other {Cette observation sera ajoutée aux {count, number} propositions suivantes :}}`}
-              values={{ count: props.remaining.length }}
-            />
-          </p>
-          {/* Chrome lets the keyboard scroll a long selection without a tabIndex */}
-          <ul className="fr-mb-0 max-h-32 overflow-y-auto">
-            {props.remaining.map(({ id, name }) => (
-              <li key={id}>{name}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {/* @warning the live region is always rendered: a screen reader ignores one that appears already filled */}
-      <div role="status">
-        {props.observant && props.observed.length > 0 && (
-          <Alert
-            description={
-              props.remaining.length > 0 ? (
-                <>
-                  <FormattedMessage
-                    defaultMessage={`{count, plural,
-                      one {Ce magistrat a déjà une observation sur la proposition suivante :}
-                      other {Ce magistrat a déjà une observation sur les propositions suivantes :}}`}
-                    tagName="p"
-                    values={{ count: props.observed.length }}
-                  />
-                  {/* a proposition without a number goes by its proposed magistrat, in a list rather than a sentence */}
-                  <ul className="fr-mb-0">
-                    {props.observed.map(({ id, name, number }) => (
-                      <li key={id}>{number === null ? name : `n° ${number}`}</li>
-                    ))}
-                  </ul>
-                  <FormattedMessage
-                    defaultMessage={`{count, plural,
-                      one {L'observation sera ajoutée à l'autre.}
-                      other {L'observation sera ajoutée aux autres.}}`}
-                    tagName="p"
-                    values={{ count: props.remaining.length }}
-                  />
-                </>
-              ) : (
+    // @warning the live region is always rendered: a screen reader ignores one that appears already filled
+    <div role="status">
+      {props.observant && props.observed.length > 0 && (
+        <Alert
+          className="fr-mt-4v"
+          description={
+            props.remaining.length > 0 ? (
+              <>
                 <FormattedMessage
                   defaultMessage={`{count, plural,
-                    one {Ce magistrat a déjà une observation sur la proposition sélectionnée.}
-                    other {Ce magistrat a déjà une observation sur toutes les propositions sélectionnées.}}`}
+                    one {Ce magistrat a déjà une observation sur la proposition suivante :}
+                    other {Ce magistrat a déjà une observation sur les propositions suivantes :}}`}
+                  tagName="p"
                   values={{ count: props.observed.length }}
                 />
-              )
-            }
-            role={undefined}
-            severity={props.remaining.length > 0 ? 'info' : 'warning'}
-            small
-          />
-        )}
-      </div>
+                {/* a proposition without a number goes by its proposed magistrat, in a list rather than a sentence */}
+                <ul className="fr-mb-0">
+                  {props.observed.map(({ id, name, number }) => (
+                    <li key={id}>{number === null ? name : `n° ${number}`}</li>
+                  ))}
+                </ul>
+                <FormattedMessage
+                  defaultMessage={`{count, plural,
+                    one {L'observation sera ajoutée à l'autre.}
+                    other {L'observation sera ajoutée aux autres.}}`}
+                  tagName="p"
+                  values={{ count: props.remaining.length }}
+                />
+              </>
+            ) : (
+              <FormattedMessage
+                defaultMessage={`{count, plural,
+                  one {Ce magistrat a déjà une observation sur la proposition sélectionnée.}
+                  other {Ce magistrat a déjà une observation sur toutes les propositions sélectionnées.}}`}
+                values={{ count: props.observed.length }}
+              />
+            )
+          }
+          role={undefined}
+          severity={props.remaining.length > 0 ? 'info' : 'warning'}
+          small
+        />
+      )}
     </div>
   );
 }
