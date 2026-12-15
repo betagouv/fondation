@@ -38,6 +38,33 @@ export class ObservationFinder {
     return { id: query.nominationFileId, observations };
   }
 
+  /** every proposition must belong to the session, or none is returned */
+  @Transactional()
+  async findObservableNominationFiles(query: {
+    magistratId: string;
+    nominationFileIds: ReadonlySet<string>;
+    sessionId: string;
+  }): Promise<{ id: string; observations: readonly { magistratId: string }[] }[] | null> {
+    const ids = [...query.nominationFileIds];
+    const inSession = await this.sessions.internalFindSessionNominationFileIds({
+      ids,
+      sessionId: query.sessionId,
+    });
+    if (inSession.size !== ids.length) return null;
+
+    // same rule as ObservationRepository.findById: an archived session is read-only
+    const state = await this.sessions.internalFindSessionState({ sessionId: query.sessionId });
+    if (state !== 'OPEN') throw new ForbiddenException();
+
+    const observations = await this.db.tx.observation.findMany({
+      select: { magistratId: true, nominationFileId: true } satisfies Prisma.ObservationSelect,
+      where: { magistratId: query.magistratId, nominationFileId: { in: ids } },
+    });
+    const byNominationFile = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
+
+    return ids.map((id) => ({ id, observations: byNominationFile.get(id) ?? [] }));
+  }
+
   @Transactional()
   async findExistingFiles(query: {
     files: readonly {

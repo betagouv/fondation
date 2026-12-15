@@ -157,6 +157,33 @@ export class ObservationService {
   }
 
   @Transactional()
+  async createObservations(command: {
+    dateReception: Date;
+    description: string | undefined | null;
+    magistratId: string;
+    nominationFileIds: readonly string[];
+    sessionId: string;
+    userId: string;
+  }): Promise<void> {
+    const nominationFiles = await this.observationFinder.findObservableNominationFiles({
+      magistratId: command.magistratId,
+      nominationFileIds: new Set(command.nominationFileIds),
+      sessionId: command.sessionId,
+    });
+    if (!nominationFiles) throw new NotFoundException();
+
+    const observations = Observation.createOnEach({
+      createdByUserId: command.userId,
+      dateReception: command.dateReception,
+      description: command.description,
+      magistratId: command.magistratId,
+      nominationFiles,
+      sessionId: command.sessionId,
+    });
+    await this.observationRepository.persistAll(observations);
+  }
+
+  @Transactional()
   async deleteObservation(command: {
     impersonatorId: string | null;
     nominationFileId: string;

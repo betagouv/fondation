@@ -208,6 +208,20 @@ export class Observation {
     return observation;
   }
 
+  /** the same observation on each proposition, refused on all of them when the observant observed one already */
+  static createOnEach(command: {
+    nominationFiles: readonly { id: string; observations: readonly { magistratId: string }[] }[];
+    magistratId: string;
+    dateReception: Date;
+    createdByUserId: string;
+    description: string | null | undefined;
+    sessionId: string;
+  }): Observation[] {
+    return command.nominationFiles.map((nominationFile) =>
+      Observation.create({ ...command, files: [], linkedFiles: [], nominationFile }),
+    );
+  }
+
   static from(props: {
     id: string;
     nominationFileId: string;

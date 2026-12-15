@@ -670,6 +670,73 @@ test.describe('Observation', () => {
     );
   });
 
+  test('should add one observation to several propositions', async ({ agent, expect, sessions }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files;
+    const observant = second!.magistratId;
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          description: 'Courrier du chef de cour',
+          magistratId: observant,
+          nominationFileIds: [first!.id, second!.id, first!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(204);
+    for (const { id } of [first!, second!]) {
+      const { data } = await agent.observations.listObservations({
+        path: { nominationFileId: id, sessionId: session.id },
+        throwOnError: true,
+      });
+      expect(data.observations).toMatchObject([
+        {
+          dateReception: '2026-05-02T00:00:00.000Z',
+          description: 'Courrier du chef de cour',
+          magistrat: { id: observant },
+          observantObservationsCount: 2,
+        },
+      ]);
+    }
+  });
+
+  test('should add the observation to none of the propositions when one is already observed', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files;
+    const observant = second!.magistratId;
+    await agent.observations.createObservation({
+      body: { form: observationForm({ dateReception: '2026-05-01', magistratId: observant }) },
+      path: { nominationFileId: second!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: observant,
+          nominationFileIds: [first!.id, second!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(409);
+    const { data } = await agent.observations.listObservations({
+      path: { nominationFileId: first!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+    expect(data.observations).toEqual([]);
+  });
+
   test('should list the observations of a session by observed magistrat, dossier by dossier', async ({
     agent,
     expect,

@@ -146,18 +146,31 @@ export class ObservationRepository {
     }
   }
 
+  /** observations created together are written by kind of event, whatever their number */
+  @Transactional(Propagation.Mandatory)
+  async persistAll(observations: readonly Observation[]): Promise<void> {
+    const created: ObservationCreated[] = [];
+    // each observation reopens the bloc of its observant: once per observant is enough
+    const reopened = new Map<string, { magistratId: string; sessionId: string }>();
+    for (const message of observations.flatMap(({ messages }) => messages)) {
+      if (message instanceof ObservationCreated) created.push(message);
+      else if (message instanceof ObservationBlockReopened) {
+        const { magistratId, sessionId } = message;
+        reopened.set(`${sessionId}/${magistratId}`, { magistratId, sessionId });
+      } else throw new Error(`${message.constructor.name} is not persisted in bulk`);
+    }
+
+    await this.db.tx.observation.createMany({ data: created.map(observationRow) });
+    if (reopened.size > 0) {
+      await this.db.tx.observationBlockTracking.updateMany({
+        data: { status: 'IN_PROGRESS' },
+        where: { OR: [...reopened.values()] },
+      });
+    }
+  }
+
   private persistObservationCreated(message: ObservationCreated) {
-    return this.db.tx.observation.create({
-      data: {
-        createdByUserId: message.createdByUserId,
-        dateReception: message.dateReception,
-        description: message.description || '',
-        id: message.id,
-        magistratId: message.magistratId,
-        nominationFileId: message.nominationFileId,
-        sessionId: message.sessionId,
-      },
-    });
+    return this.db.tx.observation.create({ data: observationRow(message) });
   }
 
   private persistObservationFilesAttached(message: ObservationFilesAttached) {
@@ -362,4 +375,16 @@ export class ObservationRepository {
       },
     });
   }
+}
+
+function observationRow(message: ObservationCreated) {
+  return {
+    createdByUserId: message.createdByUserId,
+    dateReception: message.dateReception,
+    description: message.description || '',
+    id: message.id,
+    magistratId: message.magistratId,
+    nominationFileId: message.nominationFileId,
+    sessionId: message.sessionId,
+  } satisfies Prisma.ObservationCreateManyInput;
 }
