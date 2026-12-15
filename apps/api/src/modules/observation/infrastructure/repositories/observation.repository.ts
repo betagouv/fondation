@@ -18,6 +18,7 @@ import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files/files';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import {
+  ObservationAlreadyExist,
   ObservationBlockEmptied,
   ObservationBlockReopened,
   Observation,
@@ -165,7 +166,9 @@ export class ObservationRepository {
     }
 
     // a linked file points to the file it copies, which may be attached by this same batch: attached first
-    await this.db.tx.observation.createMany({ data: created.map(observationRow) });
+    await this.db.tx.observation
+      .createMany({ data: created.map(observationRow) })
+      .catch(rejectObservedTwice(created));
     if (attached.length > 0) {
       await this.db.tx.observationFile.createMany({ data: attached.flatMap(attachedFileRows) });
     }
@@ -179,7 +182,9 @@ export class ObservationRepository {
   }
 
   private persistObservationCreated(message: ObservationCreated) {
-    return this.db.tx.observation.create({ data: observationRow(message) });
+    return this.db.tx.observation
+      .create({ data: observationRow(message) })
+      .catch(rejectObservedTwice([message]));
   }
 
   private persistObservationFilesAttached(message: ObservationFilesAttached) {
@@ -388,6 +393,18 @@ export class ObservationRepository {
       })),
     });
   }
+}
+
+// the unique index catches an observant observing the dossier in another request since the domain checked it
+function rejectObservedTwice(messages: readonly ObservationCreated[]) {
+  return (err: unknown): never => {
+    const [first] = messages;
+    if (first && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      const nominationFileIds = messages.map(({ nominationFileId }) => nominationFileId);
+      throw new ObservationAlreadyExist(nominationFileIds, first.magistratId);
+    }
+    throw err;
+  };
 }
 
 function attachedFileRows(message: ObservationFilesAttached) {

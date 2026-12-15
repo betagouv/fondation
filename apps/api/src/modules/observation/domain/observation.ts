@@ -34,7 +34,7 @@ export class ObservationAttachmentsLocked extends Error {
 
 export class ObservationAlreadyExist extends Error {
   constructor(
-    readonly nominationFileId: string,
+    readonly nominationFileIds: readonly string[],
     readonly magistratId: string,
   ) {
     super();
@@ -392,7 +392,7 @@ export class Observation {
     const observationExists = nominationFile.observations.some((o) => o.magistratId === magistratId);
 
     if (observationExists) {
-      throw new ObservationAlreadyExist(nominationFile.id, magistratId);
+      throw new ObservationAlreadyExist([nominationFile.id], magistratId);
     }
   }
 

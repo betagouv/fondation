@@ -142,7 +142,7 @@ describe('Observation', () => {
           ...CREATION,
           nominationFile: { id: 'file-1', observations: [{ magistratId: 'magistrat-1' }] },
         }),
-      ).toThrow(new ObservationAlreadyExist('file-1', 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['file-1'], 'magistrat-1'));
     });
 
     it('creates one observation on each proposition', () => {
@@ -219,7 +219,7 @@ describe('Observation', () => {
             { id: 'file-2', observations: [{ magistratId: 'magistrat-1' }] },
           ],
         }),
-      ).toThrow(new ObservationAlreadyExist('file-2', 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['file-2'], 'magistrat-1'));
     });
   });
 
