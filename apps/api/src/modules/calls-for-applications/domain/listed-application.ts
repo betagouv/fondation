@@ -77,20 +77,34 @@ type SortedApplication = {
   submittedAt: Date;
 };
 
+export const APPLICATION_SORT_FIELDS = ['magistrat', 'submittedOn'] as const;
+export type ApplicationSorting = {
+  sortBy: (typeof APPLICATION_SORT_FIELDS)[number] | undefined;
+  sortDesc: boolean;
+};
+
 /**
- * the order of the SFD: the latest day of deposit in Paris first, then by last name and first name, then by id so
- * that the order stays the same from one page to the next
+ * the order of the SFD by default: the latest day of deposit in Paris first, then by last name and first name. The
+ * other key breaks the ties of the one asked, then the id keeps the order the same from one page to the next
  */
 export function sortedApplications<Application extends SortedApplication>(
   applications: readonly Application[],
+  sorting: ApplicationSorting = { sortBy: undefined, sortDesc: false },
 ): Application[] {
+  const { sortBy, sortDesc } = sorting.sortBy
+    ? sorting
+    : ({ sortBy: 'submittedOn', sortDesc: true } as const);
+  const direction = sortDesc ? -1 : 1;
   const dayOf = (application: Application) =>
     DateOnly.fromInstantInParis(application.submittedAt).toDate().getTime();
+  const byDay = (a: Application, b: Application) => dayOf(a) - dayOf(b);
+  const byName = (a: Application, b: Application) =>
+    NAMES.compare(a.magistrat.lastName, b.magistrat.lastName) ||
+    NAMES.compare(a.magistrat.firstName, b.magistrat.firstName);
   return applications.toSorted(
     (a, b) =>
-      dayOf(b) - dayOf(a) ||
-      NAMES.compare(a.magistrat.lastName, b.magistrat.lastName) ||
-      NAMES.compare(a.magistrat.firstName, b.magistrat.firstName) ||
-      a.id.localeCompare(b.id),
+      (sortBy === 'magistrat'
+        ? direction * byName(a, b) || byDay(b, a)
+        : direction * byDay(a, b) || byName(a, b)) || a.id.localeCompare(b.id),
   );
 }

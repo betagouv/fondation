@@ -1,5 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 
+import { CallsForApplicationsModule } from '../calls-for-applications/calls-for-applications.module';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { CommentedPositionFinder } from './infrastructure/finders/commented-position.finder';
@@ -20,7 +21,7 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
 @Module({
   controllers: [VeilleDesPostesController],
   exports: [VeilleDesPostesInternalService],
-  imports: [forwardRef(() => TransparenceModule)],
+  imports: [CallsForApplicationsModule, forwardRef(() => TransparenceModule)],
   providers: [
     CommentedPositionFinder,
     FindPositionCommentQuery,

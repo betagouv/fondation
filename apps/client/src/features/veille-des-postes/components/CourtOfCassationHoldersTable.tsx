@@ -49,7 +49,7 @@ const SORTABLE_COLUMNS = new Set<string>([
 
 const NO_POSITIONS: CourtOfCassationPositionCount[] = [];
 
-const COLUMNS_BESIDE_SIDE_PANEL = { candidates: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, status: false };
 
 const h = createColumnHelper<CourtOfCassationHolder>();
 
@@ -123,8 +123,8 @@ function useCourtOfCassationHoldersColumns(props: {
       }),
       h.display({
         cell: () => '-',
-        header: formatMessage({ defaultMessage: 'Candidats' }),
-        id: 'candidates',
+        header: formatMessage({ defaultMessage: 'Candidatures' }),
+        id: 'applications',
         size: 160,
       }),
     ],
@@ -220,7 +220,11 @@ export function CourtOfCassationHoldersTable(props: {
     [holders],
   );
   const items = useMemo(() => holders?.items ?? [], [holders]);
-  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle);
+  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle, {
+    isFetching,
+    onEndReached: fetchMore,
+    totalCount: holders?.totalCount ?? 0,
+  });
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({

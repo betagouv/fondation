@@ -6,6 +6,7 @@ import z from 'zod';
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly, dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../utils/date-only';
 import { writerOf, writerSchema } from '../../../../utils/user.util';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
@@ -22,6 +23,7 @@ import { alertJson, holderAlertSchema, positionStatusSchema } from '../holder-al
 @Injectable()
 export class FindPositionVacancyQuery {
   constructor(
+    private readonly clock: Clock,
     private readonly db: Db,
     private readonly heldPositions: HeldPositionFinder,
     private readonly proposals: HolderProposalsFinder,
@@ -55,7 +57,7 @@ export class FindPositionVacancyQuery {
       where: { primaryKey: { magistratId, positionId: held.positionId } },
     });
     const proposals = await this.proposals.byHolders({ magistratIds: [magistratId] });
-    const today = DateOnly.fromInstantInParis(new Date());
+    const today = DateOnly.fromInstantInParis(this.clock.now());
     const alerts = alertsOf(
       {
         birthDate: held.birthDate,

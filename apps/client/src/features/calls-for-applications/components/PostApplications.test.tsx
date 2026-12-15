@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
@@ -79,6 +79,7 @@ function foundApplication() {
   return vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
     data: {
       attachment: null,
+      call: { deadline: null, id: 'call-1', label: 'Appel à candidatures général', publishedOn: null },
       closedOn: null,
       contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
       magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
@@ -372,6 +373,46 @@ describe('PostApplications', () => {
       expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
     );
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('candidature')).toBe('application-1');
+  });
+
+  it('moves to the next application beside the table and gives the focus to it once closed', async () => {
+    const martin = {
+      ...ACTIVE,
+      id: 'application-2',
+      magistrat: { ...ACTIVE.magistrat, name: 'MARTIN Paul' },
+    };
+    posts([GRASSE]);
+    applications([ACTIVE, martin]);
+    const find = foundApplication();
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPostApplications('', onUrlUpdate);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT)' }),
+    );
+    const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+    expect(within(panel).getByRole('button', { name: 'Précédent' })).toBeDisabled();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
+      'bg-(--background-alt-blue-france)',
+    );
+
+    await user.click(within(panel).getByRole('button', { name: 'Suivant' }));
+
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('candidature')).toBe('application-2');
+    await waitFor(() =>
+      expect(find).toHaveBeenLastCalledWith(
+        expect.objectContaining({ path: { applicationId: 'application-2', callId: 'call-1' } }),
+      ),
+    );
+    expect(within(panel).getByRole('button', { name: 'Suivant' })).toBeDisabled();
+
+    await user.click(within(panel).getByRole('button', { name: 'Fermer' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Voir la candidature de MARTIN Paul' })).toHaveFocus(),
+    );
   });
 
   it('opens again the application named in the address', async () => {

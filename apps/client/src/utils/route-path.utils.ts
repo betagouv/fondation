@@ -41,10 +41,14 @@ export const ROUTE_PATHS = {
       SELECTION_PROCESS: '/secretariat-general/csm/processus-de-selection',
       VEILLE_DES_POSTES: '/secretariat-general/csm/veille-des-postes',
       VEILLE_DES_POSTES_COURTS_OF_APPEAL: '/secretariat-general/csm/veille-des-postes/cours-d-appel',
+      VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL:
+        '/secretariat-general/csm/veille-des-postes/cours-d-appel/:courtId/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION: '/secretariat-general/csm/veille-des-postes/cour-de-cassation',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position',
       VEILLE_DES_POSTES_JUDICIAL_COURTS: '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
+      VEILLE_DES_POSTES_JUDICIAL_COURT_POOL:
+        '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
     },
     DASHBOARD: '/secretariat-general',
     GDS: {

@@ -6,8 +6,12 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
-import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf, sortedApplications } from '../../domain/listed-application';
+import {
+  APPLICATION_MAGISTRAT_SELECT,
+  applicationMagistratOf,
+  applicationMagistratSchema,
+} from '../application-magistrat';
 import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
 
 @Injectable()
@@ -32,16 +36,7 @@ export class ListApplicationsQuery {
           select: {
             changedAt: true,
             id: true,
-            magistrat: {
-              select: {
-                externalId: true,
-                firstName: true,
-                id: true,
-                lastName: true,
-                marriedName: true,
-                nominationDate: true,
-              },
-            },
+            magistrat: { select: APPLICATION_MAGISTRAT_SELECT },
             magistratStatus: true,
             replacedAt: true,
             status: true,
@@ -67,11 +62,7 @@ export class ListApplicationsQuery {
         return {
           closedOn: closedOn?.toJson() ?? null,
           id: application.id,
-          magistrat: {
-            id: application.magistrat.id,
-            lolfiId: application.magistrat.externalId,
-            name: magistratFullName(application.magistrat),
-          },
+          magistrat: applicationMagistratOf(application.magistrat),
           magistratStatus: magistratStatusOf(application.magistratStatus),
           modifiedOn: modifiedOn?.toJson() ?? null,
           status,
@@ -94,7 +85,7 @@ export class ListedApplicationsDto extends createPaginatedZodDto(
      */
     closedOn: dateOnlyJsonSchema.nullable(),
     id: z.uuid(),
-    magistrat: z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() }),
+    magistrat: applicationMagistratSchema,
     magistratStatus: applicationMagistratStatusSchema,
     /** the day of the last change of a deposited application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),

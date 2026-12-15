@@ -2,6 +2,11 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
+import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
+import type {
+  ListedPoolApplicationsDto,
+  PoolQuery,
+} from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
@@ -52,6 +57,7 @@ type StatusAndAlertFilters = {
 @Injectable()
 export class VeilleDesPostesService {
   constructor(
+    private readonly callsForApplications: CallsForApplicationsService,
     private readonly comments: PositionCommentRepository,
     private readonly findPositionCommentQuery: FindPositionCommentQuery,
     private readonly findPositionVacancyQuery: FindPositionVacancyQuery,
@@ -86,6 +92,12 @@ export class VeilleDesPostesService {
 
   findPositionVacancy(query: { magistratId: string }): Promise<FoundPositionVacancyDto> {
     return this.findPositionVacancyQuery.handle(query);
+  }
+
+  listCourtPoolApplications(
+    query: PoolQuery & { courtId: string; pagination: Pagination },
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.callsForApplications.internalListPoolApplications(query);
   }
 
   listCourtOfAppealFirstPresidents(

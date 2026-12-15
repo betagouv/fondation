@@ -16,7 +16,6 @@ import {
   useCallForApplicationsPostsQuery,
 } from '@queries/calls-for-applications.queries';
 
-import { ApplicationSidePanel } from './ApplicationSidePanel';
 import { PostApplicationsTable } from './PostApplicationsTable';
 
 function PostSelector(props: {
@@ -112,6 +111,7 @@ export function PostApplications(props: { callId: string }) {
         <PostApplicationsTable
           callId={props.callId}
           onOpenApplication={setApplicationId}
+          openedApplicationId={applicationId}
           postId={selected.id}
           postLabel={selected.label}
         />
@@ -124,11 +124,6 @@ export function PostApplications(props: { callId: string }) {
           )}
         </p>
       )}
-      <ApplicationSidePanel
-        applicationId={applicationId}
-        callId={props.callId}
-        onClose={() => void setApplicationId(null)}
-      />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import Badge, { type BadgeProps } from '@codegouvfr/react-dsfr/Badge';
+import { FormattedMessage } from 'react-intl';
 
+import { Tooltip } from '@/shared/ui/tooltip';
 import type { FoundApplicationDto } from '@api/types';
 
 // a closure by nomination has no DSFR severity of its own: an illustrative colour sets it apart from a withdrawal
@@ -22,8 +24,15 @@ export function UnverifiedMagistratBadge(props: { magistratStatus: FoundApplicat
   if (props.magistratStatus.id !== 'UNVERIFIED') return null;
 
   return (
-    <Badge as="span" noIcon severity="warning" small>
-      {props.magistratStatus.label}
-    </Badge>
+    <Tooltip
+      focusable
+      label={
+        <FormattedMessage defaultMessage="Le site du CSM n'a pas pu vérifier au dépôt que le magistrat était en activité" />
+      }
+    >
+      <Badge as="span" noIcon severity="warning" small>
+        {props.magistratStatus.label}
+      </Badge>
+    </Tooltip>
   );
 }

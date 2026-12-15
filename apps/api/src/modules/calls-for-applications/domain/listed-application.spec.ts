@@ -43,6 +43,39 @@ describe('sortedApplications', () => {
 
     expect(ids(sortedApplications(applications))).toEqual(['a', 'b']);
   });
+
+  it('lists the earliest day of deposit first when asked, by name within a day', () => {
+    const applications = [
+      applicationOf('december-2', '2026-12-02T10:00:00Z', 'ABEL'),
+      applicationOf('december-1-zola', '2026-12-01T09:00:00Z', 'ZOLA'),
+      applicationOf('december-1-abel', '2026-12-01T10:00:00Z', 'ABEL'),
+    ];
+
+    expect(ids(sortedApplications(applications, { sortBy: 'submittedOn', sortDesc: false }))).toEqual([
+      'december-1-abel',
+      'december-1-zola',
+      'december-2',
+    ]);
+  });
+
+  it('lists by name when asked, the latest deposit first for the same magistrat', () => {
+    const applications = [
+      applicationOf('zola', '2026-12-03T10:00:00Z', 'ZOLA'),
+      applicationOf('abel-december-1', '2026-12-01T10:00:00Z', 'ABEL'),
+      applicationOf('abel-december-2', '2026-12-02T10:00:00Z', 'ABEL'),
+    ];
+
+    expect(ids(sortedApplications(applications, { sortBy: 'magistrat', sortDesc: false }))).toEqual([
+      'abel-december-2',
+      'abel-december-1',
+      'zola',
+    ]);
+    expect(ids(sortedApplications(applications, { sortBy: 'magistrat', sortDesc: true }))).toEqual([
+      'zola',
+      'abel-december-2',
+      'abel-december-1',
+    ]);
+  });
 });
 
 describe('applicationStateOf', () => {

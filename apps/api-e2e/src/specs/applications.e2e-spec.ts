@@ -59,6 +59,12 @@ test.describe('Applications E2E', () => {
     });
     expect(data).toEqual({
       attachment: { name: 'Curriculum vitæ.pdf' },
+      call: {
+        deadline: { day: 15, month: 1, year: 2100 },
+        id: callId,
+        label: 'Appel à candidatures spécifique',
+        publishedOn: { day: 6, month: 1, year: 2020 },
+      },
       closedOn: null,
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: { name: 'ZOLA Emile' },

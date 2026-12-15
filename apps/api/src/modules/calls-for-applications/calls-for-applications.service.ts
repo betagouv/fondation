@@ -35,6 +35,7 @@ import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-ap
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
+import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
@@ -69,6 +70,11 @@ import {
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
 import {
+  ListedPoolApplicationsDto,
+  type PoolQuery,
+  ListPoolApplicationsQuery,
+} from './infrastructure/queries/list-pool-applications.query';
+import {
   ListPublishedCallsForApplicationsQuery,
   ListedPublishedCallsForApplicationsDto,
 } from './infrastructure/queries/list-published-calls-for-applications.query';
@@ -87,6 +93,7 @@ export class CallsForApplicationsService {
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
+    private readonly courtApplications: CourtApplicationsFinder,
     private readonly documents: CallForApplicationsDocumentRepository,
     private readonly files: Files,
     private readonly findApplicationAttachmentQuery: FindApplicationAttachmentQuery,
@@ -100,6 +107,7 @@ export class CallsForApplicationsService {
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
+    private readonly listPoolApplicationsQuery: ListPoolApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly loggedCalls: LoggedCallsFinder,
     private readonly knownCourts: KnownCourtFinder,
@@ -113,6 +121,21 @@ export class CallsForApplicationsService {
     callIds: readonly string[];
   }): Promise<Map<string, { deleted: boolean; label: string }>> {
     return this.loggedCalls.labels(query);
+  }
+
+  /** @internal the applications of the pool of each court of a page of the veille des postes, by its code */
+  internalCountCourtApplications(query: {
+    courtIds: readonly string[];
+    on: DateOnly;
+  }): Promise<Map<string, number>> {
+    return this.courtApplications.countsByCourt(query);
+  }
+
+  /** @internal the pool of the head of a court, which the veille des postes shows */
+  internalListPoolApplications(
+    query: PoolQuery & { courtId: string; pagination: Pagination },
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.listPoolApplicationsQuery.handle(query);
   }
 
   @Transactional()

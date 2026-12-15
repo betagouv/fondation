@@ -13,6 +13,7 @@ import { CallForApplicationsDocumentRepository } from './infrastructure/call-for
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
+import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
@@ -25,6 +26,7 @@ import { ListApplicationsQuery } from './infrastructure/queries/list-application
 import { ListCallForApplicationsAttachmentsQuery } from './infrastructure/queries/list-call-for-applications-attachments.query';
 import { ListCallForApplicationsPostsQuery } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListCallsForApplicationsQuery } from './infrastructure/queries/list-calls-for-applications.query';
+import { ListPoolApplicationsQuery } from './infrastructure/queries/list-pool-applications.query';
 import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries/list-published-calls-for-applications.query';
 import { OpenCallForApplicationsAttachmentQuery } from './infrastructure/queries/open-call-for-applications-attachment.query';
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
@@ -46,6 +48,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     CallForApplicationsRepository,
     CallForCandidatesFinder,
     CallsForApplicationsService,
+    CourtApplicationsFinder,
     FindApplicationAttachmentQuery,
     FindApplicationQuery,
     FindCallForApplicationsDocumentQuery,
@@ -57,6 +60,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     ListCallForApplicationsAttachmentsQuery,
     ListCallForApplicationsPostsQuery,
     ListCallsForApplicationsQuery,
+    ListPoolApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
     LoggedCallsFinder,
     OpenCallForApplicationsAttachmentQuery,
