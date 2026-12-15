@@ -17,13 +17,14 @@ import {
   useCreateObservationsMutation,
   useListObservationsAttachments,
   useObservationsQuery,
+  useObservedNominationFilesQuery,
   useUpdateObservationMutation,
   type Observant,
   type Observation,
 } from '@queries/observations.queries';
 
 import { MagistratCombobox } from './MagistratCombobox';
-import { ObservationBatchSummary } from './ObservationBatchSummary';
+import { ObservationBatchSummary, splitObservedPropositions } from './ObservationBatchSummary';
 import { ObservationExistingFiles } from './ObservationExistingFiles';
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
@@ -98,6 +99,15 @@ export function ObservationForm({
     excludeObservationId: observation?.id,
     magistratId: selectedMagistrat?.id,
   });
+  const { data: observedNominationFiles } = useObservedNominationFilesQuery({
+    magistratId: target.kind === 'propositions' ? selectedMagistrat?.id : undefined,
+    sessionId,
+  });
+  const batch = splitObservedPropositions(
+    target.kind === 'propositions' ? target.propositions : [],
+    observedNominationFiles?.items ?? [],
+  );
+  const nothingToCreate = target.kind === 'propositions' && batch.remaining.length === 0;
 
   const {
     mutate: createObservation,
@@ -124,9 +134,9 @@ export function ObservationForm({
   }, [observation]);
 
   useEffect(() => {
-    onFormStateChange?.({ isDirty, isValid });
+    onFormStateChange?.({ isDirty, isValid: isValid && !nothingToCreate });
     return () => onFormStateChange?.({ isDirty: false, isValid: false });
-  }, [isDirty, isValid, onFormStateChange]);
+  }, [isDirty, isValid, nothingToCreate, onFormStateChange]);
 
   const handleMagistratChange = (magistrat: Observant | null) => {
     setSelectedMagistrat(magistrat);
@@ -171,6 +181,7 @@ export function ObservationForm({
   };
 
   const onSubmit = async (data: FormSchema) => {
+    if (nothingToCreate) return;
     if (isEditing && !(await confirmAuditionRemoval(data.magistratId))) return;
 
     const fields = {
@@ -196,10 +207,7 @@ export function ObservationForm({
 
     onPending(true);
     if (target.kind === 'propositions') {
-      createObservations(
-        { ...fields, nominationFileIds: target.propositions.map(({ id }) => id) },
-        callbacks,
-      );
+      createObservations({ ...fields, nominationFileIds: batch.remaining.map(({ id }) => id) }, callbacks);
     } else if (target.observation) {
       updateObservation(
         {
@@ -230,7 +238,13 @@ export function ObservationForm({
 
   return (
     <form className="flex flex-col gap-6" id="observation-form" onSubmit={handleFormSubmit(onSubmit)}>
-      {target.kind === 'propositions' && <ObservationBatchSummary propositions={target.propositions} />}
+      {target.kind === 'propositions' && (
+        <ObservationBatchSummary
+          observant={selectedMagistrat}
+          observed={batch.observed}
+          remaining={batch.remaining}
+        />
+      )}
       {error ? (
         <p className="fr-mb-0 text-(--text-default-error)">
           {isEditing ? (

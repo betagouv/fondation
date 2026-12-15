@@ -31,6 +31,7 @@ vi.mock('@queries/observations.queries', () => ({
   }),
   useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
   useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
+  useObservedNominationFilesQuery: () => ({ data: undefined }),
 }));
 let canManageAttachments = true;
 let updateError: Error | null = null;

@@ -11,6 +11,7 @@ import type {
   GetObservationFileUrlResponseDto,
   ListedNewsEditionsDto,
   ListedObservationsAttachmentsDto,
+  ListedObservedNominationFilesDto,
   SearchMagistratsResponseDto,
 } from '@api/types';
 import type { SessionUser } from '@queries/auth.queries';
@@ -145,7 +146,7 @@ const OBSERVANT: SearchMagistratsResponseDto['items'][number] = {
   usedName: null,
 };
 
-/** the form adding an observation to several propositions: whatever is searched, the same observant */
+/** the form adding an observation to several propositions: whatever is searched, the same observant, who already observed n° 2 */
 export const observationsBatchHandlers = [
   http.get('*/api/magistrats/v1', () =>
     HttpResponse.json<SearchMagistratsResponseDto>({
@@ -158,6 +159,9 @@ export const observationsBatchHandlers = [
     HttpResponse.json<ListedObservationsAttachmentsDto>({
       items: [{ fileId: 'file-courrier', name: 'courrier.pdf', observationId: 'observation-earlier' }],
     }),
+  ),
+  http.get('*/api/sessions/v2/:sessionId/observations/observed-nomination-files', () =>
+    HttpResponse.json<ListedObservedNominationFilesDto>({ items: [{ id: 'dossier-2', number: 2 }] }),
   ),
   http.post('*/api/sessions/v2/:sessionId/observations', noContent),
 ];

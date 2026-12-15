@@ -1,5 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,7 @@ import { NominationFilesBulkActions } from './NominationFilesBulkActions';
 const affectReporters = vi.fn();
 const createObservations = vi.fn();
 const defineOutcome = vi.fn();
+const observedNominationFiles = vi.fn();
 const recuseMembers = vi.fn();
 const updatePriorities = vi.fn();
 
@@ -35,6 +36,9 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
   useCreateObservationsMutation: () => ({ error: null, mutate: createObservations, reset: vi.fn() }),
   useDeleteObservationMutation: () => ({ mutate: vi.fn() }),
   useObservationsQuery: () => ({ data: undefined }),
+  useObservedNominationFilesQuery: (props: { magistratId?: string; sessionId: string }) => ({
+    data: props.magistratId ? observedNominationFiles(props) : undefined,
+  }),
   useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
   useListObservationsAttachments: () => ({
     data: { items: [{ fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' }] },
@@ -690,11 +694,17 @@ describe('NominationFilesBulkActions observation', () => {
 
   beforeEach(() => {
     createObservations.mockReset();
+    observedNominationFiles.mockReset();
+    observedNominationFiles.mockReturnValue({ items: [] });
   });
 
   const addObservation = () =>
     userEvent.click(screen.getByRole('button', { name: 'Ajouter une observation' }));
   const observationDialog = () => screen.getByRole('dialog', { name: 'Nouvelle observation' });
+  const chooseObservant = async (user: UserEvent) => {
+    await user.type(within(observationDialog()).getByRole('combobox'), 'mar');
+    await user.click(await within(observationDialog()).findByRole('option'));
+  };
 
   it('should open a new observation naming the proposed magistrat of each selected proposition', async () => {
     renderActions(selection);
@@ -740,6 +750,58 @@ describe('NominationFilesBulkActions observation', () => {
     );
     await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('should name the propositions the observant already observed and leave them out', async () => {
+    const user = userEvent.setup();
+    observedNominationFiles.mockReturnValue({
+      items: [
+        { id: 'file-1', number: 12 },
+        { id: 'file-3', number: null },
+        { id: 'not-selected', number: 14 },
+      ],
+    });
+    renderActions([...selection, file({ id: 'file-3', nomMagistrat: 'WEIL Simone' })]);
+
+    await addObservation();
+    await chooseObservant(user);
+    await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
+    await user.click(within(observationDialog()).getByRole('button', { name: 'Créer' }));
+
+    expect(observedNominationFiles).toHaveBeenCalledWith({
+      magistratId: 'magistrat-1',
+      sessionId: 'session-1',
+    });
+    expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
+      'MARTIN Léa a déjà une observation sur n° 12 et WEIL Simone : ces propositions sont retirées de la liste.',
+    );
+    expect(
+      within(observationDialog()).getByText('Cette observation sera ajoutée à la proposition suivante :'),
+    ).toBeVisible();
+    expect(createObservations).toHaveBeenCalledWith(
+      expect.objectContaining({ nominationFileIds: ['file-2'] }),
+      expect.anything(),
+    );
+  });
+
+  it('should keep « Créer » disabled when the observant already observed every selected proposition', async () => {
+    const user = userEvent.setup();
+    observedNominationFiles.mockReturnValue({
+      items: [
+        { id: 'file-1', number: 12 },
+        { id: 'file-2', number: 14 },
+      ],
+    });
+    renderActions(selection);
+
+    await addObservation();
+    await chooseObservant(user);
+    await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
+
+    expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
+      'MARTIN Léa a déjà une observation sur toutes les propositions sélectionnées.',
+    );
+    expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
   });
 
   it('should warn before dropping what was typed', async () => {

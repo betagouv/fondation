@@ -1,24 +1,86 @@
-import { FormattedMessage } from 'react-intl';
+import Alert from '@codegouvfr/react-dsfr/Alert';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { ActivePropositions } from '../context/ObservationsModalContext';
+import type { ListedObservedNominationFilesDto } from '@api/types';
+import type { Observant } from '@queries/observations.queries';
 
-export function ObservationBatchSummary(props: { propositions: ActivePropositions['items'] }) {
+type Proposition = ActivePropositions['items'][number];
+type ObservedProposition = Proposition & { number: number | null };
+
+/** the API tells which propositions the observant already observed: the selection is only matched against it */
+export function splitObservedPropositions(
+  propositions: readonly Proposition[],
+  observedNominationFiles: ListedObservedNominationFilesDto['items'],
+): { observed: ObservedProposition[]; remaining: Proposition[] } {
+  const selected = new Map(propositions.map((proposition) => [proposition.id, proposition]));
+  const observed = observedNominationFiles.flatMap(({ id, number }) => {
+    const proposition = selected.get(id);
+    return proposition ? [{ ...proposition, number }] : [];
+  });
+  const observedIds = new Set(observed.map(({ id }) => id));
+  return { observed, remaining: propositions.filter(({ id }) => !observedIds.has(id)) };
+}
+
+export function ObservationBatchSummary(props: {
+  observant: Observant | null;
+  observed: readonly ObservedProposition[];
+  remaining: readonly Proposition[];
+}) {
+  const { formatList } = useIntl();
+  const observedLabels = props.observed.map(({ name, number }) => (number === null ? name : `n° ${number}`));
+
   return (
-    <div>
-      <p className="fr-mb-2v">
-        <FormattedMessage
-          defaultMessage={`{count, plural,
-            one {Cette observation sera ajoutée à la proposition suivante :}
-            other {Cette observation sera ajoutée aux {count, number} propositions suivantes :}}`}
-          values={{ count: props.propositions.length }}
-        />
-      </p>
-      {/* Chrome lets the keyboard scroll a long selection without a tabIndex */}
-      <ul className="fr-mb-0 max-h-32 overflow-y-auto">
-        {props.propositions.map(({ id, name }) => (
-          <li key={id}>{name}</li>
-        ))}
-      </ul>
+    <div className="flex flex-col gap-4">
+      {props.remaining.length > 0 && (
+        <div>
+          <p className="fr-mb-2v">
+            <FormattedMessage
+              defaultMessage={`{count, plural,
+                one {Cette observation sera ajoutée à la proposition suivante :}
+                other {Cette observation sera ajoutée aux {count, number} propositions suivantes :}}`}
+              values={{ count: props.remaining.length }}
+            />
+          </p>
+          {/* Chrome lets the keyboard scroll a long selection without a tabIndex */}
+          <ul className="fr-mb-0 max-h-32 overflow-y-auto">
+            {props.remaining.map(({ id, name }) => (
+              <li key={id}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {/* @warning the live region is always rendered: a screen reader ignores one that appears already filled */}
+      <div role="status">
+        {props.observant && props.observed.length > 0 && (
+          <Alert
+            description={
+              props.remaining.length > 0 ? (
+                <FormattedMessage
+                  defaultMessage={`{count, plural,
+                    one {{observant} a déjà une observation sur {propositions} : cette proposition est retirée de la liste.}
+                    other {{observant} a déjà une observation sur {propositions} : ces propositions sont retirées de la liste.}}`}
+                  values={{
+                    count: props.observed.length,
+                    observant: props.observant.name,
+                    propositions: formatList(observedLabels),
+                  }}
+                />
+              ) : (
+                <FormattedMessage
+                  defaultMessage={`{count, plural,
+                    one {{observant} a déjà une observation sur la proposition sélectionnée.}
+                    other {{observant} a déjà une observation sur toutes les propositions sélectionnées.}}`}
+                  values={{ count: props.observed.length, observant: props.observant.name }}
+                />
+              )
+            }
+            role={undefined}
+            severity={props.remaining.length > 0 ? 'info' : 'warning'}
+            small
+          />
+        )}
+      </div>
     </div>
   );
 }

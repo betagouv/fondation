@@ -171,6 +171,24 @@ export const useSessionObservationsCountQuery = (props: { sessionId: string }) =
     queryKey: observationKeys.sessionCount(props),
   });
 
+/** without an observant, nothing to ask */
+export const useObservedNominationFilesQuery = (props: { magistratId?: string; sessionId: string }) =>
+  useQuery({
+    enabled: !!props.magistratId,
+    queryFn: async () => {
+      const { data } = await $api.observations.listObservedNominationFiles({
+        path: { sessionId: props.sessionId },
+        query: { magistratId: props.magistratId! },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: observationKeys.sessionObservedNominationFiles({
+      magistratId: props.magistratId ?? '',
+      sessionId: props.sessionId,
+    }),
+  });
+
 export const useInfiniteSessionObservationsQuery = (props: {
   filters: SessionObservationsFilters;
   sessionId: string;
