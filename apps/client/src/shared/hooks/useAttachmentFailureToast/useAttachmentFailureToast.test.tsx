@@ -1,8 +1,9 @@
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { IntlProvider } from 'react-intl';
+import { defineMessages, IntlProvider, type MessageDescriptor } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { FailureReason } from '@/shared/hooks/useRequestFailure';
 import { failureWith } from '@/test-utils/http-failure';
 
 import { useAttachmentFailureToast } from './useAttachmentFailureToast';
@@ -13,8 +14,10 @@ vi.mock('@/shared/ui/toast', () => ({
   useToasts: () => ({ error }),
 }));
 
-function renderUseAttachmentFailureToast() {
-  return renderHook(() => useAttachmentFailureToast(), {
+const LOCKED = defineMessages({ forbidden: { defaultMessage: "Le rapport n'est plus modifiable." } });
+
+function renderUseAttachmentFailureToast(reasons?: Partial<Record<FailureReason, MessageDescriptor>>) {
+  return renderHook(() => useAttachmentFailureToast(reasons), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <IntlProvider defaultLocale="fr" locale="fr">
         {children}
@@ -51,6 +54,15 @@ describe('useAttachmentFailureToast', () => {
     expect(error).toHaveBeenCalledWith({
       description: 'Réessayez et prévenez le support si cela persiste (code 400).',
       title: 'L\'ajout de "avis.pdf, rapport.pdf" a échoué',
+    });
+  });
+
+  it('tells why an upload is forbidden in the words of the caller, without suggesting to retry', () => {
+    renderUseAttachmentFailureToast(LOCKED)('upload', 'avis.pdf', failureWith(403));
+
+    expect(error).toHaveBeenCalledWith({
+      description: "Le rapport n'est plus modifiable.",
+      title: 'L\'ajout de "avis.pdf" a échoué',
     });
   });
 

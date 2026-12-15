@@ -1,18 +1,12 @@
 import { useCallback } from 'react';
-import { defineMessage } from 'react-intl';
 
+import { REPORT_LOCKED } from '@/features/reports/report-locked';
 import { type FilesUploader, SCREENSHOT_FAILURES, type UploadFailures } from '@/shared/ui/tip-tap-editor';
 import { useAttachScreenshotMutation } from '@queries/reports.queries';
 
 import { ReportCommentCard } from './ReportCommentCard';
 
-const UPLOAD_FAILURES: UploadFailures = {
-  ...SCREENSHOT_FAILURES,
-  // see ReportRepository.find in apps/api/src/modules/report
-  forbidden: defineMessage({
-    defaultMessage: "La session a été archivée ou supprimée entre-temps : le rapport n'est plus modifiable.",
-  }),
-};
+const UPLOAD_FAILURES: UploadFailures = { ...SCREENSHOT_FAILURES, forbidden: REPORT_LOCKED };
 
 export function ReportEditor(props: {
   comment: string | null;

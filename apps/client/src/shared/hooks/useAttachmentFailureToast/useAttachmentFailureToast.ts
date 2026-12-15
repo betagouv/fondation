@@ -1,7 +1,7 @@
-import { useCallback } from 'react';
-import { defineMessages, useIntl } from 'react-intl';
+import { useCallback, useMemo } from 'react';
+import { defineMessages, useIntl, type MessageDescriptor } from 'react-intl';
 
-import { useRequestFailure } from '@/shared/hooks/useRequestFailure';
+import { type FailureReason, useRequestFailure } from '@/shared/hooks/useRequestFailure';
 import { useToasts } from '@/shared/ui/toast';
 import { ValidationError } from '@/utils/validation-error';
 
@@ -18,10 +18,13 @@ const REASONS = defineMessages({
   timeout: { defaultMessage: 'Le serveur a mis trop de temps à répondre.' },
 });
 
-export function useAttachmentFailureToast() {
+/** `reasons` replaces the messages of a failure the caller knows better, and is a constant */
+export function useAttachmentFailureToast(
+  reasons?: Readonly<Partial<Record<FailureReason, MessageDescriptor>>>,
+) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
-  const describeFailure = useRequestFailure(REASONS);
+  const describeFailure = useRequestFailure(useMemo(() => ({ ...REASONS, ...reasons }), [reasons]));
 
   return useCallback(
     (action: keyof typeof TITLES, name: string, error: unknown) =>
