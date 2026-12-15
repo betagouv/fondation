@@ -737,6 +737,36 @@ test.describe('Observation', () => {
     expect(data.observations).toEqual([]);
   });
 
+  test('should add the observation to none of the propositions when one belongs to another session', async ({
+    agent,
+    expect,
+    sessions,
+    sql,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const archived = await sessions.createOne(SESSION);
+    await sql`update nominations_context.session set archived_at = now() where id = ${archived.id}`;
+    const [first, second] = session.files;
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: second!.magistratId,
+          nominationFileIds: [first!.id, archived.files[0]!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(404);
+    const { data } = await agent.observations.listObservations({
+      path: { nominationFileId: first!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+    expect(data.observations).toEqual([]);
+  });
+
   test('should list the propositions an observant already observed in a session', async ({
     agent,
     expect,
