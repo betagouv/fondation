@@ -10,6 +10,8 @@ import type {
   GeneratedSummaryAttachmentPublicUrlDto,
   GetObservationFileUrlResponseDto,
   ListedNewsEditionsDto,
+  ListedObservationsAttachmentsDto,
+  SearchMagistratsResponseDto,
 } from '@api/types';
 import type { SessionUser } from '@queries/auth.queries';
 
@@ -126,6 +128,38 @@ export const sidePanelHandlers = [
         url: FILE_URL,
       }),
   ),
+];
+
+const OBSERVANT: SearchMagistratsResponseDto['items'][number] = {
+  currentPosition: {
+    function: { id: 'J', label: 'Juge' },
+    jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+  },
+  firstName: 'Léa',
+  grade: 'G1',
+  gradeAndJurisdiction: 'G1 - TJ NANTES',
+  id: 'magistrat-observant',
+  lastName: 'Martin',
+  name: 'MARTIN Léa',
+  status: 'ACTIVE',
+  usedName: null,
+};
+
+/** the form adding an observation to several propositions: whatever is searched, the same observant */
+export const observationsBatchHandlers = [
+  http.get('*/api/magistrats/v1', () =>
+    HttpResponse.json<SearchMagistratsResponseDto>({
+      currentPageIndex: 0,
+      items: [OBSERVANT],
+      totalCount: 1,
+    }),
+  ),
+  http.get('*/api/sessions/v2/:sessionId/observations/attachments', () =>
+    HttpResponse.json<ListedObservationsAttachmentsDto>({
+      items: [{ fileId: 'file-courrier', name: 'courrier.pdf', observationId: 'observation-earlier' }],
+    }),
+  ),
+  http.post('*/api/sessions/v2/:sessionId/observations', noContent),
 ];
 
 /** a capture served by Storybook from .storybook/public */

@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import type { Observation } from '@queries/observations.queries';
 
-import type { ActiveFile } from './ObservationsModalContext';
+import type { ActiveFile, ActivePropositions } from './ObservationsModalContext';
 import { modalReducer, type ModalState } from './ObservationsModalProvider';
 
 const FILE: ActiveFile = { sessionId: 'session-1', id: 'file-1', name: 'Camille DURAND' };
 const OTHER_FILE: ActiveFile = { sessionId: 'session-1', id: 'file-2', name: 'Jean PETIT' };
 const OBSERVATION = { id: 'obs-1', dateReception: '2026-01-02' } as Observation;
+const PROPOSITIONS: ActivePropositions = {
+  items: [FILE, OTHER_FILE].map(({ id, name }) => ({ id, name })),
+  sessionId: 'session-1',
+};
 
 const closed: ModalState = { status: 'closed' };
 
@@ -86,6 +90,18 @@ describe('modalReducer', () => {
   it('exits the bare view to closed', () => {
     const view: ModalState = { status: 'view', file: FILE };
     expect(modalReducer(view, { type: 'exit' })).toEqual({ status: 'closed' });
+  });
+
+  it('opens the creation on several propositions of a session', () => {
+    expect(modalReducer(closed, { type: 'openBatch', propositions: PROPOSITIONS })).toEqual({
+      status: 'createBatch',
+      propositions: PROPOSITIONS,
+    });
+  });
+
+  it('exits the creation on several propositions straight to closed', () => {
+    const creating: ModalState = { status: 'createBatch', propositions: PROPOSITIONS };
+    expect(modalReducer(creating, { type: 'exit' })).toEqual({ status: 'closed' });
   });
 
   it('close always closes', () => {

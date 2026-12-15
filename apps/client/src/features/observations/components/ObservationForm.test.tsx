@@ -22,6 +22,7 @@ let linkableAttachments: { observationId: string; fileId: string; name: string }
 
 vi.mock('@queries/observations.queries', () => ({
   useCreateObservationMutation: () => ({ mutate: createObservation, reset: vi.fn(), error: null }),
+  useCreateObservationsMutation: () => ({ mutate: vi.fn(), reset: vi.fn(), error: null }),
   useUpdateObservationMutation: () => ({ mutate: updateObservation, reset: vi.fn(), error: updateError }),
   useSearchMagistratsQuery: () => ({
     data: searchFailed ? undefined : searchResults,
@@ -94,11 +95,10 @@ function renderForm(observation?: Observation, onFormStateChange?: (state: FormS
     <IntlProvider defaultLocale="fr" locale="fr">
       <ConfirmModalProvider>
         <ObservationForm
-          nominationFileId="nomination-file"
-          observation={observation}
           onFormStateChange={onFormStateChange}
           onPending={vi.fn()}
           sessionId="session-1"
+          target={{ kind: 'nominationFile', nominationFileId: 'nomination-file', observation }}
         />
         <button form="observation-form" type="submit">
           Envoyer

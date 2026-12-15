@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NominationFilesTableContext } from '../context/files-table.context';
+import { ObservationsModalProvider } from '@/features/observations/context/ObservationsModalProvider';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
@@ -11,6 +12,7 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 import { NominationFilesBulkActions } from './NominationFilesBulkActions';
 
 const affectReporters = vi.fn();
+const createObservations = vi.fn();
 const defineOutcome = vi.fn();
 const recuseMembers = vi.fn();
 const updatePriorities = vi.fn();
@@ -24,6 +26,35 @@ vi.mock('@queries/members.queries', async (importOriginal) => ({
         { firstName: 'Sophie', id: 'member-2', lastName: 'PARQUET' },
       ],
     },
+  }),
+}));
+
+vi.mock('@queries/observations.queries', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useCreateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
+  useCreateObservationsMutation: () => ({ error: null, mutate: createObservations, reset: vi.fn() }),
+  useDeleteObservationMutation: () => ({ mutate: vi.fn() }),
+  useObservationsQuery: () => ({ data: undefined }),
+  useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
+  useListObservationsAttachments: () => ({
+    data: { items: [{ fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' }] },
+  }),
+  useSearchMagistratsQuery: () => ({
+    data: [
+      {
+        currentPosition: null,
+        firstName: 'Léa',
+        grade: null,
+        gradeAndJurisdiction: null,
+        id: 'magistrat-1',
+        lastName: 'Martin',
+        name: 'MARTIN Léa',
+        status: 'ACTIVE',
+        usedName: null,
+      },
+    ],
+    isError: false,
+    isLoading: false,
   }),
 }));
 
@@ -78,7 +109,7 @@ function file(props: {
   } as unknown as SessionNominationFile;
 }
 
-function actions(selectedFiles: readonly SessionNominationFile[]) {
+function actions(selectedFiles: readonly SessionNominationFile[], onClose: () => void = vi.fn()) {
   return (
     <IntlProvider defaultLocale="fr" locale="fr">
       <ToastProvider>
@@ -86,7 +117,9 @@ function actions(selectedFiles: readonly SessionNominationFile[]) {
           <NominationFilesTableContext
             value={{ canManage: true, formation: 'PARQUET', outcomes: OUTCOMES, sessionId: 'session-1' }}
           >
-            <NominationFilesBulkActions onClose={vi.fn()} selectedFiles={selectedFiles} />
+            <ObservationsModalProvider>
+              <NominationFilesBulkActions onClose={onClose} selectedFiles={selectedFiles} />
+            </ObservationsModalProvider>
           </NominationFilesTableContext>
         </ConfirmModalProvider>
       </ToastProvider>
@@ -94,8 +127,8 @@ function actions(selectedFiles: readonly SessionNominationFile[]) {
   );
 }
 
-function renderActions(selectedFiles: readonly SessionNominationFile[]) {
-  return render(actions(selectedFiles));
+function renderActions(selectedFiles: readonly SessionNominationFile[], onClose?: () => void) {
+  return render(actions(selectedFiles, onClose));
 }
 
 const openDropdown = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }));
@@ -646,5 +679,77 @@ describe('NominationFilesBulkActions', () => {
     await chooseOption('FAVORABLE');
 
     expect(defineOutcome).not.toHaveBeenCalled();
+  });
+});
+
+describe('NominationFilesBulkActions observation', () => {
+  const selection = [
+    file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre' }),
+    file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
+  ];
+
+  beforeEach(() => {
+    createObservations.mockReset();
+  });
+
+  const addObservation = () =>
+    userEvent.click(screen.getByRole('button', { name: 'Ajouter une observation' }));
+  const observationDialog = () => screen.getByRole('dialog', { name: 'Nouvelle observation' });
+
+  it('should open a new observation naming the proposed magistrat of each selected proposition', async () => {
+    renderActions(selection);
+
+    await addObservation();
+
+    const dialog = observationDialog();
+    expect(
+      within(dialog).getByText('Cette observation sera ajoutée aux 2 propositions suivantes :'),
+    ).toBeVisible();
+    expect(within(dialog).getByText('BOURDIEU Pierre')).toBeVisible();
+    expect(within(dialog).getByText('HARENDT Anna')).toBeVisible();
+  });
+
+  it('should add the observation to every selected proposition and keep the selection', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    createObservations.mockImplementation((_mutation, options) => options.onSuccess());
+    renderActions(selection, onClose);
+
+    await addObservation();
+    const dialog = observationDialog();
+    await user.type(within(dialog).getByRole('combobox'), 'mar');
+    await user.click(await within(dialog).findByRole('option'));
+    await user.type(within(dialog).getByLabelText(/Date de réception/), '2026-01-02');
+    await user.type(within(dialog).getByLabelText(/Historique observant/), 'Ancien chef de juridiction');
+    const courrier = new File(['courrier'], 'courrier.pdf', { type: 'application/pdf' });
+    await user.upload(dialog.querySelector<HTMLInputElement>('input[type="file"]')!, courrier);
+    await user.click(within(dialog).getByRole('button', { name: /pv\.pdf/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Créer' }));
+
+    expect(createObservations).toHaveBeenCalledWith(
+      {
+        dateReception: '2026-01-02',
+        description: 'Ancien chef de juridiction',
+        files: [courrier],
+        linkedObservationsAttachments: [{ fileId: 'file-a', observationId: 'other-observation' }],
+        magistratId: 'magistrat-1',
+        nominationFileIds: ['file-1', 'file-2'],
+        sessionId: 'session-1',
+      },
+      expect.anything(),
+    );
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('should warn before dropping what was typed', async () => {
+    const user = userEvent.setup();
+    renderActions(selection);
+
+    await addObservation();
+    await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
+    await user.click(within(observationDialog()).getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.getByRole('dialog', { name: 'Abandonner la saisie' })).toBeVisible();
   });
 });

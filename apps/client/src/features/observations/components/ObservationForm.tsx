@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { z } from 'zod';
 
+import type { ActivePropositions } from '../context/ObservationsModalContext';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useRequestFailure } from '@/shared/hooks/useRequestFailure';
 import { RequiredLabel } from '@/shared/ui/required-label';
@@ -13,6 +14,7 @@ import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
 import { ValidationError } from '@/utils/validation-error';
 import {
   useCreateObservationMutation,
+  useCreateObservationsMutation,
   useListObservationsAttachments,
   useObservationsQuery,
   useUpdateObservationMutation,
@@ -21,6 +23,7 @@ import {
 } from '@queries/observations.queries';
 
 import { MagistratCombobox } from './MagistratCombobox';
+import { ObservationBatchSummary } from './ObservationBatchSummary';
 import { ObservationExistingFiles } from './ObservationExistingFiles';
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
@@ -37,24 +40,29 @@ const observationFormSchema = z.object({
 
 type FormSchema = z.infer<typeof observationFormSchema>;
 
+/** an observation is edited on its own nomination file only */
+type ObservationTarget =
+  | { kind: 'nominationFile'; nominationFileId: string; observation?: Observation }
+  | { kind: 'propositions'; propositions: ActivePropositions['items'] };
+
 export function ObservationForm({
-  nominationFileId,
-  observation,
   onFormStateChange,
   onPending,
   onSuccess,
   sessionId,
+  target,
 }: {
-  nominationFileId: string;
-  observation?: Observation;
   onFormStateChange?: (state: { isDirty: boolean; isValid: boolean }) => void;
   onPending: (isPending: boolean) => unknown;
   onSuccess?: () => void;
   sessionId: string;
+  target: ObservationTarget;
 }) {
   const intl = useIntl();
   const { waitForConfirmation } = useConfirmModal();
   const [uploadKey, setUploadKey] = useState(0);
+  const nominationFileId = target.kind === 'nominationFile' ? target.nominationFileId : undefined;
+  const observation = target.kind === 'nominationFile' ? target.observation : undefined;
   const isEditing = !!observation;
 
   const {
@@ -97,11 +105,17 @@ export function ObservationForm({
     error: createError,
   } = useCreateObservationMutation();
   const {
+    mutate: createObservations,
+    reset: resetCreateBatchMutation,
+    error: createBatchError,
+  } = useCreateObservationsMutation();
+  const {
     mutate: updateObservation,
     reset: resetUpdateMutation,
     error: updateError,
   } = useUpdateObservationMutation();
   const describeFailure = useRequestFailure();
+  const error = createError ?? createBatchError ?? updateError;
 
   const files = watch('files') ?? [];
 
@@ -131,6 +145,7 @@ export function ObservationForm({
     reset();
     setSelectedMagistrat(null);
     resetCreateMutation();
+    resetCreateBatchMutation();
     resetUpdateMutation();
     setUploadKey((current) => current + 1);
   };
@@ -158,57 +173,45 @@ export function ObservationForm({
   const onSubmit = async (data: FormSchema) => {
     if (isEditing && !(await confirmAuditionRemoval(data.magistratId))) return;
 
+    const fields = {
+      dateReception: data.dateReception,
+      description: data.description,
+      files: data.files ?? [],
+      linkedObservationsAttachments: (data.linkedFiles ?? []).map(({ fileId, observationId }) => ({
+        fileId,
+        observationId,
+      })),
+      magistratId: data.magistratId,
+      sessionId,
+    };
+    const callbacks = {
+      onSettled() {
+        onPending(false);
+      },
+      onSuccess: () => {
+        resetForm();
+        onSuccess?.();
+      },
+    };
+
     onPending(true);
-    if (isEditing) {
+    if (target.kind === 'propositions') {
+      createObservations(
+        { ...fields, nominationFileIds: target.propositions.map(({ id }) => id) },
+        callbacks,
+      );
+    } else if (target.observation) {
       updateObservation(
         {
-          sessionId,
-          observationId: observation.id,
-          nominationFileId,
-          magistratId: data.magistratId,
-          dateReception: data.dateReception,
-          description: data.description,
-          files: data.files,
+          ...fields,
+          observationId: target.observation.id,
+          nominationFileId: target.nominationFileId,
           detachFileIds: filesToDetach.map(({ id }) => id),
-          linkedObservationsAttachments: (data.linkedFiles ?? []).map(({ observationId, fileId }) => ({
-            observationId,
-            fileId,
-          })),
         },
-        {
-          onSettled() {
-            onPending(false);
-          },
-          onSuccess: () => {
-            resetForm();
-            onSuccess?.();
-          },
-        },
+        callbacks,
       );
     } else {
-      createObservation(
-        {
-          sessionId,
-          nominationFileId,
-          magistratId: data.magistratId,
-          dateReception: data.dateReception,
-          description: data.description,
-          files: data.files ?? [],
-          linkedObservationsAttachments: (data.linkedFiles ?? []).map(({ observationId, fileId }) => ({
-            observationId,
-            fileId,
-          })),
-        },
-        {
-          onSettled() {
-            onPending(false);
-          },
-          onSuccess: () => {
-            resetForm();
-            onSuccess?.();
-          },
-        },
-      );
+      createObservation({ ...fields, nominationFileId: target.nominationFileId }, callbacks);
     }
   };
 
@@ -227,15 +230,15 @@ export function ObservationForm({
 
   return (
     <form className="flex flex-col gap-6" id="observation-form" onSubmit={handleFormSubmit(onSubmit)}>
-      {createError || updateError ? (
+      {target.kind === 'propositions' && <ObservationBatchSummary propositions={target.propositions} />}
+      {error ? (
         <p className="fr-mb-0 text-(--text-default-error)">
           {isEditing ? (
             <FormattedMessage defaultMessage="Erreur pendant la mise à jour." />
           ) : (
             <FormattedMessage defaultMessage="Erreur à la création." />
           )}{' '}
-          {ValidationError.messageOf(createError ?? updateError) ??
-            describeFailure(createError ?? updateError)}
+          {ValidationError.messageOf(error) ?? describeFailure(error)}
         </p>
       ) : null}
       <MagistratCombobox

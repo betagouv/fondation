@@ -5,6 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useNominationFilesTable } from '../context/files-table.context';
 import { excludedJurisdictionConflictsOf } from '../context/member-excluded-jurisdictions';
 import { useExcludedJurisdictionTitles } from '../hooks/useExcludedJurisdictionTitles';
+import { useObservationsModal } from '@/features/observations/context/ObservationsModalContext';
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import type { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
@@ -101,6 +102,7 @@ export function NominationFilesBulkActions(props: {
   const { formation, outcomes, sessionId } = useNominationFilesTable();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
+  const { createOnPropositions } = useObservationsModal();
 
   const affectReporters = useAffectNominationFilesReportersMutation();
   const defineOutcome = useDefineNominationFilesOutcomeMutation({ sessionId });
@@ -416,6 +418,19 @@ export function NominationFilesBulkActions(props: {
           placeholder={<FormattedMessage defaultMessage="Sélectionner" />}
           selected={outcome}
         />
+        <Button
+          disabled={!hasSelection}
+          iconId="fr-icon-add-line"
+          onClick={() =>
+            createOnPropositions({
+              items: props.selectedFiles.map((file) => ({ id: file.id, name: file.content.nomMagistrat })),
+              sessionId,
+            })
+          }
+          priority="secondary"
+        >
+          <FormattedMessage defaultMessage="Ajouter une observation" />
+        </Button>
       </div>
 
       <Button iconId="fr-icon-close-line" onClick={props.onClose} priority="tertiary no outline">
