@@ -1126,6 +1126,40 @@ test.describe('Observation', () => {
     expect(listed?.tracking).toEqual({ comment: 'Signalement transmis', status: 'IN_PROGRESS' });
   });
 
+  test('should reopen a tracked bloc that observations added to several propositions join', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    const [first, own, third] = session.files;
+    await observeWithSuite(
+      agent,
+      { nominationFileId: first!.id, sessionId: session.id },
+      { dateReception: '2026-05-01', magistratId: observant.id },
+    );
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'DONE' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-20',
+          magistratId: observant.id,
+          nominationFileIds: [own!.id, third!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const [listed] = await listOf(agent, observant);
+    expect(listed?.tracking).toEqual({ comment: 'Signalement transmis', status: 'IN_PROGRESS' });
+  });
+
   test('should list the later propositions of an observant', async ({ agent, expect, sessions }) => {
     // the same LOLFI id makes Daubenton one magistrat in both sessions, ingested one after the other since
     // an archive keeps one candidacy per magistrat: he observes in March, then is proposed again in June
