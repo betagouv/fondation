@@ -172,9 +172,6 @@ function generalContent(ctx: Context): SafeHtml {
       postes vacants ou susceptibles de le devenir.
     </p>
     <p>
-      Il appartient aux personnes souhaitant se porter candidates à ces fonctions d'en informer le Conseil.
-    </p>
-    <p>
       <strong>
         Il est rappelé que les candidatures ne peuvent être valablement formulées qu'à l'occasion des appels à
         candidatures généraux ou spécifiques.
@@ -193,7 +190,10 @@ function generalContent(ctx: Context): SafeHtml {
       Aucune inscription préalable au tableau d'avancement du troisième grade n'est exigée pour candidater.
     </p>
     <p>
-      <strong>Il appartient aux personnes souhaitant se porter candidates de le faire avant le&nbsp;:</strong>
+      <strong>
+        Il appartient aux personnes souhaitant se porter candidates à ces fonctions d'en informer le Conseil
+        avant le&nbsp;:
+      </strong>
     </p>
     ${closing(ctx)}
   `;

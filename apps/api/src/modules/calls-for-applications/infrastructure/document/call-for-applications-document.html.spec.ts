@@ -95,6 +95,15 @@ describe('callForApplicationsDocumentHtml', () => {
       expect(text).toContain(candidates);
     });
 
+    it('asks the candidates to inform the Council once before the deadline', () => {
+      const text = $('.content').text().replace(/\s+/g, ' ');
+
+      expect(text.match(/Il appartient aux personnes/g)).toHaveLength(1);
+      expect($('.content > h2').prev().text().replace(/\s+/g, ' ').trim()).toBe(
+        "Il appartient aux personnes souhaitant se porter candidates à ces fonctions d'en informer le Conseil avant le :",
+      );
+    });
+
     it('prints the deadline at midnight and the signature of the president', () => {
       expect(linesOf($('.content > h2').html())).toEqual(['15 janvier 2027', 'Minuit']);
       expect($('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);
