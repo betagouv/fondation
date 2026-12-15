@@ -161,7 +161,7 @@ export const observationsBatchHandlers = [
     }),
   ),
   http.get('*/api/sessions/v2/:sessionId/observations/observed-nomination-files', () =>
-    HttpResponse.json<ListedObservedNominationFilesDto>({ items: [{ id: 'dossier-2', number: 2 }] }),
+    HttpResponse.json<ListedObservedNominationFilesDto>({ items: [{ id: 'dossier-3', number: 3 }] }),
   ),
   http.post('*/api/sessions/v2/:sessionId/observations', noContent),
 ];
