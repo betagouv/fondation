@@ -212,9 +212,9 @@ export function ObservationForm({
       updateObservation(
         {
           ...fields,
-          observationId: target.observation.id,
-          nominationFileId: target.nominationFileId,
           detachFileIds: filesToDetach.map(({ id }) => id),
+          nominationFileId: target.nominationFileId,
+          observationId: target.observation.id,
         },
         callbacks,
       );
