@@ -1,12 +1,13 @@
 import { useQueryState } from 'nuqs';
 import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
+import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 import { SidePanelContext, type SidePanelLeaveGuard } from './side-panel.context';
 
-type PendingNext = { fromId: string; sawFetching: boolean };
+const idOf = (file: SessionNominationFile) => file.id;
 
 export function SidePanelProvider(
   props: PropsWithChildren<{
@@ -22,8 +23,6 @@ export function SidePanelProvider(
   const { isResolvingOutOfListFile = false, outOfListFile = null } = props;
 
   const [activeId, setActiveId] = useQueryState(SIDE_PANEL_DOSSIER_PARAM);
-
-  const [pendingNext, setPendingNext] = useState<PendingNext | null>(null);
 
   const leaveGuardsRef = useRef(new Set<SidePanelLeaveGuard>());
   const registerLeaveGuard = useCallback((guard: SidePanelLeaveGuard) => {
@@ -48,9 +47,17 @@ export function SidePanelProvider(
   }, []);
   const isLeaveBlocked = blockedKeys.length > 0;
 
-  const localIndex = activeId ? nominationFiles.findIndex((file) => file.id === activeId) : -1;
-  const hasPrevious = localIndex > 0;
-  const hasNext = localIndex !== -1 && localIndex < totalCount - 1;
+  const navigation = useRowNavigation({
+    activeId,
+    idOf,
+    loaded: { isFetching, onEndReached, totalCount },
+    onMove: useCallback((file: SessionNominationFile) => void setActiveId(file.id), [setActiveId]),
+    rows: nominationFiles,
+  });
+  const { isLoadingNext } = navigation;
+  const localIndex = navigation.index;
+  const hasPrevious = !!navigation.previous;
+  const hasNext = !!navigation.next;
 
   const hasResolvedFile = useRef(false);
   if (localIndex !== -1 || outOfListFile) hasResolvedFile.current = true;
@@ -58,7 +65,6 @@ export function SidePanelProvider(
   const open = useCallback(
     (id: string) => {
       if (!canLeave()) return;
-      setPendingNext(null);
       setActiveId(id);
     },
     [canLeave, setActiveId],
@@ -66,50 +72,22 @@ export function SidePanelProvider(
 
   const close = useCallback(() => {
     if (!canLeave()) return;
-    setPendingNext(null);
     setActiveId(null);
   }, [canLeave, setActiveId]);
 
+  const { next: moveToNext, previous: moveToPrevious } = navigation;
   const previous = useCallback(() => {
-    if (!canLeave()) return;
-    if (localIndex > 0) setActiveId(nominationFiles[localIndex - 1].id);
-  }, [canLeave, localIndex, nominationFiles, setActiveId]);
-
+    if (canLeave()) moveToPrevious?.();
+  }, [canLeave, moveToPrevious]);
   const next = useCallback(() => {
-    if (!canLeave()) return;
-    if (localIndex === -1) return;
-
-    if (localIndex < nominationFiles.length - 1) {
-      setActiveId(nominationFiles[localIndex + 1].id);
-    } else if (hasNext) {
-      setPendingNext({ fromId: nominationFiles[localIndex].id, sawFetching: false });
-      onEndReached();
-    }
-  }, [canLeave, hasNext, localIndex, nominationFiles, onEndReached, setActiveId]);
-
-  useEffect(() => {
-    if (!pendingNext) return;
-
-    const fromIndex = nominationFiles.findIndex((file) => file.id === pendingNext.fromId);
-    const nextFile = fromIndex === -1 ? undefined : nominationFiles[fromIndex + 1];
-    if (nextFile) {
-      setActiveId(nextFile.id);
-      setPendingNext(null);
-      return;
-    }
-
-    if (isFetching) {
-      if (!pendingNext.sawFetching) setPendingNext({ ...pendingNext, sawFetching: true });
-    } else if (pendingNext.sawFetching) {
-      setPendingNext(null);
-    }
-  }, [isFetching, nominationFiles, pendingNext, setActiveId]);
+    if (canLeave()) moveToNext?.();
+  }, [canLeave, moveToNext]);
 
   useEffect(() => {
     const isUnresolvableDeepLink =
-      !hasResolvedFile.current && activeId && !isFetching && !pendingNext && !isResolvingOutOfListFile;
+      !hasResolvedFile.current && activeId && !isFetching && !isLoadingNext && !isResolvingOutOfListFile;
     if (isUnresolvableDeepLink) setActiveId(null);
-  }, [activeId, isFetching, isResolvingOutOfListFile, pendingNext, setActiveId]);
+  }, [activeId, isFetching, isLoadingNext, isResolvingOutOfListFile, setActiveId]);
 
   const value = useMemo(
     () => ({
@@ -119,7 +97,7 @@ export function SidePanelProvider(
       hasNext,
       hasPrevious,
       isLeaveBlocked,
-      isOpen: activeId !== null || pendingNext !== null,
+      isOpen: activeId !== null,
       next,
       open,
       previous,
@@ -137,7 +115,6 @@ export function SidePanelProvider(
       nominationFiles,
       open,
       outOfListFile,
-      pendingNext,
       previous,
       registerLeaveGuard,
       setLeaveBlocked,
