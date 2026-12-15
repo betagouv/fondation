@@ -33,7 +33,10 @@ test.describe('Générer un ordre du jour', () => {
   }) => {
     // Soit une session du parquet avec 3 dossiers rapportés, publiés puis mis en sursis
     const reporter = await registerUser({ role: 'MEMBRE_COMMUN' });
-    const session = await sessions.createOne(transparence, { outcome: 'SUSPENDED', reporters: [reporter] });
+    const session = await sessions.createOne(transparence, {
+      outcome: { comment: null, value: 'SUSPENDED' },
+      reporters: [reporter],
+    });
 
     // Et un membre du parquet pour présider la séance
     const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
@@ -84,7 +87,10 @@ test.describe('Générer un ordre du jour', () => {
   }) => {
     // Soit une session du parquet avec 3 dossiers rapportés, publiés puis mis en sursis
     const reporter = await registerUser({ role: 'MEMBRE_COMMUN' });
-    const session = await sessions.createOne(transparence, { outcome: 'SUSPENDED', reporters: [reporter] });
+    const session = await sessions.createOne(transparence, {
+      outcome: { comment: null, value: 'SUSPENDED' },
+      reporters: [reporter],
+    });
 
     // Et un membre du parquet pour présider la séance
     const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });

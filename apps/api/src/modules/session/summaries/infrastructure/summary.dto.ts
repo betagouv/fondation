@@ -37,7 +37,13 @@ export class IncludeFilesInSummaryContentDto extends createZodDto(
           z
             .file()
             .max(5 * 1_024 * 1_024)
-            .mime([FILE_MIME_TYPES.jpg, FILE_MIME_TYPES.png, FILE_MIME_TYPES.heic, FILE_MIME_TYPES.webp]),
+            .mime([
+              FILE_MIME_TYPES.jpg,
+              FILE_MIME_TYPES.png,
+              FILE_MIME_TYPES.gif,
+              FILE_MIME_TYPES.webp,
+              FILE_MIME_TYPES.heic,
+            ]),
         ),
       ),
   }),

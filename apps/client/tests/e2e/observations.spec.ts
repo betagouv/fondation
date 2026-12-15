@@ -1,4 +1,3 @@
-import type { CreateObservationDto } from '../../src/generated/api/types';
 import { expect, test } from '../fixtures';
 import { functions, jurisdictions } from '../utils/seed';
 
@@ -52,25 +51,13 @@ test.describe('observations', () => {
     await expect(row.getByRole('link', { name: observant.firstName })).toBeVisible();
   });
 
-  test("j'édite une observation", async ({ app, http, sessions }) => {
+  test("j'édite une observation", async ({ app, sessions }) => {
     // Soit un dossier observé par "Michel Foucault"
     const session = await sessions.createOne({
       candidates: candidates({ firstName: `Michel ${crypto.randomUUID()}` }),
     });
     const [observed, observant] = session.files;
-    const observation: CreateObservationDto['form'] = {
-      dateReception: new Date().toISOString().split('T')[0],
-      magistratId: observant.magistratId,
-    };
-    await http.http.post(`/api/sessions/v2/${session.id}/files/${observed.id}/observations`, {
-      multipart: {
-        form: {
-          buffer: Buffer.from(JSON.stringify(observation)),
-          mimeType: 'application/json',
-          name: 'form',
-        },
-      },
-    });
+    await sessions.addObservation({ file: observed, observant, session });
 
     await app.pages.session.goto(session.id);
     await app.pages.session.waitFor(session.name);

@@ -4,6 +4,7 @@ import { Navigate } from 'react-router';
 
 import { useIsSg } from '@/features/auth/hooks/roles.hook';
 import { ObservationsCard } from '@/features/observations/components/ObservationsCard';
+import { REPORT_LOCKED } from '@/features/reports/report-locked';
 import { AuditionAnnouncedBanner, AuditionScheduledBanner } from '@/shared/components/audition-banner';
 import { ArchiveBannerPortal } from '@/shared/components/banners';
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
@@ -35,6 +36,8 @@ import { ReportEditor } from './ReportEditor';
 import { ReportMagistratCard } from './ReportMagistratCard';
 import { ReportNavigation } from './ReportNavigation';
 
+const ATTACHMENT_FAILURES = { forbidden: REPORT_LOCKED };
+
 export function ReportOverview({ id }: { id: string }) {
   const { formatMessage } = useIntl();
   const breadCrumbOf = useTransparencesBreadCrumb();
@@ -50,7 +53,7 @@ export function ReportOverview({ id }: { id: string }) {
   const { mutate: attachReportFiles } = useAttachReportFilesMutation();
   const { mutate: detachReportAttachment } = useDetachReportAttachmentMutation();
   const { mutate: updateReport } = useUpdateReportMutation();
-  const notifyFailure = useAttachmentFailureToast();
+  const notifyFailure = useAttachmentFailureToast(ATTACHMENT_FAILURES);
 
   if (isPending || (retrievedReport && (nominationFileQuery.isPending || sessionQuery.isPending))) {
     return (

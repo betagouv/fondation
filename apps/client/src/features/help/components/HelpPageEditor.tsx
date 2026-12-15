@@ -1,18 +1,27 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { generateHTML, generateJSON } from '@tiptap/core';
 import { useCallback, useMemo } from 'react';
-import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
+import { defineMessage, FormattedMessage } from 'react-intl';
 
-import { useRequestFailure } from '@/shared/hooks/useRequestFailure';
-import { type FilesUploader, TipTapEditor, useTipTapExtensions } from '@/shared/ui/tip-tap-editor';
-import { useToasts } from '@/shared/ui/toast';
+import {
+  type FilesUploader,
+  TipTapEditor,
+  type UploadFailures,
+  useTipTapExtensions,
+} from '@/shared/ui/tip-tap-editor';
 import { type HelpPageEnum, useIncludeFilesInHelpPageContentMutation } from '@queries/help.queries';
 
-const UPLOAD_FAILURES = defineMessages({
-  // see IMAGE_MAX_BYTES and VIDEO_MAX_BYTES in apps/api/src/modules/help/infrastructure/help.dto.ts
-  refused: { defaultMessage: 'Une image pèse 5 Mo au plus, une vidéo mp4 ou webm 50 Mo au plus.' },
-  timeout: { defaultMessage: "L'envoi a dépassé 5 minutes : la connexion est trop lente pour ce fichier." },
+// see IMAGE_MAX_BYTES and VIDEO_MAX_BYTES in apps/api/src/modules/help/infrastructure/help.dto.ts
+const REFUSED = defineMessage({
+  defaultMessage: 'Une image pèse 5 Mo au plus, une vidéo mp4 ou webm 50 Mo au plus.',
 });
+const UPLOAD_FAILURES: UploadFailures = {
+  refused: REFUSED,
+  timeout: defineMessage({
+    defaultMessage: "L'envoi a dépassé 5 minutes : la connexion est trop lente pour ce fichier.",
+  }),
+  tooLarge: REFUSED,
+};
 
 export function HelpPageEditor(props: {
   ariaLabelledby: string;
@@ -23,9 +32,6 @@ export function HelpPageEditor(props: {
   page: HelpPageEnum;
 }) {
   const { content, onDraftChange, page } = props;
-  const { formatMessage } = useIntl();
-  const toasts = useToasts();
-  const describeFailure = useRequestFailure({ ...UPLOAD_FAILURES, tooLarge: UPLOAD_FAILURES.refused });
   const { mutateAsync: includeFiles } = useIncludeFilesInHelpPageContentMutation();
   // the stored html loses what the editor writes for itself, such as the class of a callout: the editor's own rendering is the reference
   const extensions = useTipTapExtensions({ features: 'page' });
@@ -36,16 +42,10 @@ export function HelpPageEditor(props: {
 
   const uploadFiles: FilesUploader = useCallback(
     async (files: readonly File[]) => {
-      const { items } = await includeFiles({ files, page }).catch((error: unknown) => {
-        toasts.error({
-          description: describeFailure(error),
-          title: formatMessage({ defaultMessage: "Le fichier n'a pas pu être ajouté" }),
-        });
-        throw error;
-      });
+      const { items } = await includeFiles({ files, page });
       return items.map(({ id, name, url }) => ({ id, name, url: new URL(url) }));
     },
-    [describeFailure, formatMessage, includeFiles, page, toasts],
+    [includeFiles, page],
   );
 
   const onChange = useCallback(
@@ -71,6 +71,7 @@ export function HelpPageEditor(props: {
             <FormattedMessage defaultMessage="Aperçu" />
           </Button>
         }
+        uploadFailures={UPLOAD_FAILURES}
         uploadFiles={uploadFiles}
         value={content}
       />

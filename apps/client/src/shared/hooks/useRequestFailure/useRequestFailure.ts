@@ -57,12 +57,16 @@ function adviceOf(
   failure: { code: number | null; reason: FailureReason },
   explained: boolean,
 ): MessageDescriptor | null {
-  if (['conflict', 'refused', 'tooLarge'].includes(failure.reason) && explained) return null;
+  if (['conflict', 'forbidden', 'refused', 'tooLarge'].includes(failure.reason) && explained) return null;
   if (failure.reason === 'missing') return ADVICES.report;
   return Number.isFinite(failure.code) ? ADVICES.retryWithCode : ADVICES.retry;
 }
 
-export function useRequestFailure(reasons: Readonly<Partial<Record<FailureReason, MessageDescriptor>>> = {}) {
+/** `values` fills the placeholders of the reasons */
+export function useRequestFailure(
+  reasons: Readonly<Partial<Record<FailureReason, MessageDescriptor>>> = {},
+  values?: Readonly<Record<string, string>>,
+) {
   const { formatMessage } = useIntl();
 
   return useCallback(
@@ -71,10 +75,13 @@ export function useRequestFailure(reasons: Readonly<Partial<Record<FailureReason
       const reason = reasons[failure.reason] ?? DEFAULT_REASONS[failure.reason];
       const advice = adviceOf(failure, !!reason);
 
-      return [reason && formatMessage(reason), advice && formatMessage(advice, { code: failure.code })]
+      return [
+        reason && formatMessage(reason, values),
+        advice && formatMessage(advice, { code: failure.code }),
+      ]
         .filter((part): part is string => !!part)
         .join(' ');
     },
-    [formatMessage, reasons],
+    [formatMessage, reasons, values],
   );
 }

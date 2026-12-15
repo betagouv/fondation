@@ -48,6 +48,15 @@ describe('useRequestFailure', () => {
     );
   });
 
+  it('explains a forbidden request the caller knows, without suggesting to retry', () => {
+    expect(renderUseRequestFailure({})(failureWith(403))).toBe(
+      'Réessayez et prévenez le support si cela persiste (code 403).',
+    );
+    expect(renderUseRequestFailure({ forbidden: REASONS.refused })(failureWith(403))).toBe(
+      'Une image pèse 5 Mo au plus.',
+    );
+  });
+
   it('keeps a reason apart from a refusal', () => {
     expect(renderUseRequestFailure(REASONS)(failureWith(500))).toBe(
       'Réessayez et prévenez le support si cela persiste (code 500).',

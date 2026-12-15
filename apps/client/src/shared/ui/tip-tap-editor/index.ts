@@ -8,4 +8,5 @@ export { lowerTitles } from './lower-titles';
 export { RedoButton } from './buttons/RedoButton';
 export { TipTapEditor } from './TipTapEditor';
 export { UndoButton } from './buttons/UndoButton';
+export { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';
 export { useTipTapExtensions } from './extensions/useTipTapExtensions';

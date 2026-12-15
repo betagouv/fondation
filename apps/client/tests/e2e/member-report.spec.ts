@@ -1,0 +1,104 @@
+import { expect, test } from '../fixtures';
+import { functions, jurisdictions } from '../utils/seed';
+
+const MOTIFS = 'Motifs réservés au Secrétariat général';
+const REPORT = 'Avis favorable du rapporteur';
+
+/** one pixel, but a real image: its natural width stays at 0 as long as the browser has not received it */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test.describe("Rapport d'un membre", () => {
+  test('de son accueil, je rédige mon rapport et le retrouve sans voir les motifs du Secrétariat général', async ({
+    sessions,
+    siegeMemberApp,
+  }) => {
+    const { home, report, session: sessionPage } = siegeMemberApp.pages;
+
+    // Soit une session dont je rapporte les dossiers, rendus non conformes avec des motifs
+    const session = await sessions.createOne(
+      {
+        candidates: [
+          {
+            firstName: 'antoine',
+            lastName: 'dupond',
+            position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+            targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+          },
+          {
+            firstName: 'michel',
+            lastName: 'foucault',
+            position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+            targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          },
+        ],
+      },
+      { outcome: { comment: MOTIFS, value: 'NON_VALIDATED' }, reporters: [siegeMemberApp.member] },
+    );
+
+    // Et le dossier d'"Antoine Dupond" observé par "Michel Foucault"
+    const [observed, observant] = session.files;
+    await sessions.addObservation({ file: observed, observant, session });
+
+    // Quand j'ouvre la session depuis mon accueil
+    await home.goto();
+    await home.affectedSessionLink(session.name).click();
+
+    // Alors le dossier d'"Antoine Dupond" m'est affecté
+    const row = sessionPage.fileRow('DUPOND ANTOINE');
+    await expect(row.getByRole('cell', { exact: true, name: 'SS' })).toBeVisible();
+
+    // Quand j'ouvre le dossier puis mon rapport
+    const panel = await sessionPage.openFile('DUPOND ANTOINE');
+    await expect(panel.dialog).toContainText('Vous êtes rapporteur');
+    await panel.openReport();
+
+    // Alors je vois l'observation de "Michel Foucault"
+    await expect(report.observations.getByRole('link', { name: /foucault/i })).toBeVisible();
+
+    // Quand je rédige mon rapport
+    await report.editor.fill(REPORT);
+
+    // Alors il s'enregistre de lui-même
+    await expect(report.savingNotice).toBeVisible();
+    await expect(report.savedNotice).toBeVisible();
+
+    // Quand j'ajoute une capture d'écran
+    await report.attachScreenshot(PNG);
+
+    // Alors elle s'affiche dans le rapport, qui s'enregistre à nouveau
+    await expect(report.savingNotice).toBeVisible();
+    await expect(report.screenshot).toHaveJSProperty('naturalWidth', 1);
+    await expect(report.savedNotice).toBeVisible();
+
+    // Quand je passe le rapport à "Prêt à soutenir"
+    await report.status.selectOption({ label: 'Prêt à soutenir' });
+    await expect(report.status).toHaveValue('READY_TO_SUPPORT');
+
+    // Et que je recharge la page
+    await siegeMemberApp.page.reload();
+
+    // Alors je retrouve le texte, la capture d'écran et le statut
+    await expect(report.editor).toHaveText(REPORT);
+    await expect(report.screenshot).toHaveJSProperty('naturalWidth', 1);
+    await expect(report.status).toHaveValue('READY_TO_SUPPORT');
+
+    // Quand je reviens à la session
+    await report.backToSession();
+
+    // Alors le panneau du dossier montre son issue, sans les motifs
+    await expect(panel.dialog.getByText('NON CONFORME', { exact: true })).toBeVisible();
+    await expect(siegeMemberApp.page.getByText(MOTIFS)).toHaveCount(0);
+
+    // Quand je ferme le panneau
+    await panel.close();
+
+    // Alors le tableau montre le statut de mon rapport et l'issue, toujours sans les motifs
+    await expect(row.getByRole('cell', { exact: true, name: 'Prêt à soutenir' })).toBeVisible();
+    await expect(row.getByText('ANC', { exact: true })).toBeVisible();
+    // counted, not hidden: the table would keep them in the page, in the tooltip of the outcome
+    await expect(siegeMemberApp.page.getByText(MOTIFS)).toHaveCount(0);
+  });
+});
