@@ -326,9 +326,9 @@ describe('ObservationForm', () => {
     updateError = new ValidationError('Une observation de ce magistrat existe déjà pour ce dossier');
     renderForm(OBSERVATION);
 
-    expect(
-      screen.getByText(/Une observation de ce magistrat existe déjà pour ce dossier/),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Erreur pendant la mise à jour. Une observation de ce magistrat existe déjà pour ce dossier',
+    );
   });
 
   it('keeps the files of an observation in a dossier figé', () => {

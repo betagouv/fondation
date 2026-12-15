@@ -246,7 +246,7 @@ export function ObservationForm({
         />
       )}
       {error ? (
-        <p className="fr-mb-0 text-(--text-default-error)">
+        <p className="fr-mb-0 text-(--text-default-error)" role="alert">
           {isEditing ? (
             <FormattedMessage defaultMessage="Erreur pendant la mise à jour." />
           ) : (
