@@ -42,6 +42,17 @@ export class ObservationFinder {
     return first ? [first, ...others] : null;
   }
 
+  /** the propositions of the session that hold observations, whatever their observant */
+  async findObservedNominationFiles(query: { sessionId: string }): Promise<ObservableNominationFile[]> {
+    const observations = await this.db.tx.observation.findMany({
+      select: { magistratId: true, nominationFileId: true } satisfies Prisma.ObservationSelect,
+      where: { sessionId: query.sessionId },
+    });
+    const byNominationFile = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
+
+    return [...byNominationFile].map(([id, observations]) => ({ id, observations }));
+  }
+
   @Transactional()
   async findExistingFiles(query: {
     files: readonly {

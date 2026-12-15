@@ -380,13 +380,18 @@ export class Observation {
     if (command.isNominationFileLocked) throw new ObservationAttachmentsLocked(this.nominationFileId);
   }
 
+  /** an observant observes a proposition once */
+  static canObserve(command: { magistratId: string; nominationFile: ObservableNominationFile }): boolean {
+    return !command.nominationFile.observations.some(
+      ({ magistratId }) => magistratId === command.magistratId,
+    );
+  }
+
   private static assertNominationFileIsObservable(
     magistratId: string,
     nominationFile: ObservableNominationFile,
   ): asserts nominationFile {
-    const observationExists = nominationFile.observations.some((o) => o.magistratId === magistratId);
-
-    if (observationExists) {
+    if (!Observation.canObserve({ magistratId, nominationFile })) {
       throw new ObservationAlreadyExist([nominationFile.id], magistratId);
     }
   }

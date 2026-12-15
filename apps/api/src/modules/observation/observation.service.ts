@@ -558,19 +558,18 @@ export class ObservationService {
     return this.countSessionObservationsQuery.handle(query);
   }
 
-  /** the propositions where Observation.create refuses a second observation of this observant */
+  /**
+   * the propositions of the session Observation.canObserve closes to the observant; only those holding an
+   * observation are read, so a rule that closes a proposition without any has to widen the finder
+   */
   @Transactional()
   async listObservedNominationFiles(query: {
     magistratId: string;
     sessionId: string;
   }): Promise<ListedObservedNominationFilesDto> {
-    const byObservant = await this.observantAuditions.findObservations({
-      magistratIds: [query.magistratId],
-      sessionId: query.sessionId,
-    });
-    const nominationFileIds = (byObservant.get(query.magistratId) ?? []).map(
-      ({ nominationFileId }) => nominationFileId,
-    );
+    const nominationFileIds = (await this.observationFinder.findObservedNominationFiles(query))
+      .filter((nominationFile) => !Observation.canObserve({ magistratId: query.magistratId, nominationFile }))
+      .map(({ id }) => id);
     if (!nominationFileIds.length) return { items: [] };
 
     const files = await this.transparences.internalFindNominationFilesByIds({ nominationFileIds });
