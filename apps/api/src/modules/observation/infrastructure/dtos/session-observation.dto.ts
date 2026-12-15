@@ -65,3 +65,10 @@ export class ListedSessionObservationsDto extends createPaginatedZodDto(
 ) {}
 
 export class CountedSessionObservationsDto extends createZodDto(z.object({ total: z.number().int() })) {}
+
+export class ListObservedNominationFilesQueryDto extends createZodDto(z.object({ magistratId: z.uuid() })) {}
+
+// the propositions an observant cannot receive a new observation on, by file number
+export class ListedObservedNominationFilesDto extends createZodDto(
+  z.object({ items: z.array(z.object({ id: z.string(), number: z.number().int().nullable() })) }),
+) {}

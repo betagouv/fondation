@@ -39,6 +39,7 @@ import type {
 import { AttachedMemberCommentScreenshotsDto } from './infrastructure/dtos/observation-member-comment.dto';
 import type {
   CountedSessionObservationsDto,
+  ListedObservedNominationFilesDto,
   ListedSessionObservationsDto,
 } from './infrastructure/dtos/session-observation.dto';
 import type { FollowedUpObservationsFilters } from './infrastructure/finders/followed-up-observations.finder';
@@ -554,5 +555,25 @@ export class ObservationService {
     sessionId: string;
   }): Promise<CountedSessionObservationsDto> {
     return this.countSessionObservationsQuery.handle(query);
+  }
+
+  /** the propositions where Observation.create refuses a second observation of this observant */
+  @Transactional()
+  async listObservedNominationFiles(query: {
+    magistratId: string;
+    sessionId: string;
+  }): Promise<ListedObservedNominationFilesDto> {
+    const byObservant = await this.observantAuditions.findObservations({
+      magistratIds: [query.magistratId],
+      sessionId: query.sessionId,
+    });
+    const nominationFileIds = (byObservant.get(query.magistratId) ?? []).map(
+      ({ nominationFileId }) => nominationFileId,
+    );
+    if (!nominationFileIds.length) return { items: [] };
+
+    const files = await this.transparences.internalFindNominationFilesByIds({ nominationFileIds });
+    const sorted = await this.transparences.internalSortNominationFiles({ nominationFileIds });
+    return { items: sorted.map((id) => ({ id, number: files.get(id)?.number ?? null })) };
   }
 }

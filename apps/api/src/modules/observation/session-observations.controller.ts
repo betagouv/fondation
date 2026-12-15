@@ -28,7 +28,9 @@ import {
 } from './infrastructure/dtos/observation.dto';
 import {
   CountedSessionObservationsDto,
+  ListedObservedNominationFilesDto,
   ListedSessionObservationsDto,
+  ListObservedNominationFilesQueryDto,
   ListSessionObservationsQueryDto,
 } from './infrastructure/dtos/session-observation.dto';
 import { ObservationsFilter } from './infrastructure/observation.filter';
@@ -87,6 +89,16 @@ export class SessionObservationsController {
       magistratId: query.magistratId,
       excludeObservationId: query.excludeObservationId,
     });
+  }
+
+  @Get('/observed-nomination-files')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedObservedNominationFilesDto })
+  listObservedNominationFiles(
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @Query(ZodValidationPipe) query: ListObservedNominationFilesQueryDto,
+  ): Promise<ListedObservedNominationFilesDto> {
+    return this.observations.listObservedNominationFiles({ magistratId: query.magistratId, sessionId });
   }
 
   @Post()

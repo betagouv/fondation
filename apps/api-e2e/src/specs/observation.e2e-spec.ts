@@ -737,6 +737,48 @@ test.describe('Observation', () => {
     expect(data.observations).toEqual([]);
   });
 
+  test('should list the propositions an observant already observed in a session', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    // the same LOLFI id makes Daubenton one observant in both sessions
+    const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+    const fourcroy = { ...SESSION.candidates[0]!, firstName: 'ANTOINE', lastName: 'FOURCROY' };
+    const session = await sessions.createOne({ ...SESSION, candidates: [SESSION.candidates[0]!, daubenton, fourcroy] });
+    const other = await sessions.createOne({ ...SESSION, candidates: [SESSION.candidates[0]!, daubenton] });
+    const [corvisartFile, daubentonFile, fourcroyFile] = session.files;
+    const observant = daubentonFile!.magistratId;
+    const observe = (file: { id: string }, sessionId: string, magistratId: string) =>
+      agent.observations.createObservation({
+        body: { form: observationForm({ dateReception: '2026-05-01', magistratId }) },
+        path: { nominationFileId: file.id, sessionId },
+        throwOnError: true,
+      });
+    await observe(fourcroyFile!, session.id, observant);
+    await observe(corvisartFile!, session.id, observant);
+    await observe(daubentonFile!, session.id, corvisartFile!.magistratId);
+    await observe(other.files[0]!, other.id, observant);
+
+    const { data } = await agent.observations.listObservedNominationFiles({
+      path: { sessionId: session.id },
+      query: { magistratId: observant },
+      throwOnError: true,
+    });
+
+    const { data: files } = await agent.sessions.listNominationFiles({
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+    const numberOf = (id: string) => files.items.find((file) => file.id === id)?.content.numeroDeDossier;
+    // by file number, whatever the order the observations came in
+    expect(data.items).toStrictEqual(
+      [corvisartFile!, fourcroyFile!]
+        .map(({ id }) => ({ id, number: numberOf(id) }))
+        .toSorted((a, b) => a.number! - b.number!),
+    );
+  });
+
   test('should add one observation with its files to several propositions', async ({ agent, expect, sessions }) => {
     const { observant, session } = await sessionWithOwnObservant(sessions);
     const [earlier, first, second] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
