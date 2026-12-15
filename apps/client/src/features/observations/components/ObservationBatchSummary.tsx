@@ -1,5 +1,5 @@
 import Alert from '@codegouvfr/react-dsfr/Alert';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 
 import type { ActivePropositions } from '../context/ObservationsModalContext';
 import type { ListedObservedNominationFilesDto } from '@api/types';
@@ -27,9 +27,6 @@ export function ObservationBatchSummary(props: {
   observed: readonly ObservedProposition[];
   remaining: readonly Proposition[];
 }) {
-  const { formatList } = useIntl();
-  const observedLabels = props.observed.map(({ name, number }) => (number === null ? name : `n° ${number}`));
-
   return (
     <div className="flex flex-col gap-4">
       {props.remaining.length > 0 && (
@@ -56,22 +53,34 @@ export function ObservationBatchSummary(props: {
           <Alert
             description={
               props.remaining.length > 0 ? (
-                <FormattedMessage
-                  defaultMessage={`{count, plural,
-                    one {{observant} a déjà une observation sur {propositions} : cette proposition est retirée de la liste.}
-                    other {{observant} a déjà une observation sur {propositions} : ces propositions sont retirées de la liste.}}`}
-                  values={{
-                    count: props.observed.length,
-                    observant: props.observant.name,
-                    propositions: formatList(observedLabels),
-                  }}
-                />
+                <>
+                  <FormattedMessage
+                    defaultMessage={`{count, plural,
+                      one {Ce magistrat a déjà une observation sur la proposition suivante :}
+                      other {Ce magistrat a déjà une observation sur les propositions suivantes :}}`}
+                    tagName="p"
+                    values={{ count: props.observed.length }}
+                  />
+                  {/* a proposition without a number goes by its proposed magistrat, in a list rather than a sentence */}
+                  <ul className="fr-mb-0">
+                    {props.observed.map(({ id, name, number }) => (
+                      <li key={id}>{number === null ? name : `n° ${number}`}</li>
+                    ))}
+                  </ul>
+                  <FormattedMessage
+                    defaultMessage={`{count, plural,
+                      one {L'observation sera ajoutée à l'autre.}
+                      other {L'observation sera ajoutée aux autres.}}`}
+                    tagName="p"
+                    values={{ count: props.remaining.length }}
+                  />
+                </>
               ) : (
                 <FormattedMessage
                   defaultMessage={`{count, plural,
-                    one {{observant} a déjà une observation sur la proposition sélectionnée.}
-                    other {{observant} a déjà une observation sur toutes les propositions sélectionnées.}}`}
-                  values={{ count: props.observed.length, observant: props.observant.name }}
+                    one {Ce magistrat a déjà une observation sur la proposition sélectionnée.}
+                    other {Ce magistrat a déjà une observation sur toutes les propositions sélectionnées.}}`}
+                  values={{ count: props.observed.length }}
                 />
               )
             }

@@ -772,9 +772,17 @@ describe('NominationFilesBulkActions observation', () => {
       magistratId: 'magistrat-1',
       sessionId: 'session-1',
     });
-    expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
-      'MARTIN Léa a déjà une observation sur n° 12 et WEIL Simone : ces propositions sont retirées de la liste.',
-    );
+    const status = within(observationDialog()).getByRole('status');
+    expect(
+      within(status).getByText('Ce magistrat a déjà une observation sur les propositions suivantes :'),
+    ).toBeVisible();
+    // a proposition without a number goes by its proposed magistrat
+    expect(
+      within(status)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['n° 12', 'WEIL Simone']);
+    expect(within(status).getByText("L'observation sera ajoutée à l'autre.")).toBeVisible();
     expect(
       within(observationDialog()).getByText('Cette observation sera ajoutée à la proposition suivante :'),
     ).toBeVisible();
@@ -799,7 +807,7 @@ describe('NominationFilesBulkActions observation', () => {
     await user.type(within(observationDialog()).getByLabelText(/Date de réception/), '2026-01-02');
 
     expect(within(observationDialog()).getByRole('status')).toHaveTextContent(
-      'MARTIN Léa a déjà une observation sur toutes les propositions sélectionnées.',
+      'Ce magistrat a déjà une observation sur toutes les propositions sélectionnées.',
     );
     expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
   });
