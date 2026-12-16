@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -15,10 +15,11 @@ import { makeSessionNominationFile } from '@/test-utils/factories/session-nomina
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import { getGdsReportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundNominationFileMembersReportDto } from '@api/types';
+import type { FoundNominationFileMembersReportDto, FoundPriorFollowUpsDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 import { memberKeys, type ListMembersOptions } from '@queries/members.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
+import { observationKeys } from '@queries/observations.queries';
 import { reportKeys } from '@queries/reports.queries';
 
 import { Header } from './Header';
@@ -36,6 +37,7 @@ function renderHeader(options: {
   isSg?: boolean;
   myReport?: FoundNominationFileMembersReportDto['report'];
   nominationFile: SessionNominationFile;
+  priorFollowUps?: FoundPriorFollowUpsDto['followUps'];
 }) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
@@ -55,6 +57,10 @@ function renderHeader(options: {
   client.setQueryData(
     reportKeys.myReport({ nominationFileId: options.nominationFile.id }),
     options.myReport ?? null,
+  );
+  client.setQueryData(
+    observationKeys.priorFollowUps({ nominationFileId: options.nominationFile.id, sessionId: SESSION_ID }),
+    options.priorFollowUps ?? [],
   );
 
   return render(
@@ -392,6 +398,36 @@ describe('Header missing second reporter', () => {
   });
 });
 
+describe('Header prior follow-ups', () => {
+  it('shows the follow-ups given to the latest observations of the magistrat, in the served order', () => {
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: ['REFERENCE', 'ALERT', 'INTERESTING'],
+    });
+
+    const followUps = screen.getByRole('list', { name: 'Suite donnée à ses dernières observations' });
+    expect(
+      within(followUps)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Recommandation', 'Signalement', "Digne d'intérêt"]);
+  });
+
+  it('keeps the follow-ups out of the name of the magistrat heading', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: ['ALERT'] });
+
+    expect(screen.getByRole('heading')).toHaveAccessibleName('Camille DURANDVers LOLFI');
+  });
+
+  it('shows nothing when the latest observations got no follow-up', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: [] });
+
+    expect(
+      screen.queryByRole('list', { name: 'Suite donnée à ses dernières observations' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe('Header accessibility', () => {
   it('passes basic accessibility checks', async () => {
     const { container } = renderHeader({
@@ -400,6 +436,7 @@ describe('Header accessibility', () => {
         recusedMembers: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
+      priorFollowUps: ['REFERENCE', 'ALERT'],
     });
 
     expect(await axe(container)).toHaveNoViolations();
