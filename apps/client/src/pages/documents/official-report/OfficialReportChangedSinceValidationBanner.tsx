@@ -37,7 +37,8 @@ export function OfficialReportChangedSinceValidationBanner(props: { changes: rea
 
   return (
     <AlertBanner
-      className="flex-col px-4 py-3"
+      align="center"
+      className="flex-col px-4 py-3 text-center"
       message={
         <span className="font-medium">
           <FormattedMessage defaultMessage="Depuis sa dernière validation, ce PV n'a pas suivi ces changements :" />
