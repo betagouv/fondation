@@ -27,6 +27,7 @@ import type {
 } from '@api/types';
 
 import { agendaKeys, officialReportKeys, presentationPlanKeys } from './agenda.queries';
+import { observationKeys } from './observations.queries';
 
 type NonNullableKey<Parts extends unknown[], Rest extends unknown[] = []> = Parts extends never[]
   ? Rest
@@ -711,6 +712,7 @@ export function useDefineNominationFileOutcomeMutation(input: {
           agendaKeys.findSessionDocs(input.sessionId),
           agendaKeys.findAgendaNominationFiles({ sessionId: input.sessionId }),
           officialReportKeys.all(),
+          observationKeys.allPriorFollowUps(),
         ),
       }),
   });
@@ -740,6 +742,7 @@ export function useDefineNominationFilesOutcomeMutation(input: { sessionId: stri
           agendaKeys.findSessionDocs(input.sessionId),
           agendaKeys.findAgendaNominationFiles({ sessionId: input.sessionId }),
           officialReportKeys.all(),
+          observationKeys.allPriorFollowUps(),
           ...items.flatMap(({ nominationFileId }) => [
             sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId: input.sessionId }),
             sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId: input.sessionId }),

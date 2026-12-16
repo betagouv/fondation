@@ -392,6 +392,7 @@ export function useDeleteObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
         queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
         }),
@@ -464,6 +465,7 @@ export function useUpdateObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
         queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
         }),
