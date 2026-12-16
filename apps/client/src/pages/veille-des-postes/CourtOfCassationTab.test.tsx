@@ -63,9 +63,12 @@ function renderTab(path: string) {
 }
 
 describe('CourtOfCassationTab', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
 
-  it('leads to the pool of the position of its tab with its count', async () => {
+  function holders() {
     vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
       data: {
         alerts: [],
@@ -80,11 +83,28 @@ describe('CourtOfCassationTab', () => {
         totalCount: 0,
       } satisfies ListedCourtOfCassationHoldersDto,
     } as never);
+  }
+
+  it('leads to the pool of the position of its tab with its count', async () => {
+    holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
-    expect(await screen.findByRole('link', { name: 'Candidatures en cours (12)' })).toHaveAttribute(
+    expect(await screen.findByText('12 candidatures en cours')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveClass('bg-(--background-alt-grey)!');
+    expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
+  });
+
+  it('keeps the tab merged into the header of the table while the calls for applications are not in production', async () => {
+    vi.stubEnv('VITE_DEPLOY_ENV', 'production');
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(
+      'bg-(--background-contrast-grey)!',
+    );
+    expect(screen.queryByText(/candidature/i)).not.toBeInTheDocument();
   });
 });

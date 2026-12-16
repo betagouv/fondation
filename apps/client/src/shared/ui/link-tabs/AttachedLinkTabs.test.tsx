@@ -21,6 +21,20 @@ describe('AttachedLinkTabs', () => {
 
     expect(container.style.getPropertyValue('--fondation-attached-tabs-height')).toBe('');
   });
+
+  it('keeps their banner with them on scroll', () => {
+    render(
+      <BrowserRouter>
+        <AttachedLinkTabs ariaLabel="Postes" banner={<p>12 candidatures en cours</p>}>
+          <AttachedLinkTab label="Conseillers" to="/conseillers" />
+        </AttachedLinkTabs>
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByText('12 candidatures en cours').closest('.sticky')).toBe(
+      screen.getByRole('navigation', { name: 'Postes' }).closest('.sticky'),
+    );
+  });
 });
 
 describe('AttachedLinkTab', () => {

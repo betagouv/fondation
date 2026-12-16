@@ -180,7 +180,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne "Alerte / statut" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Le bouton "Candidatures en cours" mène aux candidatures en cours pour le poste du sous-onglet, tous appels confondus.',
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste, quel que soit leur appel, et mène à leur liste.",
       },
     },
     layout: 'fullscreen',

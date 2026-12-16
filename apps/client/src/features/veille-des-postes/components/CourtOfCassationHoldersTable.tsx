@@ -130,7 +130,7 @@ export function CourtOfCassationHoldersTable(props: {
   filtersSlot: HTMLDivElement | null;
   onSidePanelToggle: (open: boolean) => void;
   position: CourtOfCassationPosition;
-  /** the tabs of the positions and what goes above them: the tabs count under the search and the filters of the table */
+  /** what goes between the filters and the table: the tabs of the positions count under the search and the filters */
   positionHeader: (positions: CourtOfCassationPositionCount[]) => ReactNode;
   titleSlot: HTMLSpanElement | null;
 }) {
