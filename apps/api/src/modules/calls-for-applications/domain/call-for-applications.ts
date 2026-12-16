@@ -478,7 +478,7 @@ export function canChangeType(call: Reach): boolean {
   return !reachedCandidates(call);
 }
 
-export const TYPE_KEPT = "Le type d'un appel publié ou qui a reçu une candidature ne peut plus être changé.";
+export const TYPE_KEPT = "Le type d'un appel publié ne peut plus être changé.";
 
 /** the reason shown beside the disabled type (null when it may still change) */
 export function typeChangeRefusalOf(call: Reach): string | null {
