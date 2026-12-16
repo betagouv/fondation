@@ -123,6 +123,19 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual(['ALERT']);
   });
 
+  it('keeps the follow-ups despite a proposition in the other session published the same day', () => {
+    const siege = session('march-siege', '2026-03-02');
+    const dayBefore = march.date.plusDays(-1).toDate();
+
+    const followUps = priorFollowUps({
+      observations: [observation('ALERT', march, dayBefore), observation('REFERENCE', siege, dayBefore)],
+      propositions: [{ outcome: 'VALIDATED', session: siege }],
+      session: june,
+    });
+
+    expect(followUps).toEqual(['REFERENCE', 'ALERT']);
+  });
+
   it('leaves out the propositions from the session of the dossier on, its own included', () => {
     const september = session('september', '2026-09-01');
 
