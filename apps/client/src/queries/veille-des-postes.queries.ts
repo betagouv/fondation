@@ -43,6 +43,8 @@ type CourtOfAppealFirstPresidentsList = {
 export type CourtOfCassationHolder = ListedCourtOfCassationHoldersDto['items'][number];
 export type CourtOfCassationPosition = CourtOfCassationPositionCount['id'];
 export type CourtOfCassationPositionCount = ListedCourtOfCassationHoldersDto['positions'][number];
+export type CourtOfCassationPool = CourtOfCassationPositionCount['pools'][number];
+export type CourtOfCassationChamber = NonNullable<CourtOfCassationPool['chamber']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
 export type AlertDeadlineCount = ListedCourtOfCassationHoldersDto['deadlines'][number];
 export type HolderAlert = CourtOfCassationHolder['alerts'][number];
@@ -98,13 +100,15 @@ export type CourtPoolFilters = {
   search: string;
   sorting: CourtPoolSorting;
 };
-/** the head of a court by its code or a position of the Cour de cassation */
-export type PoolPost = { courtId: string } | { position: CourtOfCassationPosition };
+/** the head of a court by its code or a post of the Cour de cassation */
+export type PoolPost =
+  | { courtId: string }
+  | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition };
 type CourtPool = CourtPoolFilters & { post: PoolPost };
 
 /** the id the API gives the post of a pool */
 export function poolPostIdOf(post: PoolPost): string {
-  return 'courtId' in post ? post.courtId : post.position;
+  return 'courtId' in post ? post.courtId : (post.chamber ?? post.position);
 }
 export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
 export const COURT_POOL_PAGE_SIZE = 20;
@@ -466,7 +470,7 @@ export function useCourtPoolQuery(props: CourtPool) {
             })
           : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
               path: { position: props.post.position },
-              query,
+              query: { ...query, chamber: props.post.chamber ?? undefined },
               throwOnError: true,
             });
       return data;

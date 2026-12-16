@@ -28,17 +28,17 @@ export function CourtOfCassationTab() {
       onSidePanelToggle={onSidePanelToggle}
       position={position}
       positionHeader={(positions) => {
-        const applicationCount = areCallsForApplicationsReleased()
-          ? positions.find(({ id }) => id === position)?.applicationCount
+        const pools = areCallsForApplicationsReleased()
+          ? positions.find(({ id }) => id === position)?.pools
           : undefined;
         return (
           <AttachedLinkTabs
             ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}
             banner={
-              applicationCount === undefined ? undefined : (
+              pools && (
                 <CourtOfCassationPoolBanner
-                  applicationCount={applicationCount}
-                  poolPath={courtOfCassationPoolPath(position)}
+                  poolPathOf={(chamber) => courtOfCassationPoolPath(position, chamber)}
+                  pools={pools}
                 />
               )
             }

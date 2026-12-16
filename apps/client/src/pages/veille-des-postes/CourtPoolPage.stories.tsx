@@ -6,7 +6,11 @@ import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
 
-import { CourtOfAppealPoolPage, CourtOfCassationPoolPage } from './CourtPoolPage';
+import {
+  CourtOfAppealPoolPage,
+  CourtOfCassationChamberPoolPage,
+  CourtOfCassationPoolPage,
+} from './CourtPoolPage';
 
 type PoolApplication = ListedPoolApplicationsDto['items'][number];
 
@@ -33,7 +37,7 @@ const NAMES = [
   'ROSSI Marc',
 ];
 
-const CHAMBERS = ['Président de la chambre sociale', 'Président de la chambre criminelle'];
+const COUNSELLOR_POSTS = ['Conseiller', 'Conseiller (profilé) – chargé de mission'];
 
 /** a magistrat answering both calls applies twice */
 function poolOf(applicationCount: number, post: StoryArgs['post']): PoolApplication[] {
@@ -51,33 +55,48 @@ function poolOf(applicationCount: number, post: StoryArgs['post']): PoolApplicat
         : { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: index % 5 === 1 ? { day: 12, month: 12, year: 2026 } : null,
     submittedOn: { day: 11 - (index % 10), month: 12, year: 2026 },
-    targetPosition: post === 'CHAMBER_PRESIDENT' ? { label: CHAMBERS[index % 2]! } : null,
+    targetPosition: post === 'COUNSELLOR' ? { label: COUNSELLOR_POSTS[index % 2]! } : null,
   }));
 }
 
 type StoryArgs = {
   applicationCount: 0 | 3 | 45;
   found: boolean;
-  post: 'CHAMBER_PRESIDENT' | 'COURT_OF_APPEAL';
+  post: 'COUNSELLOR' | 'COURT_OF_APPEAL' | 'SOCIAL_CHAMBER';
 };
 
 /** what the API answers for poolOf: the fourth of each seven unverified */
 const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['applicationCount'], number>;
 
 function CourtPoolPageStory(props: StoryArgs) {
-  return props.post === 'CHAMBER_PRESIDENT' ? (
-    // a control changed loads the pool again rather than keeping the one already loaded
-    <PageStory
-      key={JSON.stringify(props)}
-      location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
-        position: 'presidents-de-chambre',
-      })}
-      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
-      view="sg"
-    >
-      <CourtOfCassationPoolPage />
-    </PageStory>
-  ) : (
+  // a control changed loads the pool again rather than keeping the one already loaded
+  if (props.post === 'COUNSELLOR')
+    return (
+      <PageStory
+        key={JSON.stringify(props)}
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+          position: 'conseillers',
+        })}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
+        view="sg"
+      >
+        <CourtOfCassationPoolPage />
+      </PageStory>
+    );
+  if (props.post === 'SOCIAL_CHAMBER')
+    return (
+      <PageStory
+        key={JSON.stringify(props)}
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+          chamber: 'chambre-sociale',
+        })}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
+        view="sg"
+      >
+        <CourtOfCassationChamberPoolPage />
+      </PageStory>
+    );
+  return (
     <PageStory
       key={JSON.stringify(props)}
       location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL, {
@@ -107,8 +126,8 @@ const meta = {
     post: {
       control: 'inline-radio',
       description:
-        'Le premier président d\'une cour d\'appel ou un poste de la Cour de cassation. Pour la Cour de cassation la colonne "Poste visé" et le panneau donnent le poste précis que vise chaque candidature.',
-      options: ['COURT_OF_APPEAL', 'CHAMBER_PRESIDENT'],
+        'Le premier président d\'une cour d\'appel, les conseillers de la Cour de cassation ou la présidence de sa chambre sociale. Pour les conseillers la colonne "Poste visé" et le panneau donnent le poste précis que vise chaque candidature. Une chambre a son propre vivier, sans cette colonne.',
+      options: ['COURT_OF_APPEAL', 'COUNSELLOR', 'SOCIAL_CHAMBER'],
     },
   },
   beforeEach: ({ args, msw }) => {
@@ -132,10 +151,14 @@ const meta = {
             { count: unverified, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
           ],
           nextPageIndex: page * limit < pool.length ? page + 1 : undefined,
-          post:
-            args.post === 'CHAMBER_PRESIDENT'
-              ? { id: 'CHAMBER_PRESIDENT', label: 'Présidents de chambre de la Cour de cassation' }
-              : { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
+          post: {
+            COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+            COURT_OF_APPEAL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
+            SOCIAL_CHAMBER: {
+              id: 'SOCIAL',
+              label: 'Président de la chambre sociale de la Cour de cassation',
+            },
+          }[args.post],
           totalCount: pool.length,
         });
       }),
@@ -181,7 +204,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet.",
+          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. \"Voir la candidature\" ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste ou d'une chambre de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet.",
       },
     },
     layout: 'fullscreen',

@@ -1,11 +1,18 @@
 import type { DateOnly } from '../../../utils/date-only';
 import {
   COURT_OF_CASSATION_POSITION_HOLDERS,
+  COURT_OF_CASSATION_POSITIONS,
   type CourtOfCassationPosition,
 } from '../../shared/court-of-cassation-position.enum';
 
 import type { ApplicationStatus } from './application';
+import {
+  COURT_OF_CASSATION_CHAMBERS,
+  type CourtOfCassationChamber,
+  courtOfCassationChamberOf,
+} from './court-of-cassation-chamber';
 import { stateOf } from './listed-application';
+import { headsChamber, postTitleOf } from './target-position';
 
 type PoolApplication = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
@@ -29,7 +36,42 @@ export function pooled<Application extends PoolApplication>(
   );
 }
 
-/** « Conseillers de la Cour de cassation »: the pool of a position named like its tab in the veille des postes */
-export function positionPoolLabelOf(position: CourtOfCassationPosition): string {
-  return `${COURT_OF_CASSATION_POSITION_HOLDERS[position]} de la Cour de cassation`;
+export type CourtOfCassationPoolPost = {
+  chamber: CourtOfCassationChamber | null;
+  position: CourtOfCassationPosition;
+};
+
+/** the chamber presidents have one pool per chamber and the other positions one pool each */
+export function hasPool(post: CourtOfCassationPoolPost): boolean {
+  return headsChamber(post.position) === (post.chamber !== null);
+}
+
+/**
+ * "Conseillers de la Cour de cassation" for a position named like its tab in the veille des postes or
+ * "Président de la chambre sociale de la Cour de cassation" for a chamber
+ */
+export function positionPoolLabelOf(post: CourtOfCassationPoolPost): string {
+  return post.chamber
+    ? `${postTitleOf(post)} de la Cour de cassation`
+    : `${COURT_OF_CASSATION_POSITION_HOLDERS[post.position]} de la Cour de cassation`;
+}
+
+export type CourtOfCassationPool = {
+  applicationCount: number;
+  chamber: { id: CourtOfCassationChamber; label: string } | null;
+};
+
+export function courtOfCassationPoolsOf(
+  pool: readonly CourtOfCassationPoolPost[],
+): Map<CourtOfCassationPosition, CourtOfCassationPool[]> {
+  return new Map(
+    COURT_OF_CASSATION_POSITIONS.map((position) => [
+      position,
+      (headsChamber(position) ? COURT_OF_CASSATION_CHAMBERS : [null]).map((chamber) => ({
+        applicationCount: pool.filter((post) => post.position === position && post.chamber === chamber)
+          .length,
+        chamber: chamber && courtOfCassationChamberOf(chamber),
+      })),
+    ]),
+  );
 }

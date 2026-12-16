@@ -14,7 +14,11 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
 
-import { CourtOfAppealPoolPage, CourtOfCassationPoolPage } from './CourtPoolPage';
+import {
+  CourtOfAppealPoolPage,
+  CourtOfCassationChamberPoolPage,
+  CourtOfCassationPoolPage,
+} from './CourtPoolPage';
 
 class NoopObserver {
   disconnect() {}
@@ -29,6 +33,8 @@ const CALL: FoundApplicationDto['call'] = {
   label: 'Appel à candidatures général',
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
+
+const PROFILED_COUNSELLOR = { label: 'Conseiller (profilé) – chargé de mission' };
 
 const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   call: CALL,
@@ -99,6 +105,10 @@ function renderPage(
                   element={<CourtOfCassationPoolPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
                 />
+                <Route
+                  element={<CourtOfCassationChamberPoolPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
+                />
                 <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
               </Routes>
             </ErrorBoundary>
@@ -160,59 +170,90 @@ describe('CourtPoolPage', () => {
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
+        items: [{ ...GAUTHIER, targetPosition: PROFILED_COUNSELLOR }],
+        magistratStatuses: [],
+        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Candidatures en cours - Conseillers de la Cour de cassation(1)',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Poste visé' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: PROFILED_COUNSELLOR.label })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers',
+    );
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { position: 'COUNSELLOR' },
+        query: expect.objectContaining({ chamber: undefined }),
+      }),
+    );
+  });
+
+  it('lists the pool of a chamber of the Cour de cassation without repeating the post of its rows', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 1,
+        currentPageIndex: 1,
         items: [{ ...GAUTHIER, targetPosition: { label: 'Président de la chambre sociale' } }],
         magistratStatuses: [],
-        post: { id: 'CHAMBER_PRESIDENT', label: 'Présidents de chambre de la Cour de cassation' },
+        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedPoolApplicationsDto,
     } as never);
     renderPage(
       '',
-      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/vivier',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
     );
 
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Candidatures en cours - Présidents de chambre de la Cour de cassation(1)',
+        name: 'Candidatures en cours - Président de la chambre sociale de la Cour de cassation(1)',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Poste visé' })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: 'Président de la chambre sociale' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Poste visé' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
     );
     expect(list).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ path: { position: 'CHAMBER_PRESIDENT' } }),
+      expect.objectContaining({
+        path: { position: 'CHAMBER_PRESIDENT' },
+        query: expect.objectContaining({ chamber: 'SOCIAL' }),
+      }),
     );
   });
 
   it('names in the panel the post an application of the Cour de cassation targets', async () => {
-    const chamber = { label: 'Président de la chambre sociale' };
     vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
-        items: [{ ...GAUTHIER, targetPosition: chamber }],
+        items: [{ ...GAUTHIER, targetPosition: PROFILED_COUNSELLOR }],
         magistratStatuses: [],
-        post: { id: 'CHAMBER_PRESIDENT', label: 'Présidents de chambre de la Cour de cassation' },
+        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedPoolApplicationsDto,
     } as never);
     vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
-      data: { ...application(), targetPosition: chamber },
+      data: { ...application(), targetPosition: PROFILED_COUNSELLOR },
     } as never);
-    renderPage(
-      '',
-      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/vivier',
-    );
+    renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
 
     await userEvent.click(await screen.findByRole('button', { name: /GAUTHIER Isabelle/ }));
 
     const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
     expect(within(panel).getByRole('region', { name: 'Appel à candidatures' })).toHaveTextContent(
-      'Poste visé : Président de la chambre sociale',
+      `Poste visé : ${PROFILED_COUNSELLOR.label}`,
     );
     expect(screen.queryByRole('columnheader', { name: 'Poste visé' })).not.toBeInTheDocument();
   });
@@ -220,6 +261,17 @@ describe('CourtPoolPage', () => {
   it('says an unknown position of the Cour de cassation has no pool', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/greffiers/vivier');
+
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('says an unknown chamber of the Cour de cassation has no pool', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+    renderPage(
+      '',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-du-conseil/vivier',
+    );
 
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
     expect(list).not.toHaveBeenCalled();

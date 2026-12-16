@@ -26,6 +26,7 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import type { CourtOfCassationPool } from './domain/pool';
 import type { RequestedTargetPosition } from './domain/target-position';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
@@ -133,11 +134,11 @@ export class CallsForApplicationsService {
     return this.courtApplications.countsByCourt(query);
   }
 
-  /** @internal the applications the veille des postes counts for each position of the Cour de cassation */
-  internalCountCourtOfCassationApplications(query: {
+  /** @internal the pools the veille des postes counts for each position of the Cour de cassation */
+  internalCourtOfCassationPools(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, number>> {
-    return this.courtApplications.countsByCourtOfCassationPosition(query);
+  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
+    return this.courtApplications.courtOfCassationPools(query);
   }
 
   /** @internal the pool the veille des postes shows for the head of a court or a position of the Cour de cassation */

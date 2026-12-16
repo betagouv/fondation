@@ -2931,10 +2931,16 @@ export type ListedCourtOfCassationHoldersDto = {
         label: string;
     }>;
     positions: Array<{
-        applicationCount: number;
         count: number;
         id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         label: string;
+        pools: Array<{
+            applicationCount: number;
+            chamber: {
+                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                label: string;
+            } | null;
+        }>;
     }>;
 };
 
@@ -7731,6 +7737,7 @@ export type ListCourtOfCassationPoolApplicationsData = {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
         /**
          * 'true' sorts from the highest value
          */

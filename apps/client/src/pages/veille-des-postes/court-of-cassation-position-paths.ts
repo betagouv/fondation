@@ -1,7 +1,7 @@
 import { generatePath } from 'react-router';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
+import type { CourtOfCassationChamber, CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
 
 const SLUGS: Record<CourtOfCassationPosition, string> = {
   AUDITOR_FIRST_GRADE: 'auditeurs-1er-grade',
@@ -20,10 +20,32 @@ export function courtOfCassationPositionPath(position: CourtOfCassationPosition)
   });
 }
 
-export function courtOfCassationPoolPath(position: CourtOfCassationPosition): string {
-  return generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
-    position: SLUGS[position],
-  });
+const CHAMBER_SLUGS: Record<CourtOfCassationChamber, string> = {
+  COMMERCIAL: 'chambre-commerciale',
+  CRIMINAL: 'chambre-criminelle',
+  FIRST_CIVIL: 'premiere-chambre-civile',
+  SECOND_CIVIL: 'deuxieme-chambre-civile',
+  SOCIAL: 'chambre-sociale',
+  THIRD_CIVIL: 'troisieme-chambre-civile',
+};
+
+export function courtOfCassationPoolPath(
+  position: CourtOfCassationPosition,
+  chamber: CourtOfCassationChamber | null,
+): string {
+  return chamber
+    ? generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+        chamber: CHAMBER_SLUGS[chamber],
+      })
+    : generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+        position: SLUGS[position],
+      });
+}
+
+export function courtOfCassationChamberOf(slug: string | undefined): CourtOfCassationChamber | undefined {
+  return (Object.keys(CHAMBER_SLUGS) as CourtOfCassationChamber[]).find(
+    (chamber) => CHAMBER_SLUGS[chamber] === slug,
+  );
 }
 
 export function courtOfCassationPositionOf(slug: string | undefined): CourtOfCassationPosition | undefined {

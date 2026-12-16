@@ -19,6 +19,7 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
 import {
+  ListCourtOfCassationPoolApplicationsDto,
   ListedPoolApplicationsDto,
   ListPoolApplicationsDto,
 } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
@@ -170,10 +171,11 @@ export class VeilleDesPostesController {
       new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
     position: CourtOfCassationPosition,
-    @Query() query: ListPoolApplicationsDto,
+    @Query() query: ListCourtOfCassationPoolApplicationsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedPoolApplicationsDto> {
     return this.veilleDesPostes.listCourtOfCassationPoolApplications({
+      chamber: query.chamber ?? null,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
       position,

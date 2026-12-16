@@ -98,6 +98,9 @@ describe('AppHeader', () => {
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL, { courtId: 'CA  REIMS' }),
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL, { courtId: 'TJ  REIMS' }),
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, { position: 'conseillers' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+      chamber: 'chambre-sociale',
+    }),
   ])('highlights Veille des postes on the pool page %s', (pathname) => {
     renderHeader(pathname);
 

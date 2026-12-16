@@ -15,6 +15,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { poolPostIdOf, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
 
 import {
+  courtOfCassationChamberOf,
   courtOfCassationPositionOf,
   courtOfCassationPositionPath,
 } from './court-of-cassation-position-paths';
@@ -142,11 +143,23 @@ export function CourtOfCassationPoolPage() {
 
   return (
     <CourtPoolPage
-      post={{ position }}
+      post={{ chamber: null, position }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
         to: courtOfCassationPositionPath(position),
       }}
     />
   );
+}
+
+export function CourtOfCassationChamberPoolPage() {
+  const { formatMessage } = useIntl();
+  const chamber = courtOfCassationChamberOf(useParams().chamber);
+  const veilleTab = {
+    label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
+    to: courtOfCassationPositionPath('CHAMBER_PRESIDENT'),
+  };
+  if (!chamber) return <CourtPoolNotFound veilleTab={veilleTab.to} />;
+
+  return <CourtPoolPage post={{ chamber, position: 'CHAMBER_PRESIDENT' }} veilleTab={veilleTab} />;
 }

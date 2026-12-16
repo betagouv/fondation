@@ -96,8 +96,17 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
   })).toSorted((a, b) => a.magistrat.name.localeCompare(b.magistrat.name)),
 );
 
-/** by rank: none for the first president to show a position without application */
-const APPLICATION_COUNTS = [0, 3, 12, 5, 2, 1];
+/** by rank: none for the first president to show a position without application and by chamber for their presidents */
+const APPLICATION_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
+
+const CHAMBERS = [
+  { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+  { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
+  { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
+  { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
+  { id: 'SOCIAL', label: 'Chambre sociale' },
+  { id: 'CRIMINAL', label: 'Chambre criminelle' },
+] as const;
 
 const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', ({ request }) => {
   const params = new URL(request.url).searchParams;
@@ -117,8 +126,11 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
     positions: POSITIONS.map((position, rank) => ({
       ...position,
-      applicationCount: APPLICATION_COUNTS[rank]!,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
+      pools: APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
+        applicationCount,
+        chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
+      })),
     })),
     totalCount: searched.length,
   });
@@ -180,7 +192,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste, quel que soit leur appel, et mène à leur liste.",
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste, quel que soit leur appel, et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier.",
       },
     },
     layout: 'fullscreen',

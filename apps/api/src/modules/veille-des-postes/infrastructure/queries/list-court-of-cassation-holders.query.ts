@@ -7,6 +7,7 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { courtOfCassationPoolSchema } from '../../../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
@@ -133,9 +134,7 @@ export class ListCourtOfCassationHoldersQuery {
           )
         : matching;
 
-    const applicationCounts = await this.callsForApplications.internalCountCourtOfCassationApplications({
-      on: today,
-    });
+    const pools = await this.callsForApplications.internalCourtOfCassationPools({ on: today });
 
     return {
       ...paginate({
@@ -154,8 +153,8 @@ export class ListCourtOfCassationHoldersQuery {
       ...countedStatusAndAlertFacets(counts),
       positions: courtOfCassationPositions().map((position) => ({
         ...position,
-        applicationCount: applicationCounts.get(position.id) ?? 0,
         count: counts.position.get(position.id) ?? 0,
+        pools: pools.get(position.id) ?? [],
       })),
     };
   }
@@ -177,11 +176,11 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
   statusAndAlertFacetsSchema.extend({
     positions: z.array(
       z.object({
-        /** the applications still in the running for the position whatever their call and the filters */
-        applicationCount: z.number().int(),
         count: z.number(),
         id: z.enum(COURT_OF_CASSATION_POSITIONS),
         label: z.string(),
+        /** one per chamber for the chamber presidents: their applications still in the running whatever the filters */
+        pools: z.array(courtOfCassationPoolSchema),
       }),
     ),
   }),

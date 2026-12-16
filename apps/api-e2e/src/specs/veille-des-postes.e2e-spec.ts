@@ -1365,7 +1365,7 @@ test.describe('Veille des postes E2E', () => {
     const target = { id: (await postsOf(callId)).get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
       const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
-      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.applicationCount;
+      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.pools[0]!.applicationCount;
     };
     // other scenarios also apply to the referendary counsellors
     const before = await referendaryCounsellors();
@@ -1376,6 +1376,96 @@ test.describe('Veille des postes E2E', () => {
     await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
 
     expect(await referendaryCounsellors()).toBe(before + 1);
+  });
+
+  test('should list in the pool of a chamber the applications of its president only', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+      ],
+      type: 'CCASS',
+    });
+    const targeted = await postsOf(callId);
+    const [social, criminal]: [string, string] = [crypto.randomUUID(), crypto.randomUUID()];
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    await sendApplication({
+      ...sent,
+      applicationId: social,
+      target: { id: targeted.get('Président de la chambre sociale')!.id },
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: criminal,
+      target: { id: targeted.get('Président de la chambre criminelle')!.id },
+    });
+
+    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'CHAMBER_PRESIDENT' },
+      query: { chamber: 'SOCIAL', limit: 200 },
+      throwOnError: true,
+    });
+
+    expect({ ids: data.items.map(({ id }) => id), post: data.post }).toEqual({
+      ids: expect.arrayContaining([social]),
+      post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+    });
+    expect(data.items.map(({ id }) => id)).not.toContain(criminal);
+  });
+
+  test('should not find one pool for all the chamber presidents', async ({ agent, expect }) => {
+    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'CHAMBER_PRESIDENT' },
+    });
+
+    expect(response?.status).toBe(404);
+  });
+
+  test('should count the applications of each chamber in the tab of the chamber presidents', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'THIRD_CIVIL' })],
+      type: 'CCASS',
+    });
+    const target = { id: (await postsOf(callId)).get('Président de la troisième chambre civile')!.id };
+    const chambers = async () => {
+      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      return data.positions
+        .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
+        .pools.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount] as const);
+    };
+    // other scenarios apply to the chamber presidents too: only the difference counts
+    const before = new Map(await chambers());
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target,
+    });
+
+    expect(await chambers()).toEqual(
+      (['FIRST_CIVIL', 'SECOND_CIVIL', 'THIRD_CIVIL', 'COMMERCIAL', 'SOCIAL', 'CRIMINAL'] as const).map((chamber) => [
+        chamber,
+        before.get(chamber)! + (chamber === 'THIRD_CIVIL' ? 1 : 0),
+      ]),
+    );
   });
 
   test('should count the applications of a judicial court in its row', async ({

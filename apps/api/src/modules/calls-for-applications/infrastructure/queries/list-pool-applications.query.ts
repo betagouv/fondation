@@ -13,9 +13,9 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
 import { isOpenCourtHeadedByCsm } from '../../../shared/court';
-import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 import { APPLICATION_MAGISTRAT_STATUSES, type ApplicationMagistratStatus } from '../../domain/application';
 import { courtLabelOf } from '../../domain/call-for-applications';
+import { COURT_OF_CASSATION_CHAMBERS } from '../../domain/court-of-cassation-chamber';
 import {
   APPLICATION_SORT_FIELDS,
   type ApplicationSorting,
@@ -23,7 +23,7 @@ import {
   magistratStatusOf,
   sortedApplications,
 } from '../../domain/listed-application';
-import { pooled, positionPoolLabelOf } from '../../domain/pool';
+import { type CourtOfCassationPoolPost, hasPool, pooled, positionPoolLabelOf } from '../../domain/pool';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
@@ -36,6 +36,7 @@ import {
   applicationTargetPositionOf,
   applicationTargetPositionSchema,
 } from '../application-target-position';
+import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
 
 @Injectable()
 export class ListPoolApplicationsQuery {
@@ -51,9 +52,7 @@ export class ListPoolApplicationsQuery {
   ): Promise<ListedPoolApplicationsDto> {
     const now = this.clock.now();
     const post =
-      'courtId' in query.post
-        ? await this.court(query.post.courtId, now)
-        : { id: query.post.position, label: positionPoolLabelOf(query.post.position) };
+      'courtId' in query.post ? await this.court(query.post.courtId, now) : courtOfCassationPost(query.post);
 
     const applications = await this.db.tx.application.findMany({
       select: {
@@ -68,7 +67,10 @@ export class ListPoolApplicationsQuery {
         status: true,
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
-      where: 'courtId' in query.post ? { courtId: query.post.courtId } : { position: query.post.position },
+      where:
+        'courtId' in query.post
+          ? { courtId: query.post.courtId }
+          : { position: query.post.position, positionChamber: query.post.chamber },
     });
     const today = DateOnly.fromInstantInParis(now);
     const pool = sortedApplications(
@@ -145,8 +147,14 @@ export class ListPoolApplicationsQuery {
   }
 }
 
-/** the head of a court by its code or a position of the Cour de cassation */
-export type PoolPost = { courtId: string } | { position: CourtOfCassationPosition };
+/** the head of a court by its code or a post of the Cour de cassation */
+export type PoolPost = { courtId: string } | CourtOfCassationPoolPost;
+
+/** a chamber is told apart by its id: the ids of the chambers and of the positions differ */
+function courtOfCassationPost(post: CourtOfCassationPoolPost): { id: string; label: string } {
+  if (!hasPool(post)) throw new NotFoundException();
+  return { id: post.chamber ?? post.position, label: positionPoolLabelOf(post) };
+}
 
 export type PoolQuery = {
   magistratStatuses: readonly ApplicationMagistratStatus[];
@@ -154,12 +162,21 @@ export type PoolQuery = {
   sorting: ApplicationSorting;
 };
 
-export class ListPoolApplicationsDto extends createSortableDto(
-  z.object({
-    magistratStatuses: listOf(z.enum(APPLICATION_MAGISTRAT_STATUSES)),
-    search: z.string().optional(),
-    sortBy: z.enum(APPLICATION_SORT_FIELDS).optional(),
-  }),
+const poolFiltersSchema = z.object({
+  magistratStatuses: listOf(z.enum(APPLICATION_MAGISTRAT_STATUSES)),
+  search: z.string().optional(),
+  sortBy: z.enum(APPLICATION_SORT_FIELDS).optional(),
+});
+
+export class ListPoolApplicationsDto extends createSortableDto(poolFiltersSchema) {}
+
+export const courtOfCassationPoolSchema = z.object({
+  applicationCount: z.number().int(),
+  chamber: courtOfCassationChamberSchema.nullable(),
+});
+
+export class ListCourtOfCassationPoolApplicationsDto extends createSortableDto(
+  poolFiltersSchema.extend({ chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).optional() }),
 ) {}
 
 /** one row per application still in the running: a magistrat who applied to the post in two calls has two */
@@ -180,7 +197,7 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: applicationMagistratStatusSchema }),
     ),
-    /** the head of a court by its code or a position of the Cour de cassation */
+    /** the head of a court by its code or a post of the Cour de cassation */
     post: z.object({ id: z.string(), label: z.string() }),
   }),
 ) {}

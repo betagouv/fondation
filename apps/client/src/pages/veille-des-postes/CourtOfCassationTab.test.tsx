@@ -76,8 +76,27 @@ describe('CourtOfCassationTab', () => {
         deadlines: [],
         items: [],
         positions: [
-          { applicationCount: 3, count: 1, id: 'FIRST_PRESIDENT', label: 'Premier président' },
-          { applicationCount: 12, count: 28, id: 'COUNSELLOR', label: 'Conseillers' },
+          {
+            count: 1,
+            id: 'FIRST_PRESIDENT',
+            label: 'Premier président',
+            pools: [{ applicationCount: 3, chamber: null }],
+          },
+          {
+            count: 6,
+            id: 'CHAMBER_PRESIDENT',
+            label: 'Présidents de chambre',
+            pools: [
+              { applicationCount: 0, chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' } },
+              { applicationCount: 2, chamber: { id: 'SOCIAL', label: 'Chambre sociale' } },
+            ],
+          },
+          {
+            count: 28,
+            id: 'COUNSELLOR',
+            label: 'Conseillers',
+            pools: [{ applicationCount: 12, chamber: null }],
+          },
         ],
         statuses: [],
         totalCount: 0,
@@ -94,6 +113,18 @@ describe('CourtOfCassationTab', () => {
     expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
+    );
+  });
+
+  it('leads to the pool of each chamber from the tab of the chamber presidents', async () => {
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
+
+    const link = await screen.findByRole('link', { name: /^Chambre sociale/ });
+    expect(link).toHaveTextContent('Chambre sociale (2 candidatures)');
+    expect(link).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
     );
   });
 

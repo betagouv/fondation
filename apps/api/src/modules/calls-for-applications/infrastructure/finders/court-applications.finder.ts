@@ -5,7 +5,7 @@ import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
 import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
-import { pooled } from '../../domain/pool';
+import { type CourtOfCassationPool, courtOfCassationPoolsOf, pooled } from '../../domain/pool';
 
 @Injectable()
 export class CourtApplicationsFinder {
@@ -23,13 +23,14 @@ export class CourtApplicationsFinder {
     return counted(Map.groupBy(pool, ({ courtId }) => courtId!));
   }
 
-  /** the applications of the pool of each position of the Cour de cassation: a position without any is left out */
-  async countsByCourtOfCassationPosition(query: {
+  async courtOfCassationPools(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, number>> {
+  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
     const pool = await this.pool({ position: { not: null } }, query.on);
 
-    return counted(Map.groupBy(pool, ({ position }) => position!));
+    return courtOfCassationPoolsOf(
+      pool.map(({ position, positionChamber }) => ({ chamber: positionChamber, position: position! })),
+    );
   }
 
   /**
@@ -42,6 +43,7 @@ export class CourtApplicationsFinder {
         courtId: true,
         magistrat: { select: { nominationDate: true } },
         position: true,
+        positionChamber: true,
         status: true,
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
