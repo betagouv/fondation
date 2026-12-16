@@ -1,6 +1,11 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { applicationStateOf, sortedApplications } from './listed-application';
+import {
+  APPLICATION_STATES,
+  applicationStateOf,
+  listedStatusOf,
+  sortedApplications,
+} from './listed-application';
 
 function applicationOf(id: string, submittedAt: string, lastName = 'MARTIN', firstName = 'Claire') {
   return { id, magistrat: { firstName, lastName }, submittedAt: new Date(submittedAt) };
@@ -78,6 +83,16 @@ describe('sortedApplications', () => {
   });
 });
 
+describe('listedStatusOf', () => {
+  it('names the state alone since the column of the table names the application', () => {
+    expect(APPLICATION_STATES.map(listedStatusOf)).toEqual([
+      { id: 'ACTIVE', label: 'Active' },
+      { id: 'INACTIVE', label: 'Retirée' },
+      { id: 'CLOSED', label: 'Close' },
+    ]);
+  });
+});
+
 describe('applicationStateOf', () => {
   const deposited = {
     changedAt: new Date('2026-12-01T09:00:00Z'),
@@ -102,7 +117,7 @@ describe('applicationStateOf', () => {
     ).toEqual({
       closedOn: null,
       modifiedOn: null,
-      status: { id: 'INACTIVE', label: 'Inactif' },
+      status: { id: 'INACTIVE', label: 'Candidature retirée' },
       withdrawnOn: new DateOnly(2026, 12, 6),
     });
   });
@@ -113,7 +128,7 @@ describe('applicationStateOf', () => {
     expect(applicationStateOf({ ...deposited, changedAt: replacedAt, replacedAt }, null, TODAY)).toEqual({
       closedOn: null,
       modifiedOn: new DateOnly(2026, 12, 2),
-      status: { id: 'ACTIVE', label: 'Actif' },
+      status: { id: 'ACTIVE', label: 'Candidature active' },
       withdrawnOn: null,
     });
   });
@@ -126,7 +141,7 @@ describe('applicationStateOf', () => {
     expect(applicationStateOf(deposited, new DateOnly(2026, 12, 2), TODAY)).toEqual({
       closedOn: new DateOnly(2026, 12, 2),
       modifiedOn: null,
-      status: { id: 'CLOSED', label: 'Clos' },
+      status: { id: 'CLOSED', label: 'Candidature close' },
       withdrawnOn: null,
     });
   });

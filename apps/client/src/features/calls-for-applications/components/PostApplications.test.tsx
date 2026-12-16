@@ -44,7 +44,7 @@ const ACTIVE: Application = {
   magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
-  status: { id: 'ACTIVE', label: 'Actif' },
+  status: { id: 'ACTIVE', label: 'Active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   withdrawnOn: null,
 };
@@ -276,20 +276,20 @@ describe('PostApplications', () => {
     applications([
       {
         ...ACTIVE,
-        status: { id: 'INACTIVE', label: 'Inactif' },
+        status: { id: 'INACTIVE', label: 'Retirée' },
         withdrawnOn: { day: 3, month: 12, year: 2026 },
       },
     ]);
     renderPostApplications();
     const user = userEvent.setup();
 
-    const inactive = (await screen.findByText('Inactif')).closest('[tabindex="0"]');
+    const inactive = (await screen.findByText('Retirée')).closest('[tabindex="0"]');
     // the link to the magistrat comes first in the row
     await user.tab();
     await user.tab();
 
     expect(inactive).toHaveFocus();
-    expect(inactive).toHaveAccessibleDescription('Candidature désactivée le 03/12/2026');
+    expect(inactive).toHaveAccessibleDescription('Candidature retirée le 03/12/2026');
   });
 
   it('sets a closed application apart from a withdrawn one and gives the day it was closed', async () => {
@@ -298,22 +298,24 @@ describe('PostApplications', () => {
       {
         ...ACTIVE,
         closedOn: { day: 5, month: 12, year: 2026 },
-        status: { id: 'CLOSED', label: 'Clos' },
+        status: { id: 'CLOSED', label: 'Close' },
       },
       {
         ...ACTIVE,
         id: 'application-2',
         magistrat: { id: 'magistrat-2', lolfiId: '67890', name: 'MARTIN Paul' },
-        status: { id: 'INACTIVE', label: 'Inactif' },
+        status: { id: 'INACTIVE', label: 'Retirée' },
         withdrawnOn: { day: 3, month: 12, year: 2026 },
       },
     ]);
     renderPostApplications();
 
-    const closed = await screen.findByText('Clos');
+    const closed = await screen.findByText('Close');
     expect(closed).toHaveClass('fr-badge--purple-glycine');
-    expect(screen.getByText('Inactif')).not.toHaveClass('fr-badge--purple-glycine');
-    expect(closed.closest('[tabindex="0"]')).toHaveAccessibleDescription('Candidature close le 05/12/2026');
+    expect(screen.getByText('Retirée')).not.toHaveClass('fr-badge--purple-glycine');
+    expect(closed.closest('[tabindex="0"]')).toHaveAccessibleDescription(
+      'Candidature close le 05/12/2026 par la nomination du magistrat',
+    );
   });
 
   it('marks only the applications whose magistrat status is unverified', async () => {
@@ -395,6 +397,7 @@ describe('PostApplications', () => {
     const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
     expect(within(panel).getByRole('button', { name: 'Précédent' })).toBeDisabled();
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Statut' })).not.toBeInTheDocument();
     expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
       'bg-(--background-alt-blue-france)',
     );

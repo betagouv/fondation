@@ -423,7 +423,7 @@ function application(): FoundApplicationDto {
     priorProfession: null,
     relatedMagistrats: [],
     spouse: null,
-    status: { id: 'ACTIVE', label: 'Actif' },
+    status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: GAUTHIER.submittedOn,
     targetPosition: null,
     withdrawnOn: null,

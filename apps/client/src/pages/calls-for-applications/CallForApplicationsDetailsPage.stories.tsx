@@ -517,7 +517,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: null,
-    status: { id: 'ACTIVE', label: 'Actif' },
+    status: { id: 'ACTIVE', label: 'Active' },
     submittedOn: { day: 3, month: 12, year: 2026 },
     withdrawnOn: null,
   },
@@ -527,7 +527,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
     modifiedOn: { day: 4, month: 12, year: 2026 },
-    status: { id: 'ACTIVE', label: 'Actif' },
+    status: { id: 'ACTIVE', label: 'Active' },
     submittedOn: { day: 2, month: 12, year: 2026 },
     withdrawnOn: null,
   },
@@ -537,7 +537,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: null,
-    status: { id: 'INACTIVE', label: 'Inactif' },
+    status: { id: 'INACTIVE', label: 'Retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
     withdrawnOn: { day: 3, month: 12, year: 2026 },
   },
@@ -547,7 +547,7 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
     magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: null,
-    status: { id: 'CLOSED', label: 'Clos' },
+    status: { id: 'CLOSED', label: 'Close' },
     submittedOn: { day: 1, month: 12, year: 2026 },
     withdrawnOn: null,
   },
@@ -564,7 +564,7 @@ const FOUND_APPLICATIONS = {
   COMPLETE: {
     magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    status: { id: 'ACTIVE', label: 'Actif' },
+    status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: { day: 2, month: 12, year: 2026 },
     modifiedOn: { day: 4, month: 12, year: 2026 },
     withdrawnOn: null,
@@ -591,7 +591,7 @@ const FOUND_APPLICATIONS = {
   NOTHING_DECLARED: {
     magistrat: { name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
-    status: { id: 'INACTIVE', label: 'Inactif' },
+    status: { id: 'INACTIVE', label: 'Candidature retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
     modifiedOn: null,
     withdrawnOn: { day: 3, month: 12, year: 2026 },
@@ -607,7 +607,7 @@ const FOUND_APPLICATIONS = {
   CLOSED: {
     magistrat: { name: 'LEFEBVRE Antoine' },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    status: { id: 'CLOSED', label: 'Clos' },
+    status: { id: 'CLOSED', label: 'Candidature close' },
     submittedOn: { day: 1, month: 12, year: 2026 },
     modifiedOn: null,
     withdrawnOn: null,
@@ -939,7 +939,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une fois signée la version importée s'affiche avec le document. En dessous les autres pièces jointes de l'appel s'ajoutent avec leur type. Une candidature retirée est inactive, le jour du retrait dans l'infobulle de son badge. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une fois signée la version importée s'affiche avec le document. En dessous les autres pièces jointes de l'appel s'ajoutent avec leur type. Une candidature retirée porte le badge « Retirée » et le jour du retrait dans son infobulle. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
       },
     },
     layout: 'fullscreen',

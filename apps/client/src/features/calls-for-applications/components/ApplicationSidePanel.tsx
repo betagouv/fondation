@@ -352,7 +352,10 @@ function ApplicationDates(props: { application: FoundApplicationDto }) {
       )}
       {closedOn && (
         <span>
-          <FormattedMessage defaultMessage="Close le {date}" values={{ date: formatDateOnly(closedOn) }} />
+          <FormattedMessage
+            defaultMessage="Close le {date} par la nomination du magistrat"
+            values={{ date: formatDateOnly(closedOn) }}
+          />
         </span>
       )}
     </p>
