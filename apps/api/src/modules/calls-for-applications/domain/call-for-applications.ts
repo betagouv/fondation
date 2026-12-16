@@ -108,17 +108,19 @@ const ARTICLES_IN_SHORT_LABEL: Record<string, string> = {
   'du ': 'Le ',
 };
 
+export function courtLabelOf(court: Pick<LolfiCourt, 'codejur' | 'libelle'>): string {
+  return court.libelle ?? court.codejur;
+}
+
 function shortCourtLabelOf(court: LolfiCourt): string {
   const match = court.libelle && /^.+? (d'|de la |de |des |du )(\p{Lu}.*)$/u.exec(court.libelle);
-  return match
-    ? `${court.typeJur} ${ARTICLES_IN_SHORT_LABEL[match[1]!]}${match[2]}`
-    : (court.libelle ?? court.codejur);
+  return match ? `${court.typeJur} ${ARTICLES_IN_SHORT_LABEL[match[1]!]}${match[2]}` : courtLabelOf(court);
 }
 
 export function targetCourtOf(court: LolfiCourt) {
   return {
     id: court.codejur,
-    label: court.libelle ?? court.codejur,
+    label: courtLabelOf(court),
     shortLabel: shortCourtLabelOf(court),
     type: targetCourtTypeOf(court.typeJur),
   };

@@ -2,6 +2,7 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { applicationCallNameOf } from '../utils/application-call-name.utils';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { SidePanel } from '@/shared/ui/side-panel';
@@ -16,19 +17,99 @@ import {
 } from '@queries/calls-for-applications.queries';
 
 import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
+import { ApplicationCall } from './ApplicationCells';
 
-export const APPLICATION_SIDE_PANEL_ID = 'application-side-panel';
+const APPLICATION_SIDE_PANEL_ID = 'application-side-panel';
 const APPLICATION_TITLE_ID = 'application-side-panel-title';
+
+const openApplicationButtonIdOf = (applicationId: string) => `open-application-${applicationId}`;
+
+/** the button that opened the panel hides with its column, and the panel moves: the focus goes back to the application shown last */
+export function useFocusOpenButtonOnClose(openedId: string | null) {
+  const shownId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (openedId) {
+      shownId.current = openedId;
+      return;
+    }
+    if (shownId.current) document.getElementById(openApplicationButtonIdOf(shownId.current))?.focus();
+    shownId.current = null;
+  }, [openedId]);
+}
+
+export function OpenApplicationButton(props: {
+  applicationId: string;
+  /** the pool of a post lists a magistrat once per call: the call tells their rows apart */
+  call?: Pick<FoundApplicationDto['call'], 'label' | 'publishedOn'>;
+  magistratName: string;
+  onClick: () => void;
+}) {
+  const { formatMessage } = useIntl();
+  const ofMagistrat = formatMessage(
+    { defaultMessage: 'Voir la candidature de {name}' },
+    { name: props.magistratName },
+  );
+  const call = props.call && applicationCallNameOf(props.call, formatMessage);
+
+  return (
+    <Button
+      aria-controls={APPLICATION_SIDE_PANEL_ID}
+      // its text lines up with the header of the column, the padding of the button stays for the hover
+      className="-ml-3"
+      id={openApplicationButtonIdOf(props.applicationId)}
+      nativeButtonProps={{
+        'aria-label': call
+          ? formatMessage({ defaultMessage: '{ofMagistrat}, {call}' }, { call, ofMagistrat })
+          : ofMagistrat,
+      }}
+      onClick={props.onClick}
+      priority="tertiary no outline"
+      size="small"
+    >
+      <FormattedMessage defaultMessage="Voir la candidature" />
+    </Button>
+  );
+}
 
 /** what the magistrat typed on the website of the CSM, as they typed it */
 export function ApplicationSidePanel(props: {
   applicationId: string | null;
   callId: string;
+  navigation?: { onNext: (() => void) | undefined; onPrevious: (() => void) | undefined };
   onClose: () => void;
+  /** where the applications of several calls meet, such as the pool of a post */
+  withCall?: boolean;
 }) {
   return (
     <SidePanel
       ariaLabelledBy={APPLICATION_TITLE_ID}
+      header={
+        props.navigation && (
+          <>
+            <Button
+              disabled={!props.navigation.onPrevious}
+              iconId="fr-icon-arrow-left-s-line"
+              iconPosition="left"
+              onClick={props.navigation.onPrevious}
+              priority="tertiary no outline"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Précédent" />
+            </Button>
+            <Button
+              disabled={!props.navigation.onNext}
+              iconId="fr-icon-arrow-right-s-line"
+              iconPosition="right"
+              onClick={props.navigation.onNext}
+              priority="tertiary no outline"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Suivant" />
+            </Button>
+          </>
+        )
+      }
       id={APPLICATION_SIDE_PANEL_ID}
       onClose={props.onClose}
       open={!!props.applicationId}
@@ -39,13 +120,14 @@ export function ApplicationSidePanel(props: {
           applicationId={props.applicationId}
           callId={props.callId}
           key={props.applicationId}
+          withCall={props.withCall}
         />
       )}
     </SidePanel>
   );
 }
 
-function ApplicationSidePanelContent(props: { applicationId: string; callId: string }) {
+function ApplicationSidePanelContent(props: { applicationId: string; callId: string; withCall?: boolean }) {
   const { data, error, isFetching, refetch } = useApplicationQuery(props);
   useFocusTitleWhenAttachmentRemoved(!!data?.attachment);
 
@@ -69,14 +151,24 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <ApplicationHeading title={data.magistrat.name}>
-        <div className="flex flex-wrap gap-2">
-          <ApplicationStatusBadge status={data.status} />
-          <UnverifiedMagistratBadge magistratStatus={data.magistratStatus} />
-        </div>
+    <div className="flex flex-col gap-10">
+      <ApplicationHeading
+        badges={
+          <>
+            <ApplicationStatusBadge status={data.status} />
+            <UnverifiedMagistratBadge magistratStatus={data.magistratStatus} />
+          </>
+        }
+        title={data.magistrat.name}
+      >
         <ApplicationDates application={data} />
       </ApplicationHeading>
+
+      {props.withCall && (
+        <ApplicationSection title={<FormattedMessage defaultMessage="Appel à candidatures" />}>
+          <ApplicationCall call={data.call} />
+        </ApplicationSection>
+      )}
 
       <ApplicationSection
         title={<FormattedMessage defaultMessage="Coordonnées saisies sur le site du CSM" />}
@@ -109,10 +201,10 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
           <ul className="fr-m-0 fr-p-0 flex list-none flex-col gap-3">
             {data.relatedMagistrats.map((related, index) => (
               <li className="fr-p-0" key={index}>
-                <span className="block font-medium">
+                <span className="block font-bold">
                   {related.lastName} {related.firstName}
                 </span>
-                <span className="block text-sm text-(--text-mention-grey)">{related.relationship}</span>
+                <span className="block text-(--text-mention-grey)">{related.relationship}</span>
               </li>
             ))}
           </ul>
@@ -150,7 +242,11 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
 
       {data.attachment && (
         <ApplicationSection title={<FormattedMessage defaultMessage="Pièce jointe" />}>
-          <ApplicationAttachmentButton {...props} name={data.attachment.name} />
+          <ApplicationAttachmentButton
+            applicationId={props.applicationId}
+            callId={props.callId}
+            name={data.attachment.name}
+          />
         </ApplicationSection>
       )}
     </div>
@@ -208,12 +304,15 @@ function ApplicationAttachmentButton(props: { applicationId: string; callId: str
   );
 }
 
-function ApplicationHeading(props: { children?: ReactNode; title: ReactNode }) {
+function ApplicationHeading(props: { badges?: ReactNode; children?: ReactNode; title: ReactNode }) {
   return (
     <div className="-mx-8 -mt-8 flex flex-col gap-3 bg-(--background-alt-blue-france) px-8 py-6">
-      <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id={APPLICATION_TITLE_ID} tabIndex={-1}>
-        {props.title}
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id={APPLICATION_TITLE_ID} tabIndex={-1}>
+          {props.title}
+        </h2>
+        {props.badges}
+      </div>
       {props.children}
     </div>
   );
@@ -223,7 +322,7 @@ function ApplicationDates(props: { application: FoundApplicationDto }) {
   const { closedOn, modifiedOn, submittedOn, withdrawnOn } = props.application;
 
   return (
-    <p className="fr-mb-0 flex flex-col text-sm">
+    <p className="fr-mb-0 flex flex-col">
       <span>
         <FormattedMessage defaultMessage="Déposée le {date}" values={{ date: formatDateOnly(submittedOn) }} />
       </span>
@@ -256,8 +355,8 @@ function ApplicationSection(props: { children: ReactNode; title: ReactNode }) {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)" id={titleId}>
+    <section aria-labelledby={titleId} className="flex flex-col gap-4">
+      <h3 className="fr-mb-0 text-xl font-semibold" id={titleId}>
         {props.title}
       </h3>
       {props.children}
@@ -268,11 +367,11 @@ function ApplicationSection(props: { children: ReactNode; title: ReactNode }) {
 /** typed by the magistrat: shown as is, neither formatted nor turned into links */
 function ApplicationFields(props: { fields: [label: ReactNode, value: string][] }) {
   return (
-    <dl className="m-0 flex flex-col gap-3">
+    <dl className="m-0 flex flex-col gap-3 p-0">
       {props.fields.map(([label, value], index) => (
-        <div key={index}>
-          <dt className="text-sm text-(--text-mention-grey)">{label}</dt>
-          <dd className="m-0 p-0 font-medium break-words whitespace-pre-line">{value}</dd>
+        <div className="leading-6" key={index}>
+          <dt className="inline p-0 font-bold">{label} :</dt>{' '}
+          <dd className="m-0 inline p-0 break-words whitespace-pre-line">{value}</dd>
         </div>
       ))}
     </dl>
@@ -280,5 +379,5 @@ function ApplicationFields(props: { fields: [label: ReactNode, value: string][] 
 }
 
 function NothingDeclared(props: { children: ReactNode }) {
-  return <p className="fr-mb-0 text-sm text-(--text-mention-grey)">{props.children}</p>;
+  return <p className="fr-mb-0 text-(--text-mention-grey)">{props.children}</p>;
 }

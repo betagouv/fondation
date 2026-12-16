@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
+import { facetedRows } from '../../../utils/faceted-rows';
 import { alertsOf, type HolderFacts } from '../domain/position-alert';
 
-import { facetedRows } from './faceted-rows';
 import { statusAndAlertValues } from './holder-alerts';
 
 const TODAY = new DateOnly(2026, 11, 13);

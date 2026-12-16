@@ -96,6 +96,7 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
   VACANT_COURTS.has(index)
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
+        applicationCount: index % 4,
         commentPreview: index === 17 ? 'Intérim assuré par le premier vice-président' : null,
         court: { id: `${index}`, label },
         installationDate: null,
@@ -104,6 +105,7 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
       }
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
+        applicationCount: index % 4,
         commentPreview: index % 5 === 1 ? 'Souhaite partir en 2027' : null,
         court: { id: `${index}`, label },
         installationDate:
@@ -188,7 +190,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une ligne par tribunal judiciaire ou de première instance, par ressort puis par juridiction, avec son président. Le ressort n\'est écrit qu\'une fois, au milieu de ses tribunaux, et un trait bleu marque le passage à un autre ressort. Un tribunal sans président est "Vacant". La recherche porte sur le ressort, la juridiction et le magistrat. Les filtres "Ressort" et "Alerte / statut" donnent le nombre de tribunaux de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Les candidats arriveront avec leur ticket.',
+          'Une ligne par tribunal judiciaire ou de première instance, par ressort puis par juridiction, avec son président. Le ressort n\'est écrit qu\'une fois, au milieu de ses tribunaux, et un trait bleu marque le passage à un autre ressort. Un tribunal sans président est "Vacant". La recherche porte sur le ressort, la juridiction et le magistrat. Les filtres "Ressort" et "Alerte / statut" donnent le nombre de tribunaux de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
       },
     },
     layout: 'fullscreen',

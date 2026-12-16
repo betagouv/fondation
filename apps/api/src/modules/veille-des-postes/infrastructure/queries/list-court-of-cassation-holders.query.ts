@@ -4,7 +4,9 @@ import z from 'zod';
 
 import { listCourtOfCassationHoldersRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
@@ -27,7 +29,6 @@ import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
 import type { ListCourtOfCassationHoldersDto } from '../dtos/veille-des-postes.dto';
-import { facetedRows } from '../faceted-rows';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -41,6 +42,7 @@ import {
 @Injectable()
 export class ListCourtOfCassationHoldersQuery {
   constructor(
+    private readonly clock: Clock,
     private readonly db: Db,
     private readonly proposals: HolderProposalsFinder,
   ) {}
@@ -70,7 +72,7 @@ export class ListCourtOfCassationHoldersQuery {
       ),
     );
     const proposals = await this.proposals.byHolders({ magistratIds: holders.map(({ id }) => id) });
-    const today = DateOnly.fromInstantInParis(new Date());
+    const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
       const positionId = courtOfCassationPositionOfRank(holder.rank!);

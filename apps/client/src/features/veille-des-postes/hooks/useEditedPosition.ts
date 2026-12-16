@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { EditedPosition } from '../components/PositionVacancySidePanel';
+import { type LoadedRows, useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { usePrefetchedPositionPanels } from '@queries/veille-des-postes.queries';
 
 /**
@@ -13,6 +14,7 @@ export function useEditedPosition<Row>(
   rows: readonly Row[],
   toEdited: (row: Row) => EditedPosition,
   onToggle: (open: boolean) => void,
+  loaded?: LoadedRows,
 ) {
   const [edited, setEdited] = useState<EditedPosition | null>(null);
   const [isLeaveBlocked, setLeaveBlocked] = useState(false);
@@ -27,30 +29,30 @@ export function useEditedPosition<Row>(
     onToggle(isOpen);
     return () => onToggle(false);
   }, [isOpen, onToggle]);
-  const editable = rows.map(toEdited);
-  const index = edited ? editable.findIndex(({ id }) => id === edited.id) : -1;
-  // a change can take the row out of a filtered table: its neighbours stay those around its last place
-  const lastPlace = useRef<{ id: string; index: number } | null>(null);
-  if (edited && index !== -1) lastPlace.current = { id: edited.id, index };
-  const left = index === -1 && edited && lastPlace.current?.id === edited.id;
-  const [previous, next] = left
-    ? [editable[lastPlace.current!.index - 1], editable[lastPlace.current!.index]]
-    : index === -1
-      ? [undefined, undefined]
-      : [editable[index - 1], editable[index + 1]];
+  const editable = useMemo(() => rows.map(toEdited), [rows, toEdited]);
+  const navigation = useRowNavigation({
+    activeId: edited?.id ?? null,
+    idOf,
+    loaded,
+    onMove: leave,
+    rows: editable,
+  });
   usePrefetchedPositionPanels(
-    [previous, next].flatMap((position) =>
-      position ? [{ commented: position.commented, magistratId: position.magistrat?.id ?? null }] : [],
-    ),
+    navigation.neighbours.map((position) => ({
+      commented: position.commented,
+      magistratId: position.magistrat?.id ?? null,
+    })),
   );
 
   return {
     close: useCallback(() => leave(null), [leave]),
-    edited: editable[index] ?? edited,
+    edited: editable[navigation.index] ?? edited,
     isLeaveBlocked,
-    next: next ? () => leave(next) : undefined,
+    next: navigation.next,
     open: useCallback((row: Row) => leave(toEdited(row)), [leave, toEdited]),
-    previous: previous ? () => leave(previous) : undefined,
+    previous: navigation.previous,
     setLeaveBlocked,
   };
 }
+
+const idOf = (position: EditedPosition) => position.id;

@@ -210,6 +210,8 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
+        // other scenarios send applications to the first president of Lyon
+        applicationCount: expect.any(Number),
         commentPreview: null,
         court: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
@@ -259,6 +261,8 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
+        // other scenarios send applications to the president of Grasse
+        applicationCount: expect.any(Number),
         commentPreview: null,
         court: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
@@ -583,6 +587,7 @@ test.describe('Veille des postes E2E', () => {
 
     expect(data.items).toContainEqual({
       alerts: [],
+      applicationCount: 0,
       commentPreview: null,
       court: { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
       installationDate: null,
@@ -1033,6 +1038,272 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toEqual([
       expect.objectContaining({ commentPreview: `Poste à pourvoir ${lastName}`, magistrat: null }),
     ]);
+  });
+
+  test('should list the pool of a court of appeal from every call, the latest deposits first and without the withdrawn applications', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const dates = { deadline: '2100-01-15', publishedOn: '2020-01-06' };
+    const specificCallId = await publishedCall({ ...dates, targetCourts: ['CA  REIMS'], type: 'SPECIFIC' });
+    const generalCallId = await publishedCall({
+      ...dates,
+      targetCourtTypes: ['COURT_OF_APPEAL'],
+      type: 'GENERAL',
+    });
+    const [zola, sand, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'GEORGE', lastName: 'SAND' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
+    const [specific, general, withdrawn] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    const reims = { target: { id: 'CA  REIMS' } };
+    await sendApplication({
+      ...reims,
+      applicationId: specific,
+      callForApplications: { id: specificCallId },
+      magistrat: { id: zola.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+    });
+    await sendApplication({
+      ...reims,
+      applicationId: general,
+      callForApplications: { id: generalCallId },
+      magistrat: { id: sand.id },
+      submittedAt: '2026-12-05T10:00:00+01:00',
+    });
+    const martinDeposit = {
+      ...reims,
+      applicationId: withdrawn,
+      callForApplications: { id: specificCallId },
+      magistrat: { id: martin.id },
+      submittedAt: '2026-12-07T10:00:00+01:00',
+    };
+    await sendApplication(martinDeposit);
+    await sendApplication({ ...martinDeposit, changedAt: '2026-12-08T10:00:00+01:00', status: 'WITHDRAWN' });
+
+    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+      path: { courtId: 'CA  REIMS' },
+      throwOnError: true,
+    });
+
+    const callOf = (id: string, label: string) => ({
+      deadline: { day: 15, month: 1, year: 2100 },
+      id,
+      label,
+      publishedOn: { day: 6, month: 1, year: 2020 },
+    });
+    expect({
+      applicationCount: data.applicationCount,
+      court: data.court,
+      items: data.items,
+      totalCount: data.totalCount,
+    }).toEqual({
+      applicationCount: 2,
+      court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
+      items: [
+        {
+          call: callOf(generalCallId, 'Appel à candidatures général'),
+          id: general,
+          magistrat: { id: sand.id, lolfiId: sand.externalId, name: 'SAND George' },
+          magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+          modifiedOn: null,
+          submittedOn: { day: 5, month: 12, year: 2026 },
+        },
+        {
+          call: callOf(specificCallId, 'Appel à candidatures spécifique'),
+          id: specific,
+          magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
+          magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+          modifiedOn: null,
+          submittedOn: { day: 3, month: 12, year: 2026 },
+        },
+      ],
+      totalCount: 2,
+    });
+  });
+
+  test('should filter the pool of a court by magistrat status and name and count each status under the search', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const grenoble = { targetCourts: ['CA  GRENOBLE'], type: 'SPECIFIC' as const };
+    const callId = await publishedCall({ ...grenoble, deadline: '2100-01-15', publishedOn: '2020-01-06' });
+    const [emile, alice, george] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ALICE', lastName: 'ZOLA' },
+      { firstName: 'GEORGE', lastName: 'SAND' },
+    );
+    const sent = { target: { id: 'CA  GRENOBLE' } };
+    const asked = crypto.randomUUID();
+    await sendApplication({
+      ...sent,
+      applicationId: asked,
+      callForApplications: { id: callId },
+      magistrat: { id: emile.id },
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: alice.id },
+      magistratStatus: 'UNVERIFIED',
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: george.id },
+    });
+
+    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+      path: { courtId: 'CA  GRENOBLE' },
+      query: { magistratStatuses: ['VERIFIED'], search: 'zola' },
+      throwOnError: true,
+    });
+
+    expect({
+      applicationCount: data.applicationCount,
+      items: data.items.map(({ id }) => id),
+      magistratStatuses: data.magistratStatuses.map(({ count, magistratStatus }) => ({
+        count,
+        id: magistratStatus.id,
+      })),
+      totalCount: data.totalCount,
+    }).toEqual({
+      applicationCount: 3,
+      items: [asked],
+      magistratStatuses: [
+        { count: 1, id: 'VERIFIED' },
+        { count: 1, id: 'UNVERIFIED' },
+      ],
+      totalCount: 1,
+    });
+  });
+
+  test('should sort the pool of a court by magistrat from the end of the alphabet', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['CA  MONTPELLIER'],
+      type: 'SPECIFIC',
+    });
+    const [sand, zola] = await knownMagistrats(
+      { firstName: 'GEORGE', lastName: 'SAND' },
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+    );
+    const [ofSand, ofZola] = [crypto.randomUUID(), crypto.randomUUID()];
+    const montpellier = { callForApplications: { id: callId }, target: { id: 'CA  MONTPELLIER' } };
+    // deposited last, so the default order would list SAND first
+    await sendApplication({
+      ...montpellier,
+      applicationId: ofSand,
+      magistrat: { id: sand.id },
+      submittedAt: '2026-12-05T10:00:00+01:00',
+    });
+    await sendApplication({
+      ...montpellier,
+      applicationId: ofZola,
+      magistrat: { id: zola.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+    });
+
+    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+      path: { courtId: 'CA  MONTPELLIER' },
+      query: { sortBy: 'magistrat', sortDesc: true },
+      throwOnError: true,
+    });
+
+    expect(data.items.map(({ id }) => id)).toEqual([ofZola, ofSand]);
+  });
+
+  test('should not find the pool of a court whose head the CSM does not propose', async ({ agent, expect }) => {
+    const { response } = await agent.veilleDesPostes.listCourtPoolApplications({ path: { courtId: 'CC  PARIS' } });
+
+    expect(response?.status).toBe(404);
+  });
+
+  test('should count the applications of a court of appeal in its row', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['CA  AIX EN PROVENCE'],
+      type: 'SPECIFIC',
+    });
+    const [zola, sand] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'GEORGE', lastName: 'SAND' },
+    );
+    const generalCallId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourtTypes: ['COURT_OF_APPEAL'],
+      type: 'GENERAL',
+    });
+    const aix = { callForApplications: { id: callId }, target: { id: 'CA  AIX EN PROVENCE' } };
+    await sendApplication({ ...aix, applicationId: crypto.randomUUID(), magistrat: { id: zola.id } });
+    await sendApplication({
+      ...aix,
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: generalCallId },
+      magistrat: { id: zola.id },
+    });
+    const withdrawn = { ...aix, applicationId: crypto.randomUUID(), magistrat: { id: sand.id } };
+    await sendApplication(withdrawn);
+    await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
+
+    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+      query: { search: 'Aix en Provence' },
+      throwOnError: true,
+    });
+
+    expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
+  });
+
+  test('should count the applications of a judicial court in its row', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  BEZIERS'],
+      type: 'SPECIFIC',
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  BEZIERS' },
+    });
+
+    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+      query: { search: 'Béziers' },
+      throwOnError: true,
+    });
+
+    expect(data.items.find(({ court }) => court.id === 'TJ  BEZIERS')?.applicationCount).toBe(1);
   });
 });
 

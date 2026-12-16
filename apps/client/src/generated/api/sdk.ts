@@ -6,7 +6,7 @@
 
 import { client } from './client.ts';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client/index.ts';
-import type { AddCallForApplicationsAttachmentsData, AddCallForApplicationsAttachmentsResponses, AddMagistratPhoneNumberData, AddMagistratPhoneNumberResponses, AffectReportersData, AffectReportersResponses, AnswerSurveyData, AnswerSurveyResponses, ArchiveSessionData, ArchiveSessionResponses, AttachFilesData, AttachFilesResponses, AttachMemberCommentScreenshotsData, AttachMemberCommentScreenshotsResponses, AttachScreenshotsData, AttachScreenshotsResponses, AttachSummaryFilesData, AttachSummaryFilesResponses, AttachUnrecognisedMagistratEmailData, AttachUnrecognisedMagistratEmailResponses, AuthenticateApiClientData, AuthenticateApiClientErrors, AuthenticateApiClientResponses, AutoAffectationData, AutoAffectationResponses, CallbackData, CallbackResponses, ChangeCallForApplicationsDocumentRecipientsData, ChangeCallForApplicationsDocumentRecipientsResponses, ChangeFeedbackStatusData, ChangeFeedbackStatusResponses, ChangePasswordData, ChangePasswordResponses, CountNominationFilesByStatusData, CountNominationFilesByStatusResponses, CountSessionAuditionsData, CountSessionAuditionsResponses, CountSessionObservationsData, CountSessionObservationsResponses, CountUnaffectedNominationFilesData, CountUnaffectedNominationFilesResponses, CountUsersNewSessionsData, CountUsersNewSessionsResponses, CreateAgendaData, CreateAgendaResponses, CreateApiClientData, CreateApiClientResponses, CreateCallForApplicationsData, CreateCallForApplicationsResponses, CreateJusticeContactData, CreateJusticeContactResponses, CreateJusticePresentationPlanData, CreateJusticePresentationPlanResponses, CreateNominationFileAttachmentUrlData, CreateNominationFileAttachmentUrlResponses, CreateNominationSessionAttachmentUrlData, CreateNominationSessionAttachmentUrlResponses, CreateObservationData, CreateObservationResponses, CreateOfficialReportData, CreateOfficialReportResponses, CreateSessionFromLodamData, CreateSessionFromLodamResponses, CreateSummaryData, CreateSummaryResponses, CreateUserData, CreateUserResponses, DeactivateData, DeactivateResponses, DeclarePositionVacancyData, DeclarePositionVacancyResponses, DefineNominationFileOutcomeData, DefineNominationFileOutcomeResponses, DefineNominationFilesOutcomeData, DefineNominationFilesOutcomeResponses, DeleteAgendaData, DeleteAgendaResponses, DeleteCallForApplicationsData, DeleteCallForApplicationsDocumentData, DeleteCallForApplicationsDocumentResponses, DeleteCallForApplicationsResponses, DeleteJusticePresentationPlanData, DeleteJusticePresentationPlanResponses, DeleteMagistratPhoneNumberData, DeleteMagistratPhoneNumberResponses, DeleteNominationSessionData, DeleteNominationSessionResponses, DeleteObservationData, DeleteObservationResponses, DeleteOfficialReportData, DeleteOfficialReportFileNoteData, DeleteOfficialReportFileNoteResponses, DeleteOfficialReportResponses, DemoteFromAdminData, DemoteFromAdminResponses, DetachAttachmentData, DetachAttachmentResponses, DetachMagistratEmailData, DetachMagistratEmailResponses, DetachSummaryFilesData, DetachSummaryFilesResponses, DetailAffectationHistoryData, DetailAffectationHistoryResponses, DetailHelpPageData, DetailHelpPageResponses, DetailLastSessionAuditionsPublicationData, DetailLastSessionAuditionsPublicationResponses, DetailMagistratData, DetailMagistratResponses, DetailNominationFileAuditionHistoryData, DetailNominationFileAuditionHistoryResponses, DetailNominationFileData, DetailNominationFileResponses, DetailReaderHelpPageData, DetailReaderHelpPageResponses, DetailReportData, DetailReportResponses, DetailsAgendaDocumentBlocksData, DetailsAgendaDocumentBlocksResponses, DetailsAgendaFilesData, DetailsAgendaFilesResponses, DetailsAgendaMetadataData, DetailsAgendaMetadataResponses, DetailSessionCommentData, DetailSessionCommentResponses, DetailsJobData, DetailsJobResponses, DetailsJusticePresentationPlanPdfDocumentData, DetailsJusticePresentationPlanPdfDocumentResponses, DetailsMemberData, DetailsMemberResponses, DetailsNominationSessionData, DetailsNominationSessionResponses, DetailsOfficialReportData, DetailsOfficialReportDocumentData, DetailsOfficialReportDocumentResponses, DetailsOfficialReportResponses, DetailsPresentationPlanMetadataData, DetailsPresentationPlanMetadataResponses, DetailsSessionAgendaData, DetailsSessionAgendaResponses, DetailsSessionOfficialReportData, DetailsSessionOfficialReportResponses, DetailSummaryData, DetailSummaryResponses, DetailsUserData, DetailsUserResponses, DiscardAgendaDraftData, DiscardAgendaDraftResponses, DiscardOfficialReportDraftData, DiscardOfficialReportDraftResponses, DismissUnrecognisedMagistratEmailData, DismissUnrecognisedMagistratEmailResponses, EditAgendaFileBlockData, EditAgendaFileBlockResponses, EditOfficialReportConclusionData, EditOfficialReportConclusionResponses, EditOfficialReportFileNoteData, EditOfficialReportFileNoteResponses, EditOfficialReportIntroData, EditOfficialReportIntroResponses, EditOfficialReportSectionIntroData, EditOfficialReportSectionIntroResponses, EditOfficialReportSectionTitleData, EditOfficialReportSectionTitleResponses, EndApiClientSecretRotationData, EndApiClientSecretRotationResponses, ExcludeJurisdictionsData, ExcludeJurisdictionsResponses, ExcludeMagistratsData, ExcludeMagistratsResponses, FindAgendaNominationFilesData, FindAgendaNominationFilesResponses, FindApplicationAttachmentData, FindApplicationAttachmentResponses, FindApplicationData, FindApplicationResponses, FindCallForApplicationsData, FindCallForApplicationsDocumentData, FindCallForApplicationsDocumentHtmlData, FindCallForApplicationsDocumentHtmlResponses, FindCallForApplicationsDocumentResponses, FindCallForApplicationsFormData, FindCallForApplicationsFormResponses, FindCallForApplicationsResponses, FindCourtCommentData, FindCourtCommentResponses, FindDocsMembersData, FindDocsMembersResponses, FindMagistratStatusData, FindMagistratStatusErrors, FindMagistratStatusResponses, FindNewsScreenshotData, FindNewsScreenshotResponses, FindPositionCommentData, FindPositionCommentResponses, FindPositionVacancyData, FindPositionVacancyResponses, FindPublishedCallForApplicationsDocumentData, FindPublishedCallForApplicationsDocumentErrors, FindPublishedCallForApplicationsDocumentResponses, FindSessionDocsData, FindSessionDocsResponses, FindSurveyData, FindSurveyResponses, FollowUpOnObservationData, FollowUpOnObservationResponses, FollowUpOnObservationsData, FollowUpOnObservationsResponses, GenerateAgendaHtmlData, GenerateAgendaHtmlResponses, GenerateAgendaPdfData, GenerateAgendaPdfResponses, GenerateAttachmentPublicUrlData, GenerateAttachmentPublicUrlResponses, GenerateCallForApplicationsDocumentData, GenerateCallForApplicationsDocumentResponses, GenerateOfficialReportHtmlData, GenerateOfficialReportHtmlResponses, GenerateOfficialReportPdfData, GenerateOfficialReportPdfResponses, GeneratePresentationPlanHtmlData, GeneratePresentationPlanHtmlResponses, GetAttachmentUrlData, GetAttachmentUrlResponses, GetFileByFileUrlData, GetFileByFileUrlResponses, GetLolfiMagistratUrlData, GetLolfiMagistratUrlResponses, GetObservationDetailsData, GetObservationDetailsResponses, GetObservationFileUrlData, GetObservationFileUrlResponses, HideNominationFileAlertData, HideNominationFileAlertResponses, IdentifyMagistratData, IdentifyMagistratErrors, IdentifyMagistratResponses, ImpersonateData, ImpersonateResponses, IncludeFilesInContentData, IncludeFilesInContentResponses, IncludeFilesInHelpPageContentData, IncludeFilesInHelpPageContentResponses, IngestLolfiArchiveData, IngestLolfiArchiveResponses, IntrospectSessionData, IntrospectSessionResponses, IsSessionReadyForDocGenerationData, IsSessionReadyForDocGenerationResponses, ListActionLogFiltersData, ListActionLogFiltersResponses, ListActionLogsData, ListActionLogsResponses, ListAgendasForNewOfficialReportData, ListAgendasForNewOfficialReportResponses, ListApiClientChangesData, ListApiClientChangesResponses, ListApiClientsData, ListApiClientsResponses, ListApplicationsData, ListApplicationsResponses, ListArchivedSessionsData, ListArchivedSessionsResponses, ListCallForApplicationsAttachmentsData, ListCallForApplicationsAttachmentsResponses, ListCallForApplicationsPostsData, ListCallForApplicationsPostsResponses, ListCallsForApplicationsData, ListCallsForApplicationsResponses, ListCourtOfAppealFirstPresidentsData, ListCourtOfAppealFirstPresidentsResponses, ListCourtOfCassationHoldersData, ListCourtOfCassationHoldersResponses, ListCurrentlyAffectedReportersData, ListCurrentlyAffectedReportersResponses, ListFeedbacksData, ListFeedbacksResponses, ListFollowedUpObservationsAsExcelData, ListFollowedUpObservationsAsExcelResponses, ListFollowedUpObservationsData, ListFollowedUpObservationSessionYearsData, ListFollowedUpObservationSessionYearsResponses, ListFollowedUpObservationsResponses, ListJobsData, ListJobsResponses, ListJudicialCourtPresidentsData, ListJudicialCourtPresidentsResponses, ListMagistratEmailsData, ListMagistratEmailsResponses, ListMagistratNominationFilesData, ListMagistratNominationFilesResponses, ListMagistratObservationsData, ListMagistratObservationsResponses, ListMagistratPhoneNumbersData, ListMagistratPhoneNumbersResponses, ListMembersData, ListMemberSessionReportsData, ListMemberSessionReportsResponses, ListMemberSessionsData, ListMemberSessionsResponses, ListMembersResponses, ListMissingEvaluationsAsExcelData, ListMissingEvaluationsAsExcelResponses, ListNewsEditionsData, ListNewsEditionsResponses, ListNominationFileAttachmentsData, ListNominationFileAttachmentsResponses, ListNominationFilesAsExcelData, ListNominationFilesAsExcelResponses, ListNominationFilesData, ListNominationFilesResponses, ListNominationSessionAttachmentsData, ListNominationSessionAttachmentsResponses, ListNonPresentedPlansData, ListNonPresentedPlansResponses, ListObservationsAttachmentsData, ListObservationsAttachmentsResponses, ListObservationsData, ListObservationsResponses, ListOpenIdProvidersData, ListOpenIdProvidersResponses, ListPresentationPlanAgendasData, ListPresentationPlanAgendasResponses, ListPresentedPlansData, ListPresentedPlansResponses, ListPublishedCallsForApplicationsData, ListPublishedCallsForApplicationsErrors, ListPublishedCallsForApplicationsResponses, ListRolesData, ListRolesResponses, ListSecretariesGeneralData, ListSecretariesGeneralResponses, ListSessionAuditionsAsExcelData, ListSessionAuditionsAsExcelResponses, ListSessionAuditionsData, ListSessionAuditionsResponses, ListSessionObservationsData, ListSessionObservationsResponses, ListSessionsOfTypeGardeDesSceauxData, ListSessionsOfTypeGardeDesSceauxResponses, ListSummaryReadersData, ListSummaryReadersResponses, ListSurveysAsExcelData, ListSurveysAsExcelResponses, ListTitleHoldersData, ListTitleHoldersResponses, ListUnrecognisedMagistratEmailsData, ListUnrecognisedMagistratEmailsResponses, ListUsersData, ListUsersResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, MarkTechnicalAccountData, MarkTechnicalAccountResponses, OpenCallForApplicationsAttachmentData, OpenCallForApplicationsAttachmentResponses, OpenPositionVacancyAttachmentData, OpenPositionVacancyAttachmentResponses, PrepareOpenIdRequestData, PrepareOpenIdRequestResponses, PresentPlanData, PresentPlanResponses, PromoteToAdminData, PromoteToAdminResponses, PublishCallForApplicationsData, PublishCallForApplicationsResponses, PublishNominationSessionAffectationsVersionData, PublishNominationSessionAffectationsVersionResponses, PublishSessionAuditionsData, PublishSessionAuditionsResponses, ReactivateData, ReactivateResponses, ReadNewsData, ReadNewsResponses, RecuseMembersData, RecuseMembersResponses, RecuseNominationFilesMembersData, RecuseNominationFilesMembersResponses, RemoveCallForApplicationsAttachmentData, RemoveCallForApplicationsAttachmentResponses, RemoveCallForApplicationsSignedDocumentData, RemoveCallForApplicationsSignedDocumentResponses, RemoveNominationFileAttachmentData, RemoveNominationFileAttachmentResponses, RemovePositionVacancyAttachmentData, RemovePositionVacancyAttachmentResponses, RemoveSessionAttachmentData, RemoveSessionAttachmentResponses, RenameCallForApplicationsAttachmentData, RenameCallForApplicationsAttachmentResponses, RenameNominationFileAttachmentData, RenameNominationFileAttachmentResponses, RenameObservationFileData, RenameObservationFileResponses, RenamePositionVacancyAttachmentData, RenamePositionVacancyAttachmentResponses, RenameSessionAttachmentData, RenameSessionAttachmentResponses, RenameSummaryAttachmentData, RenameSummaryAttachmentResponses, ResetAgendaFileBlockData, ResetAgendaFileBlockResponses, ResetCallForApplicationsDocumentTextData, ResetCallForApplicationsDocumentTextResponses, ResetOfficialReportConclusionData, ResetOfficialReportConclusionResponses, ResetOfficialReportFileData, ResetOfficialReportFileNoteData, ResetOfficialReportFileNoteResponses, ResetOfficialReportFileResponses, ResetOfficialReportIntroData, ResetOfficialReportIntroResponses, ResetOfficialReportSectionIntroData, ResetOfficialReportSectionIntroResponses, ResetOfficialReportSectionTitleData, ResetOfficialReportSectionTitleResponses, ResetPresentationPlanDocumentData, ResetPresentationPlanDocumentResponses, RevokeApiClientData, RevokeApiClientResponses, RotateApiClientSecretData, RotateApiClientSecretResponses, ScheduleObservantAuditionData, ScheduleObservantAuditionResponses, SearchData, SearchJusticeContactData, SearchJusticeContactResponses, SearchMagistratsData, SearchMagistratsResponses, SearchNominationFileMembersReportData, SearchNominationFileMembersReportResponses, SearchResponses, SendApplicationData, SendApplicationErrors, SendApplicationResponses, SendAttachmentData, SendAttachmentErrors, SendAttachmentResponses, SendFeedbackData, SendFeedbackResponses, UnmarkTechnicalAccountData, UnmarkTechnicalAccountResponses, UnPresentPlanData, UnPresentPlanResponses, UpdateAgendaFilesData, UpdateAgendaFilesResponses, UpdateAgendaMetadataData, UpdateAgendaMetadataResponses, UpdateApiClientData, UpdateApiClientResponses, UpdateCallForApplicationsData, UpdateCallForApplicationsDocumentData, UpdateCallForApplicationsDocumentResponses, UpdateCallForApplicationsDocumentTextData, UpdateCallForApplicationsDocumentTextResponses, UpdateCallForApplicationsResponses, UpdateDisplayTitle2Data, UpdateDisplayTitle2Responses, UpdateDisplayTitleData, UpdateDisplayTitleResponses, UpdateEmailData, UpdateEmailResponses, UpdateJusticePresentationPlanData, UpdateJusticePresentationPlanResponses, UpdateMagistratPhoneNumberData, UpdateMagistratPhoneNumberResponses, UpdateNameData, UpdateNameResponses, UpdateNominationFileAuditionDateData, UpdateNominationFileAuditionDateResponses, UpdateNominationFileAuditionRequestData, UpdateNominationFileAuditionRequestResponses, UpdateNominationFileCommentData, UpdateNominationFileCommentResponses, UpdateNominationFileMissingEvaluationCommentData, UpdateNominationFileMissingEvaluationCommentResponses, UpdateNominationFileMissingEvaluationData, UpdateNominationFileMissingEvaluationResponses, UpdateNominationFilesPrioritiesData, UpdateNominationFilesPrioritiesResponses, UpdateNominationSessionData, UpdateNominationSessionResponses, UpdateObservationBlockTrackingData, UpdateObservationBlockTrackingResponses, UpdateObservationData, UpdateObservationResponses, UpdateOfficialReportData, UpdateOfficialReportResponses, UpdatePasswordData, UpdatePasswordResponses, UpdatePresentationPlanHtmlData, UpdatePresentationPlanHtmlResponses, UpdateRecusalTitle2Data, UpdateRecusalTitle2Responses, UpdateRecusalTitleData, UpdateRecusalTitleResponses, UpdateReportData, UpdateReportResponses, UpdateReportRuleValidationData, UpdateReportRuleValidationResponses, UpdateRoleData, UpdateRoleResponses, UpdateSessionObserversData, UpdateSessionObserversResponses, UpdateSummaryReadersListData, UpdateSummaryReadersListResponses, UploadNominationFileAttachmentsData, UploadNominationFileAttachmentsResponses, UploadSessionAttachmentsData, UploadSessionAttachmentsResponses, ValidateAgendaData, ValidateAgendaResponses, ValidateCallForApplicationsDocumentData, ValidateCallForApplicationsDocumentResponses, ValidateOfficialReportData, ValidateOfficialReportResponses, ValidatePresentationPlanData, ValidatePresentationPlanResponses, ValidateSessionData, ValidateSessionResponses, WithdrawPositionVacancyData, WithdrawPositionVacancyResponses, WriteCourtCommentData, WriteCourtCommentResponses, WriteHelpPageContentData, WriteHelpPageContentResponses, WriteMemberCommentData, WriteMemberCommentResponses, WriteNominationFileMemberMemoData, WriteNominationFileMemberMemoResponses, WritePositionCommentData, WritePositionCommentResponses, WriteSessionCommentData, WriteSessionCommentResponses, WriteSummaryData, WriteSummaryResponses } from './types.ts';
+import type { AddCallForApplicationsAttachmentsData, AddCallForApplicationsAttachmentsResponses, AddMagistratPhoneNumberData, AddMagistratPhoneNumberResponses, AffectReportersData, AffectReportersResponses, AnswerSurveyData, AnswerSurveyResponses, ArchiveSessionData, ArchiveSessionResponses, AttachFilesData, AttachFilesResponses, AttachMemberCommentScreenshotsData, AttachMemberCommentScreenshotsResponses, AttachScreenshotsData, AttachScreenshotsResponses, AttachSummaryFilesData, AttachSummaryFilesResponses, AttachUnrecognisedMagistratEmailData, AttachUnrecognisedMagistratEmailResponses, AuthenticateApiClientData, AuthenticateApiClientErrors, AuthenticateApiClientResponses, AutoAffectationData, AutoAffectationResponses, CallbackData, CallbackResponses, ChangeCallForApplicationsDocumentRecipientsData, ChangeCallForApplicationsDocumentRecipientsResponses, ChangeFeedbackStatusData, ChangeFeedbackStatusResponses, ChangePasswordData, ChangePasswordResponses, CountNominationFilesByStatusData, CountNominationFilesByStatusResponses, CountSessionAuditionsData, CountSessionAuditionsResponses, CountSessionObservationsData, CountSessionObservationsResponses, CountUnaffectedNominationFilesData, CountUnaffectedNominationFilesResponses, CountUsersNewSessionsData, CountUsersNewSessionsResponses, CreateAgendaData, CreateAgendaResponses, CreateApiClientData, CreateApiClientResponses, CreateCallForApplicationsData, CreateCallForApplicationsResponses, CreateJusticeContactData, CreateJusticeContactResponses, CreateJusticePresentationPlanData, CreateJusticePresentationPlanResponses, CreateNominationFileAttachmentUrlData, CreateNominationFileAttachmentUrlResponses, CreateNominationSessionAttachmentUrlData, CreateNominationSessionAttachmentUrlResponses, CreateObservationData, CreateObservationResponses, CreateOfficialReportData, CreateOfficialReportResponses, CreateSessionFromLodamData, CreateSessionFromLodamResponses, CreateSummaryData, CreateSummaryResponses, CreateUserData, CreateUserResponses, DeactivateData, DeactivateResponses, DeclarePositionVacancyData, DeclarePositionVacancyResponses, DefineNominationFileOutcomeData, DefineNominationFileOutcomeResponses, DefineNominationFilesOutcomeData, DefineNominationFilesOutcomeResponses, DeleteAgendaData, DeleteAgendaResponses, DeleteCallForApplicationsData, DeleteCallForApplicationsDocumentData, DeleteCallForApplicationsDocumentResponses, DeleteCallForApplicationsResponses, DeleteJusticePresentationPlanData, DeleteJusticePresentationPlanResponses, DeleteMagistratPhoneNumberData, DeleteMagistratPhoneNumberResponses, DeleteNominationSessionData, DeleteNominationSessionResponses, DeleteObservationData, DeleteObservationResponses, DeleteOfficialReportData, DeleteOfficialReportFileNoteData, DeleteOfficialReportFileNoteResponses, DeleteOfficialReportResponses, DemoteFromAdminData, DemoteFromAdminResponses, DetachAttachmentData, DetachAttachmentResponses, DetachMagistratEmailData, DetachMagistratEmailResponses, DetachSummaryFilesData, DetachSummaryFilesResponses, DetailAffectationHistoryData, DetailAffectationHistoryResponses, DetailHelpPageData, DetailHelpPageResponses, DetailLastSessionAuditionsPublicationData, DetailLastSessionAuditionsPublicationResponses, DetailMagistratData, DetailMagistratResponses, DetailNominationFileAuditionHistoryData, DetailNominationFileAuditionHistoryResponses, DetailNominationFileData, DetailNominationFileResponses, DetailReaderHelpPageData, DetailReaderHelpPageResponses, DetailReportData, DetailReportResponses, DetailsAgendaDocumentBlocksData, DetailsAgendaDocumentBlocksResponses, DetailsAgendaFilesData, DetailsAgendaFilesResponses, DetailsAgendaMetadataData, DetailsAgendaMetadataResponses, DetailSessionCommentData, DetailSessionCommentResponses, DetailsJobData, DetailsJobResponses, DetailsJusticePresentationPlanPdfDocumentData, DetailsJusticePresentationPlanPdfDocumentResponses, DetailsMemberData, DetailsMemberResponses, DetailsNominationSessionData, DetailsNominationSessionResponses, DetailsOfficialReportData, DetailsOfficialReportDocumentData, DetailsOfficialReportDocumentResponses, DetailsOfficialReportResponses, DetailsPresentationPlanMetadataData, DetailsPresentationPlanMetadataResponses, DetailsSessionAgendaData, DetailsSessionAgendaResponses, DetailsSessionOfficialReportData, DetailsSessionOfficialReportResponses, DetailSummaryData, DetailSummaryResponses, DetailsUserData, DetailsUserResponses, DiscardAgendaDraftData, DiscardAgendaDraftResponses, DiscardOfficialReportDraftData, DiscardOfficialReportDraftResponses, DismissUnrecognisedMagistratEmailData, DismissUnrecognisedMagistratEmailResponses, EditAgendaFileBlockData, EditAgendaFileBlockResponses, EditOfficialReportConclusionData, EditOfficialReportConclusionResponses, EditOfficialReportFileNoteData, EditOfficialReportFileNoteResponses, EditOfficialReportIntroData, EditOfficialReportIntroResponses, EditOfficialReportSectionIntroData, EditOfficialReportSectionIntroResponses, EditOfficialReportSectionTitleData, EditOfficialReportSectionTitleResponses, EndApiClientSecretRotationData, EndApiClientSecretRotationResponses, ExcludeJurisdictionsData, ExcludeJurisdictionsResponses, ExcludeMagistratsData, ExcludeMagistratsResponses, FindAgendaNominationFilesData, FindAgendaNominationFilesResponses, FindApplicationAttachmentData, FindApplicationAttachmentResponses, FindApplicationData, FindApplicationResponses, FindCallForApplicationsData, FindCallForApplicationsDocumentData, FindCallForApplicationsDocumentHtmlData, FindCallForApplicationsDocumentHtmlResponses, FindCallForApplicationsDocumentResponses, FindCallForApplicationsFormData, FindCallForApplicationsFormResponses, FindCallForApplicationsResponses, FindCourtCommentData, FindCourtCommentResponses, FindDocsMembersData, FindDocsMembersResponses, FindMagistratStatusData, FindMagistratStatusErrors, FindMagistratStatusResponses, FindNewsScreenshotData, FindNewsScreenshotResponses, FindPositionCommentData, FindPositionCommentResponses, FindPositionVacancyData, FindPositionVacancyResponses, FindPublishedCallForApplicationsDocumentData, FindPublishedCallForApplicationsDocumentErrors, FindPublishedCallForApplicationsDocumentResponses, FindSessionDocsData, FindSessionDocsResponses, FindSurveyData, FindSurveyResponses, FollowUpOnObservationData, FollowUpOnObservationResponses, FollowUpOnObservationsData, FollowUpOnObservationsResponses, GenerateAgendaHtmlData, GenerateAgendaHtmlResponses, GenerateAgendaPdfData, GenerateAgendaPdfResponses, GenerateAttachmentPublicUrlData, GenerateAttachmentPublicUrlResponses, GenerateCallForApplicationsDocumentData, GenerateCallForApplicationsDocumentResponses, GenerateOfficialReportHtmlData, GenerateOfficialReportHtmlResponses, GenerateOfficialReportPdfData, GenerateOfficialReportPdfResponses, GeneratePresentationPlanHtmlData, GeneratePresentationPlanHtmlResponses, GetAttachmentUrlData, GetAttachmentUrlResponses, GetFileByFileUrlData, GetFileByFileUrlResponses, GetLolfiMagistratUrlData, GetLolfiMagistratUrlResponses, GetObservationDetailsData, GetObservationDetailsResponses, GetObservationFileUrlData, GetObservationFileUrlResponses, HideNominationFileAlertData, HideNominationFileAlertResponses, IdentifyMagistratData, IdentifyMagistratErrors, IdentifyMagistratResponses, ImpersonateData, ImpersonateResponses, IncludeFilesInContentData, IncludeFilesInContentResponses, IncludeFilesInHelpPageContentData, IncludeFilesInHelpPageContentResponses, IngestLolfiArchiveData, IngestLolfiArchiveResponses, IntrospectSessionData, IntrospectSessionResponses, IsSessionReadyForDocGenerationData, IsSessionReadyForDocGenerationResponses, ListActionLogFiltersData, ListActionLogFiltersResponses, ListActionLogsData, ListActionLogsResponses, ListAgendasForNewOfficialReportData, ListAgendasForNewOfficialReportResponses, ListApiClientChangesData, ListApiClientChangesResponses, ListApiClientsData, ListApiClientsResponses, ListApplicationsData, ListApplicationsResponses, ListArchivedSessionsData, ListArchivedSessionsResponses, ListCallForApplicationsAttachmentsData, ListCallForApplicationsAttachmentsResponses, ListCallForApplicationsPostsData, ListCallForApplicationsPostsResponses, ListCallsForApplicationsData, ListCallsForApplicationsResponses, ListCourtOfAppealFirstPresidentsData, ListCourtOfAppealFirstPresidentsResponses, ListCourtOfCassationHoldersData, ListCourtOfCassationHoldersResponses, ListCourtPoolApplicationsData, ListCourtPoolApplicationsResponses, ListCurrentlyAffectedReportersData, ListCurrentlyAffectedReportersResponses, ListFeedbacksData, ListFeedbacksResponses, ListFollowedUpObservationsAsExcelData, ListFollowedUpObservationsAsExcelResponses, ListFollowedUpObservationsData, ListFollowedUpObservationSessionYearsData, ListFollowedUpObservationSessionYearsResponses, ListFollowedUpObservationsResponses, ListJobsData, ListJobsResponses, ListJudicialCourtPresidentsData, ListJudicialCourtPresidentsResponses, ListMagistratEmailsData, ListMagistratEmailsResponses, ListMagistratNominationFilesData, ListMagistratNominationFilesResponses, ListMagistratObservationsData, ListMagistratObservationsResponses, ListMagistratPhoneNumbersData, ListMagistratPhoneNumbersResponses, ListMembersData, ListMemberSessionReportsData, ListMemberSessionReportsResponses, ListMemberSessionsData, ListMemberSessionsResponses, ListMembersResponses, ListMissingEvaluationsAsExcelData, ListMissingEvaluationsAsExcelResponses, ListNewsEditionsData, ListNewsEditionsResponses, ListNominationFileAttachmentsData, ListNominationFileAttachmentsResponses, ListNominationFilesAsExcelData, ListNominationFilesAsExcelResponses, ListNominationFilesData, ListNominationFilesResponses, ListNominationSessionAttachmentsData, ListNominationSessionAttachmentsResponses, ListNonPresentedPlansData, ListNonPresentedPlansResponses, ListObservationsAttachmentsData, ListObservationsAttachmentsResponses, ListObservationsData, ListObservationsResponses, ListOpenIdProvidersData, ListOpenIdProvidersResponses, ListPresentationPlanAgendasData, ListPresentationPlanAgendasResponses, ListPresentedPlansData, ListPresentedPlansResponses, ListPublishedCallsForApplicationsData, ListPublishedCallsForApplicationsErrors, ListPublishedCallsForApplicationsResponses, ListRolesData, ListRolesResponses, ListSecretariesGeneralData, ListSecretariesGeneralResponses, ListSessionAuditionsAsExcelData, ListSessionAuditionsAsExcelResponses, ListSessionAuditionsData, ListSessionAuditionsResponses, ListSessionObservationsData, ListSessionObservationsResponses, ListSessionsOfTypeGardeDesSceauxData, ListSessionsOfTypeGardeDesSceauxResponses, ListSummaryReadersData, ListSummaryReadersResponses, ListSurveysAsExcelData, ListSurveysAsExcelResponses, ListTitleHoldersData, ListTitleHoldersResponses, ListUnrecognisedMagistratEmailsData, ListUnrecognisedMagistratEmailsResponses, ListUsersData, ListUsersResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, MarkTechnicalAccountData, MarkTechnicalAccountResponses, OpenCallForApplicationsAttachmentData, OpenCallForApplicationsAttachmentResponses, OpenPositionVacancyAttachmentData, OpenPositionVacancyAttachmentResponses, PrepareOpenIdRequestData, PrepareOpenIdRequestResponses, PresentPlanData, PresentPlanResponses, PromoteToAdminData, PromoteToAdminResponses, PublishCallForApplicationsData, PublishCallForApplicationsResponses, PublishNominationSessionAffectationsVersionData, PublishNominationSessionAffectationsVersionResponses, PublishSessionAuditionsData, PublishSessionAuditionsResponses, ReactivateData, ReactivateResponses, ReadNewsData, ReadNewsResponses, RecuseMembersData, RecuseMembersResponses, RecuseNominationFilesMembersData, RecuseNominationFilesMembersResponses, RemoveCallForApplicationsAttachmentData, RemoveCallForApplicationsAttachmentResponses, RemoveCallForApplicationsSignedDocumentData, RemoveCallForApplicationsSignedDocumentResponses, RemoveNominationFileAttachmentData, RemoveNominationFileAttachmentResponses, RemovePositionVacancyAttachmentData, RemovePositionVacancyAttachmentResponses, RemoveSessionAttachmentData, RemoveSessionAttachmentResponses, RenameCallForApplicationsAttachmentData, RenameCallForApplicationsAttachmentResponses, RenameNominationFileAttachmentData, RenameNominationFileAttachmentResponses, RenameObservationFileData, RenameObservationFileResponses, RenamePositionVacancyAttachmentData, RenamePositionVacancyAttachmentResponses, RenameSessionAttachmentData, RenameSessionAttachmentResponses, RenameSummaryAttachmentData, RenameSummaryAttachmentResponses, ResetAgendaFileBlockData, ResetAgendaFileBlockResponses, ResetCallForApplicationsDocumentTextData, ResetCallForApplicationsDocumentTextResponses, ResetOfficialReportConclusionData, ResetOfficialReportConclusionResponses, ResetOfficialReportFileData, ResetOfficialReportFileNoteData, ResetOfficialReportFileNoteResponses, ResetOfficialReportFileResponses, ResetOfficialReportIntroData, ResetOfficialReportIntroResponses, ResetOfficialReportSectionIntroData, ResetOfficialReportSectionIntroResponses, ResetOfficialReportSectionTitleData, ResetOfficialReportSectionTitleResponses, ResetPresentationPlanDocumentData, ResetPresentationPlanDocumentResponses, RevokeApiClientData, RevokeApiClientResponses, RotateApiClientSecretData, RotateApiClientSecretResponses, ScheduleObservantAuditionData, ScheduleObservantAuditionResponses, SearchData, SearchJusticeContactData, SearchJusticeContactResponses, SearchMagistratsData, SearchMagistratsResponses, SearchNominationFileMembersReportData, SearchNominationFileMembersReportResponses, SearchResponses, SendApplicationData, SendApplicationErrors, SendApplicationResponses, SendAttachmentData, SendAttachmentErrors, SendAttachmentResponses, SendFeedbackData, SendFeedbackResponses, UnmarkTechnicalAccountData, UnmarkTechnicalAccountResponses, UnPresentPlanData, UnPresentPlanResponses, UpdateAgendaFilesData, UpdateAgendaFilesResponses, UpdateAgendaMetadataData, UpdateAgendaMetadataResponses, UpdateApiClientData, UpdateApiClientResponses, UpdateCallForApplicationsData, UpdateCallForApplicationsDocumentData, UpdateCallForApplicationsDocumentResponses, UpdateCallForApplicationsDocumentTextData, UpdateCallForApplicationsDocumentTextResponses, UpdateCallForApplicationsResponses, UpdateDisplayTitle2Data, UpdateDisplayTitle2Responses, UpdateDisplayTitleData, UpdateDisplayTitleResponses, UpdateEmailData, UpdateEmailResponses, UpdateJusticePresentationPlanData, UpdateJusticePresentationPlanResponses, UpdateMagistratPhoneNumberData, UpdateMagistratPhoneNumberResponses, UpdateNameData, UpdateNameResponses, UpdateNominationFileAuditionDateData, UpdateNominationFileAuditionDateResponses, UpdateNominationFileAuditionRequestData, UpdateNominationFileAuditionRequestResponses, UpdateNominationFileCommentData, UpdateNominationFileCommentResponses, UpdateNominationFileMissingEvaluationCommentData, UpdateNominationFileMissingEvaluationCommentResponses, UpdateNominationFileMissingEvaluationData, UpdateNominationFileMissingEvaluationResponses, UpdateNominationFilesPrioritiesData, UpdateNominationFilesPrioritiesResponses, UpdateNominationSessionData, UpdateNominationSessionResponses, UpdateObservationBlockTrackingData, UpdateObservationBlockTrackingResponses, UpdateObservationData, UpdateObservationResponses, UpdateOfficialReportData, UpdateOfficialReportResponses, UpdatePasswordData, UpdatePasswordResponses, UpdatePresentationPlanHtmlData, UpdatePresentationPlanHtmlResponses, UpdateRecusalTitle2Data, UpdateRecusalTitle2Responses, UpdateRecusalTitleData, UpdateRecusalTitleResponses, UpdateReportData, UpdateReportResponses, UpdateReportRuleValidationData, UpdateReportRuleValidationResponses, UpdateRoleData, UpdateRoleResponses, UpdateSessionObserversData, UpdateSessionObserversResponses, UpdateSummaryReadersListData, UpdateSummaryReadersListResponses, UploadNominationFileAttachmentsData, UploadNominationFileAttachmentsResponses, UploadSessionAttachmentsData, UploadSessionAttachmentsResponses, ValidateAgendaData, ValidateAgendaResponses, ValidateCallForApplicationsDocumentData, ValidateCallForApplicationsDocumentResponses, ValidateOfficialReportData, ValidateOfficialReportResponses, ValidatePresentationPlanData, ValidatePresentationPlanResponses, ValidateSessionData, ValidateSessionResponses, WithdrawPositionVacancyData, WithdrawPositionVacancyResponses, WriteCourtCommentData, WriteCourtCommentResponses, WriteHelpPageContentData, WriteHelpPageContentResponses, WriteMemberCommentData, WriteMemberCommentResponses, WriteNominationFileMemberMemoData, WriteNominationFileMemberMemoResponses, WritePositionCommentData, WritePositionCommentResponses, WriteSessionCommentData, WriteSessionCommentResponses, WriteSummaryData, WriteSummaryResponses } from './types.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1371,6 +1371,10 @@ export class veilleDesPostes {
         });
     }
     
+    public static listCourtPoolApplications<ThrowOnError extends boolean = false>(options: Options<ListCourtPoolApplicationsData, ThrowOnError>): RequestResult<ListCourtPoolApplicationsResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<ListCourtPoolApplicationsResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/juridictions/{courtId}/candidatures', ...options });
+    }
+    
     public static findCourtComment<ThrowOnError extends boolean = false>(options: Options<FindCourtCommentData, ThrowOnError>): RequestResult<FindCourtCommentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).get<FindCourtCommentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/juridictions/{courtId}/commentaire', ...options });
     }
@@ -1412,207 +1416,6 @@ export class veilleDesPostes {
     public static renamePositionVacancyAttachment<ThrowOnError extends boolean = false>(options: Options<RenamePositionVacancyAttachmentData, ThrowOnError>): RequestResult<RenamePositionVacancyAttachmentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).patch<RenamePositionVacancyAttachmentResponses, unknown, ThrowOnError>({
             url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-}
-
-export class administration {
-    public static listUsers<ThrowOnError extends boolean = false>(options?: Options<ListUsersData, ThrowOnError>): RequestResult<ListUsersResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListUsersResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users', ...options });
-    }
-    
-    public static createUser<ThrowOnError extends boolean = false>(options: Options<CreateUserData, ThrowOnError>): RequestResult<CreateUserResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<CreateUserResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static detailsUser<ThrowOnError extends boolean = false>(options: Options<DetailsUserData, ThrowOnError>): RequestResult<DetailsUserResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<DetailsUserResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}', ...options });
-    }
-    
-    public static listRoles<ThrowOnError extends boolean = false>(options?: Options<ListRolesData, ThrowOnError>): RequestResult<ListRolesResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListRolesResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/roles', ...options });
-    }
-    
-    public static listTitleHolders<ThrowOnError extends boolean = false>(options?: Options<ListTitleHoldersData, ThrowOnError>): RequestResult<ListTitleHoldersResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListTitleHoldersResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/title-holders', ...options });
-    }
-    
-    public static updateName<ThrowOnError extends boolean = false>(options: Options<UpdateNameData, ThrowOnError>): RequestResult<UpdateNameResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateNameResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/name',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static updateEmail<ThrowOnError extends boolean = false>(options: Options<UpdateEmailData, ThrowOnError>): RequestResult<UpdateEmailResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateEmailResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/email',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static updatePassword<ThrowOnError extends boolean = false>(options: Options<UpdatePasswordData, ThrowOnError>): RequestResult<UpdatePasswordResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdatePasswordResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/password',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static updateRole<ThrowOnError extends boolean = false>(options: Options<UpdateRoleData, ThrowOnError>): RequestResult<UpdateRoleResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateRoleResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/role',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static updateDisplayTitle<ThrowOnError extends boolean = false>(options: Options<UpdateDisplayTitle2Data, ThrowOnError>): RequestResult<UpdateDisplayTitle2Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateDisplayTitle2Responses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/display-title',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static updateRecusalTitle<ThrowOnError extends boolean = false>(options: Options<UpdateRecusalTitleData, ThrowOnError>): RequestResult<UpdateRecusalTitleResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateRecusalTitleResponses, unknown, ThrowOnError>({
-            url: '/api/administration/v1/users/{userId}/recusal-title',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static demoteFromAdmin<ThrowOnError extends boolean = false>(options: Options<DemoteFromAdminData, ThrowOnError>): RequestResult<DemoteFromAdminResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<DemoteFromAdminResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/promotion', ...options });
-    }
-    
-    public static promoteToAdmin<ThrowOnError extends boolean = false>(options: Options<PromoteToAdminData, ThrowOnError>): RequestResult<PromoteToAdminResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<PromoteToAdminResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/promotion', ...options });
-    }
-    
-    public static unmarkTechnicalAccount<ThrowOnError extends boolean = false>(options: Options<UnmarkTechnicalAccountData, ThrowOnError>): RequestResult<UnmarkTechnicalAccountResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<UnmarkTechnicalAccountResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/technical-account', ...options });
-    }
-    
-    public static markTechnicalAccount<ThrowOnError extends boolean = false>(options: Options<MarkTechnicalAccountData, ThrowOnError>): RequestResult<MarkTechnicalAccountResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<MarkTechnicalAccountResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/technical-account', ...options });
-    }
-    
-    public static reactivate<ThrowOnError extends boolean = false>(options: Options<ReactivateData, ThrowOnError>): RequestResult<ReactivateResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<ReactivateResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/deactivation', ...options });
-    }
-    
-    public static deactivate<ThrowOnError extends boolean = false>(options: Options<DeactivateData, ThrowOnError>): RequestResult<DeactivateResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<DeactivateResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/deactivation', ...options });
-    }
-}
-
-export class surveys {
-    public static listSurveysAsExcel<ThrowOnError extends boolean = false>(options?: Options<ListSurveysAsExcelData, ThrowOnError>): RequestResult<ListSurveysAsExcelResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListSurveysAsExcelResponses, unknown, ThrowOnError>({ url: '/api/surveys/v1/answers.xlsx', ...options });
-    }
-    
-    public static findSurvey<ThrowOnError extends boolean = false>(options?: Options<FindSurveyData, ThrowOnError>): RequestResult<FindSurveyResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<FindSurveyResponses, unknown, ThrowOnError>({ url: '/api/surveys/v1/mine', ...options });
-    }
-    
-    public static answerSurvey<ThrowOnError extends boolean = false>(options: Options<AnswerSurveyData, ThrowOnError>): RequestResult<AnswerSurveyResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<AnswerSurveyResponses, unknown, ThrowOnError>({
-            url: '/api/surveys/v1/answer',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-}
-
-export class help {
-    public static detailHelpPage<ThrowOnError extends boolean = false>(options: Options<DetailHelpPageData, ThrowOnError>): RequestResult<DetailHelpPageResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<DetailHelpPageResponses, unknown, ThrowOnError>({ url: '/api/help/v1/pages/{page}', ...options });
-    }
-    
-    public static includeFilesInHelpPageContent<ThrowOnError extends boolean = false>(options: Options<IncludeFilesInHelpPageContentData, ThrowOnError>): RequestResult<IncludeFilesInHelpPageContentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<IncludeFilesInHelpPageContentResponses, unknown, ThrowOnError>({
-            ...formDataBodySerializer,
-            url: '/api/help/v1/pages/{page}/screenshots',
-            ...options,
-            headers: {
-                'Content-Type': null,
-                ...options.headers
-            }
-        });
-    }
-    
-    public static writeHelpPageContent<ThrowOnError extends boolean = false>(options: Options<WriteHelpPageContentData, ThrowOnError>): RequestResult<WriteHelpPageContentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<WriteHelpPageContentResponses, unknown, ThrowOnError>({
-            url: '/api/help/v1/pages/{page}/content',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static detailReaderHelpPage<ThrowOnError extends boolean = false>(options?: Options<DetailReaderHelpPageData, ThrowOnError>): RequestResult<DetailReaderHelpPageResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<DetailReaderHelpPageResponses, unknown, ThrowOnError>({ url: '/api/help/v1/page', ...options });
-    }
-}
-
-export class feedbacks {
-    public static listFeedbacks<ThrowOnError extends boolean = false>(options?: Options<ListFeedbacksData, ThrowOnError>): RequestResult<ListFeedbacksResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<ListFeedbacksResponses, unknown, ThrowOnError>({ url: '/api/feedbacks/v1', ...options });
-    }
-    
-    public static sendFeedback<ThrowOnError extends boolean = false>(options: Options<SendFeedbackData, ThrowOnError>): RequestResult<SendFeedbackResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<SendFeedbackResponses, unknown, ThrowOnError>({
-            url: '/api/feedbacks/v1',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    public static changeFeedbackStatus<ThrowOnError extends boolean = false>(options: Options<ChangeFeedbackStatusData, ThrowOnError>): RequestResult<ChangeFeedbackStatusResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<ChangeFeedbackStatusResponses, unknown, ThrowOnError>({
-            url: '/api/feedbacks/v1/{feedbackId}/status',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1832,6 +1635,207 @@ export class callsForApplications {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}',
             ...options
+        });
+    }
+}
+
+export class administration {
+    public static listUsers<ThrowOnError extends boolean = false>(options?: Options<ListUsersData, ThrowOnError>): RequestResult<ListUsersResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListUsersResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users', ...options });
+    }
+    
+    public static createUser<ThrowOnError extends boolean = false>(options: Options<CreateUserData, ThrowOnError>): RequestResult<CreateUserResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<CreateUserResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static detailsUser<ThrowOnError extends boolean = false>(options: Options<DetailsUserData, ThrowOnError>): RequestResult<DetailsUserResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<DetailsUserResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}', ...options });
+    }
+    
+    public static listRoles<ThrowOnError extends boolean = false>(options?: Options<ListRolesData, ThrowOnError>): RequestResult<ListRolesResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListRolesResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/roles', ...options });
+    }
+    
+    public static listTitleHolders<ThrowOnError extends boolean = false>(options?: Options<ListTitleHoldersData, ThrowOnError>): RequestResult<ListTitleHoldersResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListTitleHoldersResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/title-holders', ...options });
+    }
+    
+    public static updateName<ThrowOnError extends boolean = false>(options: Options<UpdateNameData, ThrowOnError>): RequestResult<UpdateNameResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateNameResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/name',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static updateEmail<ThrowOnError extends boolean = false>(options: Options<UpdateEmailData, ThrowOnError>): RequestResult<UpdateEmailResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateEmailResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/email',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static updatePassword<ThrowOnError extends boolean = false>(options: Options<UpdatePasswordData, ThrowOnError>): RequestResult<UpdatePasswordResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdatePasswordResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/password',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static updateRole<ThrowOnError extends boolean = false>(options: Options<UpdateRoleData, ThrowOnError>): RequestResult<UpdateRoleResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateRoleResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/role',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static updateDisplayTitle<ThrowOnError extends boolean = false>(options: Options<UpdateDisplayTitle2Data, ThrowOnError>): RequestResult<UpdateDisplayTitle2Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateDisplayTitle2Responses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/display-title',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static updateRecusalTitle<ThrowOnError extends boolean = false>(options: Options<UpdateRecusalTitleData, ThrowOnError>): RequestResult<UpdateRecusalTitleResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateRecusalTitleResponses, unknown, ThrowOnError>({
+            url: '/api/administration/v1/users/{userId}/recusal-title',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static demoteFromAdmin<ThrowOnError extends boolean = false>(options: Options<DemoteFromAdminData, ThrowOnError>): RequestResult<DemoteFromAdminResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<DemoteFromAdminResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/promotion', ...options });
+    }
+    
+    public static promoteToAdmin<ThrowOnError extends boolean = false>(options: Options<PromoteToAdminData, ThrowOnError>): RequestResult<PromoteToAdminResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<PromoteToAdminResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/promotion', ...options });
+    }
+    
+    public static unmarkTechnicalAccount<ThrowOnError extends boolean = false>(options: Options<UnmarkTechnicalAccountData, ThrowOnError>): RequestResult<UnmarkTechnicalAccountResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<UnmarkTechnicalAccountResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/technical-account', ...options });
+    }
+    
+    public static markTechnicalAccount<ThrowOnError extends boolean = false>(options: Options<MarkTechnicalAccountData, ThrowOnError>): RequestResult<MarkTechnicalAccountResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<MarkTechnicalAccountResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/technical-account', ...options });
+    }
+    
+    public static reactivate<ThrowOnError extends boolean = false>(options: Options<ReactivateData, ThrowOnError>): RequestResult<ReactivateResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<ReactivateResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/deactivation', ...options });
+    }
+    
+    public static deactivate<ThrowOnError extends boolean = false>(options: Options<DeactivateData, ThrowOnError>): RequestResult<DeactivateResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<DeactivateResponses, unknown, ThrowOnError>({ url: '/api/administration/v1/users/{userId}/deactivation', ...options });
+    }
+}
+
+export class surveys {
+    public static listSurveysAsExcel<ThrowOnError extends boolean = false>(options?: Options<ListSurveysAsExcelData, ThrowOnError>): RequestResult<ListSurveysAsExcelResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListSurveysAsExcelResponses, unknown, ThrowOnError>({ url: '/api/surveys/v1/answers.xlsx', ...options });
+    }
+    
+    public static findSurvey<ThrowOnError extends boolean = false>(options?: Options<FindSurveyData, ThrowOnError>): RequestResult<FindSurveyResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<FindSurveyResponses, unknown, ThrowOnError>({ url: '/api/surveys/v1/mine', ...options });
+    }
+    
+    public static answerSurvey<ThrowOnError extends boolean = false>(options: Options<AnswerSurveyData, ThrowOnError>): RequestResult<AnswerSurveyResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<AnswerSurveyResponses, unknown, ThrowOnError>({
+            url: '/api/surveys/v1/answer',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class help {
+    public static detailHelpPage<ThrowOnError extends boolean = false>(options: Options<DetailHelpPageData, ThrowOnError>): RequestResult<DetailHelpPageResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<DetailHelpPageResponses, unknown, ThrowOnError>({ url: '/api/help/v1/pages/{page}', ...options });
+    }
+    
+    public static includeFilesInHelpPageContent<ThrowOnError extends boolean = false>(options: Options<IncludeFilesInHelpPageContentData, ThrowOnError>): RequestResult<IncludeFilesInHelpPageContentResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<IncludeFilesInHelpPageContentResponses, unknown, ThrowOnError>({
+            ...formDataBodySerializer,
+            url: '/api/help/v1/pages/{page}/screenshots',
+            ...options,
+            headers: {
+                'Content-Type': null,
+                ...options.headers
+            }
+        });
+    }
+    
+    public static writeHelpPageContent<ThrowOnError extends boolean = false>(options: Options<WriteHelpPageContentData, ThrowOnError>): RequestResult<WriteHelpPageContentResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<WriteHelpPageContentResponses, unknown, ThrowOnError>({
+            url: '/api/help/v1/pages/{page}/content',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static detailReaderHelpPage<ThrowOnError extends boolean = false>(options?: Options<DetailReaderHelpPageData, ThrowOnError>): RequestResult<DetailReaderHelpPageResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<DetailReaderHelpPageResponses, unknown, ThrowOnError>({ url: '/api/help/v1/page', ...options });
+    }
+}
+
+export class feedbacks {
+    public static listFeedbacks<ThrowOnError extends boolean = false>(options?: Options<ListFeedbacksData, ThrowOnError>): RequestResult<ListFeedbacksResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ListFeedbacksResponses, unknown, ThrowOnError>({ url: '/api/feedbacks/v1', ...options });
+    }
+    
+    public static sendFeedback<ThrowOnError extends boolean = false>(options: Options<SendFeedbackData, ThrowOnError>): RequestResult<SendFeedbackResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<SendFeedbackResponses, unknown, ThrowOnError>({
+            url: '/api/feedbacks/v1',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static changeFeedbackStatus<ThrowOnError extends boolean = false>(options: Options<ChangeFeedbackStatusData, ThrowOnError>): RequestResult<ChangeFeedbackStatusResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<ChangeFeedbackStatusResponses, unknown, ThrowOnError>({
+            url: '/api/feedbacks/v1/{feedbackId}/status',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }

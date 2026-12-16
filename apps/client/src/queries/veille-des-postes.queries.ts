@@ -15,14 +15,17 @@ import type {
   FoundPositionVacancyDto,
   ListCourtOfAppealFirstPresidentsData,
   ListCourtOfCassationHoldersData,
+  ListCourtPoolApplicationsData,
   ListedCourtOfAppealFirstPresidentsDto,
   ListedCourtOfCassationHoldersDto,
   ListedJudicialCourtPresidentsDto,
+  ListedPoolApplicationsDto,
   ListJudicialCourtPresidentsData,
 } from '@api/types';
 
 type CourtOfAppealFirstPresidentsQuery = NonNullable<ListCourtOfAppealFirstPresidentsData['query']>;
 type CourtOfCassationHoldersQuery = NonNullable<ListCourtOfCassationHoldersData['query']>;
+type CourtPoolQuery = NonNullable<ListCourtPoolApplicationsData['query']>;
 type JudicialCourtPresidentsQuery = NonNullable<ListJudicialCourtPresidentsData['query']>;
 
 export type CourtOfAppealFirstPresident = ListedCourtOfAppealFirstPresidentsDto['items'][number];
@@ -87,6 +90,18 @@ export const JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING: JudicialCourtPresidentsS
 ];
 export const JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE = 20;
 
+export type PoolApplication = ListedPoolApplicationsDto['items'][number];
+export type PoolMagistratStatus = PoolApplication['magistratStatus']['id'];
+export type CourtPoolSorting = [] | [{ desc: boolean; id: NonNullable<CourtPoolQuery['sortBy']> }];
+export type CourtPoolFilters = {
+  magistratStatuses: PoolMagistratStatus[];
+  search: string;
+  sorting: CourtPoolSorting;
+};
+type CourtPool = CourtPoolFilters & { courtId: string };
+export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
+export const COURT_POOL_PAGE_SIZE = 20;
+
 export type CommentedPosition = { courtId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
 export type VacancyReason = FoundPositionVacancyDto['reasons'][number]['id'];
@@ -97,6 +112,7 @@ const veilleDesPostesKeys = {
     ['veilleDesPostes', 'courtOfAppealFirstPresidents', props] as const,
   courtOfCassationHolders: (props: CourtOfCassationHoldersList) =>
     ['veilleDesPostes', 'courtOfCassationHolders', props] as const,
+  courtPool: (props: CourtPool) => ['veilleDesPostes', 'courtPool', props] as const,
   judicialCourtPresidents: (props: JudicialCourtPresidentsList) =>
     ['veilleDesPostes', 'judicialCourtPresidents', props] as const,
   positionComment: (position: CommentedPosition) => ['veilleDesPostes', 'positionComment', position] as const,
@@ -404,5 +420,46 @@ export function useWritePositionCommentMutation() {
       }
     },
     onSettled,
+  });
+}
+
+/** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
+function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
+  const lastPage = data.pages.at(-1);
+  return {
+    applicationCount: lastPage?.applicationCount ?? 0,
+    court: lastPage?.court,
+    items: data.pages.flatMap((page) => page.items),
+    magistratStatuses: lastPage?.magistratStatuses ?? [],
+    totalCount: lastPage?.totalCount ?? 0,
+  };
+}
+
+export function useCourtPoolQuery(props: CourtPool) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    // the rows stay while a filter loads, but never those of another court
+    placeholderData: (previous) => (previous?.pages[0]?.court.id === props.courtId ? previous : undefined),
+    queryFn: async ({ pageParam }) => {
+      const { data } = await $api.veilleDesPostes.listCourtPoolApplications({
+        path: { courtId: props.courtId },
+        query: {
+          limit: COURT_POOL_PAGE_SIZE,
+          magistratStatuses: props.magistratStatuses,
+          page: pageParam,
+          search: props.search || undefined,
+          sortBy: props.sorting[0]?.id,
+          sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
+        },
+        throwOnError: true,
+      });
+      return data;
+    },
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
+    queryKey: veilleDesPostesKeys.courtPool(props),
+    select: selectCourtPool,
+    // the page and its table both read the pool: without it the table would load the first page again
+    staleTime: 1_000,
   });
 }

@@ -2833,6 +2833,7 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             label: string;
             shortLabel: string;
         }>;
+        applicationCount: number;
         commentPreview: string | null;
         court: {
             id: string;
@@ -2946,6 +2947,7 @@ export type ListedJudicialCourtPresidentsDto = {
             label: string;
             shortLabel: string;
         }>;
+        applicationCount: number;
         commentPreview: string | null;
         court: {
             id: string;
@@ -3009,6 +3011,65 @@ export type DeclarePositionVacancyDto = {
         reasonDetail?: string | null;
         startDate: string;
     };
+};
+
+export type ListedPoolApplicationsDto = {
+    items: Array<{
+        call: {
+            deadline: {
+                year: number;
+                month: number;
+                day: number;
+            } | null;
+            id: string;
+            label: string;
+            publishedOn: {
+                year: number;
+                month: number;
+                day: number;
+            } | null;
+        };
+        id: string;
+        magistrat: {
+            id: string;
+            lolfiId: string;
+            name: string;
+        };
+        magistratStatus: {
+            id: 'VERIFIED' | 'UNVERIFIED';
+            label: string;
+        };
+        modifiedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        submittedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+    applicationCount: number;
+    court: {
+        id: string;
+        label: string;
+    };
+    magistratStatuses: Array<{
+        count: number;
+        magistratStatus: {
+            id: 'VERIFIED' | 'UNVERIFIED';
+            label: string;
+        };
+    }>;
 };
 
 export type FoundPositionCommentDto = {
@@ -3082,374 +3143,6 @@ export type OpenedPositionVacancyAttachmentDto = {
 
 export type WritePositionCommentDto = {
     comment: string;
-};
-
-export type ListedMagistratNominationFilesDto = {
-    items: Array<{
-        id: string;
-        name: string;
-        number: number | null;
-        reporters: Array<{
-            id: string;
-            firstName: string;
-            lastName: string;
-        }>;
-        session: {
-            id: string;
-            name: string;
-            formation: 'SIEGE' | 'PARQUET';
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
-            canOpen: boolean;
-        };
-        auditionDate: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        auditionRequired: boolean;
-        auditionTime: {
-            hours: number;
-            minutes: number;
-            seconds: number;
-        } | null;
-        canScheduleAudition: boolean;
-        targetedGrade: string | null;
-        targetedPosition: string | null;
-        outcome: {
-            value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
-            comment: string | null;
-        } | null;
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-};
-
-export type ListedMagistratObservationsDto = {
-    items: Array<{
-        id: string;
-        dateReception: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        nominationFile: {
-            id: string;
-            name: string;
-            number: number | null;
-            reporters: Array<{
-                id: string;
-                firstName: string;
-                lastName: string;
-            }>;
-            session: {
-                id: string;
-                name: string;
-                formation: 'SIEGE' | 'PARQUET';
-                date: {
-                    year: number;
-                    month: number;
-                    day: number;
-                };
-                status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
-                canOpen: boolean;
-            };
-            auditionDate: {
-                year: number;
-                month: number;
-                day: number;
-            } | null;
-            auditionRequired: boolean;
-            auditionTime: {
-                hours: number;
-                minutes: number;
-                seconds: number;
-            } | null;
-            canScheduleAudition: boolean;
-            targetedGrade: string | null;
-            targetedPosition: string | null;
-            outcome: {
-                value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
-                comment: string | null;
-            } | null;
-        };
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-};
-
-export type PaginatedAdminUserListItemDto = {
-    items: Array<{
-        id: string;
-        firstName: string;
-        lastName: string;
-        email: string;
-        role: {
-            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-            label: string;
-            group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
-        };
-        isAdmin: boolean;
-        isTechnical: boolean;
-        status: 'ACTIVE' | 'DEACTIVATED';
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-};
-
-export type CreateUserDto = {
-    email: string;
-    firstName: string;
-    gender: 'MALE' | 'FEMALE';
-    isTechnical?: boolean;
-    lastName: string;
-    password: string;
-    role: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-};
-
-export type CreatedUserDto = {
-    id: string;
-};
-
-export type DetailedAdminUserDto = {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: {
-        id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-        label: string;
-        group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
-    };
-    gender: 'MALE' | 'FEMALE';
-    displayTitle: string | null;
-    recusalTitle: string | null;
-    isAdmin: boolean;
-    isTechnical: boolean;
-    status: 'ACTIVE' | 'DEACTIVATED';
-    canDeactivate: boolean;
-    canHoldAdminRight: boolean;
-    canImpersonate: boolean;
-    canManageTechnicalAccount: boolean;
-    canReactivate: boolean;
-    canResetPassword: boolean;
-    assignableRoles: Array<'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
-    deactivatedAt: string | null;
-    statusChanges: Array<{
-        changedAt: string;
-        changedBy: {
-            id: string;
-            name: string;
-        } | null;
-        status: 'ACTIVE' | 'DEACTIVATED';
-    }>;
-};
-
-export type ListedAdminUserRolesDto = {
-    items: Array<{
-        id: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
-        label: string;
-        roles: Array<{
-            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-            label: string;
-        }>;
-    }>;
-};
-
-export type ListedTitleHoldersDto = {
-    items: Array<{
-        holder: {
-            id: string;
-            name: string;
-            nextRole: {
-                id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-                label: string;
-            };
-        };
-        role: {
-            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-            label: string;
-        };
-    }>;
-};
-
-export type UpdateUserNameDto = {
-    firstName?: string;
-    lastName?: string;
-};
-
-export type UpdateUserEmailDto = {
-    email: string;
-};
-
-export type UpdateUserPasswordDto = {
-    password: string;
-};
-
-export type UpdateUserRoleDto = {
-    role: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-};
-
-export type UpdateUserDisplayTitleDto = {
-    displayTitle: string | null;
-};
-
-export type UpdateUserRecusalTitleDto = {
-    /**
-     * with its article, e.g. "le Bâtonnier"
-     */
-    recusalTitle: string | null;
-};
-
-export type RegisterUserDto = {
-    email: string;
-    firstName: string;
-    gender: 'MALE' | 'FEMALE';
-    isAdmin?: boolean;
-    isTechnical?: boolean;
-    lastName: string;
-    password: string;
-    role?: 'MEMBRE_DU_SIEGE' | 'MEMBRE_DU_PARQUET' | 'MEMBRE_COMMUN' | 'ADJOINT_SECRETAIRE_GENERAL' | null;
-};
-
-export type RegisteredUserDto = {
-    id: string;
-};
-
-export type FoundSurveyDto = {
-    survey: {
-        last: {
-            answeredOn: {
-                year: number;
-                month: number;
-                day: number;
-            };
-        } | null;
-        questionnaire: 'MEMBER' | 'SECRETARIAT';
-        status: 'ANSWERED' | 'NOT_ANSWERED' | 'PREVIEW' | 'TEST';
-    } | null;
-};
-
-export type AnswerSurveyDto = {
-    comment: string | null;
-    easeRating: number;
-    member: {
-        debateContribution: 'NEVER' | 'FROM_1_TO_5' | 'MORE_THAN_5';
-        manualWorkShare: 'LESS_THAN_10' | 'FROM_10_TO_25' | 'FROM_25_TO_40' | 'FROM_40_TO_60' | 'MORE_THAN_60';
-        reviewThoroughness: 'YES' | 'PARTIALLY' | 'NO_LACK_OF_TIME' | 'NO_LACK_OF_INFORMATION';
-    } | null;
-    satisfactionRating: number;
-    secretariat: {
-        manualWorkShare: 'LESS_THAN_10' | 'FROM_10_TO_25' | 'FROM_25_TO_40' | 'FROM_40_TO_60' | 'MORE_THAN_60';
-        otherToolPurpose: string | null;
-        otherToolUsage: 'NONE' | 'OCCASIONALLY' | 'SIGNIFICANTLY';
-    } | null;
-};
-
-export type HelpPageEnum = 'MEMBRE' | 'SECRETARIAT_GENERAL';
-
-export type DetailedHelpPageDto = {
-    content: string;
-    screenshots: Array<{
-        id: string;
-        name: string;
-        url: string;
-    }>;
-    updatedAt: string;
-    updatedBy: {
-        id: string;
-        name: string;
-    } | null;
-};
-
-export type IncludeFilesInHelpPageContentDto = {
-    files: Array<Blob | File>;
-};
-
-export type IncludedFilesInHelpPageContentDto = {
-    items: Array<{
-        id: string;
-        name: string;
-        url: string;
-    }>;
-};
-
-export type WriteHelpPageContentDto = {
-    content: string;
-};
-
-export type ListedFeedbacksDto = {
-    items: Array<{
-        author: {
-            id: string;
-            name: string;
-        } | null;
-        id: string;
-        impersonated: {
-            id: string;
-            name: string;
-        } | null;
-        openAs: {
-            id: string;
-            name: string;
-        } | null;
-        sentAt: string;
-        status: {
-            changedAt: string | null;
-            changedBy: {
-                id: string;
-                name: string;
-            } | null;
-            comment: string | null;
-            value: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
-        };
-        text: string;
-        url: string;
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-    statuses: Array<{
-        count: number;
-        id: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
-    }>;
-};
-
-export type SendFeedbackDto = {
-    text: string;
-    url: string;
-};
-
-export type ChangeFeedbackStatusDto = {
-    comment: string | null;
-    status: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
 };
 
 export type InvalidApplicationDto = {
@@ -4047,6 +3740,20 @@ export type FoundApplicationDto = {
     attachment: {
         name: string;
     } | null;
+    call: {
+        deadline: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        id: string;
+        label: string;
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+    };
 };
 
 export type ListedCallForApplicationsAttachmentsDto = {
@@ -4347,6 +4054,374 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         updatedAt: string;
     }>;
+};
+
+export type ListedMagistratNominationFilesDto = {
+    items: Array<{
+        id: string;
+        name: string;
+        number: number | null;
+        reporters: Array<{
+            id: string;
+            firstName: string;
+            lastName: string;
+        }>;
+        session: {
+            id: string;
+            name: string;
+            formation: 'SIEGE' | 'PARQUET';
+            date: {
+                year: number;
+                month: number;
+                day: number;
+            };
+            status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
+            canOpen: boolean;
+        };
+        auditionDate: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        auditionRequired: boolean;
+        auditionTime: {
+            hours: number;
+            minutes: number;
+            seconds: number;
+        } | null;
+        canScheduleAudition: boolean;
+        targetedGrade: string | null;
+        targetedPosition: string | null;
+        outcome: {
+            value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+            comment: string | null;
+        } | null;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
+export type ListedMagistratObservationsDto = {
+    items: Array<{
+        id: string;
+        dateReception: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        nominationFile: {
+            id: string;
+            name: string;
+            number: number | null;
+            reporters: Array<{
+                id: string;
+                firstName: string;
+                lastName: string;
+            }>;
+            session: {
+                id: string;
+                name: string;
+                formation: 'SIEGE' | 'PARQUET';
+                date: {
+                    year: number;
+                    month: number;
+                    day: number;
+                };
+                status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
+                canOpen: boolean;
+            };
+            auditionDate: {
+                year: number;
+                month: number;
+                day: number;
+            } | null;
+            auditionRequired: boolean;
+            auditionTime: {
+                hours: number;
+                minutes: number;
+                seconds: number;
+            } | null;
+            canScheduleAudition: boolean;
+            targetedGrade: string | null;
+            targetedPosition: string | null;
+            outcome: {
+                value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+                comment: string | null;
+            } | null;
+        };
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
+export type PaginatedAdminUserListItemDto = {
+    items: Array<{
+        id: string;
+        firstName: string;
+        lastName: string;
+        email: string;
+        role: {
+            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+            label: string;
+            group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+        };
+        isAdmin: boolean;
+        isTechnical: boolean;
+        status: 'ACTIVE' | 'DEACTIVATED';
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+};
+
+export type CreateUserDto = {
+    email: string;
+    firstName: string;
+    gender: 'MALE' | 'FEMALE';
+    isTechnical?: boolean;
+    lastName: string;
+    password: string;
+    role: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+};
+
+export type CreatedUserDto = {
+    id: string;
+};
+
+export type DetailedAdminUserDto = {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: {
+        id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+        label: string;
+        group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+    };
+    gender: 'MALE' | 'FEMALE';
+    displayTitle: string | null;
+    recusalTitle: string | null;
+    isAdmin: boolean;
+    isTechnical: boolean;
+    status: 'ACTIVE' | 'DEACTIVATED';
+    canDeactivate: boolean;
+    canHoldAdminRight: boolean;
+    canImpersonate: boolean;
+    canManageTechnicalAccount: boolean;
+    canReactivate: boolean;
+    canResetPassword: boolean;
+    assignableRoles: Array<'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
+    deactivatedAt: string | null;
+    statusChanges: Array<{
+        changedAt: string;
+        changedBy: {
+            id: string;
+            name: string;
+        } | null;
+        status: 'ACTIVE' | 'DEACTIVATED';
+    }>;
+};
+
+export type ListedAdminUserRolesDto = {
+    items: Array<{
+        id: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+        label: string;
+        roles: Array<{
+            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+            label: string;
+        }>;
+    }>;
+};
+
+export type ListedTitleHoldersDto = {
+    items: Array<{
+        holder: {
+            id: string;
+            name: string;
+            nextRole: {
+                id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+                label: string;
+            };
+        };
+        role: {
+            id: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+            label: string;
+        };
+    }>;
+};
+
+export type UpdateUserNameDto = {
+    firstName?: string;
+    lastName?: string;
+};
+
+export type UpdateUserEmailDto = {
+    email: string;
+};
+
+export type UpdateUserPasswordDto = {
+    password: string;
+};
+
+export type UpdateUserRoleDto = {
+    role: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+};
+
+export type UpdateUserDisplayTitleDto = {
+    displayTitle: string | null;
+};
+
+export type UpdateUserRecusalTitleDto = {
+    /**
+     * with its article, e.g. "le Bâtonnier"
+     */
+    recusalTitle: string | null;
+};
+
+export type RegisterUserDto = {
+    email: string;
+    firstName: string;
+    gender: 'MALE' | 'FEMALE';
+    isAdmin?: boolean;
+    isTechnical?: boolean;
+    lastName: string;
+    password: string;
+    role?: 'MEMBRE_DU_SIEGE' | 'MEMBRE_DU_PARQUET' | 'MEMBRE_COMMUN' | 'ADJOINT_SECRETAIRE_GENERAL' | null;
+};
+
+export type RegisteredUserDto = {
+    id: string;
+};
+
+export type FoundSurveyDto = {
+    survey: {
+        last: {
+            answeredOn: {
+                year: number;
+                month: number;
+                day: number;
+            };
+        } | null;
+        questionnaire: 'MEMBER' | 'SECRETARIAT';
+        status: 'ANSWERED' | 'NOT_ANSWERED' | 'PREVIEW' | 'TEST';
+    } | null;
+};
+
+export type AnswerSurveyDto = {
+    comment: string | null;
+    easeRating: number;
+    member: {
+        debateContribution: 'NEVER' | 'FROM_1_TO_5' | 'MORE_THAN_5';
+        manualWorkShare: 'LESS_THAN_10' | 'FROM_10_TO_25' | 'FROM_25_TO_40' | 'FROM_40_TO_60' | 'MORE_THAN_60';
+        reviewThoroughness: 'YES' | 'PARTIALLY' | 'NO_LACK_OF_TIME' | 'NO_LACK_OF_INFORMATION';
+    } | null;
+    satisfactionRating: number;
+    secretariat: {
+        manualWorkShare: 'LESS_THAN_10' | 'FROM_10_TO_25' | 'FROM_25_TO_40' | 'FROM_40_TO_60' | 'MORE_THAN_60';
+        otherToolPurpose: string | null;
+        otherToolUsage: 'NONE' | 'OCCASIONALLY' | 'SIGNIFICANTLY';
+    } | null;
+};
+
+export type HelpPageEnum = 'MEMBRE' | 'SECRETARIAT_GENERAL';
+
+export type DetailedHelpPageDto = {
+    content: string;
+    screenshots: Array<{
+        id: string;
+        name: string;
+        url: string;
+    }>;
+    updatedAt: string;
+    updatedBy: {
+        id: string;
+        name: string;
+    } | null;
+};
+
+export type IncludeFilesInHelpPageContentDto = {
+    files: Array<Blob | File>;
+};
+
+export type IncludedFilesInHelpPageContentDto = {
+    items: Array<{
+        id: string;
+        name: string;
+        url: string;
+    }>;
+};
+
+export type WriteHelpPageContentDto = {
+    content: string;
+};
+
+export type ListedFeedbacksDto = {
+    items: Array<{
+        author: {
+            id: string;
+            name: string;
+        } | null;
+        id: string;
+        impersonated: {
+            id: string;
+            name: string;
+        } | null;
+        openAs: {
+            id: string;
+            name: string;
+        } | null;
+        sentAt: string;
+        status: {
+            changedAt: string | null;
+            changedBy: {
+                id: string;
+                name: string;
+            } | null;
+            comment: string | null;
+            value: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
+        };
+        text: string;
+        url: string;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+    statuses: Array<{
+        count: number;
+        id: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
+    }>;
+};
+
+export type SendFeedbackDto = {
+    text: string;
+    url: string;
+};
+
+export type ChangeFeedbackStatusDto = {
+    comment: string | null;
+    status: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
 };
 
 export type ListedActionLogsDto = {
@@ -7618,6 +7693,31 @@ export type DeclarePositionVacancyResponses = {
 
 export type DeclarePositionVacancyResponse = DeclarePositionVacancyResponses[keyof DeclarePositionVacancyResponses];
 
+export type ListCourtPoolApplicationsData = {
+    body?: never;
+    path: {
+        courtId: string;
+    };
+    query?: {
+        magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
+        search?: string;
+        sortBy?: 'magistrat' | 'submittedOn';
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/veille-des-postes/v1/juridictions/{courtId}/candidatures';
+};
+
+export type ListCourtPoolApplicationsResponses = {
+    200: ListedPoolApplicationsDto;
+};
+
+export type ListCourtPoolApplicationsResponse = ListCourtPoolApplicationsResponses[keyof ListCourtPoolApplicationsResponses];
+
 export type FindCourtCommentData = {
     body?: never;
     path: {
@@ -7725,464 +7825,6 @@ export type RenamePositionVacancyAttachmentResponses = {
 };
 
 export type RenamePositionVacancyAttachmentResponse = RenamePositionVacancyAttachmentResponses[keyof RenamePositionVacancyAttachmentResponses];
-
-export type ListMagistratNominationFilesData = {
-    body?: never;
-    path: {
-        magistratId: string;
-    };
-    query?: {
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/magistrats/v1/{magistratId}/nomination-files';
-};
-
-export type ListMagistratNominationFilesResponses = {
-    200: ListedMagistratNominationFilesDto;
-};
-
-export type ListMagistratNominationFilesResponse = ListMagistratNominationFilesResponses[keyof ListMagistratNominationFilesResponses];
-
-export type ListMagistratObservationsData = {
-    body?: never;
-    path: {
-        magistratId: string;
-    };
-    query?: {
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/magistrats/v1/{magistratId}/observations';
-};
-
-export type ListMagistratObservationsResponses = {
-    200: ListedMagistratObservationsDto;
-};
-
-export type ListMagistratObservationsResponse = ListMagistratObservationsResponses[keyof ListMagistratObservationsResponses];
-
-export type ListUsersData = {
-    body?: never;
-    path?: never;
-    query?: {
-        sortBy?: 'lastName';
-        search?: string;
-        roles?: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN' | Array<'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
-        statuses?: 'ACTIVE' | 'DEACTIVATED' | Array<'ACTIVE' | 'DEACTIVATED'>;
-        /**
-         * 'true' sorts from the highest value
-         */
-        sortDesc?: string | boolean;
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/administration/v1/users';
-};
-
-export type ListUsersResponses = {
-    200: PaginatedAdminUserListItemDto;
-};
-
-export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
-
-export type CreateUserData = {
-    body: CreateUserDto;
-    path?: never;
-    query?: never;
-    url: '/api/administration/v1/users';
-};
-
-export type CreateUserResponses = {
-    201: CreatedUserDto;
-};
-
-export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
-
-export type DetailsUserData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}';
-};
-
-export type DetailsUserResponses = {
-    200: DetailedAdminUserDto;
-};
-
-export type DetailsUserResponse = DetailsUserResponses[keyof DetailsUserResponses];
-
-export type ListRolesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        gender?: 'MALE' | 'FEMALE';
-    };
-    url: '/api/administration/v1/roles';
-};
-
-export type ListRolesResponses = {
-    200: ListedAdminUserRolesDto;
-};
-
-export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
-
-export type ListTitleHoldersData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/administration/v1/title-holders';
-};
-
-export type ListTitleHoldersResponses = {
-    200: ListedTitleHoldersDto;
-};
-
-export type ListTitleHoldersResponse = ListTitleHoldersResponses[keyof ListTitleHoldersResponses];
-
-export type UpdateNameData = {
-    body: UpdateUserNameDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/name';
-};
-
-export type UpdateNameResponses = {
-    204: void;
-};
-
-export type UpdateNameResponse = UpdateNameResponses[keyof UpdateNameResponses];
-
-export type UpdateEmailData = {
-    body: UpdateUserEmailDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/email';
-};
-
-export type UpdateEmailResponses = {
-    204: void;
-};
-
-export type UpdateEmailResponse = UpdateEmailResponses[keyof UpdateEmailResponses];
-
-export type UpdatePasswordData = {
-    body: UpdateUserPasswordDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/password';
-};
-
-export type UpdatePasswordResponses = {
-    204: void;
-};
-
-export type UpdatePasswordResponse = UpdatePasswordResponses[keyof UpdatePasswordResponses];
-
-export type UpdateRoleData = {
-    body: UpdateUserRoleDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/role';
-};
-
-export type UpdateRoleResponses = {
-    204: void;
-};
-
-export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
-
-export type UpdateDisplayTitle2Data = {
-    body: UpdateUserDisplayTitleDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/display-title';
-};
-
-export type UpdateDisplayTitle2Responses = {
-    204: void;
-};
-
-export type UpdateDisplayTitle2Response = UpdateDisplayTitle2Responses[keyof UpdateDisplayTitle2Responses];
-
-export type UpdateRecusalTitleData = {
-    body: UpdateUserRecusalTitleDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/recusal-title';
-};
-
-export type UpdateRecusalTitleResponses = {
-    204: void;
-};
-
-export type UpdateRecusalTitleResponse = UpdateRecusalTitleResponses[keyof UpdateRecusalTitleResponses];
-
-export type DemoteFromAdminData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/promotion';
-};
-
-export type DemoteFromAdminResponses = {
-    204: void;
-};
-
-export type DemoteFromAdminResponse = DemoteFromAdminResponses[keyof DemoteFromAdminResponses];
-
-export type PromoteToAdminData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/promotion';
-};
-
-export type PromoteToAdminResponses = {
-    204: void;
-};
-
-export type PromoteToAdminResponse = PromoteToAdminResponses[keyof PromoteToAdminResponses];
-
-export type UnmarkTechnicalAccountData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/technical-account';
-};
-
-export type UnmarkTechnicalAccountResponses = {
-    204: void;
-};
-
-export type UnmarkTechnicalAccountResponse = UnmarkTechnicalAccountResponses[keyof UnmarkTechnicalAccountResponses];
-
-export type MarkTechnicalAccountData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/technical-account';
-};
-
-export type MarkTechnicalAccountResponses = {
-    204: void;
-};
-
-export type MarkTechnicalAccountResponse = MarkTechnicalAccountResponses[keyof MarkTechnicalAccountResponses];
-
-export type ReactivateData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/deactivation';
-};
-
-export type ReactivateResponses = {
-    204: void;
-};
-
-export type ReactivateResponse = ReactivateResponses[keyof ReactivateResponses];
-
-export type DeactivateData = {
-    body?: never;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/administration/v1/users/{userId}/deactivation';
-};
-
-export type DeactivateResponses = {
-    204: void;
-};
-
-export type DeactivateResponse = DeactivateResponses[keyof DeactivateResponses];
-
-export type UpdateRecusalTitle2Data = {
-    body: UpdateUserRecusalTitleDto;
-    path: {
-        userId: string;
-    };
-    query?: never;
-    url: '/api/members/v1/{userId}/recusal-title';
-};
-
-export type UpdateRecusalTitle2Responses = {
-    204: void;
-};
-
-export type UpdateRecusalTitle2Response = UpdateRecusalTitle2Responses[keyof UpdateRecusalTitle2Responses];
-
-export type ListSurveysAsExcelData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/surveys/v1/answers.xlsx';
-};
-
-export type ListSurveysAsExcelResponses = {
-    200: unknown;
-};
-
-export type FindSurveyData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/surveys/v1/mine';
-};
-
-export type FindSurveyResponses = {
-    200: FoundSurveyDto;
-};
-
-export type FindSurveyResponse = FindSurveyResponses[keyof FindSurveyResponses];
-
-export type AnswerSurveyData = {
-    body: AnswerSurveyDto;
-    path?: never;
-    query?: never;
-    url: '/api/surveys/v1/answer';
-};
-
-export type AnswerSurveyResponses = {
-    204: void;
-};
-
-export type AnswerSurveyResponse = AnswerSurveyResponses[keyof AnswerSurveyResponses];
-
-export type DetailHelpPageData = {
-    body?: never;
-    path: {
-        page: HelpPageEnum;
-    };
-    query?: never;
-    url: '/api/help/v1/pages/{page}';
-};
-
-export type DetailHelpPageResponses = {
-    200: DetailedHelpPageDto;
-};
-
-export type DetailHelpPageResponse = DetailHelpPageResponses[keyof DetailHelpPageResponses];
-
-export type IncludeFilesInHelpPageContentData = {
-    body: IncludeFilesInHelpPageContentDto;
-    path: {
-        page: HelpPageEnum;
-    };
-    query?: never;
-    url: '/api/help/v1/pages/{page}/screenshots';
-};
-
-export type IncludeFilesInHelpPageContentResponses = {
-    200: IncludedFilesInHelpPageContentDto;
-};
-
-export type IncludeFilesInHelpPageContentResponse = IncludeFilesInHelpPageContentResponses[keyof IncludeFilesInHelpPageContentResponses];
-
-export type WriteHelpPageContentData = {
-    body: WriteHelpPageContentDto;
-    path: {
-        page: HelpPageEnum;
-    };
-    query?: never;
-    url: '/api/help/v1/pages/{page}/content';
-};
-
-export type WriteHelpPageContentResponses = {
-    204: void;
-};
-
-export type WriteHelpPageContentResponse = WriteHelpPageContentResponses[keyof WriteHelpPageContentResponses];
-
-export type DetailReaderHelpPageData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/help/v1/page';
-};
-
-export type DetailReaderHelpPageResponses = {
-    200: DetailedHelpPageDto;
-};
-
-export type DetailReaderHelpPageResponse = DetailReaderHelpPageResponses[keyof DetailReaderHelpPageResponses];
-
-export type ListFeedbacksData = {
-    body?: never;
-    path?: never;
-    query?: {
-        search?: string;
-        sentAgo?: 'MORE_THAN_7_DAYS' | 'MORE_THAN_14_DAYS' | 'MORE_THAN_21_DAYS' | 'MORE_THAN_1_MONTH' | 'MORE_THAN_2_MONTHS';
-        sortBy?: 'sentAt' | 'status';
-        statuses?: Array<'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED'>;
-        /**
-         * 'true' sorts from the highest value
-         */
-        sortDesc?: string | boolean;
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/feedbacks/v1';
-};
-
-export type ListFeedbacksResponses = {
-    200: ListedFeedbacksDto;
-};
-
-export type ListFeedbacksResponse = ListFeedbacksResponses[keyof ListFeedbacksResponses];
-
-export type SendFeedbackData = {
-    body: SendFeedbackDto;
-    path?: never;
-    query?: never;
-    url: '/api/feedbacks/v1';
-};
-
-export type SendFeedbackResponses = {
-    204: void;
-};
-
-export type SendFeedbackResponse = SendFeedbackResponses[keyof SendFeedbackResponses];
-
-export type ChangeFeedbackStatusData = {
-    body: ChangeFeedbackStatusDto;
-    path: {
-        feedbackId: string;
-    };
-    query?: never;
-    url: '/api/feedbacks/v1/{feedbackId}/status';
-};
-
-export type ChangeFeedbackStatusResponses = {
-    204: void;
-};
-
-export type ChangeFeedbackStatusResponse = ChangeFeedbackStatusResponses[keyof ChangeFeedbackStatusResponses];
 
 export type SendApplicationData = {
     body: SendApplicationDto;
@@ -8765,6 +8407,464 @@ export type FindPublishedCallForApplicationsDocumentResponses = {
 };
 
 export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
+
+export type ListMagistratNominationFilesData = {
+    body?: never;
+    path: {
+        magistratId: string;
+    };
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/magistrats/v1/{magistratId}/nomination-files';
+};
+
+export type ListMagistratNominationFilesResponses = {
+    200: ListedMagistratNominationFilesDto;
+};
+
+export type ListMagistratNominationFilesResponse = ListMagistratNominationFilesResponses[keyof ListMagistratNominationFilesResponses];
+
+export type ListMagistratObservationsData = {
+    body?: never;
+    path: {
+        magistratId: string;
+    };
+    query?: {
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/magistrats/v1/{magistratId}/observations';
+};
+
+export type ListMagistratObservationsResponses = {
+    200: ListedMagistratObservationsDto;
+};
+
+export type ListMagistratObservationsResponse = ListMagistratObservationsResponses[keyof ListMagistratObservationsResponses];
+
+export type ListUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        sortBy?: 'lastName';
+        search?: string;
+        roles?: 'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN' | Array<'FIRST_SECRETARY' | 'SECRETARY' | 'OFFICER' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
+        statuses?: 'ACTIVE' | 'DEACTIVATED' | Array<'ACTIVE' | 'DEACTIVATED'>;
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/administration/v1/users';
+};
+
+export type ListUsersResponses = {
+    200: PaginatedAdminUserListItemDto;
+};
+
+export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
+
+export type CreateUserData = {
+    body: CreateUserDto;
+    path?: never;
+    query?: never;
+    url: '/api/administration/v1/users';
+};
+
+export type CreateUserResponses = {
+    201: CreatedUserDto;
+};
+
+export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
+
+export type DetailsUserData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}';
+};
+
+export type DetailsUserResponses = {
+    200: DetailedAdminUserDto;
+};
+
+export type DetailsUserResponse = DetailsUserResponses[keyof DetailsUserResponses];
+
+export type ListRolesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        gender?: 'MALE' | 'FEMALE';
+    };
+    url: '/api/administration/v1/roles';
+};
+
+export type ListRolesResponses = {
+    200: ListedAdminUserRolesDto;
+};
+
+export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
+
+export type ListTitleHoldersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/administration/v1/title-holders';
+};
+
+export type ListTitleHoldersResponses = {
+    200: ListedTitleHoldersDto;
+};
+
+export type ListTitleHoldersResponse = ListTitleHoldersResponses[keyof ListTitleHoldersResponses];
+
+export type UpdateNameData = {
+    body: UpdateUserNameDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/name';
+};
+
+export type UpdateNameResponses = {
+    204: void;
+};
+
+export type UpdateNameResponse = UpdateNameResponses[keyof UpdateNameResponses];
+
+export type UpdateEmailData = {
+    body: UpdateUserEmailDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/email';
+};
+
+export type UpdateEmailResponses = {
+    204: void;
+};
+
+export type UpdateEmailResponse = UpdateEmailResponses[keyof UpdateEmailResponses];
+
+export type UpdatePasswordData = {
+    body: UpdateUserPasswordDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/password';
+};
+
+export type UpdatePasswordResponses = {
+    204: void;
+};
+
+export type UpdatePasswordResponse = UpdatePasswordResponses[keyof UpdatePasswordResponses];
+
+export type UpdateRoleData = {
+    body: UpdateUserRoleDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/role';
+};
+
+export type UpdateRoleResponses = {
+    204: void;
+};
+
+export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
+
+export type UpdateDisplayTitle2Data = {
+    body: UpdateUserDisplayTitleDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/display-title';
+};
+
+export type UpdateDisplayTitle2Responses = {
+    204: void;
+};
+
+export type UpdateDisplayTitle2Response = UpdateDisplayTitle2Responses[keyof UpdateDisplayTitle2Responses];
+
+export type UpdateRecusalTitleData = {
+    body: UpdateUserRecusalTitleDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/recusal-title';
+};
+
+export type UpdateRecusalTitleResponses = {
+    204: void;
+};
+
+export type UpdateRecusalTitleResponse = UpdateRecusalTitleResponses[keyof UpdateRecusalTitleResponses];
+
+export type DemoteFromAdminData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/promotion';
+};
+
+export type DemoteFromAdminResponses = {
+    204: void;
+};
+
+export type DemoteFromAdminResponse = DemoteFromAdminResponses[keyof DemoteFromAdminResponses];
+
+export type PromoteToAdminData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/promotion';
+};
+
+export type PromoteToAdminResponses = {
+    204: void;
+};
+
+export type PromoteToAdminResponse = PromoteToAdminResponses[keyof PromoteToAdminResponses];
+
+export type UnmarkTechnicalAccountData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/technical-account';
+};
+
+export type UnmarkTechnicalAccountResponses = {
+    204: void;
+};
+
+export type UnmarkTechnicalAccountResponse = UnmarkTechnicalAccountResponses[keyof UnmarkTechnicalAccountResponses];
+
+export type MarkTechnicalAccountData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/technical-account';
+};
+
+export type MarkTechnicalAccountResponses = {
+    204: void;
+};
+
+export type MarkTechnicalAccountResponse = MarkTechnicalAccountResponses[keyof MarkTechnicalAccountResponses];
+
+export type ReactivateData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/deactivation';
+};
+
+export type ReactivateResponses = {
+    204: void;
+};
+
+export type ReactivateResponse = ReactivateResponses[keyof ReactivateResponses];
+
+export type DeactivateData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/administration/v1/users/{userId}/deactivation';
+};
+
+export type DeactivateResponses = {
+    204: void;
+};
+
+export type DeactivateResponse = DeactivateResponses[keyof DeactivateResponses];
+
+export type UpdateRecusalTitle2Data = {
+    body: UpdateUserRecusalTitleDto;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/members/v1/{userId}/recusal-title';
+};
+
+export type UpdateRecusalTitle2Responses = {
+    204: void;
+};
+
+export type UpdateRecusalTitle2Response = UpdateRecusalTitle2Responses[keyof UpdateRecusalTitle2Responses];
+
+export type ListSurveysAsExcelData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/surveys/v1/answers.xlsx';
+};
+
+export type ListSurveysAsExcelResponses = {
+    200: unknown;
+};
+
+export type FindSurveyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/surveys/v1/mine';
+};
+
+export type FindSurveyResponses = {
+    200: FoundSurveyDto;
+};
+
+export type FindSurveyResponse = FindSurveyResponses[keyof FindSurveyResponses];
+
+export type AnswerSurveyData = {
+    body: AnswerSurveyDto;
+    path?: never;
+    query?: never;
+    url: '/api/surveys/v1/answer';
+};
+
+export type AnswerSurveyResponses = {
+    204: void;
+};
+
+export type AnswerSurveyResponse = AnswerSurveyResponses[keyof AnswerSurveyResponses];
+
+export type DetailHelpPageData = {
+    body?: never;
+    path: {
+        page: HelpPageEnum;
+    };
+    query?: never;
+    url: '/api/help/v1/pages/{page}';
+};
+
+export type DetailHelpPageResponses = {
+    200: DetailedHelpPageDto;
+};
+
+export type DetailHelpPageResponse = DetailHelpPageResponses[keyof DetailHelpPageResponses];
+
+export type IncludeFilesInHelpPageContentData = {
+    body: IncludeFilesInHelpPageContentDto;
+    path: {
+        page: HelpPageEnum;
+    };
+    query?: never;
+    url: '/api/help/v1/pages/{page}/screenshots';
+};
+
+export type IncludeFilesInHelpPageContentResponses = {
+    200: IncludedFilesInHelpPageContentDto;
+};
+
+export type IncludeFilesInHelpPageContentResponse = IncludeFilesInHelpPageContentResponses[keyof IncludeFilesInHelpPageContentResponses];
+
+export type WriteHelpPageContentData = {
+    body: WriteHelpPageContentDto;
+    path: {
+        page: HelpPageEnum;
+    };
+    query?: never;
+    url: '/api/help/v1/pages/{page}/content';
+};
+
+export type WriteHelpPageContentResponses = {
+    204: void;
+};
+
+export type WriteHelpPageContentResponse = WriteHelpPageContentResponses[keyof WriteHelpPageContentResponses];
+
+export type DetailReaderHelpPageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/help/v1/page';
+};
+
+export type DetailReaderHelpPageResponses = {
+    200: DetailedHelpPageDto;
+};
+
+export type DetailReaderHelpPageResponse = DetailReaderHelpPageResponses[keyof DetailReaderHelpPageResponses];
+
+export type ListFeedbacksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+        sentAgo?: 'MORE_THAN_7_DAYS' | 'MORE_THAN_14_DAYS' | 'MORE_THAN_21_DAYS' | 'MORE_THAN_1_MONTH' | 'MORE_THAN_2_MONTHS';
+        sortBy?: 'sentAt' | 'status';
+        statuses?: Array<'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED'>;
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/feedbacks/v1';
+};
+
+export type ListFeedbacksResponses = {
+    200: ListedFeedbacksDto;
+};
+
+export type ListFeedbacksResponse = ListFeedbacksResponses[keyof ListFeedbacksResponses];
+
+export type SendFeedbackData = {
+    body: SendFeedbackDto;
+    path?: never;
+    query?: never;
+    url: '/api/feedbacks/v1';
+};
+
+export type SendFeedbackResponses = {
+    204: void;
+};
+
+export type SendFeedbackResponse = SendFeedbackResponses[keyof SendFeedbackResponses];
+
+export type ChangeFeedbackStatusData = {
+    body: ChangeFeedbackStatusDto;
+    path: {
+        feedbackId: string;
+    };
+    query?: never;
+    url: '/api/feedbacks/v1/{feedbackId}/status';
+};
+
+export type ChangeFeedbackStatusResponses = {
+    204: void;
+};
+
+export type ChangeFeedbackStatusResponse = ChangeFeedbackStatusResponses[keyof ChangeFeedbackStatusResponses];
 
 export type ListActionLogsData = {
     body?: never;

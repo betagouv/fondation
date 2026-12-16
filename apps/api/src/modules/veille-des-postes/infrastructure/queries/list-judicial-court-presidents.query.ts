@@ -4,7 +4,10 @@ import z from 'zod';
 
 import { listJudicialCourtPresidentsRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
+import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
@@ -17,7 +20,6 @@ import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
 import type { ListJudicialCourtPresidentsDto } from '../dtos/veille-des-postes.dto';
-import { facetedRows } from '../faceted-rows';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -31,6 +33,8 @@ import {
 @Injectable()
 export class ListJudicialCourtPresidentsQuery {
   constructor(
+    private readonly callsForApplications: CallsForApplicationsService,
+    private readonly clock: Clock,
     private readonly db: Db,
     private readonly proposals: HolderProposalsFinder,
   ) {}
@@ -59,7 +63,7 @@ export class ListJudicialCourtPresidentsQuery {
     const proposals = await this.proposals.byHolders({
       magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
     });
-    const today = DateOnly.fromInstantInParis(new Date());
+    const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = searched.map((court) => {
       const installationDate = DateOnly.fromOptionalUtcDate(court.installationDate);
@@ -126,11 +130,18 @@ export class ListJudicialCourtPresidentsQuery {
       ]),
     );
 
+    const page = pageOf(sorted, query.pagination);
+    const applicationCounts = await this.callsForApplications.internalCountCourtApplications({
+      courtIds: page.map(({ court }) => court.id),
+      on: today,
+    });
+
     return {
       ...paginate({
-        items: pageOf(sorted, query.pagination).map(
+        items: page.map(
           ({ alerts, commentPreview, court, installationDate, magistrat, ressort, status }) => ({
             alerts: alerts.map(alertJson),
+            applicationCount: applicationCounts.get(court.id) ?? 0,
             commentPreview,
             court,
             installationDate,
@@ -153,6 +164,8 @@ export class ListJudicialCourtPresidentsQuery {
 export class ListedJudicialCourtPresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
+    /** the applications still in the running for the post, whatever their call */
+    applicationCount: z.number().int(),
     commentPreview: z.string().nullable(),
     court: z.object({ id: z.string(), label: z.string() }),
     installationDate: dateOnlyJsonSchema.nullable(),

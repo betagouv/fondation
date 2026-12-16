@@ -8,6 +8,7 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
+import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class FindApplicationQuery {
     const application = await this.db.tx.application.findUnique({
       select: {
         attachmentName: true,
+        call: { select: APPLICATION_CALL_SELECT },
         changedAt: true,
         contactEmail: true,
         contactPhone: true,
@@ -75,6 +77,7 @@ export class FindApplicationQuery {
             }
           : null,
       attachment: application.attachmentName === null ? null : { name: application.attachmentName },
+      call: applicationCallOf(application.call),
     };
   }
 }
@@ -107,5 +110,7 @@ export class FoundApplicationDto extends createZodDto(
       .nullable(),
     /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
+    /** the pool of a post shows it: its applications come from several calls */
+    call: applicationCallSchema,
   }),
 ) {}

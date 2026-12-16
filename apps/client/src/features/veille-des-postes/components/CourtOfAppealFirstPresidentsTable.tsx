@@ -25,6 +25,7 @@ import {
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   type AlertDeadline,
   type CourtOfAppealFirstPresident,
@@ -36,6 +37,7 @@ import {
   useCourtOfAppealFirstPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
+import { CourtApplicationsLink } from './CourtApplicationsLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
@@ -47,7 +49,7 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
 ] satisfies CourtOfAppealFirstPresidentsSorting[number]['id'][]);
 
-const COLUMNS_BESIDE_SIDE_PANEL = { candidates: false, installationDate: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
 
 const h = createColumnHelper<CourtOfAppealFirstPresident>();
 
@@ -69,12 +71,13 @@ function editedPositionOf(row: CourtOfAppealFirstPresident): EditedPosition {
 }
 
 function useCourtOfAppealFirstPresidentsColumns(props: {
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
   onPositionEdited: (row: CourtOfAppealFirstPresident) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionEdited, statusAndAlertCounts } = props;
+  const { onPositionEdited, onRowLinkClick, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -100,7 +103,7 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
               commentPreview={row.original.commentPreview}
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
-              onClick={onMagistratOpened}
+              onClick={onRowLinkClick}
             />
           );
         },
@@ -138,14 +141,23 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
         size: 240,
         sortDescFirst: false,
       }),
-      h.display({
-        cell: () => '-',
-        header: formatMessage({ defaultMessage: 'Candidats' }),
-        id: 'candidates',
+      h.accessor('applicationCount', {
+        cell: ({ getValue, row }) => (
+          <CourtApplicationsLink
+            applicationCount={getValue()}
+            court={row.original.court}
+            onClick={onRowLinkClick}
+            poolPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+            rowId={rowIdOf(row.original)}
+          />
+        ),
+        enableSorting: false,
+        header: formatMessage({ defaultMessage: 'Candidatures' }),
+        id: 'applications',
         size: 160,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPositionEdited, statusAndAlertCounts],
+    [formatMessage, onPositionEdited, onRowLinkClick, statusAndAlertCounts],
   );
 }
 
@@ -227,13 +239,17 @@ export function CourtOfAppealFirstPresidentsTable(props: {
     [data],
   );
   const items = useMemo(() => data?.items ?? [], [data]);
-  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle);
+  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle, {
+    isFetching,
+    onEndReached: fetchMore,
+    totalCount: data?.totalCount ?? 0,
+  });
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useCourtOfAppealFirstPresidentsColumns({
-      onMagistratOpened: remember,
       onPositionEdited: editing.open,
+      onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
     data: items,

@@ -17,6 +17,10 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
+import {
+  ListedPoolApplicationsDto,
+  ListPoolApplicationsDto,
+} from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { FILE_EXTENSIONS, type Multipart, RenameAttachmentDto, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import { AuthedUserId, HasRole } from '../simple-auth';
@@ -123,6 +127,25 @@ export class VeilleDesPostesController {
       reason: form.reason,
       reasonDetail: form.reasonDetail ?? null,
       startDate: DateOnly.fromString(form.startDate, 'yyyy-MM-dd'),
+    });
+  }
+
+  @Get('/juridictions/:courtId/candidatures')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @ApiPaginated()
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPoolApplicationsDto })
+  listCourtPoolApplications(
+    @Param('courtId') courtId: string,
+    @Query() query: ListPoolApplicationsDto,
+    @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.veilleDesPostes.listCourtPoolApplications({
+      courtId,
+      magistratStatuses: query.magistratStatuses ?? [],
+      pagination,
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });
   }
 

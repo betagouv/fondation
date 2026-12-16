@@ -553,6 +553,13 @@ const APPLICATIONS: ListedApplicationsDto['items'] = [
   },
 ];
 
+const CALL: FoundApplicationDto['call'] = {
+  deadline: { day: 15, month: 1, year: 2027 },
+  id: 'call-1',
+  label: 'Appel à candidatures général',
+  publishedOn: { day: 1, month: 12, year: 2026 },
+};
+
 const FOUND_APPLICATIONS = {
   COMPLETE: {
     magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
@@ -578,6 +585,7 @@ const FOUND_APPLICATIONS = {
       endedOn: { day: 31, month: 8, year: 2010 },
     },
     attachment: { name: 'Curriculum vitae.pdf' },
+    call: CALL,
   },
   NOTHING_DECLARED: {
     magistrat: { name: 'MARTIN Paul' },
@@ -592,6 +600,7 @@ const FOUND_APPLICATIONS = {
     relatedMagistrats: [],
     priorProfession: null,
     attachment: null,
+    call: CALL,
   },
   CLOSED: {
     magistrat: { name: 'LEFEBVRE Antoine' },
@@ -606,6 +615,7 @@ const FOUND_APPLICATIONS = {
     relatedMagistrats: [],
     priorProfession: null,
     attachment: null,
+    call: CALL,
   },
 } satisfies Record<string, FoundApplicationDto>;
 

@@ -70,6 +70,7 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
   index === VACANT_COURT
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
+        applicationCount: index % 4,
         commentPreview: 'Intérim assuré par le président de chambre le plus ancien',
         court: { id: `${index}`, label },
         installationDate: null,
@@ -77,6 +78,7 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
       }
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
+        applicationCount: index % 4,
         commentPreview: index % 5 === 1 ? 'Souhaite partir en 2027' : null,
         court: { id: `${index}`, label },
         installationDate:
@@ -153,7 +155,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Une ligne par cour d'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans titulaire est \"Vacant\". La recherche porte sur le ressort et sur le magistrat. Le filtre \"Alerte / statut\" donne le nombre de cours de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Les candidats arriveront avec leur ticket.",
+          'Une ligne par cour d\'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d\'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans titulaire est "Vacant". La recherche porte sur le ressort et sur le magistrat. Le filtre "Alerte / statut" donne le nombre de cours de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
       },
     },
     layout: 'fullscreen',

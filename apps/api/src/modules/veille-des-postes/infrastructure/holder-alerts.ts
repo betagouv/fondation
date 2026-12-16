@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import type { DateOnly } from '../../../utils/date-only';
+import type { FacetValues } from '../../../utils/faceted-rows';
 import {
   ALERT_DEADLINES,
   alertDeadlines,
@@ -10,8 +11,6 @@ import {
 } from '../domain/position-alert';
 import { POSITION_STATUSES, positionStatuses } from '../domain/position-status';
 import { alertFacetValues, type AssessedPosition } from '../domain/position-urgency';
-
-import type { FacetValues } from './faceted-rows';
 
 /** the deadline and the due date serve the filter and the sort, done here: the client only shows the labels */
 export const holderAlertSchema = z.object({

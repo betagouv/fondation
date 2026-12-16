@@ -39,6 +39,12 @@ const COMPLETE: FoundApplicationDto = {
     endedOn: { day: 31, month: 8, year: 2010 },
   },
   attachment: { name: 'Curriculum vitae.pdf' },
+  call: {
+    deadline: { day: 15, month: 1, year: 2027 },
+    id: 'call-1',
+    label: 'Appel à candidatures général',
+    publishedOn: { day: 1, month: 12, year: 2026 },
+  },
 };
 
 function application(found: FoundApplicationDto) {
@@ -91,6 +97,8 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
     expect(screen.queryByText(/Modifiée le|Retirée le|Close le/)).not.toBeInTheDocument();
+    // a single call lists its own applications
+    expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
   });
 
   it('says each section the magistrat left empty', async () => {

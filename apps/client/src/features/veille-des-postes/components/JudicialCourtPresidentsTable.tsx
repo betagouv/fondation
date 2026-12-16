@@ -26,6 +26,7 @@ import {
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   type AlertDeadline,
   type JudicialCourtPresident,
@@ -39,6 +40,7 @@ import {
 } from '@queries/veille-des-postes.queries';
 
 import { CenteredRessortLabel } from './CenteredRessortLabel';
+import { CourtApplicationsLink } from './CourtApplicationsLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
@@ -53,7 +55,7 @@ const SORTABLE_COLUMNS = new Set<string>([
 
 const NO_RESSORTS: RessortCount[] = [];
 
-const COLUMNS_BESIDE_SIDE_PANEL = { candidates: false, installationDate: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
 
 const h = createColumnHelper<JudicialCourtPresident>();
 
@@ -78,8 +80,9 @@ function useJudicialCourtPresidentsColumns(props: {
   groupedRows: Set<string> | null;
   /** the ressort of the highlighted row: its merged cell is highlighted whole */
   highlightedRessortId: string | undefined;
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
   onPositionEdited: (row: JudicialCourtPresident) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   ressorts: RessortCount[];
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
@@ -87,8 +90,8 @@ function useJudicialCourtPresidentsColumns(props: {
   const {
     groupedRows,
     highlightedRessortId,
-    onMagistratOpened,
     onPositionEdited,
+    onRowLinkClick,
     ressorts,
     statusAndAlertCounts,
   } = props;
@@ -157,7 +160,7 @@ function useJudicialCourtPresidentsColumns(props: {
               commentPreview={row.original.commentPreview}
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
-              onClick={onMagistratOpened}
+              onClick={onRowLinkClick}
             />
           );
         },
@@ -195,10 +198,19 @@ function useJudicialCourtPresidentsColumns(props: {
         size: 200,
         sortDescFirst: false,
       }),
-      h.display({
-        cell: () => '-',
-        header: formatMessage({ defaultMessage: 'Candidats' }),
-        id: 'candidates',
+      h.accessor('applicationCount', {
+        cell: ({ getValue, row }) => (
+          <CourtApplicationsLink
+            applicationCount={getValue()}
+            court={row.original.court}
+            onClick={onRowLinkClick}
+            poolPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL}
+            rowId={rowIdOf(row.original)}
+          />
+        ),
+        enableSorting: false,
+        header: formatMessage({ defaultMessage: 'Candidatures' }),
+        id: 'applications',
         size: 160,
       }),
     ];
@@ -206,8 +218,8 @@ function useJudicialCourtPresidentsColumns(props: {
     formatMessage,
     groupedRows,
     highlightedRessortId,
-    onMagistratOpened,
     onPositionEdited,
+    onRowLinkClick,
     ressorts,
     statusAndAlertCounts,
   ]);
@@ -303,7 +315,11 @@ export function JudicialCourtPresidentsTable(props: {
         : null,
     [presidents, sorting],
   );
-  const editing = useEditedPosition(presidents, editedPositionOf, props.onSidePanelToggle);
+  const editing = useEditedPosition(presidents, editedPositionOf, props.onSidePanelToggle, {
+    isFetching,
+    onEndReached: fetchMore,
+    totalCount: data?.totalCount ?? 0,
+  });
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
@@ -311,8 +327,8 @@ export function JudicialCourtPresidentsTable(props: {
       groupedRows,
       highlightedRessortId: presidents.find((president) => rowIdOf(president) === highlightedRowId)?.ressort
         .id,
-      onMagistratOpened: remember,
       onPositionEdited: editing.open,
+      onRowLinkClick: remember,
       ressorts: data?.ressorts ?? NO_RESSORTS,
       statusAndAlertCounts,
     }),

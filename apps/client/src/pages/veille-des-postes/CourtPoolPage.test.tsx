@@ -1,0 +1,353 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { Component, type ReactNode } from 'react';
+import { IntlProvider } from 'react-intl';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
+import { httpAssert } from '@/utils/http-exception';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
+import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
+
+import { CourtOfAppealPoolPage } from './CourtPoolPage';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+
+const CALL: FoundApplicationDto['call'] = {
+  deadline: { day: 15, month: 1, year: 2027 },
+  id: 'call-1',
+  label: 'Appel à candidatures général',
+  publishedOn: { day: 1, month: 12, year: 2026 },
+};
+
+const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
+  call: CALL,
+  id: 'application-1',
+  magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+  modifiedOn: null,
+  submittedOn: { day: 2, month: 12, year: 2026 },
+};
+
+function pool(items: ListedPoolApplicationsDto['items'], applicationCount = items.length) {
+  return vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockResolvedValue({
+    data: {
+      applicationCount,
+      court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
+      currentPageIndex: 1,
+      items,
+      magistratStatuses: [
+        { count: 2, magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' } },
+        { count: 1, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
+      ],
+      totalCount: items.length,
+    } satisfies ListedPoolApplicationsDto,
+  } as never);
+}
+
+/** what the error page of the router shows */
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <p>Erreur</p> : this.props.children;
+  }
+}
+
+function CallPage() {
+  const { onBackLinkClick } = useBackThroughHistory();
+
+  return (
+    <Link onClick={onBackLinkClick} to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}>
+      Retour
+    </Link>
+  );
+}
+
+function renderPage(searchParams = '') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+          <MemoryRouter
+            initialEntries={['/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier']}
+          >
+            <ErrorBoundary>
+              <Routes>
+                <Route
+                  element={<CourtOfAppealPoolPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                />
+                <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
+              </Routes>
+            </ErrorBoundary>
+          </MemoryRouter>
+        </NuqsTestingAdapter>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+describe('CourtPoolPage', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lists the pool of the court with the call each application answers', async () => {
+    const list = pool(
+      [
+        GAUTHIER,
+        {
+          ...GAUTHIER,
+          call: {
+            deadline: null,
+            id: 'call-0',
+            label: 'Appel à candidatures spécifique',
+            publishedOn: { day: 27, month: 11, year: 2026 },
+          },
+          id: 'application-0',
+        },
+      ],
+      1,
+    );
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: "Candidatures en cours - Cour d'appel de Reims(2)",
+      }),
+    ).toBeInTheDocument();
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByRole('link', { name: 'Appel à candidatures général' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/appels-a-candidature/call-1',
+    );
+    expect(within(rows[0]!).getByText('Du 01/12/2026 au 15/01/2027')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('Publié le 27/11/2026')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: /^Voir la candidature/ }).map((button) => button.ariaLabel),
+    ).toEqual([
+      'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT), Appel à candidatures général publié le 01/12/2026',
+      'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT), Appel à candidatures spécifique publié le 27/11/2026',
+    ]);
+    expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
+  });
+
+  it('asks the pool under the filters and the search of the address, unknown values left out', async () => {
+    const list = pool([], 2);
+    renderPage('?filters=magistratStatus:["UNVERIFIED","UNKNOWN"]&q=gauthier');
+
+    expect(
+      await screen.findByText('Aucune candidature ne correspond aux filtres fournis'),
+    ).toBeInTheDocument();
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        query: expect.objectContaining({
+          magistratStatuses: ['UNVERIFIED'],
+          search: 'gauthier',
+        }),
+      }),
+    );
+  });
+
+  it('lists the latest deposits first, then asks the API to sort by the magistrat picked', async () => {
+    const list = pool([GAUTHIER]);
+    renderPage();
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole('button', { name: 'Date de candidature' })).toBeInTheDocument();
+    expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({ sortBy: 'submittedOn', sortDesc: 'true' }),
+      }),
+    );
+    expect(screen.queryByRole('button', { name: 'Identifiant' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Magistrat' }));
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          query: expect.objectContaining({ sortBy: 'magistrat', sortDesc: undefined }),
+        }),
+      ),
+    );
+  });
+
+  it('leaves out the filters of a court with no application in progress', async () => {
+    pool([]);
+    renderPage();
+
+    expect(await screen.findByText('Aucune candidature en cours pour ce poste')).toBeInTheDocument();
+    expect(screen.queryByText('Filtrer par')).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+  });
+
+  it('opens an application of the pool with its call', async () => {
+    pool([GAUTHIER]);
+    const find = vi
+      .spyOn($api.callsForApplications, 'findApplication')
+      .mockResolvedValue({ data: application() } as never);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /GAUTHIER Isabelle/ }));
+
+    const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+    expect(
+      within(within(panel).getByRole('region', { name: 'Appel à candidatures' })).getByRole('link', {
+        name: 'Appel à candidatures général',
+      }),
+    ).toBeInTheDocument();
+    expect(find).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
+    );
+    const headers = within(screen.getByRole('table')).getAllByRole('columnheader');
+    expect(headers).toHaveLength(3);
+    expect(headers.map((header) => header.textContent).join()).not.toMatch(/Appel|Actions/);
+    expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
+      'bg-(--background-alt-blue-france)',
+    );
+  });
+
+  it('moves from an application to the next one and back', async () => {
+    const martin = {
+      ...GAUTHIER,
+      id: 'application-2',
+      magistrat: { ...GAUTHIER.magistrat, name: 'MARTIN Paul' },
+    };
+    const list = pool([GAUTHIER]);
+    list.mockImplementation(
+      async (options) =>
+        ({
+          data: {
+            applicationCount: 2,
+            court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
+            currentPageIndex: options.query?.page ?? 1,
+            items: options.query?.page === 2 ? [martin] : [GAUTHIER],
+            magistratStatuses: [],
+            nextPageIndex: options.query?.page === 2 ? undefined : 2,
+            totalCount: 2,
+          } satisfies ListedPoolApplicationsDto,
+        }) as never,
+    );
+    vi.spyOn($api.callsForApplications, 'findApplication').mockImplementation(
+      async (options) =>
+        ({
+          data: {
+            ...application(),
+            magistrat: {
+              name:
+                options.path.applicationId === martin.id ? 'MARTIN Paul' : 'GAUTHIER Isabelle (ép. ROBERT)',
+            },
+          },
+        }) as never,
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByRole('button', { name: /MARTIN Paul/ });
+    await user.click(screen.getByRole('button', { name: /GAUTHIER Isabelle/ }));
+    const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+    expect(within(panel).getByRole('button', { name: 'Précédent' })).toBeDisabled();
+
+    await user.click(within(panel).getByRole('button', { name: 'Suivant' }));
+
+    expect(await screen.findByRole('dialog', { name: 'MARTIN Paul' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Suivant' })).toBeDisabled();
+
+    await user.click(within(panel).getByRole('button', { name: 'Précédent' }));
+
+    expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
+
+    await user.click(within(panel).getByRole('button', { name: 'Suivant' }));
+    await screen.findByRole('dialog', { name: 'MARTIN Paul' });
+    await user.click(within(panel).getByRole('button', { name: 'Fermer' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /MARTIN Paul/ })).toHaveFocus());
+  });
+
+  it('comes back to the pool from the call of an application', async () => {
+    pool([GAUTHIER]);
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('link', { name: 'Appel à candidatures général' }));
+    await user.click(await screen.findByRole('link', { name: 'Retour' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Candidatures en cours - Cour d'appel de Reims/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves an error other than a missing court to the error page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockRejectedValue(new Error('500'));
+    renderPage();
+
+    expect(await screen.findByText('Erreur')).toBeInTheDocument();
+  });
+
+  it('keeps the pool page and says in the table that a search failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const list = pool([GAUTHIER]);
+    renderPage();
+    await screen.findByRole('button', { name: /^Voir la candidature/ });
+    list.mockRejectedValue(new Error('504'));
+
+    await userEvent.type(screen.getByPlaceholderText('Rechercher un magistrat'), 'Dupont');
+
+    expect(await screen.findByText("La liste n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Candidatures en cours - Cour d'appel de Reims/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Erreur')).not.toBeInTheDocument();
+  });
+
+  it('says the court has no pool', async () => {
+    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 404 })) as never,
+    );
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Juridiction introuvable' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Veille des postes' })).toHaveAttribute(
+      'href',
+      ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+    );
+  });
+});
+
+function application(): FoundApplicationDto {
+  return {
+    attachment: null,
+    call: CALL,
+    closedOn: null,
+    contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
+    magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistratStatus: GAUTHIER.magistratStatus,
+    modifiedOn: null,
+    priorProfession: null,
+    relatedMagistrats: [],
+    spouse: null,
+    status: { id: 'ACTIVE', label: 'Actif' },
+    submittedOn: GAUTHIER.submittedOn,
+    withdrawnOn: null,
+  };
+}

@@ -1,20 +1,26 @@
-import Button from '@codegouvfr/react-dsfr/Button';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import clsx from 'clsx';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { Link } from 'react-router';
 
+import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, loadFailureOf } from '@/shared/ui/data-table';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import { type PostApplication, usePostApplicationsQuery } from '@queries/calls-for-applications.queries';
 
-import { ApplicationStatusBadge, UnverifiedMagistratBadge } from './ApplicationBadges';
-import { APPLICATION_SIDE_PANEL_ID } from './ApplicationSidePanel';
+import { ApplicationStatusBadge } from './ApplicationBadges';
+import { ApplicationMagistratCell, ApplicationSubmittedOnCell } from './ApplicationCells';
+import {
+  ApplicationSidePanel,
+  OpenApplicationButton,
+  useFocusOpenButtonOnClose,
+} from './ApplicationSidePanel';
 
 const h = createColumnHelper<PostApplication>();
+const idOf = (application: PostApplication) => application.id;
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false };
 
 function ApplicationStatusCell(props: Pick<PostApplication, 'closedOn' | 'status' | 'withdrawnOn'>) {
   const badge = <ApplicationStatusBadge status={props.status} />;
@@ -50,38 +56,13 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
         size: 120,
       }),
       h.accessor('magistrat.name', {
-        cell: ({ getValue, row }) => (
-          <div className="flex flex-col items-start gap-1 leading-6">
-            {/* the span keeps the link inline: as a flex item it would draw the DSFR underline under its last line only */}
-            <span>
-              <Link
-                className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone"
-                to={getMagistratDetailsPath({ context: 'sg', magistratId: row.original.magistrat.id })}
-              >
-                {getValue()}
-              </Link>
-            </span>
-            <UnverifiedMagistratBadge magistratStatus={row.original.magistratStatus} />
-          </div>
-        ),
+        cell: ({ row }) => <ApplicationMagistratCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Magistrat' }),
         id: 'magistrat',
         size: 320,
       }),
       h.accessor('submittedOn', {
-        cell: ({ getValue, row }) => (
-          <span className="flex flex-col gap-1">
-            {formatDateOnly(getValue())}
-            {row.original.modifiedOn && (
-              <span className="text-xs leading-4.5 text-(--text-mention-grey)">
-                <FormattedMessage
-                  defaultMessage="Modifiée le {date}"
-                  values={{ date: formatDateOnly(row.original.modifiedOn) }}
-                />
-              </span>
-            )}
-          </span>
-        ),
+        cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Date de candidature' }),
         id: 'submittedOn',
         size: 180,
@@ -100,21 +81,11 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
       }),
       h.display({
         cell: ({ row }) => (
-          <Button
-            // a click on another row while the panel is open moves it rather than closing it
-            aria-controls={APPLICATION_SIDE_PANEL_ID}
-            nativeButtonProps={{
-              'aria-label': formatMessage(
-                { defaultMessage: 'Voir la candidature de {name}' },
-                { name: row.original.magistrat.name },
-              ),
-            }}
+          <OpenApplicationButton
+            applicationId={row.original.id}
+            magistratName={row.original.magistrat.name}
             onClick={() => onOpen(row.original.id)}
-            priority="tertiary no outline"
-            size="small"
-          >
-            <FormattedMessage defaultMessage="Voir la candidature" />
-          </Button>
+          />
         ),
         header: formatMessage({ defaultMessage: 'Actions' }),
         id: 'actions',
@@ -128,7 +99,8 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
 export function PostApplicationsTable(props: {
   callId: string;
   /** @warning must stay stable: the columns are built again when it changes */
-  onOpenApplication: (applicationId: string) => void;
+  onOpenApplication: (applicationId: string | null) => void;
+  openedApplicationId: string | null;
   postId: string;
   postLabel: string;
 }) {
@@ -147,12 +119,26 @@ export function PostApplicationsTable(props: {
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const { onOpenApplication, openedApplicationId } = props;
   const table = useReactTable({
-    columns: usePostApplicationsColumns(props.onOpenApplication),
-    data: useMemo(() => data?.items ?? [], [data]),
+    columns: usePostApplicationsColumns(onOpenApplication),
+    data: items,
     enableSorting: false,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (application) => application.id,
+    state: { columnVisibility: openedApplicationId ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : {} },
+  });
+  useFocusOpenButtonOnClose(openedApplicationId);
+  const navigation = useRowNavigation({
+    activeId: openedApplicationId,
+    idOf,
+    loaded: { isFetching, onEndReached: fetchMore, totalCount: data?.totalCount ?? 0 },
+    onMove: useCallback(
+      (application: PostApplication) => onOpenApplication(application.id),
+      [onOpenApplication],
+    ),
+    rows: items,
   });
 
   return (
@@ -168,18 +154,35 @@ export function PostApplicationsTable(props: {
       >
         {props.postLabel}
       </TotalBadge>
-      <DataTable
-        ariaLabel={formatMessage(
-          { defaultMessage: 'Candidatures reçues pour le poste {post}' },
-          { post: props.postLabel },
+      <div
+        className={clsx(
+          'w-full transition-[width] duration-300 ease-out',
+          openedApplicationId && 'md:w-[52%]',
         )}
-        emptyLabel={formatMessage({ defaultMessage: 'Aucune candidature pour ce poste' })}
-        fluid
-        isLoading={!isError && isLoading}
-        loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
-        onEndReached={fetchMore}
-        scrollsWithPage
-        table={table}
+      >
+        <DataTable
+          ariaLabel={formatMessage(
+            { defaultMessage: 'Candidatures reçues pour le poste {post}' },
+            { post: props.postLabel },
+          )}
+          emptyLabel={formatMessage({ defaultMessage: 'Aucune candidature pour ce poste' })}
+          fluid
+          isLoading={!isError && isLoading}
+          loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
+          onEndReached={fetchMore}
+          revealedRowId={openedApplicationId}
+          rowTint={(row) =>
+            row.id === openedApplicationId ? 'bg-(--background-alt-blue-france)' : undefined
+          }
+          scrollsWithPage
+          table={table}
+        />
+      </div>
+      <ApplicationSidePanel
+        applicationId={openedApplicationId}
+        callId={props.callId}
+        navigation={{ onNext: navigation.next, onPrevious: navigation.previous }}
+        onClose={() => onOpenApplication(null)}
       />
     </div>
   );
