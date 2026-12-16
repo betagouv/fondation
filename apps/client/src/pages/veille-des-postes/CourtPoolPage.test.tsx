@@ -83,7 +83,7 @@ function renderPage(searchParams = '') {
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
-        <NuqsTestingAdapter searchParams={searchParams}>
+        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
           <MemoryRouter
             initialEntries={['/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier']}
           >
@@ -302,6 +302,22 @@ describe('CourtPoolPage', () => {
     renderPage();
 
     expect(await screen.findByText('Erreur')).toBeInTheDocument();
+  });
+
+  it('keeps the pool page and says in the table that a search failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const list = pool([GAUTHIER]);
+    renderPage();
+    await screen.findByRole('button', { name: /^Voir la candidature/ });
+    list.mockRejectedValue(new Error('504'));
+
+    await userEvent.type(screen.getByPlaceholderText('Rechercher un magistrat'), 'Dupont');
+
+    expect(await screen.findByText("La liste n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Candidatures en cours - Cour d'appel de Reims/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Erreur')).not.toBeInTheDocument();
   });
 
   it('says the court has no pool', async () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useParams } from 'react-router';
 
@@ -21,7 +21,12 @@ function CourtPoolPage(props: { veilleTab: VeilleTab }) {
   const { formatMessage } = useIntl();
   const { courtId = '' } = useParams();
   const { filters } = useCourtPoolFilters();
-  const { data, error, isPending } = useCourtPoolQuery({ courtId, ...filters });
+  const query = useCourtPoolQuery({ courtId, ...filters });
+  const { error, isPending } = query;
+  // a failed search or filter drops the placeholder data
+  const lastReceived = useRef(query.data);
+  if (query.data) lastReceived.current = query.data;
+  const data = query.data ?? (lastReceived.current?.court?.id === courtId ? lastReceived.current : undefined);
   const breadcrumbRoot = useBreadcrumbRoot();
   const { onBackLinkClick } = useBackThroughHistory();
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
@@ -35,7 +40,6 @@ function CourtPoolPage(props: { veilleTab: VeilleTab }) {
       </div>
     );
   }
-  // a failed reload keeps the data loaded before so the page stays rather than the error page
   if (error && !isNotFound(error) && !data) throw error;
   if (!data?.court) return <CourtPoolNotFound veilleTab={props.veilleTab.to} />;
 
