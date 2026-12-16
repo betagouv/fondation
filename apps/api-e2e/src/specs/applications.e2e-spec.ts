@@ -82,6 +82,7 @@ test.describe('Applications E2E', () => {
       spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
       status: { id: 'ACTIVE', label: 'Actif' },
       submittedOn: { day: 3, month: 12, year: 2026 },
+      targetPosition: null,
       withdrawnOn: null,
     });
   });

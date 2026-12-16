@@ -49,7 +49,7 @@ const SORTABLE_COLUMNS = new Set<string>([
 
 const NO_POSITIONS: CourtOfCassationPositionCount[] = [];
 
-const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
 const h = createColumnHelper<CourtOfCassationHolder>();
 
@@ -121,12 +121,6 @@ function useCourtOfCassationHoldersColumns(props: {
         size: 240,
         sortDescFirst: false,
       }),
-      h.display({
-        cell: () => '-',
-        header: formatMessage({ defaultMessage: 'Candidatures' }),
-        id: 'applications',
-        size: 160,
-      }),
     ],
     [formatMessage, onMagistratOpened, onPositionEdited, statusAndAlertCounts],
   );
@@ -136,8 +130,8 @@ export function CourtOfCassationHoldersTable(props: {
   filtersSlot: HTMLDivElement | null;
   onSidePanelToggle: (open: boolean) => void;
   position: CourtOfCassationPosition;
-  /** the tabs of the positions, counted under the search and the filters of the table */
-  positionTabs: (positions: CourtOfCassationPositionCount[]) => ReactNode;
+  /** the tabs of the positions and what goes above them: the tabs count under the search and the filters of the table */
+  positionHeader: (positions: CourtOfCassationPositionCount[]) => ReactNode;
   titleSlot: HTMLSpanElement | null;
 }) {
   const { formatMessage } = useIntl();
@@ -271,7 +265,7 @@ export function CourtOfCassationHoldersTable(props: {
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
       >
-        {props.positionTabs(
+        {props.positionHeader(
           // only the current tab beside the side panel, like the tabs of the page
           editing.edited ? positions.filter(({ id }) => id === props.position) : positions,
         )}

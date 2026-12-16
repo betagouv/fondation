@@ -239,6 +239,13 @@ export const routes: RouteObject[] = [
             path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
           },
           {
+            lazy: () =>
+              import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationPoolPage }) => ({
+                Component: CourtOfCassationPoolPage,
+              })),
+            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL,
+          },
+          {
             loader: () => redirect(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES),
             path: ROUTE_PATHS.SG.CSM.ROOT,
           },

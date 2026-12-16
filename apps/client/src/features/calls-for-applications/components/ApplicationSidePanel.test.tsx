@@ -25,6 +25,7 @@ const COMPLETE: FoundApplicationDto = {
   status: { id: 'ACTIVE', label: 'Actif' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   modifiedOn: null,
+  targetPosition: null,
   withdrawnOn: null,
   closedOn: null,
   contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },

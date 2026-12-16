@@ -2931,6 +2931,7 @@ export type ListedCourtOfCassationHoldersDto = {
         label: string;
     }>;
     positions: Array<{
+        applicationCount: number;
         count: number;
         id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         label: string;
@@ -3046,6 +3047,9 @@ export type ListedPoolApplicationsDto = {
             month: number;
             day: number;
         };
+        targetPosition: {
+            label: string;
+        } | null;
     }>;
     totalCount: number;
     currentPageIndex: number;
@@ -3056,10 +3060,6 @@ export type ListedPoolApplicationsDto = {
         previous?: string;
     };
     applicationCount: number;
-    court: {
-        id: string;
-        label: string;
-    };
     magistratStatuses: Array<{
         count: number;
         magistratStatus: {
@@ -3067,6 +3067,10 @@ export type ListedPoolApplicationsDto = {
             label: string;
         };
     }>;
+    post: {
+        id: string;
+        label: string;
+    };
 };
 
 export type FoundPositionCommentDto = {
@@ -3751,6 +3755,9 @@ export type FoundApplicationDto = {
             day: number;
         } | null;
     };
+    targetPosition: {
+        label: string;
+    } | null;
 };
 
 export type ListedCallForApplicationsAttachmentsDto = {
@@ -7714,6 +7721,31 @@ export type ListCourtPoolApplicationsResponses = {
 };
 
 export type ListCourtPoolApplicationsResponse = ListCourtPoolApplicationsResponses[keyof ListCourtPoolApplicationsResponses];
+
+export type ListCourtOfCassationPoolApplicationsData = {
+    body?: never;
+    path: {
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+    };
+    query?: {
+        magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
+        search?: string;
+        sortBy?: 'magistrat' | 'submittedOn';
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures';
+};
+
+export type ListCourtOfCassationPoolApplicationsResponses = {
+    200: ListedPoolApplicationsDto;
+};
+
+export type ListCourtOfCassationPoolApplicationsResponse = ListCourtOfCassationPoolApplicationsResponses[keyof ListCourtOfCassationPoolApplicationsResponses];
 
 export type FindCourtCommentData = {
     body?: never;

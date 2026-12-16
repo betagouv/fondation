@@ -86,6 +86,7 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/secretariat-general/csm/veille-des-postes/cours-d-appel/:courtId/vivier`                           | Candidatures en cours pour un premier président de cour d'appel    | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier`                   | Candidatures en cours pour un président de tribunal judiciaire     | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position`                             | Veille des postes, magistrats du siège de la Cour de cassation     | —      | ✓                   | ✓              |
+| `/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier`                      | Candidatures en cours pour un poste de la Cour de cassation        | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature`                                                      | Appels à candidatures, les trois onglets                           | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/en-cours`                                             | Appels à candidatures en cours                                     | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/passes`                                               | Appels à candidatures passés                                       | —      | ✓                   | ✓              |
@@ -340,22 +341,23 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 
 ### Veille des postes
 
-| Action                                                 | Endpoint                                                                              | Membre | Secrétariat général | Administrateur | Journal |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------ | ------------------- | -------------- | ------- |
-| Lister les cours d'appel et leur premier président     | `GET /veille-des-postes/v1/cours-d-appel`                                             | —      | ✓                   | ✓              | —       |
-| Lister les magistrats du siège de la Cour de cassation | `GET /veille-des-postes/v1/cour-de-cassation`                                         | —      | ✓                   | ✓              | —       |
-| Lister les tribunaux judiciaires et leur président     | `GET /veille-des-postes/v1/tribunaux-judiciaires`                                     | —      | ✓                   | ✓              | —       |
-| Voir les candidatures au poste de chef de juridiction  | `GET /veille-des-postes/v1/juridictions/:courtId/candidatures`                        | —      | ✓                   | ✓              | —       |
-| Voir le commentaire d'une juridiction                  | `GET /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
-| Écrire le commentaire d'une juridiction                | `PUT /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
-| Voir le commentaire d'un poste                         | `GET /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
-| Écrire le commentaire d'un poste                       | `PUT /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
-| Voir la vacance déclarée d'un poste                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
-| Déclarer la vacance d'un poste                         | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
-| Revenir au statut calculé d'un poste                   | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —      | ✓                   | ✓              | —       |
-| Ouvrir une pièce jointe de la vacance                  | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —      | ✓                   | ✓              | —       |
-| Renommer une pièce jointe de la vacance                | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —      | ✓                   | ✓              | —       |
-| Supprimer une pièce jointe de la vacance               | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —      | ✓                   | ✓              | —       |
+| Action                                                   | Endpoint                                                                              | Membre | Secrétariat général | Administrateur | Journal |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------ | ------------------- | -------------- | ------- |
+| Lister les cours d'appel et leur premier président       | `GET /veille-des-postes/v1/cours-d-appel`                                             | —      | ✓                   | ✓              | —       |
+| Lister les magistrats du siège de la Cour de cassation   | `GET /veille-des-postes/v1/cour-de-cassation`                                         | —      | ✓                   | ✓              | —       |
+| Lister les tribunaux judiciaires et leur président       | `GET /veille-des-postes/v1/tribunaux-judiciaires`                                     | —      | ✓                   | ✓              | —       |
+| Voir les candidatures à un poste de la Cour de cassation | `GET /veille-des-postes/v1/cour-de-cassation/:position/candidatures`                  | —      | ✓                   | ✓              | —       |
+| Voir les candidatures au poste de chef de juridiction    | `GET /veille-des-postes/v1/juridictions/:courtId/candidatures`                        | —      | ✓                   | ✓              | —       |
+| Voir le commentaire d'une juridiction                    | `GET /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
+| Écrire le commentaire d'une juridiction                  | `PUT /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
+| Voir le commentaire d'un poste                           | `GET /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
+| Écrire le commentaire d'un poste                         | `PUT /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
+| Voir la vacance déclarée d'un poste                      | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
+| Déclarer la vacance d'un poste                           | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
+| Revenir au statut calculé d'un poste                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —      | ✓                   | ✓              | —       |
+| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —      | ✓                   | ✓              | —       |
+| Renommer une pièce jointe de la vacance                  | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —      | ✓                   | ✓              | —       |
+| Supprimer une pièce jointe de la vacance                 | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —      | ✓                   | ✓              | —       |
 
 ### Appels à candidatures
 

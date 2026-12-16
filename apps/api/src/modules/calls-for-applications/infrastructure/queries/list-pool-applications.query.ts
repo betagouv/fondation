@@ -13,6 +13,7 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
 import { isOpenCourtHeadedByCsm } from '../../../shared/court';
+import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 import { APPLICATION_MAGISTRAT_STATUSES, type ApplicationMagistratStatus } from '../../domain/application';
 import { courtLabelOf } from '../../domain/call-for-applications';
 import {
@@ -22,7 +23,7 @@ import {
   magistratStatusOf,
   sortedApplications,
 } from '../../domain/listed-application';
-import { pooled } from '../../domain/pool';
+import { pooled, positionPoolLabelOf } from '../../domain/pool';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
@@ -30,6 +31,11 @@ import {
   applicationMagistratSchema,
 } from '../application-magistrat';
 import { applicationMagistratStatusSchema } from '../application-status.dto';
+import {
+  APPLICATION_TARGET_POSITION_SELECT,
+  applicationTargetPositionOf,
+  applicationTargetPositionSchema,
+} from '../application-target-position';
 
 @Injectable()
 export class ListPoolApplicationsQuery {
@@ -38,23 +44,16 @@ export class ListPoolApplicationsQuery {
     private readonly db: Db,
   ) {}
 
-  /** read whole, like the applications of a post of a call: a few dozen applications for a court */
+  /** read whole like the applications of a post of a call: a few dozen applications for a post */
   @Transactional()
   async handle(
-    query: PoolQuery & { courtId: string; pagination: Pagination },
+    query: PoolQuery & { pagination: Pagination; post: PoolPost },
   ): Promise<ListedPoolApplicationsDto> {
     const now = this.clock.now();
-    const court = await this.db.tx.jurisdiction.findUnique({
-      select: {
-        codejur: true,
-        dateSuppression: true,
-        libelle: true,
-        typeJur: true,
-      } satisfies Prisma.JurisdictionSelect,
-      where: { codejur: query.courtId },
-    });
-    // the veille lists no other court: a link kept from a court since removed finds nothing
-    if (!court || !isOpenCourtHeadedByCsm(court, now)) throw new NotFoundException();
+    const post =
+      'courtId' in query.post
+        ? await this.court(query.post.courtId, now)
+        : { id: query.post.position, label: positionPoolLabelOf(query.post.position) };
 
     const applications = await this.db.tx.application.findMany({
       select: {
@@ -64,11 +63,12 @@ export class ListPoolApplicationsQuery {
         magistrat: { select: APPLICATION_MAGISTRAT_SELECT },
         magistratId: true,
         magistratStatus: true,
+        ...APPLICATION_TARGET_POSITION_SELECT,
         replacedAt: true,
         status: true,
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
-      where: { courtId: query.courtId },
+      where: 'courtId' in query.post ? { courtId: query.post.courtId } : { position: query.post.position },
     });
     const today = DateOnly.fromInstantInParis(now);
     const pool = sortedApplications(
@@ -98,17 +98,34 @@ export class ListPoolApplicationsQuery {
             applicationStateOf(application, application.magistratNominatedOn, today).modifiedOn?.toJson() ??
             null,
           submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
+          targetPosition: applicationTargetPositionOf(application),
         })),
         pagination: query.pagination,
         totalCount: matching.length,
       }),
       applicationCount: pool.length,
-      court: { id: court.codejur, label: courtLabelOf(court) },
       magistratStatuses: APPLICATION_MAGISTRAT_STATUSES.map((id) => ({
         count: counts.magistratStatus.get(id) ?? 0,
         magistratStatus: magistratStatusOf(id),
       })),
+      post,
     };
+  }
+
+  private async court(courtId: string, now: Date): Promise<{ id: string; label: string }> {
+    const court = await this.db.tx.jurisdiction.findUnique({
+      select: {
+        codejur: true,
+        dateSuppression: true,
+        libelle: true,
+        typeJur: true,
+      } satisfies Prisma.JurisdictionSelect,
+      where: { codejur: courtId },
+    });
+    // the veille lists no other court: a link kept from a court since removed finds nothing
+    if (!court || !isOpenCourtHeadedByCsm(court, now)) throw new NotFoundException();
+
+    return { id: court.codejur, label: courtLabelOf(court) };
   }
 
   /** the same search as the veille des postes, on the names and the address of the magistrats */
@@ -127,6 +144,9 @@ export class ListPoolApplicationsQuery {
     return pool.filter(({ magistratId }) => ids.has(magistratId));
   }
 }
+
+/** the head of a court by its code or a position of the Cour de cassation */
+export type PoolPost = { courtId: string } | { position: CourtOfCassationPosition };
 
 export type PoolQuery = {
   magistratStatuses: readonly ApplicationMagistratStatus[];
@@ -152,13 +172,15 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     /** the day of the last change of the application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
     submittedOn: dateOnlyJsonSchema,
+    targetPosition: applicationTargetPositionSchema,
   }),
   z.object({
     /** every application of the pool, whatever the filters */
     applicationCount: z.number().int(),
-    court: z.object({ id: z.string(), label: z.string() }),
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: applicationMagistratStatusSchema }),
     ),
+    /** the head of a court by its code or a position of the Cour de cassation */
+    post: z.object({ id: z.string(), label: z.string() }),
   }),
 ) {}

@@ -586,6 +586,7 @@ const FOUND_APPLICATIONS = {
     },
     attachment: { name: 'Curriculum vitae.pdf' },
     call: CALL,
+    targetPosition: null,
   },
   NOTHING_DECLARED: {
     magistrat: { name: 'MARTIN Paul' },
@@ -601,6 +602,7 @@ const FOUND_APPLICATIONS = {
     priorProfession: null,
     attachment: null,
     call: CALL,
+    targetPosition: null,
   },
   CLOSED: {
     magistrat: { name: 'LEFEBVRE Antoine' },
@@ -616,6 +618,7 @@ const FOUND_APPLICATIONS = {
     priorProfession: null,
     attachment: null,
     call: CALL,
+    targetPosition: null,
   },
 } satisfies Record<string, FoundApplicationDto>;
 

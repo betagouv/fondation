@@ -12,21 +12,26 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DataTableCount } from '@/shared/ui/data-table';
 import { isNotFound } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { poolPostIdOf, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+
+import {
+  courtOfCassationPositionOf,
+  courtOfCassationPositionPath,
+} from './court-of-cassation-position-paths';
 
 /** the tab of the veille the pool was reached from, which "Retour" and the breadcrumb lead back to */
 type VeilleTab = { label: string; to: string };
 
-function CourtPoolPage(props: { veilleTab: VeilleTab }) {
+function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
   const { formatMessage } = useIntl();
-  const { courtId = '' } = useParams();
+  const postId = poolPostIdOf(props.post);
   const { filters } = useCourtPoolFilters();
-  const query = useCourtPoolQuery({ courtId, ...filters });
+  const query = useCourtPoolQuery({ post: props.post, ...filters });
   const { error, isPending } = query;
   // a failed search or filter drops the placeholder data
   const lastReceived = useRef(query.data);
   if (query.data) lastReceived.current = query.data;
-  const data = query.data ?? (lastReceived.current?.court?.id === courtId ? lastReceived.current : undefined);
+  const data = query.data ?? (lastReceived.current?.post?.id === postId ? lastReceived.current : undefined);
   const breadcrumbRoot = useBreadcrumbRoot();
   const { onBackLinkClick } = useBackThroughHistory();
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
@@ -41,11 +46,11 @@ function CourtPoolPage(props: { veilleTab: VeilleTab }) {
     );
   }
   if (error && !isNotFound(error) && !data) throw error;
-  if (!data?.court) return <CourtPoolNotFound veilleTab={props.veilleTab.to} />;
+  if (!data?.post) return <CourtPoolNotFound veilleTab={props.veilleTab.to} />;
 
   const title = formatMessage(
-    { defaultMessage: 'Candidatures en cours - {court}' },
-    { court: data.court.label },
+    { defaultMessage: 'Candidatures en cours - {post}' },
+    { post: data.post.label },
   );
 
   return (
@@ -93,7 +98,7 @@ function CourtPoolPage(props: { veilleTab: VeilleTab }) {
         barClassName="fr-pt-6v"
         contentClassName="fr-container fr-mt-6v fr-mb-8v"
       >
-        <CourtPoolTable courtId={courtId} courtLabel={data.court.label} filtersSlot={filtersSlot} />
+        <CourtPoolTable filtersSlot={filtersSlot} post={props.post} postLabel={data.post.label} />
       </PinnedHeader>
     </>
   );
@@ -101,9 +106,11 @@ function CourtPoolPage(props: { veilleTab: VeilleTab }) {
 
 export function CourtOfAppealPoolPage() {
   const { formatMessage } = useIntl();
+  const { courtId = '' } = useParams();
 
   return (
     <CourtPoolPage
+      post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
         to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
@@ -114,12 +121,31 @@ export function CourtOfAppealPoolPage() {
 
 export function JudicialCourtPoolPage() {
   const { formatMessage } = useIntl();
+  const { courtId = '' } = useParams();
 
   return (
     <CourtPoolPage
+      post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
         to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+      }}
+    />
+  );
+}
+
+export function CourtOfCassationPoolPage() {
+  const { formatMessage } = useIntl();
+  const position = courtOfCassationPositionOf(useParams().position);
+  if (!position)
+    return <CourtPoolNotFound veilleTab={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+
+  return (
+    <CourtPoolPage
+      post={{ position }}
+      veilleTab={{
+        label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
+        to: courtOfCassationPositionPath(position),
       }}
     />
   );

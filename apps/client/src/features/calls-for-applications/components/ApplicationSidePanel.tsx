@@ -167,6 +167,14 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
       {props.withCall && (
         <ApplicationSection title={<FormattedMessage defaultMessage="Appel à candidatures" />}>
           <ApplicationCall call={data.call} />
+          {data.targetPosition && (
+            <p className="fr-mb-0 leading-6">
+              <span className="font-bold">
+                <FormattedMessage defaultMessage="Poste visé" /> :
+              </span>{' '}
+              {data.targetPosition.label}
+            </p>
+          )}
         </ApplicationSection>
       )}
 

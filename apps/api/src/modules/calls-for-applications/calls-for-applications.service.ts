@@ -10,6 +10,7 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
+import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
@@ -71,6 +72,7 @@ import {
 } from './infrastructure/queries/list-calls-for-applications.query';
 import {
   ListedPoolApplicationsDto,
+  type PoolPost,
   type PoolQuery,
   ListPoolApplicationsQuery,
 } from './infrastructure/queries/list-pool-applications.query';
@@ -131,9 +133,16 @@ export class CallsForApplicationsService {
     return this.courtApplications.countsByCourt(query);
   }
 
-  /** @internal the pool of the head of a court, which the veille des postes shows */
+  /** @internal the applications the veille des postes counts for each position of the Cour de cassation */
+  internalCountCourtOfCassationApplications(query: {
+    on: DateOnly;
+  }): Promise<Map<CourtOfCassationPosition, number>> {
+    return this.courtApplications.countsByCourtOfCassationPosition(query);
+  }
+
+  /** @internal the pool the veille des postes shows for the head of a court or a position of the Cour de cassation */
   internalListPoolApplications(
-    query: PoolQuery & { courtId: string; pagination: Pagination },
+    query: PoolQuery & { pagination: Pagination; post: PoolPost },
   ): Promise<ListedPoolApplicationsDto> {
     return this.listPoolApplicationsQuery.handle(query);
   }

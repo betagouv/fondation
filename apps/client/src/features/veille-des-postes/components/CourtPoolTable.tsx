@@ -18,7 +18,7 @@ import {
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import { type PoolApplication, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { type PoolApplication, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
 
 type PoolFacets = {
   magistratStatuses: { count: number; magistratStatus: PoolApplication['magistratStatus'] }[];
@@ -29,7 +29,7 @@ const NO_FACETS: PoolFacets = { magistratStatuses: [] };
 const h = createColumnHelper<PoolApplication>();
 const idOf = (application: PoolApplication) => application.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, targetPosition: false };
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
 function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, facets: PoolFacets) {
@@ -63,6 +63,13 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
         },
         size: 320,
       }),
+      h.accessor((application) => application.targetPosition?.label, {
+        cell: ({ getValue }) => <span className="leading-6">{getValue()}</span>,
+        enableSorting: false,
+        header: formatMessage({ defaultMessage: 'Poste visé' }),
+        id: 'targetPosition',
+        size: 240,
+      }),
       h.accessor('submittedOn', {
         cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Date de candidature' }),
@@ -94,9 +101,9 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
 }
 
 export function CourtPoolTable(props: {
-  courtId: string;
-  courtLabel: string;
   filtersSlot: HTMLDivElement | null;
+  post: PoolPost;
+  postLabel: string;
 }) {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState<PoolApplication | null>(null);
@@ -112,7 +119,7 @@ export function CourtPoolTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useCourtPoolQuery({ courtId: props.courtId, ...filters });
+  } = useCourtPoolQuery({ post: props.post, ...filters });
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
@@ -135,7 +142,11 @@ export function CourtPoolTable(props: {
     onSortingChange,
     state: {
       columnFilters: tableState.columnFilters,
-      columnVisibility: opened ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : {},
+      columnVisibility: {
+        // every application of the pool of a court targets its head
+        targetPosition: 'position' in props.post,
+        ...(opened && COLUMNS_HIDDEN_BESIDE_SIDE_PANEL),
+      },
       globalFilter: tableState.globalFilter,
       sorting: filters.sorting,
     },
@@ -170,8 +181,8 @@ export function CourtPoolTable(props: {
       <div className={clsx('w-full transition-[width] duration-300 ease-out', opened && 'md:w-[52%]')}>
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: 'Candidatures en cours pour la juridiction {court}' },
-            { court: props.courtLabel },
+            { defaultMessage: 'Candidatures en cours - {post}' },
+            { post: props.postLabel },
           )}
           emptyLabel={
             !isPoolEmpty && (tableState.globalFilter || tableState.columnFilters.length)

@@ -1,4 +1,8 @@
 import type { DateOnly } from '../../../utils/date-only';
+import {
+  COURT_OF_CASSATION_POSITION_HOLDERS,
+  type CourtOfCassationPosition,
+} from '../../shared/court-of-cassation-position.enum';
 
 import type { ApplicationStatus } from './application';
 import { stateOf } from './listed-application';
@@ -23,4 +27,9 @@ export function pooled<Application extends PoolApplication>(
   return applications.filter(
     (application) => stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE',
   );
+}
+
+/** « Conseillers de la Cour de cassation »: the pool of a position named like its tab in the veille des postes */
+export function positionPoolLabelOf(position: CourtOfCassationPosition): string {
+  return `${COURT_OF_CASSATION_POSITION_HOLDERS[position]} de la Cour de cassation`;
 }

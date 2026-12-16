@@ -96,6 +96,9 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
   })).toSorted((a, b) => a.magistrat.name.localeCompare(b.magistrat.name)),
 );
 
+/** by rank: none for the first president to show a position without application */
+const APPLICATION_COUNTS = [0, 3, 12, 5, 2, 1];
+
 const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', ({ request }) => {
   const params = new URL(request.url).searchParams;
   const search = params.get('search')?.toLowerCase();
@@ -112,8 +115,9 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     currentPageIndex: page,
     items: searched.slice((page - 1) * limit, page * limit),
     nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
-    positions: POSITIONS.map((position) => ({
+    positions: POSITIONS.map((position, rank) => ({
       ...position,
+      applicationCount: APPLICATION_COUNTS[rank]!,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
     })),
     totalCount: searched.length,
@@ -176,7 +180,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Les candidats arriveront avec leur ticket.",
+          'Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne "Alerte / statut" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Le bouton "Candidatures en cours" mène aux candidatures en cours pour le poste du sous-onglet, tous appels confondus.',
       },
     },
     layout: 'fullscreen',

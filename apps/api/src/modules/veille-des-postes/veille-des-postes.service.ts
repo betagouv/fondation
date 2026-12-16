@@ -97,7 +97,19 @@ export class VeilleDesPostesService {
   listCourtPoolApplications(
     query: PoolQuery & { courtId: string; pagination: Pagination },
   ): Promise<ListedPoolApplicationsDto> {
-    return this.callsForApplications.internalListPoolApplications(query);
+    return this.callsForApplications.internalListPoolApplications({
+      ...query,
+      post: { courtId: query.courtId },
+    });
+  }
+
+  listCourtOfCassationPoolApplications(
+    query: PoolQuery & { pagination: Pagination; position: CourtOfCassationPosition },
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.callsForApplications.internalListPoolApplications({
+      ...query,
+      post: { position: query.position },
+    });
   }
 
   listCourtOfAppealFirstPresidents(

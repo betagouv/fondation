@@ -6,6 +6,7 @@ import { listCourtOfCassationHoldersRawQuery } from '../../../../generated/prism
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
+import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
@@ -42,6 +43,7 @@ import {
 @Injectable()
 export class ListCourtOfCassationHoldersQuery {
   constructor(
+    private readonly callsForApplications: CallsForApplicationsService,
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly proposals: HolderProposalsFinder,
@@ -131,6 +133,10 @@ export class ListCourtOfCassationHoldersQuery {
           )
         : matching;
 
+    const applicationCounts = await this.callsForApplications.internalCountCourtOfCassationApplications({
+      on: today,
+    });
+
     return {
       ...paginate({
         items: pageOf(sorted, query.pagination).map(
@@ -148,6 +154,7 @@ export class ListCourtOfCassationHoldersQuery {
       ...countedStatusAndAlertFacets(counts),
       positions: courtOfCassationPositions().map((position) => ({
         ...position,
+        applicationCount: applicationCounts.get(position.id) ?? 0,
         count: counts.position.get(position.id) ?? 0,
       })),
     };
@@ -169,7 +176,13 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
   }),
   statusAndAlertFacetsSchema.extend({
     positions: z.array(
-      z.object({ count: z.number(), id: z.enum(COURT_OF_CASSATION_POSITIONS), label: z.string() }),
+      z.object({
+        /** the applications still in the running for the position whatever their call and the filters */
+        applicationCount: z.number().int(),
+        count: z.number(),
+        id: z.enum(COURT_OF_CASSATION_POSITIONS),
+        label: z.string(),
+      }),
     ),
   }),
 ) {}

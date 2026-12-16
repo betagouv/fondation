@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { pooled } from './pool';
+import { pooled, positionPoolLabelOf } from './pool';
 
 const TODAY = new DateOnly(2026, 12, 15);
 
@@ -37,5 +37,14 @@ describe('pooled', () => {
     const application = applicationOf('nominated-before', { magistratNominatedOn: new DateOnly(2026, 6, 1) });
 
     expect(pooled([application], TODAY)).toEqual([application]);
+  });
+});
+
+describe('positionPoolLabelOf', () => {
+  it('names the pool of a position after the holders of its tab', () => {
+    expect([positionPoolLabelOf('FIRST_PRESIDENT'), positionPoolLabelOf('COUNSELLOR')]).toEqual([
+      'Premier président de la Cour de cassation',
+      'Conseillers de la Cour de cassation',
+    ]);
   });
 });

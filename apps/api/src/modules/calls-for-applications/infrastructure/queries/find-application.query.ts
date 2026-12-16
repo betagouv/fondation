@@ -10,6 +10,11 @@ import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
+import {
+  APPLICATION_TARGET_POSITION_SELECT,
+  applicationTargetPositionOf,
+  applicationTargetPositionSchema,
+} from '../application-target-position';
 
 @Injectable()
 export class FindApplicationQuery {
@@ -40,6 +45,7 @@ export class FindApplicationQuery {
         spouseWorkplace: true,
         status: true,
         submittedAt: true,
+        ...APPLICATION_TARGET_POSITION_SELECT,
       } satisfies Prisma.ApplicationSelect,
       // an application of another call is not found, as if the address were typed by hand
       where: { callId: query.callId, id: query.applicationId },
@@ -78,6 +84,7 @@ export class FindApplicationQuery {
           : null,
       attachment: application.attachmentName === null ? null : { name: application.attachmentName },
       call: applicationCallOf(application.call),
+      targetPosition: applicationTargetPositionOf(application),
     };
   }
 }
@@ -112,5 +119,7 @@ export class FoundApplicationDto extends createZodDto(
     attachment: z.object({ name: z.string() }).nullable(),
     /** the pool of a post shows it: its applications come from several calls */
     call: applicationCallSchema,
+    /** the pool of a position of the Cour de cassation shows it: its applications target several posts */
+    targetPosition: applicationTargetPositionSchema,
   }),
 ) {}

@@ -90,6 +90,7 @@ function foundApplication() {
       spouse: null,
       status: ACTIVE.status,
       submittedOn: ACTIVE.submittedOn,
+      targetPosition: null,
       withdrawnOn: null,
     } satisfies FoundApplicationDto,
   } as never);

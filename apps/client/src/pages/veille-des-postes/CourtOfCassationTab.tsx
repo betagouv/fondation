@@ -2,9 +2,11 @@ import { useIntl } from 'react-intl';
 import { Navigate, useOutletContext, useParams } from 'react-router';
 
 import { CourtOfCassationHoldersTable } from '@/features/veille-des-postes/components/CourtOfCassationHoldersTable';
+import { CourtOfCassationPoolLink } from '@/features/veille-des-postes/components/CourtOfCassationPoolLink';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
 
 import {
+  courtOfCassationPoolPath,
   courtOfCassationPositionOf,
   courtOfCassationPositionPath,
   FIRST_COURT_OF_CASSATION_POSITION,
@@ -24,18 +26,24 @@ export function CourtOfCassationTab() {
       filtersSlot={filtersSlot}
       onSidePanelToggle={onSidePanelToggle}
       position={position}
-      positionTabs={(positions) => (
-        <AttachedLinkTabs ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}>
-          {positions.map(({ count, id, label }) => (
-            <AttachedLinkTab
-              count={count}
-              keepsQuery
-              key={id}
-              label={label}
-              to={courtOfCassationPositionPath(id)}
-            />
-          ))}
-        </AttachedLinkTabs>
+      positionHeader={(positions) => (
+        <>
+          <CourtOfCassationPoolLink
+            applicationCount={positions.find(({ id }) => id === position)?.applicationCount}
+            poolPath={courtOfCassationPoolPath(position)}
+          />
+          <AttachedLinkTabs ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}>
+            {positions.map(({ count, id, label }) => (
+              <AttachedLinkTab
+                count={count}
+                keepsQuery
+                key={id}
+                label={label}
+                to={courtOfCassationPositionPath(id)}
+              />
+            ))}
+          </AttachedLinkTabs>
+        </>
       )}
       titleSlot={titleSlot}
     />

@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { test } from '../fixtures.ts';
+import { targetPost, test } from '../fixtures.ts';
 import type { DeclarePositionVacancyDto } from '../generated/api/types.ts';
 import type { TestStepsAdmin } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
@@ -1098,12 +1098,11 @@ test.describe('Veille des postes E2E', () => {
     });
     expect({
       applicationCount: data.applicationCount,
-      court: data.court,
       items: data.items,
+      post: data.post,
       totalCount: data.totalCount,
     }).toEqual({
       applicationCount: 2,
-      court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       items: [
         {
           call: callOf(generalCallId, 'Appel à candidatures général'),
@@ -1112,6 +1111,7 @@ test.describe('Veille des postes E2E', () => {
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 5, month: 12, year: 2026 },
+          targetPosition: null,
         },
         {
           call: callOf(specificCallId, 'Appel à candidatures spécifique'),
@@ -1120,8 +1120,10 @@ test.describe('Veille des postes E2E', () => {
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 3, month: 12, year: 2026 },
+          targetPosition: null,
         },
       ],
+      post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       totalCount: 2,
     });
   });
@@ -1276,6 +1278,104 @@ test.describe('Veille des postes E2E', () => {
     });
 
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
+  });
+
+  test('should name the post each application targets in the pool of a position of the Cour de cassation and in the application', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [
+        targetPost('COUNSELLOR'),
+        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+      ],
+      type: 'CCASS',
+    });
+    const targeted = await postsOf(callId);
+    const [counsellor, profiledCounsellor, chamberPresident]: [string, string, string] = [
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+    ];
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    await sendApplication({ ...sent, applicationId: counsellor, target: { id: targeted.get('Conseiller')!.id } });
+    await sendApplication({
+      ...sent,
+      applicationId: profiledCounsellor,
+      target: { id: targeted.get('Conseiller (profilé)')!.id },
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: chamberPresident,
+      target: { id: targeted.get('Président de la chambre sociale')!.id },
+    });
+
+    // other scenarios also apply to the counsellors of the Cour de cassation
+    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'COUNSELLOR' },
+      query: { limit: 200 },
+      throwOnError: true,
+    });
+    const opened = await agent.callsForApplications.findApplication({
+      path: { applicationId: profiledCounsellor, callId },
+      throwOnError: true,
+    });
+
+    expect({
+      ids: data.items.map(({ id }) => id),
+      opened: opened.data.targetPosition,
+      post: data.post,
+      targetPositions: Object.fromEntries(
+        data.items
+          .filter(({ id }) => [counsellor, profiledCounsellor].includes(id))
+          .map(({ id, targetPosition }) => [id, targetPosition]),
+      ),
+    }).toEqual({
+      ids: expect.not.arrayContaining([chamberPresident]),
+      opened: { label: 'Conseiller (profilé) – chargé de mission' },
+      post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+      targetPositions: {
+        [counsellor]: { label: 'Conseiller' },
+        [profiledCounsellor]: { label: 'Conseiller (profilé) – chargé de mission' },
+      },
+    });
+  });
+
+  test('should count the applications of each position of the Cour de cassation in its tab', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('REFERENDARY_COUNSELLOR')],
+      type: 'CCASS',
+    });
+    const target = { id: (await postsOf(callId)).get('Conseiller référendaire')!.id };
+    const referendaryCounsellors = async () => {
+      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.applicationCount;
+    };
+    // other scenarios also apply to the referendary counsellors
+    const before = await referendaryCounsellors();
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId }, target };
+    await sendApplication({ ...sent, applicationId: crypto.randomUUID() });
+    const withdrawn = { ...sent, applicationId: crypto.randomUUID() };
+    await sendApplication(withdrawn);
+    await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
+
+    expect(await referendaryCounsellors()).toBe(before + 1);
   });
 
   test('should count the applications of a judicial court in its row', async ({

@@ -98,7 +98,14 @@ export type CourtPoolFilters = {
   search: string;
   sorting: CourtPoolSorting;
 };
-type CourtPool = CourtPoolFilters & { courtId: string };
+/** the head of a court by its code or a position of the Cour de cassation */
+export type PoolPost = { courtId: string } | { position: CourtOfCassationPosition };
+type CourtPool = CourtPoolFilters & { post: PoolPost };
+
+/** the id the API gives the post of a pool */
+export function poolPostIdOf(post: PoolPost): string {
+  return 'courtId' in post ? post.courtId : post.position;
+}
 export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
 export const COURT_POOL_PAGE_SIZE = 20;
 
@@ -428,31 +435,40 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
   const lastPage = data.pages.at(-1);
   return {
     applicationCount: lastPage?.applicationCount ?? 0,
-    court: lastPage?.court,
     items: data.pages.flatMap((page) => page.items),
     magistratStatuses: lastPage?.magistratStatuses ?? [],
+    post: lastPage?.post,
     totalCount: lastPage?.totalCount ?? 0,
   };
 }
 
 export function useCourtPoolQuery(props: CourtPool) {
+  const postId = poolPostIdOf(props.post);
   return useInfiniteQuery({
     initialPageParam: 1,
-    // the rows stay while a filter loads, but never those of another court
-    placeholderData: (previous) => (previous?.pages[0]?.court.id === props.courtId ? previous : undefined),
+    // the rows stay while a filter loads but never those of another post
+    placeholderData: (previous) => (previous?.pages[0]?.post.id === postId ? previous : undefined),
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listCourtPoolApplications({
-        path: { courtId: props.courtId },
-        query: {
-          limit: COURT_POOL_PAGE_SIZE,
-          magistratStatuses: props.magistratStatuses,
-          page: pageParam,
-          search: props.search || undefined,
-          sortBy: props.sorting[0]?.id,
-          sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
-        },
-        throwOnError: true,
-      });
+      const query = {
+        limit: COURT_POOL_PAGE_SIZE,
+        magistratStatuses: props.magistratStatuses,
+        page: pageParam,
+        search: props.search || undefined,
+        sortBy: props.sorting[0]?.id,
+        sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
+      };
+      const { data } =
+        'courtId' in props.post
+          ? await $api.veilleDesPostes.listCourtPoolApplications({
+              path: { courtId: props.post.courtId },
+              query,
+              throwOnError: true,
+            })
+          : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
+              path: { position: props.post.position },
+              query,
+              throwOnError: true,
+            });
       return data;
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage

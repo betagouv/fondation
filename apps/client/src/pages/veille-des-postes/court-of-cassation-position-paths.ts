@@ -20,6 +20,12 @@ export function courtOfCassationPositionPath(position: CourtOfCassationPosition)
   });
 }
 
+export function courtOfCassationPoolPath(position: CourtOfCassationPosition): string {
+  return generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+    position: SLUGS[position],
+  });
+}
+
 export function courtOfCassationPositionOf(slug: string | undefined): CourtOfCassationPosition | undefined {
   return (Object.keys(SLUGS) as CourtOfCassationPosition[]).find((position) => SLUGS[position] === slug);
 }
