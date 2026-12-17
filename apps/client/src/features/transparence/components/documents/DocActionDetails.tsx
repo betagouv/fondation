@@ -41,7 +41,7 @@ export function DocActionDetails(props: {
 
   const onClick = useCallback(() => {
     const documentTab = tab.openDeferred({
-      message: formatMessage({ defaultMessage: 'Préparation du document, merci de patienter...' }),
+      message: formatMessage({ defaultMessage: 'Préparation du document...' }),
       title: doc.name,
     });
     setIsActing(true);

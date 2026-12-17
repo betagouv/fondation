@@ -56,7 +56,7 @@ function PositionVacancyAttachment({
 
   const onOpen = async () => {
     const attachmentTab = tab.openDeferred({
-      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: attachment.name,
     });
     try {
@@ -77,12 +77,12 @@ function PositionVacancyAttachment({
 
   const onDelete = async () => {
     const { isConfirmed } = await waitForConfirmation({
-      content: formatMessage({ defaultMessage: 'Une fois supprimé, il sera impossible de le récupérer.' }),
+      content: formatMessage({ defaultMessage: 'Une fois supprimé, il sera impossible de le récupérer' }),
       i18n: {
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
-        confirm: formatMessage({ defaultMessage: 'Supprimer le fichier' }),
+        confirm: formatMessage({ defaultMessage: 'Supprimer' }),
       },
-      title: formatMessage({ defaultMessage: 'Veuillez confirmer la suppression du fichier' }),
+      title: formatMessage({ defaultMessage: 'Supprimer le fichier ?' }),
     });
     if (isConfirmed) remove.mutate(path);
   };

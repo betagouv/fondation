@@ -81,7 +81,7 @@ export function PresentationAgendaSelectionTable(props: { items: readonly Agenda
 
       const agendaTab = tab.openDeferred({
         message: formatMessage({
-          defaultMessage: 'Préparation du document, merci de patienter...',
+          defaultMessage: 'Préparation du document...',
         }),
         title: agenda.name,
       });

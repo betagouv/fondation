@@ -110,13 +110,13 @@ function SummaryAttachment({ attachment }: { attachment: SummaryAttachmentDto })
   const onDelete = useCallback(async () => {
     const { isConfirmed } = await waitForConfirmation({
       content: formatMessage({
-        defaultMessage: 'Une fois supprimé, il sera impossible de le récupérer.',
+        defaultMessage: 'Une fois supprimé, il sera impossible de le récupérer',
       }),
       i18n: {
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
-        confirm: formatMessage({ defaultMessage: 'Supprimer le fichier' }),
+        confirm: formatMessage({ defaultMessage: 'Supprimer' }),
       },
-      title: formatMessage({ defaultMessage: 'Veuillez confirmer la suppression du fichier' }),
+      title: formatMessage({ defaultMessage: 'Supprimer le fichier ?' }),
     });
 
     if (!isConfirmed) return;

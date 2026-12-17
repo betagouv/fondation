@@ -14,7 +14,7 @@ export function useOpenSummaryAttachment() {
   const open = useCallback(
     async (attachment: { fileId: string; name: string; nominationFileId: string; sessionId: string }) => {
       const attachmentTab = tab.openDeferred({
-        message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+        message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
         title: attachment.name,
       });
 
