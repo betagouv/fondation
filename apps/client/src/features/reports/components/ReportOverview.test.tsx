@@ -2,8 +2,8 @@ import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { Link, MemoryRouter, Route, Routes } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryRouter, Link, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ArchivedSessionProvider } from '@/shared/context/archived-session';
@@ -64,35 +64,46 @@ const NOMINATION_FILE = {
 const SAVE_DELAY_MS = 2_000;
 const NOT_SAVED = "Le rapport sur DURAND Camille n'a pas pu être enregistré";
 
-async function renderReport() {
+function mountReport(failingQuery?: () => MockInstance) {
   vi.spyOn($api.reports, 'detailReport').mockResolvedValue({ data: REPORT } as never);
   vi.spyOn($api.sessions, 'detailNominationFile').mockResolvedValue({ data: NOMINATION_FILE } as never);
   vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({
     data: { id: 'session-1', name: 'Transparence' },
   } as never);
   vi.spyOn($api.members, 'listMemberSessionReports').mockResolvedValue({ data: { items: [] } } as never);
+  failingQuery?.().mockRejectedValue(failureWith(500));
 
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
   });
   client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+  const router = createMemoryRouter(
+    [
+      {
+        element: <ReportOverview id="report-1" />,
+        errorElement: <h1>Erreur inattendue</h1>,
+        path: '/rapport',
+      },
+      { element: <Link to="/rapport">Revenir au rapport</Link>, path: '*' },
+    ],
+    { initialEntries: ['/rapport'] },
+  );
 
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <ToastProvider>
           <ArchivedSessionProvider>
-            <MemoryRouter initialEntries={['/rapport']}>
-              <Routes>
-                <Route element={<ReportOverview id="report-1" />} path="/rapport" />
-                <Route element={<Link to="/rapport">Revenir au rapport</Link>} path="*" />
-              </Routes>
-            </MemoryRouter>
+            <RouterProvider router={router} />
           </ArchivedSessionProvider>
         </ToastProvider>
       </QueryClientProvider>
     </IntlProvider>,
   );
+}
+
+async function renderReport() {
+  mountReport();
 
   const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
   const editor = await screen.findByRole('textbox', { name: 'Rapport' });
@@ -366,6 +377,17 @@ describe('ReportOverview', () => {
     expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
     expect(editor).toBeInTheDocument();
     expect(editor).toHaveTextContent('favorable');
+  });
+
+  it.each([
+    ['report', () => vi.spyOn($api.reports, 'detailReport')],
+    ['nomination file', () => vi.spyOn($api.sessions, 'detailNominationFile')],
+    ['session', () => vi.spyOn($api.sessions, 'detailsNominationSession')],
+  ])('leaves to the error page a %s that fails to load, with nothing to show', async (_, spyOnQuery) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mountReport(spyOnQuery);
+
+    expect(await screen.findByRole('heading', { name: 'Erreur inattendue' })).toBeInTheDocument();
   });
 
   it('announces the failure of the save made on leaving the report', async () => {

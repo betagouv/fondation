@@ -1,4 +1,3 @@
-import { Alert } from '@codegouvfr/react-dsfr/Alert';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Navigate } from 'react-router';
 
@@ -12,7 +11,6 @@ import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureTo
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsPageLayout } from '@/shared/ui/details';
-import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -74,17 +72,9 @@ export function ReportOverview({ id }: { id: string }) {
 
   const nominationFile = nominationFileQuery.data;
   const session = sessionQuery.data;
-  // a report that fails to load again stays on screen, with the text being written
+  // a report that fails to load again stays on screen, with the text being written: only one with nothing to show leaves
   if (!retrievedReport || !nominationFile || !session) {
-    return (
-      <PageContentLayout>
-        <Alert
-          description={<FormattedMessage defaultMessage="Rechargez la page ou réessayez plus tard" />}
-          severity="error"
-          title={<FormattedMessage defaultMessage="Le rapport n'a pas pu être chargé" />}
-        />
-      </PageContentLayout>
-    );
+    throw error ?? nominationFileQuery.error ?? sessionQuery.error;
   }
 
   const breadcrumb = breadCrumbOf({
