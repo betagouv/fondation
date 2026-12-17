@@ -1283,19 +1283,19 @@ test.describe('Observation', () => {
     expect(data).toEqual({ followUps: [{ comments: ['Comportement à signaler'], value: 'ALERT' }] });
   });
 
-  test('should keep the suite when the magistrat was proposed in between and got a sursis à statuer', async ({
+  test('should keep the suite when the magistrat was proposed in between and the proposition was removed', async ({
     agent,
     expect,
     sessions,
   }) => {
-    const june = await proposedInBetween(agent, sessions, 'SUSPENDED');
+    const june = await proposedInBetween(agent, sessions, 'REMOVED');
 
     const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
 
     expect(data).toEqual({ followUps: [{ comments: [], value: 'ALERT' }] });
   });
 
-  test('should drop the suite when the magistrat was proposed in between and got an avis', async ({
+  test('should drop the suite when the magistrat was proposed in between and got an avis favorable', async ({
     agent,
     expect,
     sessions,
@@ -1486,7 +1486,7 @@ async function observeWithSuite(
 async function proposedInBetween(
   agent: TestStepsAgent,
   sessions: ReturnType<typeof makeCreateSessionFixture>,
-  outcome: 'SUSPENDED' | 'VALIDATED',
+  outcome: 'REMOVED' | 'VALIDATED',
 ) {
   const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
   const candidates = [SESSION.candidates[0]!, daubenton];

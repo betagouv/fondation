@@ -41,16 +41,31 @@ describe('priorFollowUps', () => {
     ]);
   });
 
-  it('keeps the follow-ups of the latest bloc before the session of the dossier', () => {
+  it('gathers the follow-ups of every bloc before the session of the dossier', () => {
     const january = session('january', '2026-01-05');
 
     const followUps = values({
-      observations: [observation('REFERENCE', january), observation('ALERT', march)],
+      observations: [observation('ALERT', january), observation('REFERENCE', march)],
       propositions: [],
       session: june,
     });
 
-    expect(followUps).toEqual(['ALERT']);
+    expect(followUps).toEqual(['REFERENCE', 'ALERT']);
+  });
+
+  it('gathers the comments of a follow-up given in several blocs', () => {
+    const january = session('january', '2026-01-05');
+
+    const followUps = priorFollowUps({
+      observations: [
+        observation('ALERT', march, undefined, 'En mars'),
+        observation('ALERT', january, undefined, 'En janvier'),
+      ],
+      propositions: [],
+      session: june,
+    });
+
+    expect(followUps).toEqual([{ comments: ['En janvier', 'En mars'], value: 'ALERT' }]);
   });
 
   it('ignores the observations made in the session of the dossier itself', () => {
@@ -78,7 +93,7 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual(['REFERENCE', 'ALERT', 'INTERESTING']);
   });
 
-  it('gives nothing when the latest bloc has no follow-up, whatever an older bloc got', () => {
+  it('keeps the follow-ups of an older bloc when the latest has none yet', () => {
     const january = session('january', '2026-01-05');
 
     const followUps = values({
@@ -87,7 +102,7 @@ describe('priorFollowUps', () => {
       session: june,
     });
 
-    expect(followUps).toEqual([]);
+    expect(followUps).toEqual(['ALERT']);
   });
 
   it('gathers the follow-ups of the two sessions published the same day', () => {
@@ -102,7 +117,7 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual(['REFERENCE', 'ALERT']);
   });
 
-  it('gives nothing once the magistrat got an avis on a proposition made in between', () => {
+  it('gives nothing once the magistrat got an avis favorable on a proposition made in between', () => {
     const april = session('april', '2026-04-01');
 
     const followUps = values({
@@ -114,41 +129,34 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual([]);
   });
 
-  it('keeps the follow-ups when the proposition made in between got a sursis à statuer', () => {
+  it('keeps only the blocs made after the nomination', () => {
+    const january = session('january', '2026-01-05');
     const april = session('april', '2026-04-01');
+    const may = session('may', '2026-05-04');
 
     const followUps = values({
-      observations: [observation('ALERT', march)],
-      propositions: [{ outcome: 'SUSPENDED', session: april }],
+      observations: [observation('ALERT', january), observation('REFERENCE', may)],
+      propositions: [{ outcome: 'VALIDATED', session: april }],
       session: june,
     });
 
-    expect(followUps).toEqual(['ALERT']);
+    expect(followUps).toEqual(['REFERENCE']);
   });
 
-  it('gives nothing while the proposition made in between waits for a complément DSJ', () => {
-    const april = session('april', '2026-04-01');
+  it.each(['NON_VALIDATED', 'SUSPENDED', 'REMOVED', 'WITHDRAWN', 'WAITING_DSJ', null] as const)(
+    'keeps the follow-ups when the proposition made in between did not nominate the magistrat (%s)',
+    (outcome) => {
+      const april = session('april', '2026-04-01');
 
-    const followUps = values({
-      observations: [observation('ALERT', march)],
-      propositions: [{ outcome: 'WAITING_DSJ', session: april }],
-      session: june,
-    });
+      const followUps = values({
+        observations: [observation('ALERT', march)],
+        propositions: [{ outcome, session: april }],
+        session: june,
+      });
 
-    expect(followUps).toEqual([]);
-  });
-
-  it('gives nothing while the proposition made in between has no outcome yet', () => {
-    const april = session('april', '2026-04-01');
-
-    const followUps = values({
-      observations: [observation('ALERT', march)],
-      propositions: [{ outcome: null, session: april }],
-      session: june,
-    });
-
-    expect(followUps).toEqual([]);
-  });
+      expect(followUps).toEqual(['ALERT']);
+    },
+  );
 
   it('keeps the follow-ups despite a proposition in the session of the bloc itself', () => {
     const followUps = values({
@@ -179,7 +187,7 @@ describe('priorFollowUps', () => {
     const followUps = values({
       observations: [observation('ALERT', march)],
       propositions: [
-        { outcome: null, session: june },
+        { outcome: 'VALIDATED', session: june },
         { outcome: 'VALIDATED', session: september },
       ],
       session: june,

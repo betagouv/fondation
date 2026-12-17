@@ -8,8 +8,8 @@ type Session = { date: DateOnly; id: string };
 
 export type PriorFollowUp = { comments: string[]; value: ObservationFollowUpEnum };
 
-// the suite antérieure of a proposed magistrat: the follow-ups given to their latest bloc d'observations, made in
-// a session published before the session of the dossier
+// the suite antérieure of a proposed magistrat: the follow-ups given to their blocs d'observations made in a session
+// published before the session of the dossier, since their last nomination
 export function priorFollowUps(props: {
   observations: readonly {
     dateReception: Date;
@@ -20,28 +20,27 @@ export function priorFollowUps(props: {
   propositions: readonly { outcome: NominationFileOutcomeEnum | null; session: Session }[];
   session: Session;
 }): PriorFollowUp[] {
-  const prior = props.observations.filter(({ session }) => props.session.date.isAfter(session.date));
-  const latest = prior.reduce<DateOnly | null>(
-    (date, { session }) => (date && !session.date.isAfter(date) ? date : session.date),
-    null,
+  // only an avis favorable or conforme nominates the magistrat: a retrait, an avis défavorable or a proposition
+  // still open leaves the suite of their observations relevant (Rémi, 2026-12-17)
+  const nominations = props.propositions.filter(
+    ({ outcome, session }) => outcome === 'VALIDATED' && props.session.date.isAfter(session.date),
   );
-  if (!latest) return [];
-
-  const block = prior.filter(({ session }) => session.date.equals(latest));
-  const lastReception = new Date(Math.max(...block.map(({ dateReception }) => dateReception.getTime())));
   // two sessions published the same day make one bloc: a proposition in either of them is not a later one
-  const later = [...new Set(block.map(({ session }) => session.id))].reduce(
-    (propositions, sessionId) => laterPropositions({ lastReception, sessionId }, propositions),
-    props.propositions,
+  const blocks = Map.groupBy(
+    props.observations.filter(({ session }) => props.session.date.isAfter(session.date)),
+    ({ session }) => session.date.toDate().getTime(),
   );
-  // a sursis à statuer leaves the proposition open: the suite still holds
-  const hidingSuite = later.some(
-    ({ outcome, session }) => outcome !== 'SUSPENDED' && props.session.date.isAfter(session.date),
-  );
-  if (hidingSuite) return [];
+  const sinceLastNomination = [...blocks.values()].flatMap((block) => {
+    const lastReception = new Date(Math.max(...block.map(({ dateReception }) => dateReception.getTime())));
+    const later = [...new Set(block.map(({ session }) => session.id))].reduce(
+      (propositions, sessionId) => laterPropositions({ lastReception, sessionId }, propositions),
+      nominations,
+    );
+    return later.length ? [] : block;
+  });
 
   const given = Map.groupBy(
-    block
+    sinceLastNomination
       .flatMap(({ followUp, ...observation }) => (followUp ? [{ ...observation, followUp }] : []))
       .toSorted((a, b) => a.dateReception.getTime() - b.dateReception.getTime()),
     ({ followUp }) => followUp,
