@@ -7,6 +7,7 @@ import { ObservationDetailsContent } from '@/features/observations/components/Ob
 import { ObservationFollowUpCommentProvider } from '@/features/observations/context/ObservationFollowUpCommentDialogProvider';
 import { ArchiveBannerPortal } from '@/shared/components/banners';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
+import { useAutosave } from '@/shared/hooks/useAutosave';
 import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
@@ -14,6 +15,7 @@ import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
 import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
+  observationMutationKeys,
   useAttachObservationMemberCommentScreenshotsMutation,
   useGetObservationFileUrlMutation,
   useObservationDetailsQuery,
@@ -48,7 +50,20 @@ export function ObservationDetailsPage() {
   const tab = useTab();
   const { mutate: download } = useDownloadFileMutation();
   const { mutate: getFileUrl } = useGetObservationFileUrlMutation();
-  const { mutate: writeMemberComment } = useWriteObservationMemberCommentMutation();
+  const commentPath = {
+    nominationFileId: nominationFileId ?? '',
+    observationId: observationId ?? '',
+    sessionId: sessionId ?? '',
+  };
+  const { mutateAsync: writeMemberComment } = useWriteObservationMemberCommentMutation(commentPath);
+  const memberComment = useAutosave({
+    failureTitle: formatMessage(
+      { defaultMessage: "Le commentaire sur l'observation de {name} n'a pas pu être enregistré" },
+      { name: observation?.observant.name },
+    ),
+    mutateAsync: writeMemberComment,
+    mutationKey: observationMutationKeys.writeMemberComment(commentPath),
+  });
   const { mutateAsync: attachFiles } = useAttachObservationMemberCommentScreenshotsMutation();
 
   const uploadFiles = useCallback<FilesUploader>(
@@ -120,15 +135,6 @@ export function ObservationDetailsPage() {
     );
   };
 
-  const handleUpdateMemberComment = (comment: string) => {
-    writeMemberComment({
-      comment,
-      nominationFileId,
-      observationId,
-      sessionId,
-    });
-  };
-
   const openedSidePanel = openedDossierSearch(nominationFileId);
 
   const backTo = isSgContext
@@ -143,13 +149,16 @@ export function ObservationDetailsPage() {
         <ObservationDetailsContent
           backTo={backTo}
           context={context}
+          memberCommentSaveStatus={memberComment.status}
           nominationFileId={nominationFileId}
           observation={observation}
           observationId={observationId}
           onDownloadFile={handleDownloadFile}
           onOpenFile={handleOpenFile}
-          onUpdateMemberComment={handleUpdateMemberComment}
+          onRetryMemberComment={memberComment.retry}
+          onUpdateMemberComment={(comment) => void memberComment.save({ comment })}
           sessionId={sessionId}
+          unsavedMemberComment={memberComment.unsavedText}
           uploadFiles={uploadFiles}
         />
       </ObservationFollowUpCommentProvider>

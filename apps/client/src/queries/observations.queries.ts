@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { ObservationBlockTrackingStatusEnum } from '@/shared/enums/observation-block-tracking-status.enum';
 import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
+import { autosaveMutationOptions } from '@/shared/hooks/useAutosave';
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { multipartJson } from '@/utils/multipart-json';
 import { withValidationError } from '@/utils/validation-error';
@@ -11,12 +12,14 @@ import * as $api from '@api/sdk';
 import type {
   CreateObservationDto,
   CreateObservationsDto,
+  GetObservationDetailsResponseDto,
   ListedFollowedUpObservationsDto,
   ListedSessionObservationsDto,
   ListObservationsResponseDto,
   ListSessionObservationsData,
   ScheduleObservantAuditionDto,
   UpdateObservationDto,
+  WriteMemberCommentDto,
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
@@ -522,24 +525,40 @@ export function useAttachObservationMemberCommentScreenshotsMutation() {
   });
 }
 
-export function useWriteObservationMemberCommentMutation() {
+export const observationMutationKeys = {
+  writeMemberComment: (props: { observationId: string }) => ['writeMemberComment', props.observationId],
+};
+
+export function useWriteObservationMemberCommentMutation(path: {
+  nominationFileId: string;
+  observationId: string;
+  sessionId: string;
+}) {
+  const queryClient = useQueryClient();
+  const queryKey = observationKeys.observationDetails(path);
   return useMutation({
-    mutationFn: async (params: {
-      sessionId: string;
-      nominationFileId: string;
-      observationId: string;
-      comment: string;
-    }): Promise<void> => {
-      await $api.observations.writeMemberComment({
-        path: {
-          sessionId: params.sessionId,
-          nominationFileId: params.nominationFileId,
-          observationId: params.observationId,
+    ...autosaveMutationOptions({
+      invalidate: () => queryClient.invalidateQueries({ queryKey }),
+      mutationKey: observationMutationKeys.writeMemberComment(path),
+      queryClient,
+      queryKey,
+      // a first comment starts from none
+      write: (
+        observation: GetObservationDetailsResponseDto,
+        { comment }: WriteMemberCommentDto,
+      ): GetObservationDetailsResponseDto => ({
+        ...observation,
+        memberComment: {
+          comment,
+          screenshots:
+            observation.memberComment?.visibility === 'VISIBLE' ? observation.memberComment.screenshots : [],
+          visibility: 'VISIBLE',
         },
-        body: {
-          comment: params.comment,
-        },
-      });
+      }),
+    }),
+
+    mutationFn: async (body: WriteMemberCommentDto): Promise<void> => {
+      await $api.observations.writeMemberComment({ body, path });
     },
   });
 }

@@ -1,0 +1,178 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { ArchivedSessionProvider } from '@/shared/context/archived-session';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { ToastProvider } from '@/shared/ui/toast';
+import { failureWith } from '@/test-utils/http-failure';
+import { getObservationDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
+import type { GetObservationDetailsResponseDto } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
+
+import { ObservationDetailsPage } from './ObservationDetailsPage';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+// jsdom cannot measure the caret the editor scrolls to
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+document.elementFromPoint = () => null;
+
+const OBSERVATION: GetObservationDetailsResponseDto = {
+  canComment: true,
+  canEdit: false,
+  canManageAttachments: false,
+  description: 'Demande que son ancienneté soit prise en compte.',
+  files: [],
+  followUp: null,
+  followUpComment: null,
+  id: 'observation-1',
+  isArchived: false,
+  memberComment: null,
+  observant: {
+    audition: null,
+    auditionScheduling: 'NOT_IN_PROGRESS',
+    biography: null,
+    externalUrl: 'https://lolfi.example.fr/magistrat/2',
+    id: 'magistrat-2',
+    name: 'LEROY Paul',
+  },
+  observedMagistrat: { detectedMagistratId: null, name: 'DURAND Camille', proposedPosition: null },
+  receptionDate: { day: 10, month: 3, year: 2026 },
+  relatedPropositions: [],
+};
+
+const PATH = getObservationDetailsPath({
+  context: 'membre',
+  nominationFileId: 'file-1',
+  observationId: 'observation-1',
+  sessionId: 'session-1',
+});
+const SAVE_DELAY_MS = 2_000;
+const NOT_SAVED = "Le commentaire sur l'observation de LEROY Paul n'a pas pu être enregistré";
+
+async function renderObservation() {
+  vi.spyOn($api.observations, 'getObservationDetails').mockResolvedValue({ data: OBSERVATION } as never);
+
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
+  });
+  client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <ConfirmModalProvider>
+            <ArchivedSessionProvider>
+              <MemoryRouter initialEntries={[PATH]}>
+                <Routes>
+                  <Route
+                    element={<ObservationDetailsPage />}
+                    path={ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS}
+                  />
+                  <Route element={<Link to={PATH}>Revenir à l'observation</Link>} path="*" />
+                </Routes>
+              </MemoryRouter>
+            </ArchivedSessionProvider>
+          </ConfirmModalProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+
+  const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
+  const editor = await screen.findByRole('textbox', { name: 'Mon commentaire' });
+  const leave = async () => {
+    await user.click(screen.getByRole('link', { name: 'Retour' }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+  };
+
+  return {
+    comeBack: async () => {
+      await user.click(screen.getByRole('link', { name: "Revenir à l'observation" }));
+      return screen.findByRole('textbox', { name: 'Mon commentaire' });
+    },
+    editor,
+    leave,
+    notifications: within(screen.getByRole('region', { name: 'Notifications' })),
+    write: async (text: string) => {
+      await user.type(editor, text);
+      await act(() => vi.advanceTimersByTimeAsync(SAVE_DELAY_MS + 100));
+    },
+  };
+}
+
+describe('ObservationDetailsPage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('tells the comment is saved once the API took it', async () => {
+    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    const { write } = await renderObservation();
+
+    await write('Argument recevable');
+
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
+  });
+
+  it('finds the comment written on coming back to the observation', async () => {
+    let savedComment = '';
+    vi.spyOn($api.observations, 'writeMemberComment').mockImplementation(async ({ body }) => {
+      savedComment = body.comment;
+      return {} as never;
+    });
+    const { comeBack, leave, write } = await renderObservation();
+    vi.spyOn($api.observations, 'getObservationDetails').mockImplementation(
+      async () =>
+        ({
+          data: {
+            ...OBSERVATION,
+            memberComment: { comment: savedComment, screenshots: [], visibility: 'VISIBLE' },
+          },
+        }) as never,
+    );
+
+    await write('Argument recevable');
+    await leave();
+
+    expect(await comeBack()).toHaveTextContent('Argument recevable');
+  });
+
+  it('tells under the comment and in a message that it is not saved, and sends it again on demand', async () => {
+    const writeMemberComment = vi
+      .spyOn($api.observations, 'writeMemberComment')
+      .mockRejectedValue(failureWith(500));
+    const { notifications, write } = await renderObservation();
+
+    await write('Argument recevable');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+
+    writeMemberComment.mockClear().mockResolvedValue({} as never);
+    await userEvent.click(notifications.getByRole('button', { name: 'Réessayer' }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    expect(writeMemberComment).toHaveBeenCalledExactlyOnceWith({
+      body: { comment: expect.stringContaining('Argument recevable') },
+      path: { nominationFileId: 'file-1', observationId: 'observation-1', sessionId: 'session-1' },
+    });
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
+  });
+});
