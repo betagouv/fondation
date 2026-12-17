@@ -87,15 +87,19 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
     },
     autosave ? 2_000 : 0,
   );
+  // words typed just before the text turned read-only, never sent
+  const [isDropped, setIsDropped] = useState(false);
   const onUpdate = useCallback(
     (value: string) => {
+      setIsDropped(false);
       setIsWaiting(true);
       onChangeDebounced(value);
     },
     [onChangeDebounced],
   );
 
-  const shownStatus: SaveStatus | null = autosave && (isWaiting ? 'saving' : autosave.saveStatus);
+  const shownStatus: SaveStatus | null =
+    autosave && (isWaiting ? 'saving' : isDropped ? 'failed' : autosave.saveStatus);
 
   const editor = useEditor({
     content: value,
@@ -135,6 +139,7 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
     // false: the update the editor would emit sends the text again
     editor.setEditable(!readOnly, false);
     if (!readOnly) return;
+    if (onChangeDebounced.isPending()) setIsDropped(true);
     onChangeDebounced.cancel();
     setIsWaiting(false);
   }, [editor, onChangeDebounced, readOnly]);
