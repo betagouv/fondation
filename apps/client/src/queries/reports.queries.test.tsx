@@ -34,4 +34,26 @@ describe('useUpdateReportMutation', () => {
 
     await waitFor(() => expect(listMemberSessions).toHaveBeenCalledTimes(2));
   });
+
+  it('forgets the former saves of a report but the last text, however many were sent', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockResolvedValue(
+      {} as Awaited<ReturnType<typeof $api.reports.updateReport>>,
+    );
+    const client = new QueryClient();
+    const { result } = renderHook(() => useUpdateReportMutation('report'), {
+      wrapper: (props) => <QueryClientProvider client={client}>{props.children}</QueryClientProvider>,
+    });
+
+    for (const comment of ['<p>A</p>', '<p>Av</p>', '<p>Avis</p>']) {
+      await act(() => result.current.mutateAsync({ comment }));
+    }
+    await act(() => result.current.mutateAsync({ status: 'IN_PROGRESS' }));
+
+    expect(
+      client
+        .getMutationCache()
+        .getAll()
+        .map((save) => save.state.variables),
+    ).toEqual([{ comment: '<p>Avis</p>' }, { status: 'IN_PROGRESS' }]);
+  });
 });

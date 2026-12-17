@@ -1,4 +1,5 @@
 import {
+  type MutationCache,
   type MutationState,
   useMutation,
   useMutationState,
@@ -73,12 +74,26 @@ const reportMutationKeys = {
   update: (props: { reportId: string }) => ['updateReport', props.reportId],
 };
 
+const carriesText = (save: MutationState<void, Error, ReportChanges>) =>
+  save.variables?.comment !== undefined;
+
 /** the last text sent: a mutation outlives the page, so the editor finds its state again on coming back */
 export function useLastReportCommentSave(reportId: string) {
   return useMutationState({
     filters: { mutationKey: reportMutationKeys.update({ reportId }) },
     select: (mutation) => mutation.state as MutationState<void, Error, ReportChanges>,
-  }).findLast((save) => save.variables?.comment !== undefined);
+  }).findLast(carriesText);
+}
+
+/** only the last text sent tells whether the screen is saved: the saves before it, settled, are of no use */
+function forgetFormerSaves(mutationCache: MutationCache, reportId: string) {
+  const saves = mutationCache.findAll({ mutationKey: reportMutationKeys.update({ reportId }) });
+  const lastText = saves.findLast((save) =>
+    carriesText(save.state as MutationState<void, Error, ReportChanges>),
+  );
+  for (const save of saves) {
+    if (save !== lastText && save.state.status !== 'pending') mutationCache.remove(save);
+  }
 }
 
 export function useUpdateReportMutation(reportId: string) {
@@ -90,17 +105,21 @@ export function useUpdateReportMutation(reportId: string) {
     scope: { id: `report-${reportId}` },
     // offline, the member hears at once that the text is not saved rather than seeing it wait for a connection
     networkMode: 'always',
+    // a text that failed still says so on coming back, however late: TanStack would drop it 5 minutes after the page
+    gcTime: Infinity,
 
     mutationFn: async (body: ReportChanges): Promise<void> => {
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 
-    onSettled: () =>
-      Promise.all([
+    onSettled: () => {
+      forgetFormerSaves(queryClient.getMutationCache(), reportId);
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: reportKeys.reportById({ reportId }) }),
         queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),
         queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberSessionReports() }),
-      ]),
+      ]);
+    },
   });
 }
 

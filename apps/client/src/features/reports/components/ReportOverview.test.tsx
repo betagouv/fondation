@@ -96,6 +96,10 @@ async function renderReport() {
 
   const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
   const editor = await screen.findByRole('textbox', { name: 'Rapport' });
+  const leave = async () => {
+    await user.click(screen.getByRole('link', { name: 'Retour' }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+  };
 
   return {
     changeStatus: async (label: string) => {
@@ -107,10 +111,10 @@ async function renderReport() {
       return screen.findByRole('textbox', { name: 'Rapport' });
     },
     editor,
+    leave,
     leaveWhileWriting: async (text: string) => {
       await user.type(editor, text);
-      await user.click(screen.getByRole('link', { name: 'Retour' }));
-      await act(() => vi.advanceTimersByTimeAsync(100));
+      await leave();
     },
     notifications: within(screen.getByRole('region', { name: 'Notifications' })),
     type: (text: string) => user.type(editor, text),
@@ -184,6 +188,18 @@ describe('ReportOverview', () => {
     const { comeBack, leaveWhileWriting } = await renderReport();
 
     await leaveWhileWriting(' favorable');
+    await comeBack();
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+  });
+
+  it('still tells the text is not saved when coming back to the report long after', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { comeBack, leave, write } = await renderReport();
+
+    await write(' favorable');
+    await leave();
+    await act(() => vi.advanceTimersByTimeAsync(60 * 60_000));
     await comeBack();
 
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
@@ -310,6 +326,17 @@ describe('ReportOverview', () => {
 
     expect(updateReport).toHaveBeenCalled();
     expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
+  });
+
+  it('still tells the text is not saved once a later status went through', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { changeStatus, write } = await renderReport();
+
+    await write(' favorable');
+    updateReport.mockResolvedValue({} as never);
+    await changeStatus('Prêt à soutenir');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
   });
 
   it('announces that the status could not be changed', async () => {
