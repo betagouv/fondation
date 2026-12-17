@@ -1,0 +1,216 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { ArchivedSessionProvider } from '@/shared/context/archived-session';
+import { ToastProvider } from '@/shared/ui/toast';
+import { failureWith } from '@/test-utils/http-failure';
+import * as $api from '@api/sdk';
+import type { DetailedReportDto } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
+
+import { ReportOverview } from './ReportOverview';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+// jsdom cannot measure the caret the editor scrolls to
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+document.elementFromPoint = () => null;
+
+const REPORT: DetailedReportDto = {
+  attachments: [],
+  attachmentsVisibility: 'VISIBLE',
+  comment: '<p>Avis</p>',
+  id: 'report-1',
+  lockedReason: null,
+  nominationFileId: 'file-1',
+  screenshots: [],
+  sessionId: 'session-1',
+  state: 'IN_PROGRESS',
+};
+
+const NOMINATION_FILE = {
+  auditionDate: null,
+  auditionRequired: false,
+  auditionRequirement: null,
+  auditionTime: null,
+  content: {
+    dateDeNaissance: null,
+    datePriseDeFonctionPosteActuel: null,
+    detectedMagistratId: null,
+    grade: 'I',
+    gradeCible: 'HH',
+    historique: null,
+    nomMagistrat: 'DURAND Camille',
+    observants: [],
+    posteActuel: 'Juge',
+    posteCible: 'Vice-présidente',
+    rang: '1 sur 2',
+  },
+  isArchived: false,
+  missingEvaluation: false,
+  priorities: [],
+};
+
+const SAVE_DELAY_MS = 2_000;
+
+async function renderReport() {
+  vi.spyOn($api.reports, 'detailReport').mockResolvedValue({ data: REPORT } as never);
+  vi.spyOn($api.sessions, 'detailNominationFile').mockResolvedValue({ data: NOMINATION_FILE } as never);
+  vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({
+    data: { id: 'session-1', name: 'Transparence' },
+  } as never);
+  vi.spyOn($api.members, 'listMemberSessionReports').mockResolvedValue({ data: { items: [] } } as never);
+
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
+  });
+  client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <ArchivedSessionProvider>
+            <MemoryRouter initialEntries={['/rapport']}>
+              <Routes>
+                <Route element={<ReportOverview id="report-1" />} path="/rapport" />
+                <Route element={<p>Session</p>} path="*" />
+              </Routes>
+            </MemoryRouter>
+          </ArchivedSessionProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+
+  const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
+  const editor = await screen.findByRole('textbox', { name: 'Rapport' });
+
+  return {
+    changeStatus: async (label: string) => {
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Statut du rapport' }), label);
+      await act(() => vi.advanceTimersByTimeAsync(100));
+    },
+    editor,
+    leaveWhileWriting: async (text: string) => {
+      await user.type(editor, text);
+      await user.click(screen.getByRole('link', { name: 'Retour' }));
+      await act(() => vi.advanceTimersByTimeAsync(100));
+    },
+    notifications: within(screen.getByRole('region', { name: 'Notifications' })),
+    write: async (text: string) => {
+      await user.type(editor, text);
+      await act(() => vi.advanceTimersByTimeAsync(SAVE_DELAY_MS + 100));
+    },
+  };
+}
+
+describe('ReportOverview', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('announces that the text could not be saved, once its retries are over', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+
+    expect(updateReport).toHaveBeenCalledTimes(4);
+    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        'Le service est momentanément indisponible. Réessayez et prévenez le support si cela persiste (code 504).',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('announces a lasting failure once, until a save goes through', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+    await write(' sans réserve');
+
+    expect(updateReport).toHaveBeenCalledTimes(8);
+    expect(notifications.getAllByText("Le rapport n'a pas pu être enregistré")).toHaveLength(1);
+
+    updateReport.mockResolvedValue({} as never);
+    await write(' ni condition');
+
+    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+  });
+
+  it('keeps the text typed when the report cannot be loaded again either', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { editor, notifications, write } = await renderReport();
+    vi.spyOn($api.reports, 'detailReport').mockRejectedValue(failureWith(504));
+
+    await write(' favorable');
+
+    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+    expect(editor).toBeInTheDocument();
+    expect(editor).toHaveTextContent('favorable');
+  });
+
+  it('announces the failure of the save made on leaving the report', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { editor, leaveWhileWriting, notifications } = await renderReport();
+
+    await leaveWhileWriting(' favorable');
+
+    expect(editor).not.toBeInTheDocument();
+    expect(updateReport).toHaveBeenCalledTimes(4);
+    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+  });
+
+  it('stays quiet about a save that failed after a later one went through', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockResolvedValue({} as never);
+    const first = Promise.withResolvers<never>();
+    updateReport.mockReturnValueOnce(first.promise);
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+    await write(' sans réserve');
+    updateReport.mockRejectedValue(failureWith(504));
+    first.reject(failureWith(504));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    expect(updateReport).toHaveBeenCalledTimes(5);
+    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+  });
+
+  it('leaves a closed session to the handler every request shares', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(401));
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+
+    expect(updateReport).toHaveBeenCalled();
+    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+  });
+
+  it('announces that the status could not be changed', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { changeStatus, notifications } = await renderReport();
+
+    await changeStatus('Prêt à soutenir');
+
+    expect(notifications.getByText("Le statut n'a pas pu être changé")).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('IN_PROGRESS');
+  });
+});

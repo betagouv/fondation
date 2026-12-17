@@ -4,10 +4,10 @@ import { Navigate } from 'react-router';
 
 import { useIsSg } from '@/features/auth/hooks/roles.hook';
 import { ObservationsCard } from '@/features/observations/components/ObservationsCard';
+import { useReportUpdate } from '@/features/reports/hooks/useReportUpdate';
 import { REPORT_LOCKED } from '@/features/reports/report-locked';
 import { AuditionAnnouncedBanner, AuditionScheduledBanner } from '@/shared/components/audition-banner';
 import { ArchiveBannerPortal } from '@/shared/components/banners';
-import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
@@ -25,7 +25,6 @@ import {
   useAttachReportFilesMutation,
   useDetachReportAttachmentMutation,
   useReportQuery,
-  useUpdateReportMutation,
 } from '@queries/reports.queries';
 
 import { AttachedFilesList } from './AttachedFilesList';
@@ -52,7 +51,7 @@ export function ReportOverview({ id }: { id: string }) {
   const sessionQuery = useDetailedNominationSessionQuery({ sessionId: retrievedReport?.sessionId });
   const { mutate: attachReportFiles } = useAttachReportFilesMutation();
   const { mutate: detachReportAttachment } = useDetachReportAttachmentMutation();
-  const { mutate: updateReport } = useUpdateReportMutation();
+  const { updateComment, updateStatus } = useReportUpdate(id);
   const notifyFailure = useAttachmentFailureToast(ATTACHMENT_FAILURES);
 
   if (isPending || (retrievedReport && (nominationFileQuery.isPending || sessionQuery.isPending))) {
@@ -72,7 +71,8 @@ export function ReportOverview({ id }: { id: string }) {
 
   const nominationFile = nominationFileQuery.data;
   const session = sessionQuery.data;
-  if (error || !retrievedReport || !nominationFile || !session) {
+  // a report that fails to load again stays on screen, with the text being written
+  if (!retrievedReport || !nominationFile || !session) {
     return (
       <PageContentLayout>
         <Alert
@@ -90,9 +90,6 @@ export function ReportOverview({ id }: { id: string }) {
     session,
   });
   const isReadOnly = !!retrievedReport.lockedReason;
-
-  const onUpdateContent = (comment: string) => updateReport({ data: { comment }, reportId: id });
-  const onUpdateState = (status: ReportStatusEnum) => updateReport({ data: { status }, reportId: id });
 
   const onFilesAttached = (files: File[]) => {
     attachReportFiles(
@@ -141,7 +138,7 @@ export function ReportOverview({ id }: { id: string }) {
             isReadOnly={isReadOnly}
             name={nominationFile.content.nomMagistrat}
             nominationFileId={retrievedReport.nominationFileId}
-            onUpdateState={onUpdateState}
+            onUpdateState={updateStatus}
             priorities={nominationFile.priorities}
             sessionId={retrievedReport.sessionId}
             state={retrievedReport.state}
@@ -177,7 +174,7 @@ export function ReportOverview({ id }: { id: string }) {
         <ReportEditor
           comment={retrievedReport.comment}
           isReadOnly={isReadOnly}
-          onUpdate={onUpdateContent}
+          onUpdate={updateComment}
           reportId={id}
         />
         <ReportAttachmentsCard isReadOnly={isReadOnly} onFilesAttached={onFilesAttached}>
