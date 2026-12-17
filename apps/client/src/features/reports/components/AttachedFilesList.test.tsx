@@ -46,7 +46,7 @@ describe('AttachedFilesList', () => {
     renderAttachments('PRIVATE');
 
     expect(screen.getByText('Contenu privé')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'avis' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'avis' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('leaves the attachments closed to whoever reads the report without being its reporter', () => {
@@ -55,6 +55,6 @@ describe('AttachedFilesList', () => {
     expect(
       screen.getByText('Seul le rapporteur peut ouvrir les pièces jointes de son rapport'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'avis' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'avis' })).toHaveAttribute('aria-disabled', 'true');
   });
 });

@@ -635,8 +635,10 @@ type StoryArgs = {
   comment: boolean;
   courtsCount: 3 | 50;
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
+  documentGenerated: boolean;
   found: boolean;
   period: FoundCallForApplicationsDto['period']['id'];
+  signatureRefused: boolean;
   signedVersionOutdated: boolean;
   singlePost: boolean;
   status: Call['status']['id'];
@@ -672,8 +674,10 @@ const meta = {
     comment: true,
     courtsCount: 3,
     document: 'TO_GENERATE',
+    documentGenerated: true,
     found: true,
     period: 'ONGOING',
+    signatureRefused: false,
     signedVersionOutdated: false,
     singlePost: false,
     status: 'UNPUBLISHED',
@@ -734,12 +738,22 @@ const meta = {
         "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon, validé par le SG, signé par le président ou publié avec l'appel. Signé ou publié, sa version signée s'affiche avec lui. Signé, l'appel peut être publié.",
       options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'],
     },
+    documentGenerated: {
+      control: 'boolean',
+      description:
+        "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes, sans texte ni aperçu.",
+    },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
+    signatureRefused: {
+      control: 'boolean',
+      description:
+        "L'appel n'a pas encore ses dates. La fenêtre d'ajout d'une pièce jointe dit pourquoi la version signée ne peut pas encore être ajoutée.",
+    },
     signedVersionOutdated: {
       control: 'boolean',
       description:
-        "L'appel publié a changé une information reprise dans son document : sa version signée en ligne ne correspond plus à l'appel jusqu'au dépôt de la nouvelle.",
+        "L'appel publié a changé une information reprise dans son document : sa version signée en ligne ne correspond plus à l'appel jusqu'à l'ajout de la nouvelle.",
     },
     singlePost: {
       control: 'boolean',
@@ -783,7 +797,7 @@ const meta = {
                 createdOn: { day: 20, month: 11, year: 2026 },
                 deadline: { day: 15, month: 1, year: 2027 },
                 deletionRefusal: !args.canDelete
-                  ? 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé'
+                  ? 'Cet appel a déjà reçu des candidatures. Il ne peut plus être supprimé'
                   : !args.canChange
                     ? 'Seul un administrateur peut supprimer un appel publié'
                     : validated
@@ -796,6 +810,7 @@ const meta = {
                   args.document === 'PUBLISHED'
                     ? {
                         editNeedsConfirmation: args.document === 'PUBLISHED',
+                        isGenerated: args.documentGenerated,
                         signedVersionOutdated: args.signedVersionOutdated,
                         status: DOCUMENT_STATUSES[args.document],
                         summary: SUMMARIES[args.document],
@@ -844,7 +859,7 @@ const meta = {
                 targetPositions: [],
                 typeChangeRefusal: args.canChangeType
                   ? null
-                  : "Le type d'un appel publié ne peut plus être changé.",
+                  : "Le type d'un appel publié ne peut plus être changé",
                 ...target.call,
                 ...(args.courtsCount === 50
                   ? {
@@ -881,13 +896,28 @@ const meta = {
             : null,
           types: [
             {
+              additionRefusal: args.signatureRefused
+                ? "Renseignez la date de publication et la date limite avant d'ajouter la version signée"
+                : null,
               multiple: false,
               pdfOnly: true,
               replaces: signed ? { id: 'signed', name: 'Appel signé.pdf' } : null,
               type: ATTACHMENT_TYPES.SIGNED_DOCUMENT,
             },
-            { multiple: true, pdfOnly: true, replaces: null, type: ATTACHMENT_TYPES.TEMPLATE_ANNEX },
-            { multiple: true, pdfOnly: false, replaces: null, type: ATTACHMENT_TYPES.OTHER },
+            {
+              additionRefusal: null,
+              multiple: true,
+              pdfOnly: true,
+              replaces: null,
+              type: ATTACHMENT_TYPES.TEMPLATE_ANNEX,
+            },
+            {
+              additionRefusal: null,
+              multiple: true,
+              pdfOnly: false,
+              replaces: null,
+              type: ATTACHMENT_TYPES.OTHER,
+            },
           ],
         }),
       ),

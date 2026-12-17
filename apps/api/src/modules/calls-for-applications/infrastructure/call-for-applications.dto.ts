@@ -105,6 +105,8 @@ export const callForApplicationsSchema = z.object({
     .object({
       /** once published its signed version is online: a change of what it prints has it signed again */
       editNeedsConfirmation: z.boolean(),
+      /** false for a call signed without a generated document: it has neither text nor preview */
+      isGenerated: z.boolean(),
       /** the signed version online on the website of the CSM no longer matches the call until the next one replaces it */
       signedVersionOutdated: z.boolean(),
       status: callForApplicationsDocumentStatusSchema,

@@ -61,9 +61,10 @@ export const CALL_SELECT = {
   comment: true,
   createdOn: true,
   deadline: true,
-  document: { select: { pdfId: true, signedVersionOutdated: true } },
+  document: { select: { pdfId: true } },
   id: true,
   publishedOn: true,
+  signedVersionOutdated: true,
   status: true,
   targetCourts: {
     select: {
@@ -165,6 +166,7 @@ function changedItemsOf(
 
 /** the dates and the targets in the order the domain sorts and filters them */
 export function callOf({ _count, attachments, ...row }: CallRow) {
+  const documentStatus = documentStatusOf(row, row.document, attachments);
   const courts = sortedCourts(
     row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
   );
@@ -174,9 +176,10 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
     courts,
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
-    document: row.document && {
-      signedVersionOutdated: row.document.signedVersionOutdated,
-      status: documentStatusOf(row.status, row.document, attachments),
+    document: documentStatus && {
+      isGenerated: row.document !== null,
+      signedVersionOutdated: row.signedVersionOutdated,
+      status: documentStatus,
     },
     guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
     // a withdrawn one included
@@ -220,6 +223,7 @@ export function callDtoOf(command: {
     deletionRefusal: deletionRefusalOf(withDocumentStatus, command.actor),
     document: call.document && {
       editNeedsConfirmation: documentEditNeedsConfirmation(call.document),
+      isGenerated: call.document.isGenerated,
       signedVersionOutdated: call.document.signedVersionOutdated,
       status: callForApplicationsDocumentStatusOf(call.document.status),
       summary: callForApplicationsDocumentSummaryOf(

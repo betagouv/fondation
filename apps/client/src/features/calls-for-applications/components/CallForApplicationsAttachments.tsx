@@ -125,7 +125,7 @@ export function useOpenCallForApplicationsAttachment(callId: string) {
 
   const open = async (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
-      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: attachment.name,
     });
     try {
@@ -152,7 +152,7 @@ function PublishedCallNotice(props: { call: CallForApplications }) {
 function Attachment(props: {
   attachment: CallForApplicationsAttachment;
   call: CallForApplications;
-  /** its removal sends the document back from Validé Pdt to Validé SG */
+  /** its removal takes Validé Pdt off the call */
   signed?: boolean;
   typed?: boolean;
 }) {
@@ -187,21 +187,23 @@ function Attachment(props: {
           {props.signed && (
             <p className="fr-mb-0">
               <FormattedMessage
-                defaultMessage='La version signée "{name}" sera supprimée et le document ne sera plus "Validé Pdt".'
+                defaultMessage={
+                  'La version signée "{name}" sera supprimée et l\'appel ne sera plus "Validé Pdt"'
+                }
                 values={{ name: attachment.name }}
               />
             </p>
           )}
           <p className="fr-mb-0">
-            <FormattedMessage defaultMessage="Une fois supprimé, il sera impossible de le récupérer." />
+            <FormattedMessage defaultMessage="Une fois supprimé, il sera impossible de le récupérer" />
           </p>
         </>
       ),
       i18n: {
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
-        confirm: formatMessage({ defaultMessage: 'Supprimer le fichier' }),
+        confirm: formatMessage({ defaultMessage: 'Supprimer' }),
       },
-      title: formatMessage({ defaultMessage: 'Veuillez confirmer la suppression du fichier' }),
+      title: formatMessage({ defaultMessage: 'Supprimer le fichier ?' }),
     });
     if (isConfirmed)
       remove.mutate(

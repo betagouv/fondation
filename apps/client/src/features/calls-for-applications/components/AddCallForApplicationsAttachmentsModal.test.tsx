@@ -10,12 +10,14 @@ import type { ListedCallForApplicationsAttachmentsDto } from '@api/types';
 import { AddCallForApplicationsAttachmentsModal } from './AddCallForApplicationsAttachmentsModal';
 
 const SIGNED = {
+  additionRefusal: null,
   multiple: false,
   pdfOnly: true,
   replaces: null,
   type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
 } as const;
 const ANNEX = {
+  additionRefusal: null,
   multiple: true,
   pdfOnly: true,
   replaces: null,
@@ -122,10 +124,16 @@ describe('AddCallForApplicationsAttachmentsModal', () => {
     expect(addButton()).toBeInTheDocument();
   });
 
-  it('offers only the types the call accepts', () => {
-    renderModal([ANNEX]);
+  it('tells why the signed version cannot be added yet and takes no file', async () => {
+    const refusal = "Renseignez la date de publication et la date limite avant d'ajouter la version signée";
+    const { fileInput } = renderModal([{ ...SIGNED, additionRefusal: refusal }, ANNEX]);
+    const user = userEvent.setup();
 
-    expect(screen.queryByRole('option', { hidden: true, name: SIGNED.type.label })).not.toBeInTheDocument();
+    await user.selectOptions(typeSelect(), 'SIGNED_DOCUMENT');
+
+    expect(screen.getByText(refusal).closest('[role="status"]')).toBeInTheDocument();
+    expect(fileInput()).toBeDisabled();
+    expect(addButton()).toBeDisabled();
   });
 
   it('tells a failed addition until another file is chosen', async () => {
@@ -138,9 +146,17 @@ describe('AddCallForApplicationsAttachmentsModal', () => {
     await user.selectOptions(typeSelect(), 'TEMPLATE_ANNEX');
     await user.upload(fileInput(), new File(['a'], 'Fiche.pdf', { type: 'application/pdf' }));
     await user.click(addButton());
-    expect(await screen.findByText("L'ajout a échoué, réessayez")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "La pièce jointe n'a pas été ajoutée. Réessayez et prévenez le support si cela persiste",
+      ),
+    ).toBeInTheDocument();
     await user.upload(fileInput(), new File(['b'], 'Autre fiche.pdf', { type: 'application/pdf' }));
 
-    expect(screen.queryByText("L'ajout a échoué, réessayez")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "La pièce jointe n'a pas été ajoutée. Réessayez et prévenez le support si cela persiste",
+      ),
+    ).not.toBeInTheDocument();
   });
 });

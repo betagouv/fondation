@@ -90,7 +90,7 @@ export function ObservationDetailsPage() {
 
   const handleOpenFile = (file: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
-      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: file.name,
     });
 

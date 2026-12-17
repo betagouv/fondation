@@ -46,7 +46,9 @@ export function AddCallForApplicationsAttachmentsModal(props: {
         <>
           {(refusal || ValidationError.isOtherFailure(add.error)) && (
             <p className="fr-error-text fr-mt-0 basis-full" role="alert">
-              {refusal ?? <FormattedMessage defaultMessage="L'ajout a échoué, réessayez" />}
+              {refusal ?? (
+                <FormattedMessage defaultMessage="La pièce jointe n'a pas été ajoutée. Réessayez et prévenez le support si cela persiste" />
+              )}
             </p>
           )}
           <Button onClick={props.onClose} priority="secondary" type="button">
@@ -103,6 +105,7 @@ export function AddCallForApplicationsAttachmentsModal(props: {
             </option>
           ))}
         </Select>
+        {offered?.additionRefusal && <Alert description={offered.additionRefusal} severity="info" small />}
         {offered?.replaces && (
           <Alert
             description={
@@ -117,7 +120,7 @@ export function AddCallForApplicationsAttachmentsModal(props: {
         )}
         <Upload
           accept={pdfOnly ? 'application/pdf' : ATTACHMENT_FILE_TYPES}
-          disabled={!type}
+          disabled={!type || !!offered?.additionRefusal}
           hint={
             pdfOnly ? <FormattedMessage defaultMessage="Format supporté : pdf" /> : <AttachmentFormatsHint />
           }

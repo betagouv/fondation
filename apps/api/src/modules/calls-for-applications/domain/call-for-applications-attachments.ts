@@ -2,9 +2,10 @@ import {
   type CallForApplicationsField,
   type CallForApplicationsStatus,
   canChange,
+  type DocumentMetadata,
+  documentMetadataMissing,
   PublishedCallLocked,
 } from './call-for-applications';
-import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
 
 export const CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES = ['SIGNED_DOCUMENT', 'TEMPLATE_ANNEX', 'OTHER'] as const;
 export type CallForApplicationsAttachmentType = (typeof CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES)[number];
@@ -29,15 +30,6 @@ export function takesOnlyPdf(type: CallForApplicationsAttachmentType): boolean {
   return type !== 'OTHER';
 }
 
-/** the president signs the document of the call: a new signed version replaces the previous one */
-export function attachmentTypesOffered(
-  documentStatus: CallForApplicationsDocumentStatus | null,
-): CallForApplicationsAttachmentType[] {
-  return CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES.filter(
-    (type) => type !== 'SIGNED_DOCUMENT' || documentStatus !== null,
-  );
-}
-
 /**
  * the website of the CSM publishes the signed version of a published call: from then on a new one replaces it, none
  * removes it
@@ -54,6 +46,20 @@ export function signsDocument(type: CallForApplicationsAttachmentType): boolean 
   return type === 'SIGNED_DOCUMENT';
 }
 
+const SIGNATURE_REFUSALS = {
+  DATES: "Renseignez la date de publication et la date limite avant d'ajouter la version signée",
+  PRECISION: "Renseignez la précision de chaque poste profilé avant d'ajouter la version signée",
+} as const;
+
+/** the version signed by the president prints the dates and the precisions of its call as a generated document does */
+export function additionRefusalOf(
+  call: DocumentMetadata,
+  type: CallForApplicationsAttachmentType,
+): string | null {
+  const missing = signsDocument(type) ? documentMetadataMissing(call) : null;
+  return missing && SIGNATURE_REFUSALS[missing];
+}
+
 /** the signed document has its own line in the history: the status of the document depends on it */
 export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallForApplicationsField {
   return signsDocument(type) ? 'DOCUMENT_SIGNED' : 'ATTACHMENT';
@@ -61,6 +67,11 @@ export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallF
 
 export class AttachmentNotFound extends Error {}
 export class SignedDocumentRefused extends Error {}
+export class SignatureTooEarly extends Error {
+  constructor(readonly refusal: string) {
+    super();
+  }
+}
 export class AttachmentNotPdf extends Error {
   constructor(readonly type: CallForApplicationsAttachmentType) {
     super();
@@ -121,8 +132,8 @@ export class CallForApplicationsAttachments {
 
   private constructor(
     private readonly callId: string,
+    private readonly metadata: DocumentMetadata,
     private readonly status: CallForApplicationsStatus,
-    private readonly documentStatus: CallForApplicationsDocumentStatus | null,
     private readonly attachments: readonly Attachment[],
   ) {}
 
@@ -133,15 +144,10 @@ export class CallForApplicationsAttachments {
   static from(props: {
     attachments: readonly Attachment[];
     callId: string;
-    documentStatus: CallForApplicationsDocumentStatus | null;
+    metadata: DocumentMetadata;
     status: CallForApplicationsStatus;
   }): CallForApplicationsAttachments {
-    return new CallForApplicationsAttachments(
-      props.callId,
-      props.status,
-      props.documentStatus,
-      props.attachments,
-    );
+    return new CallForApplicationsAttachments(props.callId, props.metadata, props.status, props.attachments);
   }
 
   add(command: {
@@ -151,9 +157,9 @@ export class CallForApplicationsAttachments {
     type: CallForApplicationsAttachmentType;
   }): void {
     if (!canChange({ status: this.status }, command.actor)) throw new PublishedCallLocked();
-    const offered = attachmentTypesOffered(this.documentStatus).includes(command.type);
-    if (!offered || (!takesSeveralFiles(command.type) && command.files.length !== 1))
-      throw new SignedDocumentRefused();
+    const refusal = additionRefusalOf(this.metadata, command.type);
+    if (refusal) throw new SignatureTooEarly(refusal);
+    if (!takesSeveralFiles(command.type) && command.files.length !== 1) throw new SignedDocumentRefused();
     if (takesOnlyPdf(command.type) && command.files.some(({ mimeType }) => mimeType !== 'application/pdf'))
       throw new AttachmentNotPdf(command.type);
 
@@ -175,7 +181,8 @@ export class CallForApplicationsAttachments {
   }
 
   /**
-   * removing the signed document brings the document back to the status it had
+   * removing the signed version brings the document back to the status it had, or leaves the call without any when none
+   * was generated
    *
    * @param command.signed whether the signed version is removed: it is never removed as an attachment, nor an attachment as it
    */

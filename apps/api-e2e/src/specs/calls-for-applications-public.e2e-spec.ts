@@ -155,6 +155,33 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
+    'should list the version signed by the president of a call published without a generated document',
+    async ({ agent, createCall, expect, listPublished }) => {
+      const id = await createCall(generalCall);
+      const path = { callId: id };
+      await agent.callsForApplications.addCallForApplicationsAttachments({
+        body: {
+          files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+          form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+        },
+        path,
+        throwOnError: true,
+      });
+      await agent.callsForApplications.publishCallForApplications({
+        body: { deadline: generalCall.deadline, publishedOn: generalCall.publishedOn },
+        path,
+        throwOnError: true,
+      });
+
+      const { data } = await listPublished();
+
+      expect(data.items.find((item) => item.id === id)?.documents).toEqual([
+        expect.objectContaining({ name: 'Appel signé.pdf', type: { id: 'CALL', label: 'Appel à candidatures' } }),
+      ]);
+    },
+  );
+
+  publicTest(
     'should list the version of the call its signatory signed, as the file Fondation keeps',
     async ({ download, expect, listPublished, signedCall }) => {
       const { id, signed } = await signedCall(generalCall);

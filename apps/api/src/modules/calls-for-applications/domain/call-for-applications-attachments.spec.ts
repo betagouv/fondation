@@ -1,8 +1,14 @@
-import { type CallForApplicationsStatus, PublishedCallLocked } from './call-for-applications';
+import { DateOnly } from '../../../utils/date-only';
+
 import {
+  type CallForApplicationsStatus,
+  type DocumentMetadata,
+  PublishedCallLocked,
+} from './call-for-applications';
+import {
+  additionRefusalOf,
   AttachmentNotFound,
   AttachmentNotPdf,
-  attachmentTypesOffered,
   CallForApplicationsAttachmentRemoved,
   CallForApplicationsAttachmentRenamed,
   CallForApplicationsAttachments,
@@ -12,9 +18,9 @@ import {
   journaledFieldOf,
   PublishedSignedDocumentKept,
   SignedDocumentChanged,
+  SignatureTooEarly,
   SignedDocumentRefused,
 } from './call-for-applications-attachments';
-import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
 
 const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
@@ -24,24 +30,40 @@ function filesOf(...ids: string[]) {
   return ids.map((id) => ({ id, mimeType: PDF }));
 }
 
+/** a call with the dates and the precisions its document prints */
+const READY: DocumentMetadata = {
+  deadline: new DateOnly(2027, 1, 15),
+  publishedOn: new DateOnly(2026, 12, 7),
+  targetPositions: [{ precision: 'Chambre sociale', profiled: true }],
+};
+
 function attachmentsOf(
-  documentStatus: CallForApplicationsDocumentStatus | null,
   attachments: { fileId: string; type: 'OTHER' | 'SIGNED_DOCUMENT' }[] = [],
   status: CallForApplicationsStatus = 'UNPUBLISHED',
+  metadata: DocumentMetadata = READY,
 ) {
-  return CallForApplicationsAttachments.from({ attachments, callId: 'call', documentStatus, status });
+  return CallForApplicationsAttachments.from({ attachments, callId: 'call', metadata, status });
 }
 
-describe('attachmentTypesOffered', () => {
-  it.each(['DRAFT', 'VALIDATED', 'SIGNED'] as const)(
-    'offers the signed document to a document %s',
-    (documentStatus) => {
-      expect(attachmentTypesOffered(documentStatus)).toEqual(['SIGNED_DOCUMENT', 'TEMPLATE_ANNEX', 'OTHER']);
-    },
-  );
+describe('additionRefusalOf', () => {
+  it.each([
+    [
+      'without dates',
+      { ...READY, deadline: null },
+      "Renseignez la date de publication et la date limite avant d'ajouter la version signée",
+    ],
+    [
+      'with a profiled post without precision',
+      { ...READY, targetPositions: [{ precision: null, profiled: true }] },
+      "Renseignez la précision de chaque poste profilé avant d'ajouter la version signée",
+    ],
+    ['with all its document prints', READY, null],
+  ])('tells why a call %s cannot take its signed version yet', (_, call, refusal) => {
+    expect(additionRefusalOf(call, 'SIGNED_DOCUMENT')).toBe(refusal);
+  });
 
-  it('offers only the annexes and the other files to a call without document', () => {
-    expect(attachmentTypesOffered(null)).toEqual(['TEMPLATE_ANNEX', 'OTHER']);
+  it('takes an annex of a call without dates', () => {
+    expect(additionRefusalOf({ ...READY, publishedOn: null }, 'TEMPLATE_ANNEX')).toBeNull();
   });
 });
 
@@ -57,7 +79,7 @@ describe('journaledFieldOf', () => {
 
 describe('CallForApplicationsAttachments', () => {
   it('adds annexes whatever the document', () => {
-    const attachments = attachmentsOf(null);
+    const attachments = attachmentsOf();
 
     attachments.add({
       actor: AGENT,
@@ -71,26 +93,36 @@ describe('CallForApplicationsAttachments', () => {
     ]);
   });
 
-  it.each(['DRAFT', 'VALIDATED'] as const)(
-    'adds the version the president signed of a document %s',
-    (status) => {
-      const attachments = attachmentsOf(status);
+  it('adds the version the president signed whether or not a document was generated', () => {
+    const attachments = attachmentsOf();
 
+    attachments.add({
+      actor: AGENT,
+      files: filesOf('signed'),
+      replacedFileId: null,
+      type: 'SIGNED_DOCUMENT',
+    });
+
+    expect(attachments.messages).toEqual([
+      new CallForApplicationsAttachmentsAdded('agent', 'call', ['signed'], 'SIGNED_DOCUMENT'),
+    ]);
+  });
+
+  it('refuses the version the president signed until the call has what it prints', () => {
+    const attachments = attachmentsOf([], 'UNPUBLISHED', { ...READY, publishedOn: null });
+
+    expect(() =>
       attachments.add({
         actor: AGENT,
         files: filesOf('signed'),
         replacedFileId: null,
         type: 'SIGNED_DOCUMENT',
-      });
-
-      expect(attachments.messages).toEqual([
-        new CallForApplicationsAttachmentsAdded('agent', 'call', ['signed'], 'SIGNED_DOCUMENT'),
-      ]);
-    },
-  );
+      }),
+    ).toThrow(SignatureTooEarly);
+  });
 
   it('replaces the version the president signed with a new one', () => {
-    const attachments = attachmentsOf('SIGNED', [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
+    const attachments = attachmentsOf([{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
 
     attachments.add({
       actor: AGENT,
@@ -116,7 +148,7 @@ describe('CallForApplicationsAttachments', () => {
     'refuses to replace the signed version without knowing %s',
     (_case, attached, replacedFileId) => {
       expect(() =>
-        attachmentsOf('SIGNED', [...attached]).add({
+        attachmentsOf([...attached]).add({
           actor: AGENT,
           files: filesOf('new'),
           replacedFileId,
@@ -127,12 +159,11 @@ describe('CallForApplicationsAttachments', () => {
   );
 
   it.each([
-    ['a call without document', null, filesOf('signed')],
-    ['no file', 'VALIDATED', []],
-    ['two files at once', 'VALIDATED', filesOf('signed', 'other')],
-  ] as const)('refuses a signed document for %s', (_case, documentStatus, files) => {
+    ['no file', []],
+    ['two files at once', filesOf('signed', 'other')],
+  ] as const)('refuses a signed document for %s', (_case, files) => {
     expect(() =>
-      attachmentsOf(documentStatus).add({
+      attachmentsOf().add({
         actor: AGENT,
         files,
         replacedFileId: null,
@@ -144,13 +175,13 @@ describe('CallForApplicationsAttachments', () => {
   it.each(['SIGNED_DOCUMENT', 'TEMPLATE_ANNEX'] as const)('refuses a %s that is not a pdf', (type) => {
     const files = [{ id: 'file', mimeType: 'application/msword' }];
 
-    expect(() => attachmentsOf('VALIDATED').add({ actor: AGENT, files, replacedFileId: null, type })).toThrow(
+    expect(() => attachmentsOf().add({ actor: AGENT, files, replacedFileId: null, type })).toThrow(
       AttachmentNotPdf,
     );
   });
 
   it('takes another attachment in any format', () => {
-    const attachments = attachmentsOf(null);
+    const attachments = attachmentsOf();
 
     attachments.add({
       actor: AGENT,
@@ -165,7 +196,7 @@ describe('CallForApplicationsAttachments', () => {
   });
 
   it('removes an attachment of the call with its type', () => {
-    const attachments = attachmentsOf('SIGNED', [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
+    const attachments = attachmentsOf([{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
 
     attachments.remove({ actor: AGENT, fileId: 'signed', signed: true });
 
@@ -178,7 +209,7 @@ describe('CallForApplicationsAttachments', () => {
     { fileId: 'signed', route: 'the attachments', signed: false },
     { fileId: 'annex', route: 'the signed document', signed: true },
   ])('leaves the $fileId file out of reach of the route of $route', ({ fileId, signed }) => {
-    const attachments = attachmentsOf('SIGNED', [
+    const attachments = attachmentsOf([
       { fileId: 'signed', type: 'SIGNED_DOCUMENT' },
       { fileId: 'annex', type: 'OTHER' },
     ]);
@@ -187,7 +218,7 @@ describe('CallForApplicationsAttachments', () => {
   });
 
   it('refuses to remove a file the call does not have', () => {
-    const attachments = attachmentsOf(null, [{ fileId: 'file-1', type: 'OTHER' }]);
+    const attachments = attachmentsOf([{ fileId: 'file-1', type: 'OTHER' }]);
 
     expect(() => attachments.remove({ actor: AGENT, fileId: 'file-2', signed: false })).toThrow(
       AttachmentNotFound,
@@ -195,7 +226,7 @@ describe('CallForApplicationsAttachments', () => {
   });
 
   it('renames an attachment of the call', () => {
-    const attachments = attachmentsOf('SIGNED', [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
+    const attachments = attachmentsOf([{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }]);
 
     attachments.rename({ actor: AGENT, fileId: 'signed', name: 'AàC signé' });
 
@@ -205,7 +236,7 @@ describe('CallForApplicationsAttachments', () => {
   });
 
   it('refuses to rename a file the call does not have', () => {
-    const attachments = attachmentsOf(null, [{ fileId: 'file-1', type: 'OTHER' }]);
+    const attachments = attachmentsOf([{ fileId: 'file-1', type: 'OTHER' }]);
 
     expect(() => attachments.rename({ actor: AGENT, fileId: 'file-2', name: 'Annexe' })).toThrow(
       AttachmentNotFound,
@@ -213,7 +244,7 @@ describe('CallForApplicationsAttachments', () => {
   });
 
   describe('once the call is published', () => {
-    const published = () => attachmentsOf(null, [{ fileId: 'file-1', type: 'OTHER' }], 'PUBLISHED');
+    const published = () => attachmentsOf([{ fileId: 'file-1', type: 'OTHER' }], 'PUBLISHED');
 
     it('refuses an agent', () => {
       expect(() =>
@@ -242,11 +273,7 @@ describe('CallForApplicationsAttachments', () => {
     });
 
     it('keeps its signed version from an administrator, who may still replace it', () => {
-      const attachments = attachmentsOf(
-        'SIGNED',
-        [{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }],
-        'PUBLISHED',
-      );
+      const attachments = attachmentsOf([{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }], 'PUBLISHED');
 
       expect(() => attachments.remove({ actor: ADMIN, fileId: 'signed', signed: true })).toThrow(
         PublishedSignedDocumentKept,
