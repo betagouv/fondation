@@ -12,7 +12,7 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DataTableCount } from '@/shared/ui/data-table';
 import { isNotFound } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { poolPostIdOf, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { isSamePoolPost, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
 
 import {
   courtOfCassationChamberOf,
@@ -25,14 +25,16 @@ type VeilleTab = { label: string; to: string };
 
 function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
   const { formatMessage } = useIntl();
-  const postId = poolPostIdOf(props.post);
   const { filters } = useCourtPoolFilters();
   const query = useCourtPoolQuery({ post: props.post, ...filters });
   const { error, isPending } = query;
   // a failed search or filter drops the placeholder data
-  const lastReceived = useRef(query.data);
-  if (query.data) lastReceived.current = query.data;
-  const data = query.data ?? (lastReceived.current?.post?.id === postId ? lastReceived.current : undefined);
+  const lastReceived = useRef<{ data: typeof query.data; post: PoolPost }>(undefined);
+  if (query.data) lastReceived.current = { data: query.data, post: props.post };
+  const data =
+    lastReceived.current && isSamePoolPost(lastReceived.current.post, props.post)
+      ? (query.data ?? lastReceived.current.data)
+      : query.data;
   const breadcrumbRoot = useBreadcrumbRoot();
   const { onBackLinkClick } = useBackThroughHistory();
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);

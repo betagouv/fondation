@@ -106,9 +106,8 @@ export type PoolPost =
   | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition };
 type CourtPool = CourtPoolFilters & { post: PoolPost };
 
-/** the id the API gives the post of a pool */
-export function poolPostIdOf(post: PoolPost): string {
-  return 'courtId' in post ? post.courtId : (post.chamber ?? post.position);
+export function isSamePoolPost(post: PoolPost, other: PoolPost): boolean {
+  return hashKey([post]) === hashKey([other]);
 }
 export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
 export const COURT_POOL_PAGE_SIZE = 20;
@@ -447,11 +446,11 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
 }
 
 export function useCourtPoolQuery(props: CourtPool) {
-  const postId = poolPostIdOf(props.post);
   return useInfiniteQuery({
     initialPageParam: 1,
     // the rows stay while a filter loads but never those of another post
-    placeholderData: (previous) => (previous?.pages[0]?.post.id === postId ? previous : undefined),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery && isSamePoolPost(previousQuery.queryKey[2].post, props.post) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
       const query = {
         limit: COURT_POOL_PAGE_SIZE,

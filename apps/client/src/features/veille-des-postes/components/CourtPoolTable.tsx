@@ -143,8 +143,7 @@ export function CourtPoolTable(props: {
     state: {
       columnFilters: tableState.columnFilters,
       columnVisibility: {
-        // every application of the pool of a court or of a chamber targets the same post
-        targetPosition: 'position' in props.post && !props.post.chamber,
+        targetPosition: items.some((application) => application.targetPosition !== null),
         ...(opened && COLUMNS_HIDDEN_BESIDE_SIDE_PANEL),
       },
       globalFilter: tableState.globalFilter,

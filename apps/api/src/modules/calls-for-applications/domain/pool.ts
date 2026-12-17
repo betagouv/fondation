@@ -12,7 +12,7 @@ import {
   courtOfCassationChamberOf,
 } from './court-of-cassation-chamber';
 import { stateOf } from './listed-application';
-import { headsChamber, postTitleOf } from './target-position';
+import { headsChamber, isProfilable, postTitleOf } from './target-position';
 
 type PoolApplication = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
@@ -44,6 +44,11 @@ export type CourtOfCassationPoolPost = {
 /** the chamber presidents have one pool per chamber and the other positions one pool each */
 export function hasPool(post: CourtOfCassationPoolPost): boolean {
   return headsChamber(post.position) === (post.chamber !== null);
+}
+
+/** only a position that may be profiled gathers several posts in its pool */
+export function coversSeveralPosts(post: CourtOfCassationPoolPost): boolean {
+  return isProfilable(post.position);
 }
 
 /**

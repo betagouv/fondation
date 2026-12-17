@@ -35,7 +35,10 @@ export function CourtOfCassationPoolBanner(props: {
               state={FROM_PARENT}
               to={props.poolPathOf(null)}
             >
-              <FormattedMessage defaultMessage="Voir la liste" />
+              <FormattedMessage
+                defaultMessage="Voir la liste<sr> des candidatures en cours</sr>"
+                values={{ sr: (chunks) => <span className="fr-sr-only">{chunks}</span> }}
+              />
             </Link>
           )}
         </>

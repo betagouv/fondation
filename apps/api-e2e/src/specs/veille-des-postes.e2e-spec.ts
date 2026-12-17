@@ -1415,9 +1415,14 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    expect({ ids: data.items.map(({ id }) => id), post: data.post }).toEqual({
+    expect({
+      ids: data.items.map(({ id }) => id),
+      post: data.post,
+      targetPosition: data.items.find(({ id }) => id === social)?.targetPosition,
+    }).toEqual({
       ids: expect.arrayContaining([social]),
       post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+      targetPosition: null,
     });
     expect(data.items.map(({ id }) => id)).not.toContain(criminal);
   });

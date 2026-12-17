@@ -110,7 +110,7 @@ describe('CourtOfCassationTab', () => {
 
     expect(await screen.findByText('12 candidatures en cours')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveClass('bg-(--background-alt-grey)!');
-    expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );

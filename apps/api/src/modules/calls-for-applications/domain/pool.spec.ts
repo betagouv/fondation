@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { courtOfCassationPoolsOf, hasPool, pooled, positionPoolLabelOf } from './pool';
+import { courtOfCassationPoolsOf, coversSeveralPosts, hasPool, pooled, positionPoolLabelOf } from './pool';
 
 const TODAY = new DateOnly(2026, 12, 15);
 
@@ -67,6 +67,19 @@ describe('hasPool', () => {
     expect([
       hasPool({ chamber: null, position: 'CHAMBER_PRESIDENT' }),
       hasPool({ chamber: 'SOCIAL', position: 'COUNSELLOR' }),
+    ]).toEqual([false, false]);
+  });
+});
+
+describe('coversSeveralPosts', () => {
+  it('gathers the profiled posts of a position with its other posts', () => {
+    expect(coversSeveralPosts({ chamber: null, position: 'COUNSELLOR' })).toBe(true);
+  });
+
+  it('keeps one post in the pool of the first president and of a chamber', () => {
+    expect([
+      coversSeveralPosts({ chamber: null, position: 'FIRST_PRESIDENT' }),
+      coversSeveralPosts({ chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' }),
     ]).toEqual([false, false]);
   });
 });

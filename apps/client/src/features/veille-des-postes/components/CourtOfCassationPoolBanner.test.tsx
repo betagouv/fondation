@@ -22,7 +22,9 @@ describe('CourtOfCassationPoolBanner', () => {
     renderBanner([{ applicationCount: 2, chamber: null }]);
 
     expect(screen.getByText('2 candidatures en cours')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute('href', '/vivier/poste');
+    const link = screen.getByRole('link', { name: /^Voir la liste/ });
+    expect(link).toHaveTextContent('Voir la liste des candidatures en cours');
+    expect(link).toHaveAttribute('href', '/vivier/poste');
   });
 
   it('leaves a position without application unlinked', () => {

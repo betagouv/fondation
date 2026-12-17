@@ -88,6 +88,7 @@ function CallPage() {
 function renderPage(
   searchParams = '',
   entry = '/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
+  otherPool?: string,
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -95,6 +96,7 @@ function renderPage(
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory searchParams={searchParams}>
           <MemoryRouter initialEntries={[entry]}>
+            {otherPool && <Link to={otherPool}>Autre vivier</Link>}
             <ErrorBoundary>
               <Routes>
                 <Route
@@ -198,12 +200,12 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('lists the pool of a chamber of the Cour de cassation without repeating the post of its rows', async () => {
+  it('lists the pool of a chamber of the Cour de cassation without a column for a post its rows do not name', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
-        items: [{ ...GAUTHIER, targetPosition: { label: 'Président de la chambre sociale' } }],
+        items: [GAUTHIER],
         magistratStatuses: [],
         post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
         totalCount: 1,
@@ -447,6 +449,37 @@ describe('CourtPoolPage', () => {
       screen.getByRole('heading', { level: 1, name: /Candidatures en cours - Cour d'appel de Reims/ }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Erreur')).not.toBeInTheDocument();
+  });
+
+  it('never shows the pool of a chamber while another loads or fails', async () => {
+    let failOtherPool: () => void = () => {};
+    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications')
+      .mockResolvedValueOnce({
+        data: {
+          applicationCount: 1,
+          currentPageIndex: 1,
+          items: [GAUTHIER],
+          magistratStatuses: [],
+          post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+          totalCount: 1,
+        } satisfies ListedPoolApplicationsDto,
+      } as never)
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            failOtherPool = resolve;
+          }).then(() => httpAssert(new Response(null, { status: 404 }))) as never,
+      );
+    const chamberPool = '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre';
+    renderPage('', `${chamberPool}/chambre-sociale/vivier`, `${chamberPool}/chambre-criminelle/vivier`);
+    await screen.findByRole('link', { name: GAUTHIER.magistrat.name });
+
+    await userEvent.click(screen.getByRole('link', { name: 'Autre vivier' }));
+
+    expect(await screen.findByText('Chargement...')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: GAUTHIER.magistrat.name })).not.toBeInTheDocument();
+    failOtherPool();
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
   it('says the court has no pool', async () => {

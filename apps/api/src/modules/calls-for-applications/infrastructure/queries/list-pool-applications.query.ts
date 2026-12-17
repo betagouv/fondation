@@ -23,7 +23,13 @@ import {
   magistratStatusOf,
   sortedApplications,
 } from '../../domain/listed-application';
-import { type CourtOfCassationPoolPost, hasPool, pooled, positionPoolLabelOf } from '../../domain/pool';
+import {
+  type CourtOfCassationPoolPost,
+  coversSeveralPosts,
+  hasPool,
+  pooled,
+  positionPoolLabelOf,
+} from '../../domain/pool';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
@@ -72,6 +78,7 @@ export class ListPoolApplicationsQuery {
           ? { courtId: query.post.courtId }
           : { position: query.post.position, positionChamber: query.post.chamber },
     });
+    const namesTargetPosition = !('courtId' in query.post) && coversSeveralPosts(query.post);
     const today = DateOnly.fromInstantInParis(now);
     const pool = sortedApplications(
       pooled(
@@ -100,7 +107,7 @@ export class ListPoolApplicationsQuery {
             applicationStateOf(application, application.magistratNominatedOn, today).modifiedOn?.toJson() ??
             null,
           submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
-          targetPosition: applicationTargetPositionOf(application),
+          targetPosition: namesTargetPosition ? applicationTargetPositionOf(application) : null,
         })),
         pagination: query.pagination,
         totalCount: matching.length,
@@ -189,6 +196,7 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     /** the day of the last change of the application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
     submittedOn: dateOnlyJsonSchema,
+    /** the post the application targets when its pool gathers several: null for a court or a pool of one post */
     targetPosition: applicationTargetPositionSchema,
   }),
   z.object({
