@@ -205,6 +205,46 @@ describe('ReportOverview', () => {
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
   });
 
+  it('finds the text sent on leaving the report when coming back to it', async () => {
+    let savedComment = REPORT.comment;
+    vi.spyOn($api.reports, 'updateReport').mockImplementation(async ({ body }) => {
+      savedComment = body.comment ?? savedComment;
+      return {} as never;
+    });
+    const { comeBack, leaveWhileWriting } = await renderReport();
+    vi.spyOn($api.reports, 'detailReport').mockImplementation(
+      async () => ({ data: { ...REPORT, comment: savedComment } }) as never,
+    );
+
+    await leaveWhileWriting(' favorable');
+
+    expect(await comeBack()).toHaveTextContent('favorable');
+  });
+
+  it.each([
+    ['the service is out of reach', failureWith(504)],
+    ['the service fails', failureWith(500)],
+    ['the request waited past its delay', new DOMException('signal timed out', 'TimeoutError')],
+  ])('finds the text on coming back to the report when %s', async (_failure, error) => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(error);
+    const { comeBack, leave, write } = await renderReport();
+
+    await write(' favorable');
+    await leave();
+
+    expect(await comeBack()).toHaveTextContent('favorable');
+  });
+
+  it('shows the report as the API holds it on coming back after a refusal', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(400));
+    const { comeBack, leave, write } = await renderReport();
+
+    await write(' favorable');
+    await leave();
+
+    expect(await comeBack()).not.toHaveTextContent('favorable');
+  });
+
   it('announces that the text could not be saved, once its two retries are over', async () => {
     const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
     const { notifications, write } = await renderReport();

@@ -8,10 +8,10 @@ import {
 } from '@tanstack/react-query';
 
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
-import { isPassingFailure } from '@/shared/hooks/useRequestFailure';
+import { failureOf, isPassingFailure } from '@/shared/hooks/useRequestFailure';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
-import type { AttachFilesData } from '@api/types';
+import type { AttachFilesData, DetailedReportDto } from '@api/types';
 
 import { memberKeys } from './members.queries';
 
@@ -96,6 +96,12 @@ function forgetFormerSaves(mutationCache: MutationCache, reportId: string) {
   }
 }
 
+/** a 4xx often tells that the report changed meanwhile, as when its session was archived */
+function isRefusal(error: Error): boolean {
+  const { code } = failureOf(error);
+  return code !== null && code >= 400 && code < 500;
+}
+
 export function useUpdateReportMutation(reportId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -112,8 +118,37 @@ export function useUpdateReportMutation(reportId: string) {
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 
-    onSettled: () => {
+    // the editor reads its text once, on opening: coming back to the report shows the cache, which must hold the last text sent
+    onMutate: async ({ comment, status }) => {
+      const queryKey = reportKeys.reportById({ reportId });
+      await queryClient.cancelQueries({ queryKey });
+      const previousState = queryClient.getQueryData<DetailedReportDto | null>(queryKey)?.state;
+      queryClient.setQueryData<DetailedReportDto | null>(
+        queryKey,
+        (report) =>
+          report && {
+            ...report,
+            ...(comment !== undefined && { comment }),
+            ...(status && { state: status }),
+          },
+      );
+      return { previousState };
+    },
+
+    // a status that failed shows the former one again, unless a later status replaced it meanwhile
+    onError: (_error, { status }, context) => {
+      const previousState = context?.previousState;
+      if (!status || !previousState) return;
+      queryClient.setQueryData<DetailedReportDto | null>(reportKeys.reportById({ reportId }), (report) =>
+        report?.state === status ? { ...report, state: previousState } : report,
+      );
+    },
+
+    onSettled: (_data, error) => {
       forgetFormerSaves(queryClient.getMutationCache(), reportId);
+      // unlike the other mutations, a failure the API did not answer with a refusal keeps the cache:
+      // reading the report again would put back the text the API still holds, and the member would lose theirs on coming back
+      if (error && !isRefusal(error)) return;
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: reportKeys.reportById({ reportId }) }),
         queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),
