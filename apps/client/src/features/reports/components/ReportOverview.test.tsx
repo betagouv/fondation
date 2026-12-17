@@ -259,14 +259,39 @@ describe('ReportOverview', () => {
     expect(await comeBack()).toHaveTextContent('favorable');
   });
 
-  it('shows the report as the API holds it on coming back after a refusal', async () => {
-    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(400));
-    const { comeBack, leave, write } = await renderReport();
+  it('tells a report locked meanwhile, and keeps the text on screen to be copied without sending it again', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(403));
+    const { editor, notifications, write } = await renderReport();
+    vi.spyOn($api.reports, 'detailReport').mockResolvedValue({
+      data: { ...REPORT, lockedReason: 'CLOSED_SESSION' },
+    } as never);
 
     await write(' favorable');
+
+    expect(updateReport).toHaveBeenCalledOnce();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        "La session a été archivée ou supprimée entre-temps : le rapport n'est plus modifiable.",
+      ),
+    ).toBeInTheDocument();
+    expect(editor).toHaveAttribute('contenteditable', 'false');
+    expect(editor).toHaveTextContent('favorable');
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+  });
+
+  it('finds the text refused on coming back to the report, told not saved, without a way to send it again', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(400));
+    const { comeBack, leave, notifications, write } = await renderReport();
+
+    await write(' favorable');
+    expect(notifications.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
     await leave();
 
-    expect(await comeBack()).not.toHaveTextContent('favorable');
+    expect(await comeBack()).toHaveTextContent('favorable');
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
   });
 
   it('announces that the text could not be saved, once its two retries are over', async () => {

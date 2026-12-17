@@ -60,6 +60,30 @@ describe('TipTapEditor', () => {
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
 
+  it('stops writing and drops the keystroke waiting for its save once the text turns read-only', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
+    const onChange = vi.fn();
+    const { rerender } = renderEditor({ onChange, saveStatus: 'saved' });
+    const editor = await screen.findByRole('textbox', { name: 'Rapport' });
+
+    await user.type(editor, ' favorable');
+    rerender({ onChange, readOnly: true, saveStatus: 'saved' });
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(editor).toHaveAttribute('contenteditable', 'false');
+    expect(editor).toHaveTextContent('favorable');
+  });
+
+  it('tells a read-only text not saved, without a way to send it again', async () => {
+    renderEditor({ onRetry: vi.fn(), readOnly: true, saveStatus: 'failed' });
+    await screen.findByRole('textbox', { name: 'Rapport' });
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+  });
+
   it('offers no way to send again a text that was saved', async () => {
     renderEditor({ onRetry: vi.fn(), saveStatus: 'saved' });
     await screen.findByRole('textbox', { name: 'Rapport' });

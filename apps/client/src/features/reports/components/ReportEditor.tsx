@@ -16,7 +16,7 @@ const UPLOAD_FAILURES: UploadFailures = { ...SCREENSHOT_FAILURES, forbidden: REP
 export function ReportEditor(props: {
   comment: string | null;
   isReadOnly: boolean;
-  onRetry: () => void;
+  onRetry: (() => void) | undefined;
   onUpdate: (comment: string) => void;
   reportId: string;
   saveStatus: SaveStatus;

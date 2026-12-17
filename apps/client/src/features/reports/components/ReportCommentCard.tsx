@@ -12,7 +12,7 @@ import {
 export function ReportCommentCard(props: {
   comment: string | null;
   isReadOnly?: boolean;
-  onRetry: () => void;
+  onRetry: (() => void) | undefined;
   onUpdate: (comment: string) => void;
   saveStatus: SaveStatus;
   uploadFailures?: UploadFailures;

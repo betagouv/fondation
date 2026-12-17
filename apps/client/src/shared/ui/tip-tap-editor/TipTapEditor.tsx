@@ -1,6 +1,6 @@
 import { EditorContent, EditorContext, useEditor, type EditorContextValue } from '@tiptap/react';
 import clsx from 'clsx';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -129,6 +129,15 @@ export const TipTapEditor = ({
     },
   });
 
+  // a text turned read-only, as when its session was archived meanwhile, stays on screen to be copied but is no longer sent
+  useEffect(() => {
+    // false: the update the editor would emit sends the text again
+    editor.setEditable(!readOnly, false);
+    if (!readOnly) return;
+    onChangeDebounced.cancel();
+    setIsWaiting(false);
+  }, [editor, onChangeDebounced, readOnly]);
+
   useBeforeUnloadOrUnmount(() => {
     onChangeDebounced.flush();
   });
@@ -146,7 +155,10 @@ export const TipTapEditor = ({
       >
         {!readOnly && <MenuBar end={toolbarEnd} features={features} />}
         <EditorContent editor={editor} />
-        {!readOnly && autosave && <SaveStatusNotice onRetry={onRetry} status={shownStatus} />}
+        {/* a read-only text not saved still says so: the member copies it rather than believes it kept */}
+        {autosave && (!readOnly || shownStatus === 'failed') && (
+          <SaveStatusNotice onRetry={readOnly ? undefined : onRetry} status={shownStatus} />
+        )}
       </div>
     </EditorContext.Provider>
   );
