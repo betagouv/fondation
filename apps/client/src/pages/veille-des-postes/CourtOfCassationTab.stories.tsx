@@ -15,7 +15,7 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedCourtOfCassationHoldersDto } from '@api/types';
-import type { CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
+import type { CourtOfCassationPool, CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
 
 import { CourtOfCassationTab } from './CourtOfCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -108,6 +108,29 @@ const CHAMBERS = [
   { id: 'CRIMINAL', label: 'Chambre criminelle' },
 ] as const;
 
+/** the pools of profiled posts stay apart from the pool of their position */
+const PROFILED_POOLS: Partial<Record<CourtOfCassationPosition, CourtOfCassationPool[]>> = {
+  COUNSELLOR: [
+    {
+      applicationCount: 3,
+      chamber: null,
+      profiledPost: {
+        id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
+        precision:
+          'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
+      },
+    },
+    {
+      applicationCount: 1,
+      chamber: null,
+      profiledPost: {
+        id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
+        precision: 'affecté au service de documentation, des études et du rapport (SDER)',
+      },
+    },
+  ],
+};
+
 const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', ({ request }) => {
   const params = new URL(request.url).searchParams;
   const search = params.get('search')?.toLowerCase();
@@ -127,10 +150,14 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     positions: POSITIONS.map((position, rank) => ({
       ...position,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
-      pools: APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
-        applicationCount,
-        chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
-      })),
+      pools: [
+        ...APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
+          applicationCount,
+          chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
+          profiledPost: null,
+        })),
+        ...(PROFILED_POOLS[position.id] ?? []),
+      ],
     })),
     totalCount: searched.length,
   });
@@ -192,7 +219,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste, quel que soit leur appel, et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier.",
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Les postes profilés qui ont des candidatures en cours sont cités à part avec leur nombre : ils ne comptent pas dans celui du poste et chacun mène à son propre vivier d'un appel à l'autre.",
       },
     },
     layout: 'fullscreen',

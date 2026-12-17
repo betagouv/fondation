@@ -101,7 +101,7 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
         label: z.string(),
         position: targetPositionSchema,
         profiled: z.boolean(),
-        /** the profiled posts of the position that a call or an application still names from the oldest: a line picks one again */
+        /** the profiled posts of the position a line may pick again: those a call or an application still names from the oldest */
         profiledPosts: z.array(z.object({ id: z.uuid(), precision: z.string() })),
         /** a call may target the post several times with a precision each: only a profiled post */
         repeatable: z.boolean(),

@@ -179,6 +179,7 @@ export class VeilleDesPostesController {
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
       position,
+      profiledPostId: query.profiledPostId ?? null,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });

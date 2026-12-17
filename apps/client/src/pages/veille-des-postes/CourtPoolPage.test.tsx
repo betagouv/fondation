@@ -18,6 +18,7 @@ import {
   CourtOfAppealPoolPage,
   CourtOfCassationChamberPoolPage,
   CourtOfCassationPoolPage,
+  CourtOfCassationProfiledPostPoolPage,
 } from './CourtPoolPage';
 
 class NoopObserver {
@@ -109,6 +110,10 @@ function renderPage(
                 <Route
                   element={<CourtOfCassationChamberPoolPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
+                />
+                <Route
+                  element={<CourtOfCassationProfiledPostPoolPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL}
                 />
                 <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
               </Routes>
@@ -228,6 +233,51 @@ describe('CourtPoolPage', () => {
         query: expect.objectContaining({ chamber: 'SOCIAL' }),
       }),
     );
+  });
+
+  it('lists the pool of a profiled post of the Cour de cassation', async () => {
+    const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+    const label =
+      'Conseiller (profilé) de la Cour de cassation – chef du service des relations internationales';
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 1,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: profiledPostId, label },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    renderPage(
+      '',
+      `/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/${profiledPostId}/vivier`,
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: `Candidatures en cours - ${label}(1)` }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers',
+    );
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { position: 'COUNSELLOR' },
+        query: expect.objectContaining({ profiledPostId }),
+      }),
+    );
+  });
+
+  it('says a profiled post named by an address typed by hand has no pool', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+    renderPage(
+      '',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/abc/vivier',
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
   });
 
   it('names in the panel the post an application of the Cour de cassation targets', async () => {

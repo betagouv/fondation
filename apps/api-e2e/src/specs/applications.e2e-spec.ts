@@ -619,13 +619,13 @@ test.describe('Applications E2E', () => {
 
   test('should move the applications of a line to the profiled post it picks', async ({
     admin,
+    agent,
     createCall,
     expect,
     magistratId,
     postsOf,
     publishedCall,
     sendApplication,
-    sql,
   }) => {
     const precision = uniquePrecision('chargé de mission auprès du SDER');
     const otherPrecision = uniquePrecision('chargé de mission au SDER');
@@ -654,10 +654,12 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
 
-    // no route serves it before the pool of a profiled post
-    expect(await sql`SELECT profiled_post_id FROM nominations_context.application WHERE id = ${applicationId}`).toEqual(
-      [{ profiled_post_id: profiledPostId }],
-    );
+    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'COUNSELLOR' },
+      query: { limit: 200, profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+    expect(data.items.map(({ id }) => id)).toEqual([applicationId]);
   });
 
   test('should list a post of the Cour de cassation no longer profiled since with its applications under what it was and its precision', async ({

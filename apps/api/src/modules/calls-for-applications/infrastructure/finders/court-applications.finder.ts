@@ -5,11 +5,20 @@ import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
 import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
-import { type CourtOfCassationPool, courtOfCassationPoolsOf, pooled } from '../../domain/pool';
+import {
+  type CourtOfCassationPool,
+  courtOfCassationPoolsOf,
+  pooled,
+  profiledPostsPooled,
+} from '../../domain/pool';
+import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
 export class CourtApplicationsFinder {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly profiledPosts: ProfiledPosts,
+  ) {}
 
   /**
    * the applications of the pool of each court asked, by its code: a court without any is left out
@@ -18,18 +27,24 @@ export class CourtApplicationsFinder {
    */
   async countsByCourt(query: { courtIds: readonly string[]; on: DateOnly }): Promise<Map<string, number>> {
     assertPgParams(query.courtIds);
-    const pool = await this.pool({ courtId: { in: [...query.courtIds] } }, query.on);
+    const applications = await this.applications({ courtId: { in: [...query.courtIds] } });
 
-    return counted(Map.groupBy(pool, ({ courtId }) => courtId!));
+    return counted(Map.groupBy(pooled(applications, query.on), ({ courtId }) => courtId!));
   }
 
   async courtOfCassationPools(query: {
     on: DateOnly;
   }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
-    const pool = await this.pool({ position: { not: null } }, query.on);
+    const applications = await this.applications({ position: { not: null } });
+    const profiledPools = profiledPostsPooled(applications, query.on);
+    const profiledPosts = profiledPools.size > 0 ? await this.profiledPosts.offered() : [];
 
     return courtOfCassationPoolsOf(
-      pool.map(({ position, positionChamber }) => ({ chamber: positionChamber, position: position! })),
+      pooled(applications, query.on).map(({ position, positionChamber }) => ({
+        chamber: positionChamber,
+        position: position!,
+      })),
+      profiledPosts.map((post) => ({ applicationCount: profiledPools.get(post.id)?.length ?? 0, post })),
     );
   }
 
@@ -37,7 +52,7 @@ export class CourtApplicationsFinder {
    * read one by one rather than grouped: whether the nomination of its magistrat closed an application is a rule of the
    * domain, not of SQL
    */
-  private async pool(where: Prisma.ApplicationWhereInput, on: DateOnly) {
+  private async applications(where: Prisma.ApplicationWhereInput) {
     const applications = await this.db.tx.application.findMany({
       select: {
         courtId: true,
@@ -45,18 +60,16 @@ export class CourtApplicationsFinder {
         position: true,
         positionChamber: true,
         positionProfiled: true,
+        profiledPostId: true,
         status: true,
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
       where,
     });
-    return pooled(
-      applications.map((application) => ({
-        ...application,
-        magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
-      })),
-      on,
-    );
+    return applications.map((application) => ({
+      ...application,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+    }));
   }
 }
 

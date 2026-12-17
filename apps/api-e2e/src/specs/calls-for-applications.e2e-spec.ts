@@ -143,7 +143,7 @@ test.describe('Calls for applications E2E', () => {
         label: 'Conseiller (profilé)',
         position: { id: 'COUNSELLOR', label: 'Conseiller' },
         profiled: true,
-        // the other tests add some
+        // other tests add profiled posts to the shared database
         profiledPosts: expect.any(Array),
         repeatable: true,
       },

@@ -12,7 +12,7 @@ import {
   courtOfCassationChamberOf,
 } from './court-of-cassation-chamber';
 import { stateOf } from './listed-application';
-import { headsChamber, postTitleOf } from './target-position';
+import { headsChamber, postTitleOf, targetPositionLabelOf } from './target-position';
 
 type PoolApplication = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
@@ -34,10 +34,26 @@ export function pooled<Application extends PoolApplication>(
   on: DateOnly,
 ): Application[] {
   return applications.filter(
-    (application) =>
-      !application.positionProfiled &&
-      stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE',
+    (application) => !application.positionProfiled && isInTheRunning(application, on),
   );
+}
+
+/** the pool of each profiled post by its id: an application follows the post of its line from one call to the next */
+export function profiledPostsPooled<Application extends PoolApplication & { profiledPostId: string | null }>(
+  applications: readonly Application[],
+  on: DateOnly,
+): Map<string, Application[]> {
+  return Map.groupBy(
+    applications.filter(
+      (application): application is Application & { profiledPostId: string } =>
+        application.profiledPostId !== null && isInTheRunning(application, on),
+    ),
+    ({ profiledPostId }) => profiledPostId,
+  );
+}
+
+function isInTheRunning(application: PoolApplication, on: DateOnly): boolean {
+  return stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE';
 }
 
 export type CourtOfCassationPoolPost = {
@@ -60,22 +76,43 @@ export function positionPoolLabelOf(post: CourtOfCassationPoolPost): string {
     : `${COURT_OF_CASSATION_POSITION_HOLDERS[post.position]} de la Cour de cassation`;
 }
 
+/** "Conseiller (profilé) de la Cour de cassation – chargé de mission" */
+export function profiledPostPoolLabelOf(post: ProfiledPost): string {
+  const label = targetPositionLabelOf({ chamber: null, position: post.position, profiled: true });
+  return `${label} de la Cour de cassation – ${post.precision}`;
+}
+
+export type ProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+
 export type CourtOfCassationPool = {
   applicationCount: number;
   chamber: { id: CourtOfCassationChamber; label: string } | null;
+  profiledPost: { id: string; precision: string } | null;
 };
 
+/** each position with its pools: those of its chambers or its own then those of its profiled posts with applications */
 export function courtOfCassationPoolsOf(
   pool: readonly CourtOfCassationPoolPost[],
+  profiledPools: readonly { applicationCount: number; post: ProfiledPost }[],
 ): Map<CourtOfCassationPosition, CourtOfCassationPool[]> {
   return new Map(
     COURT_OF_CASSATION_POSITIONS.map((position) => [
       position,
-      (headsChamber(position) ? COURT_OF_CASSATION_CHAMBERS : [null]).map((chamber) => ({
-        applicationCount: pool.filter((post) => post.position === position && post.chamber === chamber)
-          .length,
-        chamber: chamber && courtOfCassationChamberOf(chamber),
-      })),
+      [
+        ...(headsChamber(position) ? COURT_OF_CASSATION_CHAMBERS : [null]).map((chamber) => ({
+          applicationCount: pool.filter((post) => post.position === position && post.chamber === chamber)
+            .length,
+          chamber: chamber && courtOfCassationChamberOf(chamber),
+          profiledPost: null,
+        })),
+        ...profiledPools
+          .filter(({ applicationCount, post }) => applicationCount > 0 && post.position === position)
+          .map(({ applicationCount, post }) => ({
+            applicationCount,
+            chamber: null,
+            profiledPost: { id: post.id, precision: post.precision },
+          })),
+      ],
     ]),
   );
 }

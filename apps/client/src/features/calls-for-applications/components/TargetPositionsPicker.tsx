@@ -39,7 +39,7 @@ function TargetPostFields(props: {
   form: Form;
   isTaken: (option: PostOption) => boolean;
   /** the profiled posts other lines of the call already name */
-  namedProfiledPosts: readonly string[];
+  namedProfiledPostIds: readonly string[];
   /** "Conseiller (profilé) n° 2" among several posts of the same name */
   name: string;
   onChange: (
@@ -124,7 +124,7 @@ function TargetPostFields(props: {
           <option value="">{formatMessage({ defaultMessage: 'Nouveau poste' })}</option>
           {knownPosts.map((known) => (
             <option
-              disabled={known.id !== post.profiledPostId && props.namedProfiledPosts.includes(known.id)}
+              disabled={known.id !== post.profiledPostId && props.namedProfiledPostIds.includes(known.id)}
               key={known.id}
               value={known.id}
             >
@@ -208,7 +208,7 @@ export function TargetPositionsPicker(props: {
             form={form}
             isTaken={isTaken}
             key={key}
-            namedProfiledPosts={posts.flatMap(({ profiledPostId }) =>
+            namedProfiledPostIds={posts.flatMap(({ profiledPostId }) =>
               profiledPostId ? [profiledPostId] : [],
             )}
             name={

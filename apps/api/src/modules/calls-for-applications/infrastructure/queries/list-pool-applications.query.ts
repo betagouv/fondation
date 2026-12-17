@@ -23,7 +23,15 @@ import {
   magistratStatusOf,
   sortedApplications,
 } from '../../domain/listed-application';
-import { type CourtOfCassationPoolPost, hasPool, pooled, positionPoolLabelOf } from '../../domain/pool';
+import {
+  type CourtOfCassationPoolPost,
+  hasPool,
+  pooled,
+  positionPoolLabelOf,
+  type ProfiledPost,
+  profiledPostPoolLabelOf,
+  profiledPostsPooled,
+} from '../../domain/pool';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
@@ -32,12 +40,14 @@ import {
 } from '../application-magistrat';
 import { applicationMagistratStatusSchema } from '../application-status.dto';
 import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
+import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
 export class ListPoolApplicationsQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly profiledPosts: ProfiledPosts,
   ) {}
 
   /** read whole like the applications of a post of a call: a few dozen applications for a post */
@@ -47,7 +57,11 @@ export class ListPoolApplicationsQuery {
   ): Promise<ListedPoolApplicationsDto> {
     const now = this.clock.now();
     const post =
-      'courtId' in query.post ? await this.court(query.post.courtId, now) : courtOfCassationPost(query.post);
+      'courtId' in query.post
+        ? await this.court(query.post.courtId, now)
+        : 'profiledPostId' in query.post
+          ? await this.profiledPost(query.post)
+          : courtOfCassationPost(query.post);
 
     const applications = await this.db.tx.application.findMany({
       select: {
@@ -58,6 +72,7 @@ export class ListPoolApplicationsQuery {
         magistratId: true,
         magistratStatus: true,
         positionProfiled: true,
+        profiledPostId: true,
         replacedAt: true,
         status: true,
         submittedAt: true,
@@ -65,17 +80,19 @@ export class ListPoolApplicationsQuery {
       where:
         'courtId' in query.post
           ? { courtId: query.post.courtId }
-          : { position: query.post.position, positionChamber: query.post.chamber },
+          : 'profiledPostId' in query.post
+            ? { profiledPostId: query.post.profiledPostId }
+            : { position: query.post.position, positionChamber: query.post.chamber },
     });
     const today = DateOnly.fromInstantInParis(now);
+    const read = applications.map((application) => ({
+      ...application,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+    }));
     const pool = sortedApplications(
-      pooled(
-        applications.map((application) => ({
-          ...application,
-          magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
-        })),
-        today,
-      ),
+      'profiledPostId' in query.post
+        ? (profiledPostsPooled(read, today).get(query.post.profiledPostId) ?? [])
+        : pooled(read, today),
       query.sorting,
     );
 
@@ -124,6 +141,18 @@ export class ListPoolApplicationsQuery {
     return { id: court.codejur, label: courtLabelOf(court) };
   }
 
+  /** a profiled post of the position as the veille lists it: none for a post that no call or application names anymore */
+  private async profiledPost(
+    post: Pick<ProfiledPost, 'position'> & { profiledPostId: string },
+  ): Promise<{ id: string; label: string }> {
+    const found = (await this.profiledPosts.offered([post.position])).find(
+      ({ id }) => id === post.profiledPostId,
+    );
+    if (!found) throw new NotFoundException();
+
+    return { id: found.id, label: profiledPostPoolLabelOf(found) };
+  }
+
   /** the same search as the veille des postes, on the names and the address of the magistrats */
   private async searched<Application extends { magistratId: string }>(
     pool: Application[],
@@ -142,7 +171,10 @@ export class ListPoolApplicationsQuery {
 }
 
 /** the head of a court by its code or a post of the Cour de cassation */
-export type PoolPost = { courtId: string } | CourtOfCassationPoolPost;
+export type PoolPost =
+  | { courtId: string }
+  | CourtOfCassationPoolPost
+  | (Pick<CourtOfCassationPoolPost, 'position'> & { profiledPostId: string });
 
 /** a chamber is told apart by its id: the ids of the chambers and of the positions differ */
 function courtOfCassationPost(post: CourtOfCassationPoolPost): { id: string; label: string } {
@@ -167,10 +199,16 @@ export class ListPoolApplicationsDto extends createSortableDto(poolFiltersSchema
 export const courtOfCassationPoolSchema = z.object({
   applicationCount: z.number().int(),
   chamber: courtOfCassationChamberSchema.nullable(),
+  /** a profiled post of the position with applications in the running (null for the pool of the position or a chamber) */
+  profiledPost: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
 });
 
 export class ListCourtOfCassationPoolApplicationsDto extends createSortableDto(
-  poolFiltersSchema.extend({ chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).optional() }),
+  poolFiltersSchema.extend({
+    chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).optional(),
+    /** one of the profiled posts of the position: its pool stays apart from the pool of the position */
+    profiledPostId: z.uuid().optional(),
+  }),
 ) {}
 
 /** one row per application still in the running: a magistrat who applied to the post in two calls has two */
@@ -190,7 +228,7 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: applicationMagistratStatusSchema }),
     ),
-    /** the head of a court by its code or a post of the Cour de cassation */
+    /** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
     post: z.object({ id: z.string(), label: z.string() }),
   }),
 ) {}

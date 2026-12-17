@@ -1380,6 +1380,112 @@ test.describe('Veille des postes E2E', () => {
     expect(await referendaryCounsellors()).toBe(before + 1);
   });
 
+  test('should count and list the applications of a profiled post from one call to the next', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
+    const first = await publishedCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const second = await publishedCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true, profiledPostId })],
+    });
+    const [inFirst, inSecond, notProfiled]: [string, string, string] = [
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+    ];
+    const magistrat = { id: magistratId };
+    await sendApplication({
+      applicationId: inFirst,
+      callForApplications: { id: first },
+      magistrat,
+      target: { id: (await postsOf(first)).get('Conseiller (profilé)')!.id },
+    });
+    await sendApplication({
+      applicationId: inSecond,
+      callForApplications: { id: second },
+      magistrat,
+      target: { id: (await postsOf(second)).get('Conseiller (profilé)')!.id },
+    });
+    await sendApplication({
+      applicationId: notProfiled,
+      callForApplications: { id: first },
+      magistrat,
+      target: { id: (await postsOf(first)).get('Conseiller')!.id },
+    });
+
+    const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+    const { data: pool } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'COUNSELLOR' },
+      query: { limit: 200, profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+
+    expect(
+      holders.positions
+        .find(({ id }) => id === 'COUNSELLOR')!
+        .pools.find(({ profiledPost }) => profiledPost?.id === profiledPostId),
+    ).toEqual({ applicationCount: 2, chamber: null, profiledPost: { id: profiledPostId, precision } });
+    expect({ ids: pool.items.map(({ id }) => id).toSorted(), post: pool.post }).toEqual({
+      ids: [inFirst, inSecond].toSorted(),
+      post: { id: profiledPostId, label: `Conseiller (profilé) de la Cour de cassation – ${precision}` },
+    });
+  });
+
+  test('should not find a profiled post in the pool of another position', async ({
+    agent,
+    expect,
+    postsOf,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+
+    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'REFERENDARY_COUNSELLOR' },
+      query: { profiledPostId: profiledPostId! },
+    });
+
+    expect(response?.status).toBe(404);
+  });
+
+  test('should not find a profiled post in the pool of a chamber', async ({
+    agent,
+    expect,
+    postsOf,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+
+    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'COUNSELLOR' },
+      query: { chamber: 'SOCIAL', profiledPostId: profiledPostId! },
+    });
+
+    expect(response?.status).toBe(404);
+  });
+
   test('should list in the pool of a chamber the applications of its president only', async ({
     agent,
     expect,

@@ -2940,6 +2940,10 @@ export type ListedCourtOfCassationHoldersDto = {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
             } | null;
+            profiledPost: {
+                id: string;
+                precision: string;
+            } | null;
         }>;
     }>;
 };
@@ -7743,6 +7747,7 @@ export type ListCourtOfCassationPoolApplicationsData = {
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        profiledPostId?: string;
         /**
          * 'true' sorts from the highest value
          */

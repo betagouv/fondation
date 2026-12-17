@@ -10,6 +10,7 @@ import {
   CourtOfAppealPoolPage,
   CourtOfCassationChamberPoolPage,
   CourtOfCassationPoolPage,
+  CourtOfCassationProfiledPostPoolPage,
 } from './CourtPoolPage';
 
 type PoolApplication = ListedPoolApplicationsDto['items'][number];
@@ -37,9 +38,16 @@ const NAMES = [
   'ROSSI Marc',
 ];
 
+const SRI_PROFILED_POST_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+
+/** a precision describes the duties of the post over a few lines: the title of the page gives it whole */
+const SRI_PRECISION =
+  "chargé de mission à la première présidence, chef du service des relations internationales (SRI), en charge des réseaux judiciaires européens, des coopérations avec les cours suprêmes étrangères et de l'accueil des délégations officielles";
+
 const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPosition']> = {
   COUNSELLOR: { label: 'Conseiller' },
   COURT_OF_APPEAL: null,
+  PROFILED_COUNSELLOR: { label: `Conseiller (profilé) – ${SRI_PRECISION}` },
   SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
 };
 
@@ -65,7 +73,7 @@ function poolOf(applicationCount: number): PoolApplication[] {
 type StoryArgs = {
   applicationCount: 0 | 3 | 45;
   found: boolean;
-  post: 'COUNSELLOR' | 'COURT_OF_APPEAL' | 'SOCIAL_CHAMBER';
+  post: 'COUNSELLOR' | 'COURT_OF_APPEAL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
 /** what the API answers for poolOf: the fourth of each seven unverified */
@@ -84,6 +92,20 @@ function CourtPoolPageStory(props: StoryArgs) {
         view="sg"
       >
         <CourtOfCassationPoolPage />
+      </PageStory>
+    );
+  if (props.post === 'PROFILED_COUNSELLOR')
+    return (
+      <PageStory
+        key={JSON.stringify(props)}
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
+          position: 'conseillers',
+          profiledPostId: SRI_PROFILED_POST_ID,
+        })}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL}
+        view="sg"
+      >
+        <CourtOfCassationProfiledPostPoolPage />
       </PageStory>
     );
   if (props.post === 'SOCIAL_CHAMBER')
@@ -129,8 +151,8 @@ const meta = {
     post: {
       control: 'inline-radio',
       description:
-        "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation ou la présidence de sa chambre sociale. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa position.",
-      options: ['COURT_OF_APPEAL', 'COUNSELLOR', 'SOCIAL_CHAMBER'],
+        "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation, la présidence de sa chambre sociale ou l'un de ses postes de conseiller profilés. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa position : il a le sien d'un appel à l'autre et son titre donne sa précision entière.",
+      options: ['COURT_OF_APPEAL', 'COUNSELLOR', 'SOCIAL_CHAMBER', 'PROFILED_COUNSELLOR'],
     },
   },
   beforeEach: ({ args, msw }) => {
@@ -157,6 +179,10 @@ const meta = {
           post: {
             COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
             COURT_OF_APPEAL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
+            PROFILED_COUNSELLOR: {
+              id: SRI_PROFILED_POST_ID,
+              label: `Conseiller (profilé) de la Cour de cassation – ${SRI_PRECISION}`,
+            },
             SOCIAL_CHAMBER: {
               id: 'SOCIAL',
               label: 'Président de la chambre sociale de la Cour de cassation',

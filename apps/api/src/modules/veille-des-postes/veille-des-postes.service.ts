@@ -1,5 +1,5 @@
 import { Transactional } from '@nestjs-cls/transactional';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
 import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
@@ -105,11 +105,14 @@ export class VeilleDesPostesService {
   }
 
   listCourtOfCassationPoolApplications(
-    query: PoolQuery & CourtOfCassationPoolPost & { pagination: Pagination },
+    query: PoolQuery & CourtOfCassationPoolPost & { pagination: Pagination; profiledPostId: string | null },
   ): Promise<ListedPoolApplicationsDto> {
+    const { chamber, position, profiledPostId } = query;
+    // a profiled post has no chamber: the address of the pool names one or the other
+    if (profiledPostId && chamber) throw new NotFoundException();
     return this.callsForApplications.internalListPoolApplications({
       ...query,
-      post: { chamber: query.chamber, position: query.position },
+      post: profiledPostId ? { position, profiledPostId } : { chamber, position },
     });
   }
 

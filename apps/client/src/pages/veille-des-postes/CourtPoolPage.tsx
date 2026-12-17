@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useParams } from 'react-router';
+import { z } from 'zod';
 
 import { CourtPoolNotFound } from '@/features/veille-des-postes/components/CourtPoolNotFound';
 import { CourtPoolTable } from '@/features/veille-des-postes/components/CourtPoolTable';
@@ -146,6 +147,27 @@ export function CourtOfCassationPoolPage() {
   return (
     <CourtPoolPage
       post={{ chamber: null, position }}
+      veilleTab={{
+        label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
+        to: courtOfCassationPositionPath(position),
+      }}
+    />
+  );
+}
+
+export function CourtOfCassationProfiledPostPoolPage() {
+  const { formatMessage } = useIntl();
+  const { profiledPostId = '', ...params } = useParams();
+  const position = courtOfCassationPositionOf(params.position);
+  if (!position)
+    return <CourtPoolNotFound veilleTab={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  // the API answers 400 rather than 404 to an id typed by hand that is not a UUID
+  if (!z.uuid().safeParse(profiledPostId).success)
+    return <CourtPoolNotFound veilleTab={courtOfCassationPositionPath(position)} />;
+
+  return (
+    <CourtPoolPage
+      post={{ position, profiledPostId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
         to: courtOfCassationPositionPath(position),

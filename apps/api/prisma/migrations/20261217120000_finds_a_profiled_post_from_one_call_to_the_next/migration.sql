@@ -17,7 +17,7 @@ ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD CO
 ALTER TABLE "nominations_context"."application" ADD COLUMN "profiled_post_id" UUID;
 ALTER TABLE "nominations_context"."application" ADD CONSTRAINT "application_profiled_post_id_fkey" FOREIGN KEY ("profiled_post_id") REFERENCES "nominations_context"."court_of_cassation_profiled_post"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
--- Each precision typed until now names a post: the same precision of a position, whatever its case, is one post. The
+-- each precision typed until now names a post: the same precision of a position is one post whatever its case and the
 -- first call that typed it gives its precision and its date
 INSERT INTO "nominations_context"."court_of_cassation_profiled_post" ("created_at", "id", "position", "precision")
 SELECT DISTINCT ON (line.position, LOWER(line.precision))
