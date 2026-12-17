@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-query';
 
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
-import { failureOf, isPassingFailure } from '@/shared/hooks/useRequestFailure';
+import { isPassingFailure, isRefusal } from '@/shared/hooks/useRequestFailure';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
 import type { AttachFilesData, DetailedReportDto } from '@api/types';
@@ -94,12 +94,6 @@ function forgetFormerSaves(mutationCache: MutationCache, reportId: string) {
   for (const save of saves) {
     if (save !== lastText && save.state.status !== 'pending') mutationCache.remove(save);
   }
-}
-
-/** a 4xx often tells that the report changed meanwhile, as when its session was archived */
-function isRefusal(error: Error): boolean {
-  const { code } = failureOf(error);
-  return code !== null && code >= 400 && code < 500;
 }
 
 export function useUpdateReportMutation(reportId: string) {

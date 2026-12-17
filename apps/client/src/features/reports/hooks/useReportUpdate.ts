@@ -1,7 +1,7 @@
 import { defineMessages, useIntl } from 'react-intl';
 
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
-import { failureOf, useRequestFailure } from '@/shared/hooks/useRequestFailure';
+import { failureOf, isRefusal, useRequestFailure } from '@/shared/hooks/useRequestFailure';
 import type { SaveStatus } from '@/shared/ui/tip-tap-editor';
 import { useToasts } from '@/shared/ui/toast';
 import {
@@ -52,9 +52,14 @@ export function useReportUpdate(props: { magistratName: string | undefined; repo
   };
 
   const commentSaveStatus: SaveStatus = lastCommentSave ? SAVE_STATUSES[lastCommentSave.status] : 'saved';
+  const isCommentUnsaved =
+    lastCommentSave?.status === 'pending' ||
+    (lastCommentSave?.status === 'error' && !isRefusal(lastCommentSave.error));
 
   return {
     commentSaveStatus,
+    /** the text a save still carries, kept as long as the save: the report read again may hold an older one */
+    unsavedComment: isCommentUnsaved ? lastCommentSave.variables?.comment : undefined,
     retryComment: () => {
       if (lastCommentSave?.variables) void update('comment', lastCommentSave.variables);
     },

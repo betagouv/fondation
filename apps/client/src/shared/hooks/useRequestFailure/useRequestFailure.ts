@@ -57,6 +57,12 @@ export function isPassingFailure(error: unknown): boolean {
   return ['offline', 'unavailable'].includes(failureOf(error).reason);
 }
 
+/** a 4xx often tells that the data changed meanwhile, as when a session was archived: what the API holds wins */
+export function isRefusal(error: unknown): boolean {
+  const { code } = failureOf(error);
+  return code !== null && code >= 400 && code < 500;
+}
+
 /** retrying cannot bring back what is missing, and a refusal the caller explains needs no advice */
 function adviceOf(
   failure: { code: number | null; reason: FailureReason },

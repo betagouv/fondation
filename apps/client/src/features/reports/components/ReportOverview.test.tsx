@@ -235,6 +235,30 @@ describe('ReportOverview', () => {
     expect(await comeBack()).toHaveTextContent('favorable');
   });
 
+  it('still finds the text not saved on coming back to the report a second time', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { comeBack, leave, write } = await renderReport();
+
+    await write(' favorable');
+    await leave();
+    await comeBack();
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await leave();
+
+    expect(await comeBack()).toHaveTextContent('favorable');
+  });
+
+  it('still finds the text not saved on coming back to the report long after', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { comeBack, leave, write } = await renderReport();
+
+    await write(' favorable');
+    await leave();
+    await act(() => vi.advanceTimersByTimeAsync(60 * 60_000));
+
+    expect(await comeBack()).toHaveTextContent('favorable');
+  });
+
   it('shows the report as the API holds it on coming back after a refusal', async () => {
     vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(400));
     const { comeBack, leave, write } = await renderReport();

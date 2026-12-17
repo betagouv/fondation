@@ -51,7 +51,7 @@ export function ReportOverview({ id }: { id: string }) {
   const sessionQuery = useDetailedNominationSessionQuery({ sessionId: retrievedReport?.sessionId });
   const { mutate: attachReportFiles } = useAttachReportFilesMutation();
   const { mutate: detachReportAttachment } = useDetachReportAttachmentMutation();
-  const { commentSaveStatus, retryComment, updateComment, updateStatus } = useReportUpdate({
+  const { commentSaveStatus, retryComment, unsavedComment, updateComment, updateStatus } = useReportUpdate({
     magistratName: nominationFileQuery.data?.content.nomMagistrat,
     reportId: id,
   });
@@ -175,7 +175,7 @@ export function ReportOverview({ id }: { id: string }) {
       >
         <AutoSaveNotice />
         <ReportEditor
-          comment={retrievedReport.comment}
+          comment={unsavedComment ?? retrievedReport.comment}
           isReadOnly={isReadOnly}
           onRetry={retryComment}
           onUpdate={updateComment}
