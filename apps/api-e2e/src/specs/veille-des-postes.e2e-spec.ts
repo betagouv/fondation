@@ -1111,7 +1111,6 @@ test.describe('Veille des postes E2E', () => {
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 5, month: 12, year: 2026 },
-          targetPosition: null,
         },
         {
           call: callOf(specificCallId, 'Appel à candidatures spécifique'),
@@ -1120,7 +1119,6 @@ test.describe('Veille des postes E2E', () => {
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 3, month: 12, year: 2026 },
-          targetPosition: null,
         },
       ],
       post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
@@ -1280,7 +1278,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
   });
 
-  test('should name the post each application targets in the pool of a position of the Cour de cassation and in the application', async ({
+  test('should leave an application to a profiled post out of the pool of its position but name the post in the application', async ({
     agent,
     expect,
     magistratId,
@@ -1332,23 +1330,16 @@ test.describe('Veille des postes E2E', () => {
       ids: data.items.map(({ id }) => id),
       opened: opened.data.targetPosition,
       post: data.post,
-      targetPositions: Object.fromEntries(
-        data.items
-          .filter(({ id }) => [counsellor, profiledCounsellor].includes(id))
-          .map(({ id, targetPosition }) => [id, targetPosition]),
-      ),
     }).toEqual({
-      ids: expect.not.arrayContaining([chamberPresident]),
+      ids: expect.arrayContaining([counsellor]),
       opened: { label: 'Conseiller (profilé) – chargé de mission' },
       post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
-      targetPositions: {
-        [counsellor]: { label: 'Conseiller' },
-        [profiledCounsellor]: { label: 'Conseiller (profilé) – chargé de mission' },
-      },
     });
+    expect(data.items.map(({ id }) => id)).not.toContain(profiledCounsellor);
+    expect(data.items.map(({ id }) => id)).not.toContain(chamberPresident);
   });
 
-  test('should count the applications of each position of the Cour de cassation in its tab', async ({
+  test('should count in the tab of a position of the Cour de cassation its applications but not those of its profiled posts', async ({
     agent,
     expect,
     magistratId,
@@ -1359,10 +1350,14 @@ test.describe('Veille des postes E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: [targetPost('REFERENDARY_COUNSELLOR')],
+      targetPositions: [
+        targetPost('REFERENDARY_COUNSELLOR'),
+        targetPost('REFERENDARY_COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+      ],
       type: 'CCASS',
     });
-    const target = { id: (await postsOf(callId)).get('Conseiller référendaire')!.id };
+    const posts = await postsOf(callId);
+    const target = { id: posts.get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
       const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
       return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.pools[0]!.applicationCount;
@@ -1374,6 +1369,11 @@ test.describe('Veille des postes E2E', () => {
     const withdrawn = { ...sent, applicationId: crypto.randomUUID() };
     await sendApplication(withdrawn);
     await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
+    await sendApplication({
+      ...sent,
+      applicationId: crypto.randomUUID(),
+      target: { id: posts.get('Conseiller référendaire (profilé)')!.id },
+    });
 
     expect(await referendaryCounsellors()).toBe(before + 1);
   });
@@ -1415,14 +1415,9 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    expect({
-      ids: data.items.map(({ id }) => id),
-      post: data.post,
-      targetPosition: data.items.find(({ id }) => id === social)?.targetPosition,
-    }).toEqual({
+    expect({ ids: data.items.map(({ id }) => id), post: data.post }).toEqual({
       ids: expect.arrayContaining([social]),
       post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
-      targetPosition: null,
     });
     expect(data.items.map(({ id }) => id)).not.toContain(criminal);
   });

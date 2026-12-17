@@ -34,7 +34,7 @@ const CALL: FoundApplicationDto['call'] = {
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
 
-const PROFILED_COUNSELLOR = { label: 'Conseiller (profilé) – chargé de mission' };
+const COUNSELLOR = { label: 'Conseiller' };
 
 const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   call: CALL,
@@ -43,7 +43,6 @@ const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
   submittedOn: { day: 2, month: 12, year: 2026 },
-  targetPosition: null,
 };
 
 function pool(items: ListedPoolApplicationsDto['items'], applicationCount = items.length) {
@@ -164,15 +163,14 @@ describe('CourtPoolPage', () => {
       'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT), Appel à candidatures spécifique publié le 27/11/2026',
     ]);
     expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
-    expect(screen.queryByRole('columnheader', { name: 'Poste visé' })).not.toBeInTheDocument();
   });
 
-  it('lists the pool of a position of the Cour de cassation with the post each application targets', async () => {
+  it('lists the pool of a position of the Cour de cassation', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
-        items: [{ ...GAUTHIER, targetPosition: PROFILED_COUNSELLOR }],
+        items: [GAUTHIER],
         magistratStatuses: [],
         post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
@@ -186,8 +184,6 @@ describe('CourtPoolPage', () => {
         name: 'Candidatures en cours - Conseillers de la Cour de cassation(1)',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Poste visé' })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: PROFILED_COUNSELLOR.label })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers',
@@ -200,7 +196,7 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('lists the pool of a chamber of the Cour de cassation without a column for a post its rows do not name', async () => {
+  it('lists the pool of a chamber of the Cour de cassation', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
@@ -222,7 +218,6 @@ describe('CourtPoolPage', () => {
         name: 'Candidatures en cours - Président de la chambre sociale de la Cour de cassation(1)',
       }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: 'Poste visé' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
@@ -240,14 +235,14 @@ describe('CourtPoolPage', () => {
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
-        items: [{ ...GAUTHIER, targetPosition: PROFILED_COUNSELLOR }],
+        items: [GAUTHIER],
         magistratStatuses: [],
         post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedPoolApplicationsDto,
     } as never);
     vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
-      data: { ...application(), targetPosition: PROFILED_COUNSELLOR },
+      data: { ...application(), targetPosition: COUNSELLOR },
     } as never);
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
 
@@ -255,9 +250,8 @@ describe('CourtPoolPage', () => {
 
     const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
     expect(within(panel).getByRole('region', { name: 'Appel à candidatures' })).toHaveTextContent(
-      `Poste visé : ${PROFILED_COUNSELLOR.label}`,
+      `Poste visé : ${COUNSELLOR.label}`,
     );
-    expect(screen.queryByRole('columnheader', { name: 'Poste visé' })).not.toBeInTheDocument();
   });
 
   it('says an unknown position of the Cour de cassation has no pool', async () => {

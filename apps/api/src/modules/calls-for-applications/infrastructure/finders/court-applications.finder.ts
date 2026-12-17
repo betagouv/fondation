@@ -44,6 +44,7 @@ export class CourtApplicationsFinder {
         magistrat: { select: { nominationDate: true } },
         position: true,
         positionChamber: true,
+        positionProfiled: true,
         status: true,
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,

@@ -29,7 +29,7 @@ const NO_FACETS: PoolFacets = { magistratStatuses: [] };
 const h = createColumnHelper<PoolApplication>();
 const idOf = (application: PoolApplication) => application.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, targetPosition: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false };
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
 function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, facets: PoolFacets) {
@@ -62,13 +62,6 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
           },
         },
         size: 320,
-      }),
-      h.accessor((application) => application.targetPosition?.label, {
-        cell: ({ getValue }) => <span className="leading-6">{getValue()}</span>,
-        enableSorting: false,
-        header: formatMessage({ defaultMessage: 'Poste visé' }),
-        id: 'targetPosition',
-        size: 240,
       }),
       h.accessor('submittedOn', {
         cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
@@ -142,10 +135,7 @@ export function CourtPoolTable(props: {
     onSortingChange,
     state: {
       columnFilters: tableState.columnFilters,
-      columnVisibility: {
-        targetPosition: items.some((application) => application.targetPosition !== null),
-        ...(opened && COLUMNS_HIDDEN_BESIDE_SIDE_PANEL),
-      },
+      columnVisibility: opened ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : {},
       globalFilter: tableState.globalFilter,
       sorting: filters.sorting,
     },

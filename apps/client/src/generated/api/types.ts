@@ -3056,9 +3056,6 @@ export type ListedPoolApplicationsDto = {
             month: number;
             day: number;
         };
-        targetPosition: {
-            label: string;
-        } | null;
     }>;
     totalCount: number;
     currentPageIndex: number;

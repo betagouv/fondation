@@ -22,7 +22,7 @@ const CALLS: FoundApplicationDto['call'][] = [
     publishedOn: { day: 10, month: 12, year: 2026 },
   },
   {
-    deadline: null,
+    deadline: { day: 18, month: 12, year: 2026 },
     id: 'call-1',
     label: 'Appel à candidatures spécifique',
     publishedOn: { day: 27, month: 11, year: 2026 },
@@ -37,10 +37,14 @@ const NAMES = [
   'ROSSI Marc',
 ];
 
-const COUNSELLOR_POSTS = ['Conseiller', 'Conseiller (profilé) – chargé de mission'];
+const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPosition']> = {
+  COUNSELLOR: { label: 'Conseiller' },
+  COURT_OF_APPEAL: null,
+  SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
+};
 
 /** a magistrat answering both calls applies twice */
-function poolOf(applicationCount: number, post: StoryArgs['post']): PoolApplication[] {
+function poolOf(applicationCount: number): PoolApplication[] {
   return Array.from({ length: applicationCount }, (_, index) => ({
     call: CALLS[index % 2]!,
     id: `application-${index}`,
@@ -55,7 +59,6 @@ function poolOf(applicationCount: number, post: StoryArgs['post']): PoolApplicat
         : { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: index % 5 === 1 ? { day: 12, month: 12, year: 2026 } : null,
     submittedOn: { day: 11 - (index % 10), month: 12, year: 2026 },
-    targetPosition: post === 'COUNSELLOR' ? { label: COUNSELLOR_POSTS[index % 2]! } : null,
   }));
 }
 
@@ -126,12 +129,12 @@ const meta = {
     post: {
       control: 'inline-radio',
       description:
-        'Le premier président d\'une cour d\'appel, les conseillers de la Cour de cassation ou la présidence de sa chambre sociale. Pour les conseillers la colonne "Poste visé" et le panneau donnent le poste précis que vise chaque candidature. Une chambre a son propre vivier, sans cette colonne.',
+        "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation ou la présidence de sa chambre sociale. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa position.",
       options: ['COURT_OF_APPEAL', 'COUNSELLOR', 'SOCIAL_CHAMBER'],
     },
   },
   beforeEach: ({ args, msw }) => {
-    const pool = poolOf(args.applicationCount, args.post);
+    const pool = poolOf(args.applicationCount);
     msw.use(
       http.get('*/api/veille-des-postes/v1/*/candidatures', ({ request }) => {
         if (!args.found) return new HttpResponse(null, { status: 404 });
@@ -193,7 +196,7 @@ const meta = {
           spouse: declared ? { profession: 'Avocate', workplace: 'Barreau de Toulouse' } : null,
           status: { id: 'ACTIVE', label: 'Candidature active' },
           submittedOn: application.submittedOn,
-          targetPosition: application.targetPosition,
+          targetPosition: TARGET_POSITIONS[args.post],
           withdrawnOn: null,
         });
       }),

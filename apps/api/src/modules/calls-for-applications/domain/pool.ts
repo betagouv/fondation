@@ -12,18 +12,20 @@ import {
   courtOfCassationChamberOf,
 } from './court-of-cassation-chamber';
 import { stateOf } from './listed-application';
-import { headsChamber, isProfilable, postTitleOf } from './target-position';
+import { headsChamber, postTitleOf } from './target-position';
 
 type PoolApplication = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
   magistratNominatedOn: DateOnly | null;
+  positionProfiled: boolean | null;
   status: ApplicationStatus;
   submittedAt: Date;
 };
 
 /**
  * the pool of a post: its applications still in the running, whatever their call. A withdrawn application leaves it, and
- * so does one the nomination of its magistrat closed, even while another magistrat holds the post
+ * so does one the nomination of its magistrat closed, even while another magistrat holds the post. The CSM keeps a profiled
+ * post apart from the other posts of its position: its applications stay out of the pool of the position
  *
  * @param on the day the pool is read, today in Paris
  */
@@ -32,7 +34,9 @@ export function pooled<Application extends PoolApplication>(
   on: DateOnly,
 ): Application[] {
   return applications.filter(
-    (application) => stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE',
+    (application) =>
+      !application.positionProfiled &&
+      stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE',
   );
 }
 
@@ -44,11 +48,6 @@ export type CourtOfCassationPoolPost = {
 /** the chamber presidents have one pool per chamber and the other positions one pool each */
 export function hasPool(post: CourtOfCassationPoolPost): boolean {
   return headsChamber(post.position) === (post.chamber !== null);
-}
-
-/** only a position that may be profiled gathers several posts in its pool */
-export function coversSeveralPosts(post: CourtOfCassationPoolPost): boolean {
-  return isProfilable(post.position);
 }
 
 /**

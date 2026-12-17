@@ -97,7 +97,6 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Greffière')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
-    expect(screen.queryByText(/Modifiée le|Retirée le|Close le/)).not.toBeInTheDocument();
     // a single call lists its own applications
     expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
   });
@@ -126,9 +125,9 @@ describe('ApplicationSidePanel', () => {
     renderPanel();
 
     expect(await screen.findByText('Candidature retirée')).toBeInTheDocument();
-    expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
-    expect(screen.getByText('Modifiée le 04/12/2026')).toBeInTheDocument();
-    expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
+    expect(
+      screen.getByText('Déposée le 02/12/2026, modifiée le 04/12/2026 et retirée le 05/12/2026'),
+    ).toBeInTheDocument();
   });
 
   it('gives the day an application was closed, the panel opening from a link without the table', async () => {
@@ -140,7 +139,9 @@ describe('ApplicationSidePanel', () => {
     renderPanel();
 
     expect(await screen.findByText('Candidature close')).toBeInTheDocument();
-    expect(screen.getByText('Close le 05/12/2026 par la nomination du magistrat')).toBeInTheDocument();
+    expect(
+      screen.getByText('Déposée le 02/12/2026 et close le 05/12/2026 par la nomination du magistrat'),
+    ).toBeInTheDocument();
   });
 
   it('downloads the attachment under the name the server sends, a newer version having replaced it since the panel opened', async () => {

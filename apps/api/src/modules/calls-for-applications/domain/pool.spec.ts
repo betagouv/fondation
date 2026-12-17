@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { courtOfCassationPoolsOf, coversSeveralPosts, hasPool, pooled, positionPoolLabelOf } from './pool';
+import { courtOfCassationPoolsOf, hasPool, pooled, positionPoolLabelOf } from './pool';
 
 const TODAY = new DateOnly(2026, 12, 15);
 
@@ -11,6 +11,7 @@ function applicationOf(
   return {
     id,
     magistratNominatedOn: props.magistratNominatedOn ?? null,
+    positionProfiled: null,
     status: props.status ?? 'SUBMITTED',
     submittedAt: new Date('2026-12-01T09:00:00Z'),
   };
@@ -31,6 +32,16 @@ describe('pooled', () => {
     const closed = applicationOf('closed', { magistratNominatedOn: new DateOnly(2026, 12, 10) });
 
     expect(pooled([closed], TODAY)).toEqual([]);
+  });
+
+  it('leaves out an application to a profiled post', () => {
+    expect(pooled([{ ...applicationOf('profiled'), positionProfiled: true }], TODAY)).toEqual([]);
+  });
+
+  it('keeps an application to a post of the Cour de cassation that is not profiled', () => {
+    const application = { ...applicationOf('not-profiled'), positionProfiled: false };
+
+    expect(pooled([application], TODAY)).toEqual([application]);
   });
 
   it('keeps an application whose magistrat was nominated before the deposit', () => {
@@ -67,19 +78,6 @@ describe('hasPool', () => {
     expect([
       hasPool({ chamber: null, position: 'CHAMBER_PRESIDENT' }),
       hasPool({ chamber: 'SOCIAL', position: 'COUNSELLOR' }),
-    ]).toEqual([false, false]);
-  });
-});
-
-describe('coversSeveralPosts', () => {
-  it('gathers the profiled posts of a position with its other posts', () => {
-    expect(coversSeveralPosts({ chamber: null, position: 'COUNSELLOR' })).toBe(true);
-  });
-
-  it('keeps one post in the pool of the first president and of a chamber', () => {
-    expect([
-      coversSeveralPosts({ chamber: null, position: 'FIRST_PRESIDENT' }),
-      coversSeveralPosts({ chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' }),
     ]).toEqual([false, false]);
   });
 });
