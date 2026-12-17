@@ -17,7 +17,7 @@ import { ObservationIdentityCard } from './ObservationIdentityCard';
 type ObservationDetailsContentProps = {
   backTo: string;
   context: 'sg' | 'membre';
-  memberCommentSaveStatus?: SaveStatus;
+  memberCommentSaveStatus: SaveStatus;
   nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
   observationId: string;

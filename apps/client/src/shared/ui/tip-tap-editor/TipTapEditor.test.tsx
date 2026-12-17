@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { IntlProvider } from 'react-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { SaveStatus } from './SaveStatusNotice';
 import { TipTapEditor } from './TipTapEditor';
 
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn() }) }));
@@ -12,16 +13,30 @@ Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 document.elementFromPoint = () => null;
 
-function renderEditor(props: Partial<ComponentProps<typeof TipTapEditor>>) {
-  const editorWith = (more: Partial<ComponentProps<typeof TipTapEditor>>) => (
+type EditorProps = Partial<
+  Pick<ComponentProps<typeof TipTapEditor>, 'onChange' | 'readOnly' | 'value'> & {
+    onRetry: () => void;
+    saveStatus: SaveStatus;
+  }
+>;
+
+function renderEditor(props: EditorProps) {
+  const editorWith = (more: EditorProps) => (
     <IntlProvider defaultLocale="fr" locale="fr">
       <h2 id="title">Rapport</h2>
-      <TipTapEditor ariaLabelledby="title" value="<p>Avis</p>" {...props} {...more} />
+      <TipTapEditor
+        ariaLabelledby="title"
+        onRetry={undefined}
+        saveStatus="saved"
+        value="<p>Avis</p>"
+        {...props}
+        {...more}
+      />
     </IntlProvider>
   );
   const { rerender } = render(editorWith({}));
 
-  return { rerender: (more: Partial<ComponentProps<typeof TipTapEditor>>) => rerender(editorWith(more)) };
+  return { rerender: (more: EditorProps) => rerender(editorWith(more)) };
 }
 
 describe('TipTapEditor', () => {
@@ -90,42 +105,5 @@ describe('TipTapEditor', () => {
 
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
-  });
-
-  describe('without a save status', () => {
-    it('announces no save on a text never written', async () => {
-      renderEditor({ value: undefined });
-
-      expect(await screen.findByRole('textbox', { name: 'Rapport' })).toHaveTextContent('');
-      expect(screen.queryByText('Enregistrement…')).not.toBeInTheDocument();
-      expect(screen.getByText('Enregistré')).toBeInTheDocument();
-    });
-
-    it('announces the save still to come of a text just emptied', async () => {
-      renderEditor({ value: '<p>Avis favorable</p>' });
-      const editor = await screen.findByRole('textbox', { name: 'Rapport' });
-      expect(screen.getByText('Enregistré')).toBeInTheDocument();
-
-      await userEvent.clear(editor);
-
-      expect(await screen.findByText('Enregistrement…')).toBeInTheDocument();
-      expect(editor).toHaveTextContent('');
-    });
-
-    it('announces no save once the address of a screenshot has been renewed', async () => {
-      const commentAt = (address: string) =>
-        `<p>Avis</p><img src="${address}" data-file-id="file-1" data-file-name="capture.png">`;
-      const { rerender } = renderEditor({ value: commentAt('https://api.test/expired') });
-      const editor = await screen.findByRole('textbox', { name: 'Rapport' });
-
-      rerender({ value: commentAt('https://api.test/renewed') });
-
-      expect(screen.queryByText('Enregistrement…')).not.toBeInTheDocument();
-      expect(screen.getByText('Enregistré')).toBeInTheDocument();
-
-      await userEvent.clear(editor);
-
-      expect(await screen.findByText('Enregistrement…')).toBeInTheDocument();
-    });
   });
 });
