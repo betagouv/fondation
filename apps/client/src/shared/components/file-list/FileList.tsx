@@ -1,13 +1,55 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { formatFileSize, splitFileName } from '@/utils/file.utils';
 import { whoWrote } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 
 const CurrentUserIdContext = createContext<string | undefined>(undefined);
+
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * the focus would fall to the top of the page with the file removed: it goes to the next file, else to the previous
+ * one, else to the first control of the closest block still shown. A confirmation still open gives the focus back to
+ * the removed button once closed, so the focus is moved after it
+ */
+function useFocusKeptOnRemoval(item: RefObject<HTMLLIElement | null>) {
+  useLayoutEffect(() => {
+    const removed = item.current;
+    return () => {
+      // the cleanup runs before the item leaves the page: the focus and the blocks around it are still there
+      if (!removed) return;
+      const heldFocus = removed.contains(document.activeElement);
+      if (!heldFocus && !document.querySelector('dialog[open]')) return;
+      const blocks: Element[] = [];
+      for (let block = removed.parentElement; block && block !== document.body; block = block.parentElement)
+        blocks.push(block);
+      const { nextElementSibling: next, previousElementSibling: previous } = removed;
+      onceModalsClosed(() =>
+        queueMicrotask(() => {
+          if (removed.isConnected) return;
+          // a confirmation opened from elsewhere gave the focus back to a button still shown
+          const lost =
+            document.activeElement === document.body ||
+            !!document.activeElement?.closest('dialog:not([open])');
+          if (!heldFocus && !lost) return;
+          const firstControlOf = (element: Element | null | undefined) =>
+            element?.isConnected ? element.querySelector<HTMLElement>(FOCUSABLE) : null;
+          (
+            firstControlOf(next) ??
+            firstControlOf(previous) ??
+            firstControlOf(blocks.find((block) => block.isConnected))
+          )?.focus();
+        }),
+      );
+    };
+  }, [item]);
+}
 
 export function FileList(props: { 'aria-labelledby'?: string; children: ReactNode }) {
   const { user } = useUser();
@@ -39,13 +81,15 @@ export function FileListItem(props: {
 }) {
   const { formatMessage } = useIntl();
   const currentUserId = useContext(CurrentUserIdContext);
+  const item = useRef<HTMLLIElement>(null);
+  useFocusKeptOnRemoval(item);
   const dateAndTime = useDateAndTime();
 
   const { extension, label } = splitFileName(props.name);
   const format = extension?.toUpperCase();
 
   return (
-    <li className="fr-py-3v">
+    <li className="fr-py-3v" ref={item}>
       {props.header && <div className="fr-mb-2v flex items-center gap-2">{props.header}</div>}
 
       <div className="flex items-start justify-between gap-4">
