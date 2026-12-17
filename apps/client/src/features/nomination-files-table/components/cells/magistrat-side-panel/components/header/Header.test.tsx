@@ -37,7 +37,8 @@ function renderHeader(options: {
   isSg?: boolean;
   myReport?: FoundNominationFileMembersReportDto['report'];
   nominationFile: SessionNominationFile;
-  priorFollowUps?: FoundPriorFollowUpsDto['followUps'];
+  /** `fetched` leaves the follow-ups to the API, mocked by the test */
+  priorFollowUps?: FoundPriorFollowUpsDto['followUps'] | 'fetched';
 }) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
@@ -58,10 +59,12 @@ function renderHeader(options: {
     reportKeys.myReport({ nominationFileId: options.nominationFile.id }),
     options.myReport ?? null,
   );
-  client.setQueryData(
-    observationKeys.priorFollowUps({ nominationFileId: options.nominationFile.id, sessionId: SESSION_ID }),
-    options.priorFollowUps ?? [],
-  );
+  if (options.priorFollowUps !== 'fetched') {
+    client.setQueryData(
+      observationKeys.priorFollowUps({ nominationFileId: options.nominationFile.id, sessionId: SESSION_ID }),
+      options.priorFollowUps ?? [],
+    );
+  }
 
   return render(
     <MemoryRouter
@@ -399,6 +402,8 @@ describe('Header missing second reporter', () => {
 });
 
 describe('Header prior follow-ups', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('shows the follow-ups given to the latest observations of the magistrat, in the served order', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile(),
@@ -442,6 +447,21 @@ describe('Header prior follow-ups', () => {
     });
 
     expect(screen.getByRole('heading')).toHaveAccessibleName('Camille DURANDVers LOLFI');
+  });
+
+  it('tells a failed loading apart from no follow-up, and loads them again on demand', async () => {
+    vi.spyOn($api.observations, 'findPriorFollowUps')
+      .mockRejectedValueOnce(new Error('Bad Gateway'))
+      .mockResolvedValueOnce({ data: { followUps: [{ comments: [], value: 'ALERT' }] } } as never);
+    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: 'fetched' });
+
+    expect(
+      await screen.findByText("La suite donnée à ses dernières observations n'a pas pu être chargée."),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    const followUps = await screen.findByRole('list', { name: 'Suite donnée à ses dernières observations' });
+    expect(within(followUps).getByText('Signalement')).toBeVisible();
   });
 
   it('shows nothing when the latest observations got no follow-up', () => {
