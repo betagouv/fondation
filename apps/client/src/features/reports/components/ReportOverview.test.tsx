@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
@@ -62,6 +62,7 @@ const NOMINATION_FILE = {
 };
 
 const SAVE_DELAY_MS = 2_000;
+const NOT_SAVED = "Le rapport sur DURAND Camille n'a pas pu être enregistré";
 
 async function renderReport() {
   vi.spyOn($api.reports, 'detailReport').mockResolvedValue({ data: REPORT } as never);
@@ -84,7 +85,7 @@ async function renderReport() {
             <MemoryRouter initialEntries={['/rapport']}>
               <Routes>
                 <Route element={<ReportOverview id="report-1" />} path="/rapport" />
-                <Route element={<p>Session</p>} path="*" />
+                <Route element={<Link to="/rapport">Revenir au rapport</Link>} path="*" />
               </Routes>
             </MemoryRouter>
           </ArchivedSessionProvider>
@@ -100,6 +101,10 @@ async function renderReport() {
     changeStatus: async (label: string) => {
       await user.selectOptions(screen.getByRole('combobox', { name: 'Statut du rapport' }), label);
       await act(() => vi.advanceTimersByTimeAsync(100));
+    },
+    comeBack: async () => {
+      await user.click(screen.getByRole('link', { name: 'Revenir au rapport' }));
+      return screen.findByRole('textbox', { name: 'Rapport' });
     },
     editor,
     leaveWhileWriting: async (text: string) => {
@@ -124,6 +129,46 @@ describe('ReportOverview', () => {
     vi.restoreAllMocks();
   });
 
+  it('tells the text is saved once the API took it, though the report read again lags behind', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockResolvedValue({} as never);
+    const { write } = await renderReport();
+
+    await write(' favorable');
+
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
+  });
+
+  it('tells under the text and in a message that it is not saved, and sends it again on demand', async () => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+
+    updateReport.mockClear().mockResolvedValue({} as never);
+    await userEvent.click(notifications.getByRole('button', { name: 'Réessayer' }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    expect(updateReport).toHaveBeenCalledExactlyOnceWith({
+      body: { comment: expect.stringContaining('favorable') },
+      path: { reportId: 'report-1' },
+    });
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
+  });
+
+  it('still tells the text is not saved when coming back to the report', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { comeBack, leaveWhileWriting } = await renderReport();
+
+    await leaveWhileWriting(' favorable');
+    await comeBack();
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+  });
+
   it('announces that the text could not be saved, once its retries are over', async () => {
     const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
     const { notifications, write } = await renderReport();
@@ -131,7 +176,7 @@ describe('ReportOverview', () => {
     await write(' favorable');
 
     expect(updateReport).toHaveBeenCalledTimes(4);
-    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
     expect(
       notifications.getByText(
         'Le service est momentanément indisponible. Réessayez et prévenez le support si cela persiste (code 504).',
@@ -147,12 +192,12 @@ describe('ReportOverview', () => {
     await write(' sans réserve');
 
     expect(updateReport).toHaveBeenCalledTimes(8);
-    expect(notifications.getAllByText("Le rapport n'a pas pu être enregistré")).toHaveLength(1);
+    expect(notifications.getAllByText(NOT_SAVED)).toHaveLength(1);
 
     updateReport.mockResolvedValue({} as never);
     await write(' ni condition');
 
-    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
   it('keeps the text typed when the report cannot be loaded again either', async () => {
@@ -162,7 +207,7 @@ describe('ReportOverview', () => {
 
     await write(' favorable');
 
-    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
     expect(editor).toBeInTheDocument();
     expect(editor).toHaveTextContent('favorable');
   });
@@ -175,7 +220,7 @@ describe('ReportOverview', () => {
 
     expect(editor).not.toBeInTheDocument();
     expect(updateReport).toHaveBeenCalledTimes(4);
-    expect(notifications.getByText("Le rapport n'a pas pu être enregistré")).toBeInTheDocument();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
   });
 
   it('stays quiet about a save that failed after a later one went through', async () => {
@@ -191,7 +236,7 @@ describe('ReportOverview', () => {
     await act(() => vi.advanceTimersByTimeAsync(100));
 
     expect(updateReport).toHaveBeenCalledTimes(5);
-    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
   it('leaves a closed session to the handler every request shares', async () => {
@@ -201,7 +246,7 @@ describe('ReportOverview', () => {
     await write(' favorable');
 
     expect(updateReport).toHaveBeenCalled();
-    expect(notifications.queryByText("Le rapport n'a pas pu être enregistré")).not.toBeInTheDocument();
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
   it('announces that the status could not be changed', async () => {

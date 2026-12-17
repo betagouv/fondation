@@ -1,7 +1,7 @@
 import { EditorContent, EditorContext, useEditor, type EditorContextValue } from '@tiptap/react';
 import clsx from 'clsx';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useBeforeUnloadOrUnmount } from '@/shared/hooks/useBeforeUnload';
@@ -14,6 +14,7 @@ import { withoutUnreachableImages } from './extensions/pasted-images';
 import { useTipTapExtensions } from './extensions/useTipTapExtensions';
 import { MenuBar } from './MenuBar';
 import { isSameContent } from './same-content';
+import { type SaveStatus, SaveStatusNotice } from './SaveStatusNotice';
 import { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';
 
 type TipTapEditorProps = {
@@ -22,7 +23,10 @@ type TipTapEditorProps = {
   autosave?: boolean;
   features?: EditorFeatures;
   onChange?: (value: string) => void;
+  onRetry?: () => void;
   readOnly?: boolean;
+  /** the state of the last save the caller sent; without it, the text is told saved once `value` caught up with the screen */
+  saveStatus?: SaveStatus;
   /** what the toolbar shows at its right end, such as a way to the preview */
   toolbarEnd?: ReactNode;
   /** a constant: a new object at each render would rebuild the editor */
@@ -36,7 +40,9 @@ export const TipTapEditor = ({
   autosave = true,
   features = 'text',
   onChange,
+  onRetry,
   readOnly,
+  saveStatus,
   toolbarEnd,
   uploadFailures = SCREENSHOT_FAILURES,
   uploadFiles,
@@ -69,17 +75,26 @@ export const TipTapEditor = ({
   );
   const extensions = useTipTapExtensions({ features, uploadFiles: uploadFilesOrTell });
 
-  const onChangeDebounced = useDebouncedCallback((next: string) => onChange?.(next), autosave ? 2_000 : 0);
+  const [isWaiting, setIsWaiting] = useState(false);
+  const onChangeDebounced = useDebouncedCallback(
+    (next: string) => {
+      setIsWaiting(false);
+      onChange?.(next);
+    },
+    autosave ? 2_000 : 0,
+  );
   const [html, setHtml] = useState<string>(value ?? '');
   const onUpdate = useCallback(
     (value: string) => {
       setHtml(value);
+      setIsWaiting(true);
       onChangeDebounced(value);
     },
     [setHtml, onChangeDebounced],
   );
 
   const isDirty = useMemo(() => autosave && !isSameContent(value ?? '', html), [autosave, value, html]);
+  const shownStatus: SaveStatus = isWaiting ? 'saving' : (saveStatus ?? (isDirty ? 'saving' : 'saved'));
 
   const editor = useEditor({
     content: value,
@@ -131,24 +146,7 @@ export const TipTapEditor = ({
       >
         {!readOnly && <MenuBar end={toolbarEnd} features={features} />}
         <EditorContent editor={editor} />
-        {!readOnly && autosave && (
-          <div
-            aria-live="polite"
-            className={clsx(
-              "fr-p-2v flex items-center text-xs before:mr-1 before:size-4! before:content-['']",
-              {
-                'ri-loop-left-line': isDirty,
-                'fr-icon-success-line': !isDirty,
-              },
-            )}
-          >
-            {isDirty ? (
-              <FormattedMessage defaultMessage="Enregistrement…" />
-            ) : (
-              <FormattedMessage defaultMessage="Enregistré" />
-            )}
-          </div>
-        )}
+        {!readOnly && autosave && <SaveStatusNotice onRetry={onRetry} status={shownStatus} />}
       </div>
     </EditorContext.Provider>
   );

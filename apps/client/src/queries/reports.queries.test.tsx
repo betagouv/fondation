@@ -24,15 +24,13 @@ describe('useUpdateReportMutation', () => {
           queryFn: listMemberSessions,
           queryKey: memberKeys.listMemberGdsSessions({ userId: 'member' }),
         }),
-        update: useUpdateReportMutation(),
+        update: useUpdateReportMutation('report'),
       }),
       { wrapper: (props) => <QueryClientProvider client={client}>{props.children}</QueryClientProvider> },
     );
     await waitFor(() => expect(result.current.sessions.isSuccess).toBe(true));
 
-    await act(() =>
-      result.current.update.mutateAsync({ data: { status: 'IN_PROGRESS' }, reportId: 'report' }),
-    );
+    await act(() => result.current.update.mutateAsync({ status: 'IN_PROGRESS' }));
 
     await waitFor(() => expect(listMemberSessions).toHaveBeenCalledTimes(2));
   });

@@ -2,12 +2,19 @@ import { useIntl } from 'react-intl';
 
 import { reportHtmlIds } from '@/features/reports/constants/html-ids.constants';
 import { DetailsCard } from '@/shared/ui/details';
-import { TipTapEditor, type FilesUploader, type UploadFailures } from '@/shared/ui/tip-tap-editor';
+import {
+  TipTapEditor,
+  type FilesUploader,
+  type SaveStatus,
+  type UploadFailures,
+} from '@/shared/ui/tip-tap-editor';
 
 export function ReportCommentCard(props: {
   comment: string | null;
   isReadOnly?: boolean;
+  onRetry: () => void;
   onUpdate: (comment: string) => void;
+  saveStatus: SaveStatus;
   uploadFailures?: UploadFailures;
   uploadFiles?: FilesUploader;
 }) {
@@ -23,7 +30,9 @@ export function ReportCommentCard(props: {
         <TipTapEditor
           ariaLabelledby={reportHtmlIds.overview.comment}
           onChange={props.onUpdate}
+          onRetry={props.onRetry}
           readOnly={props.isReadOnly}
+          saveStatus={props.saveStatus}
           uploadFailures={props.uploadFailures}
           uploadFiles={props.uploadFiles}
           value={props.comment ?? undefined}

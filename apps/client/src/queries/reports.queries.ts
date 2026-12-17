@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type MutationState,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
@@ -60,20 +66,31 @@ export const useReportQuery = (reportId: string) =>
     },
   });
 
-export function useUpdateReportMutation() {
+export type ReportChanges = { comment?: string; status?: ReportStatusEnum };
+
+const reportMutationKeys = {
+  update: (props: { reportId: string }) => ['updateReport', props.reportId],
+};
+
+/** the last text sent: a mutation outlives the page, so the editor finds its state again on coming back */
+export function useLastReportCommentSave(reportId: string) {
+  return useMutationState({
+    filters: { mutationKey: reportMutationKeys.update({ reportId }) },
+    select: (mutation) => mutation.state as MutationState<void, Error, ReportChanges>,
+  }).findLast((save) => save.variables?.comment !== undefined);
+}
+
+export function useUpdateReportMutation(reportId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     retry: 3,
+    mutationKey: reportMutationKeys.update({ reportId }),
 
-    mutationFn: async (props: {
-      reportId: string;
-      data: { comment?: string; status?: ReportStatusEnum };
-    }): Promise<void> => {
-      const { reportId, data: body } = props;
+    mutationFn: async (body: ReportChanges): Promise<void> => {
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 
-    onSettled: (_data, _error, { reportId }) =>
+    onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: reportKeys.reportById({ reportId }) }),
         queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),

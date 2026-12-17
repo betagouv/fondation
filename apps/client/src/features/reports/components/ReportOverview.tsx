@@ -51,7 +51,10 @@ export function ReportOverview({ id }: { id: string }) {
   const sessionQuery = useDetailedNominationSessionQuery({ sessionId: retrievedReport?.sessionId });
   const { mutate: attachReportFiles } = useAttachReportFilesMutation();
   const { mutate: detachReportAttachment } = useDetachReportAttachmentMutation();
-  const { updateComment, updateStatus } = useReportUpdate(id);
+  const { commentSaveStatus, retryComment, updateComment, updateStatus } = useReportUpdate({
+    magistratName: nominationFileQuery.data?.content.nomMagistrat,
+    reportId: id,
+  });
   const notifyFailure = useAttachmentFailureToast(ATTACHMENT_FAILURES);
 
   if (isPending || (retrievedReport && (nominationFileQuery.isPending || sessionQuery.isPending))) {
@@ -174,8 +177,10 @@ export function ReportOverview({ id }: { id: string }) {
         <ReportEditor
           comment={retrievedReport.comment}
           isReadOnly={isReadOnly}
+          onRetry={retryComment}
           onUpdate={updateComment}
           reportId={id}
+          saveStatus={commentSaveStatus}
         />
         <ReportAttachmentsCard isReadOnly={isReadOnly} onFilesAttached={onFilesAttached}>
           {retrievedReport.attachments.length > 0 && (
