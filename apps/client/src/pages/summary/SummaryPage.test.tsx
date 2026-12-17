@@ -33,8 +33,8 @@ const PATH = ROUTE_PATHS.SUMMARY.replace(':sessionId', 'session-1').replace(':fi
 const SAVE_DELAY_MS = 2_000;
 const NOT_SAVED = "La synthèse sur Camille DURAND n'a pas pu être enregistrée";
 
-async function renderSummary() {
-  vi.spyOn($api.summaries, 'detailSummary').mockResolvedValue({ data: SUMMARY } as never);
+async function renderSummary(summary = SUMMARY) {
+  vi.spyOn($api.summaries, 'detailSummary').mockResolvedValue({ data: summary } as never);
   vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({ data: null } as never);
 
   const client = new QueryClient({
@@ -170,5 +170,14 @@ describe('SummaryPage', () => {
       path: { nominationFileId: 'file-1', sessionId: 'session-1' },
     });
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
+  });
+
+  it('tells a summary not saved without naming a magistrat it does not know', async () => {
+    vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(500));
+    const { notifications, write } = await renderSummary({ ...SUMMARY, name: null });
+
+    await write('Parcours solide');
+
+    expect(notifications.getByText("La synthèse n'a pas pu être enregistrée")).toBeInTheDocument();
   });
 });

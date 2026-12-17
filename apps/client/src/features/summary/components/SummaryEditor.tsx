@@ -23,10 +23,12 @@ export function SummaryEditor() {
   const { formatMessage } = useIntl();
   const { mutateAsync: writeSummary } = useWriteSummaryMutation({ nominationFileId, sessionId });
   const content = useAutosave({
-    failureTitle: formatMessage(
-      { defaultMessage: "La synthèse sur {name} n'a pas pu être enregistrée" },
-      { name: summary.name },
-    ),
+    failureTitle: summary.name
+      ? formatMessage(
+          { defaultMessage: "La synthèse sur {name} n'a pas pu être enregistrée" },
+          { name: summary.name },
+        )
+      : formatMessage({ defaultMessage: "La synthèse n'a pas pu être enregistrée" }),
     mutateAsync: writeSummary,
     mutationKey: summaryMutationKeys.write({ nominationFileId }),
     reasons: SUMMARY_REFUSALS,
