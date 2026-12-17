@@ -429,6 +429,37 @@ describe('ReportOverview', () => {
     expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
+  it('closes the message of a failure once a later text leaves, so that it cannot send the earlier one after it', async () => {
+    const later = Promise.withResolvers<never>();
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { notifications, write } = await renderReport();
+    await write(' favorable');
+    expect(notifications.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+
+    updateReport.mockReturnValue(later.promise);
+    await write(' sans réserve');
+
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
+    expect(updateReport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body: { comment: expect.stringContaining('sans réserve') } }),
+    );
+  });
+
+  it('tells nothing of an earlier text that fails once a later one has left', async () => {
+    const earlier = Promise.withResolvers<never>();
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockReturnValueOnce(earlier.promise);
+    const { notifications, write } = await renderReport();
+    await write(' favorable');
+
+    updateReport.mockReturnValue(new Promise<never>(() => undefined));
+    await write(' sans réserve');
+    earlier.reject(failureWith(400));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
+    expect(screen.getByText('Enregistrement…')).toBeInTheDocument();
+  });
+
   it('leaves a closed session to the handler every request shares', async () => {
     const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(401));
     const { notifications, write } = await renderReport();
