@@ -1,13 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 
 import { FileList, FileListItem } from './FileList';
 
-function Block(props: { names: string[] }) {
+function Block(props: { disabled?: boolean; names: string[]; onDelete?: () => void }) {
   return (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr" timeZone="Europe/Paris">
       <QueryClientProvider client={new QueryClient()}>
@@ -19,9 +19,10 @@ function Block(props: { names: string[] }) {
                 <FileListItem
                   addedAt="2026-12-01T09:00:00.000Z"
                   addedBy={null}
+                  disabled={props.disabled}
                   key={name}
                   name={name}
-                  onDelete={() => {}}
+                  onDelete={props.onDelete ?? (() => {})}
                   onDownload={() => {}}
                   onOpen={() => {}}
                 />
@@ -104,5 +105,25 @@ describe('FileList', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByRole('button', { name: 'Ajouter une pièce jointe' })).toHaveFocus();
     confirmation.remove();
+  });
+
+  it('keeps a file waiting for an action reachable by the keyboard without acting', () => {
+    const onDelete = vi.fn();
+    render(<Block disabled names={['a.pdf']} onDelete={onDelete} />);
+
+    trash('a.pdf').click();
+
+    expect(trash('a.pdf')).toBeEnabled();
+    expect(trash('a.pdf')).toHaveAttribute('aria-disabled', 'true');
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('brings the focus of a removed file to the next one while its buttons wait for the removal', async () => {
+    const view = render(<Block disabled names={['a.pdf', 'b.pdf']} />);
+    trash('a.pdf').focus();
+
+    view.rerender(<Block disabled names={['b.pdf']} />);
+
+    await waitFor(() => expect(opener('b.pdf')).toHaveFocus());
   });
 });

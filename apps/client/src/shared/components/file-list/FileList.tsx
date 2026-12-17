@@ -3,6 +3,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, typ
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { FOCUSABLE_SELECTOR } from '@/shared/ui/focusable';
 import { onceModalsClosed } from '@/shared/ui/modal';
 import { formatFileSize, splitFileName } from '@/utils/file.utils';
 import { whoWrote } from '@/utils/user.utils';
@@ -10,8 +11,7 @@ import { useUser } from '@queries/auth.queries';
 
 const CurrentUserIdContext = createContext<string | undefined>(undefined);
 
-const FOCUSABLE =
-  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+const DISABLED_LOOK = 'aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey)';
 
 /**
  * the focus would fall to the top of the page with the file removed: it goes to the next file, else to the previous
@@ -39,7 +39,7 @@ function useFocusKeptOnRemoval(item: RefObject<HTMLLIElement | null>) {
             !!document.activeElement?.closest('dialog:not([open])');
           if (!heldFocus && !lost) return;
           const firstControlOf = (element: Element | null | undefined) =>
-            element?.isConnected ? element.querySelector<HTMLElement>(FOCUSABLE) : null;
+            element?.isConnected ? element.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) : null;
           (
             firstControlOf(next) ??
             firstControlOf(previous) ??
@@ -83,6 +83,11 @@ export function FileListItem(props: {
   const currentUserId = useContext(CurrentUserIdContext);
   const item = useRef<HTMLLIElement>(null);
   useFocusKeptOnRemoval(item);
+  const unlessDisabled = (action: () => void) => () => {
+    if (!props.disabled) action();
+  };
+  // aria-disabled rather than disabled because a disabled button drops the focus to the top of the page
+  const disabled = props.disabled ? ({ 'aria-disabled': true } as const) : undefined;
   const dateAndTime = useDateAndTime();
 
   const { extension, label } = splitFileName(props.name);
@@ -100,9 +105,9 @@ export function FileListItem(props: {
             style={{ transform: 'translateY(1px)' }}
           />
           <button
-            className="-mx-1 -my-0.5 truncate border-0 bg-transparent px-1 py-0.5 text-left text-(--text-action-high-blue-france) underline underline-offset-2 hover:bg-(--background-default-grey-hover) disabled:opacity-50"
-            disabled={props.disabled}
-            onClick={props.onOpen}
+            {...disabled}
+            className="-mx-1 -my-0.5 truncate border-0 bg-transparent px-1 py-0.5 text-left text-(--text-action-high-blue-france) underline underline-offset-2 hover:bg-(--background-default-grey-hover) aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            onClick={unlessDisabled(props.onOpen)}
             title={formatMessage(
               { defaultMessage: 'Ouvrir {name} dans un nouvel onglet' },
               { name: props.name },
@@ -136,18 +141,20 @@ export function FileListItem(props: {
 
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            disabled={props.disabled}
+            className={DISABLED_LOOK}
             iconId="fr-icon-download-line"
-            onClick={props.onDownload}
+            nativeButtonProps={disabled}
+            onClick={unlessDisabled(props.onDownload)}
             priority="tertiary no outline"
             size="small"
             title={formatMessage({ defaultMessage: 'Télécharger {name}' }, { name: props.name })}
           />
           {props.onRename && (
             <Button
-              disabled={props.disabled}
+              className={DISABLED_LOOK}
               iconId="fr-icon-edit-line"
-              onClick={props.onRename}
+              nativeButtonProps={disabled}
+              onClick={unlessDisabled(props.onRename)}
               priority="tertiary no outline"
               size="small"
               title={formatMessage({ defaultMessage: 'Renommer {name}' }, { name: props.name })}
@@ -155,9 +162,10 @@ export function FileListItem(props: {
           )}
           {props.onDelete && (
             <Button
-              disabled={props.disabled}
+              className={DISABLED_LOOK}
               iconId="fr-icon-delete-bin-line"
-              onClick={props.onDelete}
+              nativeButtonProps={disabled}
+              onClick={unlessDisabled(props.onDelete)}
               priority="tertiary no outline"
               size="small"
               title={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: props.name })}
