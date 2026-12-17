@@ -21,10 +21,16 @@ describe('sanitizeEditedHtml', () => {
     ).toBe('<p><strong>Ada</strong></p>');
   });
 
-  it('unwraps the tags the editor does not write, down to their text', () => {
+  it('keeps the address of a link only when it is a web address', () => {
     expect(
-      sanitizeEditedHtml(`<p><img src=x onerror=alert(1)><a href="javascript:alert(1)">Ada</a></p>`),
-    ).toBe('<p>Ada</p>');
+      sanitizeEditedHtml(
+        `<p><a href="http://lolfi.test/portail/" target="_blank">portail</a> <a href="javascript:alert(1)">Ada</a></p>`,
+      ),
+    ).toBe('<p><a href="http://lolfi.test/portail/">portail</a> <a>Ada</a></p>');
+  });
+
+  it('unwraps the tags the editor does not write down to their text', () => {
+    expect(sanitizeEditedHtml(`<p><img src=x onerror=alert(1)>Ada</p>`)).toBe('<p>Ada</p>');
     expect(sanitizeEditedHtml(`<svg><p>Ada</p></svg><math><mi>x</mi></math>`)).toBe('<p>Ada</p>x');
   });
 

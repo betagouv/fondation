@@ -104,6 +104,13 @@ describe('callForApplicationsDocumentHtml', () => {
       );
     });
 
+    it('links the portail magistrature', () => {
+      expect($('.content a').attr('href')).toBe(
+        'http://lolfi.dsj.intranet.justice.gouv.fr/portail-magistrature/',
+      );
+      expect($('.content a').text()).toBe('portail magistrature');
+    });
+
     it('prints the deadline at midnight and the signature of the president', () => {
       expect(linesOf($('.content > h2').html())).toEqual(['15 janvier 2027', 'Minuit']);
       expect($('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);

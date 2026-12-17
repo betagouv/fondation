@@ -38,6 +38,10 @@ export function commonDocumentCss(): string {
       font-size: 16px;
     }
 
+    a {
+      color: inherit;
+    }
+
     header {
       text-align: center;
       svg {
