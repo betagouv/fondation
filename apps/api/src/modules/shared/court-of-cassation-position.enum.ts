@@ -9,6 +9,16 @@ export const COURT_OF_CASSATION_POSITIONS = [
 ] as const;
 export type CourtOfCassationPosition = (typeof COURT_OF_CASSATION_POSITIONS)[number];
 
+/** the holders of a position as the tabs of the veille des postes name them: the first president is alone */
+export const COURT_OF_CASSATION_POSITION_HOLDERS: Record<CourtOfCassationPosition, string> = {
+  AUDITOR_FIRST_GRADE: 'Auditeurs 1er grade',
+  AUDITOR_SECOND_GRADE: 'Auditeurs 2e grade',
+  CHAMBER_PRESIDENT: 'Présidents de chambre',
+  COUNSELLOR: 'Conseillers',
+  FIRST_PRESIDENT: 'Premier président',
+  REFERENDARY_COUNSELLOR: 'Conseillers référendaires',
+};
+
 /** the title of a holder of each position: the masculine one also names the position */
 export const COURT_OF_CASSATION_POSITION_TITLES: Record<
   CourtOfCassationPosition,

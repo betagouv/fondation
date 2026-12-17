@@ -167,6 +167,14 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
       {props.withCall && (
         <ApplicationSection title={<FormattedMessage defaultMessage="Appel à candidatures" />}>
           <ApplicationCall call={data.call} />
+          {data.targetPosition && (
+            <p className="fr-mb-0 leading-6">
+              <span className="font-bold">
+                <FormattedMessage defaultMessage="Poste visé" /> :
+              </span>{' '}
+              {data.targetPosition.label}
+            </p>
+          )}
         </ApplicationSection>
       )}
 
@@ -319,36 +327,22 @@ function ApplicationHeading(props: { badges?: ReactNode; children?: ReactNode; t
 }
 
 function ApplicationDates(props: { application: FoundApplicationDto }) {
+  const { formatList, formatMessage } = useIntl();
   const { closedOn, modifiedOn, submittedOn, withdrawnOn } = props.application;
+  const events = [
+    formatMessage({ defaultMessage: 'Déposée le {date}' }, { date: formatDateOnly(submittedOn) }),
+    modifiedOn &&
+      formatMessage({ defaultMessage: 'modifiée le {date}' }, { date: formatDateOnly(modifiedOn) }),
+    withdrawnOn &&
+      formatMessage({ defaultMessage: 'retirée le {date}' }, { date: formatDateOnly(withdrawnOn) }),
+    closedOn &&
+      formatMessage(
+        { defaultMessage: 'close le {date} par la nomination du magistrat' },
+        { date: formatDateOnly(closedOn) },
+      ),
+  ].filter((event) => typeof event === 'string');
 
-  return (
-    <p className="fr-mb-0 flex flex-col">
-      <span>
-        <FormattedMessage defaultMessage="Déposée le {date}" values={{ date: formatDateOnly(submittedOn) }} />
-      </span>
-      {modifiedOn && (
-        <span>
-          <FormattedMessage
-            defaultMessage="Modifiée le {date}"
-            values={{ date: formatDateOnly(modifiedOn) }}
-          />
-        </span>
-      )}
-      {withdrawnOn && (
-        <span>
-          <FormattedMessage
-            defaultMessage="Retirée le {date}"
-            values={{ date: formatDateOnly(withdrawnOn) }}
-          />
-        </span>
-      )}
-      {closedOn && (
-        <span>
-          <FormattedMessage defaultMessage="Close le {date}" values={{ date: formatDateOnly(closedOn) }} />
-        </span>
-      )}
-    </p>
-  );
+  return <p className="fr-mb-0">{formatList(events, { type: 'conjunction' })}</p>;
 }
 
 function ApplicationSection(props: { children: ReactNode; title: ReactNode }) {

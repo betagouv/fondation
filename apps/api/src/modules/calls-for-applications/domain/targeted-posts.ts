@@ -10,7 +10,12 @@ import {
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
-import { sortedTargetPositions, type TargetPosition, targetPositionLabelOf } from './target-position';
+import {
+  preciseTargetPositionLabelOf,
+  sortedTargetPositions,
+  type TargetPosition,
+  targetPositionLabelOf,
+} from './target-position';
 
 export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
 
@@ -77,12 +82,10 @@ function headPostOf(head: { function: { label: string }; id: string; label: stri
   return { id: head.id, label: `${head.function.label} – ${head.label}` };
 }
 
-/** a post of the Cour de cassation with its precision: two profiled posts of a position differ only by it */
 function positionPostOf(
   line: Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'>,
 ) {
-  const label = targetPositionLabelOf(line);
-  return { id: line.id, label: line.precision ? `${label} – ${line.precision}` : label };
+  return { id: line.id, label: preciseTargetPositionLabelOf(line) };
 }
 
 export const CALL_POST_GROUPS = ['ALL', ...HEAD_FUNCTIONS] as const;

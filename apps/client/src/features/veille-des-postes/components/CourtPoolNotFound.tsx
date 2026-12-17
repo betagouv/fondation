@@ -8,13 +8,13 @@ export function CourtPoolNotFound(props: { veilleTab: string }) {
   return (
     <ErrorPageLayout>
       <h1>
-        <FormattedMessage defaultMessage="Juridiction introuvable" />
+        <FormattedMessage defaultMessage="Poste introuvable" />
       </h1>
       <p className={cx('fr-text--sm', 'fr-mb-6v')}>
         <FormattedMessage defaultMessage="Erreur 404" />
       </p>
       <p className={cx('fr-text--lead', 'fr-mb-6v')}>
-        <FormattedMessage defaultMessage="La juridiction dont vous cherchez les candidatures en cours n'existe pas ou n'est plus suivie par la veille des postes." />
+        <FormattedMessage defaultMessage="Le poste dont vous cherchez les candidatures en cours n'existe pas ou n'est plus suivi par la veille des postes." />
       </p>
       <Button linkProps={{ to: props.veilleTab }}>
         <FormattedMessage defaultMessage="Veille des postes" />

@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { test } from '../fixtures.ts';
+import { targetPost, test } from '../fixtures.ts';
 import type { DeclarePositionVacancyDto } from '../generated/api/types.ts';
 import type { TestStepsAdmin } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
@@ -1098,12 +1098,11 @@ test.describe('Veille des postes E2E', () => {
     });
     expect({
       applicationCount: data.applicationCount,
-      court: data.court,
       items: data.items,
+      post: data.post,
       totalCount: data.totalCount,
     }).toEqual({
       applicationCount: 2,
-      court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       items: [
         {
           call: callOf(generalCallId, 'Appel à candidatures général'),
@@ -1122,6 +1121,7 @@ test.describe('Veille des postes E2E', () => {
           submittedOn: { day: 3, month: 12, year: 2026 },
         },
       ],
+      post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       totalCount: 2,
     });
   });
@@ -1276,6 +1276,196 @@ test.describe('Veille des postes E2E', () => {
     });
 
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
+  });
+
+  test('should leave an application to a profiled post out of the pool of its position but name the post in the application', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [
+        targetPost('COUNSELLOR'),
+        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+      ],
+      type: 'CCASS',
+    });
+    const targeted = await postsOf(callId);
+    const [counsellor, profiledCounsellor, chamberPresident]: [string, string, string] = [
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+    ];
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    await sendApplication({ ...sent, applicationId: counsellor, target: { id: targeted.get('Conseiller')!.id } });
+    await sendApplication({
+      ...sent,
+      applicationId: profiledCounsellor,
+      target: { id: targeted.get('Conseiller (profilé)')!.id },
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: chamberPresident,
+      target: { id: targeted.get('Président de la chambre sociale')!.id },
+    });
+
+    // other scenarios also apply to the counsellors of the Cour de cassation
+    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'COUNSELLOR' },
+      query: { limit: 200 },
+      throwOnError: true,
+    });
+    const opened = await agent.callsForApplications.findApplication({
+      path: { applicationId: profiledCounsellor, callId },
+      throwOnError: true,
+    });
+
+    expect({
+      ids: data.items.map(({ id }) => id),
+      opened: opened.data.targetPosition,
+      post: data.post,
+    }).toEqual({
+      ids: expect.arrayContaining([counsellor]),
+      opened: { label: 'Conseiller (profilé) – chargé de mission' },
+      post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+    });
+    expect(data.items.map(({ id }) => id)).not.toContain(profiledCounsellor);
+    expect(data.items.map(({ id }) => id)).not.toContain(chamberPresident);
+  });
+
+  test('should count in the tab of a position of the Cour de cassation its applications but not those of its profiled posts', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [
+        targetPost('REFERENDARY_COUNSELLOR'),
+        targetPost('REFERENDARY_COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+      ],
+      type: 'CCASS',
+    });
+    const posts = await postsOf(callId);
+    const target = { id: posts.get('Conseiller référendaire')!.id };
+    const referendaryCounsellors = async () => {
+      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.pools[0]!.applicationCount;
+    };
+    // other scenarios also apply to the referendary counsellors
+    const before = await referendaryCounsellors();
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId }, target };
+    await sendApplication({ ...sent, applicationId: crypto.randomUUID() });
+    const withdrawn = { ...sent, applicationId: crypto.randomUUID() };
+    await sendApplication(withdrawn);
+    await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
+    await sendApplication({
+      ...sent,
+      applicationId: crypto.randomUUID(),
+      target: { id: posts.get('Conseiller référendaire (profilé)')!.id },
+    });
+
+    expect(await referendaryCounsellors()).toBe(before + 1);
+  });
+
+  test('should list in the pool of a chamber the applications of its president only', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPost('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+      ],
+      type: 'CCASS',
+    });
+    const targeted = await postsOf(callId);
+    const [social, criminal]: [string, string] = [crypto.randomUUID(), crypto.randomUUID()];
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    await sendApplication({
+      ...sent,
+      applicationId: social,
+      target: { id: targeted.get('Président de la chambre sociale')!.id },
+    });
+    await sendApplication({
+      ...sent,
+      applicationId: criminal,
+      target: { id: targeted.get('Président de la chambre criminelle')!.id },
+    });
+
+    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'CHAMBER_PRESIDENT' },
+      query: { chamber: 'SOCIAL', limit: 200 },
+      throwOnError: true,
+    });
+
+    expect({ ids: data.items.map(({ id }) => id), post: data.post }).toEqual({
+      ids: expect.arrayContaining([social]),
+      post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+    });
+    expect(data.items.map(({ id }) => id)).not.toContain(criminal);
+  });
+
+  test('should not find one pool for all the chamber presidents', async ({ agent, expect }) => {
+    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+      path: { position: 'CHAMBER_PRESIDENT' },
+    });
+
+    expect(response?.status).toBe(404);
+  });
+
+  test('should count the applications of each chamber in the tab of the chamber presidents', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'THIRD_CIVIL' })],
+      type: 'CCASS',
+    });
+    const target = { id: (await postsOf(callId)).get('Président de la troisième chambre civile')!.id };
+    const chambers = async () => {
+      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      return data.positions
+        .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
+        .pools.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount] as const);
+    };
+    // other scenarios apply to the chamber presidents too: only the difference counts
+    const before = new Map(await chambers());
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target,
+    });
+
+    expect(await chambers()).toEqual(
+      (['FIRST_CIVIL', 'SECOND_CIVIL', 'THIRD_CIVIL', 'COMMERCIAL', 'SOCIAL', 'CRIMINAL'] as const).map((chamber) => [
+        chamber,
+        before.get(chamber)! + (chamber === 'THIRD_CIVIL' ? 1 : 0),
+      ]),
+    );
   });
 
   test('should count the applications of a judicial court in its row', async ({

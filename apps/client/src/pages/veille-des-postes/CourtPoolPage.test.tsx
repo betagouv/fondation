@@ -14,7 +14,11 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
 
-import { CourtOfAppealPoolPage } from './CourtPoolPage';
+import {
+  CourtOfAppealPoolPage,
+  CourtOfCassationChamberPoolPage,
+  CourtOfCassationPoolPage,
+} from './CourtPoolPage';
 
 class NoopObserver {
   disconnect() {}
@@ -30,6 +34,8 @@ const CALL: FoundApplicationDto['call'] = {
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
 
+const COUNSELLOR = { label: 'Conseiller' };
+
 const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   call: CALL,
   id: 'application-1',
@@ -43,13 +49,13 @@ function pool(items: ListedPoolApplicationsDto['items'], applicationCount = item
   return vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockResolvedValue({
     data: {
       applicationCount,
-      court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       currentPageIndex: 1,
       items,
       magistratStatuses: [
         { count: 2, magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' } },
         { count: 1, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
       ],
+      post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       totalCount: items.length,
     } satisfies ListedPoolApplicationsDto,
   } as never);
@@ -78,20 +84,31 @@ function CallPage() {
   );
 }
 
-function renderPage(searchParams = '') {
+function renderPage(
+  searchParams = '',
+  entry = '/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
+  otherPool?: string,
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory searchParams={searchParams}>
-          <MemoryRouter
-            initialEntries={['/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier']}
-          >
+          <MemoryRouter initialEntries={[entry]}>
+            {otherPool && <Link to={otherPool}>Autre vivier</Link>}
             <ErrorBoundary>
               <Routes>
                 <Route
                   element={<CourtOfAppealPoolPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                />
+                <Route
+                  element={<CourtOfCassationPoolPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
+                />
+                <Route
+                  element={<CourtOfCassationChamberPoolPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
                 />
                 <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
               </Routes>
@@ -146,6 +163,114 @@ describe('CourtPoolPage', () => {
       'Voir la candidature de GAUTHIER Isabelle (ép. ROBERT), Appel à candidatures spécifique publié le 27/11/2026',
     ]);
     expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
+  });
+
+  it('lists the pool of a position of the Cour de cassation', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 1,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Candidatures en cours - Conseillers de la Cour de cassation(1)',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers',
+    );
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { position: 'COUNSELLOR' },
+        query: expect.objectContaining({ chamber: undefined }),
+      }),
+    );
+  });
+
+  it('lists the pool of a chamber of the Cour de cassation', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 1,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    renderPage(
+      '',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Candidatures en cours - Président de la chambre sociale de la Cour de cassation(1)',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
+    );
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { position: 'CHAMBER_PRESIDENT' },
+        query: expect.objectContaining({ chamber: 'SOCIAL' }),
+      }),
+    );
+  });
+
+  it('names in the panel the post an application of the Cour de cassation targets', async () => {
+    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 1,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
+      data: { ...application(), targetPosition: COUNSELLOR },
+    } as never);
+    renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
+
+    await userEvent.click(await screen.findByRole('button', { name: /GAUTHIER Isabelle/ }));
+
+    const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+    expect(within(panel).getByRole('region', { name: 'Appel à candidatures' })).toHaveTextContent(
+      `Poste visé : ${COUNSELLOR.label}`,
+    );
+  });
+
+  it('says an unknown position of the Cour de cassation has no pool', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+    renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/greffiers/vivier');
+
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('says an unknown chamber of the Cour de cassation has no pool', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+    renderPage(
+      '',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-du-conseil/vivier',
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
   });
 
   it('asks the pool under the filters and the search of the address, unknown values left out', async () => {
@@ -238,11 +363,11 @@ describe('CourtPoolPage', () => {
         ({
           data: {
             applicationCount: 2,
-            court: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
             currentPageIndex: options.query?.page ?? 1,
             items: options.query?.page === 2 ? [martin] : [GAUTHIER],
             magistratStatuses: [],
             nextPageIndex: options.query?.page === 2 ? undefined : 2,
+            post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
             totalCount: 2,
           } satisfies ListedPoolApplicationsDto,
         }) as never,
@@ -320,13 +445,44 @@ describe('CourtPoolPage', () => {
     expect(screen.queryByText('Erreur')).not.toBeInTheDocument();
   });
 
+  it('never shows the pool of a chamber while another loads or fails', async () => {
+    let failOtherPool: () => void = () => {};
+    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications')
+      .mockResolvedValueOnce({
+        data: {
+          applicationCount: 1,
+          currentPageIndex: 1,
+          items: [GAUTHIER],
+          magistratStatuses: [],
+          post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+          totalCount: 1,
+        } satisfies ListedPoolApplicationsDto,
+      } as never)
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            failOtherPool = resolve;
+          }).then(() => httpAssert(new Response(null, { status: 404 }))) as never,
+      );
+    const chamberPool = '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre';
+    renderPage('', `${chamberPool}/chambre-sociale/vivier`, `${chamberPool}/chambre-criminelle/vivier`);
+    await screen.findByRole('link', { name: GAUTHIER.magistrat.name });
+
+    await userEvent.click(screen.getByRole('link', { name: 'Autre vivier' }));
+
+    expect(await screen.findByText('Chargement...')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: GAUTHIER.magistrat.name })).not.toBeInTheDocument();
+    failOtherPool();
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+  });
+
   it('says the court has no pool', async () => {
     vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockImplementation(
       async () => httpAssert(new Response(null, { status: 404 })) as never,
     );
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Juridiction introuvable' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Veille des postes' })).toHaveAttribute(
       'href',
       ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
@@ -346,8 +502,9 @@ function application(): FoundApplicationDto {
     priorProfession: null,
     relatedMagistrats: [],
     spouse: null,
-    status: { id: 'ACTIVE', label: 'Actif' },
+    status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: GAUTHIER.submittedOn,
+    targetPosition: null,
     withdrawnOn: null,
   };
 }

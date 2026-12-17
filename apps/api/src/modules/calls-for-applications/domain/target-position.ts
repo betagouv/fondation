@@ -69,6 +69,12 @@ export function targetPositionLabelOf(line: Post): string {
   return line.profiled ? `${postTitleOf(line)} (profilé)` : postTitleOf(line);
 }
 
+/** "Conseiller (profilé) – chargé de mission": two profiled posts of a position differ only by their precision */
+export function preciseTargetPositionLabelOf(line: Post & Pick<TargetPosition, 'precision'>): string {
+  const label = targetPositionLabelOf(line);
+  return line.precision ? `${label} – ${line.precision}` : label;
+}
+
 /**
  * the posts the form offers to add in the order of the hierarchy: one per chamber for a chamber president and a profiled
  * post after the one not profiled of a position. Only a profiled post repeats since the others differ by their chamber

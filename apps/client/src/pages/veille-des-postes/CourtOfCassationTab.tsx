@@ -2,9 +2,12 @@ import { useIntl } from 'react-intl';
 import { Navigate, useOutletContext, useParams } from 'react-router';
 
 import { CourtOfCassationHoldersTable } from '@/features/veille-des-postes/components/CourtOfCassationHoldersTable';
+import { CourtOfCassationPoolBanner } from '@/features/veille-des-postes/components/CourtOfCassationPoolBanner';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
+import { areCallsForApplicationsReleased } from '@/utils/release.utils';
 
 import {
+  courtOfCassationPoolPath,
   courtOfCassationPositionOf,
   courtOfCassationPositionPath,
   FIRST_COURT_OF_CASSATION_POSITION,
@@ -24,19 +27,34 @@ export function CourtOfCassationTab() {
       filtersSlot={filtersSlot}
       onSidePanelToggle={onSidePanelToggle}
       position={position}
-      positionTabs={(positions) => (
-        <AttachedLinkTabs ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}>
-          {positions.map(({ count, id, label }) => (
-            <AttachedLinkTab
-              count={count}
-              keepsQuery
-              key={id}
-              label={label}
-              to={courtOfCassationPositionPath(id)}
-            />
-          ))}
-        </AttachedLinkTabs>
-      )}
+      positionHeader={(positions) => {
+        const pools = areCallsForApplicationsReleased()
+          ? positions.find(({ id }) => id === position)?.pools
+          : undefined;
+        return (
+          <AttachedLinkTabs
+            ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}
+            banner={
+              pools && (
+                <CourtOfCassationPoolBanner
+                  poolPathOf={(chamber) => courtOfCassationPoolPath(position, chamber)}
+                  pools={pools}
+                />
+              )
+            }
+          >
+            {positions.map(({ count, id, label }) => (
+              <AttachedLinkTab
+                count={count}
+                keepsQuery
+                key={id}
+                label={label}
+                to={courtOfCassationPositionPath(id)}
+              />
+            ))}
+          </AttachedLinkTabs>
+        );
+      }}
       titleSlot={titleSlot}
     />
   );

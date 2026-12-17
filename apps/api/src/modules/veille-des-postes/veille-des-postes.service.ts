@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
 import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
+import type { CourtOfCassationPoolPost } from '../calls-for-applications/domain/pool';
 import type {
   ListedPoolApplicationsDto,
   PoolQuery,
@@ -97,7 +98,19 @@ export class VeilleDesPostesService {
   listCourtPoolApplications(
     query: PoolQuery & { courtId: string; pagination: Pagination },
   ): Promise<ListedPoolApplicationsDto> {
-    return this.callsForApplications.internalListPoolApplications(query);
+    return this.callsForApplications.internalListPoolApplications({
+      ...query,
+      post: { courtId: query.courtId },
+    });
+  }
+
+  listCourtOfCassationPoolApplications(
+    query: PoolQuery & CourtOfCassationPoolPost & { pagination: Pagination },
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.callsForApplications.internalListPoolApplications({
+      ...query,
+      post: { chamber: query.chamber, position: query.position },
+    });
   }
 
   listCourtOfAppealFirstPresidents(

@@ -49,14 +49,17 @@ export function ApplicationCall(props: { call: FoundApplicationDto['call']; smal
 
   return (
     <span className={clsx('flex flex-col items-start', props.small ? 'gap-1' : 'gap-3 leading-6')}>
-      <Link
-        className={clsx('fr-link', props.small && 'fr-link--sm')}
-        // shown on the pool of a post only: "Retour" on the call comes back to the pool
-        state={BACK_TO_REFERRER}
-        to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: id })}
-      >
-        {label}
-      </Link>
+      {/* the span keeps the link inline: as a flex item it would draw the DSFR underline under its last line only */}
+      <span>
+        <Link
+          className={clsx('fr-link box-decoration-clone', props.small && 'fr-link--sm')}
+          // shown on the pool of a post only: "Retour" on the call comes back to the pool
+          state={BACK_TO_REFERRER}
+          to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: id })}
+        >
+          {label}
+        </Link>
+      </span>
       {publishedOn && (
         <span className={clsx('text-(--text-mention-grey)', props.small && 'text-xs leading-4.5')}>
           {deadline ? (

@@ -1,37 +1,49 @@
 import clsx from 'clsx';
-import { type ReactNode, useLayoutEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useLayoutEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 
 import { useQueryKeepingClick } from './useQueryKeepingClick';
 
-/** tabs set on the top edge of the table they switch, the current one merging into its header */
-export function AttachedLinkTabs(props: { ariaLabel: string; children: ReactNode }) {
-  const [nav, setNav] = useState<HTMLElement | null>(null);
+const MergesIntoBannerContext = createContext(false);
+
+/**
+ * tabs set on the top edge of the table they switch. The current one merges into its header or into the light grey
+ * banner under them that stays with the tabs on scroll
+ */
+export function AttachedLinkTabs(props: { ariaLabel: string; banner?: ReactNode; children: ReactNode }) {
+  const [sticky, setSticky] = useState<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
-    const parent = nav?.parentElement;
-    if (!nav || !parent) return;
+    const parent = sticky?.parentElement;
+    if (!sticky || !parent) return;
 
     const measure = () =>
-      parent.style.setProperty('--fondation-attached-tabs-height', `${nav.getBoundingClientRect().height}px`);
+      parent.style.setProperty(
+        '--fondation-attached-tabs-height',
+        `${sticky.getBoundingClientRect().height}px`,
+      );
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(nav);
+    observer.observe(sticky);
 
     return () => {
       observer.disconnect();
       parent.style.removeProperty('--fondation-attached-tabs-height');
     };
-  }, [nav]);
+  }, [sticky]);
 
   return (
-    <nav
-      aria-label={props.ariaLabel}
+    <div
       className="sticky top-(--fondation-table-header-top) z-3 bg-(--background-default-grey)"
-      ref={setNav}
+      ref={setSticky}
     >
-      <ul className="fr-m-0 fr-p-0 flex min-h-9 w-full list-none gap-1">{props.children}</ul>
-    </nav>
+      <nav aria-label={props.ariaLabel}>
+        <MergesIntoBannerContext value={props.banner !== undefined}>
+          <ul className="fr-m-0 fr-p-0 flex min-h-9 w-full list-none gap-1">{props.children}</ul>
+        </MergesIntoBannerContext>
+      </nav>
+      {props.banner}
+    </div>
   );
 }
 
@@ -44,6 +56,7 @@ export function AttachedLinkTab(props: {
   to: string;
 }) {
   const onClick = useQueryKeepingClick(props);
+  const mergesIntoBanner = useContext(MergesIntoBannerContext);
 
   return (
     <li className="fr-p-0 flex flex-auto">
@@ -52,7 +65,10 @@ export function AttachedLinkTab(props: {
           clsx(
             'fr-px-4v fr-py-2v flex w-full items-center justify-center gap-2 bg-none! text-sm leading-5 font-medium whitespace-nowrap no-underline!',
             isActive
-              ? 'relative z-3 -mb-px border-x border-t border-(--border-contrast-grey) bg-(--background-contrast-grey)! text-(--text-active-blue-france)'
+              ? [
+                  'relative z-3 -mb-px border-x border-t border-(--border-contrast-grey) text-(--text-active-blue-france)',
+                  mergesIntoBanner ? 'bg-(--background-alt-grey)!' : 'bg-(--background-contrast-grey)!',
+                ]
               : 'bg-(--background-action-low-blue-france)! text-(--text-action-high-blue-france) hover:bg-(--background-action-low-blue-france-hover)!',
           )
         }

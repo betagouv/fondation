@@ -1,4 +1,5 @@
 import {
+  COURT_OF_CASSATION_POSITION_HOLDERS,
   COURT_OF_CASSATION_POSITIONS,
   type CourtOfCassationPosition,
 } from '../../shared/court-of-cassation-position.enum';
@@ -11,16 +12,6 @@ export type HolderService = (typeof HOLDER_SERVICES)[number];
 export type RankedLolfiPositions = { functionIds: string[]; gradeIds: (string | null)[]; ranks: number[] };
 
 const EXTRAORDINARY_SERVICE_COUNSELLOR = 'C SE';
-
-/** the holders of a position, as the tabs name them: the first president is alone */
-const LABELS: Record<CourtOfCassationPosition, string> = {
-  AUDITOR_FIRST_GRADE: 'Auditeurs 1er grade',
-  AUDITOR_SECOND_GRADE: 'Auditeurs 2e grade',
-  CHAMBER_PRESIDENT: 'Présidents de chambre',
-  COUNSELLOR: 'Conseillers',
-  FIRST_PRESIDENT: 'Premier président',
-  REFERENDARY_COUNSELLOR: 'Conseillers référendaires',
-};
 
 // the grades follow the scale of 01/12/2025, where G1 is the first and lowest grade. LOLFI still names many
 // positions after the former scale, where II was the second and lowest grade and I the first
@@ -37,7 +28,7 @@ const LOLFI_POSITIONS: Record<
 };
 
 export function courtOfCassationPositions(): { id: CourtOfCassationPosition; label: string }[] {
-  return COURT_OF_CASSATION_POSITIONS.map((id) => ({ id, label: LABELS[id] }));
+  return COURT_OF_CASSATION_POSITIONS.map((id) => ({ id, label: COURT_OF_CASSATION_POSITION_HOLDERS[id] }));
 }
 
 /** the LOLFI positions ranked by the hierarchy, as parallel lists for SQL */

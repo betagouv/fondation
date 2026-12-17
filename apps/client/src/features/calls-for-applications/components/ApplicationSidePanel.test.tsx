@@ -22,9 +22,10 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 const COMPLETE: FoundApplicationDto = {
   magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-  status: { id: 'ACTIVE', label: 'Actif' },
+  status: { id: 'ACTIVE', label: 'Candidature active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   modifiedOn: null,
+  targetPosition: null,
   withdrawnOn: null,
   closedOn: null,
   contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
@@ -80,7 +81,7 @@ describe('ApplicationSidePanel', () => {
     expect(find).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
     );
-    expect(screen.getByText('Actif')).toBeInTheDocument();
+    expect(screen.getByText('Candidature active')).toBeInTheDocument();
     expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
     expect(
       section('Coordonnées saisies sur le site du CSM').getByText('isabelle.gauthier@example.fr'),
@@ -96,7 +97,6 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Greffière')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
-    expect(screen.queryByText(/Modifiée le|Retirée le|Close le/)).not.toBeInTheDocument();
     // a single call lists its own applications
     expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
   });
@@ -119,27 +119,29 @@ describe('ApplicationSidePanel', () => {
     application({
       ...COMPLETE,
       modifiedOn: { day: 4, month: 12, year: 2026 },
-      status: { id: 'INACTIVE', label: 'Inactif' },
+      status: { id: 'INACTIVE', label: 'Candidature retirée' },
       withdrawnOn: { day: 5, month: 12, year: 2026 },
     });
     renderPanel();
 
-    expect(await screen.findByText('Inactif')).toBeInTheDocument();
-    expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
-    expect(screen.getByText('Modifiée le 04/12/2026')).toBeInTheDocument();
-    expect(screen.getByText('Retirée le 05/12/2026')).toBeInTheDocument();
+    expect(await screen.findByText('Candidature retirée')).toBeInTheDocument();
+    expect(
+      screen.getByText('Déposée le 02/12/2026, modifiée le 04/12/2026 et retirée le 05/12/2026'),
+    ).toBeInTheDocument();
   });
 
   it('gives the day an application was closed, the panel opening from a link without the table', async () => {
     application({
       ...COMPLETE,
       closedOn: { day: 5, month: 12, year: 2026 },
-      status: { id: 'CLOSED', label: 'Clos' },
+      status: { id: 'CLOSED', label: 'Candidature close' },
     });
     renderPanel();
 
-    expect(await screen.findByText('Clos')).toBeInTheDocument();
-    expect(screen.getByText('Close le 05/12/2026')).toBeInTheDocument();
+    expect(await screen.findByText('Candidature close')).toBeInTheDocument();
+    expect(
+      screen.getByText('Déposée le 02/12/2026 et close le 05/12/2026 par la nomination du magistrat'),
+    ).toBeInTheDocument();
   });
 
   it('downloads the attachment under the name the server sends, a newer version having replaced it since the panel opened', async () => {

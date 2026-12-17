@@ -18,7 +18,7 @@ import {
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import { type PoolApplication, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { type PoolApplication, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
 
 type PoolFacets = {
   magistratStatuses: { count: number; magistratStatus: PoolApplication['magistratStatus'] }[];
@@ -94,9 +94,9 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
 }
 
 export function CourtPoolTable(props: {
-  courtId: string;
-  courtLabel: string;
   filtersSlot: HTMLDivElement | null;
+  post: PoolPost;
+  postLabel: string;
 }) {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState<PoolApplication | null>(null);
@@ -112,7 +112,7 @@ export function CourtPoolTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useCourtPoolQuery({ courtId: props.courtId, ...filters });
+  } = useCourtPoolQuery({ post: props.post, ...filters });
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
@@ -170,8 +170,8 @@ export function CourtPoolTable(props: {
       <div className={clsx('w-full transition-[width] duration-300 ease-out', opened && 'md:w-[52%]')}>
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: 'Candidatures en cours pour la juridiction {court}' },
-            { court: props.courtLabel },
+            { defaultMessage: 'Candidatures en cours - {post}' },
+            { post: props.postLabel },
           )}
           emptyLabel={
             !isPoolEmpty && (tableState.globalFilter || tableState.columnFilters.length)

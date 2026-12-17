@@ -20,18 +20,18 @@ import {
 
 const h = createColumnHelper<PostApplication>();
 const idOf = (application: PostApplication) => application.id;
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, status: false };
 
 function ApplicationStatusCell(props: Pick<PostApplication, 'closedOn' | 'status' | 'withdrawnOn'>) {
   const badge = <ApplicationStatusBadge status={props.status} />;
   const label = props.closedOn ? (
     <FormattedMessage
-      defaultMessage="Candidature close le {date}"
+      defaultMessage="Candidature close le {date} par la nomination du magistrat"
       values={{ date: formatDateOnly(props.closedOn) }}
     />
   ) : props.withdrawnOn ? (
     <FormattedMessage
-      defaultMessage="Candidature désactivée le {date}"
+      defaultMessage="Candidature retirée le {date}"
       values={{ date: formatDateOnly(props.withdrawnOn) }}
     />
   ) : null;

@@ -10,6 +10,7 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
+import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
@@ -25,6 +26,7 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import type { CourtOfCassationPool } from './domain/pool';
 import type { RequestedTargetPosition } from './domain/target-position';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
@@ -71,6 +73,7 @@ import {
 } from './infrastructure/queries/list-calls-for-applications.query';
 import {
   ListedPoolApplicationsDto,
+  type PoolPost,
   type PoolQuery,
   ListPoolApplicationsQuery,
 } from './infrastructure/queries/list-pool-applications.query';
@@ -131,9 +134,16 @@ export class CallsForApplicationsService {
     return this.courtApplications.countsByCourt(query);
   }
 
-  /** @internal the pool of the head of a court, which the veille des postes shows */
+  /** @internal the pools the veille des postes counts for each position of the Cour de cassation */
+  internalCourtOfCassationPools(query: {
+    on: DateOnly;
+  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
+    return this.courtApplications.courtOfCassationPools(query);
+  }
+
+  /** @internal the pool the veille des postes shows for the head of a court or a position of the Cour de cassation */
   internalListPoolApplications(
-    query: PoolQuery & { courtId: string; pagination: Pagination },
+    query: PoolQuery & { pagination: Pagination; post: PoolPost },
   ): Promise<ListedPoolApplicationsDto> {
     return this.listPoolApplicationsQuery.handle(query);
   }

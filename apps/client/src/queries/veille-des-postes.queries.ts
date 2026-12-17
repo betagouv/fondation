@@ -43,6 +43,8 @@ type CourtOfAppealFirstPresidentsList = {
 export type CourtOfCassationHolder = ListedCourtOfCassationHoldersDto['items'][number];
 export type CourtOfCassationPosition = CourtOfCassationPositionCount['id'];
 export type CourtOfCassationPositionCount = ListedCourtOfCassationHoldersDto['positions'][number];
+export type CourtOfCassationPool = CourtOfCassationPositionCount['pools'][number];
+export type CourtOfCassationChamber = NonNullable<CourtOfCassationPool['chamber']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
 export type AlertDeadlineCount = ListedCourtOfCassationHoldersDto['deadlines'][number];
 export type HolderAlert = CourtOfCassationHolder['alerts'][number];
@@ -98,7 +100,15 @@ export type CourtPoolFilters = {
   search: string;
   sorting: CourtPoolSorting;
 };
-type CourtPool = CourtPoolFilters & { courtId: string };
+/** the head of a court by its code or a post of the Cour de cassation */
+export type PoolPost =
+  | { courtId: string }
+  | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition };
+type CourtPool = CourtPoolFilters & { post: PoolPost };
+
+export function isSamePoolPost(post: PoolPost, other: PoolPost): boolean {
+  return hashKey([post]) === hashKey([other]);
+}
 export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
 export const COURT_POOL_PAGE_SIZE = 20;
 
@@ -428,9 +438,9 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
   const lastPage = data.pages.at(-1);
   return {
     applicationCount: lastPage?.applicationCount ?? 0,
-    court: lastPage?.court,
     items: data.pages.flatMap((page) => page.items),
     magistratStatuses: lastPage?.magistratStatuses ?? [],
+    post: lastPage?.post,
     totalCount: lastPage?.totalCount ?? 0,
   };
 }
@@ -438,21 +448,30 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
 export function useCourtPoolQuery(props: CourtPool) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    // the rows stay while a filter loads, but never those of another court
-    placeholderData: (previous) => (previous?.pages[0]?.court.id === props.courtId ? previous : undefined),
+    // the rows stay while a filter loads but never those of another post
+    placeholderData: (previous, previousQuery) =>
+      previousQuery && isSamePoolPost(previousQuery.queryKey[2].post, props.post) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listCourtPoolApplications({
-        path: { courtId: props.courtId },
-        query: {
-          limit: COURT_POOL_PAGE_SIZE,
-          magistratStatuses: props.magistratStatuses,
-          page: pageParam,
-          search: props.search || undefined,
-          sortBy: props.sorting[0]?.id,
-          sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
-        },
-        throwOnError: true,
-      });
+      const query = {
+        limit: COURT_POOL_PAGE_SIZE,
+        magistratStatuses: props.magistratStatuses,
+        page: pageParam,
+        search: props.search || undefined,
+        sortBy: props.sorting[0]?.id,
+        sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
+      };
+      const { data } =
+        'courtId' in props.post
+          ? await $api.veilleDesPostes.listCourtPoolApplications({
+              path: { courtId: props.post.courtId },
+              query,
+              throwOnError: true,
+            })
+          : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
+              path: { position: props.post.position },
+              query: { ...query, chamber: props.post.chamber ?? undefined },
+              throwOnError: true,
+            });
       return data;
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage

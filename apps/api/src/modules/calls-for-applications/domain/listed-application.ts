@@ -9,11 +9,16 @@ import { type ApplicationMagistratStatus, type ApplicationStatus, closedOn } fro
 export const APPLICATION_STATES = ['ACTIVE', 'INACTIVE', 'CLOSED'] as const;
 export type ApplicationState = (typeof APPLICATION_STATES)[number];
 
-const STATE_LABELS: Record<ApplicationState, string> = {
-  ACTIVE: 'Actif',
-  CLOSED: 'Clos',
-  INACTIVE: 'Inactif',
+/** the badge names the application beside the name of the magistrat but not under the column "Statut" of a table */
+const STATE_LABELS: Record<ApplicationState, { long: string; short: string }> = {
+  ACTIVE: { long: 'Candidature active', short: 'Active' },
+  CLOSED: { long: 'Candidature close', short: 'Close' },
+  INACTIVE: { long: 'Candidature retirée', short: 'Retirée' },
 };
+
+export function listedStatusOf(id: ApplicationState) {
+  return { id, label: STATE_LABELS[id].short };
+}
 
 type StoredStatus = { status: ApplicationStatus; submittedAt: Date };
 
@@ -54,7 +59,7 @@ export function applicationStateOf(
     // a withdrawal is final: a deposited application was only ever replaced by changes
     modifiedOn:
       deposited && application.replacedAt ? DateOnly.fromInstantInParis(application.replacedAt) : null,
-    status: { id, label: STATE_LABELS[id] },
+    status: { id, label: STATE_LABELS[id].long },
     // a withdrawal is final: its sending is the last change of the application
     withdrawnOn: deposited ? null : DateOnly.fromInstantInParis(application.changedAt),
   };

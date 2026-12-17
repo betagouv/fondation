@@ -203,7 +203,7 @@ export function CallForApplicationsDocumentSection(props: {
       <Button
         className="min-h-9! py-1.5!"
         onClick={() => setGenerating({ open: true })}
-        priority="secondary"
+        priority="primary"
         ref={generateRef}
         size="small"
       >

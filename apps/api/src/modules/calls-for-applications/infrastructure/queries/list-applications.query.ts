@@ -6,7 +6,12 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
-import { applicationStateOf, magistratStatusOf, sortedApplications } from '../../domain/listed-application';
+import {
+  applicationStateOf,
+  listedStatusOf,
+  magistratStatusOf,
+  sortedApplications,
+} from '../../domain/listed-application';
 import {
   APPLICATION_MAGISTRAT_SELECT,
   applicationMagistratOf,
@@ -65,7 +70,7 @@ export class ListApplicationsQuery {
           magistrat: applicationMagistratOf(application.magistrat),
           magistratStatus: magistratStatusOf(application.magistratStatus),
           modifiedOn: modifiedOn?.toJson() ?? null,
-          status,
+          status: listedStatusOf(status.id),
           submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
           withdrawnOn: withdrawnOn?.toJson() ?? null,
         };

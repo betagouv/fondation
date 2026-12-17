@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
   Patch,
   Put,
@@ -13,16 +14,21 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
 import {
+  ListCourtOfCassationPoolApplicationsDto,
   ListedPoolApplicationsDto,
   ListPoolApplicationsDto,
 } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { FILE_EXTENSIONS, type Multipart, RenameAttachmentDto, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
+import {
+  COURT_OF_CASSATION_POSITIONS,
+  type CourtOfCassationPosition,
+} from '../shared/court-of-cassation-position.enum';
 import { AuthedUserId, HasRole } from '../simple-auth';
 
 import { WritePositionCommentDto } from './infrastructure/dtos/position-comment.dto';
@@ -40,6 +46,10 @@ import { ListedJudicialCourtPresidentsDto } from './infrastructure/queries/list-
 import { OpenedPositionVacancyAttachmentDto } from './infrastructure/queries/open-position-vacancy-attachment.query';
 import { VeilleDesPostesFilter } from './infrastructure/veille-des-postes.filter';
 import { VeilleDesPostesService } from './veille-des-postes.service';
+
+const COURT_OF_CASSATION_POSITION_ENUM = Object.fromEntries(
+  COURT_OF_CASSATION_POSITIONS.map((position) => [position, position]),
+);
 
 @ApiTags('Veille des postes')
 @UseInterceptors(VeilleDesPostesFilter)
@@ -144,6 +154,31 @@ export class VeilleDesPostesController {
       courtId,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
+    });
+  }
+
+  @Get('/cour-de-cassation/:position/candidatures')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @ApiPaginated()
+  @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPoolApplicationsDto })
+  listCourtOfCassationPoolApplications(
+    @Param(
+      'position',
+      new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+    )
+    position: CourtOfCassationPosition,
+    @Query() query: ListCourtOfCassationPoolApplicationsDto,
+    @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+  ): Promise<ListedPoolApplicationsDto> {
+    return this.veilleDesPostes.listCourtOfCassationPoolApplications({
+      chamber: query.chamber ?? null,
+      magistratStatuses: query.magistratStatuses ?? [],
+      pagination,
+      position,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });

@@ -80,8 +80,9 @@ test.describe('Applications E2E', () => {
         { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
       ],
       spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
-      status: { id: 'ACTIVE', label: 'Actif' },
+      status: { id: 'ACTIVE', label: 'Candidature active' },
       submittedOn: { day: 3, month: 12, year: 2026 },
+      targetPosition: null,
       withdrawnOn: null,
     });
   });
@@ -287,7 +288,7 @@ test.describe('Applications E2E', () => {
           magistrat: { id: martin.id, lolfiId: martin.externalId, name: 'MARTIN Claire' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
-          status: { id: 'INACTIVE', label: 'Inactif' },
+          status: { id: 'INACTIVE', label: 'Retirée' },
           submittedOn: { day: 4, month: 12, year: 2026 },
           withdrawnOn: { day: 6, month: 12, year: 2026 },
         },
@@ -297,7 +298,7 @@ test.describe('Applications E2E', () => {
           magistrat: { id: abel.id, lolfiId: abel.externalId, name: 'ABEL Anne' },
           magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
           modifiedOn: null,
-          status: { id: 'ACTIVE', label: 'Actif' },
+          status: { id: 'ACTIVE', label: 'Active' },
           submittedOn: { day: 3, month: 12, year: 2026 },
           withdrawnOn: null,
         },
@@ -307,7 +308,7 @@ test.describe('Applications E2E', () => {
           magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: { day: 5, month: 12, year: 2026 },
-          status: { id: 'ACTIVE', label: 'Actif' },
+          status: { id: 'ACTIVE', label: 'Active' },
           submittedOn: { day: 3, month: 12, year: 2026 },
           withdrawnOn: null,
         },
@@ -352,8 +353,8 @@ test.describe('Applications E2E', () => {
       listed.push(...data.items.map(({ closedOn, id, status }) => ({ closedOn, id, status })));
     }
     expect(listed).toEqual([
-      { closedOn: { day: 5, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Clos' } },
-      { closedOn: { day: 5, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Clos' } },
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: lyon, status: { id: 'CLOSED', label: 'Close' } },
+      { closedOn: { day: 5, month: 12, year: 2026 }, id: grasse, status: { id: 'CLOSED', label: 'Close' } },
     ]);
   });
 
@@ -386,7 +387,7 @@ test.describe('Applications E2E', () => {
     });
     expect({ closedOn: data.closedOn, status: data.status }).toEqual({
       closedOn: { day: 5, month: 12, year: 2026 },
-      status: { id: 'CLOSED', label: 'Clos' },
+      status: { id: 'CLOSED', label: 'Candidature close' },
     });
   });
 

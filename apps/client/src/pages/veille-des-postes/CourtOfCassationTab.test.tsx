@@ -1,0 +1,141 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { IntlProvider } from 'react-intl';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { ToastProvider } from '@/shared/ui/toast';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import * as $api from '@api/sdk';
+import type { ListedCourtOfCassationHoldersDto } from '@api/types';
+
+import { CourtOfCassationTab } from './CourtOfCassationTab';
+import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
+
+class NoopObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+vi.stubGlobal('IntersectionObserver', NoopObserver);
+vi.stubGlobal('ResizeObserver', NoopObserver);
+
+function VeilleHeader() {
+  return (
+    <Outlet
+      context={
+        {
+          filtersSlot: null,
+          onSidePanelToggle: () => {},
+          titleSlot: null,
+        } satisfies VeilleDesPostesOutletContext
+      }
+    />
+  );
+}
+
+function renderTab(path: string) {
+  render(
+    <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <NuqsTestingAdapter>
+          <ToastProvider>
+            <ConfirmModalProvider>
+              <MemoryRouter initialEntries={[path]}>
+                <Routes>
+                  <Route element={<VeilleHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
+                    <Route
+                      element={<CourtOfCassationTab />}
+                      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION}
+                    />
+                  </Route>
+                </Routes>
+              </MemoryRouter>
+            </ConfirmModalProvider>
+          </ToastProvider>
+        </NuqsTestingAdapter>
+      </QueryClientProvider>
+    </IntlProvider>,
+  );
+}
+
+describe('CourtOfCassationTab', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  function holders() {
+    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
+      data: {
+        alerts: [],
+        currentPageIndex: 1,
+        deadlines: [],
+        items: [],
+        positions: [
+          {
+            count: 1,
+            id: 'FIRST_PRESIDENT',
+            label: 'Premier président',
+            pools: [{ applicationCount: 3, chamber: null }],
+          },
+          {
+            count: 6,
+            id: 'CHAMBER_PRESIDENT',
+            label: 'Présidents de chambre',
+            pools: [
+              { applicationCount: 0, chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' } },
+              { applicationCount: 2, chamber: { id: 'SOCIAL', label: 'Chambre sociale' } },
+            ],
+          },
+          {
+            count: 28,
+            id: 'COUNSELLOR',
+            label: 'Conseillers',
+            pools: [{ applicationCount: 12, chamber: null }],
+          },
+        ],
+        statuses: [],
+        totalCount: 0,
+      } satisfies ListedCourtOfCassationHoldersDto,
+    } as never);
+  }
+
+  it('leads to the pool of the position of its tab with its count', async () => {
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    expect(await screen.findByText('12 candidatures en cours')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveClass('bg-(--background-alt-grey)!');
+    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
+    );
+  });
+
+  it('leads to the pool of each chamber from the tab of the chamber presidents', async () => {
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
+
+    const link = await screen.findByRole('link', { name: /^Chambre sociale/ });
+    expect(link).toHaveTextContent('Chambre sociale (2 candidatures)');
+    expect(link).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
+    );
+  });
+
+  it('keeps the tab merged into the header of the table while the calls for applications are not in production', async () => {
+    vi.stubEnv('VITE_DEPLOY_ENV', 'production');
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(
+      'bg-(--background-contrast-grey)!',
+    );
+    expect(screen.queryByText(/candidature/i)).not.toBeInTheDocument();
+  });
+});
