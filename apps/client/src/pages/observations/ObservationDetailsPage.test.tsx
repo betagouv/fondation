@@ -176,19 +176,25 @@ describe('ObservationDetailsPage', () => {
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
 
-  it('explains a comment refused, without offering to send it again', async () => {
+  it('explains a first comment refused, and keeps it on screen to be copied without offering to send it again', async () => {
     vi.spyOn($api.observations, 'writeMemberComment').mockRejectedValue(failureWith(403));
     const { notifications, write } = await renderObservation();
+    vi.spyOn($api.observations, 'getObservationDetails').mockResolvedValue({
+      data: { ...OBSERVATION, canComment: false, memberComment: null },
+    } as never);
 
     await write('Argument recevable');
 
+    const editor = screen.getByRole('textbox', { name: 'Mon commentaire' });
+    expect(editor).toHaveTextContent('Argument recevable');
+    expect(editor).toHaveAttribute('contenteditable', 'false');
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
     expect(
       notifications.getByText(
         "La session a été archivée ou supprimée entre-temps, ou vous n'êtes plus rapporteur de ce dossier : le commentaire n'est plus modifiable.",
       ),
     ).toBeInTheDocument();
-    expect(notifications.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
   });
 
   it('keeps the observation on screen, with the comment written, when reading it again fails', async () => {

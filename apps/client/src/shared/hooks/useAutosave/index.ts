@@ -1,1 +1,1 @@
-export { carriesText, type TextSave, useAutosave } from './useAutosave';
+export { type Autosave, carriesText, type TextSave, useAutosave } from './useAutosave';

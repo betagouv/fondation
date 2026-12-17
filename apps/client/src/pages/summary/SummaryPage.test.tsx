@@ -137,20 +137,30 @@ describe('SummaryPage', () => {
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
   });
 
-  it('explains a summary refused, without offering to send it again', async () => {
-    vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(403));
-    const { notifications, write } = await renderSummary();
+  it.each([
+    ['its session was archived meanwhile', { ...SUMMARY, isArchived: true }],
+    ['someone else started it meanwhile', { ...SUMMARY, summary: { ...SUMMARY.summary, canWrite: false } }],
+  ])(
+    'explains a summary refused because %s, and keeps it on screen to be copied without offering to send it again',
+    async (_reason, summaryReadAgain) => {
+      vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(403));
+      const { notifications, write } = await renderSummary();
+      vi.spyOn($api.summaries, 'detailSummary').mockResolvedValue({ data: summaryReadAgain } as never);
 
-    await write('Parcours solide');
+      await write('Parcours solide');
 
-    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
-    expect(
-      notifications.getByText(
-        "La session a été archivée entre-temps, ou un autre agent du Secrétariat général a commencé cette synthèse : elle n'est plus modifiable.",
-      ),
-    ).toBeInTheDocument();
-    expect(notifications.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
-  });
+      const editor = screen.getByRole('textbox', { name: 'Synthèse' });
+      expect(editor).toHaveTextContent('Parcours solide');
+      expect(editor).toHaveAttribute('contenteditable', 'false');
+      expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+      expect(
+        notifications.getByText(
+          "La session a été archivée entre-temps, ou un autre agent du Secrétariat général a commencé cette synthèse : elle n'est plus modifiable.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+    },
+  );
 
   it('tells under the summary and in a message that it is not saved, and sends it again on demand', async () => {
     const writeSummary = vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(500));

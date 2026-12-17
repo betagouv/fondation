@@ -24,6 +24,17 @@ export function carriesText(save: MutationState<unknown, Error, TextSave>): bool
 
 const SAVE_STATUSES = { error: 'failed', idle: 'saved', pending: 'saving', success: 'saved' } as const;
 
+export type Autosave<TVariables extends TextSave> = {
+  retry: (() => void) | undefined;
+  save: (variables: TVariables) => Promise<void>;
+  status: SaveStatus;
+  /**
+   * the text a save still carries, kept as long as the save: the data read again may hold an older one.
+   * A refused text too, told "Non enregistré" without a way to send it again: the member copies it rather than loses it
+   */
+  unsavedText: string | undefined;
+};
+
 /**
  * the state of a text saved as it is written, read from its mutation: a mutation outlives the page,
  * so the editor finds its state again on coming back. One toast tells the failure of the last text sent, until another leaves.
@@ -34,7 +45,7 @@ export function useAutosave<TVariables extends TextSave>(props: {
   mutateAsync: (variables: TVariables) => Promise<unknown>;
   mutationKey: MutationKey;
   reasons?: Readonly<Partial<Record<FailureReason, MessageDescriptor>>>;
-}) {
+}): Autosave<TVariables> {
   const { failureTitle, mutateAsync, mutationKey } = props;
   const { formatMessage } = useIntl();
   const toasts = useToasts();
@@ -87,10 +98,6 @@ export function useAutosave<TVariables extends TextSave>(props: {
     retry: isRetryable ? resendLastText : undefined,
     save,
     status,
-    /**
-     * the text a save still carries, kept as long as the save: the data read again may hold an older one.
-     * A refused text too, told "Non enregistré" without a way to send it again: the member copies it rather than loses it
-     */
     unsavedText: isUnsaved ? lastSave.variables?.text : undefined,
   };
 }

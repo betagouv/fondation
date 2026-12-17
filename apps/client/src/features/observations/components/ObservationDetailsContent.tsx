@@ -103,8 +103,12 @@ export function ObservationDetailsContent({
         </DetailsCard>
       ) : null}
 
+      {/* a comment refused stays on screen as long as its text is not saved: the member copies it rather than loses it */}
       {context === 'membre' &&
-        (isCommentPrivate || comment || (observation.canComment && onUpdateMemberComment)) && (
+        (isCommentPrivate ||
+          comment ||
+          unsavedMemberComment !== undefined ||
+          (observation.canComment && onUpdateMemberComment)) && (
           <DetailsCard>
             <h2 className="fr-h4" id="member-comment-label">
               <FormattedMessage defaultMessage="Mon commentaire" />
