@@ -54,6 +54,10 @@ import {
 import { ObservationFinder } from './infrastructure/finders/observation.finder';
 import { CountSessionObservationsQuery } from './infrastructure/queries/count-session-observations.query';
 import {
+  FindPriorFollowUpsQuery,
+  type FoundPriorFollowUpsDto,
+} from './infrastructure/queries/find-prior-follow-ups.query';
+import {
   GetObservationDetailsQuery,
   GetObservationDetailsResponseDto,
 } from './infrastructure/queries/get-observation-details.query';
@@ -99,6 +103,7 @@ export class ObservationService {
     private readonly listFollowedUpObservationsAsExcelQuery: ListFollowedUpObservationsAsExcelQuery,
     private readonly listFollowedUpObservationSessionYearsQuery: ListFollowedUpObservationSessionYearsQuery,
     private readonly observationBlockRepository: ObservationBlockRepository,
+    private readonly findPriorFollowUpsQuery: FindPriorFollowUpsQuery,
 
     @Inject(forwardRef(() => TransparenceService))
     private readonly transparences: TransparenceService,
@@ -549,6 +554,14 @@ export class ObservationService {
     formation: FormationEnum;
   }): Promise<ListedFollowedUpObservationSessionYearsDto> {
     return this.listFollowedUpObservationSessionYearsQuery.handle(query);
+  }
+
+  findPriorFollowUps(query: {
+    nominationFileId: string;
+    role: RoleEnum;
+    sessionId: string;
+  }): Promise<FoundPriorFollowUpsDto> {
+    return this.findPriorFollowUpsQuery.handle(query);
   }
 
   countSessionObservations(query: {

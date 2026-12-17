@@ -1244,6 +1244,69 @@ test.describe('Observation', () => {
     ]);
   });
 
+  test('should show a member the suite given to the observations of the proposed magistrat in the other formation', async ({
+    agent,
+    expect,
+    logIn,
+    sessions,
+  }) => {
+    const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+    const toSiege = (candidate: (typeof SESSION.candidates)[number]) => ({
+      ...candidate,
+      targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+    });
+    const ofSiege = await sessions.createOne({
+      ...SESSION,
+      candidates: [toSiege(SESSION.candidates[0]!), toSiege(daubenton)],
+      createdAt: '02/03/2026',
+      name: 'Transparence du siège de mars',
+    });
+    const june = await sessions.createOne({
+      ...SESSION,
+      candidates: [SESSION.candidates[0]!, daubenton],
+      createdAt: '01/06/2026',
+      name: 'Transparence du parquet de juin',
+    });
+    await observeWithSuite(
+      agent,
+      { nominationFileId: ofSiege!.files[0]!.id, sessionId: ofSiege!.id },
+      { dateReception: '2026-03-10', magistratId: ofSiege!.files[1]!.magistratId },
+      { comment: 'Comportement à signaler', followUp: 'ALERT' },
+    );
+
+    const parquetMember = await logIn('MEMBRE_DU_PARQUET');
+    const { data } = await parquetMember.observations.findPriorFollowUps({
+      path: { nominationFileId: june!.files[1]!.id, sessionId: june!.id },
+      throwOnError: true,
+    });
+
+    expect(data).toEqual({ followUps: [{ comments: ['Comportement à signaler'], value: 'ALERT' }] });
+  });
+
+  test('should keep the suite when the magistrat was proposed in between and the proposition was removed', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const june = await proposedInBetween(agent, sessions, 'REMOVED');
+
+    const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
+
+    expect(data).toEqual({ followUps: [{ comments: [], value: 'ALERT' }] });
+  });
+
+  test('should drop the suite when the magistrat was proposed in between and got an avis favorable', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const june = await proposedInBetween(agent, sessions, 'VALIDATED');
+
+    const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
+
+    expect(data).toEqual({ followUps: [] });
+  });
+
   test('should drop the tracking of a bloc with its last observation', async ({ agent, expect, sessions }) => {
     const { observant, session } = await sessionWithOwnObservant(sessions);
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
@@ -1416,6 +1479,47 @@ async function observeWithSuite(
     throwOnError: true,
   });
   return data.id;
+}
+
+// Daubenton observes in March, is proposed in April with the given outcome, then again in June: the same LOLFI id
+// makes him one magistrat in the three sessions, ingested one after the other. Returns his dossier of June
+async function proposedInBetween(
+  agent: TestStepsAgent,
+  sessions: ReturnType<typeof makeCreateSessionFixture>,
+  outcome: 'REMOVED' | 'VALIDATED',
+) {
+  const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+  const candidates = [SESSION.candidates[0]!, daubenton];
+  const march = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '02/03/2026',
+    name: 'Transparence de mars',
+  });
+  const april = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '01/04/2026',
+    name: "Transparence d'avril",
+  });
+  const june = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '01/06/2026',
+    name: 'Transparence de juin',
+  });
+  await observeWithSuite(
+    agent,
+    { nominationFileId: march!.files[0]!.id, sessionId: march!.id },
+    { dateReception: '2026-03-10', magistratId: march!.files[1]!.magistratId },
+  );
+  await agent.sessions.defineNominationFileOutcome({
+    body: { comment: null, outcome },
+    path: { nominationFileId: april!.files[1]!.id, sessionId: april!.id },
+    throwOnError: true,
+  });
+
+  return { nominationFileId: june!.files[1]!.id, sessionId: june!.id };
 }
 
 async function listOf(

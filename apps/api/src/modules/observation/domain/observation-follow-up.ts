@@ -1,4 +1,5 @@
-const OBSERVATION_FOLLOW_UPS = ['ALERT', 'INTERESTING', 'REFERENCE'] as const;
+// the order of the Prisma enum, which is the display order
+const OBSERVATION_FOLLOW_UPS = ['REFERENCE', 'ALERT', 'INTERESTING'] as const;
 export type ObservationFollowUpEnum = (typeof OBSERVATION_FOLLOW_UPS)[number];
 
 export class ObservationFollowUp {

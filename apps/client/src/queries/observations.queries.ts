@@ -91,6 +91,10 @@ export const observationKeys = {
     ['observations', props] as const,
   allObservationDetails: () => ['observationDetails'] as const,
   allObservations: () => ['observations'] as const,
+  /** a follow-up given in a session changes what the files of the later sessions show */
+  allPriorFollowUps: () => ['observations', 'priorFollowUps'] as const,
+  priorFollowUps: (props: { nominationFileId: string; sessionId: string }) =>
+    [...observationKeys.allPriorFollowUps(), props] as const,
   observationDetails: (props: { sessionId: string; nominationFileId: string; observationId: string }) =>
     ['observationDetails', props] as const,
   searchMagistrats: (props?: { search?: string }) => ['searchMagistrats', props?.search] as const,
@@ -128,6 +132,15 @@ export function useObservationDetailsQuery(props: {
     },
   });
 }
+
+export const usePriorFollowUpsQuery = (props: { nominationFileId: string; sessionId: string }) =>
+  useQuery({
+    queryFn: async () => {
+      const { data } = await $api.observations.findPriorFollowUps({ path: props, throwOnError: true });
+      return data.followUps;
+    },
+    queryKey: observationKeys.priorFollowUps(props),
+  });
 
 export function useSearchMagistratsQuery(search: string) {
   return useQuery({
@@ -379,6 +392,7 @@ export function useDeleteObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
         queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
         }),
@@ -451,6 +465,7 @@ export function useUpdateObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
         queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
         }),
@@ -593,6 +608,7 @@ export function useFollowUpOnObservationMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
       ]),
   });
 }
@@ -616,6 +632,7 @@ export function useFollowUpOnObservationsMutation(props: { sessionId: string }) 
         queryClient.invalidateQueries({ queryKey: observationKeys.session(props) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
         queryClient.invalidateQueries({ queryKey: observationKeys.allObservationDetails() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
         queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles(props) }),
       ]),
   });
