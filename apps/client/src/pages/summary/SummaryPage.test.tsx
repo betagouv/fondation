@@ -137,6 +137,21 @@ describe('SummaryPage', () => {
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
   });
 
+  it('explains a summary refused, without offering to send it again', async () => {
+    vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(403));
+    const { notifications, write } = await renderSummary();
+
+    await write('Parcours solide');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        "La session a été archivée entre-temps, ou un autre agent du Secrétariat général a commencé cette synthèse : elle n'est plus modifiable.",
+      ),
+    ).toBeInTheDocument();
+    expect(notifications.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+  });
+
   it('tells under the summary and in a message that it is not saved, and sends it again on demand', async () => {
     const writeSummary = vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(500));
     const { notifications, write } = await renderSummary();

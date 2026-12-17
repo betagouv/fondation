@@ -176,6 +176,21 @@ describe('ObservationDetailsPage', () => {
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
 
+  it('explains a comment refused, without offering to send it again', async () => {
+    vi.spyOn($api.observations, 'writeMemberComment').mockRejectedValue(failureWith(403));
+    const { notifications, write } = await renderObservation();
+
+    await write('Argument recevable');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        "La session a été archivée ou supprimée entre-temps, ou vous n'êtes plus rapporteur de ce dossier : le commentaire n'est plus modifiable.",
+      ),
+    ).toBeInTheDocument();
+    expect(notifications.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+  });
+
   it('keeps the observation on screen, with the comment written, when reading it again fails', async () => {
     vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
     const { editor, write } = await renderObservation();

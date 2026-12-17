@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Navigate, useParams, useSearchParams } from 'react-router';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
@@ -22,6 +22,14 @@ import {
   useObservationDetailsQuery,
   useWriteObservationMemberCommentMutation,
 } from '@queries/observations.queries';
+
+// see ObservationService.writeMemberComment in apps/api: a session no longer open, or a member no longer reporter, is refused with a 403
+const COMMENT_REFUSALS = defineMessages({
+  forbidden: {
+    defaultMessage:
+      "La session a été archivée ou supprimée entre-temps, ou vous n'êtes plus rapporteur de ce dossier : le commentaire n'est plus modifiable.",
+  },
+});
 
 export function ObservationDetailsPage() {
   const { nominationFileId, observationId, sessionId } = useParams<{
@@ -64,6 +72,7 @@ export function ObservationDetailsPage() {
     ),
     mutateAsync: writeMemberComment,
     mutationKey: observationMutationKeys.writeMemberComment(commentPath),
+    reasons: COMMENT_REFUSALS,
   });
   const { mutateAsync: attachFiles } = useAttachObservationMemberCommentScreenshotsMutation();
 
