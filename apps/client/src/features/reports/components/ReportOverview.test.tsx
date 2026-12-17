@@ -367,16 +367,17 @@ describe('ReportOverview', () => {
     expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
-  it('keeps the text typed when the report cannot be loaded again either', async () => {
-    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
-    const { editor, notifications, write } = await renderReport();
-    vi.spyOn($api.reports, 'detailReport').mockRejectedValue(failureWith(504));
+  it('keeps the report on screen, with the text typed, when it cannot be read again after a save', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockResolvedValue({} as never);
+    const { editor, write } = await renderReport();
+    const detailReport = vi.spyOn($api.reports, 'detailReport').mockRejectedValue(failureWith(504));
 
     await write(' favorable');
 
-    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+    expect(detailReport).toHaveBeenCalled();
     expect(editor).toBeInTheDocument();
     expect(editor).toHaveTextContent('favorable');
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
 
   it.each([

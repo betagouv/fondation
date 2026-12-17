@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { createMemoryRouter, Link, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
@@ -61,13 +61,22 @@ const PATH = getObservationDetailsPath({
 const SAVE_DELAY_MS = 2_000;
 const NOT_SAVED = "Le commentaire sur l'observation de LEROY Paul n'a pas pu être enregistré";
 
-async function renderObservation() {
-  vi.spyOn($api.observations, 'getObservationDetails').mockResolvedValue({ data: OBSERVATION } as never);
-
+function mountObservation() {
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
   });
   client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+  const router = createMemoryRouter(
+    [
+      {
+        element: <ObservationDetailsPage />,
+        errorElement: <h1>Erreur inattendue</h1>,
+        path: ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS,
+      },
+      { element: <Link to={PATH}>Revenir à l'observation</Link>, path: '*' },
+    ],
+    { initialEntries: [PATH] },
+  );
 
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
@@ -75,21 +84,18 @@ async function renderObservation() {
         <ToastProvider>
           <ConfirmModalProvider>
             <ArchivedSessionProvider>
-              <MemoryRouter initialEntries={[PATH]}>
-                <Routes>
-                  <Route
-                    element={<ObservationDetailsPage />}
-                    path={ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS}
-                  />
-                  <Route element={<Link to={PATH}>Revenir à l'observation</Link>} path="*" />
-                </Routes>
-              </MemoryRouter>
+              <RouterProvider router={router} />
             </ArchivedSessionProvider>
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>
     </IntlProvider>,
   );
+}
+
+async function renderObservation() {
+  vi.spyOn($api.observations, 'getObservationDetails').mockResolvedValue({ data: OBSERVATION } as never);
+  mountObservation();
 
   const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
   const editor = await screen.findByRole('textbox', { name: 'Mon commentaire' });
@@ -206,6 +212,14 @@ describe('ObservationDetailsPage', () => {
 
     expect(editor).toBeInTheDocument();
     expect(editor).toHaveTextContent('Argument recevable');
+  });
+
+  it('leaves to the error page an observation that fails to load, with nothing to show', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn($api.observations, 'getObservationDetails').mockRejectedValue(failureWith(500));
+    mountObservation();
+
+    expect(await screen.findByRole('heading', { name: 'Erreur inattendue' })).toBeInTheDocument();
   });
 
   it('leaves an observation removed meanwhile', async () => {
