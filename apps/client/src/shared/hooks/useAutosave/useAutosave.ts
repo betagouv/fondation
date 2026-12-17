@@ -10,14 +10,19 @@ import {
 import type { SaveStatus } from '@/shared/ui/tip-tap-editor';
 import { useToasts } from '@/shared/ui/toast';
 
-import { carriesText, type TextSave } from './autosave-mutation';
+/** the text a save carries, beside what may share its request, such as the status of a report */
+export type TextSave = { text?: string };
+
+export function carriesText(save: MutationState<unknown, Error, TextSave>): boolean {
+  return save.variables?.text !== undefined;
+}
 
 const SAVE_STATUSES = { error: 'failed', idle: 'saved', pending: 'saving', success: 'saved' } as const;
 
 /**
  * the state of a text saved as it is written, read from its mutation: a mutation outlives the page,
  * so the editor finds its state again on coming back. One toast tells a failure until a save goes through.
- * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` and `mutationKey`; `reasons` is a constant
+ * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` (see `queries/`) and `mutationKey`; `reasons` is a constant
  */
 export function useAutosave<TVariables extends TextSave>(props: {
   failureTitle: string;
@@ -71,6 +76,6 @@ export function useAutosave<TVariables extends TextSave>(props: {
      * the text a save still carries, kept as long as the save: the data read again may hold an older one.
      * A refused text too, told "Non enregistré" without a way to send it again: the member copies it rather than loses it
      */
-    unsavedText: isUnsaved ? lastSave.variables?.comment : undefined,
+    unsavedText: isUnsaved ? lastSave.variables?.text : undefined,
   };
 }

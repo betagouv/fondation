@@ -46,7 +46,7 @@ export function useReportUpdate(props: { magistratName: string | undefined; repo
     commentSaveStatus: comment.status,
     retryComment: comment.retry,
     unsavedComment: comment.unsavedText,
-    updateComment: (text: string) => comment.save({ comment: text }),
+    updateComment: (text: string) => comment.save({ text }),
     updateStatus,
   };
 }

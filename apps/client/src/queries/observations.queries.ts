@@ -3,7 +3,6 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { ObservationBlockTrackingStatusEnum } from '@/shared/enums/observation-block-tracking-status.enum';
 import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
-import { autosaveMutationOptions } from '@/shared/hooks/useAutosave';
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { multipartJson } from '@/utils/multipart-json';
 import { withValidationError } from '@/utils/validation-error';
@@ -23,6 +22,7 @@ import type {
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
+import { autosaveMutationOptions } from './autosave-mutation';
 import { MAGISTRAT_SEARCH_MIN_LENGTH } from './magistrats.queries';
 import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
 
@@ -545,11 +545,11 @@ export function useWriteObservationMemberCommentMutation(path: {
       // a first comment starts from none
       write: (
         observation: GetObservationDetailsResponseDto,
-        { comment }: WriteMemberCommentDto,
+        { text }: { text: string },
       ): GetObservationDetailsResponseDto => ({
         ...observation,
         memberComment: {
-          comment,
+          comment: text,
           screenshots:
             observation.memberComment?.visibility === 'VISIBLE' ? observation.memberComment.screenshots : [],
           visibility: 'VISIBLE',
@@ -557,7 +557,8 @@ export function useWriteObservationMemberCommentMutation(path: {
       }),
     }),
 
-    mutationFn: async (body: WriteMemberCommentDto): Promise<void> => {
+    mutationFn: async ({ text }: { text: string }): Promise<void> => {
+      const body: WriteMemberCommentDto = { comment: text };
       await $api.observations.writeMemberComment({ body, path });
     },
   });

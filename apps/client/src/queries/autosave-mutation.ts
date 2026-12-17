@@ -1,12 +1,7 @@
 import type { MutationCache, MutationKey, MutationState, QueryClient, QueryKey } from '@tanstack/react-query';
 
+import { carriesText, type TextSave } from '@/shared/hooks/useAutosave';
 import { isPassingFailure, isRefusal } from '@/shared/hooks/useRequestFailure';
-
-/** the text a save carries, beside what may share its request, such as the status of a report */
-export type TextSave = { comment?: string };
-
-export const carriesText = (save: MutationState<unknown, Error, TextSave>) =>
-  save.variables?.comment !== undefined;
 
 /** only the last text sent tells whether the screen is saved: the saves before it, settled, are of no use */
 function forgetFormerSaves(mutationCache: MutationCache, mutationKey: MutationKey) {
@@ -33,14 +28,11 @@ export function autosaveMutationOptions<TData, TVariables extends TextSave>(prop
   const { invalidate, mutationKey, queryClient, queryKey, write } = props;
 
   return {
-    mutationKey,
-    // a retried save must not land after a later one, nor after what shares its request
-    scope: { id: JSON.stringify(mutationKey) },
-    retry: (failureCount: number, error: Error) => failureCount < 2 && isPassingFailure(error),
-    // offline, the member hears at once that the text is not saved rather than seeing it wait for a connection
-    networkMode: 'always' as const,
     // a text that failed still says so on coming back, however late: TanStack would drop it 5 minutes after the page
     gcTime: Infinity,
+    mutationKey,
+    // offline, the member hears at once that the text is not saved rather than seeing it wait for a connection
+    networkMode: 'always' as const,
 
     // the editor reads its text once, on opening: coming back to it shows the cache, which must hold the last text sent
     onMutate: async (variables: TVariables) => {
@@ -57,5 +49,9 @@ export function autosaveMutationOptions<TData, TVariables extends TextSave>(prop
       if (error && !isRefusal(error)) return;
       return invalidate();
     },
+
+    retry: (failureCount: number, error: Error) => failureCount < 2 && isPassingFailure(error),
+    // a retried save must not land after a later one, nor after what shares its request
+    scope: { id: JSON.stringify(mutationKey) },
   };
 }

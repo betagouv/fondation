@@ -169,7 +169,7 @@ export function ObservationDetailsPage() {
           onDownloadFile={handleDownloadFile}
           onOpenFile={handleOpenFile}
           onRetryMemberComment={memberComment.retry}
-          onUpdateMemberComment={(comment) => void memberComment.save({ comment })}
+          onUpdateMemberComment={(text) => void memberComment.save({ text })}
           sessionId={sessionId}
           unsavedMemberComment={memberComment.unsavedText}
           uploadFiles={uploadFiles}

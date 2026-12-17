@@ -1,2 +1,1 @@
-export { autosaveMutationOptions } from './autosave-mutation';
-export { useAutosave } from './useAutosave';
+export { carriesText, type TextSave, useAutosave } from './useAutosave';

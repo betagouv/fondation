@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
-import { autosaveMutationOptions } from '@/shared/hooks/useAutosave';
+import type { TextSave } from '@/shared/hooks/useAutosave';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
-import type { AttachFilesData, DetailedReportDto } from '@api/types';
+import type { AttachFilesData, DetailedReportDto, UpdateReportDto } from '@api/types';
 
+import { autosaveMutationOptions } from './autosave-mutation';
 import { memberKeys } from './members.queries';
 
 export const reportKeys = {
@@ -61,7 +61,8 @@ export const useReportQuery = (reportId: string) =>
     },
   });
 
-export type ReportChanges = { comment?: string; status?: ReportStatusEnum };
+/** the report's text, or its status, which shares its request */
+export type ReportSave = TextSave & Pick<UpdateReportDto, 'status'>;
 
 export const reportMutationKeys = {
   update: (props: { reportId: string }) => ['updateReport', props.reportId],
@@ -82,14 +83,15 @@ export function useUpdateReportMutation(reportId: string) {
       mutationKey: reportMutationKeys.update({ reportId }),
       queryClient,
       queryKey,
-      write: (report: DetailedReportDto, { comment, status }: ReportChanges) => ({
+      write: (report: DetailedReportDto, { status, text }: ReportSave) => ({
         ...report,
-        ...(comment !== undefined && { comment }),
+        ...(text !== undefined && { comment: text }),
         ...(status && { state: status }),
       }),
     }),
 
-    mutationFn: async (body: ReportChanges): Promise<void> => {
+    mutationFn: async ({ status, text }: ReportSave): Promise<void> => {
+      const body: UpdateReportDto = { comment: text, status };
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 

@@ -44,8 +44,8 @@ describe('useUpdateReportMutation', () => {
       wrapper: (props) => <QueryClientProvider client={client}>{props.children}</QueryClientProvider>,
     });
 
-    for (const comment of ['<p>A</p>', '<p>Av</p>', '<p>Avis</p>']) {
-      await act(() => result.current.mutateAsync({ comment }));
+    for (const text of ['<p>A</p>', '<p>Av</p>', '<p>Avis</p>']) {
+      await act(() => result.current.mutateAsync({ text }));
     }
     await act(() => result.current.mutateAsync({ status: 'IN_PROGRESS' }));
 
@@ -54,6 +54,24 @@ describe('useUpdateReportMutation', () => {
         .getMutationCache()
         .getAll()
         .map((save) => save.state.variables),
-    ).toEqual([{ comment: '<p>Avis</p>' }, { status: 'IN_PROGRESS' }]);
+    ).toEqual([{ text: '<p>Avis</p>' }, { status: 'IN_PROGRESS' }]);
+  });
+
+  it('sends the text as the comment of the report, and the status alone without a text', async () => {
+    const updateReport = vi
+      .spyOn($api.reports, 'updateReport')
+      .mockResolvedValue({} as Awaited<ReturnType<typeof $api.reports.updateReport>>);
+    const client = new QueryClient();
+    const { result } = renderHook(() => useUpdateReportMutation('report'), {
+      wrapper: (props) => <QueryClientProvider client={client}>{props.children}</QueryClientProvider>,
+    });
+
+    await act(() => result.current.mutateAsync({ text: '<p>Avis</p>' }));
+    await act(() => result.current.mutateAsync({ status: 'IN_PROGRESS' }));
+
+    expect(updateReport.mock.calls.map(([options]) => JSON.stringify(options.body))).toEqual([
+      '{"comment":"<p>Avis</p>"}',
+      '{"status":"IN_PROGRESS"}',
+    ]);
   });
 });

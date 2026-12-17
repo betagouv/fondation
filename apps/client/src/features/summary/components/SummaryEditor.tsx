@@ -48,7 +48,7 @@ export function SummaryEditor() {
   return (
     <TipTapEditor
       ariaLabelledby="synthese-title"
-      onChange={(text) => void content.save({ comment: text })}
+      onChange={(text) => void content.save({ text })}
       onRetry={content.retry}
       saveStatus={content.status}
       uploadFiles={uploadFiles}

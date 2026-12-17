@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { autosaveMutationOptions } from '@/shared/hooks/useAutosave';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
-import type { DetailedSummaryDto } from '@api/types';
+import type { DetailedSummaryDto, WriteSummaryContentDto } from '@api/types';
+
+import { autosaveMutationOptions } from './autosave-mutation';
 
 export const summaryKeys = {
   detailsSummary: (props?: { nominationFileId: string; sessionId: string }) =>
@@ -150,7 +151,6 @@ export const summaryMutationKeys = {
   write: (props: { nominationFileId: string }) => ['writeSummary', props.nominationFileId],
 };
 
-/** the text travels in `comment`, where useAutosave reads the text a save carries, and leaves as `content` */
 export function useWriteSummaryMutation(path: { nominationFileId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   const queryKey = summaryKeys.detailsSummary(path);
@@ -160,14 +160,15 @@ export function useWriteSummaryMutation(path: { nominationFileId: string; sessio
       mutationKey: summaryMutationKeys.write(path),
       queryClient,
       queryKey,
-      write: (summary: DetailedSummaryDto, { comment }: { comment: string }): DetailedSummaryDto => ({
+      write: (summary: DetailedSummaryDto, { text }: { text: string }): DetailedSummaryDto => ({
         ...summary,
-        summary: { ...summary.summary, content: comment },
+        summary: { ...summary.summary, content: text },
       }),
     }),
 
-    mutationFn: async ({ comment }: { comment: string }): Promise<void> => {
-      await $api.summaries.writeSummary({ body: { content: comment }, path });
+    mutationFn: async ({ text }: { text: string }): Promise<void> => {
+      const body: WriteSummaryContentDto = { content: text };
+      await $api.summaries.writeSummary({ body, path });
     },
   });
 }
