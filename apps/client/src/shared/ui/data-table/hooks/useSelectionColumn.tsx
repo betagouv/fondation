@@ -10,17 +10,20 @@ const SELECTION_COLUMN_SIZE = 48;
 export function useSelectionColumn<Data extends RowData>(options?: {
   header?: ColumnDef<Data>['header'];
   lockedLabel?: (row: Row<Data>) => string;
+  /** flags a row that stays selectable, as a locked one is */
+  markedLabel?: (row: Row<Data>) => string | null;
 }): ColumnDef<Data> {
   const { formatMessage } = useIntl();
 
   const lastSelectedRef = useRef<string | null>(null);
   const lockedLabel = options?.lockedLabel;
+  const markedLabel = options?.markedLabel;
   const header = options?.header;
 
   return useMemo(
     () => ({
       cell: ({ row, table }) => {
-        const locked = row.getCanSelect() ? undefined : lockedLabel?.(row);
+        const locked = (row.getCanSelect() ? markedLabel?.(row) : lockedLabel?.(row)) || undefined;
         const checkbox = (
           <Checkbox
             checked={row.getIsSelected()}
@@ -82,13 +85,15 @@ export function useSelectionColumn<Data extends RowData>(options?: {
       id: 'select',
       meta: {
         cellBackground: (row) =>
-          !row.getCanSelect() && lockedLabel ? 'bg-(--background-contrast-grey)' : undefined,
+          (!row.getCanSelect() && lockedLabel) || (row.getCanSelect() && markedLabel?.(row))
+            ? 'bg-(--background-contrast-grey)'
+            : undefined,
         cellClassName: () => 'justify-center',
         headerClassName: 'justify-center',
         sticky: true,
       },
       size: SELECTION_COLUMN_SIZE,
     }),
-    [formatMessage, header, lockedLabel],
+    [formatMessage, header, lockedLabel, markedLabel],
   );
 }

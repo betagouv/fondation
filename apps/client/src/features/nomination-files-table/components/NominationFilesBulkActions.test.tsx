@@ -7,15 +7,18 @@ import { NominationFilesTableContext } from '../context/files-table.context';
 import { ObservationsModalProvider } from '@/features/observations/context/ObservationsModalProvider';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { ValidationError } from '@/utils/validation-error';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 import { NominationFilesBulkActions } from './NominationFilesBulkActions';
 
 const affectReporters = vi.fn();
 const createObservations = vi.fn();
+let createObservationsError: Error | null = null;
 const defineOutcome = vi.fn();
 const observedNominationFiles = vi.fn();
 let observedNominationFilesStatus: 'error' | 'pending' | 'success' = 'success';
+const refetchObservedNominationFiles = vi.fn();
 const recuseMembers = vi.fn();
 const updatePriorities = vi.fn();
 
@@ -34,7 +37,11 @@ vi.mock('@queries/members.queries', async (importOriginal) => ({
 vi.mock('@queries/observations.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCreateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
-  useCreateObservationsMutation: () => ({ error: null, mutate: createObservations, reset: vi.fn() }),
+  useCreateObservationsMutation: () => ({
+    error: createObservationsError,
+    mutate: createObservations,
+    reset: vi.fn(),
+  }),
   useDeleteObservationMutation: () => ({ mutate: vi.fn() }),
   useObservationsQuery: () => ({ data: undefined }),
   useObservedNominationFilesQuery: (props: { magistratId?: string; sessionId: string }) => {
@@ -43,7 +50,9 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
       data: status === 'success' ? observedNominationFiles(props) : undefined,
       error: status === 'error' ? new Error('observed nomination files') : null,
       isError: status === 'error',
+      isFetching: false,
       isSuccess: status === 'success',
+      refetch: refetchObservedNominationFiles,
     };
   },
   useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
@@ -120,7 +129,11 @@ function file(props: {
   } as unknown as SessionNominationFile;
 }
 
-function actions(selectedFiles: readonly SessionNominationFile[], onClose: () => void = vi.fn()) {
+function actions(
+  selectedFiles: readonly SessionNominationFile[],
+  onClose: () => void = vi.fn(),
+  onDeselect: (nominationFileIds: readonly string[]) => void = vi.fn(),
+) {
   return (
     <IntlProvider defaultLocale="fr" locale="fr">
       <ToastProvider>
@@ -129,7 +142,11 @@ function actions(selectedFiles: readonly SessionNominationFile[], onClose: () =>
             value={{ canManage: true, formation: 'PARQUET', outcomes: OUTCOMES, sessionId: 'session-1' }}
           >
             <ObservationsModalProvider>
-              <NominationFilesBulkActions onClose={onClose} selectedFiles={selectedFiles} />
+              <NominationFilesBulkActions
+                onClose={onClose}
+                onDeselect={onDeselect}
+                selectedFiles={selectedFiles}
+              />
             </ObservationsModalProvider>
           </NominationFilesTableContext>
         </ConfirmModalProvider>
@@ -138,8 +155,12 @@ function actions(selectedFiles: readonly SessionNominationFile[], onClose: () =>
   );
 }
 
-function renderActions(selectedFiles: readonly SessionNominationFile[], onClose?: () => void) {
-  return render(actions(selectedFiles, onClose));
+function renderActions(
+  selectedFiles: readonly SessionNominationFile[],
+  onClose?: () => void,
+  onDeselect?: (nominationFileIds: readonly string[]) => void,
+) {
+  return render(actions(selectedFiles, onClose, onDeselect));
 }
 
 const openDropdown = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }));
@@ -701,9 +722,11 @@ describe('NominationFilesBulkActions observation', () => {
 
   beforeEach(() => {
     createObservations.mockReset();
+    createObservationsError = null;
     observedNominationFiles.mockReset();
     observedNominationFiles.mockReturnValue({ items: [] });
     observedNominationFilesStatus = 'success';
+    refetchObservedNominationFiles.mockReset();
   });
 
   const addObservation = () =>
@@ -845,6 +868,38 @@ describe('NominationFilesBulkActions observation', () => {
       'Impossible de vérifier les propositions déjà observées par ce magistrat.',
     );
     expect(within(observationDialog()).getByRole('button', { name: 'Créer' })).toBeDisabled();
+
+    await user.click(within(observationDialog()).getByRole('button', { name: 'Réessayer' }));
+    expect(refetchObservedNominationFiles).toHaveBeenCalled();
+  });
+
+  it('should point to the list of the propositions already observed when one got observed meanwhile', async () => {
+    createObservationsError = new ValidationError(
+      'Une observation de ce magistrat existe déjà pour ce dossier',
+      409,
+    );
+    renderActions(selection);
+
+    await addObservation();
+
+    expect(within(observationDialog()).getByRole('alert')).toHaveTextContent(
+      "Ce magistrat a reçu entre-temps une observation sur l'une des propositions : aucune observation n'a été créée. Cette proposition est indiquée sous le champ « Magistrat observant ».",
+    );
+  });
+
+  it('should take the frozen propositions out of the selection', async () => {
+    const onDeselect = vi.fn();
+    renderActions(
+      [...selection, file({ canUpdate: false, id: 'file-3', nomMagistrat: 'WEIL Simone' })],
+      undefined,
+      onDeselect,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Retirer les propositions figées de la sélection' }),
+    );
+
+    expect(onDeselect).toHaveBeenCalledWith(['file-3']);
   });
 
   it('should warn before dropping what was typed', async () => {

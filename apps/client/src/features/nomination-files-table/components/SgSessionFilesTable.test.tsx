@@ -65,34 +65,27 @@ describe('SgSessionFilesTable', () => {
     vi.restoreAllMocks();
   });
 
-  it('should drop from the selection a file frozen since it was checked, for good', async () => {
+  it('should offer only the observation on a selection holding a frozen file', async () => {
+    listFiles('REPORTED');
+    renderTable();
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Ligne 1 : / }));
+
+    expect(screen.getByText('1 proposition sélectionnée sur 2')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Définir une priorité/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Ajouter une observation' })).toBeEnabled();
+    expect(screen.getByText(/seule une observation peut leur être ajoutée/)).toBeVisible();
+  });
+
+  it('should keep in the selection a file frozen since it was checked', async () => {
     listFiles(null);
     const { reload } = renderTable();
 
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Sélectionner la ligne 1' }));
-    expect(screen.getByText('1 proposition sélectionnée sur 2')).toBeVisible();
-
     listFiles('REPORTED');
     await reload();
-    expect(await screen.findByRole('checkbox', { name: /^Ligne 1 : / })).toBeDisabled();
-    expect(screen.queryByText(/sélectionnée/)).toBeNull();
 
-    listFiles(null);
-    await reload();
-    expect(await screen.findByRole('checkbox', { name: 'Sélectionner la ligne 1' })).not.toBeChecked();
-  });
-
-  it('should drop from the selection a file frozen since it was checked, once a bulk action is refused', async () => {
-    listFiles(null);
-    renderTable();
-
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Sélectionner la ligne 1' }));
-    listFiles('REPORTED');
-    vi.spyOn($api.sessions, 'updateNominationFilesPriorities').mockRejectedValue(new Error('refused'));
-    await userEvent.click(screen.getByRole('button', { name: /Définir une priorité/ }));
-    await userEvent.click(screen.getByRole('option', { name: 'Outre-mer' }));
-
-    expect(await screen.findByRole('checkbox', { name: /^Ligne 1 : / })).toBeDisabled();
-    expect(screen.queryByText(/sélectionnée/)).toBeNull();
+    expect(await screen.findByRole('checkbox', { name: /^Ligne 1 : / })).toBeChecked();
+    expect(screen.getByRole('button', { name: /Définir une priorité/ })).toBeDisabled();
   });
 });

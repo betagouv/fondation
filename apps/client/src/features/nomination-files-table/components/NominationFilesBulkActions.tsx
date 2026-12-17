@@ -96,6 +96,7 @@ function sharedOutcome(files: readonly SessionNominationFile[]): NominationFileO
 
 export function NominationFilesBulkActions(props: {
   onClose: () => void;
+  onDeselect: (nominationFileIds: readonly string[]) => void;
   selectedFiles: readonly SessionNominationFile[];
 }) {
   const { formatMessage } = useIntl();
@@ -161,11 +162,13 @@ export function NominationFilesBulkActions(props: {
 
   const hasSelection = props.selectedFiles.length > 0;
   const canUpdateSelection = hasSelection && props.selectedFiles.every((file) => file.canUpdate);
+  const hasFrozenFiles = props.selectedFiles.some((file) => !file.canUpdate);
   const isApplying =
     affectReporters.isPending ||
     defineOutcome.isPending ||
     recuseMembers.isPending ||
     updatePriorities.isPending;
+  const isUpdateDisabled = isApplying || hasFrozenFiles;
 
   useEffect(() => {
     setReporterIds(shared.reporterIds);
@@ -389,10 +392,10 @@ export function NominationFilesBulkActions(props: {
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-6">
-        <PrioritySelect disabled={isApplying} onChange={changePriorities} value={priorities} />
+        <PrioritySelect disabled={isUpdateDisabled} onChange={changePriorities} value={priorities} />
         <ReporterSelect
           available={availableReporters}
-          disabled={isApplying}
+          disabled={isUpdateDisabled}
           excludedTitleByRapporteurId={excludedTitleByRapporteurId}
           onChange={changeReporters}
           onClear={clearReporters}
@@ -408,7 +411,7 @@ export function NominationFilesBulkActions(props: {
           />
         )}
         <Dropdown
-          disabled={isApplying}
+          disabled={isUpdateDisabled}
           label={<FormattedMessage defaultMessage="Choisir une issue" />}
           onSelect={chooseOutcome}
           options={outcomes.map(({ value }) => ({
@@ -431,6 +434,22 @@ export function NominationFilesBulkActions(props: {
         >
           <FormattedMessage defaultMessage="Ajouter une observation" />
         </Button>
+        {hasFrozenFiles && (
+          <>
+            <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">
+              <FormattedMessage defaultMessage="La sélection contient des propositions figées : seule une observation peut leur être ajoutée." />
+            </p>
+            <Button
+              onClick={() =>
+                props.onDeselect(props.selectedFiles.filter((file) => !file.canUpdate).map(({ id }) => id))
+              }
+              priority="tertiary"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Retirer les propositions figées de la sélection" />
+            </Button>
+          </>
+        )}
       </div>
 
       <Button iconId="fr-icon-close-line" onClick={props.onClose} priority="tertiary no outline">
