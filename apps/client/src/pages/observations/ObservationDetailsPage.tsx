@@ -12,6 +12,7 @@ import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
+import { HttpException } from '@/utils/http-exception';
 import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
@@ -37,7 +38,7 @@ export function ObservationDetailsPage() {
 
   const {
     data: observation,
-    isError,
+    error,
     isLoading,
   } = useObservationDetailsQuery({
     nominationFileId: nominationFileId ?? '',
@@ -99,7 +100,10 @@ export function ObservationDetailsPage() {
     ? generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: sessionId ?? '' })
     : getDetailSessionGdsPath({ sessionId: sessionId ?? '' });
 
-  if (!observationId || !sessionId || !nominationFileId || isError || !observation) {
+  const isForbiddenOrMissing = error instanceof HttpException && [403, 404].includes(error.statusCode);
+  // a failed reload keeps the observation loaded before: the page stays, with the comment being written
+  if (error && !isForbiddenOrMissing && !observation) throw error;
+  if (!observationId || !sessionId || !nominationFileId || isForbiddenOrMissing || !observation) {
     return <Navigate replace={true} to={fallbackPath} />;
   }
 

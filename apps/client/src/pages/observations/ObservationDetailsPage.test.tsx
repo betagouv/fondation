@@ -175,4 +175,25 @@ describe('ObservationDetailsPage', () => {
     });
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
+
+  it('keeps the observation on screen, with the comment written, when reading it again fails', async () => {
+    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    const { editor, write } = await renderObservation();
+    vi.spyOn($api.observations, 'getObservationDetails').mockRejectedValue(failureWith(504));
+
+    await write('Argument recevable');
+
+    expect(editor).toBeInTheDocument();
+    expect(editor).toHaveTextContent('Argument recevable');
+  });
+
+  it('leaves an observation removed meanwhile', async () => {
+    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    const { write } = await renderObservation();
+    vi.spyOn($api.observations, 'getObservationDetails').mockRejectedValue(failureWith(404));
+
+    await write('Argument recevable');
+
+    expect(screen.getByRole('link', { name: "Revenir à l'observation" })).toBeInTheDocument();
+  });
 });
