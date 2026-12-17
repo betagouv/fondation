@@ -66,6 +66,7 @@ type SidePanelArgs = {
   lockedReason: (typeof LOCKED_REASONS)[number];
   missingEvaluation: boolean;
   outcome: (typeof OUTCOMES)[number];
+  priorFollowUpComment: string;
   priorFollowUps: ObservationFollowUpEnum[];
   summary: (typeof SUMMARIES)[number];
   view: StoryView;
@@ -578,6 +579,7 @@ const meta = {
     lockedReason: NONE,
     missingEvaluation: false,
     outcome: NONE,
+    priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
     priorFollowUps: ['REFERENCE', 'ALERT'],
     summary: 'readable',
     view: 'sg',
@@ -612,6 +614,10 @@ const meta = {
       description: 'a final outcome closes the audition scheduling, members never see the comment',
       options: OUTCOMES,
     },
+    priorFollowUpComment: {
+      control: 'text',
+      description: 'served with each ticked follow-up, none when empty',
+    },
     priorFollowUps: {
       control: 'inline-check',
       description: 'served as ticked: the API sends them as listed here',
@@ -628,7 +634,12 @@ const meta = {
     msw.use(
       ...handlers,
       http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/prior-follow-ups', () =>
-        HttpResponse.json<FoundPriorFollowUpsDto>({ followUps: args.priorFollowUps }),
+        HttpResponse.json<FoundPriorFollowUpsDto>({
+          followUps: args.priorFollowUps.map((value) => ({
+            comments: args.priorFollowUpComment ? [args.priorFollowUpComment] : [],
+            value,
+          })),
+        }),
       ),
       http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary', () =>
         args.summary === 'unavailable'

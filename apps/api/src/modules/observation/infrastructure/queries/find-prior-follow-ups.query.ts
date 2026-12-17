@@ -11,7 +11,16 @@ import { PriorFollowUpsFinder } from '../finders/prior-follow-ups.finder';
 export class FoundPriorFollowUpsDto extends createZodDto(
   z.object({
     followUps: z
-      .array(z.enum(ObservationFollowUp.enum))
+      .array(
+        z.object({
+          comments: z
+            .array(z.string())
+            .describe(
+              'the distinct comments given with this follow-up, in the order the observations were received',
+            ),
+          value: z.enum(ObservationFollowUp.enum),
+        }),
+      )
       .describe(
         'the follow-ups given to the latest observations of the proposed magistrat, in display order; empty once they were proposed in between without a sursis à statuer',
       ),

@@ -6,17 +6,20 @@ import { ObservationFollowUp, type ObservationFollowUpEnum } from './observation
 
 type Session = { date: DateOnly; id: string };
 
+export type PriorFollowUp = { comments: string[]; value: ObservationFollowUpEnum };
+
 // the suite antérieure of a proposed magistrat: the follow-ups given to their latest bloc d'observations, made in
 // a session published before the session of the dossier
 export function priorFollowUps(props: {
   observations: readonly {
     dateReception: Date;
     followUp: ObservationFollowUpEnum | null;
+    followUpComment: string | null;
     session: Session;
   }[];
   propositions: readonly { outcome: NominationFileOutcomeEnum | null; session: Session }[];
   session: Session;
-}): ObservationFollowUpEnum[] {
+}): PriorFollowUp[] {
   const prior = props.observations.filter(({ session }) => props.session.date.isAfter(session.date));
   const latest = prior.reduce<DateOnly | null>(
     (date, { session }) => (date && !session.date.isAfter(date) ? date : session.date),
@@ -37,6 +40,18 @@ export function priorFollowUps(props: {
   );
   if (hidingSuite) return [];
 
-  const given = new Set(block.flatMap(({ followUp }) => (followUp ? [followUp] : [])));
-  return ObservationFollowUp.enum.filter((followUp) => given.has(followUp));
+  const given = Map.groupBy(
+    block
+      .flatMap(({ followUp, ...observation }) => (followUp ? [{ ...observation, followUp }] : []))
+      .toSorted((a, b) => a.dateReception.getTime() - b.dateReception.getTime()),
+    ({ followUp }) => followUp,
+  );
+  // a comment given to several observations at once (suite en lot) shows once
+  return ObservationFollowUp.enum.flatMap((value) => {
+    const observations = given.get(value);
+    if (!observations) return [];
+
+    const comments = new Set(observations.flatMap(({ followUpComment }) => followUpComment?.trim() || []));
+    return [{ comments: [...comments], value }];
+  });
 }

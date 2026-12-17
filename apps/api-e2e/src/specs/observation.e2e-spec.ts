@@ -1271,6 +1271,7 @@ test.describe('Observation', () => {
       agent,
       { nominationFileId: ofSiege!.files[0]!.id, sessionId: ofSiege!.id },
       { dateReception: '2026-03-10', magistratId: ofSiege!.files[1]!.magistratId },
+      { comment: 'Comportement à signaler', followUp: 'ALERT' },
     );
 
     const parquetMember = await logIn('MEMBRE_DU_PARQUET');
@@ -1279,7 +1280,7 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
 
-    expect(data).toEqual({ followUps: ['ALERT'] });
+    expect(data).toEqual({ followUps: [{ comments: ['Comportement à signaler'], value: 'ALERT' }] });
   });
 
   test('should keep the suite when the magistrat was proposed in between and got a sursis à statuer', async ({
@@ -1291,7 +1292,7 @@ test.describe('Observation', () => {
 
     const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
 
-    expect(data).toEqual({ followUps: ['ALERT'] });
+    expect(data).toEqual({ followUps: [{ comments: [], value: 'ALERT' }] });
   });
 
   test('should drop the suite when the magistrat was proposed in between and got an avis', async ({

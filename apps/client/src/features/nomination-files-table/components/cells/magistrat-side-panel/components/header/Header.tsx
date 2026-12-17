@@ -111,7 +111,7 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
           ) : (
             <PriorityBadgeList priorities={nominationFile.priorities} small={false} />
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex flex-col gap-2">
             <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)">
               <TitleNameIcons name={nomMagistrat}>
                 <DetailsLink

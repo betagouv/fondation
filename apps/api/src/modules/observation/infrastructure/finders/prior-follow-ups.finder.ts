@@ -3,8 +3,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
-import type { ObservationFollowUpEnum } from '../../domain/observation-follow-up';
-import { priorFollowUps } from '../../domain/prior-follow-ups';
+import { type PriorFollowUp, priorFollowUps } from '../../domain/prior-follow-ups';
 
 // the suite antérieure of the magistrat proposed in each dossier, by dossier
 @Injectable()
@@ -16,9 +15,7 @@ export class PriorFollowUpsFinder {
     private readonly sessions: TransparenceService,
   ) {}
 
-  async find(query: {
-    nominationFileIds: readonly string[];
-  }): Promise<Map<string, ObservationFollowUpEnum[]>> {
+  async find(query: { nominationFileIds: readonly string[] }): Promise<Map<string, PriorFollowUp[]>> {
     const files = await this.sessions.internalFindNominationFilesByIds(query);
     const magistratIds = [
       ...new Set(
@@ -32,6 +29,7 @@ export class PriorFollowUpsFinder {
       select: {
         dateReception: true,
         followUp: true,
+        followUpComment: true,
         magistratId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,

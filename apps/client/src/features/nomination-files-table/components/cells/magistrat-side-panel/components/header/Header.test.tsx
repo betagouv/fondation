@@ -402,7 +402,11 @@ describe('Header prior follow-ups', () => {
   it('shows the follow-ups given to the latest observations of the magistrat, in the served order', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile(),
-      priorFollowUps: ['REFERENCE', 'ALERT', 'INTERESTING'],
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: [], value: 'ALERT' },
+        { comments: [], value: 'INTERESTING' },
+      ],
     });
 
     const followUps = screen.getByRole('list', { name: 'Suite donnée à ses dernières observations' });
@@ -413,8 +417,29 @@ describe('Header prior follow-ups', () => {
     ).toEqual(['Recommandation', 'Signalement', "Digne d'intérêt"]);
   });
 
+  it('shows the comments of a follow-up next to its badge', () => {
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: ['Absences répétées', 'Retards'], value: 'ALERT' },
+      ],
+    });
+
+    const [reference, alert] = within(
+      screen.getByRole('list', { name: 'Suite donnée à ses dernières observations' }),
+    ).getAllByRole('listitem');
+    expect(reference).toHaveTextContent(/^Recommandation$/);
+    expect(within(alert!).getByText('Signalement')).toBeVisible();
+    expect(within(alert!).getByText('Absences répétées')).toBeVisible();
+    expect(within(alert!).getByText('Retards')).toBeVisible();
+  });
+
   it('keeps the follow-ups out of the name of the magistrat heading', () => {
-    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: ['ALERT'] });
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: [{ comments: ['Absences répétées'], value: 'ALERT' }],
+    });
 
     expect(screen.getByRole('heading')).toHaveAccessibleName('Camille DURANDVers LOLFI');
   });
@@ -436,7 +461,10 @@ describe('Header accessibility', () => {
         recusedMembers: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
-      priorFollowUps: ['REFERENCE', 'ALERT'],
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: ['Absences répétées'], value: 'ALERT' },
+      ],
     });
 
     expect(await axe(container)).toHaveNoViolations();
