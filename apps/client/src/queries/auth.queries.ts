@@ -84,6 +84,8 @@ export function useLogout() {
     mutationFn: () => $api.auth.logout(),
     onSuccess: () => {
       tabImpersonation.forget();
+      // the texts not saved are kept for their writer only: the next account in the tab must neither see nor send them
+      queryClient.getMutationCache().clear();
       queryClient.removeQueries({ queryKey: authKeys.introspectSession() });
     },
   });
