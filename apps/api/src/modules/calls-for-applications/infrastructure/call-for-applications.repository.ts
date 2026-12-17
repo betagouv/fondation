@@ -24,6 +24,7 @@ import {
 import { documentStatusOf } from '../domain/call-for-applications-document';
 import type { TargetPosition } from '../domain/target-position';
 
+import { ProfiledPosts } from './profiled-posts';
 import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
 
 @Injectable()
@@ -32,6 +33,7 @@ export class CallForApplicationsRepository {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly files: Files,
+    private readonly profiledPosts: ProfiledPosts,
   ) {}
 
   /** a validation of its document waits for the end of the transaction */
@@ -59,6 +61,7 @@ export class CallForApplicationsRepository {
             position: true,
             precision: true,
             profiled: true,
+            profiledPostId: true,
           },
         },
         type: true,
@@ -104,6 +107,7 @@ export class CallForApplicationsRepository {
   }
 
   private async persistCreated(message: CallForApplicationsCreated) {
+    await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
     await this.db.tx.callForApplications.create({
       data: {
         ...columnsOf(message.metadata),
@@ -116,6 +120,7 @@ export class CallForApplicationsRepository {
         },
       },
     });
+    await this.profiledPosts.link({ authorId: message.authorId, id: message.id });
     await this.journal('CREATED', message);
   }
 
@@ -174,10 +179,12 @@ export class CallForApplicationsRepository {
     await this.db.tx.callForApplicationsTargetCourt.createMany({
       data: targetCourtsOf(message.metadata).map((court) => ({ ...court, callId: message.id })),
     });
+    await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
     await this.db.tx.callForApplicationsTargetPosition.deleteMany({ where: { callId: message.id } });
     await this.db.tx.callForApplicationsTargetPosition.createMany({
       data: message.metadata.targetPositions.map((line, rank) => ({ ...line, callId: message.id, rank })),
     });
+    await this.profiledPosts.link({ authorId: message.authorId, id: message.id });
     await this.journal('UPDATED', message, {
       changedCourts: {
         create: [
@@ -204,6 +211,7 @@ export class CallForApplicationsRepository {
           ...message.precisions.map(({ change, line }) =>
             changedPositionOf('POSITION_PRECISION', change, line),
           ),
+          ...message.profiledPosts.map((line) => changedPositionOf('PROFILED_POST', 'CHANGED', line)),
         ],
       },
       fields: {

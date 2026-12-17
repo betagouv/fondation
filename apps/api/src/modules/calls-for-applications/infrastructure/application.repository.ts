@@ -27,6 +27,7 @@ export class ApplicationRepository {
         positionPrecision: true,
         positionProfiled: true,
         status: true,
+        profiledPostId: true,
         submittedAt: true,
         targetPositionId: true,
       } satisfies Prisma.ApplicationSelect,
@@ -40,6 +41,7 @@ export class ApplicationRepository {
       positionChamber,
       positionPrecision,
       positionProfiled,
+      profiledPostId,
       targetPositionId,
       ...props
     } = stored;
@@ -58,6 +60,7 @@ export class ApplicationRepository {
               position: position!,
               precision: positionPrecision,
               profiled: positionProfiled!,
+              profiledPostId,
             },
             type: 'POSITION',
           },
@@ -87,6 +90,7 @@ export class ApplicationRepository {
           positionChamber: target.post.chamber,
           positionPrecision: target.post.precision,
           positionProfiled: target.post.profiled,
+          profiledPostId: target.post.profiledPostId,
           targetPositionId: target.id,
         }),
         relatedMagistrats: { create: relatedMagistratsOf(application) },

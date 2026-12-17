@@ -1,0 +1,39 @@
+ALTER TYPE "nominations_context"."call_for_applications_field_enum" ADD VALUE 'PROFILED_POST';
+
+CREATE TABLE "nominations_context"."court_of_cassation_profiled_post" (
+    "author_id" UUID,
+    "created_at" TIMESTAMP(3) NOT NULL,
+    "id" UUID NOT NULL,
+    "position" "nominations_context"."court_of_cassation_position_enum" NOT NULL,
+    "precision" TEXT NOT NULL,
+
+    CONSTRAINT "court_of_cassation_profiled_post_pkey" PRIMARY KEY ("id")
+);
+ALTER TABLE "nominations_context"."court_of_cassation_profiled_post" ADD CONSTRAINT "court_of_cassation_profiled_post_author_id_fkey" FOREIGN KEY ("author_id") REFERENCES "identity_and_access_context"."users"("id") ON DELETE SET NULL ON UPDATE NO ACTION;
+
+ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD COLUMN "profiled_post_id" UUID;
+ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD CONSTRAINT "call_for_applications_target_position_profiled_post_id_fkey" FOREIGN KEY ("profiled_post_id") REFERENCES "nominations_context"."court_of_cassation_profiled_post"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+ALTER TABLE "nominations_context"."application" ADD COLUMN "profiled_post_id" UUID;
+ALTER TABLE "nominations_context"."application" ADD CONSTRAINT "application_profiled_post_id_fkey" FOREIGN KEY ("profiled_post_id") REFERENCES "nominations_context"."court_of_cassation_profiled_post"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- Each precision typed until now names a post: the same precision of a position, whatever its case, is one post. The
+-- first call that typed it gives its precision and its date
+INSERT INTO "nominations_context"."court_of_cassation_profiled_post" ("created_at", "id", "position", "precision")
+SELECT DISTINCT ON (line.position, LOWER(line.precision))
+  call.created_on, gen_random_uuid(), line.position, line.precision
+FROM "nominations_context"."call_for_applications_target_position" AS line
+JOIN "nominations_context"."call_for_applications" AS call ON call.id = line.call_id
+WHERE line.profiled AND line.precision IS NOT NULL
+ORDER BY line.position, LOWER(line.precision), call.created_on, call.id;
+
+UPDATE "nominations_context"."call_for_applications_target_position" AS line
+SET profiled_post_id = post.id
+FROM "nominations_context"."court_of_cassation_profiled_post" AS post
+WHERE line.profiled AND post.position = line.position AND LOWER(post.precision) = LOWER(line.precision);
+
+-- an application whose line left its call names no post
+UPDATE "nominations_context"."application" AS application
+SET profiled_post_id = line.profiled_post_id
+FROM "nominations_context"."call_for_applications_target_position" AS line
+WHERE line.id = application.target_position_id AND line.profiled_post_id IS NOT NULL;

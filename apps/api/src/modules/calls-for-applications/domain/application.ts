@@ -47,7 +47,7 @@ export type SentApplication = {
 export type ApplicationTarget =
   | {
       id: string;
-      post: Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled'>;
+      post: Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled' | 'profiledPostId'>;
       type: 'POSITION';
     }
   | { id: string; type: 'COURT' };
@@ -202,6 +202,8 @@ function targetOf(targetId: string, call: CallForCandidates): ApplicationTarget 
   if (posts.courts.some(({ id }) => id === targetId)) return { id: targetId, type: 'COURT' };
 
   if (!posts.positions.some(({ id }) => id === targetId)) return undefined;
-  const { chamber, position, precision, profiled } = call.targetPositions.find(({ id }) => id === targetId)!;
-  return { id: targetId, post: { chamber, position, precision, profiled }, type: 'POSITION' };
+  const { chamber, position, precision, profiled, profiledPostId } = call.targetPositions.find(
+    ({ id }) => id === targetId,
+  )!;
+  return { id: targetId, post: { chamber, position, precision, profiled, profiledPostId }, type: 'POSITION' };
 }

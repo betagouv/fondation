@@ -299,7 +299,15 @@ describe('callForApplicationsDocumentHtml', () => {
     const post = (
       position: CourtOfCassationPosition,
       props: Partial<Omit<TargetPosition, 'id' | 'position'>> = {},
-    ) => ({ adaptsGuidelines: false, chamber: null, position, precision: null, profiled: false, ...props });
+    ) => ({
+      adaptsGuidelines: false,
+      chamber: null,
+      position,
+      precision: null,
+      profiled: false,
+      profiledPostId: null,
+      ...props,
+    });
     const textOf = (targetPositions: ReturnType<typeof post>[]) => {
       const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, targetPositions, type: 'CCASS' }));
       return $('.content > p')

@@ -22,10 +22,21 @@ export type TargetPosition = {
   /** the duties of a profiled post: its document requires them */
   precision: string | null;
   profiled: boolean;
+  /** the profiled post the line names from one call to the next: null for a line not profiled or without precision yet */
+  profiledPostId: string | null;
 };
 
+/** two precisions of a position with the same key cannot tell two profiled posts apart: the case does not count */
+export function precisionKeyOf(precision: string): string {
+  return precision.toLocaleLowerCase('fr');
+}
+
 /** a line as the form sends it: a new one has no id yet */
-export type RequestedTargetPosition = Omit<TargetPosition, 'id'> & { id: string | null };
+export type RequestedTargetPosition = Omit<TargetPosition, 'id' | 'profiledPostId'> & {
+  id: string | null;
+  /** absent keeps the post of the line: a page loaded before the list of the profiled posts does not send it */
+  profiledPostId?: string | null;
+};
 
 type Post = Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>;
 

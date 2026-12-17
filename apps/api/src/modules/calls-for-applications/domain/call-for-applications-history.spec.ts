@@ -142,6 +142,15 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe('ajouté un commentaire et la précision du conseiller');
   });
 
+  it('names the post whose profiled post changed beside its precision', () => {
+    expect(
+      sentenceOf(
+        { changed: ['Conseiller'], field: 'POSITION_PRECISION' },
+        { changed: ['Conseiller'], field: 'PROFILED_POST' },
+      ),
+    ).toBe('modifié la précision du conseiller et le poste profilé du conseiller');
+  });
+
   it('names the courts added to the adaptation of the guidelines', () => {
     expect(
       sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ["Tribunal judiciaire d'Auch"] }),

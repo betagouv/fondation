@@ -66,6 +66,7 @@ function profiled(precision: string | null): TargetPosition[] {
       position: 'COUNSELLOR',
       precision,
       profiled: true,
+      profiledPostId: null,
     },
     {
       adaptsGuidelines: false,
@@ -74,6 +75,7 @@ function profiled(precision: string | null): TargetPosition[] {
       position: 'REFERENDARY_COUNSELLOR',
       precision: null,
       profiled: false,
+      profiledPostId: null,
     },
   ];
 }

@@ -66,6 +66,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Premier président',
       position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -73,6 +74,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la chambre sociale',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -80,6 +82,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la chambre criminelle',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -87,6 +90,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller',
       position: { id: 'COUNSELLOR', label: 'Conseiller' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -94,6 +98,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller (profilé)',
       position: { id: 'COUNSELLOR', label: 'Conseiller' },
       profiled: true,
+      profiledPosts: [],
       repeatable: true,
     },
     {
@@ -101,6 +106,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 1er grade',
       position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -108,6 +114,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 1er grade (profilé)',
       position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       profiled: true,
+      profiledPosts: [],
       repeatable: true,
     },
   ],
@@ -178,6 +185,7 @@ function savedPost(post: Pick<SavedPost, 'id' | 'position'> & Partial<SavedPost>
       ? `Précision du poste profilé de ${post.position.label.toLowerCase()}`
       : null,
     profiled: false,
+    profiledPostId: null,
     title: post.position.label,
     ...post,
   };
@@ -185,7 +193,15 @@ function savedPost(post: Pick<SavedPost, 'id' | 'position'> & Partial<SavedPost>
 
 /** a post as the form sends it: a new one has no id yet */
 function sentPost(post: Pick<SentPost, 'position'> & Partial<SentPost>): SentPost {
-  return { adaptsGuidelines: false, chamber: null, id: null, precision: null, profiled: false, ...post };
+  return {
+    adaptsGuidelines: false,
+    chamber: null,
+    id: null,
+    precision: null,
+    profiled: false,
+    profiledPostId: null,
+    ...post,
+  };
 }
 
 /** picks the post in the list left blank or else in a new one */
@@ -909,6 +925,49 @@ describe('CallForApplicationsModal', () => {
               position: 'COUNSELLOR',
               precision: 'chargé de mission à la première présidence',
               profiled: true,
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('picks again a profiled post another call added with its precision to correct', async () => {
+    const known = {
+      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
+      precision: 'chargé de mission auprès du SDER',
+    };
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
+      data: {
+        ...FORM,
+        targetPositions: FORM.targetPositions.map((option) =>
+          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
+        ),
+      },
+    } as never);
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), known.precision);
+    const precision = screen.getByRole('textbox', { name: /^Précision du poste profilé/ });
+    expect(precision).toHaveValue(known.precision);
+    await user.type(precision, ' et du rapport');
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({
+              position: 'COUNSELLOR',
+              precision: 'chargé de mission auprès du SDER et du rapport',
+              profiled: true,
+              profiledPostId: known.id,
             }),
           ],
         }),

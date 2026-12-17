@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { targetPost, test } from '../fixtures.ts';
+import { targetPost, test, uniquePrecision } from '../fixtures.ts';
 import type { DeclarePositionVacancyDto } from '../generated/api/types.ts';
 import type { TestStepsAdmin } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
@@ -1286,12 +1286,13 @@ test.describe('Veille des postes E2E', () => {
     publishedCall,
     sendApplication,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
         targetPost('COUNSELLOR'),
-        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('COUNSELLOR', { precision, profiled: true }),
         targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
       ],
       type: 'CCASS',
@@ -1332,7 +1333,7 @@ test.describe('Veille des postes E2E', () => {
       post: data.post,
     }).toEqual({
       ids: expect.arrayContaining([counsellor]),
-      opened: { label: 'Conseiller (profilé) – chargé de mission' },
+      opened: { label: `Conseiller (profilé) – ${precision}` },
       post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
     });
     expect(data.items.map(({ id }) => id)).not.toContain(profiledCounsellor);
@@ -1347,12 +1348,13 @@ test.describe('Veille des postes E2E', () => {
     publishedCall,
     sendApplication,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
         targetPost('REFERENDARY_COUNSELLOR'),
-        targetPost('REFERENDARY_COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('REFERENDARY_COUNSELLOR', { precision, profiled: true }),
       ],
       type: 'CCASS',
     });

@@ -3322,6 +3322,7 @@ export type CreateCallForApplicationsDto = {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
         profiled: boolean;
+        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -3365,6 +3366,10 @@ export type FoundCallForApplicationsFormDto = {
             label: string;
         };
         profiled: boolean;
+        profiledPosts: Array<{
+            id: string;
+            precision: string;
+        }>;
         repeatable: boolean;
     }>;
     types: Array<{
@@ -3484,6 +3489,7 @@ export type ListedCallsForApplicationsDto = {
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
+            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3619,6 +3625,7 @@ export type FoundCallForApplicationsDto = {
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
+            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3854,6 +3861,7 @@ export type UpdateCallForApplicationsDto = {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
         profiled: boolean;
+        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };

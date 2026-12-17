@@ -40,6 +40,7 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
   POSITION_PRECISION: always('la précision des postes profilés'),
   PROFILED_POSITIONS: always('les postes profilés'),
+  PROFILED_POST: always('le poste profilé'),
   PUBLISHED_ON: always('la date de publication'),
   TARGET_COURT_TYPES: always('les postes cibles'),
   TARGET_COURTS: always('les juridictions cibles'),
@@ -90,6 +91,12 @@ function inSentence({ label }: ChangedItem): string {
 }
 
 const PRECISION_GESTURES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
+
+/** the fields journaled line by line: "modifié la précision du conseiller et le poste profilé de l'auditeur" */
+const LINE_FIELDS: Partial<Record<CallForApplicationsField, string>> = {
+  POSITION_PRECISION: 'la précision',
+  PROFILED_POST: 'le poste profilé',
+};
 
 function precisionItemsOf(
   items: ChangedItems,
@@ -163,10 +170,11 @@ export function callForApplicationsHistoryChangesOf(
     const precisions = PRECISION_GESTURES.map(
       (gesture) => [gesture, precisionItemsOf(changed.items, gesture)] as const,
     );
-    if (changed.field === 'POSITION_PRECISION' && precisions.some(([, items]) => items.length > 0)) {
+    const lineField = LINE_FIELDS[changed.field];
+    if (lineField && precisions.some(([, items]) => items.length > 0)) {
       for (const [gesture, items] of precisions) {
         if (items.length === 0) continue;
-        const label = `la précision ${LIST_FORMAT.format(ofPositions(items))}`;
+        const label = `${lineField} ${LIST_FORMAT.format(ofPositions(items))}`;
         const group = pending.find(({ change, shared }) => shared && change === gesture);
         if (group) group.labels.push(label);
         else pending.push({ change: gesture, labels: [label], shared: true, targets: null });

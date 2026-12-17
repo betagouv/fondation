@@ -21,12 +21,15 @@ import {
   MissingTargetPosition,
   OnlineCallPostponed,
   PrecisionRepeated,
+  ProfiledPostExists,
+  ProfiledPostRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
   PublishedCallLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
   TargetPositionRepeated,
+  UnknownProfiledPost,
   TYPE_KEPT,
   TypeLocked,
   UnprofilablePosition,
@@ -125,6 +128,20 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError:
                 'Le document a changé pendant sa validation. Relisez-le puis validez-le de nouveau',
+            });
+          if (err instanceof ProfiledPostRepeated)
+            return new BadRequestException({
+              validationError:
+                "Un même poste profilé figure deux fois : choisissez un autre poste pour l'une des lignes",
+            });
+          if (err instanceof ProfiledPostExists)
+            return new BadRequestException({
+              validationError:
+                "Ce poste profilé existe déjà avec cette précision : choisissez-le dans les postes profilés du formulaire de l'appel",
+            });
+          if (err instanceof UnknownProfiledPost)
+            return new BadRequestException({
+              validationError: "Ce poste profilé n'existe pas pour cette fonction : choisissez-en un autre",
             });
           if (err instanceof PrecisionRepeated)
             return new BadRequestException({

@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { sendAttachment, targetPost, test } from '../fixtures.ts';
+import { sendAttachment, targetPost, test, uniquePrecision } from '../fixtures.ts';
 import * as seed from '../utils/seed.ts';
 
 test.describe('Applications E2E', () => {
@@ -567,11 +567,12 @@ test.describe('Applications E2E', () => {
     publishedCall,
     sendApplication,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
-        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        targetPost('COUNSELLOR', { precision, profiled: true }),
         targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
       ],
       type: 'CCASS',
@@ -611,9 +612,52 @@ test.describe('Applications E2E', () => {
       applications: counsellor.toSorted(),
       posts: [
         { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeApplicationCount: 2, id: profiledCounsellor, label: 'Conseiller (profilé) – chargé de mission' },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) – ${precision}` },
       ],
     });
+  });
+
+  test('should move the applications of a line to the profiled post it picks', async ({
+    admin,
+    createCall,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+    sql,
+  }) => {
+    const precision = uniquePrecision('chargé de mission auprès du SDER');
+    const otherPrecision = uniquePrecision('chargé de mission au SDER');
+    const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
+    const other = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(other)).get('Conseiller (profilé)')!;
+    const callId = await publishedCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: line.id },
+    });
+
+    await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, profiledPostId }] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    // no route serves it before the pool of a profiled post
+    expect(await sql`SELECT profiled_post_id FROM nominations_context.application WHERE id = ${applicationId}`).toEqual(
+      [{ profiled_post_id: profiledPostId }],
+    );
   });
 
   test('should list a post of the Cour de cassation no longer profiled since with its applications under what it was and its precision', async ({
@@ -625,10 +669,11 @@ test.describe('Applications E2E', () => {
     publishedCall,
     sendApplication,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const callId = await publishedCall({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true })],
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
     });
     const profiled = (await postsOf(callId)).get('Conseiller (profilé)')!;
     await sendApplication({
@@ -648,7 +693,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
-      { activeApplicationCount: 1, id: profiled.id, label: 'Conseiller (profilé) – chargé de mission' },
+      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) – ${precision}` },
       { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
     ]);
   });

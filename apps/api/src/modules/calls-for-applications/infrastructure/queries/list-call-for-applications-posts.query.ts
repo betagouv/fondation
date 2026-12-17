@@ -40,6 +40,7 @@ export class ListCallForApplicationsPostsQuery {
             position: true,
             precision: true,
             profiled: true,
+            profiledPostId: true,
           },
         },
         type: true,

@@ -351,6 +351,7 @@ function draftOf(call: CallForApplications): Draft {
       position: post.position.id,
       precision: post.precision,
       profiled: post.profiled,
+      profiledPostId: post.profiledPostId,
     })),
     type: call.type.id,
   };

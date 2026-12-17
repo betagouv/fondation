@@ -237,6 +237,9 @@ const MANY_COURTS = [
   },
 ] as const;
 
+/** the profiled post the form offers again and that the call already names */
+const SRI_PROFILED_POST_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+
 /** a post of the Cour de cassation the call targets: neither profiled nor adapted by default */
 function post(
   target: Pick<Call['targetPositions'][number], 'id' | 'position'> & Partial<Call['targetPositions'][number]>,
@@ -248,6 +251,7 @@ function post(
     precision: null,
     precisionLabel: null,
     profiled: false,
+    profiledPostId: null,
     title: target.position.label,
     ...target,
   };
@@ -276,6 +280,7 @@ const TARGETS = {
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
           precisionLabel: 'Précision du poste profilé de conseiller',
           profiled: true,
+          profiledPostId: SRI_PROFILED_POST_ID,
         }),
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
@@ -336,6 +341,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Premier président',
       position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -343,6 +349,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la première chambre civile',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -350,6 +357,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la deuxième chambre civile',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -357,6 +365,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la troisième chambre civile',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -364,6 +373,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la chambre commerciale, financière et économique',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -371,6 +381,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la chambre sociale',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -378,6 +389,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Président de la chambre criminelle',
       position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -385,6 +397,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller',
       position: { id: 'COUNSELLOR', label: 'Conseiller' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -392,6 +405,17 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller (profilé)',
       position: { id: 'COUNSELLOR', label: 'Conseiller' },
       profiled: true,
+      profiledPosts: [
+        {
+          id: SRI_PROFILED_POST_ID,
+          precision:
+            'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
+        },
+        {
+          id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
+          precision: 'affecté au service de documentation, des études et du rapport (SDER)',
+        },
+      ],
       repeatable: true,
     },
     {
@@ -399,6 +423,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller référendaire',
       position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -406,6 +431,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Conseiller référendaire (profilé)',
       position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
       profiled: true,
+      profiledPosts: [],
       repeatable: true,
     },
     {
@@ -413,6 +439,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 2e grade',
       position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -420,6 +447,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 2e grade (profilé)',
       position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       profiled: true,
+      profiledPosts: [],
       repeatable: true,
     },
     {
@@ -427,6 +455,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 1er grade',
       position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       profiled: false,
+      profiledPosts: [],
       repeatable: false,
     },
     {
@@ -434,6 +463,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       label: 'Auditeur 1er grade (profilé)',
       position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       profiled: true,
+      profiledPosts: [],
       repeatable: true,
     },
   ],

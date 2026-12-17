@@ -266,6 +266,8 @@ function useInvalidatingCalls() {
     void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.details() });
     // a change of the call sends its validated document back to draft
     void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.documents() });
+    // a call and its document change the profiled posts the form offers
+    void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.form() });
   };
 }
 

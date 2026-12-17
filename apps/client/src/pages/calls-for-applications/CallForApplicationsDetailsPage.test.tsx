@@ -646,6 +646,7 @@ describe('CallForApplicationsDetailsPage', () => {
       precision: null,
       precisionLabel: null,
       profiled: false,
+      profiledPostId: null,
     } as const;
     found({
       ...FOUND,
@@ -669,6 +670,7 @@ describe('CallForApplicationsDetailsPage', () => {
             precision: 'chargé de mission à la première présidence',
             precisionLabel: 'Précision du poste profilé de conseiller',
             profiled: true,
+            profiledPostId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
             title: 'Conseiller',
           },
           {

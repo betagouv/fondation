@@ -24,6 +24,7 @@ const PROFILED_COUNSELLOR = {
   precision: 'chargé de mission',
   precisionLabel: 'Précision du poste profilé de conseiller',
   profiled: true,
+  profiledPostId: '0b6f5c1e-3a52-4c7e-9a1d-2f8e4b7c9d10',
   title: 'Conseiller',
 } as const;
 

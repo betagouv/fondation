@@ -42,6 +42,11 @@ export function sendAttachment(options: {
 
 type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
 
+/** the profiled posts outlive their test and a precision typed again names an existing post: each test types its own */
+export function uniquePrecision(precision: string): string {
+  return `${precision} ${crypto.randomUUID()}`;
+}
+
 /** a post of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
 export function targetPost(position: TargetPost['position'], props: Partial<TargetPost> = {}): TargetPost {
   return { adaptsGuidelines: false, position, profiled: false, ...props };
@@ -175,6 +180,7 @@ export const test = base
           position: position.id,
           precision: line.precision,
           profiled: line.profiled,
+          profiledPostId: line.profiledPostId,
         } satisfies TargetPost & { id: string },
       ]),
     );

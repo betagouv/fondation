@@ -30,6 +30,7 @@ import {
   positionPrecisionLabelOf,
   PrecisionRepeated,
   PrecisionRequired,
+  ProfiledPostRepeated,
   PublicationDatesChanged,
   PUBLISHED_CALL_KEPT,
   PublishedCallLocked,
@@ -77,6 +78,7 @@ function post(position: CourtOfCassationPosition, props: Partial<TargetPosition>
     position,
     precision: null,
     profiled: false,
+    profiledPostId: null,
     ...props,
   };
 }
@@ -183,6 +185,7 @@ describe('CallForApplications', () => {
           'call',
           changed,
           { added: [], removed: [] },
+          [],
           [],
           false,
         ),
@@ -820,6 +823,31 @@ describe('CallForApplications', () => {
       ).not.toThrow();
     });
 
+    it('refuses a profiled post named by two lines', () => {
+      expect(() =>
+        CallForApplications.create({
+          ...NO_KNOWN_COURT,
+          ...ccass,
+          targetPositions: [
+            post('COUNSELLOR', { precision: 'SRI', profiled: true, profiledPostId: 'sri' }),
+            post('COUNSELLOR', { id: 'other', precision: 'SCD', profiled: true, profiledPostId: 'sri' }),
+          ],
+        }),
+      ).toThrow(ProfiledPostRepeated);
+    });
+
+    it('forgets the profiled post of a line no longer profiled', () => {
+      const call = CallForApplications.create({
+        ...NO_KNOWN_COURT,
+        ...ccass,
+        targetPositions: [post('COUNSELLOR', { profiledPostId: 'sri' })],
+      });
+
+      expect(call.messages).toMatchObject([
+        { metadata: { targetPositions: [{ profiled: false, profiledPostId: null }] } },
+      ]);
+    });
+
     it('targets several profiled posts of a position beside its post not profiled', () => {
       const call = CallForApplications.create({
         ...NO_KNOWN_COURT,
@@ -1056,6 +1084,21 @@ describe('CallForApplications', () => {
 
           expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
         });
+
+        it('notes a line that picks another profiled post with the same precision but keeps the document', () => {
+          const call = printed(true);
+
+          call.update({ ...updating([{ ...SAVED[0]!, profiledPostId: 'sri' }, SAVED[1]!]), ...dates });
+
+          expect(call.messages).toMatchObject([
+            {
+              documentBackToDraft: false,
+              editedText: 'KEPT',
+              fields: [{ change: 'CHANGED', field: 'PROFILED_POST' }],
+              profiledPosts: [{ id: SAVED[0]!.id, profiledPostId: 'sri' }],
+            },
+          ]);
+        });
       });
 
       it('refuses to profile a position other than an auditor or a counsellor', () => {
@@ -1148,6 +1191,19 @@ describe('CallForApplications', () => {
 
         expect(call.messages).toMatchObject([
           { precisions: [{ change: 'CHANGED', line: { id: 'counsellor-1' } }] },
+        ]);
+      });
+
+      it('keeps the profiled post of a line a page sends without it', () => {
+        const { profiledPostId: _, ...sent } = post('COUNSELLOR', { precision: SRI, profiled: true });
+        const call = savedWith([
+          post('COUNSELLOR', { precision: SRI, profiled: true, profiledPostId: 'sri' }),
+        ]);
+
+        call.update(updating([{ ...sent, adaptsGuidelines: true }]));
+
+        expect(call.messages).toMatchObject([
+          { metadata: { targetPositions: [{ profiledPostId: 'sri' }] }, profiledPosts: [] },
         ]);
       });
     });

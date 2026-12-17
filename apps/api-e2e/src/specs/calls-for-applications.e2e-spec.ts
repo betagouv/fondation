@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { targetPost, test } from '../fixtures.ts';
+import { targetPost, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -127,6 +127,7 @@ test.describe('Calls for applications E2E', () => {
         label: 'Président de la chambre criminelle',
         position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
         profiled: false,
+        profiledPosts: [],
         repeatable: false,
       },
       {
@@ -134,6 +135,7 @@ test.describe('Calls for applications E2E', () => {
         label: 'Conseiller',
         position: { id: 'COUNSELLOR', label: 'Conseiller' },
         profiled: false,
+        profiledPosts: [],
         repeatable: false,
       },
       {
@@ -141,6 +143,8 @@ test.describe('Calls for applications E2E', () => {
         label: 'Conseiller (profilé)',
         position: { id: 'COUNSELLOR', label: 'Conseiller' },
         profiled: true,
+        // the other tests add some
+        profiledPosts: expect.any(Array),
         repeatable: true,
       },
     ]);
@@ -703,13 +707,16 @@ test.describe('Calls for applications E2E', () => {
     agent,
     expect,
   }) => {
-    const precision = 'chargé de mission à la première présidence, chef du service des relations internationales';
+    const precision = uniquePrecision(
+      'chargé de mission à la première présidence, chef du service des relations internationales',
+    );
+    const otherPrecision = uniquePrecision('affecté au SDER');
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         publishedOn: '2089-03-01',
         targetPositions: [
           targetPost('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
-          targetPost('AUDITOR_FIRST_GRADE', { precision: 'affecté au SDER', profiled: true }),
+          targetPost('AUDITOR_FIRST_GRADE', { precision: otherPrecision, profiled: true }),
           targetPost('COUNSELLOR'),
         ],
         type: 'CCASS',
@@ -730,7 +737,7 @@ test.describe('Calls for applications E2E', () => {
         precisionLabel: "Précision du poste profilé d'auditeur 1er grade n° 1",
       },
       {
-        precision: 'affecté au SDER',
+        precision: otherPrecision,
         precisionLabel: "Précision du poste profilé d'auditeur 1er grade n° 2",
       },
     ]);
@@ -741,6 +748,7 @@ test.describe('Calls for applications E2E', () => {
     expect,
     postsOf,
   }) => {
+    const precision = uniquePrecision('affecté au service de documentation');
     const form = { publishedOn: '2088-03-01', type: 'CCASS' as const };
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
@@ -755,7 +763,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         ...form,
         targetPositions: [
-          { ...saved.get('Conseiller (profilé)')!, precision: 'affecté au service de documentation' },
+          { ...saved.get('Conseiller (profilé)')!, precision },
           { ...saved.get('Conseiller référendaire')!, profiled: true },
         ],
       },
@@ -865,11 +873,12 @@ test.describe('Calls for applications E2E', () => {
     agent,
     expect,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         publishedOn: '2099-12-01',
         targetPositions: [
-          targetPost('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
+          targetPost('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
           targetPost('COUNSELLOR', { adaptsGuidelines: true }),
           targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
         ],
@@ -889,7 +898,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(String(documentHtml).replace(/\s+/g, ' ')).toContain(
-      'aux fonctions de président de la chambre sociale, de conseiller et d&#39;auditeur (G1) - chargé de mission à la Cour de cassation.',
+      `aux fonctions de président de la chambre sociale, de conseiller et d&#39;auditeur (G1) - ${precision} à la Cour de cassation.`,
     );
     expect(String(documentHtml).replace(/\s+/g, ' ')).toContain(
       'candidatures à la fonction de conseiller à la Cour de cassation, le Conseil se réserve',
@@ -901,6 +910,7 @@ test.describe('Calls for applications E2E', () => {
     expect,
     postsOf,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         publishedOn: '2099-12-01',
@@ -915,7 +925,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         date: '2099-11-20',
         deadline: '2100-01-15',
-        precisions: [{ id, precision: 'chargé de mission' }],
+        precisions: [{ id, precision }],
         publishedOn: '2099-12-01',
       },
       path: { callId: created.id },
@@ -926,7 +936,7 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(data.call.targetPositions).toMatchObject([{ id, precision: 'chargé de mission' }]);
+    expect(data.call.targetPositions).toMatchObject([{ id, precision }]);
     expect(data.call.history[0]).toMatchObject({
       action: 'DOCUMENT_GENERATED',
       changes: [expect.objectContaining({ label: expect.stringContaining('la précision du conseiller') })],
@@ -938,11 +948,12 @@ test.describe('Calls for applications E2E', () => {
     expect,
     postsOf,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const form = { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'CCASS' as const };
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         ...form,
-        targetPositions: [targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true })],
+        targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
       },
       throwOnError: true,
     });
@@ -985,6 +996,186 @@ test.describe('Calls for applications E2E', () => {
 
     expect(refused.error).toMatchObject({
       validationError: 'Deux postes profilés de la même fonction ont la même précision : précisez ce qui les distingue',
+    });
+  });
+
+  test('should name in a second call the profiled post a first call added whatever the precision it types', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('chargé de mission auprès du SDER');
+    const otherPrecision = uniquePrecision('chargé de mission au SDER');
+    const first = await createCall({
+      publishedOn: '2099-12-01',
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const { data: form } = await agent.callsForApplications.findCallForApplicationsForm({
+      throwOnError: true,
+    });
+
+    const second = await createCall({
+      publishedOn: '2099-12-01',
+      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true, profiledPostId })],
+      type: 'CCASS',
+    });
+
+    expect(form.targetPositions.find(({ label }) => label === 'Conseiller (profilé)')!.profiledPosts).toContainEqual({
+      id: profiledPostId,
+      precision,
+    });
+    expect((await postsOf(second)).get('Conseiller (profilé)')).toMatchObject({
+      precision: otherPrecision,
+      profiledPostId,
+    });
+  });
+
+  test('should save and journal a line that only picks another profiled post', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('chargé de mission auprès du SDER');
+    const otherPrecision = uniquePrecision('chargé de mission au SDER');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const other = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(other)).get('Conseiller (profilé)')!;
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, profiledPostId }] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    expect(data.call.targetPositions).toMatchObject([{ id: line.id, precision: otherPrecision, profiledPostId }]);
+    expect(data.call.history[0]?.changes).toEqual([
+      { change: { id: 'CHANGED', label: 'modifié' }, label: 'le poste profilé du conseiller', targets: null },
+    ]);
+  });
+
+  test('should keep the profiled post of a line a page sends without it', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const otherPrecision = uniquePrecision('chargé de mission à la première présidence');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId, ...line } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: {
+        ...form,
+        targetPositions: [{ ...line, precision: otherPrecision }],
+      },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect((await postsOf(callId)).get('Conseiller (profilé)')).toMatchObject({ profiledPostId });
+  });
+
+  test('should offer a profiled post with the precision its latest call typed until no call names it', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('charg');
+    const otherPrecision = uniquePrecision('chargé de mission');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('AUDITOR_SECOND_GRADE', { precision, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Auditeur 2e grade (profilé)')!;
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, precision: otherPrecision }] },
+      path: { callId },
+      throwOnError: true,
+    });
+    const offered = async () => {
+      const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+      return data.targetPositions
+        .find(({ label }) => label === 'Auditeur 2e grade (profilé)')!
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId);
+    };
+
+    expect(await offered()).toEqual([{ id: line.profiledPostId, precision: otherPrecision }]);
+
+    await agent.callsForApplications.deleteCallForApplications({ path: { callId }, throwOnError: true });
+
+    expect(await offered()).toEqual([]);
+  });
+
+  test('should refuse a new profiled post with the precision of one already offered whatever its case', async ({
+    agent,
+    createCall,
+    expect,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    await createCall({ ...form, targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })] });
+
+    const refused = await agent.callsForApplications.createCallForApplications({
+      body: {
+        ...form,
+        targetPositions: [targetPost('COUNSELLOR', { precision: precision.toUpperCase(), profiled: true })],
+      },
+    });
+
+    expect(refused.error).toMatchObject({
+      validationError:
+        "Ce poste profilé existe déjà avec cette précision : choisissez-le dans les postes profilés du formulaire de l'appel",
+    });
+  });
+
+  test('should refuse a profiled post of another position', async ({ agent, createCall, expect, postsOf }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const first = await createCall({
+      publishedOn: '2099-12-01',
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+
+    const refused = await agent.callsForApplications.createCallForApplications({
+      body: {
+        publishedOn: '2099-12-01',
+        targetPositions: [
+          targetPost('AUDITOR_FIRST_GRADE', {
+            precision,
+            profiled: true,
+            profiledPostId,
+          }),
+        ],
+        type: 'CCASS',
+      },
+    });
+
+    expect(refused.error).toMatchObject({
+      validationError: "Ce poste profilé n'existe pas pour cette fonction : choisissez-en un autre",
     });
   });
 

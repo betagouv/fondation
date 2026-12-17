@@ -45,6 +45,7 @@ function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>)
     precision: null,
     precisionLabel: null,
     profiled: false,
+    profiledPostId: null,
     title: target.position.label,
     ...target,
   };
