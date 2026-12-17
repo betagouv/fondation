@@ -61,10 +61,13 @@ export function isPassingFailure(error: unknown): boolean {
   return failure.code !== 504 && ['offline', 'unavailable'].includes(failure.reason);
 }
 
-/** a 4xx often tells that the data changed meanwhile, as when a session was archived: what the API holds wins */
+/**
+ * a 4xx often tells that the data changed meanwhile, as when a session was archived: what the API holds wins.
+ * Not a 401: once logged in again, the same request goes through
+ */
 export function isRefusal(error: unknown): boolean {
   const { code } = failureOf(error);
-  return code !== null && code >= 400 && code < 500;
+  return code !== null && code !== 401 && code >= 400 && code < 500;
 }
 
 /** retrying cannot bring back what is missing, and a refusal the caller explains needs no advice */

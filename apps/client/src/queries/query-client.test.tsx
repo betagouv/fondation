@@ -123,4 +123,43 @@ describe('queryClient', () => {
     expect(result.current.summary.unsavedText).toBeUndefined();
     expect(result.current.summary.status).toBe('saved');
   });
+
+  describe('when the session expires while a text is being written', () => {
+    async function writeTillTheSessionExpires() {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(401));
+      const summary = await renderSummaryWrittenBy('sg-a');
+      vi.spyOn($api.auth, 'introspectSession').mockImplementation(
+        async () => httpAssert(new Response(null, { status: 401 })) as never,
+      );
+      await summary.write(TEXT);
+      await waitFor(() => expect(summary.result.current.session.user).toBeNull());
+      return summary;
+    }
+
+    it('gives the text back to its writer logged in again, told not saved, to be sent again', async () => {
+      const { logInAs, result } = await writeTillTheSessionExpires();
+
+      await logInAs('sg-a');
+
+      expect(result.current.summary.unsavedText).toBe(TEXT);
+      expect(result.current.summary.status).toBe('failed');
+
+      const writeSummary = vi.mocked($api.summaries.writeSummary).mockResolvedValue({} as never);
+      act(() => result.current.summary.retry?.());
+
+      await waitFor(() => expect(result.current.summary.status).toBe('saved'));
+      // the save that met the expired session, then the one sent again
+      expect(writeSummary).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows another account logged in nothing of it', async () => {
+      const { logInAs, result } = await writeTillTheSessionExpires();
+
+      await logInAs('sg-b');
+
+      expect(result.current.summary.unsavedText).toBeUndefined();
+      expect(result.current.summary.status).toBe('saved');
+    });
+  });
 });
