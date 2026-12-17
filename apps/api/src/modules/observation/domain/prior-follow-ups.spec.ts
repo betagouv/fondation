@@ -138,6 +138,18 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual([]);
   });
 
+  it('gives nothing while the proposition made in between has no outcome yet', () => {
+    const april = session('april', '2026-04-01');
+
+    const followUps = values({
+      observations: [observation('ALERT', march)],
+      propositions: [{ outcome: null, session: april }],
+      session: june,
+    });
+
+    expect(followUps).toEqual([]);
+  });
+
   it('keeps the follow-ups despite a proposition in the session of the bloc itself', () => {
     const followUps = values({
       observations: [observation('ALERT', march)],
