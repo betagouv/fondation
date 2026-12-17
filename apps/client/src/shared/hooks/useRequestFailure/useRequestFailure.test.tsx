@@ -68,14 +68,14 @@ describe('isPassingFailure', () => {
   it('tells a server out of reach or a dropped connection, which may answer a second try', () => {
     expect(isPassingFailure(failureWith(502))).toBe(true);
     expect(isPassingFailure(failureWith(503))).toBe(true);
-    expect(isPassingFailure(failureWith(504))).toBe(true);
     expect(isPassingFailure(new DOMException('Failed to fetch', 'NetworkError'))).toBe(true);
   });
 
-  it('leaves out a refusal, a bug and a request that already waited its full delay', () => {
+  it('leaves out a refusal, a bug and a request that already waited its full delay, here or at the gateway', () => {
     expect(isPassingFailure(failureWith(400))).toBe(false);
     expect(isPassingFailure(failureWith(403))).toBe(false);
     expect(isPassingFailure(failureWith(500))).toBe(false);
+    expect(isPassingFailure(failureWith(504))).toBe(false);
     expect(isPassingFailure(new DOMException('signal timed out', 'TimeoutError'))).toBe(false);
     expect(isPassingFailure(new TypeError('x is undefined'))).toBe(false);
   });

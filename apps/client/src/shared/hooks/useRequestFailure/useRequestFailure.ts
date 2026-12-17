@@ -52,9 +52,13 @@ export function failureOf(error: unknown): { code: number | null; reason: Failur
   return { code: error.statusCode, reason: REASON_BY_STATUS[error.statusCode] ?? 'unknown' };
 }
 
-/** a request that waited its full delay is not sent again: the member would wait another minute before hearing of it */
+/**
+ * a request that waited its full delay, here or at the gateway (504), is not sent again:
+ * the member would wait as long again before hearing of it
+ */
 export function isPassingFailure(error: unknown): boolean {
-  return ['offline', 'unavailable'].includes(failureOf(error).reason);
+  const failure = failureOf(error);
+  return failure.code !== 504 && ['offline', 'unavailable'].includes(failure.reason);
 }
 
 /** a 4xx often tells that the data changed meanwhile, as when a session was archived: what the API holds wins */

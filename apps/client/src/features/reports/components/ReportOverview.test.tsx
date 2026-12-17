@@ -306,13 +306,26 @@ describe('ReportOverview', () => {
   });
 
   it('announces that the text could not be saved, once its two retries are over', async () => {
-    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(503));
     const { notifications, write } = await renderReport();
 
     await write(' favorable');
 
     expect(updateReport).toHaveBeenCalledTimes(3);
     expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        'Le service est momentanément indisponible. Réessayez et prévenez le support si cela persiste (code 503).',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('tells a gateway past its delay as the service out of reach', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+
     expect(
       notifications.getByText(
         'Le service est momentanément indisponible. Réessayez et prévenez le support si cela persiste (code 504).',
@@ -324,6 +337,7 @@ describe('ReportOverview', () => {
     ['a refusal', failureWith(400)],
     ['a server error', failureWith(500)],
     ['a request past its delay', new DOMException('signal timed out', 'TimeoutError')],
+    ['a request past the delay of the gateway', failureWith(504)],
   ])('announces %s at once, without sending the text again', async (_failure, error) => {
     const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(error);
     const { notifications, write } = await renderReport();
@@ -352,7 +366,7 @@ describe('ReportOverview', () => {
   });
 
   it('announces a lasting failure once, until a save goes through', async () => {
-    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(503));
     const { notifications, write } = await renderReport();
 
     await write(' favorable');
@@ -392,7 +406,7 @@ describe('ReportOverview', () => {
   });
 
   it('announces the failure of the save made on leaving the report', async () => {
-    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(503));
     const { editor, leaveWhileWriting, notifications } = await renderReport();
 
     await leaveWhileWriting(' favorable');
@@ -406,7 +420,7 @@ describe('ReportOverview', () => {
     const retried = Promise.withResolvers<never>();
     const updateReport = vi
       .spyOn($api.reports, 'updateReport')
-      .mockRejectedValueOnce(failureWith(504))
+      .mockRejectedValueOnce(failureWith(503))
       .mockReturnValueOnce(retried.promise)
       .mockResolvedValue({} as never);
     const { notifications, write } = await renderReport();
