@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 
 import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
+import { isPassingFailure } from '@/shared/hooks/useRequestFailure';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
 import type { AttachFilesData } from '@api/types';
@@ -83,8 +84,12 @@ export function useLastReportCommentSave(reportId: string) {
 export function useUpdateReportMutation(reportId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    retry: 3,
+    retry: (failureCount, error) => failureCount < 2 && isPassingFailure(error),
     mutationKey: reportMutationKeys.update({ reportId }),
+    // the text and the status share the PATCH: a retried save must not land after a later one
+    scope: { id: `report-${reportId}` },
+    // offline, the member hears at once that the text is not saved rather than seeing it wait for a connection
+    networkMode: 'always',
 
     mutationFn: async (body: ReportChanges): Promise<void> => {
       await $api.reports.updateReport({ path: { reportId }, body });

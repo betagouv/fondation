@@ -52,6 +52,11 @@ export function failureOf(error: unknown): { code: number | null; reason: Failur
   return { code: error.statusCode, reason: REASON_BY_STATUS[error.statusCode] ?? 'unknown' };
 }
 
+/** a request that waited its full delay is not sent again: the member would wait another minute before hearing of it */
+export function isPassingFailure(error: unknown): boolean {
+  return ['offline', 'unavailable'].includes(failureOf(error).reason);
+}
+
 /** retrying cannot bring back what is missing, and a refusal the caller explains needs no advice */
 function adviceOf(
   failure: { code: number | null; reason: FailureReason },

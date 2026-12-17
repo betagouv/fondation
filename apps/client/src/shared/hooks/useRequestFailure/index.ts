@@ -1,1 +1,1 @@
-export { failureOf, useRequestFailure, type FailureReason } from './useRequestFailure';
+export { failureOf, isPassingFailure, useRequestFailure, type FailureReason } from './useRequestFailure';

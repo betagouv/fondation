@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
@@ -113,6 +113,7 @@ async function renderReport() {
       await act(() => vi.advanceTimersByTimeAsync(100));
     },
     notifications: within(screen.getByRole('region', { name: 'Notifications' })),
+    type: (text: string) => user.type(editor, text),
     write: async (text: string) => {
       await user.type(editor, text);
       await act(() => vi.advanceTimersByTimeAsync(SAVE_DELAY_MS + 100));
@@ -125,6 +126,7 @@ describe('ReportOverview', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
   });
   afterEach(() => {
+    onlineManager.setOnline(true);
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -136,6 +138,24 @@ describe('ReportOverview', () => {
     await write(' favorable');
 
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
+  });
+
+  it('never tells the text saved between the last keystroke and its save', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockReturnValue(new Promise<never>(() => undefined));
+    const { type } = await renderReport();
+    await type(' favorable');
+    const statuses: string[] = [];
+    const observer = new MutationObserver(() => {
+      statuses.push(screen.queryByText('Enregistré') ? 'saved' : 'other');
+    });
+    observer.observe(document.body, { characterData: true, childList: true, subtree: true });
+
+    // outside act, which would render only once its timers are over: each render reaches the page as in a browser
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS + 100);
+    observer.disconnect();
+
+    expect(statuses).not.toContain('saved');
+    expect(screen.getByText('Enregistrement…')).toBeInTheDocument();
   });
 
   it('tells under the text and in a message that it is not saved, and sends it again on demand', async () => {
@@ -169,17 +189,48 @@ describe('ReportOverview', () => {
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
   });
 
-  it('announces that the text could not be saved, once its retries are over', async () => {
+  it('announces that the text could not be saved, once its two retries are over', async () => {
     const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(failureWith(504));
     const { notifications, write } = await renderReport();
 
     await write(' favorable');
 
-    expect(updateReport).toHaveBeenCalledTimes(4);
+    expect(updateReport).toHaveBeenCalledTimes(3);
     expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
     expect(
       notifications.getByText(
         'Le service est momentanément indisponible. Réessayez et prévenez le support si cela persiste (code 504).',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a refusal', failureWith(400)],
+    ['a server error', failureWith(500)],
+    ['a request past its delay', new DOMException('signal timed out', 'TimeoutError')],
+  ])('announces %s at once, without sending the text again', async (_failure, error) => {
+    const updateReport = vi.spyOn($api.reports, 'updateReport').mockRejectedValue(error);
+    const { notifications, write } = await renderReport();
+
+    await write(' favorable');
+
+    expect(updateReport).toHaveBeenCalledOnce();
+    expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
+  });
+
+  it('announces a text written offline once its retries are over, instead of waiting for the connection', async () => {
+    vi.spyOn($api.reports, 'updateReport').mockRejectedValue(
+      new DOMException('Failed to fetch', 'NetworkError'),
+    );
+    const { notifications, write } = await renderReport();
+    onlineManager.setOnline(false);
+
+    await write(' favorable');
+
+    expect(screen.getByText('Non enregistré')).toBeInTheDocument();
+    expect(
+      notifications.getByText(
+        'La connexion a été interrompue. Réessayez et prévenez le support si cela persiste.',
       ),
     ).toBeInTheDocument();
   });
@@ -191,7 +242,7 @@ describe('ReportOverview', () => {
     await write(' favorable');
     await write(' sans réserve');
 
-    expect(updateReport).toHaveBeenCalledTimes(8);
+    expect(updateReport).toHaveBeenCalledTimes(6);
     expect(notifications.getAllByText(NOT_SAVED)).toHaveLength(1);
 
     updateReport.mockResolvedValue({} as never);
@@ -219,23 +270,35 @@ describe('ReportOverview', () => {
     await leaveWhileWriting(' favorable');
 
     expect(editor).not.toBeInTheDocument();
-    expect(updateReport).toHaveBeenCalledTimes(4);
+    expect(updateReport).toHaveBeenCalledTimes(3);
     expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
   });
 
-  it('stays quiet about a save that failed after a later one went through', async () => {
-    const updateReport = vi.spyOn($api.reports, 'updateReport').mockResolvedValue({} as never);
-    const first = Promise.withResolvers<never>();
-    updateReport.mockReturnValueOnce(first.promise);
+  it('sends a later text only once the retries of an earlier one are over', async () => {
+    const retried = Promise.withResolvers<never>();
+    const updateReport = vi
+      .spyOn($api.reports, 'updateReport')
+      .mockRejectedValueOnce(failureWith(504))
+      .mockReturnValueOnce(retried.promise)
+      .mockResolvedValue({} as never);
     const { notifications, write } = await renderReport();
 
     await write(' favorable');
     await write(' sans réserve');
-    updateReport.mockRejectedValue(failureWith(504));
-    first.reject(failureWith(504));
+
+    expect(updateReport).toHaveBeenCalledTimes(2);
+    expect(updateReport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body: { comment: expect.not.stringContaining('sans réserve') } }),
+    );
+
+    retried.resolve({} as never);
     await act(() => vi.advanceTimersByTimeAsync(100));
 
-    expect(updateReport).toHaveBeenCalledTimes(5);
+    expect(updateReport).toHaveBeenCalledTimes(3);
+    expect(updateReport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body: { comment: expect.stringContaining('sans réserve') } }),
+    );
+    expect(screen.getByText('Enregistré')).toBeInTheDocument();
     expect(notifications.queryByText(NOT_SAVED)).not.toBeInTheDocument();
   });
 
