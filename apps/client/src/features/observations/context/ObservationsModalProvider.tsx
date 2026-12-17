@@ -9,16 +9,22 @@ import { Modal } from '@/shared/ui/modal';
 import { dateOnlyFromIso, formatDateOnly } from '@/utils/date-only.util';
 import { useDeleteObservationMutation, type Observation } from '@queries/observations.queries';
 
-import { ObservationsModalContext, type ActiveFile } from './ObservationsModalContext';
+import {
+  ObservationsModalContext,
+  type ActiveFile,
+  type ActivePropositions,
+} from './ObservationsModalContext';
 
 export type ModalState =
   | { status: 'closed' }
   | { status: 'view'; file: ActiveFile }
   | { status: 'create'; file: ActiveFile; standalone: boolean }
+  | { status: 'createBatch'; propositions: ActivePropositions }
   | { status: 'edit'; file: ActiveFile; observation: Observation; standalone: boolean };
 
 type ModalAction =
   | { type: 'open'; file: ActiveFile; mode: 'view' | 'create' }
+  | { type: 'openBatch'; propositions: ActivePropositions }
   | { type: 'goCreate' }
   | { type: 'edit'; observation: Observation; file?: ActiveFile }
   | { type: 'exit' }
@@ -34,6 +40,8 @@ export function modalReducer(state: ModalState, action: ModalAction): ModalState
       return action.mode === 'create'
         ? { status: 'create', file: action.file, standalone: true }
         : { status: 'view', file: action.file };
+    case 'openBatch':
+      return { status: 'createBatch', propositions: action.propositions };
     case 'goCreate':
       return 'file' in state ? { status: 'create', file: state.file, standalone: false } : state;
     case 'edit': {
@@ -127,6 +135,8 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
 
   const value = useMemo(
     () => ({
+      createOnPropositions: (propositions: ActivePropositions) =>
+        transition({ type: 'openBatch', propositions }),
       edit: (observation: Observation, file: ActiveFile) => transition({ type: 'edit', observation, file }),
       open: (file: ActiveFile, mode: 'view' | 'create' = 'view') => transition({ type: 'open', file, mode }),
       requestDelete,
@@ -145,6 +155,8 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
           { defaultMessage: 'Nouvelle observation - {name}' },
           { name: state.file.name },
         );
+      case 'createBatch':
+        return intl.formatMessage({ defaultMessage: 'Nouvelle observation' });
       case 'edit':
         return intl.formatMessage(
           { defaultMessage: "Éditer l'observation - {name}" },
@@ -159,6 +171,7 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
       case 'view':
         return undefined;
       case 'create':
+      case 'createBatch':
         return (
           <>
             <Button disabled={isPending} onClick={() => requestLeave({ type: 'close' })} priority="secondary">
@@ -209,14 +222,25 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
             onRequestDelete={(observation) => requestDelete(observation, state.file)}
             sessionId={state.file.sessionId}
           />
-        ) : state.status === 'closed' ? null : (
+        ) : state.status === 'closed' ? null : state.status === 'createBatch' ? (
           <ObservationForm
-            nominationFileId={state.file.id}
-            observation={state.status === 'edit' ? state.observation : undefined}
+            onFormStateChange={setForm}
+            onPending={setIsPending}
+            onSuccess={() => transition({ type: 'exit' })}
+            sessionId={state.propositions.sessionId}
+            target={{ kind: 'propositions', propositions: state.propositions.items }}
+          />
+        ) : (
+          <ObservationForm
             onFormStateChange={setForm}
             onPending={setIsPending}
             onSuccess={() => transition({ type: 'exit' })}
             sessionId={state.file.sessionId}
+            target={{
+              kind: 'nominationFile',
+              nominationFileId: state.file.id,
+              observation: state.status === 'edit' ? state.observation : undefined,
+            }}
           />
         )}
       </Modal>

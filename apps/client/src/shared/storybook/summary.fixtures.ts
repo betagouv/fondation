@@ -68,6 +68,7 @@ const SUMMARY_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
       name: 'MARTIN Léa',
     },
     observantObservationsCount: 1,
+    relatedPropositions: [],
   },
   {
     audition: null,
@@ -86,6 +87,7 @@ const SUMMARY_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
       name: 'DURAND Paul',
     },
     observantObservationsCount: 1,
+    relatedPropositions: [],
   },
 ];
 

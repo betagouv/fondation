@@ -18,12 +18,14 @@ import type { RoleEnum } from '../../../shared/role.enum';
 import { ObservantAudition, UNSCHEDULABLE_REASONS } from '../../domain/observant-audition';
 import { Observation } from '../../domain/observation';
 import { ObservationFollowUp } from '../../domain/observation-follow-up';
+import { ObservationFinder } from '../finders/observation.finder';
 
 @Injectable()
 export class GetObservationDetailsQuery {
   constructor(
     private readonly db: Db,
     private readonly files: Files,
+    private readonly observationFinder: ObservationFinder,
 
     @Inject(forwardRef(() => TransparenceService))
     private readonly transparences: TransparenceService,
@@ -68,14 +70,6 @@ export class GetObservationDetailsQuery {
               id: true,
               lastName: true,
               marriedName: true,
-              observations: {
-                orderBy: { dateReception: 'desc' },
-                select: { dateReception: true, id: true, nominationFileId: true },
-                where: {
-                  id: { not: query.observationId },
-                  sessionId: query.sessionId,
-                },
-              },
             },
           },
           memberComments: {
@@ -108,11 +102,17 @@ export class GetObservationDetailsQuery {
         throw new NotFoundException();
       }
 
-      const relatedFileIds = observation.magistrat.observations.map(
-        ({ nominationFileId }) => nominationFileId,
+      const propositions = await this.observationFinder.findObservedPropositions({
+        magistratIds: [observation.magistrat.id],
+        sessionId: query.sessionId,
+      });
+      const observantPropositions = propositions.get(observation.magistrat.id) ?? [];
+      const relatedPropositions = observantPropositions.filter(
+        ({ observationId }) => observationId !== observation.id,
       );
+      const relatedFileIds = relatedPropositions.map(({ nominationFileId }) => nominationFileId);
       const files = await this.transparences.internalFindNominationFilesByIds({
-        nominationFileIds: [query.nominationFileId, ...relatedFileIds],
+        nominationFileIds: [query.nominationFileId],
       });
       const observedFile = files.get(query.nominationFileId);
       if (!observedFile) throw new NotFoundException();
@@ -172,21 +172,14 @@ export class GetObservationDetailsQuery {
           proposedPosition: observedFile.targetedPosition,
         },
         receptionDate: DateOnly.fromUtcDate(observation.dateReception).toJson(),
-        relatedPropositions: observation.magistrat.observations.flatMap((obs) => {
-          const file = files.get(obs.nominationFileId);
-          if (!file) return [];
-
-          return [
-            {
-              magistratName: file.name,
-              nominationFileId: obs.nominationFileId,
-              number: file.number,
-              observationDate: DateOnly.fromUtcDate(obs.dateReception).toJson(),
-              observationId: obs.id,
-              proposedPosition: file.targetedPosition,
-            },
-          ];
-        }),
+        relatedPropositions: relatedPropositions.map((related) => ({
+          magistratName: related.proposedMagistratName,
+          nominationFileId: related.nominationFileId,
+          number: related.number,
+          observationDate: DateOnly.fromUtcDate(related.dateReception).toJson(),
+          observationId: related.observationId,
+          proposedPosition: related.proposedPosition,
+        })),
       };
     });
   }

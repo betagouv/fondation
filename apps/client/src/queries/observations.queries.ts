@@ -10,6 +10,7 @@ import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
 import type {
   CreateObservationDto,
+  CreateObservationsDto,
   ListedFollowedUpObservationsDto,
   ListedSessionObservationsDto,
   ListObservationsResponseDto,
@@ -81,6 +82,9 @@ export const observationKeys = {
   /** the list and the count of the observations tab, both stale once an observation of the session changes */
   session: (props: { sessionId: string }) => ['observations', 'session', props] as const,
   sessionCount: (props: { sessionId: string }) => [...observationKeys.session(props), 'count'] as const,
+  /** the propositions of the session the observant already observed */
+  sessionObservedNominationFiles: (props: { magistratId: string; sessionId: string }) =>
+    [...observationKeys.session({ sessionId: props.sessionId }), 'observed', props.magistratId] as const,
   sessionList: (props: { filters: SessionObservationsFilters; sessionId: string }) =>
     [...observationKeys.session({ sessionId: props.sessionId }), 'list', props.filters] as const,
   observations: (props?: { sessionId: string; nominationFileId: string | undefined }) =>
@@ -165,6 +169,24 @@ export const useSessionObservationsCountQuery = (props: { sessionId: string }) =
       return data;
     },
     queryKey: observationKeys.sessionCount(props),
+  });
+
+/** without an observant, nothing to ask */
+export const useObservedNominationFilesQuery = (props: { magistratId?: string; sessionId: string }) =>
+  useQuery({
+    enabled: !!props.magistratId,
+    queryFn: async () => {
+      const { data } = await $api.observations.listObservedNominationFiles({
+        path: { sessionId: props.sessionId },
+        query: { magistratId: props.magistratId! },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: observationKeys.sessionObservedNominationFiles({
+      magistratId: props.magistratId ?? '',
+      sessionId: props.sessionId,
+    }),
   });
 
 export const useInfiniteSessionObservationsQuery = (props: {
@@ -287,6 +309,47 @@ export function useCreateObservationMutation() {
         queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
         }),
+      ]),
+  });
+}
+
+/** the same observation on several propositions of a session, all of them or none */
+export function useCreateObservationsMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (mutation: {
+      dateReception: string;
+      description: string | undefined | null;
+      files: File[];
+      linkedObservationsAttachments: { fileId: string; observationId: string }[];
+      magistratId: string;
+      nominationFileIds: readonly string[];
+      sessionId: string;
+    }): Promise<void> => {
+      const { files, nominationFileIds, sessionId, ...form } = mutation;
+      await withValidationError(() =>
+        $api.observations.createObservations({
+          body: {
+            files,
+            form: multipartJson({
+              ...form,
+              nominationFileIds: [...nominationFileIds],
+            } satisfies CreateObservationsDto['form']),
+          },
+          path: { sessionId },
+          throwOnError: true,
+        }),
+      );
+    },
+    onSettled: (_data, _error, { magistratId, sessionId }) =>
+      Promise.allSettled([
+        // the lists of each proposition, of the session and of the tracking
+        queryClient.invalidateQueries({ queryKey: observationKeys.allObservations() }),
+        // the other observations of the observant link to the new ones
+        queryClient.invalidateQueries({ queryKey: observationKeys.allObservationDetails() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.observationAttachments({ magistratId }) }),
+        queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) }),
       ]),
   });
 }

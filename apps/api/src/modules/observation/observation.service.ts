@@ -39,6 +39,7 @@ import type {
 import { AttachedMemberCommentScreenshotsDto } from './infrastructure/dtos/observation-member-comment.dto';
 import type {
   CountedSessionObservationsDto,
+  ListedObservedNominationFilesDto,
   ListedSessionObservationsDto,
 } from './infrastructure/dtos/session-observation.dto';
 import type { FollowedUpObservationsFilters } from './infrastructure/finders/followed-up-observations.finder';
@@ -117,11 +118,12 @@ export class ObservationService {
       observationId: string;
     }[];
   }): Promise<{ id: string }> {
-    const nominationFile = await this.observationFinder.findExistingObservation({
-      magistratId: command.magistratId,
-      nominationFileId: command.nominationFileId,
-      sessionId: command.sessionId,
-    });
+    const [nominationFile] =
+      (await this.observationFinder.findObservableNominationFiles({
+        magistratId: command.magistratId,
+        nominationFileIds: new Set([command.nominationFileId]),
+        sessionId: command.sessionId,
+      })) ?? [];
     const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
       files: command.linkedAttachments.map((attachment) => ({
         ...attachment,
@@ -154,6 +156,51 @@ export class ObservationService {
     await this.observationRepository.persist(observation);
 
     return { id: observation.id };
+  }
+
+  @Transactional()
+  async createObservations(command: {
+    dateReception: Date;
+    description: string | undefined | null;
+    files: readonly { id: string }[];
+    linkedAttachments: readonly { fileId: string; observationId: string }[];
+    magistratId: string;
+    nominationFileIds: readonly string[];
+    sessionId: string;
+    userId: string;
+  }): Promise<void> {
+    const nominationFiles = await this.observationFinder.findObservableNominationFiles({
+      magistratId: command.magistratId,
+      nominationFileIds: new Set(command.nominationFileIds),
+      sessionId: command.sessionId,
+    });
+    if (!nominationFiles) throw new NotFoundException();
+
+    // a file sent twice is linked once, and counted once against the files found
+    const linkedAttachments = [
+      ...new Map(
+        command.linkedAttachments.map((attachment) => [
+          `${attachment.observationId}/${attachment.fileId}`,
+          attachment,
+        ]),
+      ).values(),
+    ];
+    const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
+      files: linkedAttachments.map((attachment) => ({ ...attachment, magistratId: command.magistratId })),
+    });
+    if (linkedFiles.length !== linkedAttachments.length) throw new BadRequestException();
+
+    const observations = Observation.createOnEach({
+      createdByUserId: command.userId,
+      dateReception: command.dateReception,
+      description: command.description,
+      files: command.files,
+      linkedFiles,
+      magistratId: command.magistratId,
+      nominationFiles,
+      sessionId: command.sessionId,
+    });
+    await this.observationRepository.persistAll(observations);
   }
 
   @Transactional()
@@ -509,5 +556,24 @@ export class ObservationService {
     sessionId: string;
   }): Promise<CountedSessionObservationsDto> {
     return this.countSessionObservationsQuery.handle(query);
+  }
+
+  /**
+   * the propositions of the session Observation.canObserve closes to the observant; only those holding an
+   * observation are read, so a rule that closes a proposition without any has to widen the finder
+   */
+  @Transactional()
+  async listObservedNominationFiles(query: {
+    magistratId: string;
+    sessionId: string;
+  }): Promise<ListedObservedNominationFilesDto> {
+    const nominationFileIds = (await this.observationFinder.findObservedNominationFiles(query))
+      .filter((nominationFile) => !Observation.canObserve({ magistratId: query.magistratId, nominationFile }))
+      .map(({ id }) => id);
+    if (!nominationFileIds.length) return { items: [] };
+
+    const files = await this.transparences.internalFindNominationFilesByIds({ nominationFileIds });
+    const sorted = await this.transparences.internalSortNominationFiles({ nominationFileIds });
+    return { items: sorted.map((id) => ({ id, number: files.get(id)?.number ?? null })) };
   }
 }

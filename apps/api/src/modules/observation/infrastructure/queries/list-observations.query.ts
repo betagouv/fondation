@@ -12,6 +12,7 @@ import { TransparenceService } from '../../../session/transparence/infrastructur
 import type { RoleEnum } from '../../../shared/role.enum';
 import { Observation } from '../../domain/observation';
 import { ObservationFollowUp } from '../../domain/observation-follow-up';
+import { ObservationFinder } from '../finders/observation.finder';
 
 const ObservationFileSchema = z.object({
   id: z.string(),
@@ -44,6 +45,18 @@ const ObservationSchema = z.object({
     .nullable(),
   files: z.array(ObservationFileSchema),
   createdAt: z.string(),
+  relatedPropositions: z
+    .array(
+      z.object({
+        observationId: z.string(),
+        nominationFileId: z.string(),
+        number: z.number().nullable(),
+        magistratName: z.string(),
+      }),
+    )
+    .describe(
+      'the other propositions of the session the observant observed, most recent reception first, then by file number',
+    ),
 });
 
 export class ObservationDto extends createZodDto(ObservationSchema) {}
@@ -59,6 +72,7 @@ export class ListObservationsResponseDto extends createZodDto(
 export class ListObservationsQuery {
   constructor(
     private readonly db: Db,
+    private readonly observationFinder: ObservationFinder,
 
     @Inject(forwardRef(() => TransparenceService))
     private readonly transparences: TransparenceService,
@@ -123,18 +137,16 @@ export class ListObservationsQuery {
       role: query.role,
       sessionId: query.sessionId,
     });
-    const observationCounts = await this.db.tx.observation.groupBy({
-      _count: { _all: true },
-      by: ['magistratId'],
-      where: { magistratId: { in: magistratIds }, sessionId: query.sessionId },
+    const propositionsByMagistratId = await this.observationFinder.findObservedPropositions({
+      magistratIds,
+      sessionId: query.sessionId,
     });
-    const observationCountByMagistratId = new Map(
-      observationCounts.map(({ _count, magistratId }) => [magistratId, _count._all]),
-    );
 
     return {
       canManageAttachments: Observation.canManageAttachments({ canEdit, isNominationFileLocked }),
       observations: observations.map((obs) => {
+        const propositions = propositionsByMagistratId.get(obs.magistrat.id) ?? [];
+
         return {
           audition: auditions.get(obs.magistrat.id) ?? null,
           createdAt: obs.createdAt.toISOString(),
@@ -157,7 +169,15 @@ export class ListObservationsQuery {
             lastName: obs.magistrat.lastName,
             name: magistratFullName(obs.magistrat),
           },
-          observantObservationsCount: observationCountByMagistratId.get(obs.magistrat.id) ?? 1,
+          observantObservationsCount: propositions.length,
+          relatedPropositions: propositions
+            .filter(({ observationId }) => observationId !== obs.id)
+            .map((related) => ({
+              magistratName: related.proposedMagistratName,
+              nominationFileId: related.nominationFileId,
+              number: related.number,
+              observationId: related.observationId,
+            })),
         };
       }),
     };

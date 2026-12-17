@@ -2634,6 +2634,15 @@ export type ListObservationsResponseDto = {
             } | null;
         }>;
         createdAt: string;
+        /**
+         * the other propositions of the session the observant observed, most recent reception first, then by file number
+         */
+        relatedPropositions: Array<{
+            observationId: string;
+            nominationFileId: string;
+            number: number | null;
+            magistratName: string;
+        }>;
     }>;
 };
 
@@ -2818,6 +2827,27 @@ export type ListedObservationsAttachmentsDto = {
         fileId: string;
         name: string;
     }>;
+};
+
+export type ListedObservedNominationFilesDto = {
+    items: Array<{
+        id: string;
+        number: number | null;
+    }>;
+};
+
+export type CreateObservationsDto = {
+    files?: Array<Blob | File>;
+    form: {
+        magistratId: string;
+        dateReception: string;
+        description?: string | null;
+        linkedObservationsAttachments?: Array<{
+            observationId: string;
+            fileId: string;
+        }>;
+        nominationFileIds: Array<string>;
+    };
 };
 
 export type FollowUpOnObservationsDto = {
@@ -7536,6 +7566,21 @@ export type ListSessionObservationsResponses = {
 
 export type ListSessionObservationsResponse = ListSessionObservationsResponses[keyof ListSessionObservationsResponses];
 
+export type CreateObservationsData = {
+    body: CreateObservationsDto;
+    path: {
+        sessionId: string;
+    };
+    query?: never;
+    url: '/api/sessions/v2/{sessionId}/observations';
+};
+
+export type CreateObservationsResponses = {
+    204: void;
+};
+
+export type CreateObservationsResponse = CreateObservationsResponses[keyof CreateObservationsResponses];
+
 export type CountSessionObservationsData = {
     body?: never;
     path: {
@@ -7568,6 +7613,23 @@ export type ListObservationsAttachmentsResponses = {
 };
 
 export type ListObservationsAttachmentsResponse = ListObservationsAttachmentsResponses[keyof ListObservationsAttachmentsResponses];
+
+export type ListObservedNominationFilesData = {
+    body?: never;
+    path: {
+        sessionId: string;
+    };
+    query: {
+        magistratId: string;
+    };
+    url: '/api/sessions/v2/{sessionId}/observations/observed-nomination-files';
+};
+
+export type ListObservedNominationFilesResponses = {
+    200: ListedObservedNominationFilesDto;
+};
+
+export type ListObservedNominationFilesResponse = ListObservedNominationFilesResponses[keyof ListObservedNominationFilesResponses];
 
 export type FollowUpOnObservationsData = {
     body: FollowUpOnObservationsDto;

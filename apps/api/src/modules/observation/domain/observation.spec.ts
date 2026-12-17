@@ -1,9 +1,13 @@
 import {
+  ObservationAlreadyExist,
   ObservationAttachmentsLocked,
   ObservationBlockEmptied,
   ObservationBlockReopened,
   Observation,
+  ObservationCreated,
   ObservationDeleted,
+  ObservationFileLinked,
+  ObservationFilesAttached,
   ObservationFollowedUp,
   ObservationMemberCommentWritten,
   ObservationUpdated,
@@ -118,6 +122,104 @@ describe('Observation', () => {
       });
 
       expect(updated.messages).toEqual([expect.any(ObservationUpdated)]);
+    });
+  });
+
+  describe('the creation', () => {
+    const CREATION = {
+      createdByUserId: 'user-1',
+      dateReception: new Date(2026, 4, 2),
+      description: ' Courrier du chef de cour ',
+      files: [],
+      linkedFiles: [],
+      magistratId: 'magistrat-1',
+      sessionId: 'session-1',
+    };
+
+    it('refuses an observant who already observed the dossier', () => {
+      expect(() =>
+        Observation.create({
+          ...CREATION,
+          nominationFile: { id: 'file-1', observations: [{ magistratId: 'magistrat-1' }] },
+        }),
+      ).toThrow(new ObservationAlreadyExist(['file-1'], 'magistrat-1'));
+    });
+
+    it('creates one observation on each proposition', () => {
+      const created = Observation.createOnEach({
+        ...CREATION,
+        nominationFiles: [
+          { id: 'file-1', observations: [] },
+          { id: 'file-2', observations: [{ magistratId: 'magistrat-2' }] },
+        ],
+      });
+
+      expect(created.flatMap(({ messages }) => messages)).toEqual([
+        new ObservationCreated(
+          created[0]!.id,
+          'file-1',
+          'session-1',
+          'magistrat-1',
+          new Date(2026, 4, 2),
+          'user-1',
+          'Courrier du chef de cour',
+        ),
+        new ObservationBlockReopened('session-1', 'magistrat-1'),
+        new ObservationCreated(
+          created[1]!.id,
+          'file-2',
+          'session-1',
+          'magistrat-1',
+          new Date(2026, 4, 2),
+          'user-1',
+          'Courrier du chef de cour',
+        ),
+        new ObservationBlockReopened('session-1', 'magistrat-1'),
+      ]);
+      expect(created[0]!.id).not.toBe(created[1]!.id);
+    });
+
+    it('attaches the uploaded files to the first proposition and links copies of them on the others', () => {
+      const letter = { fileId: 'file-letter', observationId: 'obs-earlier' };
+
+      const [first, second, third] = Observation.createOnEach({
+        ...CREATION,
+        files: [{ id: 'file-scan' }],
+        linkedFiles: [letter],
+        nominationFiles: [
+          { id: 'file-1', observations: [] },
+          { id: 'file-2', observations: [] },
+          { id: 'file-3', observations: [] },
+        ],
+      });
+
+      const attachments = (observation: Observation) =>
+        observation.messages.filter(
+          (message) =>
+            message instanceof ObservationFilesAttached || message instanceof ObservationFileLinked,
+        );
+      expect(attachments(first!)).toEqual([
+        new ObservationFilesAttached(first!.id, [{ id: 'file-scan' }]),
+        new ObservationFileLinked(first!.id, letter),
+      ]);
+      for (const other of [second!, third!]) {
+        expect(attachments(other)).toEqual([
+          new ObservationFileLinked(other.id, letter),
+          new ObservationFileLinked(other.id, { fileId: 'file-scan', observationId: first!.id }),
+        ]);
+      }
+    });
+
+    it('creates none when the observant already observed one of the propositions', () => {
+      expect(() =>
+        Observation.createOnEach({
+          ...CREATION,
+          nominationFiles: [
+            { id: 'file-1', observations: [] },
+            { id: 'file-2', observations: [{ magistratId: 'magistrat-1' }] },
+          ],
+        }),
+      ).toThrow(new ObservationAlreadyExist(['file-2'], 'magistrat-1'));
     });
   });
 

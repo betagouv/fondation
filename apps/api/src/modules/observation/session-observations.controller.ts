@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
   Put,
   Query,
   UseInterceptors,
@@ -14,18 +15,22 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
-import { LogAction } from '../action-log';
+import { LogAction, pathParam, targetOfNominationFiles } from '../action-log';
+import { FILE_EXTENSIONS, type Multipart, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import type { RoleEnum } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import {
+  CreateObservationsDto,
   FollowUpOnObservationsDto,
   ListObservationsAttachmentsQueryDto,
 } from './infrastructure/dtos/observation.dto';
 import {
   CountedSessionObservationsDto,
+  ListedObservedNominationFilesDto,
   ListedSessionObservationsDto,
+  ListObservedNominationFilesQueryDto,
   ListSessionObservationsQueryDto,
 } from './infrastructure/dtos/session-observation.dto';
 import { ObservationsFilter } from './infrastructure/observation.filter';
@@ -83,6 +88,49 @@ export class SessionObservationsController {
       sessionId,
       magistratId: query.magistratId,
       excludeObservationId: query.excludeObservationId,
+    });
+  }
+
+  @Get('/observed-nomination-files')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedObservedNominationFilesDto })
+  listObservedNominationFiles(
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @Query(ZodValidationPipe) query: ListObservedNominationFilesQueryDto,
+  ): Promise<ListedObservedNominationFilesDto> {
+    return this.observations.listObservedNominationFiles({ magistratId: query.magistratId, sessionId });
+  }
+
+  @Post()
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @UseMultipartBody({
+    // uploaded once for every proposition: the path names none of them
+    destination: ({ request, id, mimetype }) =>
+      `sessions/${request.params.sessionId}/observations/${id}.${FILE_EXTENSIONS[mimetype]}`,
+    schema: CreateObservationsDto,
+  })
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('OBSERVATION_ADDED', (request) => [
+    targetOfNominationFiles({
+      nominationFileIds: (request.body as Multipart<typeof CreateObservationsDto>).form.nominationFileIds,
+      sessionId: pathParam(request, 'sessionId'),
+    }),
+  ])
+  async createObservations(
+    @AuthedUserId() userId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @Body() { files, form }: Multipart<typeof CreateObservationsDto>,
+  ): Promise<void> {
+    await this.observations.createObservations({
+      dateReception: new Date(form.dateReception),
+      description: form.description,
+      files: files ?? [],
+      linkedAttachments: form.linkedObservationsAttachments,
+      magistratId: form.magistratId,
+      nominationFileIds: form.nominationFileIds,
+      sessionId,
+      userId,
     });
   }
 
