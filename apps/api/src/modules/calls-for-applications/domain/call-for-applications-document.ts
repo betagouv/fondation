@@ -39,17 +39,29 @@ export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'S
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
 
 /**
- * signed once the version signed by the president is attached (even before the SG validated it) then published with its
- * call: only the status of the call is stored. A published call that changed what its document prints has it signed
- * again while the former signed version stays online
+ * signed once the version signed by the president is attached (even before the SG validated it or without any document
+ * generated) then published with its call: only the status of the call is stored. A published call that changed what
+ * its signed version prints has its generated document signed again while the former version stays online. Without a
+ * generated document the outdated version stays its document until the next one replaces it
  */
 export function documentStatusOf(
-  callStatus: CallForApplicationsStatus,
-  document: { pdfId: string | null; signedVersionOutdated: boolean },
+  call: { signedVersionOutdated: boolean; status: CallForApplicationsStatus },
+  document: { pdfId: string | null },
   attachments: readonly { type: CallForApplicationsAttachmentType }[],
-): CallForApplicationsDocumentStatus {
-  if (!document.signedVersionOutdated && attachments.some(({ type }) => signsDocument(type)))
-    return callStatus === 'PUBLISHED' ? 'PUBLISHED' : 'SIGNED';
+): CallForApplicationsDocumentStatus;
+export function documentStatusOf(
+  call: { signedVersionOutdated: boolean; status: CallForApplicationsStatus },
+  document: { pdfId: string | null } | null,
+  attachments: readonly { type: CallForApplicationsAttachmentType }[],
+): CallForApplicationsDocumentStatus | null;
+export function documentStatusOf(
+  call: { signedVersionOutdated: boolean; status: CallForApplicationsStatus },
+  document: { pdfId: string | null } | null,
+  attachments: readonly { type: CallForApplicationsAttachmentType }[],
+): CallForApplicationsDocumentStatus | null {
+  if ((!call.signedVersionOutdated || !document) && attachments.some(({ type }) => signsDocument(type)))
+    return call.status === 'PUBLISHED' ? 'PUBLISHED' : 'SIGNED';
+  if (!document) return null;
   return document.pdfId ? 'VALIDATED' : 'DRAFT';
 }
 
@@ -166,6 +178,8 @@ type Call = {
   deadline: DateOnly | null;
   id: string;
   publishedOn: DateOnly | null;
+  /** the version signed by the president is attached: it stands for a document even when none was generated */
+  signed: boolean;
   status: CallForApplicationsStatus;
   targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
@@ -180,7 +194,11 @@ type Document = {
 };
 type DocumentState = Pick<Document, 'status'> | null;
 
-export function canGenerateDocument(call: Call, document: DocumentState, today: DateOnly): boolean {
+export function canGenerateDocument(
+  call: Pick<Call, 'deadline' | 'status'>,
+  document: DocumentState,
+  today: DateOnly,
+): boolean {
   return document === null && call.status === 'UNPUBLISHED' && periodOf(call, today) === 'ONGOING';
 }
 
@@ -252,6 +270,7 @@ export function signatoryOf(
 }
 
 export class DocumentAlreadyGenerated extends Error {}
+export class CallAlreadySigned extends Error {}
 export class DocumentChangedWhileValidated extends Error {}
 export class DocumentLocked extends Error {}
 /** the website of the CSM lists a published call with its document */
@@ -414,6 +433,7 @@ export class CallForApplicationsDocument {
   generate(command: Metadata & { actor: DocumentActor; today: DateOnly }): void {
     if (this.document) throw new DocumentAlreadyGenerated();
     if (this.call.status === 'PUBLISHED') throw new PublishedCallLocked();
+    if (this.call.signed) throw new CallAlreadySigned();
     const metadata = {
       ...validated(command, this.call.type),
       recipients: this.proposedRecipients,

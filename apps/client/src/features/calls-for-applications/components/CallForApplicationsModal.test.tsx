@@ -380,7 +380,7 @@ describe('CallForApplicationsModal', () => {
       ],
       targetLabel: "Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
-      typeChangeRefusal: "Le type d'un appel publié ne peut plus être changé.",
+      typeChangeRefusal: "Le type d'un appel publié ne peut plus être changé",
       typeInSentence: 'spécifique',
     });
     const user = userEvent.setup();
@@ -388,7 +388,7 @@ describe('CallForApplicationsModal', () => {
 
     expect(type).toBeDisabled();
     expect(type).toHaveValue('SPECIFIC');
-    expect(type).toHaveAccessibleDescription("Le type d'un appel publié ne peut plus être changé.");
+    expect(type).toHaveAccessibleDescription("Le type d'un appel publié ne peut plus être changé");
     expect(screen.getByText('Vise la présidence des juridictions choisies')).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: 'Commentaire' }), 'Postes vacants');
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
@@ -401,7 +401,7 @@ describe('CallForApplicationsModal', () => {
   });
 
   it('gives back the type the call keeps once published while the modal was open, and saves the other fields with it', async () => {
-    const typeKept = "Le type d'un appel publié ne peut plus être changé.";
+    const typeKept = "Le type d'un appel publié ne peut plus être changé";
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockRejectedValueOnce(refusal(typeKept, 409))
@@ -458,6 +458,7 @@ describe('CallForApplicationsModal', () => {
       ...SAVED,
       document: {
         editNeedsConfirmation: false,
+        isGenerated: true,
         signedVersionOutdated: false,
         status: { id: 'DRAFT', label: 'Brouillon' },
         summary: 'Brouillon',

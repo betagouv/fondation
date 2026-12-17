@@ -56,9 +56,9 @@ export class FindCallForApplicationsDocumentQuery {
             pdfId: true,
             recipients: { select: { gender: true, office: true } },
             signatory: true,
-            signedVersionOutdated: true,
           },
         },
+        signedVersionOutdated: true,
         status: true,
         type: true,
       } satisfies Prisma.CallForApplicationsSelect,
@@ -88,7 +88,7 @@ export class FindCallForApplicationsDocumentQuery {
     });
     const recipients = printedRecipientsOf(call.document.recipients, proposedRecipientsOf(proposed));
     const { pdfId } = call.document;
-    const document = { status: documentStatusOf(call.status, call.document, call.attachments) };
+    const document = { status: documentStatusOf(call, call.document, call.attachments) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
     return {
       canDelete: canDeleteDocument(call, document),

@@ -68,11 +68,11 @@ export class CallForApplicationsDocumentRepository {
             pdfId: true,
             recipients: { select: { gender: true, office: true } },
             signatory: true,
-            signedVersionOutdated: true,
           },
         },
         id: true,
         publishedOn: true,
+        signedVersionOutdated: true,
         status: true,
         targetPositions: {
           orderBy: { rank: 'asc' },
@@ -102,6 +102,7 @@ export class CallForApplicationsDocumentRepository {
         deadline: DateOnly.fromOptionalUtcDate(call.deadline),
         id: call.id,
         publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
+        signed: call.attachments.length > 0,
         status: call.status,
         targetPositions: call.targetPositions,
         type: call.type,
@@ -111,7 +112,7 @@ export class CallForApplicationsDocumentRepository {
         html: document.html,
         recipients: printedRecipientsOf(document.recipients, proposedRecipients),
         signatory: document.signatory,
-        status: documentStatusOf(call.status, document, call.attachments),
+        status: documentStatusOf(call, document, call.attachments),
       },
       proposedRecipients,
     });
@@ -167,10 +168,14 @@ export class CallForApplicationsDocumentRepository {
         ...(message.html !== undefined && { outdated: false }),
         ...(message.backToDraft && { pdfId: null }),
         signatory: message.metadata.signatory,
-        ...(message.signedVersionOutdated && { signedVersionOutdated: true }),
       },
       where: { callId: message.id },
     });
+    if (message.signedVersionOutdated)
+      await this.db.tx.callForApplications.update({
+        data: { signedVersionOutdated: true },
+        where: { id: message.id },
+      });
     if (message.backToDraft && previous?.pdf) this.files.delete([previous.pdf]);
     if (message.fields.some(({ field }) => field === 'DOCUMENT_RECIPIENTS')) {
       await this.db.tx.callForApplicationsDocumentRecipient.deleteMany({ where: { callId: message.id } });

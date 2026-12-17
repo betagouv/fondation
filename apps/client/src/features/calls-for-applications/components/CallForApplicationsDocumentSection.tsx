@@ -146,12 +146,34 @@ function CallForApplicationsDocumentRow(props: {
           {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
         </>
       )}
-      {props.signedVersionOutdated && (
-        <p className="fr-m-0 text-sm text-(--text-default-warning)">
-          <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
-          <FormattedMessage defaultMessage="La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'au dépôt de la nouvelle version signée." />
+      {props.signedVersionOutdated && <SignedVersionOutdated />}
+    </div>
+  );
+}
+
+function SignedVersionOutdated() {
+  return (
+    <p className="fr-m-0 text-sm text-(--text-default-warning)">
+      <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
+      <FormattedMessage defaultMessage="La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée" />
+    </p>
+  );
+}
+
+/** the call was signed without a generated document: its signed version lives among the attachments */
+function CallForApplicationsSignedOnlyRow(props: {
+  signedVersionOutdated: boolean;
+  status: NonNullable<Call['document']>['status'];
+}) {
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="fr-mb-0 text-sm">
+          <FormattedMessage defaultMessage="Version signée ajoutée aux pièces jointes" />
         </p>
-      )}
+        <CallForApplicationsDocumentStatusBadge status={props.status} />
+      </div>
+      {props.signedVersionOutdated && <SignedVersionOutdated />}
     </div>
   );
 }
@@ -177,6 +199,14 @@ export function CallForApplicationsDocumentSection(props: {
     setFocusesAfterDeletion(false);
   }, [call.document, focusesAfterDeletion]);
 
+  if (call.document && !call.document.isGenerated)
+    return (
+      <CallForApplicationsSignedOnlyRow
+        signedVersionOutdated={call.document.signedVersionOutdated}
+        status={call.document.status}
+      />
+    );
+
   if (call.document)
     return (
       <CallForApplicationsDocumentRow
@@ -191,7 +221,7 @@ export function CallForApplicationsDocumentSection(props: {
   if (!call.canGenerateDocument)
     return (
       <p className="fr-mb-0 text-sm text-(--text-mention-grey)" ref={unavailableRef} tabIndex={-1}>
-        <FormattedMessage defaultMessage="Le document se génère tant que l'appel est en cours et non publié" />
+        <FormattedMessage defaultMessage="Le document ne peut plus être généré car l'appel est publié ou sa date limite est passée" />
       </p>
     );
 

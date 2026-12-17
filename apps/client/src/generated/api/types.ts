@@ -3396,6 +3396,7 @@ export type ListedCallsForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             editNeedsConfirmation: boolean;
+            isGenerated: boolean;
             signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
@@ -3531,6 +3532,7 @@ export type FoundCallForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             editNeedsConfirmation: boolean;
+            isGenerated: boolean;
             signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
@@ -3788,6 +3790,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
         };
     } | null;
     types: Array<{
+        additionRefusal: string | null;
         multiple: boolean;
         pdfOnly: boolean;
         replaces: {

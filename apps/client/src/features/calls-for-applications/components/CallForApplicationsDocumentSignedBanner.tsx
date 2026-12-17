@@ -34,7 +34,7 @@ export function CallForApplicationsDocumentSignedBanner(props: {
             }}
           />
         ) : (
-          <FormattedMessage defaultMessage="Le document est signé." />
+          <FormattedMessage defaultMessage="Le document est signé" />
         )
       }
       tone="info"

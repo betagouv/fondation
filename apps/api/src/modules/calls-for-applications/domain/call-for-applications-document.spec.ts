@@ -23,6 +23,7 @@ import {
   documentStatusSinceOf,
   canEditDocument,
   canGenerateDocument,
+  CallAlreadySigned,
   CallForApplicationsDocumentValidated,
   DocumentAlreadyGenerated,
   DocumentLocked,
@@ -51,6 +52,7 @@ type Call = {
   deadline: DateOnly | null;
   id: string;
   publishedOn: DateOnly | null;
+  signed: boolean;
   status: CallForApplicationsStatus;
   targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
@@ -89,6 +91,7 @@ const CALL: Call = {
   deadline: DEADLINE,
   id: 'call',
   publishedOn: PUBLISHED_ON,
+  signed: false,
   status: 'UNPUBLISHED',
   targetPositions: [],
   type: 'SPECIFIC',
@@ -266,6 +269,16 @@ describe('CallForApplicationsDocument', () => {
           today: TODAY,
         }),
       ).toThrow(PublishedCallLocked);
+    });
+
+    it('refuses a call whose version signed by the president stands for its document', () => {
+      expect(() =>
+        documentOf({ call: { signed: true }, document: null }).generate({
+          ...DATES,
+          actor: AGENT,
+          today: TODAY,
+        }),
+      ).toThrow(CallAlreadySigned);
     });
 
     it('refuses a call that already has its document', () => {
@@ -740,7 +753,9 @@ describe('documentStatusOf', () => {
   ] as const)(
     'is $expected for a call $status with the pdf $pdfId and $attachments',
     ({ attachments, expected, pdfId, status }) => {
-      expect(documentStatusOf(status, { pdfId, signedVersionOutdated: false }, attachments)).toBe(expected);
+      expect(documentStatusOf({ signedVersionOutdated: false, status }, { pdfId }, attachments)).toBe(
+        expected,
+      );
     },
   );
 
@@ -749,9 +764,33 @@ describe('documentStatusOf', () => {
     { expected: 'VALIDATED', pdfId: 'pdf' },
   ] as const)('is $expected for a published call signed again with the pdf $pdfId', ({ expected, pdfId }) => {
     expect(
-      documentStatusOf('PUBLISHED', { pdfId, signedVersionOutdated: true }, [{ type: 'SIGNED_DOCUMENT' }]),
+      documentStatusOf({ signedVersionOutdated: true, status: 'PUBLISHED' }, { pdfId }, [
+        { type: 'SIGNED_DOCUMENT' },
+      ]),
     ).toBe(expected);
   });
+
+  it.each([
+    { attachments: [], expected: null, signedVersionOutdated: false, status: 'UNPUBLISHED' },
+    { attachments: [{ type: 'OTHER' }], expected: null, signedVersionOutdated: false, status: 'UNPUBLISHED' },
+    {
+      attachments: [{ type: 'SIGNED_DOCUMENT' }],
+      expected: 'SIGNED',
+      signedVersionOutdated: false,
+      status: 'UNPUBLISHED',
+    },
+    {
+      attachments: [{ type: 'SIGNED_DOCUMENT' }],
+      expected: 'PUBLISHED',
+      signedVersionOutdated: true,
+      status: 'PUBLISHED',
+    },
+  ] as const)(
+    'is $expected for a call $status without a generated document with $attachments outdated $signedVersionOutdated',
+    ({ attachments, expected, signedVersionOutdated, status }) => {
+      expect(documentStatusOf({ signedVersionOutdated, status }, null, attachments)).toBe(expected);
+    },
+  );
 });
 
 describe('documentTraceOf', () => {
