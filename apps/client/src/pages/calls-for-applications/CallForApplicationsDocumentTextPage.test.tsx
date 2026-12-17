@@ -154,6 +154,18 @@ describe('CallForApplicationsDocumentTextPage', () => {
     expect((await screen.findByText(/Le président/)).querySelector('br')).toBeInTheDocument();
   });
 
+  it('keeps the link to the portail magistrature', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
+      data: '<html><body><div data-editable-content><p>via le <a href="http://lolfi.test/portail/">portail magistrature</a></p></div></body></html>',
+    } as never);
+    renderPage(EDITED);
+
+    expect(await screen.findByRole('link', { name: 'portail magistrature' })).toHaveAttribute(
+      'href',
+      'http://lolfi.test/portail/',
+    );
+  });
+
   it('sets a line back as the signature that the template places', async () => {
     vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocumentHtml').mockResolvedValue({
       data: '<html><body><div data-editable-content><p>M. Paul MARTIN</p></div></body></html>',

@@ -146,13 +146,16 @@ function opening(ctx: Context): SafeHtml {
   `;
 }
 
+const PORTAIL_MAGISTRATURE = 'http://lolfi.dsj.intranet.justice.gouv.fr/portail-magistrature/';
+
 function closing(ctx: Context): SafeHtml {
   return html`
     <h2>${date(ctx.deadline, 'do MMMM yyyy')}<br />Minuit</h2>
     <p>
       Pour ce faire, les candidats devront adresser leurs desiderata au Conseil via le portail extranet du
       Conseil et, parallèlement, les saisir par voie électronique via le
-      <strong>portail magistrature</strong> de la direction des services judiciaires.
+      <strong><a href="${PORTAIL_MAGISTRATURE}">portail magistrature</a></strong> de la direction des services
+      judiciaires.
     </p>
     <h3>${signature(ctx.signatory)}</h3>
   `;

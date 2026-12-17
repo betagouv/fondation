@@ -1219,7 +1219,10 @@ test.describe('Calls for applications E2E', () => {
     );
   });
 
-  test('should keep the text edited by hand until it follows the call again', async ({ agent, expect }) => {
+  test('should keep the text edited by hand with its links until it follows the call again', async ({
+    agent,
+    expect,
+  }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
@@ -1229,7 +1232,8 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    const page = '<html><body><div data-editable-content><p>Texte réécrit</p></div></body></html>';
+    const edit = '<p>Texte réécrit via le <a href="http://lolfi.test/portail/">portail</a></p>';
+    const page = `<html><body><div data-editable-content>${edit}</div></body></html>`;
 
     await agent.callsForApplications.updateCallForApplicationsDocumentText({
       body: { html: new File([page], 'document.html', { type: 'text/html' }) },
@@ -1245,7 +1249,7 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(editedHtml).toContain('<p>Texte réécrit</p>');
+    expect(editedHtml).toContain(edit);
 
     await agent.callsForApplications.resetCallForApplicationsDocumentText({
       path: { callId: created.id },

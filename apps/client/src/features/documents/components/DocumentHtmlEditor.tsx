@@ -4,6 +4,7 @@ import Document from '@tiptap/extension-document';
 import HardBreak from '@tiptap/extension-hard-break';
 import Heading from '@tiptap/extension-heading';
 import Italic from '@tiptap/extension-italic';
+import { Link } from '@tiptap/extension-link';
 import { BulletList, ListItem, OrderedList } from '@tiptap/extension-list';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
@@ -70,6 +71,16 @@ export function DocumentHtmlEditor(props: {
       Bold,
       HardBreak,
       Italic,
+      // keeps the links of a template without turning a typed or pasted address into one: no button adds a link
+      Link.configure({
+        autolink: false,
+        HTMLAttributes: { rel: null, target: null },
+        // the API keeps only a web address: a link to anything else would vanish on saving
+        isAllowedUri: (url, ctx) => /^https?:\/\//i.test(url) && ctx.defaultValidate(url),
+        linkOnPaste: false,
+        openOnClick: false,
+        shouldAutoLink: () => false,
+      }),
       UndoRedo,
       BulletList,
       ListItem,

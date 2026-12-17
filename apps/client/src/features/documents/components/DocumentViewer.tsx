@@ -33,7 +33,11 @@ function prepareForViewer(html: string): string {
   paged.defer = true;
   paged.src = pagedJsUrl;
 
-  doc.head.append(viewer, script, paged);
+  // a link clicked in the frame would replace the preview with its page
+  const base = doc.createElement('base');
+  base.target = '_blank';
+
+  doc.head.append(base, viewer, script, paged);
 
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 }

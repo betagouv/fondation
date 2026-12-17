@@ -11,7 +11,8 @@ const integer: AttributeRule = (value) => /^-?\d+$/.test(value);
 const listType: AttributeRule = (value) => /^[1aAiI]$/.test(value);
 const sectionAnchor: AttributeRule = (value) => /^#[\w-]+$/.test(value);
 const sectionId: AttributeRule = (value) => /^[\w-]+$/.test(value);
-const webUrl: AttributeRule = (value) => ['http:', 'https:'].includes(URL.parse(value)?.protocol ?? '');
+export const webUrl: AttributeRule = (value) =>
+  ['http:', 'https:'].includes(URL.parse(value)?.protocol ?? '');
 const mailAddress: AttributeRule = (value) => URL.parse(value)?.protocol === 'mailto:';
 
 const preload: AttributeRule = (value) => /^(auto|metadata|none)$/.test(value);
