@@ -159,6 +159,38 @@ function ObservationCard({
                 {observation.magistrat.currentPosition}
               </div>
             )}
+            {observation.relatedPropositions.length > 0 && (
+              <p className="fr-mb-0 fr-mt-1v text-xs text-(--text-mention-grey)">
+                <FormattedMessage
+                  defaultMessage="Autres propositions observées : {propositions}"
+                  values={{
+                    propositions: intl.formatList(
+                      observation.relatedPropositions.map((proposition) => (
+                        <Link
+                          key={proposition.observationId}
+                          to={getObservationDetailsPath({
+                            context,
+                            nominationFileId: proposition.nominationFileId,
+                            observationId: proposition.observationId,
+                            sessionId: file.sessionId,
+                          })}
+                        >
+                          {proposition.number === null ? (
+                            proposition.magistratName
+                          ) : (
+                            <FormattedMessage
+                              defaultMessage="n° {number}"
+                              values={{ number: proposition.number }}
+                            />
+                          )}
+                        </Link>
+                      )),
+                      { type: 'conjunction' },
+                    ),
+                  }}
+                />
+              </p>
+            )}
           </div>
           {canManage && (
             <div className="-mr-2 flex shrink-0 gap-1">

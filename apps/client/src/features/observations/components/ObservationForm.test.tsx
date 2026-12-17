@@ -89,6 +89,7 @@ const OBSERVATION: Observation = {
     name: 'MARTIN Léa',
   },
   observantObservationsCount: 1,
+  relatedPropositions: [],
 };
 
 function renderForm(observation?: Observation, onFormStateChange?: (state: FormState) => void) {

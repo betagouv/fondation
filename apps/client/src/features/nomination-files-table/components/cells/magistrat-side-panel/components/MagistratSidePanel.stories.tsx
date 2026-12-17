@@ -155,15 +155,19 @@ const RECEIVED_ON = { day: 21, month: 9, year: 2026 };
 type MagistratObservation = Observation & { magistrat: ObservationMagistrat };
 
 function makeObservation(
-  props: Pick<MagistratObservation, 'description' | 'files' | 'followUp' | 'id' | 'magistrat'>,
+  props: Pick<MagistratObservation, 'description' | 'files' | 'followUp' | 'id' | 'magistrat'> &
+    Partial<Pick<MagistratObservation, 'relatedPropositions'>>,
 ): MagistratObservation {
+  const relatedPropositions = props.relatedPropositions ?? [];
+
   return {
     ...props,
     audition: null,
     createdAt: '2026-09-22',
     createdBy: { firstName: 'Sophie', id: STORY_USERS.sg.id, lastName: 'Bernard' },
     dateReception: '2026-09-21',
-    observantObservationsCount: 1,
+    observantObservationsCount: relatedPropositions.length + 1,
+    relatedPropositions,
   };
 }
 
@@ -182,6 +186,20 @@ const OBSERVATIONS = [
     followUp: 'ALERT',
     id: 'observation-1',
     magistrat: MARTIN,
+    relatedPropositions: [
+      {
+        magistratName: 'HARENDT Anna',
+        nominationFileId: 'nomination-file-12',
+        number: 12,
+        observationId: 'observation-12',
+      },
+      {
+        magistratName: 'BOURDIEU Pierre',
+        nominationFileId: 'nomination-file-unnumbered',
+        number: null,
+        observationId: 'observation-unnumbered',
+      },
+    ],
   }),
   makeObservation({ description: '', files: [], followUp: null, id: 'observation-2', magistrat: BENALI }),
 ];

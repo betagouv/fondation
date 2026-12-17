@@ -688,9 +688,12 @@ test.describe('Observation', () => {
     });
 
     expect(added.response?.status).toBe(204);
-    for (const { id } of [first!, second!]) {
+    for (const [observed, related] of [
+      [first!, second!],
+      [second!, first!],
+    ] as const) {
       const { data } = await agent.observations.listObservations({
-        path: { nominationFileId: id, sessionId: session.id },
+        path: { nominationFileId: observed.id, sessionId: session.id },
         throwOnError: true,
       });
       expect(data.observations).toMatchObject([
@@ -699,9 +702,56 @@ test.describe('Observation', () => {
           description: 'Courrier du chef de cour',
           magistrat: { id: observant },
           observantObservationsCount: 2,
+          relatedPropositions: [{ nominationFileId: related.id }],
         },
       ]);
     }
+  });
+
+  test('should list the propositions of a batch received the same day by file number', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const session = await sessions.createOne({
+      ...SESSION,
+      candidates: [
+        ...SESSION.candidates,
+        {
+          firstName: 'ARMAND',
+          lastName: 'SAINT-LÉGER',
+          position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
+          targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  AMIENS'] },
+        },
+      ],
+    });
+    const [observed, ...others] = session.files;
+    await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          description: 'Courrier du chef de cour',
+          magistratId: others[0]!.magistratId,
+          // inserted against the file order, so that only the sort puts them back in it
+          nominationFileIds: session.files.map(({ id }) => id).toReversed(),
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const path = { nominationFileId: observed!.id, sessionId: session.id };
+    const { data: listed } = await agent.observations.listObservations({ path, throwOnError: true });
+    const [observation] = listed.observations;
+    const { data: detailed } = await agent.observations.getObservationDetails({
+      path: { ...path, observationId: observation!.id },
+      throwOnError: true,
+    });
+
+    const numbers = observation!.relatedPropositions.map(({ number }) => number);
+    expect(numbers).toEqual([expect.any(Number), expect.any(Number)]);
+    expect(numbers).toEqual(numbers.toSorted((a, b) => a! - b!));
+    expect(detailed.relatedPropositions.map(({ number }) => number)).toEqual(numbers);
   });
 
   test('should add the observation to none of the propositions when one is already observed', async ({
