@@ -8180,6 +8180,19 @@ export type ListApplicationsResponses = {
 
 export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
 
+export type ListApplicationsAsExcelData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/applications.xlsx';
+};
+
+export type ListApplicationsAsExcelResponses = {
+    200: unknown;
+};
+
 export type FindApplicationData = {
     body?: never;
     path: {
