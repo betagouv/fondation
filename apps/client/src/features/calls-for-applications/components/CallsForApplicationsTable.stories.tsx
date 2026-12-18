@@ -179,6 +179,7 @@ function changed(change: Change['change'], label: string, targets: Change['targe
 const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
   ONGOING: [
     call({
+      activeApplicationCount: 0,
       canChange: true,
       canDelete: true,
       canGenerateDocument: false,
@@ -227,6 +228,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       typeInSentence: 'de la Cour de cassation',
     }),
     call({
+      activeApplicationCount: 0,
       canChange: true,
       canDelete: true,
       canGenerateDocument: false,
@@ -289,6 +291,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       typeInSentence: 'spécifique',
     }),
     call({
+      activeApplicationCount: 0,
       canChange: true,
       canDelete: true,
       canGenerateDocument: false,
@@ -307,6 +310,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       status: UNPUBLISHED,
     }),
     call({
+      activeApplicationCount: 0,
       canChange: true,
       canDelete: false,
       canGenerateDocument: false,
@@ -343,10 +347,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       status: UNPUBLISHED,
     }),
     call({
+      activeApplicationCount: 12,
       canChange: false,
       canDelete: false,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListApplications: true,
       canPublish: false,
       createdOn: { day: 2, month: 11, year: 2026 },
       deadline: { day: 20, month: 12, year: 2026 },
@@ -363,10 +368,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
   ],
   PAST: [
     call({
+      activeApplicationCount: 1,
       canChange: false,
       canDelete: false,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListApplications: true,
       canPublish: false,
       createdOn: { day: 2, month: 10, year: 2026 },
       deadline: { day: 15, month: 11, year: 2026 },
@@ -385,10 +391,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       status: PUBLISHED,
     }),
     call({
+      activeApplicationCount: 0,
       canChange: false,
       canDelete: false,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListApplications: true,
       canPublish: false,
       createdOn: { day: 1, month: 9, year: 2026 },
       deadline: { day: 30, month: 9, year: 2026 },
@@ -413,10 +420,11 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       typeInSentence: 'spécifique',
     }),
     call({
+      activeApplicationCount: 37,
       canChange: false,
       canDelete: false,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListApplications: true,
       canPublish: false,
       createdOn: { day: 2, month: 6, year: 2026 },
       deadline: { day: 30, month: 6, year: 2026 },

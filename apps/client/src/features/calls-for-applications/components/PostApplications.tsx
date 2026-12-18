@@ -16,6 +16,7 @@ import {
   useCallForApplicationsPostsQuery,
 } from '@queries/calls-for-applications.queries';
 
+import { ActiveApplicationCount } from './ActiveApplicationCount';
 import { PostApplicationsTable } from './PostApplicationsTable';
 
 function PostSelector(props: {
@@ -45,10 +46,7 @@ function PostSelector(props: {
             <ComboboxItem className="flex justify-between gap-4" key={post.id} value={post}>
               <span>{post.label}</span>
               <span className="shrink-0 text-(--text-mention-grey)">
-                <FormattedMessage
-                  defaultMessage="{count, plural, one {# candidature active} other {# candidatures actives}}"
-                  values={{ count: post.activeApplicationCount }}
-                />
+                <ActiveApplicationCount count={post.activeApplicationCount} />
               </span>
             </ComboboxItem>
           )}

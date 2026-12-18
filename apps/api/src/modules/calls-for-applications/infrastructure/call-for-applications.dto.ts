@@ -84,6 +84,7 @@ export const callForApplicationsDocumentStatusSchema = z.object({
   label: z.string(),
 });
 export const callForApplicationsSchema = z.object({
+  activeApplicationCount: z.number().int(),
   /** whether the user may update the call */
   canChange: z.boolean(),
   /** whether the form of an update lets the type change: never once the call is published or received an application */

@@ -3431,6 +3431,7 @@ export type FoundCallForApplicationsFormDto = {
 
 export type ListedCallsForApplicationsDto = {
     items: Array<{
+        activeApplicationCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;
@@ -3568,6 +3569,7 @@ export type ListedCallsForApplicationsDto = {
 
 export type FoundCallForApplicationsDto = {
     call: {
+        activeApplicationCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;

@@ -14,6 +14,7 @@ import type { CallForApplications } from '@queries/calls-for-applications.querie
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 
 const CALL: CallForApplications = {
+  activeApplicationCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,

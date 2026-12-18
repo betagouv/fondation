@@ -8,7 +8,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { stateOf } from '../../domain/listed-application';
+import { activeApplicationCountsBy } from '../../domain/listed-application';
 import { CALL_POST_GROUPS, callPostGroupsOf } from '../../domain/targeted-posts';
 
 const COURT_SELECT = {
@@ -76,14 +76,11 @@ export class ListCallForApplicationsPostsQuery {
       where: { callId: query.callId },
     });
     // a post whose applications were all withdrawn or closed still lists, with no active application
-    const activeApplicationCounts = new Map<string, number>();
-    const today = DateOnly.fromInstantInParis(now);
-    for (const application of applications) {
-      const post = application.courtId ?? application.targetPositionId;
-      const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
-      if (!post || stateOf(application, nominatedOn, today) !== 'ACTIVE') continue;
-      activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
-    }
+    const activeApplicationCounts = activeApplicationCountsBy(
+      applications,
+      ({ courtId, targetPositionId }) => courtId ?? targetPositionId,
+      DateOnly.fromInstantInParis(now),
+    );
     const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
     const appliedCourts = await this.db.tx.jurisdiction.findMany({
       select: COURT_SELECT satisfies Prisma.JurisdictionSelect,

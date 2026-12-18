@@ -51,6 +51,7 @@ vi.stubGlobal('ResizeObserver', NoopObserver);
 
 const FOUND: FoundCallForApplicationsDto = {
   call: {
+    activeApplicationCount: 0,
     canChange: true,
     canChangeType: true,
     canDelete: true,
@@ -640,7 +641,18 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(
       await screen.findByText("Aucune candidature : l'appel n'est pas encore publié"),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Candidatures reçues' })).toBeInTheDocument();
     expect(listPosts).not.toHaveBeenCalled();
+  });
+
+  it('counts the active applications of a call that lists them in the title of their card', async () => {
+    found({ ...FOUND, call: { ...FOUND.call, activeApplicationCount: 2, canListApplications: true } });
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
+      data: { groups: [] },
+    } as never);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Candidatures reçues (2)' })).toBeInTheDocument();
   });
 
   it('asks for the posts of a call that lists its applications', async () => {

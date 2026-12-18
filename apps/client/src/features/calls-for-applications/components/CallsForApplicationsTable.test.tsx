@@ -71,6 +71,7 @@ function renderTable() {
 }
 
 const CALL: ListedCallsForApplicationsDto['items'][number] = {
+  activeApplicationCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,
@@ -253,6 +254,7 @@ describe('CallsForApplicationsTable', () => {
     vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
       listed([
         {
+          activeApplicationCount: 0,
           canChange: true,
           canChangeType: true,
           canDelete: true,
@@ -321,6 +323,7 @@ describe('CallsForApplicationsTable', () => {
 
   it('marks only the calls that have a comment', async () => {
     const call: Omit<ListedCallsForApplicationsDto['items'][number], 'comment' | 'id'> = {
+      activeApplicationCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: true,
@@ -364,6 +367,7 @@ describe('CallsForApplicationsTable', () => {
 
   it('marks the document of a call and keeps its deletion greyed with the reason once validated', async () => {
     const call: ListedCallsForApplicationsDto['items'][number] = {
+      activeApplicationCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: false,
@@ -423,6 +427,22 @@ describe('CallsForApplicationsTable', () => {
       'href',
       '/secretariat-general/csm/appels-a-candidature/call-1',
     );
+  });
+
+  it('counts under its type the active applications of a call that lists them', async () => {
+    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
+      listed([
+        { ...CALL, activeApplicationCount: 3, canListApplications: true, id: 'applied' },
+        { ...CALL, activeApplicationCount: 1, canListApplications: true, id: 'applied-once' },
+        { ...CALL, activeApplicationCount: 0, canListApplications: true, id: 'published' },
+        { ...CALL, id: 'unpublished' },
+      ]),
+    );
+    renderTable();
+
+    expect(await screen.findByText('3 candidatures actives')).toBeInTheDocument();
+    expect(screen.getByText('1 candidature active')).toBeInTheDocument();
+    expect(screen.getAllByText('0 candidature active')).toHaveLength(1);
   });
 
   it('tells under its status who published the call and when', async () => {
