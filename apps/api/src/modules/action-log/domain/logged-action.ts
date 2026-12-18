@@ -1,4 +1,4 @@
-// in the order of the filter
+// grouped by subject, the order of the OpenAPI enum: the filter offers them by label (loggedActionOptions)
 export const LOGGED_ACTIONS = [
   'SESSION_VALIDATED',
   'SESSION_UPDATED',
@@ -175,6 +175,14 @@ const DEFINITIONS = {
 
 export function loggedActionLabel(action: LoggedAction): string {
   return DEFINITIONS[action].label;
+}
+
+const LABELS = new Intl.Collator('fr', { sensitivity: 'base' });
+
+export function loggedActionOptions(): { id: LoggedAction; label: string }[] {
+  return LOGGED_ACTIONS.map((id) => ({ id, label: loggedActionLabel(id) })).sort((a, b) =>
+    LABELS.compare(a.label, b.label),
+  );
 }
 
 export function isContinuous(action: LoggedAction): boolean {

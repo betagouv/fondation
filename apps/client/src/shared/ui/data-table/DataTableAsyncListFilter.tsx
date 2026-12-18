@@ -38,6 +38,7 @@ export function DataTableAsyncListFilter<Data extends RowData>(props: {
   return (
     <DropdownFilter
       options={options}
+      search={props.filter.search}
       tagName={props.filter.label}
       onSelectionChange={onSelectionChange}
       // the URL holds anything once edited by hand

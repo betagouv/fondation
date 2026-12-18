@@ -6,9 +6,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useSummary } from '@/features/summary/context/SummaryContext';
 import { Marked } from '@/shared/ui/Marked';
 import { Modal } from '@/shared/ui/modal';
-import { matchesSearch, SearchableCheckboxList } from '@/shared/ui/searchable-checkbox-list';
+import { SearchableCheckboxList } from '@/shared/ui/searchable-checkbox-list';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { capitalize } from '@/utils/string.utils';
+import { capitalize, matchesSearch } from '@/utils/string.utils';
 import { useSummaryReadersQuery, useUpdateSummaryReadersMutation } from '@queries/summary.queries';
 
 export function SummaryReaderSelector(

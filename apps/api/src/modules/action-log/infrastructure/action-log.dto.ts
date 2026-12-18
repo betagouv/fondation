@@ -49,6 +49,7 @@ export class ListedActionLogsDto extends createPaginatedZodDto(
 /** The people and the sessions offered are only those the log has lines of */
 export class ListedActionLogFiltersDto extends createZodDto(
   z.object({
+    /** Sorted by label */
     actions: z.array(option(z.enum(LOGGED_ACTIONS))),
     /** The period read when none is asked */
     defaultPeriod: z.enum(ACTION_LOG_PERIODS),

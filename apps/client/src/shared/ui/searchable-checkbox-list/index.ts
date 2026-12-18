@@ -1,1 +1,1 @@
-export { matchesSearch, SearchableCheckboxList } from './SearchableCheckboxList';
+export { SearchableCheckboxList } from './SearchableCheckboxList';

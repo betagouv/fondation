@@ -3,8 +3,9 @@ import Tag from '@codegouvfr/react-dsfr/Tag';
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { matchesSearch, SearchableCheckboxList } from '@/shared/ui/searchable-checkbox-list';
+import { SearchableCheckboxList } from '@/shared/ui/searchable-checkbox-list';
 import { Tooltip } from '@/shared/ui/tooltip';
+import { matchesSearch } from '@/utils/string.utils';
 import type { FoundCallForApplicationsFormDto } from '@api/types';
 
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';

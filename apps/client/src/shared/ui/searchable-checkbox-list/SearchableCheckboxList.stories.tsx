@@ -3,7 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { matchesSearch, SearchableCheckboxList } from './SearchableCheckboxList';
+import { matchesSearch } from '@/utils/string.utils';
+
+import { SearchableCheckboxList } from './SearchableCheckboxList';
 
 const COURTS = [
   ['TJ  AGEN', "Tribunal judiciaire d'Agen"],

@@ -3,6 +3,15 @@ export function unaccent(input: string): string {
   return input.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// Names come with a non-breaking space between first and last name: any run of spaces matches one typed space
+function toSearchable(input: string): string {
+  return unaccent(input).toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function matchesSearch(label: string, search: string): boolean {
+  return toSearchable(label).includes(toSearchable(search.trim()));
+}
+
 export function capitalize(input: string): string {
   const normalized = unaccent(input);
   let output = '';

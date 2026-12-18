@@ -13,7 +13,7 @@ import { ACTION_ICONS } from '@/shared/ui/icons';
 import { SearchInput } from '@/shared/ui/search-input';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { formatFileSize } from '@/utils/file.utils';
-import { unaccent } from '@/utils/string.utils';
+import { matchesSearch } from '@/utils/string.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   useCreateNominationSessionAttachmentUrlMutation,
@@ -92,9 +92,7 @@ export function SessionAttachmentsTab(props: {
   );
 
   const allAttachments = attachments?.items ?? [];
-  const items = allAttachments.filter((attachment) =>
-    unaccent(attachment.name).toLowerCase().includes(unaccent(search).toLowerCase()),
-  );
+  const items = allAttachments.filter((attachment) => matchesSearch(attachment.name, search));
   const totalSizeInBytes = allAttachments.reduce((total, { size }) => total + (size ?? 0), 0);
 
   const sortOptions = [

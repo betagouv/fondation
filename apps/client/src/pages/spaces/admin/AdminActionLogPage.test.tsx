@@ -47,7 +47,10 @@ function listed(items: ListedActionLogsDto['items'] = []): never {
 function stubFilters(oldestAt: string | null = '2026-12-03T08:00:00.000Z') {
   return vi.spyOn($api.actionLogs, 'listActionLogFilters').mockResolvedValue({
     data: {
-      actions: [],
+      actions: [
+        { id: 'LOGGED_IN', label: 'Connexion' },
+        { id: 'SESSION_DELETED', label: "Suppression d'une session" },
+      ],
       defaultPeriod: 'LAST_7_DAYS',
       kinds: [],
       oldestAt,
@@ -57,7 +60,10 @@ function stubFilters(oldestAt: string | null = '2026-12-03T08:00:00.000Z') {
       ],
       persons: [JEAN, SOPHIE],
       retention: 'un an',
-      sessions: [],
+      sessions: [
+        { id: SESSION_ID, label: 'T 12/03/2026 (Transparence)' },
+        { id: '00000000-0000-4000-8000-000000000006', label: 'P 05/02/2026 (Plénière)' },
+      ],
     } satisfies ListedActionLogFiltersDto,
   } as never);
 }
@@ -100,18 +106,50 @@ describe('AdminActionLogPage', () => {
     );
   });
 
-  it('asks the API for the actions of the person picked', async () => {
+  it('asks the API for the actions of the person picked among those matching the text typed', async () => {
     stubFilters();
     const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
     renderPage();
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: /Personne/ }));
-    // Testing Library reads the no-break space of a name as a plain one
-    await user.click(await screen.findByText('Sophie SIÈGE'));
+    await user.type(screen.getByRole('textbox', { name: 'Rechercher une personne' }), 'sophie');
+    await user.click(screen.getByRole('checkbox', { name: SOPHIE.label }));
 
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith({ query: expect.objectContaining({ personIds: [SOPHIE.id] }) }),
+    );
+  });
+
+  it('asks the API for the actions of the session picked among those matching the text typed', async () => {
+    stubFilters();
+    const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /Session/ }));
+    await user.type(screen.getByRole('textbox', { name: 'Rechercher une session' }), 'transparence');
+    await user.click(screen.getByRole('checkbox', { name: 'T 12/03/2026 (Transparence)' }));
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ query: expect.objectContaining({ sessionIds: [SESSION_ID] }) }),
+    );
+  });
+
+  it('asks the API for the actions picked among those matching the text typed', async () => {
+    stubFilters();
+    const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /^Action/ }));
+    await user.type(screen.getByRole('textbox', { name: 'Rechercher une action' }), 'session');
+    await user.click(screen.getByRole('checkbox', { name: "Suppression d'une session" }));
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({
+        query: expect.objectContaining({ actions: ['SESSION_DELETED'] }),
+      }),
     );
   });
 
