@@ -56,7 +56,13 @@ const personCell = rowCell<ListedActionLog>(({ impersonator, person }) =>
 );
 
 const targetCell = rowCell<ListedActionLog>(({ target }) => {
-  return target.page ? <Link to={pathOf(target.page)}>{target.label}</Link> : target.label;
+  return target.page ? (
+    <Link className="fr-reset-link underline-offset-4!" to={pathOf(target.page)}>
+      {target.label}
+    </Link>
+  ) : (
+    target.label
+  );
 });
 
 function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {

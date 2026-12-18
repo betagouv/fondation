@@ -1,7 +1,7 @@
 import { createSerializer, parseAsIndex, useQueryStates } from 'nuqs';
 
 import { parseAsFilters } from '@/shared/ui/data-table';
-import { getDetailSessionGdsPath } from '@/utils/route-path.utils';
+import { getSessionPath } from '@/utils/route-path.utils';
 
 const REPORTERS_FILTER_ID = 'reporters';
 
@@ -12,7 +12,7 @@ function myFilesFilter(userId: string) {
 const serializeFilters = createSerializer({ filters: parseAsFilters });
 
 export function getMySessionFilesPath(params: { sessionId: string; userId: string }): string {
-  return serializeFilters(getDetailSessionGdsPath({ sessionId: params.sessionId }), {
+  return serializeFilters(getSessionPath({ context: 'membre', sessionId: params.sessionId }), {
     filters: [myFilesFilter(params.userId)],
   });
 }

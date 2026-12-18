@@ -14,7 +14,7 @@ import {
   ReportStatusEnumMessages,
 } from '@/shared/enums/report-status.enum';
 import { DetailsHeader } from '@/shared/ui/details';
-import { backToFilesListSearch, getDetailSessionGdsPath } from '@/utils/route-path.utils';
+import { backToFilesListSearch, getSessionPath } from '@/utils/route-path.utils';
 
 export function ReportDetailsHeader(props: {
   breadcrumb?: ReactNode;
@@ -50,7 +50,7 @@ export function ReportDetailsHeader(props: {
         </Select>
       }
       backTo={{
-        pathname: getDetailSessionGdsPath({ sessionId: props.sessionId }),
+        pathname: getSessionPath({ context: 'membre', sessionId: props.sessionId }),
         search: backToFilesListSearch(location.state, props.nominationFileId),
       }}
       breadcrumb={props.breadcrumb}

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Navigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useParams, useSearchParams } from 'react-router';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ObservationDetailsContent } from '@/features/observations/components/ObservationDetailsContent';
@@ -11,7 +11,7 @@ import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
-import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   useAttachObservationMemberCommentScreenshotsMutation,
@@ -80,9 +80,7 @@ export function ObservationDetailsPage() {
     );
   }
 
-  const fallbackPath = isSgContext
-    ? generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: sessionId ?? '' })
-    : getDetailSessionGdsPath({ sessionId: sessionId ?? '' });
+  const fallbackPath = getSessionPath({ context, sessionId: sessionId ?? '' });
 
   if (!observationId || !sessionId || !nominationFileId || isError || !observation) {
     return <Navigate replace={true} to={fallbackPath} />;
@@ -131,11 +129,10 @@ export function ObservationDetailsPage() {
 
   const openedSidePanel = openedDossierSearch(nominationFileId);
 
-  const backTo = isSgContext
-    ? `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId })}${openedSidePanel}`
-    : reportId
+  const backTo =
+    reportId && !isSgContext
       ? ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS.replace(':id', reportId)
-      : `${getDetailSessionGdsPath({ sessionId })}${openedSidePanel}`;
+      : `${getSessionPath({ context, sessionId })}${openedSidePanel}`;
 
   return (
     <ArchiveBannerPortal isArchived={observation.isArchived}>
