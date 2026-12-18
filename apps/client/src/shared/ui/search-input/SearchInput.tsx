@@ -1,6 +1,6 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import clsx from 'clsx';
-import { useState, type InputHTMLAttributes } from 'react';
+import { useRef, useState, type InputHTMLAttributes } from 'react';
 import { useIntl } from 'react-intl';
 
 export function SearchInput(props: {
@@ -15,6 +15,7 @@ export function SearchInput(props: {
 }) {
   const intl = useIntl();
   const [isFocused, setIsFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const hasText = props.value.length > 0;
   const clearLabel = intl.formatMessage({ defaultMessage: 'Effacer la recherche' });
   const searchLabel = props.placeholder ?? intl.formatMessage({ defaultMessage: 'Rechercher' });
@@ -37,6 +38,7 @@ export function SearchInput(props: {
           props.inputProps?.onFocus?.(event);
         }}
         placeholder={searchLabel}
+        ref={inputRef}
         value={props.value}
       />
       {hasText ? (
@@ -46,7 +48,11 @@ export function SearchInput(props: {
             cx('fr-icon-close-circle-fill'),
             'absolute top-0 right-0 flex h-full w-10 items-center justify-center rounded-tr bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france) hover:bg-(--background-action-high-blue-france-hover)',
           )}
-          onClick={props.onClear}
+          onClick={() => {
+            props.onClear();
+            // the button leaves with the text: without this, the focus would fall back to the page
+            inputRef.current?.focus();
+          }}
           title={clearLabel}
           type="button"
         />
