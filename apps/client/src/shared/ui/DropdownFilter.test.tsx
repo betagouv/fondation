@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { DropdownFilter } from './DropdownFilter';
@@ -215,6 +215,25 @@ describe('DropdownFilter', () => {
 
       expect(screen.getByRole('textbox', { name: 'Rechercher une action' })).toHaveValue('');
       expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    });
+
+    it('should keep the width it opened with while the text typed hides options', async () => {
+      onTestFinished(() => {
+        vi.restoreAllMocks();
+      });
+      // jsdom lays nothing out: the panel is as wide as 300 px plus 50 px per option it shows
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return 300 + 50 * this.querySelectorAll('input[type="checkbox"]').length;
+      });
+      const user = userEvent.setup();
+      const button = renderSearchableFilter();
+
+      await user.click(button);
+      await user.keyboard('session');
+
+      expect(document.getElementById(button.getAttribute('aria-controls') ?? '')).toHaveStyle({
+        '--open-width': '450px',
+      });
     });
   });
 

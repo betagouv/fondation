@@ -34,6 +34,7 @@ export function DropdownFilter({
   const [searchText, setSearchText] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
   const setOpen = useCallback((open: boolean) => {
@@ -43,6 +44,15 @@ export function DropdownFilter({
 
   const toggleDropdown = () => {
     setOpen(!isOpen);
+  };
+
+  const onSearchChange = (text: string) => {
+    // measured before the first option hides, or the panel and its field would shrink and grow as the text is typed;
+    // a variable read by its min-w class, as the utilities are compiled !important and win over an inline min-width
+    const panel = panelRef.current;
+    if (panel && !panel.style.getPropertyValue('--open-width'))
+      panel.style.setProperty('--open-width', `${panel.offsetWidth}px`);
+    setSearchText(text);
   };
 
   const onChangeHandler = (value: string, isChecked: boolean) => {
@@ -106,17 +116,18 @@ export function DropdownFilter({
       {isOpen && (
         <div
           className={clsx(
-            'animate-in slide-in-from-top-2 fr-mt-2v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200',
+            'animate-in slide-in-from-top-2 fr-mt-2v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[max(230px,var(--open-width,0px))] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200',
             // the sticky field carries the top padding, or the options would scroll by in the strip above it
             search ? 'fr-px-4v fr-pb-4v' : 'fr-p-4v',
           )}
           id={panelId}
+          ref={panelRef}
         >
           {search && (
             <div className="fr-pt-4v fr-pb-2v sticky top-0 z-1 bg-(--background-default-grey)">
               <SearchInput
                 inputProps={{ autoFocus: true }}
-                onChange={setSearchText}
+                onChange={onSearchChange}
                 onClear={() => setSearchText('')}
                 placeholder={search.label}
                 value={searchText}
