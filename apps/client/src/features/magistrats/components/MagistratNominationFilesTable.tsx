@@ -2,26 +2,20 @@ import Badge from '@codegouvfr/react-dsfr/Badge';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Link } from 'react-router';
+import { Link } from 'react-router';
 
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
 import { ReporterTagList } from '@/shared/components/reporter-tag';
 import { DataTable } from '@/shared/ui/data-table';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
 import { isPastSchedule, toScheduledDate } from '@/utils/time-only.util';
 import type { ListedMagistratNominationFilesDto } from '@api/types';
 
 export type MagistratNominationFile = ListedMagistratNominationFilesDto['items'][number];
 
 const columnHelper = createColumnHelper<MagistratNominationFile>();
-
-function getSessionPath(context: 'sg' | 'membre', sessionId: string): string {
-  return context === 'membre'
-    ? getDetailSessionGdsPath({ sessionId })
-    : generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId });
-}
 
 export function MagistratNominationFilesTable({
   context,
@@ -71,7 +65,7 @@ export function MagistratNominationFilesTable({
                 {session.canOpen ? (
                   <Link
                     className="fr-link fr-link--sm fr-reset-link underline-offset-4!"
-                    to={getSessionPath(context, session.id)}
+                    to={getSessionPath({ context, sessionId: session.id })}
                   >
                     {sessionName}
                   </Link>
@@ -110,7 +104,10 @@ export function MagistratNominationFilesTable({
           return (
             <Link
               className="fr-link fr-link--sm"
-              to={{ pathname: getSessionPath(context, session.id), search: openedDossierSearch(id) }}
+              to={{
+                pathname: getSessionPath({ context, sessionId: session.id }),
+                search: openedDossierSearch(id),
+              }}
             >
               {label}
             </Link>
