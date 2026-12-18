@@ -116,7 +116,7 @@ export function DropdownFilter({
       {isOpen && (
         <div
           className={clsx(
-            'animate-in slide-in-from-top-2 fr-mt-2v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[max(230px,var(--open-width,0px))] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200',
+            'fr-mt-2v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[max(230px,var(--open-width,0px))] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg',
             // the sticky field carries the top padding, or the options would scroll by in the strip above it
             search ? 'fr-px-4v fr-pb-4v' : 'fr-p-4v',
           )}
