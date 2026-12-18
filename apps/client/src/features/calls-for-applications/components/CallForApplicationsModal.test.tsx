@@ -976,6 +976,67 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
+  it('leaves a profiled post picked for a new one without its precision', async () => {
+    const known = {
+      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
+      precision: 'chargé de mission auprès du SDER',
+    };
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
+      data: {
+        ...FORM,
+        targetPositions: FORM.targetPositions.map((option) =>
+          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
+        ),
+      },
+    } as never);
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), known.precision);
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), 'Nouveau poste');
+    expect(screen.getByRole('textbox', { name: /^Précision du poste profilé/ })).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [sentPost({ position: 'COUNSELLOR', profiled: true, profiledPostId: null })],
+        }),
+      }),
+    );
+  });
+
+  it('greys out for a line the profiled post another line of the call picks', async () => {
+    const known = {
+      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
+      precision: 'chargé de mission auprès du SDER',
+    };
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
+      data: {
+        ...FORM,
+        targetPositions: FORM.targetPositions.map((option) =>
+          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
+        ),
+      },
+    } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await addPost(user, 'Conseiller (profilé)');
+    const [first, second] = screen.getAllByRole('combobox', { name: /^Poste profilé/ });
+    await user.selectOptions(first!, known.precision);
+
+    expect(within(first!).getByRole('option', { name: known.precision })).toBeEnabled();
+    expect(within(second!).getByRole('option', { name: known.precision })).toBeDisabled();
+  });
+
   it('adapts the guidelines for a post and drops a post removed', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')

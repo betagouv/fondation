@@ -38,9 +38,9 @@ export function sortedPosts<T extends Pick<TargetPost, 'chamber' | 'position' | 
 function TargetPostFields(props: {
   form: Form;
   isTaken: (option: PostOption) => boolean;
-  namedProfiledPostIds: readonly string[];
   /** "Conseiller (profilé) n° 2" among several posts of the same name */
   name: string;
+  namedProfiledPostIds: readonly string[];
   onChange: (
     change:
       | Pick<DraftPost, 'adaptsGuidelines'>
@@ -207,9 +207,6 @@ export function TargetPositionsPicker(props: {
             form={form}
             isTaken={isTaken}
             key={key}
-            namedProfiledPostIds={posts.flatMap(({ profiledPostId }) =>
-              profiledPostId ? [profiledPostId] : [],
-            )}
             name={
               same.length > 1
                 ? formatMessage(
@@ -218,6 +215,9 @@ export function TargetPositionsPicker(props: {
                   )
                 : label
             }
+            namedProfiledPostIds={posts.flatMap(({ profiledPostId }) =>
+              profiledPostId ? [profiledPostId] : [],
+            )}
             onChange={(change) =>
               onChange(posts.map((line) => (line.key === key ? { ...line, ...change } : line)))
             }
