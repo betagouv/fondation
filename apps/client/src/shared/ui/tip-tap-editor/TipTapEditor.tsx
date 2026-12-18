@@ -150,6 +150,15 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
 
   const providerValue = useMemo((): EditorContextValue => ({ editor }), [editor]);
 
+  const onRetry = autosave?.onRetry;
+  // the button leaves as soon as the text is sent again: the focus goes back to the text rather than to the page
+  const retryAndWrite =
+    onRetry &&
+    (() => {
+      onRetry();
+      editor.commands.focus();
+    });
+
   return (
     <EditorContext.Provider value={providerValue}>
       <div
@@ -163,7 +172,7 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
         <EditorContent editor={editor} />
         {/* a read-only text not saved still says so: the member copies it rather than believes it kept */}
         {autosave && shownStatus && (!readOnly || shownStatus === 'failed') && (
-          <SaveStatusNotice onRetry={readOnly ? undefined : autosave.onRetry} status={shownStatus} />
+          <SaveStatusNotice onRetry={readOnly ? undefined : retryAndWrite} status={shownStatus} />
         )}
       </div>
     </EditorContext.Provider>

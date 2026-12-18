@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { IntlProvider } from 'react-intl';
@@ -42,15 +42,17 @@ function renderEditor(props: EditorProps) {
 describe('TipTapEditor', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('tells the text could not be saved and sends it again on demand', async () => {
+  it('tells the text could not be saved and sends it again on demand, back to the text', async () => {
     const onRetry = vi.fn();
-    renderEditor({ onRetry, saveStatus: 'failed' });
-    await screen.findByRole('textbox', { name: 'Rapport' });
+    const { rerender } = renderEditor({ onRetry, saveStatus: 'failed' });
+    const editor = await screen.findByRole('textbox', { name: 'Rapport' });
 
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    rerender({ onRetry, saveStatus: 'saving' });
 
     expect(onRetry).toHaveBeenCalledOnce();
+    await waitFor(() => expect(editor).toHaveFocus());
   });
 
   it('tells a keystroke waits for its save, then what the caller says of it', async () => {
