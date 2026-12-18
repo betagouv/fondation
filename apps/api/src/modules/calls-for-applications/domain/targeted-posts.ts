@@ -1,3 +1,6 @@
+import { DateOnly } from '../../../utils/date-only';
+
+import type { ApplicationStatus } from './application';
 import {
   type CallForApplicationsType,
   type LolfiCourt,
@@ -10,6 +13,7 @@ import {
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
+import { stateOf } from './listed-application';
 import {
   preciseTargetPositionLabelOf,
   sortedTargetPositions,
@@ -76,6 +80,70 @@ export type AppliedPosts = {
     activeApplicationCount: number;
   })[];
 };
+
+/** an application with what it recorded of its post */
+type PostedApplication = {
+  courtId: string | null;
+  magistrat: { nominationDate: Date | null };
+  position: TargetPosition['position'] | null;
+  positionChamber: TargetPosition['chamber'];
+  positionPrecision: string | null;
+  positionProfiled: boolean | null;
+  status: ApplicationStatus;
+  submittedAt: Date;
+  targetPositionId: string | null;
+};
+
+/**
+ * @param courts the courts the applications target, as LOLFI names them
+ * @param on the day the state is read, today in Paris
+ */
+export function appliedPostsOf(
+  applications: readonly PostedApplication[],
+  courts: readonly LolfiCourt[],
+  on: DateOnly,
+): AppliedPosts {
+  // a post whose applications were all withdrawn or closed still lists, with no active application
+  const activeApplicationCounts = new Map<string, number>();
+  for (const application of applications) {
+    const post = application.courtId ?? application.targetPositionId;
+    const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
+    if (!post || stateOf(application, nominatedOn, on) !== 'ACTIVE') continue;
+    activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
+  }
+  const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
+  // what an application recorded of its post: the call may have removed it since
+  const positions = new Map(
+    applications.flatMap(
+      ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
+        position && targetPositionId
+          ? [
+              [
+                targetPositionId,
+                {
+                  chamber: positionChamber,
+                  position,
+                  precision: positionPrecision,
+                  profiled: positionProfiled === true,
+                },
+              ] as const,
+            ]
+          : [],
+    ),
+  );
+
+  return {
+    courts: courts.map((court) => ({
+      ...court,
+      activeApplicationCount: activeApplicationCount(court.codejur),
+    })),
+    positions: [...positions].map(([id, post]) => ({
+      ...post,
+      activeApplicationCount: activeApplicationCount(id),
+      id,
+    })),
+  };
+}
 
 /** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
 function headPostOf(head: { function: { label: string }; id: string; label: string }) {

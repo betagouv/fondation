@@ -23,6 +23,7 @@ import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/f
 import { FindCallForApplicationsFormQuery } from './infrastructure/queries/find-call-for-applications-form.query';
 import { FindCallForApplicationsQuery } from './infrastructure/queries/find-call-for-applications.query';
 import { FindPublishedCallForApplicationsDocumentQuery } from './infrastructure/queries/find-published-call-for-applications-document.query';
+import { ListApplicationsAsExcelQuery } from './infrastructure/queries/list-applications-as-excel.query';
 import { ListApplicationsQuery } from './infrastructure/queries/list-applications.query';
 import { ListCallForApplicationsAttachmentsQuery } from './infrastructure/queries/list-call-for-applications-attachments.query';
 import { ListCallForApplicationsPostsQuery } from './infrastructure/queries/list-call-for-applications-posts.query';
@@ -57,6 +58,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     FindCallForApplicationsQuery,
     FindPublishedCallForApplicationsDocumentQuery,
     KnownCourtFinder,
+    ListApplicationsAsExcelQuery,
     ListApplicationsQuery,
     ListCallForApplicationsAttachmentsQuery,
     ListCallForApplicationsPostsQuery,

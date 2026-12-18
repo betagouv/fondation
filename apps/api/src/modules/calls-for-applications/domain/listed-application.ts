@@ -76,7 +76,7 @@ export function magistratStatusOf(id: ApplicationMagistratStatus) {
 
 const NAMES = new Intl.Collator('fr', { sensitivity: 'base' });
 
-type SortedApplication = {
+export type SortedApplication = {
   id: string;
   magistrat: { firstName: string; lastName: string };
   submittedAt: Date;
