@@ -45,11 +45,11 @@ function makeNominationFile(overrides?: Partial<MagistratNominationFile>): Magis
   };
 }
 
-function renderSection() {
+function renderSection(context: 'sg' | 'membre' = 'sg') {
   return render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <MemoryRouter>
-        <MagistratNominationFilesSection context="sg" magistratId="magistrat-1" />
+        <MagistratNominationFilesSection context={context} magistratId="magistrat-1" />
       </MemoryRouter>
     </IntlProvider>,
   );
@@ -98,7 +98,7 @@ describe('MagistratNominationFilesSection', () => {
     expect(screen.queryByText('À programmer')).not.toBeInTheDocument();
   });
 
-  it('names without a link a session the user cannot open', () => {
+  it('names without a link a session the user cannot open and its proposition', () => {
     query = {
       ...query,
       data: {
@@ -110,7 +110,42 @@ describe('MagistratNominationFilesSection', () => {
     renderSection();
 
     expect(screen.getByText(/Transparence Annuelle/)).toBeInTheDocument();
+    expect(screen.getByText('G3 - Président de chambre CA AIX EN PROVENCE')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('opens the proposition in the side panel of its session for the Secrétariat général', () => {
+    query = { ...query, data: { pages: [{ items: [makeNominationFile()] }] } };
+    renderSection('sg');
+
+    expect(
+      screen.getByRole('link', { name: 'G3 - Président de chambre CA AIX EN PROVENCE' }),
+    ).toHaveAttribute('href', '/secretariat-general/gds/session/session-1?dossier=dossier-1');
+  });
+
+  it('opens the proposition in the side panel of its session for a member', () => {
+    query = { ...query, data: { pages: [{ items: [makeNominationFile()] }] } };
+    renderSection('membre');
+
+    expect(
+      screen.getByRole('link', { name: 'G3 - Président de chambre CA AIX EN PROVENCE' }),
+    ).toHaveAttribute(
+      'href',
+      '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1?dossier=dossier-1',
+    );
+  });
+
+  it('links the file number when the proposition has no targeted position', () => {
+    query = {
+      ...query,
+      data: { pages: [{ items: [makeNominationFile({ targetedGrade: null, targetedPosition: null })] }] },
+    };
+    renderSection();
+
+    expect(screen.getByRole('link', { name: '12' })).toHaveAttribute(
+      'href',
+      '/secretariat-general/gds/session/session-1?dossier=dossier-1',
+    );
   });
 
   it('loads the next page once the last row is shown', () => {
