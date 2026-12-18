@@ -148,6 +148,28 @@ describe('MagistratNominationFilesSection', () => {
     );
   });
 
+  it('leaves the file number to its own column when the proposition cannot be opened', () => {
+    query = {
+      ...query,
+      data: {
+        pages: [
+          {
+            items: [
+              makeNominationFile({
+                session: { ...makeNominationFile().session, canOpen: false },
+                targetedGrade: null,
+                targetedPosition: null,
+              }),
+            ],
+          },
+        ],
+      },
+    };
+    renderSection();
+
+    expect(screen.getAllByText('12')).toHaveLength(1);
+  });
+
   it('loads the next page once the last row is shown', () => {
     query = {
       ...query,
