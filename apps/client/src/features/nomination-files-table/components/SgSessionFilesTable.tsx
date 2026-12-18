@@ -161,43 +161,35 @@ function SgSessionFilesTableInner(
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const clearSelection = useCallback(() => setRowSelection({}), []);
+  const deselect = useCallback(
+    (nominationFileIds: readonly string[]) =>
+      setRowSelection((current) =>
+        Object.fromEntries(Object.entries(current).filter(([id]) => !nominationFileIds.includes(id))),
+      ),
+    [],
+  );
 
-  const canSelectRow = useCallback((row: Row<SessionNominationFile>) => row.original.canUpdate, []);
-
-  const lockedLabel = useCallback(
+  const markedLabel = useCallback(
     (row: Row<SessionNominationFile>) => {
       const { lockedReason } = row.original.content;
-      return lockedReason ? formatMessage(NominationFileLockEnumMessages[lockedReason]) : '';
+      return lockedReason ? formatMessage(NominationFileLockEnumMessages[lockedReason]) : null;
     },
     [formatMessage],
   );
 
-  const selectionColumn = useSelectionColumn<SessionNominationFile>({ lockedLabel });
+  const selectionColumn = useSelectionColumn<SessionNominationFile>({ markedLabel });
 
   const columns = useMemo(
     () => (canManage ? [selectionColumn, ...fileColumns] : fileColumns),
     [fileColumns, canManage, selectionColumn],
   );
   const filesTable = useSessionFilesTable({
-    canSelectRow: canManage ? canSelectRow : undefined,
     columns,
     columnVisibility: openedDossier ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : undefined,
     onRowSelectionChange: canManage ? setRowSelection : undefined,
     rowSelection,
     sessionId,
   });
-
-  useEffect(() => {
-    setRowSelection((selection) => {
-      const frozenFiles = filesTable.nominationFiles.filter((file) => selection[file.id] && !file.canUpdate);
-      if (!frozenFiles.length) return selection;
-
-      const next = { ...selection };
-      for (const { id } of frozenFiles) delete next[id];
-
-      return next;
-    });
-  }, [filesTable.nominationFiles]);
 
   const selectedFiles = useMemo(
     () => filesTable.nominationFiles.filter(({ id }) => rowSelection[id]),
@@ -237,7 +229,11 @@ function SgSessionFilesTableInner(
       {hasSelection &&
         props.headerSlot &&
         createPortal(
-          <NominationFilesBulkActions onClose={clearSelection} selectedFiles={selectedFiles} />,
+          <NominationFilesBulkActions
+            onClose={clearSelection}
+            onDeselect={deselect}
+            selectedFiles={selectedFiles}
+          />,
           props.headerSlot,
         )}
 

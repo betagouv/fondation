@@ -300,10 +300,41 @@ describe('CallForApplicationsDetailsPage', () => {
     const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
     expect(within(attachments).getByText('Annexe trame AàC')).toBeInTheDocument();
     await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
-    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Supprimer le fichier ?' })).getByRole('button', {
+        name: 'Supprimer',
+      }),
+    );
 
     expect(remove).toHaveBeenCalledWith(
       expect.objectContaining({ path: { callId: FOUND.call.id, fileId: 'annex-1' } }),
+    );
+  });
+
+  it('brings the focus to the addition of an attachment once the last one is removed', async () => {
+    found();
+    annexAttached();
+    vi.spyOn($api.callsForApplications, 'removeCallForApplicationsAttachment').mockImplementation(
+      async () => {
+        vi.spyOn($api.callsForApplications, 'listCallForApplicationsAttachments').mockResolvedValue({
+          data: { items: [], signedDocument: null, types: [] },
+        } as never);
+        return {} as never;
+      },
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
+    await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Supprimer le fichier ?' })).getByRole('button', {
+        name: 'Supprimer',
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Ajouter une pièce jointe' })).toHaveFocus(),
     );
   });
 
@@ -325,7 +356,7 @@ describe('CallForApplicationsDetailsPage', () => {
     } as never);
   }
 
-  it('warns before removing the signed version that the document will no longer be Validé Pdt', async () => {
+  it('warns before removing the signed version that the call will no longer be Validé Pdt', async () => {
     found();
     signedVersionAttached(true);
     renderPage();
@@ -336,7 +367,7 @@ describe('CallForApplicationsDetailsPage', () => {
 
     expect(
       await screen.findByText(
-        'La version signée "Appel signé.pdf" sera supprimée et le document ne sera plus "Validé Pdt".',
+        `La version signée "Appel signé.pdf" sera supprimée et l'appel ne sera plus "Validé Pdt"`,
       ),
     ).toBeVisible();
   });
@@ -352,7 +383,11 @@ describe('CallForApplicationsDetailsPage', () => {
 
     const signed = await screen.findByRole('list', { name: 'Version signée' });
     await user.click(within(signed).getByRole('button', { name: 'Supprimer Appel signé.pdf' }));
-    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Supprimer le fichier ?' })).getByRole('button', {
+        name: 'Supprimer',
+      }),
+    );
 
     expect(remove).toHaveBeenCalledWith(
       expect.objectContaining({ path: { callId: FOUND.call.id, fileId: 'signed' } }),
@@ -380,7 +415,11 @@ describe('CallForApplicationsDetailsPage', () => {
 
     const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
     await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
-    await user.click(screen.getByRole('button', { name: 'Supprimer le fichier' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Supprimer le fichier ?' })).getByRole('button', {
+        name: 'Supprimer',
+      }),
+    );
 
     expect(
       await screen.findByText('Seul un administrateur peut modifier ou supprimer un appel publié'),
@@ -474,9 +513,9 @@ describe('CallForApplicationsDetailsPage', () => {
     const attachments = await screen.findByRole('list', { name: 'Pièces jointes' });
     await user.click(within(attachments).getByRole('button', { name: 'Supprimer Fiche de poste.pdf' }));
 
-    expect(
-      screen.getByRole('dialog', { name: 'Veuillez confirmer la suppression du fichier' }),
-    ).toHaveTextContent('est déjà publié');
+    expect(screen.getByRole('dialog', { name: 'Supprimer le fichier ?' })).toHaveTextContent(
+      'est déjà publié',
+    );
   });
 
   it('recalls the publication before renaming an attachment of a published call', async () => {
@@ -805,6 +844,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           editNeedsConfirmation: false,
+          isGenerated: true,
           signedVersionOutdated: true,
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: "Document de l'appel en brouillon",
@@ -820,7 +860,56 @@ describe('CallForApplicationsDetailsPage', () => {
 
     expect(
       await screen.findByText(
-        "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'au dépôt de la nouvelle version signée.",
+        "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a call signed without a generated document without loading a document it does not have', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: {
+          editNeedsConfirmation: false,
+          isGenerated: false,
+          signedVersionOutdated: false,
+          status: { id: 'SIGNED', label: 'Validé Pdt' },
+          summary: "Document de l'appel validé par le président",
+          typeChangeDiscardsText: false,
+        },
+      },
+    });
+    const findDocument = vi.spyOn($api.callsForApplications, 'findCallForApplicationsDocument');
+    renderPage();
+
+    expect(await screen.findByText('Version signée ajoutée aux pièces jointes')).toBeInTheDocument();
+    expect(screen.getByText('Validé Pdt')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Modifier / })).not.toBeInTheDocument();
+    expect(findDocument).not.toHaveBeenCalled();
+  });
+
+  it('warns that the signed version online no longer matches a call published without a generated document', async () => {
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        document: {
+          editNeedsConfirmation: true,
+          isGenerated: false,
+          signedVersionOutdated: true,
+          status: { id: 'PUBLISHED', label: 'Publié' },
+          summary: "Document de l'appel publié",
+          typeChangeDiscardsText: false,
+        },
+        status: { id: 'PUBLISHED', label: 'Publié' },
+      },
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée",
       ),
     ).toBeInTheDocument();
   });
@@ -832,6 +921,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           editNeedsConfirmation: false,
+          isGenerated: true,
           signedVersionOutdated: false,
           status: { id: 'VALIDATED', label: 'Validé SG' },
           summary: "Document de l'appel validé par le SG",
@@ -875,6 +965,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           editNeedsConfirmation: false,
+          isGenerated: true,
           signedVersionOutdated: false,
           status: { id: 'VALIDATED', label: 'Validé SG' },
           summary: "Document de l'appel validé par le SG",
@@ -901,7 +992,10 @@ describe('CallForApplicationsDetailsPage', () => {
     { canGenerateDocument: true, focused: () => screen.getByRole('button', { name: 'Générer le document' }) },
     {
       canGenerateDocument: false,
-      focused: () => screen.getByText("Le document se génère tant que l'appel est en cours et non publié"),
+      focused: () =>
+        screen.getByText(
+          "Le document ne peut plus être généré car l'appel est publié ou sa date limite est passée",
+        ),
     },
   ])(
     'brings the focus after the deletion of the draft to what replaces it: generation $canGenerateDocument',
@@ -912,6 +1006,7 @@ describe('CallForApplicationsDetailsPage', () => {
           ...FOUND.call,
           canGenerateDocument,
           document: {
+            isGenerated: true,
             status: { id: 'DRAFT', label: 'Brouillon' },
             summary: "Document de l'appel en brouillon",
             typeChangeDiscardsText: false,
@@ -945,6 +1040,7 @@ describe('CallForApplicationsDetailsPage', () => {
         canGenerateDocument: true,
         document: {
           editNeedsConfirmation: false,
+          isGenerated: true,
           signedVersionOutdated: false,
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: "Document de l'appel en brouillon",
@@ -968,6 +1064,7 @@ describe('CallForApplicationsDetailsPage', () => {
         ...FOUND.call,
         document: {
           editNeedsConfirmation: false,
+          isGenerated: true,
           signedVersionOutdated: false,
           status: { id: 'DRAFT', label: 'Brouillon' },
           summary: "Document de l'appel en brouillon",
@@ -990,7 +1087,9 @@ describe('CallForApplicationsDetailsPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText("Le document se génère tant que l'appel est en cours et non publié"),
+      await screen.findByText(
+        "Le document ne peut plus être généré car l'appel est publié ou sa date limite est passée",
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Générer le document' })).not.toBeInTheDocument();
   });

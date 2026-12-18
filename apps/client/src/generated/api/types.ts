@@ -706,7 +706,7 @@ export type PaginatedNominationFiles = {
                 month: number;
                 day: number;
             };
-            followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+            followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
             hasDescription: boolean;
             hasUserComment: boolean;
             magistrat: {
@@ -1085,7 +1085,7 @@ export type DetailedNominationFileDto = {
             month: number;
             day: number;
         };
-        followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+        followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
         hasDescription: boolean;
         hasUserComment: boolean;
         magistrat: {
@@ -2497,7 +2497,7 @@ export type ListedFollowedUpObservationsDto = {
                 month: number;
                 day: number;
             };
-            followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+            followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
             observant: {
                 id: string;
                 name: string;
@@ -2566,6 +2566,19 @@ export type ListedFollowedUpObservationSessionYearsDto = {
     }>;
 };
 
+export type FoundPriorFollowUpsDto = {
+    /**
+     * the follow-ups given to the latest observations of the proposed magistrat, in display order; empty once they were proposed in between without a sursis à statuer
+     */
+    followUps: Array<{
+        /**
+         * the distinct comments given with this follow-up, in the order the observations were received
+         */
+        comments: Array<string>;
+        value: 'REFERENCE' | 'ALERT' | 'INTERESTING';
+    }>;
+};
+
 export type UpdateObservationBlockTrackingDto = {
     status: 'IN_PROGRESS' | 'DONE';
     comment: string | null;
@@ -2609,7 +2622,7 @@ export type ListObservationsResponseDto = {
         } | null;
         dateReception: string;
         description: string;
-        followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+        followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
         observantObservationsCount: number;
         magistrat: {
             id: string;
@@ -2634,6 +2647,15 @@ export type ListObservationsResponseDto = {
             } | null;
         }>;
         createdAt: string;
+        /**
+         * the other propositions of the session the observant observed, most recent reception first, then by file number
+         */
+        relatedPropositions: Array<{
+            observationId: string;
+            nominationFileId: string;
+            number: number | null;
+            magistratName: string;
+        }>;
     }>;
 };
 
@@ -2676,7 +2698,7 @@ export type GetObservationDetailsResponseDto = {
         detectedMagistratId: string | null;
     };
     description: string;
-    followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     followUpComment: string | null;
     files: Array<{
         id: string;
@@ -2763,7 +2785,7 @@ export type ScheduleObservantAuditionDto = {
 };
 
 export type FollowUpOnObservationDto = {
-    followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     comment: string | null;
 };
 
@@ -2775,7 +2797,7 @@ export type ListedSessionObservationsDto = {
             month: number;
             day: number;
         };
-        followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+        followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
         observant: {
             id: string;
             name: string;
@@ -2820,8 +2842,29 @@ export type ListedObservationsAttachmentsDto = {
     }>;
 };
 
+export type ListedObservedNominationFilesDto = {
+    items: Array<{
+        id: string;
+        number: number | null;
+    }>;
+};
+
+export type CreateObservationsDto = {
+    files?: Array<Blob | File>;
+    form: {
+        magistratId: string;
+        dateReception: string;
+        description?: string | null;
+        linkedObservationsAttachments?: Array<{
+            observationId: string;
+            fileId: string;
+        }>;
+        nominationFileIds: Array<string>;
+    };
+};
+
 export type FollowUpOnObservationsDto = {
-    followUp: 'ALERT' | 'INTERESTING' | 'REFERENCE' | null;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     comment: string | null;
     observationIds: Array<string>;
 };
@@ -3412,6 +3455,7 @@ export type ListedCallsForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             editNeedsConfirmation: boolean;
+            isGenerated: boolean;
             signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
@@ -3548,6 +3592,7 @@ export type FoundCallForApplicationsDto = {
         deletionRefusal: string | null;
         document: {
             editNeedsConfirmation: boolean;
+            isGenerated: boolean;
             signedVersionOutdated: boolean;
             status: {
                 id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
@@ -3809,6 +3854,7 @@ export type ListedCallForApplicationsAttachmentsDto = {
         };
     } | null;
     types: Array<{
+        additionRefusal: string | null;
         multiple: boolean;
         pdfOnly: boolean;
         replaces: {
@@ -7317,6 +7363,22 @@ export type ListFollowedUpObservationSessionYearsResponses = {
 
 export type ListFollowedUpObservationSessionYearsResponse = ListFollowedUpObservationSessionYearsResponses[keyof ListFollowedUpObservationSessionYearsResponses];
 
+export type FindPriorFollowUpsData = {
+    body?: never;
+    path: {
+        sessionId: string;
+        nominationFileId: string;
+    };
+    query?: never;
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/prior-follow-ups';
+};
+
+export type FindPriorFollowUpsResponses = {
+    200: FoundPriorFollowUpsDto;
+};
+
+export type FindPriorFollowUpsResponse = FindPriorFollowUpsResponses[keyof FindPriorFollowUpsResponses];
+
 export type UpdateObservationBlockTrackingData = {
     body: UpdateObservationBlockTrackingDto;
     path: {
@@ -7545,6 +7607,21 @@ export type ListSessionObservationsResponses = {
 
 export type ListSessionObservationsResponse = ListSessionObservationsResponses[keyof ListSessionObservationsResponses];
 
+export type CreateObservationsData = {
+    body: CreateObservationsDto;
+    path: {
+        sessionId: string;
+    };
+    query?: never;
+    url: '/api/sessions/v2/{sessionId}/observations';
+};
+
+export type CreateObservationsResponses = {
+    204: void;
+};
+
+export type CreateObservationsResponse = CreateObservationsResponses[keyof CreateObservationsResponses];
+
 export type CountSessionObservationsData = {
     body?: never;
     path: {
@@ -7577,6 +7654,23 @@ export type ListObservationsAttachmentsResponses = {
 };
 
 export type ListObservationsAttachmentsResponse = ListObservationsAttachmentsResponses[keyof ListObservationsAttachmentsResponses];
+
+export type ListObservedNominationFilesData = {
+    body?: never;
+    path: {
+        sessionId: string;
+    };
+    query: {
+        magistratId: string;
+    };
+    url: '/api/sessions/v2/{sessionId}/observations/observed-nomination-files';
+};
+
+export type ListObservedNominationFilesResponses = {
+    200: ListedObservedNominationFilesDto;
+};
+
+export type ListObservedNominationFilesResponse = ListObservedNominationFilesResponses[keyof ListObservedNominationFilesResponses];
 
 export type FollowUpOnObservationsData = {
     body: FollowUpOnObservationsDto;

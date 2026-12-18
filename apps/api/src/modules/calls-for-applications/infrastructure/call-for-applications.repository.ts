@@ -46,9 +46,10 @@ export class CallForApplicationsRepository {
         attachments: SIGNED_DOCUMENT_SELECT,
         comment: true,
         deadline: true,
-        document: { select: { html: true, pdfId: true, signedVersionOutdated: true } },
+        document: { select: { html: true, pdfId: true } },
         id: true,
         publishedOn: true,
+        signedVersionOutdated: true,
         status: true,
         targetCourts: { select: { adaptsGuidelines: true, courtId: true } },
         targetCourtTypes: { select: { type: true } },
@@ -69,14 +70,16 @@ export class CallForApplicationsRepository {
       where: { id },
     });
     if (!call) throw new NotFoundException();
-    const { _count, attachments, ...props } = call;
+    const { _count, attachments, signedVersionOutdated: _, ...props } = call;
+    const documentStatus = documentStatusOf(call, call.document, attachments);
 
     return CallForApplications.from({
       ...props,
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
-      document: call.document && {
-        isEdited: call.document.html !== null,
-        status: documentStatusOf(call.status, call.document, attachments),
+      document: documentStatus && {
+        isEdited: (call.document?.html ?? null) !== null,
+        isGenerated: call.document !== null,
+        status: documentStatus,
       },
       guidelinesAdaptations: call.targetCourts
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
@@ -164,7 +167,10 @@ export class CallForApplicationsRepository {
   private async persistUpdated(message: CallForApplicationsUpdated) {
     // a deletion may have gone first since the call was read
     const { count } = await this.db.tx.callForApplications.updateMany({
-      data: columnsOf(message.metadata),
+      data: {
+        ...columnsOf(message.metadata),
+        ...(message.signedVersionOutdated && { signedVersionOutdated: true }),
+      },
       where: { id: message.id },
     });
     if (count === 0) throw new NotFoundException();
@@ -256,7 +262,7 @@ export class CallForApplicationsRepository {
     if (message.documentBackToDraft) await this.journal('DOCUMENT_UPDATED', message);
   }
 
-  private async documentBackToDraft({ id: callId, signedVersionOutdated }: CallForApplicationsUpdated) {
+  private async documentBackToDraft({ id: callId }: CallForApplicationsUpdated) {
     const document = await this.db.tx.callForApplicationsDocument.findUnique({
       select: {
         pdf: { select: { id: true, path: true } },
@@ -264,7 +270,7 @@ export class CallForApplicationsRepository {
       where: { callId },
     });
     await this.db.tx.callForApplicationsDocument.update({
-      data: { pdfId: null, ...(signedVersionOutdated && { signedVersionOutdated }) },
+      data: { pdfId: null },
       where: { callId },
     });
     if (document?.pdf) this.files.delete([document.pdf]);

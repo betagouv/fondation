@@ -9,15 +9,25 @@ const linkedObservationsAttachmentsMultipartSchema = z
   .array(z.object({ observationId: z.string(), fileId: z.string() }))
   .default([]);
 
+const createObservationFormSchema = z.object({
+  magistratId: z.uuid(),
+  dateReception: z.iso.date(),
+  description: z.string().nullish(),
+  linkedObservationsAttachments: linkedObservationsAttachmentsMultipartSchema,
+});
+
 export class CreateObservationDto extends createZodDto(
   z.object({
     files: attachmentFiles().optional(),
-    form: z.object({
-      magistratId: z.uuid(),
-      dateReception: z.iso.date(),
-      description: z.string().nullish(),
-      linkedObservationsAttachments: linkedObservationsAttachmentsMultipartSchema,
-    }),
+    form: createObservationFormSchema,
+  }),
+) {}
+
+// the same observation on each proposition, all of them or none; an id sent twice counts once
+export class CreateObservationsDto extends createZodDto(
+  z.object({
+    files: attachmentFiles().optional(),
+    form: createObservationFormSchema.extend({ nominationFileIds: z.array(z.uuid()).min(1).max(500) }),
   }),
 ) {}
 

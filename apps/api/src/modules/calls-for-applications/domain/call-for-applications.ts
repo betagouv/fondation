@@ -380,7 +380,6 @@ export class DeadlineBeforePublication extends Error {}
 export class DocumentDatesRequired extends Error {}
 /** two profiled posts of a position carry the same precision */
 export class PrecisionRepeated extends Error {}
-/** a call names a profiled post once */
 export class ProfiledPostRepeated extends Error {}
 /** a profiled post that does not exist or belongs to another position */
 export class UnknownProfiledPost extends Error {}
@@ -402,7 +401,8 @@ export class UnprofilablePosition extends Error {}
 export class UntargetableCourt extends Error {}
 export class ValidatedDocumentLocked extends Error {}
 
-type DocumentState = { isEdited: boolean; status: CallForApplicationsDocumentStatus };
+/** a call signed without a generated document has a status but neither text nor pdf of its own */
+type DocumentState = { isEdited: boolean; isGenerated: boolean; status: CallForApplicationsDocumentStatus };
 
 type Metadata = {
   comment: string | null;
@@ -454,6 +454,19 @@ export function documentMetadataRequired(call: { document: Pick<DocumentState, '
   return call.document !== null;
 }
 
+export type DocumentMetadata = {
+  deadline: DateOnly | null;
+  publishedOn: DateOnly | null;
+  targetPositions: readonly Pick<TargetPosition, 'precision' | 'profiled'>[];
+};
+
+/** what a call lacks for a document to print it: the dates first */
+export function documentMetadataMissing(call: DocumentMetadata): 'DATES' | 'PRECISION' | null {
+  if (!call.deadline || !call.publishedOn) return 'DATES';
+  if (call.targetPositions.some(({ precision, profiled }) => profiled && !precision)) return 'PRECISION';
+  return null;
+}
+
 /** a call that may adapt the guidelines but adapts none is checked before its document is generated */
 export function guidelinesAdaptationCheckRequired(call: {
   guidelinesAdaptations: readonly unknown[];
@@ -489,7 +502,7 @@ export function canChangeType(call: Reach): boolean {
   return !reachedCandidates(call);
 }
 
-export const TYPE_KEPT = "Le type d'un appel publié ne peut plus être changé.";
+export const TYPE_KEPT = "Le type d'un appel publié ne peut plus être changé";
 
 /** the reason shown beside the disabled type (null when it may still change) */
 export function typeChangeRefusalOf(call: Reach): string | null {
@@ -497,7 +510,7 @@ export function typeChangeRefusalOf(call: Reach): string | null {
 }
 
 export const CALL_WITH_APPLICATIONS_KEPT =
-  'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé';
+  'Cet appel a déjà reçu des candidatures. Il ne peut plus être supprimé';
 export const PUBLISHED_CALL_KEPT = 'Seul un administrateur peut supprimer un appel publié';
 export const VALIDATED_DOCUMENT_KEEPS_CALL =
   'Seul un administrateur peut supprimer un appel dont le document est validé ou signé';
@@ -942,15 +955,16 @@ export class CallForApplications {
       { knownCourts: allowed, knownProfiledPosts },
       this.metadata.targetPositions,
     );
-    const required = documentMetadataRequired({ document: this.document });
-    if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
+    const missing = documentMetadataRequired({ document: this.document })
+      ? documentMetadataMissing(metadata)
+      : null;
+    if (missing === 'DATES') throw new DocumentDatesRequired();
     ensureStaysOnline(
       { publishedOn: this.metadata.publishedOn, status: this.status },
       metadata.publishedOn,
       today,
     );
-    if (required && metadata.targetPositions.some(({ precision, profiled }) => profiled && !precision))
-      throw new PrecisionRequired();
+    if (missing === 'PRECISION') throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
     const adapting = (lines: readonly TargetPosition[]) =>
       lines.filter(({ adaptsGuidelines }) => adaptsGuidelines);
@@ -985,7 +999,8 @@ export class CallForApplications {
           adaptedPositions,
           actor.id,
           courts,
-          (printed && this.document?.status === 'VALIDATED') || signedVersionOutdated,
+          !!this.document?.isGenerated &&
+            ((printed && this.document.status === 'VALIDATED') || signedVersionOutdated),
           editedText,
           editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
           this.id,

@@ -54,6 +54,7 @@ const SIGNED: CallForApplications = {
   deadline: { day: 15, month: 1, year: 2027 },
   document: {
     editNeedsConfirmation: false,
+    isGenerated: true,
     signedVersionOutdated: false,
     status: { id: 'SIGNED', label: 'Validé Pdt' },
     summary: "Document de l'appel signé",
@@ -158,7 +159,30 @@ describe('CallForApplicationsActions', () => {
 
     expect(
       await screen.findByText(
-        "Si vous modifiez une information reprise dans son document, comme la date limite, celui-ci repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'au dépôt de la nouvelle.",
+        "Si vous modifiez une information reprise dans son document, comme la date limite, celui-ci repassera en brouillon et devra être signé de nouveau. Sa version signée reste en ligne sur le site du CSM jusqu'à l'ajout de la nouvelle",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('tells before changing a call published without a generated document that its signed version would be signed again', async () => {
+    renderActions({
+      ...PUBLISHED,
+      canChange: true,
+      changeNeedsConfirmation: true,
+      document: {
+        ...SIGNED.document!,
+        editNeedsConfirmation: true,
+        isGenerated: false,
+        status: { id: 'PUBLISHED', label: 'Publié' },
+      },
+    });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: "Modifier l'appel à candidatures" }));
+
+    expect(
+      await screen.findByText(
+        "Si vous modifiez une information reprise dans sa version signée, comme la date limite, celle-ci devra être signée de nouveau. Elle reste en ligne sur le site du CSM jusqu'à l'ajout de la nouvelle",
       ),
     ).toBeInTheDocument();
   });
@@ -328,7 +352,7 @@ describe('CallForApplicationsActions', () => {
 
   it('tells why the publication was refused', async () => {
     vi.spyOn($api.callsForApplications, 'publishCallForApplications').mockRejectedValue(
-      refused('Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau'),
+      refused('Les dates de cet appel ont changé entre-temps. Vérifiez-les puis publiez à nouveau'),
     );
     renderActions(SIGNED, true);
     const user = userEvent.setup();
@@ -339,7 +363,7 @@ describe('CallForApplicationsActions', () => {
 
     expect(
       await screen.findByText(
-        'Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau',
+        'Les dates de cet appel ont changé entre-temps. Vérifiez-les puis publiez à nouveau',
       ),
     ).toBeInTheDocument();
   });

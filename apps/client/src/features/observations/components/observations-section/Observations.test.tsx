@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ValidationError } from '@/utils/validation-error';
+import type { Observation } from '@queries/observations.queries';
 
 import { Observations } from './Observations';
 
@@ -23,6 +24,7 @@ const makeObservation = (id: string) => ({
   followUp: null,
   id,
   magistrat: { currentPosition: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
+  relatedPropositions: [] as Observation['relatedPropositions'],
 });
 
 const withAttachment = () =>
@@ -84,6 +86,39 @@ beforeEach(() => {
 });
 
 describe('Observations', () => {
+  it('links the other propositions the observant observed', () => {
+    observations = [
+      {
+        ...makeObservation('obs-1'),
+        relatedPropositions: [
+          {
+            magistratName: 'HARENDT Anna',
+            nominationFileId: 'dossier-12',
+            number: 12,
+            observationId: 'obs-12',
+          },
+          {
+            magistratName: 'BOURDIEU Pierre',
+            nominationFileId: 'dossier-2',
+            number: null,
+            observationId: 'obs-2',
+          },
+        ],
+      },
+    ];
+
+    renderObservations();
+
+    expect(screen.getByRole('link', { name: 'n° 12' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('obs-12'),
+    );
+    expect(screen.getByRole('link', { name: 'BOURDIEU Pierre' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('obs-2'),
+    );
+  });
+
   it('shows the empty state when there is neither observer nor observation', () => {
     renderObservations();
 

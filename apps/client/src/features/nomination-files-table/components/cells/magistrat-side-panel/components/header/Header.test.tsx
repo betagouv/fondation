@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -15,10 +15,11 @@ import { makeSessionNominationFile } from '@/test-utils/factories/session-nomina
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import { getGdsReportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundNominationFileMembersReportDto } from '@api/types';
+import type { FoundNominationFileMembersReportDto, FoundPriorFollowUpsDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 import { memberKeys, type ListMembersOptions } from '@queries/members.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
+import { observationKeys } from '@queries/observations.queries';
 import { reportKeys } from '@queries/reports.queries';
 
 import { Header } from './Header';
@@ -36,6 +37,8 @@ function renderHeader(options: {
   isSg?: boolean;
   myReport?: FoundNominationFileMembersReportDto['report'];
   nominationFile: SessionNominationFile;
+  /** `fetched` leaves the follow-ups to the API, mocked by the test */
+  priorFollowUps?: FoundPriorFollowUpsDto['followUps'] | 'fetched';
 }) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
@@ -56,6 +59,12 @@ function renderHeader(options: {
     reportKeys.myReport({ nominationFileId: options.nominationFile.id }),
     options.myReport ?? null,
   );
+  if (options.priorFollowUps !== 'fetched') {
+    client.setQueryData(
+      observationKeys.priorFollowUps({ nominationFileId: options.nominationFile.id, sessionId: SESSION_ID }),
+      options.priorFollowUps ?? [],
+    );
+  }
 
   return render(
     <MemoryRouter
@@ -392,6 +401,78 @@ describe('Header missing second reporter', () => {
   });
 });
 
+describe('Header prior follow-ups', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('shows the follow-ups given to the latest observations of the magistrat, in the served order', () => {
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: [], value: 'ALERT' },
+        { comments: [], value: 'INTERESTING' },
+      ],
+    });
+
+    const followUps = screen.getByRole('list', { name: 'Suite donnée à ses dernières observations' });
+    expect(
+      within(followUps)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Recommandation', 'Signalement', "Digne d'intérêt"]);
+  });
+
+  it('shows the comments of a follow-up next to its badge', () => {
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: ['Absences répétées', 'Retards'], value: 'ALERT' },
+      ],
+    });
+
+    const [reference, alert] = within(
+      screen.getByRole('list', { name: 'Suite donnée à ses dernières observations' }),
+    ).getAllByRole('listitem');
+    expect(reference).toHaveTextContent(/^Recommandation$/);
+    expect(within(alert!).getByText('Signalement')).toBeVisible();
+    expect(within(alert!).getByText('Absences répétées')).toBeVisible();
+    expect(within(alert!).getByText('Retards')).toBeVisible();
+  });
+
+  it('keeps the follow-ups out of the name of the magistrat heading', () => {
+    renderHeader({
+      nominationFile: makeSessionNominationFile(),
+      priorFollowUps: [{ comments: ['Absences répétées'], value: 'ALERT' }],
+    });
+
+    expect(screen.getByRole('heading')).toHaveAccessibleName('Camille DURANDVers LOLFI');
+  });
+
+  it('tells a failed loading apart from no follow-up, and loads them again on demand', async () => {
+    vi.spyOn($api.observations, 'findPriorFollowUps')
+      .mockRejectedValueOnce(new Error('Bad Gateway'))
+      .mockResolvedValueOnce({ data: { followUps: [{ comments: [], value: 'ALERT' }] } } as never);
+    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: 'fetched' });
+
+    expect(
+      await screen.findByText("La suite donnée à ses dernières observations n'a pas pu être chargée."),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    const followUps = await screen.findByRole('list', { name: 'Suite donnée à ses dernières observations' });
+    expect(within(followUps).getByText('Signalement')).toBeVisible();
+  });
+
+  it('shows nothing when the latest observations got no follow-up', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile(), priorFollowUps: [] });
+
+    expect(
+      screen.queryByRole('list', { name: 'Suite donnée à ses dernières observations' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe('Header accessibility', () => {
   it('passes basic accessibility checks', async () => {
     const { container } = renderHeader({
@@ -400,6 +481,10 @@ describe('Header accessibility', () => {
         recusedMembers: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
+      priorFollowUps: [
+        { comments: [], value: 'REFERENCE' },
+        { comments: ['Absences répétées'], value: 'ALERT' },
+      ],
     });
 
     expect(await axe(container)).toHaveNoViolations();

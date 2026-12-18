@@ -76,7 +76,6 @@ export function positionPoolLabelOf(post: CourtOfCassationPoolPost): string {
     : `${COURT_OF_CASSATION_POSITION_HOLDERS[post.position]} de la Cour de cassation`;
 }
 
-/** "Conseiller (profilé) de la Cour de cassation – chargé de mission" */
 export function profiledPostPoolLabelOf(post: ProfiledPost): string {
   const label = targetPositionLabelOf({ chamber: null, position: post.position, profiled: true });
   return `${label} de la Cour de cassation – ${post.precision}`;

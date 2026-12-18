@@ -34,7 +34,7 @@ export function AttachedFilesList(props: {
   const onOpen = useCallback(
     async (file: Attachment) => {
       const attachmentTab = tab.openDeferred({
-        message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+        message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
         title: file.name,
       });
 

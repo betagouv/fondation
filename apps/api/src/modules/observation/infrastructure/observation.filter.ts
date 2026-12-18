@@ -24,7 +24,7 @@ export class ObservationsFilter implements NestInterceptor {
         throwError(() => {
           if (err instanceof ObservationAlreadyExist) {
             this.logger.warn(
-              `Observation already exist (magistratId=${err.magistratId}, nominationFileId=${err.nominationFileId})`,
+              `Observation already exist (magistratId=${err.magistratId}, nominationFileIds=${err.nominationFileIds.join(',')})`,
             );
 
             return new ConflictException({

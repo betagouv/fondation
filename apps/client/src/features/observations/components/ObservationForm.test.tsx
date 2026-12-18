@@ -22,6 +22,7 @@ let linkableAttachments: { observationId: string; fileId: string; name: string }
 
 vi.mock('@queries/observations.queries', () => ({
   useCreateObservationMutation: () => ({ mutate: createObservation, reset: vi.fn(), error: null }),
+  useCreateObservationsMutation: () => ({ mutate: vi.fn(), reset: vi.fn(), error: null }),
   useUpdateObservationMutation: () => ({ mutate: updateObservation, reset: vi.fn(), error: updateError }),
   useSearchMagistratsQuery: () => ({
     data: searchFailed ? undefined : searchResults,
@@ -30,6 +31,7 @@ vi.mock('@queries/observations.queries', () => ({
   }),
   useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
   useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
+  useObservedNominationFilesQuery: () => ({ data: undefined }),
 }));
 let canManageAttachments = true;
 let updateError: Error | null = null;
@@ -87,6 +89,7 @@ const OBSERVATION: Observation = {
     name: 'MARTIN Léa',
   },
   observantObservationsCount: 1,
+  relatedPropositions: [],
 };
 
 function renderForm(observation?: Observation, onFormStateChange?: (state: FormState) => void) {
@@ -94,11 +97,10 @@ function renderForm(observation?: Observation, onFormStateChange?: (state: FormS
     <IntlProvider defaultLocale="fr" locale="fr">
       <ConfirmModalProvider>
         <ObservationForm
-          nominationFileId="nomination-file"
-          observation={observation}
           onFormStateChange={onFormStateChange}
           onPending={vi.fn()}
           sessionId="session-1"
+          target={{ kind: 'nominationFile', nominationFileId: 'nomination-file', observation }}
         />
         <button form="observation-form" type="submit">
           Envoyer
@@ -325,9 +327,9 @@ describe('ObservationForm', () => {
     updateError = new ValidationError('Une observation de ce magistrat existe déjà pour ce dossier');
     renderForm(OBSERVATION);
 
-    expect(
-      screen.getByText(/Une observation de ce magistrat existe déjà pour ce dossier/),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Erreur pendant la mise à jour. Une observation de ce magistrat existe déjà pour ce dossier',
+    );
   });
 
   it('keeps the files of an observation in a dossier figé', () => {

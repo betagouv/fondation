@@ -41,10 +41,12 @@ import {
   AttachmentNotPdf,
   callForApplicationsAttachmentTypeOf,
   PublishedSignedDocumentKept,
+  SignatureTooEarly,
   SignedDocumentChanged,
   SignedDocumentRefused,
 } from '../domain/call-for-applications-attachments';
 import {
+  CallAlreadySigned,
   DocumentAlreadyGenerated,
   DocumentChangedWhileValidated,
   DocumentLocked,
@@ -54,8 +56,6 @@ import {
   PublishedDocumentKept,
   SignatoryRefused,
 } from '../domain/call-for-applications-document';
-
-const SIGNED_DOCUMENT_LABEL = callForApplicationsAttachmentTypeOf('SIGNED_DOCUMENT').label;
 
 @Injectable()
 export class CallsForApplicationsFilter implements NestInterceptor {
@@ -80,12 +80,12 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof ChamberRequired)
             return new BadRequestException({
               validationError:
-                "Un président de chambre n'a pas de chambre : retirez-le puis ajoutez le président de sa chambre",
+                "Un président de chambre n'a pas de chambre. Retirez-le puis ajoutez le président de sa chambre",
             });
           if (err instanceof TargetPositionRepeated)
             return new BadRequestException({
               validationError:
-                "Un poste non profilé ne figure qu'une fois : un seul premier président et un seul président par chambre",
+                "Un poste non profilé ne figure qu'une fois. L'appel compte un seul premier président et un seul président par chambre",
             });
           if (err instanceof UnprofilablePosition)
             return new BadRequestException({
@@ -100,12 +100,18 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof TypeLocked) return new ConflictException({ validationError: TYPE_KEPT });
           if (err instanceof DocumentDatesRequired)
             return new BadRequestException({
-              validationError: 'Renseignez la date de publication et la date limite, que le document imprime',
+              validationError:
+                'Renseignez la date de publication et la date limite, qui figurent dans le document',
             });
           if (err instanceof ValidatedDocumentLocked)
             return new ConflictException({ validationError: VALIDATED_DOCUMENT_KEEPS_CALL });
           if (err instanceof DocumentAlreadyGenerated)
             return new ConflictException({ validationError: 'Le document de cet appel est déjà généré' });
+          if (err instanceof CallAlreadySigned)
+            return new ConflictException({
+              validationError:
+                'La version signée a déjà été ajoutée. Retirez-la avant de générer le document',
+            });
           if (err instanceof PastCallDocument)
             return new ConflictException({
               validationError:
@@ -140,11 +146,11 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof PrecisionRepeated)
             return new BadRequestException({
               validationError:
-                'Deux postes profilés de la même fonction ont la même précision : précisez ce qui les distingue',
+                'Deux postes profilés de la même fonction ont la même précision. Précisez ce qui les distingue',
             });
           if (err instanceof PrecisionRequired)
             return new BadRequestException({
-              validationError: 'Renseignez la précision de chaque poste profilé, que le document imprime',
+              validationError: 'Renseignez la précision de chaque poste profilé, qui figure dans le document',
             });
           if (err instanceof SignatoryRefused)
             return new ConflictException({
@@ -154,21 +160,23 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof SignedDocumentLocked)
             return new ConflictException({
               validationError:
-                "Le document est signé. Retirez sa version signée avant de modifier ce qu'il imprime",
+                "Retirez la version signée avant de modifier une information qu'elle reprend, comme la date limite",
             });
+          if (err instanceof SignatureTooEarly)
+            return new ConflictException({ validationError: err.refusal });
           if (err instanceof SignedDocumentRefused)
             return new ConflictException({
-              validationError: `La pièce "${SIGNED_DOCUMENT_LABEL}" se joint en un seul fichier à un appel qui a un document`,
+              validationError: `Ajoutez un seul fichier pour la version signée`,
             });
           if (err instanceof SignedDocumentChanged)
             return new ConflictException({
               validationError:
-                'La version signée a changé entre-temps : vérifiez celle qui sera remplacée, puis validez à nouveau',
+                'La version signée a changé entre-temps. Vérifiez celle qui sera remplacée puis réessayez',
             });
           if (err instanceof PublishedSignedDocumentKept)
             return new ConflictException({
               validationError:
-                'Le site du CSM publie la version signée de cet appel : remplacez-la par une nouvelle, elle ne peut pas être supprimée',
+                "La version signée d'un appel publié ne peut pas être supprimée, seulement remplacée",
             });
           if (err instanceof AttachmentNotPdf)
             return new BadRequestException({
@@ -177,18 +185,18 @@ export class CallsForApplicationsFilter implements NestInterceptor {
           if (err instanceof OnlineCallPostponed)
             return new ConflictException({
               validationError:
-                "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
+                "Cet appel est déjà en ligne sur le site du CSM. Sa date de publication ne peut pas dépasser aujourd'hui",
             });
           if (err instanceof CallAlreadyPublished)
             return new ConflictException({ validationError: 'Cet appel est déjà publié' });
           if (err instanceof SignedDocumentRequired)
             return new ConflictException({
-              validationError: `Joignez la pièce "${SIGNED_DOCUMENT_LABEL}" avant de publier l'appel`,
+              validationError: `Ajoutez la version signée avant de publier l'appel`,
             });
           if (err instanceof PublicationDatesChanged)
             return new ConflictException({
               validationError:
-                'Les dates de cet appel ont changé entre-temps : vérifiez-les puis publiez à nouveau',
+                'Les dates de cet appel ont changé entre-temps. Vérifiez-les puis publiez à nouveau',
             });
           if (err instanceof MissingDocument || err instanceof AttachmentNotFound)
             return new NotFoundException();

@@ -273,7 +273,7 @@ describe('CallForApplications', () => {
       const online = CallForApplications.from({
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
-        document: { isEdited: false, status: 'PUBLISHED' },
+        document: { isEdited: false, isGenerated: true, status: 'PUBLISHED' },
         hasApplications: false,
         id: 'call',
         publishedOn: TODAY,
@@ -289,6 +289,45 @@ describe('CallForApplications', () => {
           today: TODAY,
         }),
       ).toThrow(DocumentDatesRequired);
+    });
+
+    it('keeps the dates the version signed without a generated document prints', () => {
+      const online = CallForApplications.from({
+        ...metadata,
+        deadline: new DateOnly(2027, 1, 15),
+        document: { isEdited: false, isGenerated: false, status: 'PUBLISHED' },
+        hasApplications: false,
+        id: 'call',
+        publishedOn: TODAY,
+        status: 'PUBLISHED',
+      });
+
+      expect(() =>
+        online.update({ ...NOTHING_KNOWN, ...metadata, actor: ADMIN, publishedOn: TODAY, today: TODAY }),
+      ).toThrow(DocumentDatesRequired);
+    });
+
+    it('refuses to change what the version signed without a generated document prints until it is removed', () => {
+      const call = CallForApplications.from({
+        ...metadata,
+        deadline: new DateOnly(2027, 1, 15),
+        publishedOn: new DateOnly(2026, 12, 7),
+        document: { isEdited: false, isGenerated: false, status: 'SIGNED' },
+        hasApplications: false,
+        id: 'call',
+        status: 'UNPUBLISHED',
+      });
+
+      expect(() =>
+        call.update({
+          ...NOTHING_KNOWN,
+          ...metadata,
+          actor: AGENT,
+          deadline: new DateOnly(2027, 1, 20),
+          publishedOn: new DateOnly(2026, 12, 7),
+          today: TODAY,
+        }),
+      ).toThrow(SignedDocumentLocked);
     });
 
     it('lets an administrator change a published call', () => {
@@ -385,7 +424,7 @@ describe('CallForApplications', () => {
         const call = CallForApplications.from({
           ...metadata,
           ...dates,
-          document: { isEdited: false, status: 'VALIDATED' },
+          document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
           hasApplications: false,
           id: 'call',
           status,
@@ -403,7 +442,7 @@ describe('CallForApplications', () => {
         CallForApplications.from({
           ...metadata,
           ...dates,
-          document: { isEdited: false, status: 'SIGNED' },
+          document: { isEdited: false, isGenerated: true, status: 'SIGNED' },
           hasApplications: false,
           id: 'call',
           status,
@@ -446,7 +485,7 @@ describe('CallForApplications', () => {
         CallForApplications.from({
           ...metadata,
           ...dates,
-          document: { isEdited: false, status: 'PUBLISHED' },
+          document: { isEdited: false, isGenerated: true, status: 'PUBLISHED' },
           hasApplications: false,
           id: 'call',
           status: 'PUBLISHED',
@@ -467,6 +506,28 @@ describe('CallForApplications', () => {
           ]);
         },
       );
+
+      it('outdates the signed version of a call signed without a generated document but has no document to bring back to draft', () => {
+        const call = CallForApplications.from({
+          ...metadata,
+          ...dates,
+          document: { isEdited: false, isGenerated: false, status: 'PUBLISHED' },
+          hasApplications: false,
+          id: 'call',
+          status: 'PUBLISHED',
+        });
+
+        call.update({
+          ...NOTHING_KNOWN,
+          ...metadata,
+          ...dates,
+          actor: ADMIN,
+          deadline: new DateOnly(2027, 1, 20),
+          today: TODAY,
+        });
+
+        expect(call.messages).toMatchObject([{ documentBackToDraft: false, signedVersionOutdated: true }]);
+      });
     });
 
     it.each([
@@ -480,7 +541,7 @@ describe('CallForApplications', () => {
         const call = CallForApplications.from({
           ...metadata,
           ...dates,
-          document: { isEdited: true, status: 'DRAFT' },
+          document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
           hasApplications: false,
           id: 'call',
           status: 'UNPUBLISHED',
@@ -497,7 +558,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...metadata,
         ...dates,
-        document: { isEdited: true, status: 'DRAFT' },
+        document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
         hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -529,7 +590,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
-        document: { isEdited: false, status: 'DRAFT' },
+        document: { isEdited: false, isGenerated: true, status: 'DRAFT' },
         hasApplications: false,
         id: 'call',
         publishedOn: new DateOnly(2026, 12, 7),
@@ -604,7 +665,7 @@ describe('CallForApplications', () => {
       CallForApplications.from({
         ...metadata,
         deadline: DEADLINE,
-        document: documentStatus && { isEdited: false, status: documentStatus },
+        document: documentStatus && { isEdited: false, isGenerated: true, status: documentStatus },
         hasApplications: false,
         id: 'call',
         publishedOn: PUBLISHED_ON,
@@ -675,7 +736,7 @@ describe('CallForApplications', () => {
     it('refuses an agent once the SG validated the document of the call', () => {
       const call = CallForApplications.from({
         ...metadata,
-        document: { isEdited: false, status: 'VALIDATED' },
+        document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
         hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',
@@ -1045,7 +1106,7 @@ describe('CallForApplications', () => {
           CallForApplications.from({
             ...ccass,
             ...dates,
-            document: { isEdited, status: 'DRAFT' },
+            document: { isEdited, isGenerated: true, status: 'DRAFT' },
             hasApplications: false,
             id: 'call',
             status: 'UNPUBLISHED',
@@ -1290,7 +1351,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...specific,
         ...dates,
-        document: { isEdited: true, status: 'DRAFT' },
+        document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
         guidelinesAdaptations: [],
         hasApplications: false,
         id: 'call',
@@ -1459,7 +1520,7 @@ describe('CallForApplications', () => {
       const call = CallForApplications.from({
         ...metadata,
         ...dates,
-        document: { isEdited: false, status: 'VALIDATED' },
+        document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
         hasApplications: false,
         id: 'call',
         status: 'UNPUBLISHED',

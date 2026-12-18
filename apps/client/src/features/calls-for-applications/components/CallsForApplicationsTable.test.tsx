@@ -377,6 +377,7 @@ describe('CallsForApplicationsTable', () => {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
       document: {
         editNeedsConfirmation: false,
+        isGenerated: true,
         signedVersionOutdated: false,
         status: { id: 'VALIDATED', label: 'Validé SG' },
         summary: "Document de l'appel validé par le SG",

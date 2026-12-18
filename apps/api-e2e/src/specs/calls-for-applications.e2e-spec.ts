@@ -548,7 +548,7 @@ test.describe('Calls for applications E2E', () => {
     }).toEqual({
       canDelete: false,
       error: expect.objectContaining({
-        validationError: 'Cet appel a déjà reçu des candidatures : il ne peut plus être supprimé',
+        validationError: 'Cet appel a déjà reçu des candidatures. Il ne peut plus être supprimé',
       }),
       status: 409,
     });
@@ -567,7 +567,7 @@ test.describe('Calls for applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    const typeKept = "Le type d'un appel publié ne peut plus être changé.";
+    const typeKept = "Le type d'un appel publié ne peut plus être changé";
     expect({
       canChangeType: found.call.canChangeType,
       error: refused.error,
@@ -599,7 +599,7 @@ test.describe('Calls for applications E2E', () => {
     const { data: found } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
     const kept = expect.objectContaining({
       validationError:
-        "Cet appel est déjà en ligne sur le site du CSM : sa date de publication ne peut pas dépasser aujourd'hui",
+        "Cet appel est déjà en ligne sur le site du CSM. Sa date de publication ne peut pas dépasser aujourd'hui",
     });
     expect({
       fromCall: { error: fromCall.error, status: fromCall.response?.status },
@@ -978,7 +978,7 @@ test.describe('Calls for applications E2E', () => {
     });
 
     expect(refused.error).toMatchObject({
-      validationError: 'Renseignez la précision de chaque poste profilé, que le document imprime',
+      validationError: 'Renseignez la précision de chaque poste profilé, qui figure dans le document',
     });
   });
 
@@ -995,7 +995,7 @@ test.describe('Calls for applications E2E', () => {
     });
 
     expect(refused.error).toMatchObject({
-      validationError: 'Deux postes profilés de la même fonction ont la même précision : précisez ce qui les distingue',
+      validationError: 'Deux postes profilés de la même fonction ont la même précision. Précisez ce qui les distingue',
     });
   });
 
@@ -2029,8 +2029,27 @@ test.describe('Calls for applications E2E', () => {
       ],
       signedDocument: null,
       types: [
-        { multiple: true, pdfOnly: true, replaces: null, type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' } },
-        { multiple: true, pdfOnly: false, replaces: null, type: { id: 'OTHER', label: 'Autre' } },
+        {
+          additionRefusal: null,
+          multiple: false,
+          pdfOnly: true,
+          replaces: null,
+          type: { id: 'SIGNED_DOCUMENT', label: 'Appel à candidatures validé Pdt' },
+        },
+        {
+          additionRefusal: null,
+          multiple: true,
+          pdfOnly: true,
+          replaces: null,
+          type: { id: 'TEMPLATE_ANNEX', label: 'Annexe trame AàC' },
+        },
+        {
+          additionRefusal: null,
+          multiple: true,
+          pdfOnly: false,
+          replaces: null,
+          type: { id: 'OTHER', label: 'Autre' },
+        },
       ],
     });
     const { data: opened } = await agent.callsForApplications.openCallForApplicationsAttachment({
@@ -2086,8 +2105,7 @@ test.describe('Calls for applications E2E', () => {
     }).toEqual({
       canRemove: false,
       error: expect.objectContaining({
-        validationError:
-          'Le site du CSM publie la version signée de cet appel : remplacez-la par une nouvelle, elle ne peut pas être supprimée',
+        validationError: "La version signée d'un appel publié ne peut pas être supprimée, seulement remplacée",
       }),
       status: 409,
     });
@@ -2202,6 +2220,7 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(attachments).toMatchObject({ items: [], signedDocument: { name: 'Appel signé corrigé.pdf' } });
     expect(attachments.types[0]).toEqual({
+      additionRefusal: null,
       multiple: false,
       pdfOnly: true,
       replaces: { id: attachments.signedDocument!.id, name: 'Appel signé corrigé.pdf' },
@@ -2631,6 +2650,126 @@ test.describe('Calls for applications E2E', () => {
       status: { id: 'PUBLISHED', label: 'Publié' },
     });
     expect(found.call.history[0]).toMatchObject({ action: 'PUBLISHED', changes: [] });
+  });
+
+  test('should publish a call signed by the president without a generated document', async ({ agent, expect }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    const { data: signed } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(signed.call).toMatchObject({
+      canGenerateDocument: false,
+      canPublish: true,
+      document: { isGenerated: false, status: { id: 'SIGNED' } },
+    });
+
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call).toMatchObject({
+      document: { isGenerated: false, status: { id: 'PUBLISHED' } },
+      status: { id: 'PUBLISHED' },
+    });
+  });
+
+  test('should refuse the version signed by the president of a call without dates and tell why', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    const refusal = "Renseignez la date de publication et la date limite avant d'ajouter la version signée";
+
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    expect(attachments.types.find(({ type }) => type.id === 'SIGNED_DOCUMENT')).toMatchObject({
+      additionRefusal: refusal,
+    });
+
+    const refused = await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+    });
+    expect(refused.response?.status).toBe(409);
+    expect(refused.error).toMatchObject({ validationError: refusal });
+  });
+
+  test('should keep online the outdated signed version of a call published without a generated document until it is replaced', async ({
+    admin,
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
+      path,
+      throwOnError: true,
+    });
+
+    await admin.callsForApplications.updateCallForApplications({
+      body: {
+        deadline: '2100-01-20',
+        publishedOn: '2099-12-01',
+        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        type: 'GENERAL',
+      },
+      path,
+      throwOnError: true,
+    });
+
+    const { data: outdated } = await admin.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(outdated.call.document).toMatchObject({ signedVersionOutdated: true, status: { id: 'PUBLISHED' } });
+    const { data: online } = await admin.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    await admin.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé de nouveau.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ replacedFileId: online.signedDocument!.id, type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    const { data: signedAgain } = await admin.callsForApplications.findCallForApplications({
+      path,
+      throwOnError: true,
+    });
+    expect(signedAgain.call.document).toMatchObject({ signedVersionOutdated: false, status: { id: 'PUBLISHED' } });
   });
 
   test('should let the SGA validate the document with its pdf then send it back to draft once the call changes', async ({

@@ -25,7 +25,7 @@ function ObservationCard(props: {
 
   const handleFileOpen = (file: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
-      message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: file.name,
     });
 

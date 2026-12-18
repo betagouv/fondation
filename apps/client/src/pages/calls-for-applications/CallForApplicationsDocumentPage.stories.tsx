@@ -49,6 +49,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     deletionRefusal: null,
     document: {
       editNeedsConfirmation: false,
+      isGenerated: true,
       signedVersionOutdated: false,
       status: STATUSES.DRAFT,
       summary: "Document de l'appel en brouillon",

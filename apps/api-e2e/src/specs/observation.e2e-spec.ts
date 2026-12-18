@@ -150,6 +150,41 @@ test.describe('Observation', () => {
     expect((await filesOf(linkingPath!)).map(({ name }) => name)).toEqual(['scan_0042.pdf']);
   });
 
+  test('should link one of the files of an observation that has several', async ({ agent, expect, sessions }) => {
+    const session = await sessions.createOne(SESSION);
+    const observant = session.files[0]!.magistratId;
+    const [originalPath, linkingPath] = session.files.map(({ id }) => ({
+      nominationFileId: id,
+      sessionId: session.id,
+    }));
+
+    const { data: original } = await agent.observations.createObservation({
+      body: {
+        files: [pdf('courrier.pdf'), pdf('note.pdf')],
+        form: observationForm({ dateReception: '2026-05-02', magistratId: observant }),
+      },
+      path: originalPath!,
+      throwOnError: true,
+    });
+    const { data: listed } = await agent.observations.listObservations({ path: originalPath!, throwOnError: true });
+    const letter = listed.observations[0]!.files.find(({ name }) => name === 'courrier.pdf')!;
+
+    const linking = await agent.observations.createObservation({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          linkedObservationsAttachments: [{ fileId: letter.id, observationId: original.id }],
+          magistratId: observant,
+        }),
+      },
+      path: linkingPath!,
+    });
+
+    expect(linking.response?.status).toBe(201);
+    const { data } = await agent.observations.listObservations({ path: linkingPath!, throwOnError: true });
+    expect(data.observations[0]!.files.map(({ name }) => name)).toEqual(['courrier.pdf']);
+  });
+
   test('should detach a file from an observation without touching the files of another one', async ({
     agent,
     expect,
@@ -635,6 +670,282 @@ test.describe('Observation', () => {
     );
   });
 
+  test('should add one observation to several propositions', async ({ agent, expect, sessions }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files;
+    const observant = second!.magistratId;
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          description: 'Courrier du chef de cour',
+          magistratId: observant,
+          nominationFileIds: [first!.id, second!.id, first!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(204);
+    for (const [observed, related] of [
+      [first!, second!],
+      [second!, first!],
+    ] as const) {
+      const { data } = await agent.observations.listObservations({
+        path: { nominationFileId: observed.id, sessionId: session.id },
+        throwOnError: true,
+      });
+      expect(data.observations).toMatchObject([
+        {
+          dateReception: '2026-05-02T00:00:00.000Z',
+          description: 'Courrier du chef de cour',
+          magistrat: { id: observant },
+          observantObservationsCount: 2,
+          relatedPropositions: [{ nominationFileId: related.id }],
+        },
+      ]);
+    }
+  });
+
+  test('should list the propositions of a batch received the same day by file number', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const session = await sessions.createOne({
+      ...SESSION,
+      candidates: [
+        ...SESSION.candidates,
+        {
+          firstName: 'ARMAND',
+          lastName: 'SAINT-LÉGER',
+          position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
+          targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  AMIENS'] },
+        },
+      ],
+    });
+    const [observed, ...others] = session.files;
+    await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          description: 'Courrier du chef de cour',
+          magistratId: others[0]!.magistratId,
+          // inserted against the file order, so that only the sort puts them back in it
+          nominationFileIds: session.files.map(({ id }) => id).toReversed(),
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const path = { nominationFileId: observed!.id, sessionId: session.id };
+    const { data: listed } = await agent.observations.listObservations({ path, throwOnError: true });
+    const [observation] = listed.observations;
+    const { data: detailed } = await agent.observations.getObservationDetails({
+      path: { ...path, observationId: observation!.id },
+      throwOnError: true,
+    });
+
+    const numbers = observation!.relatedPropositions.map(({ number }) => number);
+    expect(numbers).toEqual([expect.any(Number), expect.any(Number)]);
+    expect(numbers).toEqual(numbers.toSorted((a, b) => a! - b!));
+    expect(detailed.relatedPropositions.map(({ number }) => number)).toEqual(numbers);
+  });
+
+  test('should add the observation to none of the propositions when one is already observed', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files;
+    const observant = second!.magistratId;
+    await agent.observations.createObservation({
+      body: { form: observationForm({ dateReception: '2026-05-01', magistratId: observant }) },
+      path: { nominationFileId: second!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: observant,
+          nominationFileIds: [first!.id, second!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(409);
+    const { data } = await agent.observations.listObservations({
+      path: { nominationFileId: first!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+    expect(data.observations).toEqual([]);
+  });
+
+  test('should add the observation to none of the propositions when one belongs to another session', async ({
+    agent,
+    expect,
+    sessions,
+    sql,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const archived = await sessions.createOne(SESSION);
+    await sql`update nominations_context.session set archived_at = now() where id = ${archived.id}`;
+    const [first, second] = session.files;
+
+    const added = await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: second!.magistratId,
+          nominationFileIds: [first!.id, archived.files[0]!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(404);
+    const { data } = await agent.observations.listObservations({
+      path: { nominationFileId: first!.id, sessionId: session.id },
+      throwOnError: true,
+    });
+    expect(data.observations).toEqual([]);
+  });
+
+  test('should list the propositions an observant already observed in a session', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    // the same LOLFI id makes Daubenton one observant in both sessions
+    const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+    const fourcroy = { ...SESSION.candidates[0]!, firstName: 'ANTOINE', lastName: 'FOURCROY' };
+    const session = await sessions.createOne({ ...SESSION, candidates: [SESSION.candidates[0]!, daubenton, fourcroy] });
+    const other = await sessions.createOne({ ...SESSION, candidates: [SESSION.candidates[0]!, daubenton] });
+    const [corvisartFile, daubentonFile, fourcroyFile] = session.files;
+    const observant = daubentonFile!.magistratId;
+    const observe = (file: { id: string }, sessionId: string, magistratId: string) =>
+      agent.observations.createObservation({
+        body: { form: observationForm({ dateReception: '2026-05-01', magistratId }) },
+        path: { nominationFileId: file.id, sessionId },
+        throwOnError: true,
+      });
+    await observe(fourcroyFile!, session.id, observant);
+    await observe(corvisartFile!, session.id, observant);
+    await observe(daubentonFile!, session.id, corvisartFile!.magistratId);
+    await observe(other.files[0]!, other.id, observant);
+
+    const { data } = await agent.observations.listObservedNominationFiles({
+      path: { sessionId: session.id },
+      query: { magistratId: observant },
+      throwOnError: true,
+    });
+
+    const { data: files } = await agent.sessions.listNominationFiles({
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+    const numberOf = (id: string) => files.items.find((file) => file.id === id)?.content.numeroDeDossier;
+    // by file number, whatever the order the observations came in
+    expect(data.items).toStrictEqual(
+      [corvisartFile!, fourcroyFile!]
+        .map(({ id }) => ({ id, number: numberOf(id) }))
+        .toSorted((a, b) => a.number! - b.number!),
+    );
+  });
+
+  test('should add one observation with its files to several propositions', async ({ agent, expect, sessions }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    const [earlier, first, second] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
+    const { data: note } = await agent.observations.createObservation({
+      body: {
+        files: [pdf('note.pdf')],
+        form: observationForm({ dateReception: '2026-05-01', magistratId: observant.id }),
+      },
+      path: earlier!,
+      throwOnError: true,
+    });
+    const [noteFile] = (await observationsOf(agent, earlier!))[0]!.files;
+    const linked = { fileId: noteFile!.id, observationId: note.id };
+
+    const added = await agent.observations.createObservations({
+      body: {
+        files: [pdf('courrier.pdf')],
+        form: observationForm({
+          dateReception: '2026-05-02',
+          linkedObservationsAttachments: [linked, linked],
+          magistratId: observant.id,
+          nominationFileIds: [first!.nominationFileId, second!.nominationFileId],
+        }),
+      },
+      path: { sessionId: session.id },
+    });
+
+    expect(added.response?.status).toBe(204);
+    const [onFirst] = await observationsOf(agent, first!);
+    const [onSecond] = await observationsOf(agent, second!);
+    for (const { files } of [onFirst!, onSecond!]) {
+      expect(files.map(({ name }) => name).toSorted()).toEqual(['courrier.pdf', 'note.pdf']);
+    }
+    const { data } = await agent.observations.getObservationDetails({
+      path: { ...first!, observationId: onFirst!.id },
+      throwOnError: true,
+    });
+    expect(data.relatedPropositions).toContainEqual(
+      expect.objectContaining({ nominationFileId: second!.nominationFileId, observationId: onSecond!.id }),
+    );
+  });
+
+  test('should keep serving the file of an observation added to several propositions once the first one is deleted', async ({
+    agent,
+    expect,
+    sessions,
+    sql,
+  }) => {
+    const session = await sessions.createOne(SESSION);
+    const [first, second] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
+    await agent.observations.createObservations({
+      body: {
+        files: [pdf('courrier.pdf')],
+        form: observationForm({
+          dateReception: '2026-05-02',
+          magistratId: session.files[1]!.magistratId,
+          nominationFileIds: [first!.nominationFileId, second!.nominationFileId],
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+    const [held] = await observationsOf(agent, first!);
+    const [copied] = await observationsOf(agent, second!);
+
+    // the first proposition holds the uploaded file, the others a copy pointing to the same object
+    await agent.observations.deleteObservation({ path: { ...first!, observationId: held!.id }, throwOnError: true });
+    await expect
+      .poll(async () => {
+        const [files] = await sql<{ count: number }[]>`
+          select count(*)::int as count from files_context.files where id = ${held!.files[0]!.id}
+        `;
+        return files?.count;
+      })
+      .toBe(0);
+
+    const { data: url } = await agent.observations.getObservationFileUrl({
+      path: { ...second!, fileId: copied!.files[0]!.id, observationId: copied!.id },
+      throwOnError: true,
+    });
+    const served = await agent.files.getFileByFileUrl({
+      parseAs: 'arrayBuffer',
+      path: { fileUrlId: new URL(url.url).pathname.split('/').at(-1)! },
+    });
+    expect(served.response?.status).toBe(200);
+  });
+
   test('should list the observations of a session by observed magistrat, dossier by dossier', async ({
     agent,
     expect,
@@ -865,6 +1176,40 @@ test.describe('Observation', () => {
     expect(listed?.tracking).toEqual({ comment: 'Signalement transmis', status: 'IN_PROGRESS' });
   });
 
+  test('should reopen a tracked bloc that observations added to several propositions join', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const { observant, session } = await sessionWithOwnObservant(sessions);
+    const [first, own, third] = session.files;
+    await observeWithSuite(
+      agent,
+      { nominationFileId: first!.id, sessionId: session.id },
+      { dateReception: '2026-05-01', magistratId: observant.id },
+    );
+    await agent.observations.updateObservationBlockTracking({
+      body: { comment: 'Signalement transmis', status: 'DONE' },
+      path: { magistratId: observant.id, sessionId: session.id },
+      throwOnError: true,
+    });
+
+    await agent.observations.createObservations({
+      body: {
+        form: observationForm({
+          dateReception: '2026-05-20',
+          magistratId: observant.id,
+          nominationFileIds: [own!.id, third!.id],
+        }),
+      },
+      path: { sessionId: session.id },
+      throwOnError: true,
+    });
+
+    const [listed] = await listOf(agent, observant);
+    expect(listed?.tracking).toEqual({ comment: 'Signalement transmis', status: 'IN_PROGRESS' });
+  });
+
   test('should list the later propositions of an observant', async ({ agent, expect, sessions }) => {
     // the same LOLFI id makes Daubenton one magistrat in both sessions, ingested one after the other since
     // an archive keeps one candidacy per magistrat: he observes in March, then is proposed again in June
@@ -897,6 +1242,69 @@ test.describe('Observation', () => {
         ],
       },
     ]);
+  });
+
+  test('should show a member the suite given to the observations of the proposed magistrat in the other formation', async ({
+    agent,
+    expect,
+    logIn,
+    sessions,
+  }) => {
+    const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+    const toSiege = (candidate: (typeof SESSION.candidates)[number]) => ({
+      ...candidate,
+      targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+    });
+    const ofSiege = await sessions.createOne({
+      ...SESSION,
+      candidates: [toSiege(SESSION.candidates[0]!), toSiege(daubenton)],
+      createdAt: '02/03/2026',
+      name: 'Transparence du siège de mars',
+    });
+    const june = await sessions.createOne({
+      ...SESSION,
+      candidates: [SESSION.candidates[0]!, daubenton],
+      createdAt: '01/06/2026',
+      name: 'Transparence du parquet de juin',
+    });
+    await observeWithSuite(
+      agent,
+      { nominationFileId: ofSiege!.files[0]!.id, sessionId: ofSiege!.id },
+      { dateReception: '2026-03-10', magistratId: ofSiege!.files[1]!.magistratId },
+      { comment: 'Comportement à signaler', followUp: 'ALERT' },
+    );
+
+    const parquetMember = await logIn('MEMBRE_DU_PARQUET');
+    const { data } = await parquetMember.observations.findPriorFollowUps({
+      path: { nominationFileId: june!.files[1]!.id, sessionId: june!.id },
+      throwOnError: true,
+    });
+
+    expect(data).toEqual({ followUps: [{ comments: ['Comportement à signaler'], value: 'ALERT' }] });
+  });
+
+  test('should keep the suite when the magistrat was proposed in between and the proposition was removed', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const june = await proposedInBetween(agent, sessions, 'REMOVED');
+
+    const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
+
+    expect(data).toEqual({ followUps: [{ comments: [], value: 'ALERT' }] });
+  });
+
+  test('should drop the suite when the magistrat was proposed in between and got an avis favorable', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
+    const june = await proposedInBetween(agent, sessions, 'VALIDATED');
+
+    const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
+
+    expect(data).toEqual({ followUps: [] });
   });
 
   test('should drop the tracking of a bloc with its last observation', async ({ agent, expect, sessions }) => {
@@ -1049,6 +1457,11 @@ async function sessionWithOwnObservant(sessions: ReturnType<typeof makeCreateSes
   return { observant: { id: session.files[1]!.magistratId, lastName: candidate.lastName }, session };
 }
 
+async function observationsOf(agent: TestStepsAgent, path: { nominationFileId: string; sessionId: string }) {
+  const { data } = await agent.observations.listObservations({ path, throwOnError: true });
+  return data.observations;
+}
+
 async function observeWithSuite(
   agent: TestStepsAgent,
   path: { nominationFileId: string; sessionId: string },
@@ -1066,6 +1479,47 @@ async function observeWithSuite(
     throwOnError: true,
   });
   return data.id;
+}
+
+// Daubenton observes in March, is proposed in April with the given outcome, then again in June: the same LOLFI id
+// makes him one magistrat in the three sessions, ingested one after the other. Returns his dossier of June
+async function proposedInBetween(
+  agent: TestStepsAgent,
+  sessions: ReturnType<typeof makeCreateSessionFixture>,
+  outcome: 'REMOVED' | 'VALIDATED',
+) {
+  const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
+  const candidates = [SESSION.candidates[0]!, daubenton];
+  const march = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '02/03/2026',
+    name: 'Transparence de mars',
+  });
+  const april = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '01/04/2026',
+    name: "Transparence d'avril",
+  });
+  const june = await sessions.createOne({
+    ...SESSION,
+    candidates,
+    createdAt: '01/06/2026',
+    name: 'Transparence de juin',
+  });
+  await observeWithSuite(
+    agent,
+    { nominationFileId: march!.files[0]!.id, sessionId: march!.id },
+    { dateReception: '2026-03-10', magistratId: march!.files[1]!.magistratId },
+  );
+  await agent.sessions.defineNominationFileOutcome({
+    body: { comment: null, outcome },
+    path: { nominationFileId: april!.files[1]!.id, sessionId: april!.id },
+    throwOnError: true,
+  });
+
+  return { nominationFileId: june!.files[1]!.id, sessionId: june!.id };
 }
 
 async function listOf(

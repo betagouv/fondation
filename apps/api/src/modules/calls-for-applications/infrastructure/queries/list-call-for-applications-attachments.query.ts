@@ -4,10 +4,11 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
+import { DateOnly } from '../../../../utils/date-only';
 import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import {
-  attachmentTypesOffered,
+  additionRefusalOf,
   CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES,
   callForApplicationsAttachmentTypeOf,
   canRemove,
@@ -15,7 +16,6 @@ import {
   takesOnlyPdf,
   takesSeveralFiles,
 } from '../../domain/call-for-applications-attachments';
-import { documentStatusOf } from '../../domain/call-for-applications-document';
 
 @Injectable()
 export class ListCallForApplicationsAttachmentsQuery {
@@ -44,14 +44,15 @@ export class ListCallForApplicationsAttachmentsQuery {
             type: true,
           },
         },
-        document: { select: { pdfId: true, signedVersionOutdated: true } },
+        deadline: true,
+        publishedOn: true,
         status: true,
+        targetPositions: { select: { precision: true, profiled: true } },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },
     });
     if (!call) throw new NotFoundException();
 
-    const documentStatus = call.document && documentStatusOf(call.status, call.document, call.attachments);
     const attachments = call.attachments.map(({ file, type }) => ({
       addedAt: file.createdAt.toISOString(),
       addedBy: writerOf(file.createdBy),
@@ -61,11 +62,17 @@ export class ListCallForApplicationsAttachmentsQuery {
       size: file.sizeInBytes,
       type: callForApplicationsAttachmentTypeOf(type),
     }));
+    const metadata = {
+      deadline: DateOnly.fromOptionalUtcDate(call.deadline),
+      publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
+      targetPositions: call.targetPositions,
+    };
     const signedDocument = attachments.find(({ type }) => signsDocument(type.id)) ?? null;
     return {
       items: attachments.filter((attachment) => attachment !== signedDocument),
       signedDocument,
-      types: attachmentTypesOffered(documentStatus).map((type) => ({
+      types: CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES.map((type) => ({
+        additionRefusal: additionRefusalOf(metadata, type),
         multiple: takesSeveralFiles(type),
         pdfOnly: takesOnlyPdf(type),
         replaces:
@@ -100,6 +107,8 @@ export class ListedCallForApplicationsAttachmentsDto extends createZodDto(
     /** the types a new attachment may take */
     types: z.array(
       z.object({
+        /** why no file of this type can be added yet */
+        additionRefusal: z.string().nullable(),
         multiple: z.boolean(),
         pdfOnly: z.boolean(),
         /** the file a new one of this type replaces */

@@ -88,7 +88,7 @@ function ObservationCard({
 
   const handleFileOpen = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
-      message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: attachment.name,
     });
 
@@ -158,6 +158,38 @@ function ObservationCard({
               <div className="fr-mt-1v text-xs text-(--text-mention-grey)">
                 {observation.magistrat.currentPosition}
               </div>
+            )}
+            {observation.relatedPropositions.length > 0 && (
+              <p className="fr-mb-0 fr-mt-1v text-xs text-(--text-mention-grey)">
+                <FormattedMessage
+                  defaultMessage="Autres propositions observées : {propositions}"
+                  values={{
+                    propositions: intl.formatList(
+                      observation.relatedPropositions.map((proposition) => (
+                        <Link
+                          key={proposition.observationId}
+                          to={getObservationDetailsPath({
+                            context,
+                            nominationFileId: proposition.nominationFileId,
+                            observationId: proposition.observationId,
+                            sessionId: file.sessionId,
+                          })}
+                        >
+                          {proposition.number === null ? (
+                            proposition.magistratName
+                          ) : (
+                            <FormattedMessage
+                              defaultMessage="n° {number}"
+                              values={{ number: proposition.number }}
+                            />
+                          )}
+                        </Link>
+                      )),
+                      { type: 'conjunction' },
+                    ),
+                  }}
+                />
+              </p>
             )}
           </div>
           {canManage && (

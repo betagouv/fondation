@@ -4,6 +4,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import { lockCallForApplicationsRawQuery } from '../../../generated/prisma/sql';
 import { assertNever } from '../../../utils/assert-never';
+import { DateOnly } from '../../../utils/date-only';
 import { makeId } from '../../../utils/id';
 import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
@@ -20,7 +21,6 @@ import {
   CallForApplicationsAttachmentsAdded,
   journaledFieldOf,
 } from '../domain/call-for-applications-attachments';
-import { documentStatusOf } from '../domain/call-for-applications-document';
 
 @Injectable()
 export class CallForApplicationsAttachmentsRepository {
@@ -37,8 +37,10 @@ export class CallForApplicationsAttachmentsRepository {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
         attachments: { select: { fileId: true, type: true } },
-        document: { select: { pdfId: true, signedVersionOutdated: true } },
+        deadline: true,
+        publishedOn: true,
         status: true,
+        targetPositions: { select: { precision: true, profiled: true } },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: callId },
     });
@@ -47,7 +49,11 @@ export class CallForApplicationsAttachmentsRepository {
     return CallForApplicationsAttachments.from({
       attachments: call.attachments,
       callId,
-      documentStatus: call.document && documentStatusOf(call.status, call.document, call.attachments),
+      metadata: {
+        deadline: DateOnly.fromOptionalUtcDate(call.deadline),
+        publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
+        targetPositions: call.targetPositions,
+      },
       status: call.status,
     });
   }
@@ -93,9 +99,9 @@ export class CallForApplicationsAttachmentsRepository {
     await this.db.tx.callForApplicationsAttachment.create({
       data: { callId: message.callId, fileId: message.fileId, type: 'SIGNED_DOCUMENT' },
     });
-    await this.db.tx.callForApplicationsDocument.update({
+    await this.db.tx.callForApplications.update({
       data: { signedVersionOutdated: false },
-      where: { callId: message.callId },
+      where: { id: message.callId },
     });
     await this.journal('DOCUMENT_SIGNED', 'CHANGED', message, 1);
   }

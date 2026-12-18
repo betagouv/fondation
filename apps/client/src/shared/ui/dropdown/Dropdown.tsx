@@ -146,13 +146,18 @@ export function Dropdown(props: DropdownProps) {
           className={clsx(
             cx('fr-select'),
             'relative text-left',
-            selectedOptions.length === 0 && 'hover:bg-(--background-contrast-grey-hover)',
+            // the DSFR styles a disabled select, not this div
+            props.disabled
+              ? 'text-(--text-disabled-grey) shadow-[inset_0_-2px_0_0_var(--border-disabled-grey)]'
+              : selectedOptions.length === 0 && 'hover:bg-(--background-contrast-grey-hover)',
           )}
         >
           {trigger}
           <span className="pointer-events-none relative flex flex-wrap items-center gap-1">
             {selectedOptions.length === 0 && (
-              <span className="text-(--text-mention-grey)">{props.placeholder}</span>
+              <span className={props.disabled ? undefined : 'text-(--text-mention-grey)'}>
+                {props.placeholder}
+              </span>
             )}
             {selectedOptions.map((option) => (
               <span className="flex items-center gap-1" key={option.value}>

@@ -132,7 +132,7 @@ function AttachmentItem(props: {
 
   const onPreview = useCallback(() => {
     const attachmentTab = tab.openDeferred({
-      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe, merci de patienter...' }),
+      message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: props.name,
     });
 

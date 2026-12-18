@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
+import { observationsBatchHandlers, sgAuthHandlers } from '@/shared/storybook/msw.handlers';
 import { sessionFiles, sessionMembers } from '@/shared/storybook/session-files.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
@@ -109,7 +109,12 @@ const meta = {
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
   },
   beforeEach: ({ msw }) => {
-    msw.use(...bulkActionHandlers, ...sgAuthHandlers, ...makeSessionHandlers(sessions));
+    msw.use(
+      ...bulkActionHandlers,
+      ...observationsBatchHandlers,
+      ...sgAuthHandlers,
+      ...makeSessionHandlers(sessions),
+    );
   },
   component: SgSessionFilesTableStory,
   parameters: {

@@ -27,6 +27,7 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 import { useMyReportQuery } from '@queries/reports.queries';
 
 import { PrioritySelect, ReporterSelect } from './AffectationFields';
+import { MagistratPriorFollowUps } from './MagistratPriorFollowUps';
 import { MissingSecondReporterBanner } from './MissingSecondReporterBanner';
 
 const AFFECTATION_SECTION_ID = 'magistrat-affectation-section';
@@ -110,21 +111,24 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
           ) : (
             <PriorityBadgeList priorities={nominationFile.priorities} small={false} />
           )}
-          <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)">
-            <TitleNameIcons name={nomMagistrat}>
-              <DetailsLink
-                context={isSgContext ? 'sg' : 'membre'}
-                magistratId={nominationFile.content.detectedMagistratId}
-                small
-              />
-              <LolfiLink
-                name={nomMagistrat}
-                nominationFileId={nominationFile.id}
-                sessionId={sessionId}
-                small
-              />
-            </TitleNameIcons>
-          </h2>
+          <div className="flex flex-col gap-2">
+            <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)">
+              <TitleNameIcons name={nomMagistrat}>
+                <DetailsLink
+                  context={isSgContext ? 'sg' : 'membre'}
+                  magistratId={nominationFile.content.detectedMagistratId}
+                  small
+                />
+                <LolfiLink
+                  name={nomMagistrat}
+                  nominationFileId={nominationFile.id}
+                  sessionId={sessionId}
+                  small
+                />
+              </TitleNameIcons>
+            </h2>
+            <MagistratPriorFollowUps nominationFileId={nominationFile.id} sessionId={sessionId} />
+          </div>
         </div>
         {canEdit &&
           (isEditing ? (

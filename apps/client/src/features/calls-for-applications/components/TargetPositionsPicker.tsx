@@ -38,7 +38,6 @@ export function sortedPosts<T extends Pick<TargetPost, 'chamber' | 'position' | 
 function TargetPostFields(props: {
   form: Form;
   isTaken: (option: PostOption) => boolean;
-  /** the profiled posts other lines of the call already name */
   namedProfiledPostIds: readonly string[];
   /** "Conseiller (profilé) n° 2" among several posts of the same name */
   name: string;

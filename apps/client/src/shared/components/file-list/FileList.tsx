@@ -1,13 +1,55 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { FOCUSABLE_SELECTOR } from '@/shared/ui/focusable';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { formatFileSize, splitFileName } from '@/utils/file.utils';
 import { whoWrote } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 
 const CurrentUserIdContext = createContext<string | undefined>(undefined);
+
+const DISABLED_LOOK = 'aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey)';
+
+/**
+ * the focus would fall to the top of the page with the file removed: it goes to the next file, else to the previous
+ * one, else to the first control of the closest block still shown. A confirmation still open gives the focus back to
+ * the removed button once closed, so the focus is moved after it
+ */
+function useFocusKeptOnRemoval(item: RefObject<HTMLLIElement | null>) {
+  useLayoutEffect(() => {
+    const removed = item.current;
+    return () => {
+      // the cleanup runs before the item leaves the page: the focus and the blocks around it are still there
+      if (!removed) return;
+      const heldFocus = removed.contains(document.activeElement);
+      if (!heldFocus && !document.querySelector('dialog[open]')) return;
+      const blocks: Element[] = [];
+      for (let block = removed.parentElement; block && block !== document.body; block = block.parentElement)
+        blocks.push(block);
+      const { nextElementSibling: next, previousElementSibling: previous } = removed;
+      onceModalsClosed(() =>
+        queueMicrotask(() => {
+          if (removed.isConnected) return;
+          // a confirmation opened from elsewhere gave the focus back to a button still shown
+          const lost =
+            document.activeElement === document.body ||
+            !!document.activeElement?.closest('dialog:not([open])');
+          if (!heldFocus && !lost) return;
+          const firstControlOf = (element: Element | null | undefined) =>
+            element?.isConnected ? element.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) : null;
+          (
+            firstControlOf(next) ??
+            firstControlOf(previous) ??
+            firstControlOf(blocks.find((block) => block.isConnected))
+          )?.focus();
+        }),
+      );
+    };
+  }, [item]);
+}
 
 export function FileList(props: { 'aria-labelledby'?: string; children: ReactNode }) {
   const { user } = useUser();
@@ -39,13 +81,20 @@ export function FileListItem(props: {
 }) {
   const { formatMessage } = useIntl();
   const currentUserId = useContext(CurrentUserIdContext);
+  const item = useRef<HTMLLIElement>(null);
+  useFocusKeptOnRemoval(item);
+  const unlessDisabled = (action: () => void) => () => {
+    if (!props.disabled) action();
+  };
+  // aria-disabled rather than disabled because a disabled button drops the focus to the top of the page
+  const disabled = props.disabled ? ({ 'aria-disabled': true } as const) : undefined;
   const dateAndTime = useDateAndTime();
 
   const { extension, label } = splitFileName(props.name);
   const format = extension?.toUpperCase();
 
   return (
-    <li className="fr-py-3v">
+    <li className="fr-py-3v" ref={item}>
       {props.header && <div className="fr-mb-2v flex items-center gap-2">{props.header}</div>}
 
       <div className="flex items-start justify-between gap-4">
@@ -56,9 +105,9 @@ export function FileListItem(props: {
             style={{ transform: 'translateY(1px)' }}
           />
           <button
-            className="-mx-1 -my-0.5 truncate border-0 bg-transparent px-1 py-0.5 text-left text-(--text-action-high-blue-france) underline underline-offset-2 hover:bg-(--background-default-grey-hover) disabled:opacity-50"
-            disabled={props.disabled}
-            onClick={props.onOpen}
+            {...disabled}
+            className="-mx-1 -my-0.5 truncate border-0 bg-transparent px-1 py-0.5 text-left text-(--text-action-high-blue-france) underline underline-offset-2 hover:bg-(--background-default-grey-hover) aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            onClick={unlessDisabled(props.onOpen)}
             title={formatMessage(
               { defaultMessage: 'Ouvrir {name} dans un nouvel onglet' },
               { name: props.name },
@@ -92,18 +141,20 @@ export function FileListItem(props: {
 
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            disabled={props.disabled}
+            className={DISABLED_LOOK}
             iconId="fr-icon-download-line"
-            onClick={props.onDownload}
+            nativeButtonProps={disabled}
+            onClick={unlessDisabled(props.onDownload)}
             priority="tertiary no outline"
             size="small"
             title={formatMessage({ defaultMessage: 'Télécharger {name}' }, { name: props.name })}
           />
           {props.onRename && (
             <Button
-              disabled={props.disabled}
+              className={DISABLED_LOOK}
               iconId="fr-icon-edit-line"
-              onClick={props.onRename}
+              nativeButtonProps={disabled}
+              onClick={unlessDisabled(props.onRename)}
               priority="tertiary no outline"
               size="small"
               title={formatMessage({ defaultMessage: 'Renommer {name}' }, { name: props.name })}
@@ -111,9 +162,10 @@ export function FileListItem(props: {
           )}
           {props.onDelete && (
             <Button
-              disabled={props.disabled}
+              className={DISABLED_LOOK}
               iconId="fr-icon-delete-bin-line"
-              onClick={props.onDelete}
+              nativeButtonProps={disabled}
+              onClick={unlessDisabled(props.onDelete)}
               priority="tertiary no outline"
               size="small"
               title={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: props.name })}

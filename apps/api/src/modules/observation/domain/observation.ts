@@ -34,7 +34,7 @@ export class ObservationAttachmentsLocked extends Error {
 
 export class ObservationAlreadyExist extends Error {
   constructor(
-    readonly nominationFileId: string,
+    readonly nominationFileIds: readonly string[],
     readonly magistratId: string,
   ) {
     super();
@@ -142,6 +142,9 @@ export class ObservationFollowedUp {
   ) {}
 }
 
+/** a proposition with the observations its observant already made on it */
+export type ObservableNominationFile = { id: string; observations: readonly { magistratId: string }[] };
+
 type ObservationEvent =
   | ObservationCreated
   | ObservationFilesAttached
@@ -166,10 +169,7 @@ export class Observation {
   ) {}
 
   static create(command: {
-    nominationFile: {
-      id: string;
-      observations: readonly { magistratId: string }[];
-    };
+    nominationFile: ObservableNominationFile;
     magistratId: string;
     dateReception: Date;
     createdByUserId: string;
@@ -206,6 +206,36 @@ export class Observation {
     observation.linkFiles({ files: command.linkedFiles });
 
     return observation;
+  }
+
+  /**
+   * the same observation on each proposition, refused on all of them when the observant observed one already;
+   * the files are uploaded once, held by the first observation, and the others link copies of them
+   */
+  static createOnEach(command: {
+    createdByUserId: string;
+    dateReception: Date;
+    description: string | null | undefined;
+    files: readonly { id: string }[];
+    linkedFiles: readonly { fileId: string; observationId: string }[];
+    magistratId: string;
+    nominationFiles: readonly [ObservableNominationFile, ...ObservableNominationFile[]];
+    sessionId: string;
+  }): Observation[] {
+    const [first, ...others] = command.nominationFiles;
+    const holder = Observation.create({ ...command, nominationFile: first });
+    const copies = command.files.map(({ id }) => ({ fileId: id, observationId: holder.id }));
+    return [
+      holder,
+      ...others.map((nominationFile) =>
+        Observation.create({
+          ...command,
+          files: [],
+          linkedFiles: [...command.linkedFiles, ...copies],
+          nominationFile,
+        }),
+      ),
+    ];
   }
 
   static from(props: {
@@ -350,17 +380,19 @@ export class Observation {
     if (command.isNominationFileLocked) throw new ObservationAttachmentsLocked(this.nominationFileId);
   }
 
+  /** an observant observes a proposition once */
+  static canObserve(command: { magistratId: string; nominationFile: ObservableNominationFile }): boolean {
+    return !command.nominationFile.observations.some(
+      ({ magistratId }) => magistratId === command.magistratId,
+    );
+  }
+
   private static assertNominationFileIsObservable(
     magistratId: string,
-    nominationFile: {
-      id: string;
-      observations: readonly { magistratId: string }[];
-    },
+    nominationFile: ObservableNominationFile,
   ): asserts nominationFile {
-    const observationExists = nominationFile.observations.some((o) => o.magistratId === magistratId);
-
-    if (observationExists) {
-      throw new ObservationAlreadyExist(nominationFile.id, magistratId);
+    if (!Observation.canObserve({ magistratId, nominationFile })) {
+      throw new ObservationAlreadyExist([nominationFile.id], magistratId);
     }
   }
 

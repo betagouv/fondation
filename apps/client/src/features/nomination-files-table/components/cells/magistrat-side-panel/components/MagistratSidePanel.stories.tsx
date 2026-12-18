@@ -14,6 +14,7 @@ import { AddNominationFileAttachmentModalProvider } from '@/features/transparenc
 import { ArchiveBannerPortal } from '@/shared/components/banners';
 import { NominationFileLockEnum } from '@/shared/enums/nomination-file-lock.enum';
 import { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
+import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { useSeededNominationFiles } from '@/shared/storybook/seeded-nomination-files';
 import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
@@ -24,6 +25,7 @@ import { ROUTE_PATHS, SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils'
 import type {
   CreateObservationResponseDto,
   DetailedSummaryDto,
+  FoundPriorFollowUpsDto,
   ListedSummaryReadersDto,
   ListedNominationFileAttachmentDto,
   ListedObservationsAttachmentsDto,
@@ -64,9 +66,14 @@ type SidePanelArgs = {
   lockedReason: (typeof LOCKED_REASONS)[number];
   missingEvaluation: boolean;
   outcome: (typeof OUTCOMES)[number];
+  priorFollowUpComment: string;
+  priorFollowUps: ObservationFollowUpEnum[];
   summary: (typeof SUMMARIES)[number];
   view: StoryView;
 };
+
+// the order the API serves them in
+const PRIOR_FOLLOW_UPS: ObservationFollowUpEnum[] = ['REFERENCE', 'ALERT', 'INTERESTING'];
 
 const PENDING_OUTCOMES = new Set<NominationFileOutcomeEnum>(['SUSPENDED', 'WAITING_DSJ']);
 
@@ -155,15 +162,19 @@ const RECEIVED_ON = { day: 21, month: 9, year: 2026 };
 type MagistratObservation = Observation & { magistrat: ObservationMagistrat };
 
 function makeObservation(
-  props: Pick<MagistratObservation, 'description' | 'files' | 'followUp' | 'id' | 'magistrat'>,
+  props: Pick<MagistratObservation, 'description' | 'files' | 'followUp' | 'id' | 'magistrat'> &
+    Partial<Pick<MagistratObservation, 'relatedPropositions'>>,
 ): MagistratObservation {
+  const relatedPropositions = props.relatedPropositions ?? [];
+
   return {
     ...props,
     audition: null,
     createdAt: '2026-09-22',
     createdBy: { firstName: 'Sophie', id: STORY_USERS.sg.id, lastName: 'Bernard' },
     dateReception: '2026-09-21',
-    observantObservationsCount: 1,
+    observantObservationsCount: relatedPropositions.length + 1,
+    relatedPropositions,
   };
 }
 
@@ -182,6 +193,20 @@ const OBSERVATIONS = [
     followUp: 'ALERT',
     id: 'observation-1',
     magistrat: MARTIN,
+    relatedPropositions: [
+      {
+        magistratName: 'HARENDT Anna',
+        nominationFileId: 'nomination-file-12',
+        number: 12,
+        observationId: 'observation-12',
+      },
+      {
+        magistratName: 'BOURDIEU Pierre',
+        nominationFileId: 'nomination-file-unnumbered',
+        number: null,
+        observationId: 'observation-unnumbered',
+      },
+    ],
   }),
   makeObservation({ description: '', files: [], followUp: null, id: 'observation-2', magistrat: BENALI }),
 ];
@@ -554,6 +579,8 @@ const meta = {
     lockedReason: NONE,
     missingEvaluation: false,
     outcome: NONE,
+    priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
+    priorFollowUps: ['REFERENCE', 'ALERT'],
     summary: 'readable',
     view: 'sg',
   },
@@ -587,6 +614,15 @@ const meta = {
       description: 'a final outcome closes the audition scheduling, members never see the comment',
       options: OUTCOMES,
     },
+    priorFollowUpComment: {
+      control: 'text',
+      description: 'served with each ticked follow-up, none when empty',
+    },
+    priorFollowUps: {
+      control: 'inline-check',
+      description: 'served as ticked: the API sends them as listed here',
+      options: PRIOR_FOLLOW_UPS,
+    },
     summary: {
       control: 'inline-radio',
       description: 'written by the SG and shared with the member, unavailable when its loading fails',
@@ -597,6 +633,14 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     msw.use(
       ...handlers,
+      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/prior-follow-ups', () =>
+        HttpResponse.json<FoundPriorFollowUpsDto>({
+          followUps: args.priorFollowUps.map((value) => ({
+            comments: args.priorFollowUpComment ? [args.priorFollowUpComment] : [],
+            value,
+          })),
+        }),
+      ),
       http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary', () =>
         args.summary === 'unavailable'
           ? new HttpResponse(null, { status: 503 })
