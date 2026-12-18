@@ -132,10 +132,6 @@ export type FondationPath<Node = RoutePath> = Node extends string ? Node : Fonda
 export const getNewAgendaPath = (sessionId: string): string =>
   generatePath(ROUTE_PATHS.SG.GDS.AGENDA_NEW, { sessionId });
 
-export function getDetailSessionGdsPath(props: { sessionId: string }): string {
-  return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS, { sessionId: props.sessionId });
-}
-
 export const getSessionPath = (props: { context: 'sg' | 'membre'; sessionId: string }) =>
   generatePath(SESSION_SPACES[props.context === 'sg' ? 'SG' : 'TRANSPARENCES'].session, {
     sessionId: props.sessionId,

@@ -11,7 +11,7 @@ import {
 } from '@/shared/enums/report-status.enum';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { dateOnlyToIso, formatLongDateOnly } from '@/utils/date-only.util';
-import { getDetailSessionGdsPath } from '@/utils/route-path.utils';
+import { getSessionPath } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 import type { ListedMemberSession } from '@queries/members.queries';
 
@@ -34,7 +34,7 @@ export function MemberSessionCard(props: { session: ListedMemberSession }) {
           <h3 className="fr-h6 fr-mb-0 flex flex-wrap items-baseline gap-x-3">
             <Link
               className="text-(--text-title-blue-france)"
-              to={getDetailSessionGdsPath({ sessionId: props.session.id })}
+              to={getSessionPath({ context: 'membre', sessionId: props.session.id })}
               viewTransition
             >
               {props.session.name}

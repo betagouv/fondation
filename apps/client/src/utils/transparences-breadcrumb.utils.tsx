@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import type { BreadcrumbVM } from '@/shared/ui/Breadcrumb';
 
-import { getDetailSessionGdsPath, ROUTE_PATHS, SESSION_SPACES, type SessionSpace } from './route-path.utils';
+import { getSessionPath, ROUTE_PATHS, SESSION_SPACES, type SessionSpace } from './route-path.utils';
 import { assertNever } from './types.util';
 
 export enum TransparencesCurrentPage {
@@ -73,7 +73,7 @@ export function useTransparencesBreadCrumb(): (currentPage: TransparencesCurrent
               ...sessionRootOf(currentPage.session),
               {
                 label: currentPage.session.name,
-                to: getDetailSessionGdsPath({ sessionId: currentPage.session.id }),
+                to: getSessionPath({ context: 'membre', sessionId: currentPage.session.id }),
               },
             ],
           };
