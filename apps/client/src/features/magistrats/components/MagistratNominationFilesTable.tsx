@@ -98,8 +98,8 @@ export function MagistratNominationFilesTable({
       columnHelper.accessor('targetedPosition', {
         cell: (info) => {
           const { id, number, session, targetedGrade, targetedPosition } = info.row.original;
-          const label = [targetedGrade, targetedPosition].filter(Boolean).join(' - ') || number || '-';
-          if (!session.canOpen) return label;
+          const position = [targetedGrade, targetedPosition].filter(Boolean).join(' - ');
+          if (!session.canOpen) return position || '-';
 
           return (
             <Link
@@ -109,7 +109,7 @@ export function MagistratNominationFilesTable({
                 search: openedDossierSearch(id),
               }}
             >
-              {label}
+              {position || (number ?? '-')}
             </Link>
           );
         },
