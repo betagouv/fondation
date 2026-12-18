@@ -136,6 +136,11 @@ export function getDetailSessionGdsPath(props: { sessionId: string }): string {
   return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS, { sessionId: props.sessionId });
 }
 
+export const getSessionPath = (props: { context: 'sg' | 'membre'; sessionId: string }) =>
+  generatePath(SESSION_SPACES[props.context === 'sg' ? 'SG' : 'TRANSPARENCES'].session, {
+    sessionId: props.sessionId,
+  });
+
 export const getGdsReportPath = (id: string) => {
   return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS, { id });
 };

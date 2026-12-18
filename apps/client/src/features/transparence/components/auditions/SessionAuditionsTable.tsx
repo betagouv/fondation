@@ -4,7 +4,7 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 import { useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Link } from 'react-router';
+import { Link } from 'react-router';
 
 import {
   type SessionOutcome,
@@ -28,8 +28,8 @@ import { TotalBadge } from '@/shared/ui/total-badge';
 import {
   getMagistratDetailsPath,
   getObservationDetailsPath,
+  getSessionPath,
   openedDossierSearch,
-  ROUTE_PATHS,
 } from '@/utils/route-path.utils';
 import { formatPhoneNumber } from '@/utils/string.utils';
 import { toScheduledDate } from '@/utils/time-only.util';
@@ -282,11 +282,12 @@ function PropositionLink(props: {
 }) {
   const { nominationFileId, observationId } = props.proposition;
   const { sessionId } = useNominationFilesTable();
-  const filesPath =
-    props.context === 'membre' ? ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS : ROUTE_PATHS.SG.GDS.SESSION_ID;
   const to = observationId
     ? getObservationDetailsPath({ context: props.context, nominationFileId, observationId, sessionId })
-    : { pathname: generatePath(filesPath, { sessionId }), search: openedDossierSearch(nominationFileId) };
+    : {
+        pathname: getSessionPath({ context: props.context, sessionId }),
+        search: openedDossierSearch(nominationFileId),
+      };
 
   return (
     <Link
