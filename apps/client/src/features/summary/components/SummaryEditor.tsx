@@ -1,12 +1,13 @@
 import { useCallback } from 'react';
 
 import { useSummary } from '@/features/summary/context/SummaryContext';
+import type { Autosave } from '@/shared/hooks/useAutosave';
 import { type FilesUploader, TipTapEditor } from '@/shared/ui/tip-tap-editor';
-import { useIncludeFileInSummaryContentMutation, useWriteSummaryMutation } from '@queries/summary.queries';
+import { useIncludeFileInSummaryContentMutation } from '@queries/summary.queries';
 
-export function SummaryEditor() {
-  const { sessionId, nominationFileId, summary, canWriteSummary } = useSummary();
-  const { mutate: writeSummary } = useWriteSummaryMutation();
+export function SummaryEditor(props: { content: Autosave<{ text: string }>; readOnly: boolean }) {
+  const { content } = props;
+  const { sessionId, nominationFileId, summary } = useSummary();
   const { mutateAsync: includeFiles } = useIncludeFileInSummaryContentMutation();
 
   const uploadFiles: FilesUploader = useCallback(
@@ -17,21 +18,15 @@ export function SummaryEditor() {
     [sessionId, nominationFileId, includeFiles],
   );
 
-  const onChange = useCallback(
-    (content: string) => {
-      writeSummary({ sessionId, nominationFileId, content });
-    },
-    [sessionId, nominationFileId, writeSummary],
-  );
-
-  if (!canWriteSummary) return null;
-
   return (
     <TipTapEditor
-      onChange={onChange}
-      uploadFiles={uploadFiles}
-      value={summary.summary.content}
       ariaLabelledby="synthese-title"
+      onChange={(text) => void content.save({ text })}
+      onRetry={content.retry}
+      readOnly={props.readOnly}
+      saveStatus={content.status}
+      uploadFiles={uploadFiles}
+      value={content.unsavedText ?? summary.summary.content}
     />
   );
 }

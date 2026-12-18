@@ -11,15 +11,18 @@ import * as $api from '@api/sdk';
 import type {
   CreateObservationDto,
   CreateObservationsDto,
+  GetObservationDetailsResponseDto,
   ListedFollowedUpObservationsDto,
   ListedSessionObservationsDto,
   ListObservationsResponseDto,
   ListSessionObservationsData,
   ScheduleObservantAuditionDto,
   UpdateObservationDto,
+  WriteMemberCommentDto,
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
+import { autosaveMutationOptions } from './autosave-mutation';
 import { MAGISTRAT_SEARCH_MIN_LENGTH } from './magistrats.queries';
 import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
 
@@ -522,24 +525,41 @@ export function useAttachObservationMemberCommentScreenshotsMutation() {
   });
 }
 
-export function useWriteObservationMemberCommentMutation() {
+export const observationMutationKeys = {
+  writeMemberComment: (props: { observationId: string }) => ['writeMemberComment', props.observationId],
+};
+
+export function useWriteObservationMemberCommentMutation(path: {
+  nominationFileId: string;
+  observationId: string;
+  sessionId: string;
+}) {
+  const queryClient = useQueryClient();
+  const queryKey = observationKeys.observationDetails(path);
   return useMutation({
-    mutationFn: async (params: {
-      sessionId: string;
-      nominationFileId: string;
-      observationId: string;
-      comment: string;
-    }): Promise<void> => {
-      await $api.observations.writeMemberComment({
-        path: {
-          sessionId: params.sessionId,
-          nominationFileId: params.nominationFileId,
-          observationId: params.observationId,
+    ...autosaveMutationOptions({
+      invalidate: () => queryClient.invalidateQueries({ queryKey }),
+      mutationKey: observationMutationKeys.writeMemberComment(path),
+      queryClient,
+      queryKey,
+      // a first comment starts from none
+      write: (
+        observation: GetObservationDetailsResponseDto,
+        { text }: { text: string },
+      ): GetObservationDetailsResponseDto => ({
+        ...observation,
+        memberComment: {
+          comment: text,
+          screenshots:
+            observation.memberComment?.visibility === 'VISIBLE' ? observation.memberComment.screenshots : [],
+          visibility: 'VISIBLE',
         },
-        body: {
-          comment: params.comment,
-        },
-      });
+      }),
+    }),
+
+    mutationFn: async ({ text }: { text: string }): Promise<void> => {
+      const body: WriteMemberCommentDto = { comment: text };
+      await $api.observations.writeMemberComment({ body, path });
     },
   });
 }

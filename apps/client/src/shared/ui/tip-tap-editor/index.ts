@@ -6,6 +6,7 @@ export type { FilesUploader } from './extensions/editor-file-uploader';
 export { ItalicButton } from './buttons/ItalicButton';
 export { lowerTitles } from './lower-titles';
 export { RedoButton } from './buttons/RedoButton';
+export type { SaveStatus } from './SaveStatusNotice';
 export { TipTapEditor } from './TipTapEditor';
 export { UndoButton } from './buttons/UndoButton';
 export { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';

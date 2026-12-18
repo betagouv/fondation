@@ -33,10 +33,13 @@ export function routeToPattern(route: string): RegExp {
 export const UPLOAD_ROUTES = [
   '/api/help/v1/pages/{page}/screenshots',
   '/api/reports/v2/{reportId}/files',
+  '/api/reports/v2/{reportId}/screenshots',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}',
+  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/member-comments/screenshots',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments',
+  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/screenshots',
   '/api/sessions/v2/{sessionId}/multiattachments',
 ] as const;
 

@@ -18,8 +18,10 @@ async function attachScreenshot() {
           <ReportEditor
             comment="<p>Avis</p>"
             isReadOnly={false}
+            onRetry={() => undefined}
             onUpdate={() => undefined}
             reportId="report-1"
+            saveStatus="saved"
           />
         </ToastProvider>
       </QueryClientProvider>

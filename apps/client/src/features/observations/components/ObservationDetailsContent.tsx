@@ -4,7 +4,7 @@ import { FormattedMessage } from 'react-intl';
 import { AuditionScheduledBanner } from '@/shared/components/audition-banner';
 import { PrivateContentNotice } from '@/shared/components/private-content-notice';
 import { DetailsCard, DetailsPageLayout } from '@/shared/ui/details';
-import { type FilesUploader, TipTapEditor } from '@/shared/ui/tip-tap-editor';
+import { type FilesUploader, type SaveStatus, TipTapEditor } from '@/shared/ui/tip-tap-editor';
 import { getObservationDetailsPath } from '@/utils/route-path.utils';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
@@ -17,25 +17,32 @@ import { ObservationIdentityCard } from './ObservationIdentityCard';
 type ObservationDetailsContentProps = {
   backTo: string;
   context: 'sg' | 'membre';
+  memberCommentSaveStatus: SaveStatus;
   nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
   observationId: string;
   onDownloadFile: (file: { id: string; name: string }) => void;
   onOpenFile: (file: { id: string; name: string }) => void;
+  onRetryMemberComment?: () => void;
   onUpdateMemberComment?: (comment: string) => void;
   sessionId: string;
+  /** the text a save still carries, which the observation read again may not hold */
+  unsavedMemberComment?: string;
   uploadFiles?: FilesUploader;
 };
 
 export function ObservationDetailsContent({
   backTo,
   context,
+  memberCommentSaveStatus,
   nominationFileId,
   observation,
   onDownloadFile,
   onOpenFile,
+  onRetryMemberComment,
   onUpdateMemberComment,
   sessionId,
+  unsavedMemberComment,
   uploadFiles,
 }: ObservationDetailsContentProps) {
   const relatedPropositions = observation.relatedPropositions ?? [];
@@ -96,8 +103,12 @@ export function ObservationDetailsContent({
         </DetailsCard>
       ) : null}
 
+      {/* a comment refused stays on screen as long as its text is not saved: the member copies it rather than loses it */}
       {context === 'membre' &&
-        (isCommentPrivate || comment || (observation.canComment && onUpdateMemberComment)) && (
+        (isCommentPrivate ||
+          comment ||
+          unsavedMemberComment !== undefined ||
+          (observation.canComment && onUpdateMemberComment)) && (
           <DetailsCard>
             <h2 className="fr-h4" id="member-comment-label">
               <FormattedMessage defaultMessage="Mon commentaire" />
@@ -108,9 +119,11 @@ export function ObservationDetailsContent({
               <TipTapEditor
                 ariaLabelledby="member-comment-label"
                 onChange={onUpdateMemberComment}
+                onRetry={onRetryMemberComment}
                 readOnly={!observation.canComment}
+                saveStatus={memberCommentSaveStatus}
                 uploadFiles={uploadFiles}
-                value={comment}
+                value={unsavedMemberComment ?? comment}
               />
             )}
           </DetailsCard>

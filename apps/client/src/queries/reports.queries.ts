@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { ReportStatusEnum } from '@/shared/enums/report-status.enum';
+import type { TextSave } from '@/shared/hooks/useAutosave';
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
-import type { AttachFilesData } from '@api/types';
+import type { AttachFilesData, DetailedReportDto, UpdateReportDto } from '@api/types';
 
+import { autosaveMutationOptions } from './autosave-mutation';
 import { memberKeys } from './members.queries';
 
 export const reportKeys = {
@@ -60,25 +61,52 @@ export const useReportQuery = (reportId: string) =>
     },
   });
 
-export function useUpdateReportMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    retry: 3,
+/** the report's text, or its status, which shares its request */
+export type ReportSave = TextSave & Pick<UpdateReportDto, 'status'>;
 
-    mutationFn: async (props: {
-      reportId: string;
-      data: { comment?: string; status?: ReportStatusEnum };
-    }): Promise<void> => {
-      const { reportId, data: body } = props;
+export const reportMutationKeys = {
+  update: (props: { reportId: string }) => ['updateReport', props.reportId],
+};
+
+// the status shares the PATCH, and so the order, of the text saved as it is written
+export function useUpdateReportMutation(reportId: string) {
+  const queryClient = useQueryClient();
+  const queryKey = reportKeys.reportById({ reportId });
+  return useMutation({
+    ...autosaveMutationOptions({
+      invalidate: () =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey }),
+          queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),
+          queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberSessionReports() }),
+        ]),
+      mutationKey: reportMutationKeys.update({ reportId }),
+      queryClient,
+      queryKey,
+      write: (report: DetailedReportDto, { status, text }: ReportSave) => ({
+        ...report,
+        ...(text !== undefined && { comment: text }),
+        ...(status && { state: status }),
+      }),
+    }),
+
+    mutationFn: async ({ status, text }: ReportSave): Promise<void> => {
+      const body: UpdateReportDto = { comment: text, status };
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 
-    onSettled: (_data, _error, { reportId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: reportKeys.reportById({ reportId }) }),
-        queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),
-        queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberSessionReports() }),
-      ]),
+    // a status that failed shows the former one again, unless a later status replaced it meanwhile.
+    // The former one may have failed too, so the report is read again: the text not saved stays, see useAutosave
+    onError: (_error, { status }, context) => {
+      if (!status) return;
+      const previousState = context?.previous?.state;
+      if (previousState) {
+        queryClient.setQueryData<DetailedReportDto | null>(queryKey, (report) =>
+          report?.state === status ? { ...report, state: previousState } : report,
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey });
+    },
   });
 }
 

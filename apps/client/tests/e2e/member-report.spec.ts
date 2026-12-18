@@ -3,6 +3,7 @@ import { functions, jurisdictions } from '../utils/seed';
 
 const MOTIFS = 'Motifs réservés au Secrétariat général';
 const REPORT = 'Avis favorable du rapporteur';
+const ADDITION = ', sans réserve';
 
 /** one pixel, but a real image: its natural width stays at 0 as long as the browser has not received it */
 const PNG = Buffer.from(
@@ -65,6 +66,17 @@ test.describe("Rapport d'un membre", () => {
     await expect(report.savingNotice).toBeVisible();
     await expect(report.savedNotice).toBeVisible();
 
+    // Quand je le complète et passe aussitôt à mon rapport sur "Michel Foucault"
+    await report.editor.press('ControlOrMeta+End');
+    await report.editor.pressSequentially(ADDITION);
+    await report.goToReportOn('foucault');
+
+    // Et que je reviens à celui sur "Antoine Dupond"
+    await report.goToReportOn('dupond');
+
+    // Alors mon texte est là
+    await expect(report.editor).toHaveText(REPORT + ADDITION);
+
     // Quand j'ajoute une capture d'écran
     await report.attachScreenshot(PNG);
 
@@ -81,7 +93,7 @@ test.describe("Rapport d'un membre", () => {
     await siegeMemberApp.page.reload();
 
     // Alors je retrouve le texte, la capture d'écran et le statut
-    await expect(report.editor).toHaveText(REPORT);
+    await expect(report.editor).toHaveText(REPORT + ADDITION);
     await expect(report.screenshot).toHaveJSProperty('naturalWidth', 1);
     await expect(report.status).toHaveValue('READY_TO_SUPPORT');
 

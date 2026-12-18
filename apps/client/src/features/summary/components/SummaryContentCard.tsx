@@ -4,6 +4,7 @@ import React from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useSummary } from '@/features/summary/context/SummaryContext';
+import { useSummaryAutosave } from '@/features/summary/hooks/useSummaryAutosave';
 import { DetailsCard } from '@/shared/ui/details';
 import { lowerTitles, useTipTapExtensions } from '@/shared/ui/tip-tap-editor';
 
@@ -11,6 +12,10 @@ import { SummaryEditor } from './SummaryEditor';
 
 export function SummaryContentCard() {
   const { canWriteSummary, summary } = useSummary();
+  const content = useSummaryAutosave();
+  const isWritable = canWriteSummary && !summary.isArchived;
+  // a summary refused stays in the editor as long as its text is not saved: its writer copies it rather than loses it
+  const isEdited = isWritable || content.unsavedText !== undefined;
 
   return (
     <DetailsCard>
@@ -19,12 +24,10 @@ export function SummaryContentCard() {
       </h2>
 
       <div
-        className={clsx(
-          canWriteSummary ? '-mt-8 [&_.ProseMirror]:min-h-60' : 'fr-p-4v bg-(--background-alt-grey)',
-        )}
+        className={clsx(isEdited ? '-mt-8 [&_.ProseMirror]:min-h-60' : 'fr-p-4v bg-(--background-alt-grey)')}
       >
-        {canWriteSummary && !summary.isArchived ? (
-          <SummaryEditor />
+        {isEdited ? (
+          <SummaryEditor content={content} readOnly={!isWritable} />
         ) : (
           <SummaryContent content={summary.summary.content} />
         )}

@@ -52,6 +52,24 @@ export function failureOf(error: unknown): { code: number | null; reason: Failur
   return { code: error.statusCode, reason: REASON_BY_STATUS[error.statusCode] ?? 'unknown' };
 }
 
+/**
+ * a request that waited its full delay, here or at the gateway (504), is not sent again:
+ * the member would wait as long again before hearing of it
+ */
+export function isPassingFailure(error: unknown): boolean {
+  const failure = failureOf(error);
+  return failure.code !== 504 && ['offline', 'unavailable'].includes(failure.reason);
+}
+
+/**
+ * a 4xx often tells that the data changed meanwhile, as when a session was archived: what the API holds wins.
+ * Not a 401: once logged in again, the same request goes through
+ */
+export function isRefusal(error: unknown): boolean {
+  const { code } = failureOf(error);
+  return code !== null && code !== 401 && code >= 400 && code < 500;
+}
+
 /** retrying cannot bring back what is missing, and a refusal the caller explains needs no advice */
 function adviceOf(
   failure: { code: number | null; reason: FailureReason },
