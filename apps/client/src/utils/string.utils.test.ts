@@ -1,4 +1,15 @@
-import { formatPhoneNumber, requiresElision } from './string.utils';
+import { formatPhoneNumber, matchesSearch, requiresElision } from './string.utils';
+
+describe('matchesSearch', () => {
+  it.each([
+    ['Tribunal judiciaire de Béziers', 'beziers', true],
+    ['Tribunal judiciaire de Béziers', '  BÉZ ', true],
+    ['Tribunal judiciaire de Lyon', 'paris', false],
+    ['Sophie\u00A0SIÈGE', 'sophie  siege', true],
+  ])('finds %s with %j: %s', (label, search, found) => {
+    expect(matchesSearch(label, search)).toBe(found);
+  });
+});
 
 describe('requiresElision', () => {
   it.each([

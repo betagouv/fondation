@@ -20,14 +20,10 @@ import { useArchivedSession } from '@/shared/context/archived-session';
 import { DropdownFilter } from '@/shared/ui/DropdownFilter';
 import { SearchInput } from '@/shared/ui/search-input';
 import { TotalBadge } from '@/shared/ui/total-badge';
-import { unaccent } from '@/utils/string.utils';
+import { matchesSearch } from '@/utils/string.utils';
 import { useFindSessionDocsQuery } from '@queries/agenda.queries';
 
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
-
-function matchesSearch(name: string, search: string) {
-  return unaccent(name).toLowerCase().includes(unaccent(search).toLowerCase());
-}
 
 export function TransparenceDocumentsTab() {
   const { formatMessage } = useIntl();
