@@ -1,9 +1,11 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import clsx from 'clsx';
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 
 import { useCloseOnLeave } from '@/shared/hooks/useCloseOnLeave';
+import { SearchInput } from '@/shared/ui/search-input';
+import { matchesSearch } from '@/utils/string.utils';
 
 interface FilterOption {
   value: string;
@@ -16,6 +18,8 @@ interface DropdownFilterProps {
   selectedValues: string[];
   onSelectionChange: (selectedValues: string[]) => void;
   className?: string;
+  /** a field at the top of the panel that narrows the options down */
+  search?: { emptyLabel: string; label: string };
 }
 
 export function DropdownFilter({
@@ -24,14 +28,21 @@ export function DropdownFilter({
   selectedValues,
   onSelectionChange,
   className,
+  search,
 }: DropdownFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
+  const setOpen = useCallback((open: boolean) => {
+    setIsOpen(open);
+    if (!open) setSearchText('');
+  }, []);
+
   const toggleDropdown = () => {
-    setIsOpen(!isOpen);
+    setOpen(!isOpen);
   };
 
   const onChangeHandler = (value: string, isChecked: boolean) => {
@@ -42,19 +53,21 @@ export function DropdownFilter({
   const onBlur = useCloseOnLeave({
     isOpen,
     rootRef: dropdownRef,
-    setOpen: setIsOpen,
+    setOpen,
     triggerRef: buttonRef,
   });
 
-  const checkboxOptions = options.map((option) => ({
-    label: <span className="text-sm leading-6">{option.label}</span>,
-    nativeInputProps: {
-      checked: selectedValues.includes(option.value),
-      name: `checkboxes-${option.value}`,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChangeHandler(option.value, e.target.checked),
-      value: option.value,
-    },
-  }));
+  const checkboxOptions = options
+    .filter((option) => matchesSearch(option.label, searchText))
+    .map((option) => ({
+      label: <span className="text-sm leading-6">{option.label}</span>,
+      nativeInputProps: {
+        checked: selectedValues.includes(option.value),
+        name: `checkboxes-${option.value}`,
+        onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChangeHandler(option.value, e.target.checked),
+        value: option.value,
+      },
+    }));
 
   return (
     <div className={clsx('relative', className)} onBlur={onBlur} ref={dropdownRef}>
@@ -95,7 +108,24 @@ export function DropdownFilter({
           className="animate-in slide-in-from-top-2 fr-mt-2v fr-p-4v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200"
           id={panelId}
         >
-          <Checkbox className="fr-mt-2v fr-mb-0" options={checkboxOptions} small state="default" />
+          {search && (
+            <SearchInput
+              inputProps={{ autoFocus: true }}
+              onChange={setSearchText}
+              onClear={() => setSearchText('')}
+              placeholder={search.label}
+              value={searchText}
+            />
+          )}
+          {checkboxOptions.length > 0 && (
+            <Checkbox className="fr-mt-2v fr-mb-0" options={checkboxOptions} small state="default" />
+          )}
+          {search && (
+            // mounted before the list empties so that a screen reader announces the message
+            <p className="fr-mb-0 text-center text-sm text-(--text-mention-grey)" role="status">
+              {checkboxOptions.length === 0 && <span className="fr-pt-4v block">{search.emptyLabel}</span>}
+            </p>
+          )}
         </div>
       )}
     </div>
