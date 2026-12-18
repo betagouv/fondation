@@ -47,7 +47,10 @@ function listed(items: ListedActionLogsDto['items'] = []): never {
 function stubFilters(oldestAt: string | null = '2026-12-03T08:00:00.000Z') {
   return vi.spyOn($api.actionLogs, 'listActionLogFilters').mockResolvedValue({
     data: {
-      actions: [],
+      actions: [
+        { id: 'LOGGED_IN', label: 'Connexion' },
+        { id: 'SESSION_DELETED', label: "Suppression d'une session" },
+      ],
       defaultPeriod: 'LAST_7_DAYS',
       kinds: [],
       oldestAt,
@@ -112,6 +115,23 @@ describe('AdminActionLogPage', () => {
 
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith({ query: expect.objectContaining({ personIds: [SOPHIE.id] }) }),
+    );
+  });
+
+  it('asks the API for the actions picked among those matching the text typed', async () => {
+    stubFilters();
+    const list = vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed());
+    renderPage();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /^Action/ }));
+    await user.type(screen.getByRole('textbox', { name: 'Rechercher une action' }), 'session');
+    await user.click(screen.getByRole('checkbox', { name: "Suppression d'une session" }));
+
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({
+        query: expect.objectContaining({ actions: ['SESSION_DELETED'] }),
+      }),
     );
   });
 

@@ -128,6 +128,10 @@ function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
               filterId: 'actions',
               label: formatMessage({ defaultMessage: 'Action' }),
               query: { ...actionLogFiltersQuery, select: selectActions },
+              search: {
+                emptyLabel: formatMessage({ defaultMessage: 'Aucune action ne correspond à la recherche' }),
+                label: formatMessage({ defaultMessage: 'Rechercher une action' }),
+              },
               type: 'asyncList',
             },
             {

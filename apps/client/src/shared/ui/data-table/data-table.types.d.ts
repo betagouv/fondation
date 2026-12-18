@@ -27,6 +27,7 @@ export type TableMetaFilterAsyncList = {
         queryFn: () => Promise<any>;
         select: (data: any) => { id: string; label: string }[];
       };
+  search?: { emptyLabel: string; label: string };
   type: 'asyncList';
 };
 
