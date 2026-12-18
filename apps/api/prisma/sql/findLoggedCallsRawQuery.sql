@@ -1,12 +1,14 @@
 -- @param $1:callIds
 
--- the history of a call outlives it: a deleted call has no type
+-- the history of a call outlives it: a deleted call has no type. A subquery rather than a left join keeps the
+-- columns of the creation not null in the types TypedSQL infers
 SELECT
   creation.call_id AS "callId",
   creation."at" AS "createdAt",
-  call."type"
+  (
+    SELECT call."type"
+    FROM nominations_context.call_for_applications AS call
+    WHERE call.id = creation.call_id
+  ) AS "type"
 FROM nominations_context.call_for_applications_change AS creation
-  LEFT JOIN
-    nominations_context.call_for_applications AS call
-    ON call.id = creation.call_id
 WHERE creation."action" = 'CREATED' AND creation.call_id = ANY($1::UUID[])

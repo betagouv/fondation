@@ -10,6 +10,7 @@ import {
   courtOfCassationPoolPath,
   courtOfCassationPositionOf,
   courtOfCassationPositionPath,
+  courtOfCassationProfiledPostPoolPath,
   FIRST_COURT_OF_CASSATION_POSITION,
 } from './court-of-cassation-position-paths';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -39,6 +40,9 @@ export function CourtOfCassationTab() {
                 <CourtOfCassationPoolBanner
                   poolPathOf={(chamber) => courtOfCassationPoolPath(position, chamber)}
                   pools={pools}
+                  profiledPostPoolPathOf={(profiledPostId) =>
+                    courtOfCassationProfiledPostPoolPath(position, profiledPostId)
+                  }
                 />
               )
             }

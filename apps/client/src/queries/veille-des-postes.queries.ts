@@ -100,10 +100,11 @@ export type CourtPoolFilters = {
   search: string;
   sorting: CourtPoolSorting;
 };
-/** the head of a court by its code or a post of the Cour de cassation */
+/** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
 export type PoolPost =
   | { courtId: string }
-  | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition };
+  | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition }
+  | { position: CourtOfCassationPosition; profiledPostId: string };
 type CourtPool = CourtPoolFilters & { post: PoolPost };
 
 export function isSamePoolPost(post: PoolPost, other: PoolPost): boolean {
@@ -469,7 +470,12 @@ export function useCourtPoolQuery(props: CourtPool) {
             })
           : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
               path: { position: props.post.position },
-              query: { ...query, chamber: props.post.chamber ?? undefined },
+              query: {
+                ...query,
+                ...('profiledPostId' in props.post
+                  ? { profiledPostId: props.post.profiledPostId }
+                  : { chamber: props.post.chamber ?? undefined }),
+              },
               throwOnError: true,
             });
       return data;

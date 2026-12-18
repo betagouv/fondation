@@ -48,6 +48,8 @@ export const ROUTE_PATHS = {
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position',
       VEILLE_DES_POSTES_JUDICIAL_COURTS: '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',

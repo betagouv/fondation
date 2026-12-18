@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 
 import type { Sql } from 'postgres';
 
-import { sendAttachment, targetPost, test } from '../fixtures.ts';
+import { sendAttachment, targetPost, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
 import { runCli } from '../utils/cli.ts';
@@ -306,13 +306,11 @@ test.describe('public applications routes', () => {
     publishedCall,
     sql,
   }) => {
+    const precision = uniquePrecision('chargé de mission');
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: [
-        targetPost('COUNSELLOR'),
-        targetPost('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
-      ],
+      targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
     const postId = (await postsOf(callId)).get('Conseiller (profilé)')!.id;

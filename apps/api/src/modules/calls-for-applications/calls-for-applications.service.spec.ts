@@ -77,6 +77,7 @@ describe('CallsForApplicationsService', () => {
         objects,
         mock(),
         mock(),
+        mock(),
       );
     });
 

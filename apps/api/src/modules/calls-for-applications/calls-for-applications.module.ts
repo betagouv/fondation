@@ -16,6 +16,7 @@ import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candi
 import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
+import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery } from './infrastructure/queries/find-application.query';
 import { FindCallForApplicationsDocumentQuery } from './infrastructure/queries/find-call-for-applications-document.query';
@@ -64,6 +65,7 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     ListPublishedCallsForApplicationsQuery,
     LoggedCallsFinder,
     OpenCallForApplicationsAttachmentQuery,
+    ProfiledPosts,
     ValidateCallForApplicationsDocumentUseCase,
   ],
 })

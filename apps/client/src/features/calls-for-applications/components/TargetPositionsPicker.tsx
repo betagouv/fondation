@@ -40,7 +40,13 @@ function TargetPostFields(props: {
   isTaken: (option: PostOption) => boolean;
   /** "Conseiller (profilé) n° 2" among several posts of the same name */
   name: string;
-  onChange: (change: Pick<DraftPost, 'adaptsGuidelines'> | Pick<DraftPost, 'precision'>) => void;
+  namedProfiledPostIds: readonly string[];
+  onChange: (
+    change:
+      | Pick<DraftPost, 'adaptsGuidelines'>
+      | Pick<DraftPost, 'precision'>
+      | Pick<DraftPost, 'precision' | 'profiledPostId'>,
+  ) => void;
   onPick: (option: PostOption) => void;
   onRemove: () => void;
   /** null until the list picks its post */
@@ -50,6 +56,7 @@ function TargetPostFields(props: {
   const { formatMessage } = useIntl();
   const { onChange, post } = props;
   const picked = post ? props.form.targetPositions.findIndex((option) => isPostOf(option, post)) : -1;
+  const knownPosts = props.form.targetPositions[picked]?.profiledPosts ?? [];
   const removal = post
     ? formatMessage(
         { defaultMessage: 'Retirer le poste {elided, select, true {d’} other {de }}{name}' },
@@ -98,6 +105,33 @@ function TargetPostFields(props: {
           </Button>
         </Tooltip>
       </div>
+      {post?.profiled && knownPosts.length > 0 && (
+        <Select
+          className="fr-mb-0"
+          hint={
+            <FormattedMessage defaultMessage="Un poste déjà proposé par un autre appel garde ses candidatures d'un appel à l'autre" />
+          }
+          label={<FormattedMessage defaultMessage="Poste profilé" />}
+          nativeSelectProps={{
+            onChange: (event) => {
+              const known = knownPosts.find(({ id }) => id === event.target.value);
+              onChange({ precision: known?.precision ?? null, profiledPostId: known?.id ?? null });
+            },
+            value: post.profiledPostId ?? '',
+          }}
+        >
+          <option value="">{formatMessage({ defaultMessage: 'Nouveau poste' })}</option>
+          {knownPosts.map((known) => (
+            <option
+              disabled={known.id !== post.profiledPostId && props.namedProfiledPostIds.includes(known.id)}
+              key={known.id}
+              value={known.id}
+            >
+              {known.precision}
+            </option>
+          ))}
+        </Select>
+      )}
       {post?.profiled && (
         <Input
           className="fr-mb-0"
@@ -181,6 +215,9 @@ export function TargetPositionsPicker(props: {
                   )
                 : label
             }
+            namedProfiledPostIds={posts.flatMap(({ profiledPostId }) =>
+              profiledPostId ? [profiledPostId] : [],
+            )}
             onChange={(change) =>
               onChange(posts.map((line) => (line.key === key ? { ...line, ...change } : line)))
             }
@@ -192,6 +229,7 @@ export function TargetPositionsPicker(props: {
                 label: option.label,
                 position: option.position.id,
                 profiled: option.profiled,
+                profiledPostId: null,
               };
               if (post)
                 return onChange(

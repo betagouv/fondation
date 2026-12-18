@@ -80,22 +80,40 @@ describe('CourtOfCassationTab', () => {
             count: 1,
             id: 'FIRST_PRESIDENT',
             label: 'Premier président',
-            pools: [{ applicationCount: 3, chamber: null }],
+            pools: [{ applicationCount: 3, chamber: null, profiledPost: null }],
           },
           {
             count: 6,
             id: 'CHAMBER_PRESIDENT',
             label: 'Présidents de chambre',
             pools: [
-              { applicationCount: 0, chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' } },
-              { applicationCount: 2, chamber: { id: 'SOCIAL', label: 'Chambre sociale' } },
+              {
+                applicationCount: 0,
+                chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+                profiledPost: null,
+              },
+              {
+                applicationCount: 2,
+                chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+                profiledPost: null,
+              },
             ],
           },
           {
             count: 28,
             id: 'COUNSELLOR',
             label: 'Conseillers',
-            pools: [{ applicationCount: 12, chamber: null }],
+            pools: [
+              { applicationCount: 12, chamber: null, profiledPost: null },
+              {
+                applicationCount: 3,
+                chamber: null,
+                profiledPost: {
+                  id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
+                  precision: 'chef du service des relations internationales',
+                },
+              },
+            ],
           },
         ],
         statuses: [],
@@ -125,6 +143,16 @@ describe('CourtOfCassationTab', () => {
     expect(link).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
+    );
+  });
+
+  it('leads to the pool of each profiled post from the tab of its position', async () => {
+    holders();
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    expect(await screen.findByRole('link', { name: /^chef du service/ })).toHaveAttribute(
+      'href',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f/vivier',
     );
   });
 

@@ -40,6 +40,7 @@ export class CallForCandidatesFinder {
             position: true,
             precision: true,
             profiled: true,
+            profiledPostId: true,
           },
         },
         type: true,

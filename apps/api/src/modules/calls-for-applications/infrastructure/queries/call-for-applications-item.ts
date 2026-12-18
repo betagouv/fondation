@@ -82,6 +82,7 @@ export const CALL_SELECT = {
       position: true,
       precision: true,
       profiled: true,
+      profiledPostId: true,
     },
   },
   type: true,
@@ -117,7 +118,11 @@ export const CHANGE_SELECT = {
 type CallRow = Prisma.CallForApplicationsGetPayload<{ select: typeof CALL_SELECT }>;
 type ChangeRow = Prisma.CallForApplicationsChangeGetPayload<{ select: typeof CHANGE_SELECT }>;
 
-const PROFILED_FIELDS: readonly CallForApplicationsField[] = ['POSITION_PRECISION', 'PROFILED_POSITIONS'];
+const PROFILED_FIELDS: readonly CallForApplicationsField[] = [
+  'POSITION_PRECISION',
+  'PROFILED_POSITIONS',
+  'PROFILED_POST',
+];
 
 type JournaledItem = ChangedItem & { fieldChange: CallForApplicationsFieldChange };
 
@@ -271,6 +276,7 @@ export function callDtoOf(command: {
       precision: line.precision,
       precisionLabel: line.profiled ? positionPrecisionLabelOf(line, call.targetPositions) : null,
       profiled: line.profiled,
+      profiledPostId: line.profiledPostId,
       title: postTitleOf(line),
     })),
     type: callForApplicationsTypeOf(call.type),

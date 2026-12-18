@@ -144,6 +144,7 @@ function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>)
     precision: null,
     precisionLabel: null,
     profiled: false,
+    profiledPostId: null,
     title: target.position.label,
     ...target,
   };
@@ -200,6 +201,7 @@ const FOUND = {
           'affecté au secrétariat général de la première présidence de la Cour de cassation, en qualité de secrétaire général adjoint',
         precisionLabel: 'Précision du poste profilé de conseiller référendaire',
         profiled: true,
+        profiledPostId: '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f',
         title: 'Conseiller référendaire',
       }),
     ],

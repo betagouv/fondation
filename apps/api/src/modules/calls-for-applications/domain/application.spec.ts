@@ -26,7 +26,13 @@ const LYON = {
   ville_jur: 'LYON',
 };
 const TODAY = new DateOnly(2026, 12, 5);
-const NOT_PROFILED = { adaptsGuidelines: false, chamber: null, precision: null, profiled: false };
+const NOT_PROFILED = {
+  adaptsGuidelines: false,
+  chamber: null,
+  precision: null,
+  profiled: false,
+  profiledPostId: null,
+};
 const FIRST_PRESIDENT = { ...NOT_PROFILED, id: 'first-president', position: 'FIRST_PRESIDENT' } as const;
 const PROFILED_COUNSELLOR = {
   ...NOT_PROFILED,
@@ -34,6 +40,7 @@ const PROFILED_COUNSELLOR = {
   position: 'COUNSELLOR',
   precision: 'chargé de mission',
   profiled: true,
+  profiledPostId: 'charge-de-mission',
 } as const;
 
 const SPECIFIC_CALL: CallForCandidates = {
@@ -100,7 +107,13 @@ describe('Application', () => {
 
     expect(message?.application.target).toEqual({
       id: PROFILED_COUNSELLOR.id,
-      post: { chamber: null, position: 'COUNSELLOR', precision: 'chargé de mission', profiled: true },
+      post: {
+        chamber: null,
+        position: 'COUNSELLOR',
+        precision: 'chargé de mission',
+        profiled: true,
+        profiledPostId: 'charge-de-mission',
+      },
       type: 'POSITION',
     });
   });

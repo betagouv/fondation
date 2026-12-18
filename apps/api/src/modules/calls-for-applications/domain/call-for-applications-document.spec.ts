@@ -68,6 +68,7 @@ function profiled(precision: string | null): TargetPosition[] {
       position: 'COUNSELLOR',
       precision,
       profiled: true,
+      profiledPostId: null,
     },
     {
       adaptsGuidelines: false,
@@ -76,6 +77,7 @@ function profiled(precision: string | null): TargetPosition[] {
       position: 'REFERENDARY_COUNSELLOR',
       precision: null,
       profiled: false,
+      profiledPostId: null,
     },
   ];
 }
@@ -104,6 +106,7 @@ const DRAFT: Document = {
   signatory: 'PRESIDENT_SIEGE',
   status: 'DRAFT',
 };
+const NO_KNOWN_POST = { knownProfiledPosts: [] };
 const DATES = {
   date: TODAY,
   deadline: DEADLINE,
@@ -192,7 +195,7 @@ describe('CallForApplicationsDocument', () => {
     it('confirms the dates of the call that the document prints', () => {
       const document = documentOf({ call: { deadline: null }, document: null });
 
-      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -208,13 +211,20 @@ describe('CallForApplicationsDocument', () => {
       { deadline: DEADLINE, publishedOn: null },
     ])('requires both dates of the call: %o', (dates) => {
       expect(() =>
-        documentOf({ document: null }).generate({ ...DATES, ...dates, actor: AGENT, today: TODAY }),
+        documentOf({ document: null }).generate({
+          ...NO_KNOWN_POST,
+          ...DATES,
+          ...dates,
+          actor: AGENT,
+          today: TODAY,
+        }),
       ).toThrow(DocumentDatesRequired);
     });
 
     it('refuses a deadline before the publication', () => {
       expect(() =>
         documentOf({ document: null }).generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           deadline: new DateOnly(2026, 12, 6),
@@ -226,7 +236,7 @@ describe('CallForApplicationsDocument', () => {
     it('prints the civilities changed last on a document', () => {
       const document = documentOf({ document: null });
 
-      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([{ metadata: { recipients: RECIPIENTS } }]);
     });
@@ -235,6 +245,7 @@ describe('CallForApplicationsDocument', () => {
       const document = documentOf({ document: null });
 
       document.generate({
+        ...NO_KNOWN_POST,
         actor: AGENT,
         date: TODAY,
         deadline: TODAY,
@@ -250,6 +261,7 @@ describe('CallForApplicationsDocument', () => {
     it('refuses a deadline already over', () => {
       expect(() =>
         documentOf({ document: null }).generate({
+          ...NO_KNOWN_POST,
           actor: AGENT,
           date: TODAY,
           deadline: new DateOnly(2026, 12, 1),
@@ -264,6 +276,7 @@ describe('CallForApplicationsDocument', () => {
     it('refuses a published call', () => {
       expect(() =>
         documentOf({ call: { status: 'PUBLISHED' }, document: null }).generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           today: TODAY,
@@ -274,6 +287,7 @@ describe('CallForApplicationsDocument', () => {
     it('refuses a call whose version signed by the president stands for its document', () => {
       expect(() =>
         documentOf({ call: { signed: true }, document: null }).generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           today: TODAY,
@@ -282,9 +296,9 @@ describe('CallForApplicationsDocument', () => {
     });
 
     it('refuses a call that already has its document', () => {
-      expect(() => documentOf({}).generate({ ...DATES, actor: AGENT, today: TODAY })).toThrow(
-        DocumentAlreadyGenerated,
-      );
+      expect(() =>
+        documentOf({}).generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
+      ).toThrow(DocumentAlreadyGenerated);
     });
 
     it('requires the precision of each profiled post since the document prints it', () => {
@@ -295,6 +309,7 @@ describe('CallForApplicationsDocument', () => {
 
       expect(() =>
         document.generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           precisions: [{ id: 'counsellor', precision: '  ' }],
@@ -317,12 +332,33 @@ describe('CallForApplicationsDocument', () => {
 
       expect(() =>
         document.generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           precisions: [{ id: 'counsellor', precision: 'chargé de mission' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRepeated);
+    });
+
+    it('names the known profiled post a precision typed names', () => {
+      const document = documentOf({
+        call: { targetPositions: profiled(null), type: 'CCASS' },
+        document: null,
+      });
+
+      document.generate({
+        ...DATES,
+        actor: AGENT,
+        knownProfiledPosts: [{ id: 'sri', position: 'COUNSELLOR', precision: 'Chef du SRI' }],
+        precisions: [{ id: 'counsellor', precision: 'chef du SRI' }],
+        today: TODAY,
+      });
+
+      const [counsellor, referendary] = profiled('chef du SRI');
+      expect(document.messages).toMatchObject([
+        { metadata: { targetPositions: [{ ...counsellor, profiledPostId: 'sri' }, referendary] } },
+      ]);
     });
 
     it('confirms the precision typed for a profiled post as that of the call', () => {
@@ -332,6 +368,7 @@ describe('CallForApplicationsDocument', () => {
       });
 
       document.generate({
+        ...NO_KNOWN_POST,
         ...DATES,
         actor: AGENT,
         precisions: [{ id: 'counsellor', precision: ' chargé de mission ' }],
@@ -353,7 +390,7 @@ describe('CallForApplicationsDocument', () => {
         document: null,
       });
 
-      document.generate({ ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([{ fields: [], precisions: [] }]);
     });
@@ -361,7 +398,13 @@ describe('CallForApplicationsDocument', () => {
     it('lets the deputy of the president sign a call of the Cour de cassation', () => {
       const document = documentOf({ call: { type: 'CCASS' }, document: null });
 
-      document.generate({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE', today: TODAY });
+      document.generate({
+        ...NO_KNOWN_POST,
+        ...DATES,
+        actor: AGENT,
+        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+        today: TODAY,
+      });
 
       expect(document.messages).toMatchObject([{ metadata: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } }]);
     });
@@ -369,6 +412,7 @@ describe('CallForApplicationsDocument', () => {
     it('refuses the deputy of the president for another call', () => {
       expect(() =>
         documentOf({ document: null }).generate({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           signatory: 'DEPUTY_PRESIDENT_SIEGE',
@@ -382,7 +426,7 @@ describe('CallForApplicationsDocument', () => {
     it('keeps the history quiet when nothing changes', () => {
       const document = documentOf({});
 
-      document.update({ ...DATES, actor: AGENT, today: TODAY });
+      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -391,7 +435,7 @@ describe('CallForApplicationsDocument', () => {
       const document = documentOf({});
       const date = new DateOnly(2026, 12, 3);
 
-      document.update({ ...DATES, actor: AGENT, date, today: TODAY });
+      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, date, today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -404,7 +448,13 @@ describe('CallForApplicationsDocument', () => {
     it('generates again a text edited by hand with the new metadata', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, deadline: new DateOnly(2027, 1, 20), today: TODAY });
+      document.update({
+        ...NO_KNOWN_POST,
+        ...DATES,
+        actor: AGENT,
+        deadline: new DateOnly(2027, 1, 20),
+        today: TODAY,
+      });
 
       expect(document.messages).toMatchObject([
         { fields: [{ field: 'DEADLINE' }, { field: 'DOCUMENT_TEXT' }], html: null },
@@ -414,7 +464,13 @@ describe('CallForApplicationsDocument', () => {
     it('keeps a text edited by hand when a date it does not print changes', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, publishedOn: new DateOnly(2026, 12, 8), today: TODAY });
+      document.update({
+        ...NO_KNOWN_POST,
+        ...DATES,
+        actor: AGENT,
+        publishedOn: new DateOnly(2026, 12, 8),
+        today: TODAY,
+      });
 
       expect(document.messages).toMatchObject([{ fields: [{ field: 'PUBLISHED_ON' }], html: undefined }]);
     });
@@ -424,7 +480,13 @@ describe('CallForApplicationsDocument', () => {
       (type) => {
         const document = documentOf({ call: { type }, document: { html: '<p>Texte</p>' } });
 
-        document.update({ ...DATES, actor: AGENT, date: new DateOnly(2026, 12, 3), today: TODAY });
+        document.update({
+          ...NO_KNOWN_POST,
+          ...DATES,
+          actor: AGENT,
+          date: new DateOnly(2026, 12, 3),
+          today: TODAY,
+        });
 
         expect(document.messages).toMatchObject([
           { fields: [{ field: 'DOCUMENT_DATE' }, { field: 'DOCUMENT_TEXT' }], html: null },
@@ -435,7 +497,13 @@ describe('CallForApplicationsDocument', () => {
     it('generates again a text edited by hand once its signatory changes', () => {
       const document = documentOf({ call: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
 
-      document.update({ ...DATES, actor: AGENT, signatory: 'DEPUTY_PRESIDENT_SIEGE', today: TODAY });
+      document.update({
+        ...NO_KNOWN_POST,
+        ...DATES,
+        actor: AGENT,
+        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+        today: TODAY,
+      });
 
       expect(document.messages).toMatchObject([
         {
@@ -453,6 +521,7 @@ describe('CallForApplicationsDocument', () => {
       });
 
       document.update({
+        ...NO_KNOWN_POST,
         ...DATES,
         actor: AGENT,
         precisions: [{ id: 'counsellor', precision: 'affecté au service de documentation' }],
@@ -471,7 +540,7 @@ describe('CallForApplicationsDocument', () => {
     it('keeps the history quiet for a deputy kept by a call no longer of the Cour de cassation', () => {
       const document = documentOf({ document: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } });
 
-      document.update({ ...DATES, actor: AGENT, today: TODAY });
+      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -479,6 +548,7 @@ describe('CallForApplicationsDocument', () => {
     it('refuses an agent a published call', () => {
       expect(() =>
         documentOf({ call: { status: 'PUBLISHED' }, document: { status: 'PUBLISHED' } }).update({
+          ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
           date: new DateOnly(2026, 11, 21),
@@ -508,7 +578,7 @@ describe('CallForApplicationsDocument', () => {
       ({ changed, expected, status }) => {
         const document = documentOf({ call: { status: 'PUBLISHED' }, document: { status } });
 
-        document.update({ ...DATES, ...changed, actor: ADMIN, today: TODAY });
+        document.update({ ...NO_KNOWN_POST, ...DATES, ...changed, actor: ADMIN, today: TODAY });
 
         expect(document.messages).toMatchObject([expected]);
       },
@@ -522,7 +592,7 @@ describe('CallForApplicationsDocument', () => {
       ({ backToDraft, changed }) => {
         const document = documentOf({ document: { status: 'VALIDATED' } });
 
-        document.update({ ...DATES, ...changed, actor: AGENT, today: TODAY });
+        document.update({ ...NO_KNOWN_POST, ...DATES, ...changed, actor: AGENT, today: TODAY });
 
         expect(document.messages).toMatchObject([{ backToDraft }]);
       },
@@ -535,7 +605,13 @@ describe('CallForApplicationsDocument', () => {
       });
 
       expect(() =>
-        online.update({ ...DATES, actor: ADMIN, publishedOn: new DateOnly(2026, 12, 3), today: TODAY }),
+        online.update({
+          ...NO_KNOWN_POST,
+          ...DATES,
+          actor: ADMIN,
+          publishedOn: new DateOnly(2026, 12, 3),
+          today: TODAY,
+        }),
       ).toThrow(OnlineCallPostponed);
     });
 
@@ -545,15 +621,15 @@ describe('CallForApplicationsDocument', () => {
         document: { status: 'PUBLISHED' },
       });
 
-      expect(() => online.update({ ...DATES, actor: ADMIN, publishedOn: null, today: TODAY })).toThrow(
-        DocumentDatesRequired,
-      );
+      expect(() =>
+        online.update({ ...NO_KNOWN_POST, ...DATES, actor: ADMIN, publishedOn: null, today: TODAY }),
+      ).toThrow(DocumentDatesRequired);
     });
 
     it('refuses a call without document', () => {
-      expect(() => documentOf({ document: null }).update({ ...DATES, actor: AGENT, today: TODAY })).toThrow(
-        MissingDocument,
-      );
+      expect(() =>
+        documentOf({ document: null }).update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
+      ).toThrow(MissingDocument);
     });
   });
 
@@ -717,7 +793,8 @@ describe('CallForApplicationsDocument', () => {
     it.each([
       [
         'update',
-        (document: CallForApplicationsDocument) => document.update({ ...DATES, actor: AGENT, today: TODAY }),
+        (document: CallForApplicationsDocument) =>
+          document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
       ],
       [
         'editText',

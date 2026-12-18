@@ -30,6 +30,7 @@ import {
   positionPrecisionLabelOf,
   PrecisionRepeated,
   PrecisionRequired,
+  ProfiledPostRepeated,
   PublicationDatesChanged,
   PUBLISHED_CALL_KEPT,
   PublishedCallLocked,
@@ -77,10 +78,11 @@ function post(position: CourtOfCassationPosition, props: Partial<TargetPosition>
     position,
     precision: null,
     profiled: false,
+    profiledPostId: null,
     ...props,
   };
 }
-const NO_KNOWN_COURT = { knownCourts: new Map<string, KnownCourt>() };
+const NOTHING_KNOWN = { knownCourts: new Map<string, KnownCourt>(), knownProfiledPosts: [] };
 /** the referential as the finder serves it: a removed court stays known but no longer targetable */
 const KNOWN_COURTS = new Map<string, KnownCourt>([
   ['CA  AGEN', { targetable: true, type: 'COURT_OF_APPEAL' }],
@@ -107,7 +109,7 @@ describe('CallForApplications', () => {
     it('creates the call with its comment without the surrounding spaces', () => {
       const createdOn = new DateOnly(2026, 11, 23);
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         authorId: 'author',
         comment: '  Postes de présidents  ',
@@ -124,7 +126,7 @@ describe('CallForApplications', () => {
 
     it('creates the call without a comment left with spaces only', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         authorId: 'author',
         comment: '   ',
@@ -137,7 +139,7 @@ describe('CallForApplications', () => {
     it('refuses a deadline before the publication', () => {
       expect(() =>
         CallForApplications.create({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           authorId: 'author',
           createdOn: new DateOnly(2026, 11, 23),
@@ -149,7 +151,7 @@ describe('CallForApplications', () => {
 
     it('accepts a deadline on the day of the publication', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 23),
@@ -166,7 +168,7 @@ describe('CallForApplications', () => {
       const call = saved();
       const changed = { ...metadata, comment: 'Postes vacants', deadline: new DateOnly(2027, 1, 15) };
 
-      call.update({ ...NO_KNOWN_COURT, ...changed, actor: AGENT, today: TODAY });
+      call.update({ ...NOTHING_KNOWN, ...changed, actor: AGENT, today: TODAY });
 
       expect(call.messages).toEqual([
         new CallForApplicationsUpdated(
@@ -184,6 +186,7 @@ describe('CallForApplications', () => {
           changed,
           { added: [], removed: [] },
           [],
+          [],
           false,
         ),
       ]);
@@ -200,7 +203,7 @@ describe('CallForApplications', () => {
         status: 'UNPUBLISHED',
       });
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, comment: 'Postes créés', today: TODAY });
+      call.update({ ...NOTHING_KNOWN, ...metadata, actor: AGENT, comment: 'Postes créés', today: TODAY });
 
       expect(call.messages).toMatchObject([
         {
@@ -215,7 +218,7 @@ describe('CallForApplications', () => {
     it('leaves no trace when nothing changed', () => {
       const call = saved();
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: AGENT, today: TODAY });
+      call.update({ ...NOTHING_KNOWN, ...metadata, actor: AGENT, today: TODAY });
 
       expect(call.messages).toEqual([]);
     });
@@ -223,7 +226,7 @@ describe('CallForApplications', () => {
     it('refuses a deadline before the publication', () => {
       expect(() =>
         saved().update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: AGENT,
           deadline: new DateOnly(2026, 11, 30),
@@ -236,7 +239,7 @@ describe('CallForApplications', () => {
     it('refuses an agent once the call is published', () => {
       expect(() =>
         saved('PUBLISHED').update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: AGENT,
           comment: 'Corrigé',
@@ -257,7 +260,7 @@ describe('CallForApplications', () => {
 
       expect(() =>
         online.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: ADMIN,
           publishedOn: new DateOnly(2026, 11, 24),
@@ -279,7 +282,7 @@ describe('CallForApplications', () => {
 
       expect(() =>
         online.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: ADMIN,
           deadline: new DateOnly(2027, 1, 15),
@@ -300,7 +303,7 @@ describe('CallForApplications', () => {
       });
 
       expect(() =>
-        online.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, publishedOn: TODAY, today: TODAY }),
+        online.update({ ...NOTHING_KNOWN, ...metadata, actor: ADMIN, publishedOn: TODAY, today: TODAY }),
       ).toThrow(DocumentDatesRequired);
     });
 
@@ -317,7 +320,7 @@ describe('CallForApplications', () => {
 
       expect(() =>
         call.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: AGENT,
           deadline: new DateOnly(2027, 1, 20),
@@ -330,7 +333,7 @@ describe('CallForApplications', () => {
     it('lets an administrator change a published call', () => {
       const call = saved('PUBLISHED');
 
-      call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
+      call.update({ ...NOTHING_KNOWN, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
 
       expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
     });
@@ -344,7 +347,7 @@ describe('CallForApplications', () => {
       ] as const)('stays even for an administrator on %s', (_state, status, hasApplications) => {
         expect(() =>
           saved(status, hasApplications).update({
-            ...NO_KNOWN_COURT,
+            ...NOTHING_KNOWN,
             ...metadata,
             ...toCourOfCassation,
             actor: ADMIN,
@@ -356,7 +359,7 @@ describe('CallForApplications', () => {
       it('changes while the call is neither published nor received an application', () => {
         const call = saved();
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...toCourOfCassation, actor: AGENT, today: TODAY });
+        call.update({ ...NOTHING_KNOWN, ...metadata, ...toCourOfCassation, actor: AGENT, today: TODAY });
 
         expect(call.messages).toMatchObject([
           {
@@ -371,7 +374,7 @@ describe('CallForApplications', () => {
       it('lets an administrator change another field of a published call that received an application sending its type back', () => {
         const call = saved('PUBLISHED', true);
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
+        call.update({ ...NOTHING_KNOWN, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
 
         expect(call.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'COMMENT' }] }]);
       });
@@ -379,7 +382,7 @@ describe('CallForApplications', () => {
       it('tells an agent the call is published rather than that its type stays', () => {
         expect(() =>
           saved('PUBLISHED').update({
-            ...NO_KNOWN_COURT,
+            ...NOTHING_KNOWN,
             ...metadata,
             ...toCourOfCassation,
             actor: AGENT,
@@ -427,7 +430,7 @@ describe('CallForApplications', () => {
           status,
         });
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor, today: TODAY });
+        call.update({ ...NOTHING_KNOWN, ...metadata, ...dates, ...changed, actor, today: TODAY });
 
         expect(call.messages).toMatchObject([{ documentBackToDraft }]);
       },
@@ -450,7 +453,7 @@ describe('CallForApplications', () => {
 
         expect(() =>
           call.update({
-            ...NO_KNOWN_COURT,
+            ...NOTHING_KNOWN,
             ...metadata,
             ...dates,
             actor: AGENT,
@@ -464,7 +467,7 @@ describe('CallForApplications', () => {
         const call = signed('UNPUBLISHED');
 
         call.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           ...dates,
           actor: AGENT,
@@ -496,7 +499,7 @@ describe('CallForApplications', () => {
         ({ changed, signedAgain }) => {
           const call = published();
 
-          call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: ADMIN, today: TODAY });
+          call.update({ ...NOTHING_KNOWN, ...metadata, ...dates, ...changed, actor: ADMIN, today: TODAY });
 
           expect(call.messages).toMatchObject([
             { documentBackToDraft: signedAgain, signedVersionOutdated: signedAgain },
@@ -515,7 +518,7 @@ describe('CallForApplications', () => {
         });
 
         call.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           ...dates,
           actor: ADMIN,
@@ -544,7 +547,7 @@ describe('CallForApplications', () => {
           status: 'UNPUBLISHED',
         });
 
-        call.update({ ...NO_KNOWN_COURT, ...metadata, ...dates, ...changed, actor: AGENT, today: TODAY });
+        call.update({ ...NOTHING_KNOWN, ...metadata, ...dates, ...changed, actor: AGENT, today: TODAY });
 
         expect(call.messages).toMatchObject([{ editedText }]);
       },
@@ -562,7 +565,7 @@ describe('CallForApplications', () => {
       });
 
       call.update({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         ...dates,
         actor: AGENT,
@@ -596,7 +599,7 @@ describe('CallForApplications', () => {
 
       expect(() =>
         call.update({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           actor: AGENT,
           publishedOn: new DateOnly(2026, 12, 7),
@@ -793,7 +796,7 @@ describe('CallForApplications', () => {
         targetPositions,
       });
     const updating = (targetPositions: readonly RequestedTargetPosition[]) => ({
-      ...NO_KNOWN_COURT,
+      ...NOTHING_KNOWN,
       ...ccass,
       actor: AGENT,
       targetPositions,
@@ -801,14 +804,14 @@ describe('CallForApplications', () => {
     });
 
     it('refuses a call that targets no post', () => {
-      expect(() => CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions: [] })).toThrow(
+      expect(() => CallForApplications.create({ ...NOTHING_KNOWN, ...ccass, targetPositions: [] })).toThrow(
         MissingTargetPosition,
       );
     });
 
     it('sorts the posts by the hierarchy then the chambers with the post not profiled before the profiled ones', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...ccass,
         targetPositions: [
           post('COUNSELLOR', { profiled: true }),
@@ -845,7 +848,7 @@ describe('CallForApplications', () => {
       ],
       ['a post not profiled', [post('COUNSELLOR'), post('COUNSELLOR', { id: 'other' })]],
     ])('refuses %s twice', (_, targetPositions) => {
-      expect(() => CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions })).toThrow(
+      expect(() => CallForApplications.create({ ...NOTHING_KNOWN, ...ccass, targetPositions })).toThrow(
         TargetPositionRepeated,
       );
     });
@@ -853,7 +856,7 @@ describe('CallForApplications', () => {
     it('refuses two profiled posts of a position with the same precision whatever its case and its spaces', () => {
       expect(() =>
         CallForApplications.create({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...ccass,
           targetPositions: [
             post('AUDITOR_FIRST_GRADE', { precision: 'Affecté au SDER', profiled: true }),
@@ -876,14 +879,37 @@ describe('CallForApplications', () => {
         ],
       ],
     ])('accepts %s', (_, targetPositions) => {
+      expect(() => CallForApplications.create({ ...NOTHING_KNOWN, ...ccass, targetPositions })).not.toThrow();
+    });
+
+    it('refuses a profiled post named by two lines', () => {
       expect(() =>
-        CallForApplications.create({ ...NO_KNOWN_COURT, ...ccass, targetPositions }),
-      ).not.toThrow();
+        CallForApplications.create({
+          ...NOTHING_KNOWN,
+          ...ccass,
+          targetPositions: [
+            post('COUNSELLOR', { precision: 'SRI', profiled: true, profiledPostId: 'sri' }),
+            post('COUNSELLOR', { id: 'other', precision: 'SCD', profiled: true, profiledPostId: 'sri' }),
+          ],
+        }),
+      ).toThrow(ProfiledPostRepeated);
+    });
+
+    it('forgets the profiled post of a line no longer profiled', () => {
+      const call = CallForApplications.create({
+        ...NOTHING_KNOWN,
+        ...ccass,
+        targetPositions: [post('COUNSELLOR', { profiledPostId: 'sri' })],
+      });
+
+      expect(call.messages).toMatchObject([
+        { metadata: { targetPositions: [{ profiled: false, profiledPostId: null }] } },
+      ]);
     });
 
     it('targets several profiled posts of a position beside its post not profiled', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...ccass,
         targetPositions: [
           post('COUNSELLOR'),
@@ -908,7 +934,7 @@ describe('CallForApplications', () => {
     it('refuses a chamber president without a chamber', () => {
       expect(() =>
         CallForApplications.create({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...ccass,
           targetPositions: [post('CHAMBER_PRESIDENT')],
         }),
@@ -917,7 +943,7 @@ describe('CallForApplications', () => {
 
     it('drops the chamber of another position and the precision of a post not profiled', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...ccass,
         targetPositions: [post('COUNSELLOR', { chamber: 'SOCIAL', precision: 'SRI' })],
       });
@@ -1050,7 +1076,7 @@ describe('CallForApplications', () => {
 
       it('keeps its precision without the surrounding spaces', () => {
         const call = CallForApplications.create({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...ccass,
           targetPositions: [
             post('REFERENDARY_COUNSELLOR', { precision: '  ', profiled: true }),
@@ -1076,7 +1102,7 @@ describe('CallForApplications', () => {
           post('COUNSELLOR', { precision: SRI, profiled: true }),
           post('REFERENDARY_COUNSELLOR'),
         ];
-        const printed = (isEdited = false) =>
+        const printed = (isEdited = false, targetPositions = SAVED) =>
           CallForApplications.from({
             ...ccass,
             ...dates,
@@ -1084,7 +1110,7 @@ describe('CallForApplications', () => {
             hasApplications: false,
             id: 'call',
             status: 'UNPUBLISHED',
-            targetPositions: SAVED,
+            targetPositions,
           });
         const profiling = (counsellor: string | null, referendary: string | null) => ({
           ...updating([
@@ -1117,12 +1143,54 @@ describe('CallForApplications', () => {
 
           expect(call.messages).toMatchObject([{ editedText: 'OUTDATED' }]);
         });
+
+        it('notes a line that picks another profiled post with the same precision but keeps the document', () => {
+          const call = printed(true);
+
+          call.update({ ...updating([{ ...SAVED[0]!, profiledPostId: 'sri' }, SAVED[1]!]), ...dates });
+
+          expect(call.messages).toMatchObject([
+            {
+              documentBackToDraft: false,
+              editedText: 'KEPT',
+              fields: [{ change: 'CHANGED', field: 'PROFILED_POST' }],
+              profiledPosts: [{ id: SAVED[0]!.id, profiledPostId: 'sri' }],
+            },
+          ]);
+        });
+
+        it('changes nothing for a line that leaves its profiled post for a new one its precision names again', () => {
+          const linked = [{ ...SAVED[0]!, profiledPostId: 'sri' }, SAVED[1]!];
+          const call = printed(false, linked);
+
+          call.update({
+            ...updating([{ ...linked[0]!, profiledPostId: null }, SAVED[1]!]),
+            ...dates,
+            knownProfiledPosts: [{ id: 'sri', position: 'COUNSELLOR', precision: SRI }],
+          });
+
+          expect(call.messages).toEqual([]);
+        });
+
+        it('notes a line that leaves its profiled post for a new one no known post precision names', () => {
+          const linked = [{ ...SAVED[0]!, profiledPostId: 'sri' }, SAVED[1]!];
+          const call = printed(false, linked);
+
+          call.update({ ...updating([{ ...linked[0]!, profiledPostId: null }, SAVED[1]!]), ...dates });
+
+          expect(call.messages).toMatchObject([
+            {
+              fields: [{ change: 'CHANGED', field: 'PROFILED_POST' }],
+              profiledPosts: [{ profiledPostId: null }],
+            },
+          ]);
+        });
       });
 
       it('refuses to profile a position other than an auditor or a counsellor', () => {
         expect(() =>
           CallForApplications.create({
-            ...NO_KNOWN_COURT,
+            ...NOTHING_KNOWN,
             ...ccass,
             targetPositions: [post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL', profiled: true })],
           }),
@@ -1211,6 +1279,19 @@ describe('CallForApplications', () => {
           { precisions: [{ change: 'CHANGED', line: { id: 'counsellor-1' } }] },
         ]);
       });
+
+      it('keeps the profiled post of a line a page sends without it', () => {
+        const { profiledPostId: _, ...sent } = post('COUNSELLOR', { precision: SRI, profiled: true });
+        const call = savedWith([
+          post('COUNSELLOR', { precision: SRI, profiled: true, profiledPostId: 'sri' }),
+        ]);
+
+        call.update(updating([{ ...sent, adaptsGuidelines: true }]));
+
+        expect(call.messages).toMatchObject([
+          { metadata: { targetPositions: [{ profiledPostId: 'sri' }] }, profiledPosts: [] },
+        ]);
+      });
     });
   });
 
@@ -1220,6 +1301,7 @@ describe('CallForApplications', () => {
       authorId: 'author',
       createdOn: new DateOnly(2026, 11, 26),
       knownCourts: KNOWN_COURTS,
+      knownProfiledPosts: [],
       targetCourtTypes: [],
       type: 'SPECIFIC',
     } as const;
@@ -1383,6 +1465,7 @@ describe('CallForApplications', () => {
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
         knownCourts: KNOWN_COURTS,
+        knownProfiledPosts: [],
         targetCourts: ['CA  AGEN'],
         guidelinesAdaptations: ['CA  AGEN'],
         targetPositions: [post('COUNSELLOR')],
@@ -1396,7 +1479,7 @@ describe('CallForApplications', () => {
     it('refuses a call that targets no type of court', () => {
       expect(() =>
         CallForApplications.create({
-          ...NO_KNOWN_COURT,
+          ...NOTHING_KNOWN,
           ...metadata,
           authorId: 'author',
           createdOn: new DateOnly(2026, 11, 25),
@@ -1407,7 +1490,7 @@ describe('CallForApplications', () => {
 
     it('keeps each type of court once in the order of the form', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
@@ -1421,7 +1504,7 @@ describe('CallForApplications', () => {
 
     it('keeps no type of court once it becomes another type of call', () => {
       const call = CallForApplications.create({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
@@ -1444,7 +1527,7 @@ describe('CallForApplications', () => {
       });
 
       call.update({
-        ...NO_KNOWN_COURT,
+        ...NOTHING_KNOWN,
         ...metadata,
         ...dates,
         actor: AGENT,
@@ -1467,6 +1550,7 @@ describe('the changes of a list of courts', () => {
   const specific = {
     ...metadata,
     knownCourts: KNOWN_COURTS,
+    knownProfiledPosts: [],
     targetCourtTypes: [],
     type: 'SPECIFIC',
   } as const;

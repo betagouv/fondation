@@ -33,6 +33,7 @@ import {
 } from '../domain/call-for-applications-recipients';
 
 import { changedPositionOf } from './call-for-applications.repository';
+import { ProfiledPosts } from './profiled-posts';
 import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
 
 @Injectable()
@@ -41,6 +42,7 @@ export class CallForApplicationsDocumentRepository {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly files: Files,
+    private readonly profiledPosts: ProfiledPosts,
   ) {}
 
   /** the session does not carry the duty that tells the SG and the SGA apart */
@@ -83,6 +85,7 @@ export class CallForApplicationsDocumentRepository {
             position: true,
             precision: true,
             profiled: true,
+            profiledPostId: true,
           },
         },
         type: true,
@@ -237,8 +240,10 @@ export class CallForApplicationsDocumentRepository {
           message.id,
           changed.map(({ id }) => id),
           changed.map(({ precision }) => precision),
+          this.clock.now(),
         ),
       );
+    await this.profiledPosts.link(message, message.metadata.targetPositions);
   }
 
   private async journal(

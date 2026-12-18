@@ -1,6 +1,13 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { courtOfCassationPoolsOf, hasPool, pooled, positionPoolLabelOf } from './pool';
+import {
+  courtOfCassationPoolsOf,
+  hasPool,
+  pooled,
+  positionPoolLabelOf,
+  profiledPostPoolLabelOf,
+  profiledPostsPooled,
+} from './pool';
 
 const TODAY = new DateOnly(2026, 12, 15);
 
@@ -12,6 +19,7 @@ function applicationOf(
     id,
     magistratNominatedOn: props.magistratNominatedOn ?? null,
     positionProfiled: null,
+    profiledPostId: null,
     status: props.status ?? 'SUBMITTED',
     submittedAt: new Date('2026-12-01T09:00:00Z'),
   };
@@ -51,6 +59,28 @@ describe('pooled', () => {
   });
 });
 
+describe('profiledPostsPooled', () => {
+  it('groups by profiled post the applications still in the running', () => {
+    const sri = { ...applicationOf('sri'), positionProfiled: true, profiledPostId: 'sri' };
+    const withdrawn = {
+      ...applicationOf('withdrawn', { status: 'WITHDRAWN' }),
+      positionProfiled: true,
+      profiledPostId: 'sri',
+    };
+    const notProfiled = { ...applicationOf('not-profiled'), positionProfiled: false };
+
+    expect(profiledPostsPooled([sri, withdrawn, notProfiled], TODAY)).toEqual(new Map([['sri', [sri]]]));
+  });
+});
+
+describe('profiledPostPoolLabelOf', () => {
+  it('names the pool of a profiled post after its position and its precision', () => {
+    expect(profiledPostPoolLabelOf({ id: 'sri', position: 'COUNSELLOR', precision: 'chef du SRI' })).toBe(
+      'Conseiller (profilé) de la Cour de cassation – chef du SRI',
+    );
+  });
+});
+
 describe('positionPoolLabelOf', () => {
   it('names the pool of a position after the holders of its tab', () => {
     expect([
@@ -84,12 +114,15 @@ describe('hasPool', () => {
 
 describe('courtOfCassationPoolsOf', () => {
   it('counts the applications of each chamber in their order and of each other position', () => {
-    const pools = courtOfCassationPoolsOf([
-      { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
-      { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
-      { chamber: 'FIRST_CIVIL', position: 'CHAMBER_PRESIDENT' },
-      { chamber: null, position: 'COUNSELLOR' },
-    ]);
+    const pools = courtOfCassationPoolsOf(
+      [
+        { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
+        { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
+        { chamber: 'FIRST_CIVIL', position: 'CHAMBER_PRESIDENT' },
+        { chamber: null, position: 'COUNSELLOR' },
+      ],
+      [],
+    );
 
     expect(
       pools.get('CHAMBER_PRESIDENT')?.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount]),
@@ -102,8 +135,25 @@ describe('courtOfCassationPoolsOf', () => {
       ['CRIMINAL', 0],
     ]);
     expect([pools.get('COUNSELLOR'), pools.get('FIRST_PRESIDENT')]).toEqual([
-      [{ applicationCount: 1, chamber: null }],
-      [{ applicationCount: 0, chamber: null }],
+      [{ applicationCount: 1, chamber: null, profiledPost: null }],
+      [{ applicationCount: 0, chamber: null, profiledPost: null }],
+    ]);
+  });
+
+  it('adds after the pool of a position those of its profiled posts with applications', () => {
+    const post = (id: string) => ({ id, position: 'COUNSELLOR' as const, precision: `chef du ${id}` });
+
+    const pools = courtOfCassationPoolsOf(
+      [],
+      [
+        { applicationCount: 2, post: post('SRI') },
+        { applicationCount: 0, post: post('SDER') },
+      ],
+    );
+
+    expect(pools.get('COUNSELLOR')).toEqual([
+      { applicationCount: 0, chamber: null, profiledPost: null },
+      { applicationCount: 2, chamber: null, profiledPost: { id: 'SRI', precision: 'chef du SRI' } },
     ]);
   });
 });

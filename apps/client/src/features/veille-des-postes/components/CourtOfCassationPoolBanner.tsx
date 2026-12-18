@@ -1,15 +1,21 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import type { CourtOfCassationChamber, CourtOfCassationPool } from '@queries/veille-des-postes.queries';
 
-/** the applications in progress for the position of the current tab whatever their call: by chamber for its presidents */
+/**
+ * the applications in progress for the position of the current tab whatever their call: by chamber for its presidents
+ * then by profiled post: their pools stay apart from the pool of the position
+ */
 export function CourtOfCassationPoolBanner(props: {
   poolPathOf: (chamber: CourtOfCassationChamber | null) => string;
   pools: CourtOfCassationPool[];
+  profiledPostPoolPathOf: (profiledPostId: string) => string;
 }) {
-  const applicationCount = props.pools.reduce((total, pool) => total + pool.applicationCount, 0);
+  const { formatMessage } = useIntl();
+  const own = props.pools.filter(({ profiledPost }) => !profiledPost);
+  const applicationCount = own.reduce((total, pool) => total + pool.applicationCount, 0);
   const count = (
     <span className="font-bold">
       <FormattedMessage
@@ -18,8 +24,11 @@ export function CourtOfCassationPoolBanner(props: {
       />
     </span>
   );
-  const chambers = props.pools.flatMap(({ applicationCount, chamber }) =>
+  const chambers = own.flatMap(({ applicationCount, chamber }) =>
     chamber && applicationCount > 0 ? [{ applicationCount, chamber }] : [],
+  );
+  const profiledPosts = props.pools.flatMap(({ applicationCount, profiledPost }) =>
+    profiledPost ? [{ applicationCount, profiledPost }] : [],
   );
 
   return (
@@ -66,6 +75,45 @@ export function CourtOfCassationPoolBanner(props: {
             ))}
           </ul>
         </>
+      )}
+      {profiledPosts.length > 0 && (
+        <div className="flex basis-full flex-wrap items-center gap-x-4 gap-y-1">
+          <p className="fr-text--sm fr-mb-0">
+            <FormattedMessage defaultMessage="Postes profilés" />
+          </p>
+          <ul className="fr-m-0 fr-p-0 flex min-w-0 list-none flex-wrap gap-x-4 gap-y-1">
+            {profiledPosts.map(({ applicationCount, profiledPost }) => (
+              <li className="fr-p-0 min-w-0" key={profiledPost.id}>
+                <Link
+                  className="fr-link fr-link--sm fr-icon-arrow-right-line fr-link--icon-right max-w-full"
+                  state={FROM_PARENT}
+                  // the whole wording of the link: its precision may be cut
+                  title={formatMessage(
+                    {
+                      defaultMessage:
+                        '{precision} ({count, plural, one {# candidature} other {# candidatures}})',
+                    },
+                    { count: applicationCount, precision: profiledPost.precision },
+                  )}
+                  to={props.profiledPostPoolPathOf(profiledPost.id)}
+                >
+                  <FormattedMessage
+                    defaultMessage="<clamped>{precision}</clamped> ({count}<sr>{count, plural, one { candidature} other { candidatures}}</sr>)"
+                    values={{
+                      // a precision describes duties over a few lines: the link keeps one
+                      clamped: (chunks) => (
+                        <span className="inline-block max-w-96 truncate align-bottom">{chunks}</span>
+                      ),
+                      count: applicationCount,
+                      precision: profiledPost.precision,
+                      sr: (chunks) => <span className="fr-sr-only">{chunks}</span>,
+                    }}
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

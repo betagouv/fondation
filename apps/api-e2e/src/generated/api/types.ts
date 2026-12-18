@@ -2983,6 +2983,10 @@ export type ListedCourtOfCassationHoldersDto = {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
             } | null;
+            profiledPost: {
+                id: string;
+                precision: string;
+            } | null;
         }>;
     }>;
 };
@@ -3365,6 +3369,7 @@ export type CreateCallForApplicationsDto = {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
         profiled: boolean;
+        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -3408,6 +3413,10 @@ export type FoundCallForApplicationsFormDto = {
             label: string;
         };
         profiled: boolean;
+        profiledPosts: Array<{
+            id: string;
+            precision: string;
+        }>;
         repeatable: boolean;
     }>;
     types: Array<{
@@ -3528,6 +3537,7 @@ export type ListedCallsForApplicationsDto = {
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
+            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3664,6 +3674,7 @@ export type FoundCallForApplicationsDto = {
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
+            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3900,6 +3911,7 @@ export type UpdateCallForApplicationsDto = {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         precision?: string | null;
         profiled: boolean;
+        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -7829,6 +7841,7 @@ export type ListCourtOfCassationPoolApplicationsData = {
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        profiledPostId?: string;
         /**
          * 'true' sorts from the highest value
          */

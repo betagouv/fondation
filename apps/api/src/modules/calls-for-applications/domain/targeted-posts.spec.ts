@@ -22,6 +22,7 @@ const COUNSELLOR = {
   position: 'COUNSELLOR',
   precision: null,
   profiled: false,
+  profiledPostId: null,
 } as const;
 const SOCIAL_CHAMBER_PRESIDENT = {
   ...COUNSELLOR,

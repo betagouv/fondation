@@ -33,7 +33,12 @@ import {
 import { type CallForApplicationsAttachmentType, signsDocument } from './call-for-applications-attachments';
 import { periodOf } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
-import type { TargetPosition } from './target-position';
+import {
+  type KnownProfiledPost,
+  type KnownProfiledPosts,
+  type TargetPosition,
+  withKnownProfiledPosts,
+} from './target-position';
 
 export const CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'] as const;
 export type CallForApplicationsDocumentStatus = (typeof CALL_FOR_APPLICATIONS_DOCUMENT_STATUSES)[number];
@@ -308,8 +313,12 @@ function validated(
   return { date: metadata.date, deadline, publishedOn, signatory };
 }
 
-/** a precision typed replaces the one of the profiled post */
-function precisionsOf(call: Call, typed: readonly PositionPrecision[]): TargetPosition[] {
+/** a precision typed replaces the one of the profiled post and names the known post it names */
+function precisionsOf(
+  call: Call,
+  typed: readonly PositionPrecision[],
+  knownProfiledPosts: readonly KnownProfiledPost[],
+): TargetPosition[] {
   const lines = call.targetPositions.map((line) => {
     if (!line.profiled) return line;
     const value = (typed.find(({ id }) => id === line.id) ?? line).precision?.trim();
@@ -317,7 +326,7 @@ function precisionsOf(call: Call, typed: readonly PositionPrecision[]): TargetPo
     return { ...line, precision: value };
   });
   ensureDistinctPrecisions(lines);
-  return lines;
+  return withKnownProfiledPosts(lines, knownProfiledPosts);
 }
 
 const NO_TYPE = { typeAfter: null, typeBefore: null };
@@ -430,14 +439,14 @@ export class CallForApplicationsDocument {
   }
 
   /** the dates and the precisions of the call are confirmed at once */
-  generate(command: Metadata & { actor: DocumentActor; today: DateOnly }): void {
+  generate(command: Metadata & KnownProfiledPosts & { actor: DocumentActor; today: DateOnly }): void {
     if (this.document) throw new DocumentAlreadyGenerated();
     if (this.call.status === 'PUBLISHED') throw new PublishedCallLocked();
     if (this.call.signed) throw new CallAlreadySigned();
     const metadata = {
       ...validated(command, this.call.type),
       recipients: this.proposedRecipients,
-      targetPositions: precisionsOf(this.call, command.precisions),
+      targetPositions: precisionsOf(this.call, command.precisions, command.knownProfiledPosts),
     };
     // the deadline confirmed rather than the one saved
     if (!canGenerateDocument({ ...this.call, deadline: metadata.deadline }, this.document, command.today))
@@ -456,12 +465,12 @@ export class CallForApplicationsDocument {
   }
 
   /** a change of what the document prints replaces a rewritten text with a generated one as on a notice */
-  update(command: Metadata & { actor: DocumentActor; today: DateOnly }): void {
+  update(command: Metadata & KnownProfiledPosts & { actor: DocumentActor; today: DateOnly }): void {
     const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.call.type),
       recipients: document.recipients,
-      targetPositions: precisionsOf(this.call, command.precisions),
+      targetPositions: precisionsOf(this.call, command.precisions, command.knownProfiledPosts),
     };
     ensureStaysOnline(this.call, metadata.publishedOn, command.today);
     const signatoryChanged = signatoryOf(this.call.type, document.signatory) !== metadata.signatory;

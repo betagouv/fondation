@@ -22,10 +22,47 @@ export type TargetPosition = {
   /** the duties of a profiled post: its document requires them */
   precision: string | null;
   profiled: boolean;
+  /** the profiled post the line names from one call to the next: null for a line not profiled or without precision yet */
+  profiledPostId: string | null;
 };
 
+/** two precisions of a position with the same key cannot tell two profiled posts apart: the case does not count */
+export function precisionKeyOf(precision: string): string {
+  return precision.toLocaleLowerCase('fr');
+}
+
+/** the profiled posts a line may name again from the oldest: a call or an application still names them */
+export type KnownProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+export type KnownProfiledPosts = { knownProfiledPosts: readonly KnownProfiledPost[] };
+
+/**
+ * a profiled line without post names the known post of its position its precision names whatever its case: the oldest
+ * of two and never one another line of the call names since a call names a profiled post once
+ */
+export function withKnownProfiledPosts<Line extends TargetPosition>(
+  lines: readonly Line[],
+  known: readonly KnownProfiledPost[],
+): Line[] {
+  const named = new Set(lines.flatMap(({ profiledPostId }) => (profiledPostId ? [profiledPostId] : [])));
+  return lines.map((line) => {
+    if (!line.profiled || line.profiledPostId || !line.precision) return line;
+    const key = precisionKeyOf(line.precision);
+    const post = known.find(
+      ({ id, position, precision }) =>
+        position === line.position && precisionKeyOf(precision) === key && !named.has(id),
+    );
+    if (!post) return line;
+    named.add(post.id);
+    return { ...line, profiledPostId: post.id };
+  });
+}
+
 /** a line as the form sends it: a new one has no id yet */
-export type RequestedTargetPosition = Omit<TargetPosition, 'id'> & { id: string | null };
+export type RequestedTargetPosition = Omit<TargetPosition, 'id' | 'profiledPostId'> & {
+  id: string | null;
+  /** absent keeps the post of the line: a page loaded before the list of the profiled posts does not send it */
+  profiledPostId?: string | null;
+};
 
 type Post = Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>;
 

@@ -42,6 +42,16 @@ export function courtOfCassationPoolPath(
       });
 }
 
+export function courtOfCassationProfiledPostPoolPath(
+  position: CourtOfCassationPosition,
+  profiledPostId: string,
+): string {
+  return generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
+    position: SLUGS[position],
+    profiledPostId,
+  });
+}
+
 export function courtOfCassationChamberOf(slug: string | undefined): CourtOfCassationChamber | undefined {
   return (Object.keys(CHAMBER_SLUGS) as CourtOfCassationChamber[]).find(
     (chamber) => CHAMBER_SLUGS[chamber] === slug,

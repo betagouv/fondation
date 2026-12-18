@@ -1,4 +1,4 @@
-import { targetPost, test } from '../fixtures.ts';
+import { targetPost, test, uniquePrecision } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -103,11 +103,12 @@ publicTest.describe('public calls for applications routes', () => {
   publicTest(
     'should list a call of the Cour de cassation with each post it targets, its chamber, its precision and its adaptation',
     async ({ expect, listPublished, postsOf, publishedCall }) => {
+      const precision = uniquePrecision('chargé de mission');
       const id = await publishedCall({
         deadline: '2100-01-15',
         publishedOn: '2020-01-06',
         targetPositions: [
-          targetPost('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+          targetPost('COUNSELLOR', { adaptsGuidelines: true, precision, profiled: true }),
           targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
         ],
         type: 'CCASS',
@@ -134,7 +135,7 @@ publicTest.describe('public calls for applications routes', () => {
             id: posts.get('Conseiller (profilé)')!.id,
             label: 'Conseiller (profilé)',
             position: { id: 'COUNSELLOR', label: 'Conseiller' },
-            precision: 'chargé de mission',
+            precision,
           },
         ],
       });

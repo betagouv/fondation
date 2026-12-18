@@ -28,12 +28,14 @@ import {
   targetCourtTypeSchema,
   targetPositionSchema,
 } from '../call-for-applications.dto';
+import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
 export class FindCallForApplicationsFormQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly profiledPosts: ProfiledPosts,
   ) {}
 
   async handle(): Promise<FoundCallForApplicationsFormDto> {
@@ -47,6 +49,7 @@ export class FindCallForApplicationsFormQuery {
       } satisfies Prisma.JurisdictionSelect,
       where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
     });
+    const profiledPosts = await this.profiledPosts.offered();
     const now = this.clock.now();
     const targetable = sortedCourts(courts.filter((court) => isOpenCourtHeadedByCsm(court, now))).map(
       targetCourtOf,
@@ -62,7 +65,14 @@ export class FindCallForApplicationsFormQuery {
         type: targetCourtTypeOptionOf(type),
         typeInSentence: targetCourtTypeInSentenceOf(type),
       })),
-      targetPositions: targetPostOptions(),
+      targetPositions: targetPostOptions().map((option) => ({
+        ...option,
+        profiledPosts: option.profiled
+          ? profiledPosts
+              .filter(({ position }) => position === option.position.id)
+              .map(({ id, precision }) => ({ id, precision }))
+          : [],
+      })),
       types: CALL_FOR_APPLICATIONS_TYPES.map(callForApplicationsTypeOptionOf),
     };
   }
@@ -91,6 +101,8 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
         label: z.string(),
         position: targetPositionSchema,
         profiled: z.boolean(),
+        /** the profiled posts of the position a line may pick again: those a call or an application still names from the oldest */
+        profiledPosts: z.array(z.object({ id: z.uuid(), precision: z.string() })),
         /** a call may target the post several times with a precision each: only a profiled post */
         repeatable: z.boolean(),
       }),

@@ -97,6 +97,7 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
       chamber: line.chamber ?? null,
       id: line.id ?? null,
       precision: line.precision ?? null,
+      profiledPostId: line.profiledPostId,
     })),
     type: body.type,
   };

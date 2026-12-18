@@ -65,6 +65,7 @@ export const targetPostSchema = z.object({
   /** "Précision du poste profilé de conseiller" (null for a post not profiled) */
   precisionLabel: z.string().nullable(),
   profiled: z.boolean(),
+  profiledPostId: z.uuid().nullable(),
   /** "Président de la chambre sociale" or "Conseiller": the label without the profiling that a badge tells */
   title: z.string(),
 });
@@ -183,6 +184,8 @@ const callForApplicationsForm = z.object({
         /** the duties of a profiled post */
         precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
         profiled: z.boolean(),
+        /** a profiled post of the position another call targeted or null to add it with its precision: absent keeps the post of the line */
+        profiledPostId: z.uuid().nullish(),
       }),
     )
     .max(TARGET_POSTS_MAX)

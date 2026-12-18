@@ -15,10 +15,14 @@ import { generalCallHeadOfCourtTitlesOf, headOfCourtTitlesOf } from './call-for-
 import {
   headsChamber,
   isProfilable,
+  type KnownProfiledPost,
+  type KnownProfiledPosts,
+  precisionKeyOf,
   type RequestedTargetPosition,
   sortedTargetPositions,
   type TargetPosition,
   targetPositionLabelOf,
+  withKnownProfiledPosts,
 } from './target-position';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
@@ -273,6 +277,7 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'TARGET_POSITIONS',
   'PROFILED_POSITIONS',
   'POSITION_PRECISION',
+  'PROFILED_POST',
   'COMMENT',
   'DOCUMENT_DATE',
   'DOCUMENT_RECIPIENTS',
@@ -375,6 +380,9 @@ export class DeadlineBeforePublication extends Error {}
 export class DocumentDatesRequired extends Error {}
 /** two profiled posts of a position carry the same precision */
 export class PrecisionRepeated extends Error {}
+export class ProfiledPostRepeated extends Error {}
+/** a profiled post that does not exist or belongs to another position */
+export class UnknownProfiledPost extends Error {}
 /** the document of a call prints the precision of each profiled position */
 export class PrecisionRequired extends Error {}
 export class MissingTargetCourt extends Error {}
@@ -563,9 +571,10 @@ function uniqueCourts(courts: readonly string[]): string[] {
 function targetPositionsOf(
   requested: readonly RequestedTargetPosition[],
   previous: readonly TargetPosition[],
+  knownProfiledPosts: readonly KnownProfiledPost[],
 ): TargetPosition[] {
   const ids = new Set<string>();
-  const lines = requested.map(({ id, ...line }) => {
+  const picked = requested.map(({ id, ...line }) => {
     const chamber = headsChamber(line.position) ? line.chamber : null;
     const same = previous.find(
       (before) =>
@@ -576,8 +585,21 @@ function targetPositionsOf(
     );
     const kept = same && !ids.has(same.id) ? same.id : makeId();
     ids.add(kept);
-    return { ...line, chamber, id: kept, precision: line.profiled ? line.precision?.trim() || null : null };
+    const profiledPostId =
+      line.profiledPostId === undefined
+        ? same?.id === kept
+          ? same.profiledPostId
+          : null
+        : line.profiledPostId;
+    return {
+      ...line,
+      chamber,
+      id: kept,
+      precision: line.profiled ? line.precision?.trim() || null : null,
+      profiledPostId: line.profiled ? profiledPostId : null,
+    };
   });
+  const lines = withKnownProfiledPosts(picked, knownProfiledPosts);
   if (lines.length === 0) throw new MissingTargetPosition();
   if (lines.some(({ position, profiled }) => profiled && !isProfilable(position)))
     throw new UnprofilablePosition();
@@ -587,6 +609,8 @@ function targetPositionsOf(
     .map(({ chamber, position }) => `${position} ${chamber}`);
   if (new Set(posts).size < posts.length) throw new TargetPositionRepeated();
   ensureDistinctPrecisions(lines);
+  const profiledPosts = lines.flatMap(({ profiledPostId }) => (profiledPostId ? [profiledPostId] : []));
+  if (new Set(profiledPosts).size < profiledPosts.length) throw new ProfiledPostRepeated();
 
   return sortedTargetPositions(lines);
 }
@@ -597,23 +621,26 @@ export function ensureDistinctPrecisions(
 ) {
   const posts = lines
     .filter(({ precision, profiled }) => profiled && precision)
-    .map(({ position, precision }) => `${position} ${precision!.toLocaleLowerCase('fr')}`);
+    .map(({ position, precision }) => `${position} ${precisionKeyOf(precision!)}`);
   if (new Set(posts).size < posts.length) throw new PrecisionRepeated();
 }
 
 /** the deadline cannot precede the publication and a call keeps only the target of its type (one at least) */
 function validated(
   metadata: RequestedMetadata,
-  knownCourts: ReadonlyMap<string, KnownCourt>,
+  known: KnownCourts & KnownProfiledPosts,
   previousPositions: readonly TargetPosition[],
 ): Metadata {
+  const { knownCourts, knownProfiledPosts } = known;
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
 
   const pick = targetPickOf(metadata.type);
   const targetPositions =
-    pick === 'POSITIONS' ? targetPositionsOf(metadata.targetPositions, previousPositions) : [];
+    pick === 'POSITIONS'
+      ? targetPositionsOf(metadata.targetPositions, previousPositions, knownProfiledPosts)
+      : [];
 
   const targetCourtTypes =
     pick === 'COURT_TYPES'
@@ -673,6 +700,21 @@ export function precisionChangesOf(
     });
 }
 
+/** the lines kept profiled that name another profiled post: their applications follow it */
+export function profiledPostChangesOf(
+  before: readonly TargetPosition[],
+  after: readonly TargetPosition[],
+): TargetPosition[] {
+  return after.filter(
+    (line) =>
+      line.profiled &&
+      before.some(
+        ({ id, profiled, profiledPostId }) =>
+          profiled && id === line.id && profiledPostId !== line.profiledPostId,
+      ),
+  );
+}
+
 /** the lines an update added and removed: a line kept keeps its id */
 export function linesAddedAndRemoved(
   before: readonly TargetPosition[],
@@ -696,6 +738,7 @@ function changedFields(
     courtTypes: AddedAndRemoved<TargetCourtType>;
     positions: AddedAndRemoved<TargetPosition>;
     precisions: readonly PrecisionChange[];
+    profiledPosts: readonly TargetPosition[];
   },
 ): CallForApplicationsChangedField[] {
   const isSame = <T>(a: T, b: T) => a === b;
@@ -732,6 +775,7 @@ function changedFields(
     },
     // a post profiled or no longer is another post: the targeted posts tell it since several may share a position
     PROFILED_POSITIONS: { ...NO_VALUE, change: null },
+    PROFILED_POST: { ...NO_VALUE, change: targets.profiledPosts.length > 0 ? 'CHANGED' : null },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
     TARGET_COURT_TYPES: {
       ...NO_VALUE,
@@ -803,6 +847,8 @@ export class CallForApplicationsUpdated {
     readonly metadata: Metadata,
     readonly positions: AddedAndRemoved<TargetPosition>,
     readonly precisions: readonly PrecisionChange[],
+    /** the lines kept that name another profiled post */
+    readonly profiledPosts: readonly TargetPosition[],
     /** the signed version stays online until the next one replaces it */
     readonly signedVersionOutdated: boolean,
   ) {}
@@ -869,10 +915,15 @@ export class CallForApplications {
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
   static create(
-    command: RequestedMetadata & KnownCourts & { authorId: string; createdOn: DateOnly },
+    command: RequestedMetadata & KnownCourts & KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
-    const { authorId, createdOn, knownCourts, ...metadata } = command;
-    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts, []), null);
+    const { authorId, createdOn, knownCourts, knownProfiledPosts, ...metadata } = command;
+    const call = new CallForApplications(
+      makeId(),
+      'UNPUBLISHED',
+      validated(metadata, { knownCourts, knownProfiledPosts }, []),
+      null,
+    );
     call.#messages.push(new CallForApplicationsCreated(authorId, createdOn, call.id, call.metadata));
 
     return call;
@@ -880,9 +931,11 @@ export class CallForApplications {
 
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
   update(
-    command: RequestedMetadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+    command: RequestedMetadata &
+      KnownCourts &
+      KnownProfiledPosts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
   ): void {
-    const { actor, knownCourts, today, ...requested } = command;
+    const { actor, knownCourts, knownProfiledPosts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -897,7 +950,11 @@ export class CallForApplications {
         this.metadata.targetCourts.includes(id) ? { ...court, targetable: true } : court,
       ]),
     );
-    const metadata = validated(requested, allowed, this.metadata.targetPositions);
+    const metadata = validated(
+      requested,
+      { knownCourts: allowed, knownProfiledPosts },
+      this.metadata.targetPositions,
+    );
     const missing = documentMetadataRequired({ document: this.document })
       ? documentMetadataMissing(metadata)
       : null;
@@ -919,6 +976,7 @@ export class CallForApplications {
     const courtTypes = addedAndRemoved(this.metadata.targetCourtTypes, metadata.targetCourtTypes);
     const positions = linesAddedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
     const precisions = precisionChangesOf(this.metadata.targetPositions, metadata.targetPositions);
+    const profiledPosts = profiledPostChangesOf(this.metadata.targetPositions, metadata.targetPositions);
     const fields = changedFields(this.metadata, metadata, {
       adaptations,
       adaptedPositions,
@@ -926,6 +984,7 @@ export class CallForApplications {
       courtTypes,
       positions,
       precisions,
+      profiledPosts,
     });
     const printed = changesPrinted(metadata.type, fields);
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
@@ -948,6 +1007,7 @@ export class CallForApplications {
           metadata,
           positions,
           precisions,
+          profiledPosts,
           signedVersionOutdated,
         ),
       );
