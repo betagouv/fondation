@@ -863,4 +863,92 @@ test.describe('Applications E2E', () => {
       ['Président – Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
     ]);
   });
+
+  test('should export the applications to a post of the Cour de cassation', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
+      type: 'CCASS',
+    });
+    const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: (await postsOf(callId)).get('Président de la chambre sociale')!.id },
+    });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => [row.Poste, row.Magistrat]) })),
+    ).toEqual([{ name: 'Candidatures', rows: [['Président de la chambre sociale', 'MARTIN Claire']] }]);
+  });
+
+  test('should export a general call without any application, each sheet telling the call received none', async ({
+    agent,
+    expect,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const emptyRows = [['L’appel n’a reçu aucune candidature']];
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => Object.values(row).filter(Boolean)) })),
+    ).toEqual([
+      { name: 'Premiers présidents', rows: emptyRows },
+      { name: 'Présidents', rows: emptyRows },
+    ]);
+  });
+
+  test('should export a general call applied to a tribunal only, the sheet of the first presidents telling its posts received none', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => Object.values(row).filter(Boolean)) })),
+    ).toEqual([
+      { name: 'Premiers présidents', rows: [['Aucune candidature à ces postes']] },
+      {
+        name: 'Présidents',
+        rows: [expect.arrayContaining(['Président – Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
+      },
+    ]);
+  });
 });
