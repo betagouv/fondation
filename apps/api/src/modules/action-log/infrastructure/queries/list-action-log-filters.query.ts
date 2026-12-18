@@ -12,7 +12,7 @@ import {
   DEFAULT_ACTION_LOG_PERIOD,
 } from '../../domain/action-log-period';
 import { foundTargetLabel } from '../../domain/action-target';
-import { ACTION_KINDS, actionKindLabel, LOGGED_ACTIONS, loggedActionLabel } from '../../domain/logged-action';
+import { ACTION_KINDS, actionKindLabel, loggedActionOptions } from '../../domain/logged-action';
 import type { ListedActionLogFiltersDto } from '../action-log.dto';
 
 @Injectable()
@@ -40,7 +40,7 @@ export class ListActionLogFiltersQuery {
     const oldest = await this.db.tx.actionLog.aggregate({ _min: { at: true } });
 
     return {
-      actions: LOGGED_ACTIONS.map((id) => ({ id, label: loggedActionLabel(id) })),
+      actions: loggedActionOptions(),
       defaultPeriod: DEFAULT_ACTION_LOG_PERIOD,
       kinds: ACTION_KINDS.map((id) => ({ id, label: actionKindLabel(id) })),
       oldestAt: oldest._min.at?.toISOString() ?? null,
