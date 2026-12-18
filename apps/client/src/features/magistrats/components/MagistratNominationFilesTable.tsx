@@ -103,7 +103,7 @@ export function MagistratNominationFilesTable({
 
           return (
             <Link
-              className="fr-link fr-link--sm"
+              className="fr-link fr-link--sm fr-reset-link underline-offset-4!"
               to={{
                 pathname: getSessionPath({ context, sessionId: session.id }),
                 search: openedDossierSearch(id),
