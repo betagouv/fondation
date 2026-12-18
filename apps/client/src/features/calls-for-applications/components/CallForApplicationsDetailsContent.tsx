@@ -263,7 +263,16 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
         </CallForApplicationsCard>
         <CallForApplicationsCard
           className="lg:col-span-2"
-          title={<FormattedMessage defaultMessage="Candidatures reçues" />}
+          title={
+            call.canListApplications ? (
+              <FormattedMessage
+                defaultMessage="Candidatures reçues ({count})"
+                values={{ count: call.activeApplicationCount }}
+              />
+            ) : (
+              <FormattedMessage defaultMessage="Candidatures reçues" />
+            )
+          }
         >
           {call.canListApplications ? (
             <PostApplications callId={call.id} />

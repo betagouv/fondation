@@ -88,6 +88,13 @@ export const CALL_SELECT = {
   type: true,
 } satisfies Prisma.CallForApplicationsSelect;
 
+export const COUNTED_APPLICATION_SELECT = {
+  callId: true,
+  magistrat: { select: { nominationDate: true } },
+  status: true,
+  submittedAt: true,
+} satisfies Prisma.ApplicationSelect;
+
 export const CHANGE_SELECT = {
   action: true,
   at: true,
@@ -203,6 +210,7 @@ function dayOf(change: { at: Date } | null): DateOnly | null {
 }
 
 export function callDtoOf(command: {
+  activeApplicationCount: number;
   actor: { isAdmin: boolean };
   call: ReturnType<typeof callOf>;
   /** its changes the latest first */
@@ -215,6 +223,7 @@ export function callDtoOf(command: {
   const published = publicationOf(command.changes);
   const withDocumentStatus = { ...call, documentStatus: call.document?.status ?? null };
   return {
+    activeApplicationCount: command.activeApplicationCount,
     canChange: canChange(call, command.actor),
     canChangeType: canChangeType(call),
     canDelete: canDelete(withDocumentStatus, command.actor),

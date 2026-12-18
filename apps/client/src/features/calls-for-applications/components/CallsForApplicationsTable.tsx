@@ -21,6 +21,7 @@ import {
   useCallsForApplicationsQuery,
 } from '@queries/calls-for-applications.queries';
 
+import { ActiveApplicationCount } from './ActiveApplicationCount';
 import { CallForApplicationsActions } from './CallForApplicationsActions';
 import { CallForApplicationsChange } from './CallForApplicationsChange';
 import { CallForApplicationsDocumentIcon } from './CallForApplicationsDocumentIcon';
@@ -50,18 +51,25 @@ function useCallsForApplicationsColumns(props: {
     () => [
       h.accessor('type.label', {
         cell: ({ getValue, row }) => (
-          // a div rather than a span: the tooltip of the icon holds a block
-          <div className="flex items-center gap-1.5">
-            <Link
-              className="fr-link fr-link--sm fr-reset-link whitespace-nowrap underline-offset-4!"
-              state={FROM_PARENT}
-              to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, {
-                callId: row.original.id,
-              })}
-            >
-              {getValue()}
-            </Link>
-            <CommentPreviewIcon commentPreview={row.original.comment} />
+          // the link in a div rather than a span: the tooltip of the icon holds a block
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <Link
+                className="fr-link fr-link--sm fr-reset-link whitespace-nowrap underline-offset-4!"
+                state={FROM_PARENT}
+                to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, {
+                  callId: row.original.id,
+                })}
+              >
+                {getValue()}
+              </Link>
+              <CommentPreviewIcon commentPreview={row.original.comment} />
+            </div>
+            {row.original.canListApplications && (
+              <span className="text-xs leading-4.5 text-(--text-mention-grey)">
+                <ActiveApplicationCount count={row.original.activeApplicationCount} />
+              </span>
+            )}
           </div>
         ),
         header: formatMessage({ defaultMessage: "Type d'appel" }),

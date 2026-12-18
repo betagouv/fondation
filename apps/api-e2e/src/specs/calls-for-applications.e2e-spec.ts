@@ -40,6 +40,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
+      activeApplicationCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: true,

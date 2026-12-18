@@ -1,6 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
+  activeApplicationCountsBy,
   APPLICATION_STATES,
   applicationStateOf,
   listedStatusOf,
@@ -80,6 +81,37 @@ describe('sortedApplications', () => {
       'abel-december-2',
       'abel-december-1',
     ]);
+  });
+});
+
+describe('activeApplicationCountsBy', () => {
+  const TODAY = new DateOnly(2026, 12, 7);
+
+  function application(post: string | null, overrides: { nominationDate?: Date; status?: 'WITHDRAWN' } = {}) {
+    return {
+      magistrat: { nominationDate: overrides.nominationDate ?? null },
+      post,
+      status: overrides.status ?? ('SUBMITTED' as const),
+      submittedAt: new Date('2026-12-01T09:00:00Z'),
+    };
+  }
+
+  it('counts the active applications of each key and leaves out a withdrawn one and one a nomination closed', () => {
+    const applications = [
+      application('grasse'),
+      application('grasse'),
+      application('grasse', { status: 'WITHDRAWN' }),
+      application('grasse', { nominationDate: new Date('2026-12-05T00:00:00Z') }),
+      application('lyon'),
+      application(null),
+    ];
+
+    expect(activeApplicationCountsBy(applications, ({ post }) => post, TODAY)).toEqual(
+      new Map([
+        ['grasse', 2],
+        ['lyon', 1],
+      ]),
+    );
   });
 });
 

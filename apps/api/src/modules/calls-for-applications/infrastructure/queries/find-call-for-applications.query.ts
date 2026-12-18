@@ -14,9 +14,16 @@ import {
   signatoryChoicesOf,
 } from '../../domain/call-for-applications-document';
 import { callForApplicationsPeriodOf, periodOf } from '../../domain/call-for-applications-period';
+import { activeApplicationCountsBy } from '../../domain/listed-application';
 import { callForApplicationsPeriodSchema, callForApplicationsSchema } from '../call-for-applications.dto';
 
-import { CALL_SELECT, CHANGE_SELECT, callDtoOf, callOf } from './call-for-applications-item';
+import {
+  CALL_SELECT,
+  CHANGE_SELECT,
+  COUNTED_APPLICATION_SELECT,
+  callDtoOf,
+  callOf,
+} from './call-for-applications-item';
 
 @Injectable()
 export class FindCallForApplicationsQuery {
@@ -56,8 +63,23 @@ export class FindCallForApplicationsQuery {
             where: { title: { in: [...signatories] } },
           });
     const today = DateOnly.fromInstantInParis(this.clock.now());
+    const activeApplicationCounts = activeApplicationCountsBy(
+      await this.db.tx.application.findMany({
+        select: COUNTED_APPLICATION_SELECT satisfies Prisma.ApplicationSelect,
+        where: { callId: query.id },
+      }),
+      ({ callId }) => callId,
+      today,
+    );
     return {
-      call: callDtoOf({ actor: query.actor, call, changes, isDocumentEdited: edited > 0, today }),
+      call: callDtoOf({
+        activeApplicationCount: activeApplicationCounts.get(query.id) ?? 0,
+        actor: query.actor,
+        call,
+        changes,
+        isDocumentEdited: edited > 0,
+        today,
+      }),
       heading: callForApplicationsHeadingOf(call.type),
       period: callForApplicationsPeriodOf(periodOf(call, today)),
       signatories: signatoryChoicesOf(call.type, holders),
