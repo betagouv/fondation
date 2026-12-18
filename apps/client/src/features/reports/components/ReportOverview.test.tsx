@@ -505,4 +505,21 @@ describe('ReportOverview', () => {
     expect(notifications.getByText("Le statut n'a pas pu être changé")).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('IN_PROGRESS');
   });
+
+  it('shows the status the API holds once two changes in a row failed', async () => {
+    const first = Promise.withResolvers<never>();
+    const second = Promise.withResolvers<never>();
+    vi.spyOn($api.reports, 'updateReport')
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+    const { changeStatus } = await renderReport();
+
+    await changeStatus('Prêt à soutenir');
+    await changeStatus('Soutenu');
+    first.reject(failureWith(504));
+    second.reject(failureWith(504));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('IN_PROGRESS');
+  });
 });

@@ -95,13 +95,17 @@ export function useUpdateReportMutation(reportId: string) {
       await $api.reports.updateReport({ path: { reportId }, body });
     },
 
-    // a status that failed shows the former one again, unless a later status replaced it meanwhile
+    // a status that failed shows the former one again, unless a later status replaced it meanwhile.
+    // The former one may have failed too, so the report is read again: the text not saved stays, see useAutosave
     onError: (_error, { status }, context) => {
+      if (!status) return;
       const previousState = context?.previous?.state;
-      if (!status || !previousState) return;
-      queryClient.setQueryData<DetailedReportDto | null>(queryKey, (report) =>
-        report?.state === status ? { ...report, state: previousState } : report,
-      );
+      if (previousState) {
+        queryClient.setQueryData<DetailedReportDto | null>(queryKey, (report) =>
+          report?.state === status ? { ...report, state: previousState } : report,
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
