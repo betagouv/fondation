@@ -15,11 +15,14 @@ import { generalCallHeadOfCourtTitlesOf, headOfCourtTitlesOf } from './call-for-
 import {
   headsChamber,
   isProfilable,
+  type KnownProfiledPost,
+  type KnownProfiledPosts,
   precisionKeyOf,
   type RequestedTargetPosition,
   sortedTargetPositions,
   type TargetPosition,
   targetPositionLabelOf,
+  withKnownProfiledPosts,
 } from './target-position';
 
 export const CALL_FOR_APPLICATIONS_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
@@ -377,8 +380,6 @@ export class DeadlineBeforePublication extends Error {}
 export class DocumentDatesRequired extends Error {}
 /** two profiled posts of a position carry the same precision */
 export class PrecisionRepeated extends Error {}
-/** a new profiled post with the precision of one the form offers: its list would show both alike */
-export class ProfiledPostExists extends Error {}
 /** a call names a profiled post once */
 export class ProfiledPostRepeated extends Error {}
 /** a profiled post that does not exist or belongs to another position */
@@ -557,9 +558,10 @@ function uniqueCourts(courts: readonly string[]): string[] {
 function targetPositionsOf(
   requested: readonly RequestedTargetPosition[],
   previous: readonly TargetPosition[],
+  knownProfiledPosts: readonly KnownProfiledPost[],
 ): TargetPosition[] {
   const ids = new Set<string>();
-  const lines = requested.map(({ id, ...line }) => {
+  const picked = requested.map(({ id, ...line }) => {
     const chamber = headsChamber(line.position) ? line.chamber : null;
     const same = previous.find(
       (before) =>
@@ -584,6 +586,7 @@ function targetPositionsOf(
       profiledPostId: line.profiled ? profiledPostId : null,
     };
   });
+  const lines = withKnownProfiledPosts(picked, knownProfiledPosts);
   if (lines.length === 0) throw new MissingTargetPosition();
   if (lines.some(({ position, profiled }) => profiled && !isProfilable(position)))
     throw new UnprofilablePosition();
@@ -612,16 +615,19 @@ export function ensureDistinctPrecisions(
 /** the deadline cannot precede the publication and a call keeps only the target of its type (one at least) */
 function validated(
   metadata: RequestedMetadata,
-  knownCourts: ReadonlyMap<string, KnownCourt>,
+  known: KnownCourts & KnownProfiledPosts,
   previousPositions: readonly TargetPosition[],
 ): Metadata {
+  const { knownCourts, knownProfiledPosts } = known;
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
 
   const pick = targetPickOf(metadata.type);
   const targetPositions =
-    pick === 'POSITIONS' ? targetPositionsOf(metadata.targetPositions, previousPositions) : [];
+    pick === 'POSITIONS'
+      ? targetPositionsOf(metadata.targetPositions, previousPositions, knownProfiledPosts)
+      : [];
 
   const targetCourtTypes =
     pick === 'COURT_TYPES'
@@ -896,10 +902,15 @@ export class CallForApplications {
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
   static create(
-    command: RequestedMetadata & KnownCourts & { authorId: string; createdOn: DateOnly },
+    command: RequestedMetadata & KnownCourts & KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
-    const { authorId, createdOn, knownCourts, ...metadata } = command;
-    const call = new CallForApplications(makeId(), 'UNPUBLISHED', validated(metadata, knownCourts, []), null);
+    const { authorId, createdOn, knownCourts, knownProfiledPosts, ...metadata } = command;
+    const call = new CallForApplications(
+      makeId(),
+      'UNPUBLISHED',
+      validated(metadata, { knownCourts, knownProfiledPosts }, []),
+      null,
+    );
     call.#messages.push(new CallForApplicationsCreated(authorId, createdOn, call.id, call.metadata));
 
     return call;
@@ -907,9 +918,11 @@ export class CallForApplications {
 
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
   update(
-    command: RequestedMetadata & KnownCourts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+    command: RequestedMetadata &
+      KnownCourts &
+      KnownProfiledPosts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
   ): void {
-    const { actor, knownCourts, today, ...requested } = command;
+    const { actor, knownCourts, knownProfiledPosts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -924,7 +937,11 @@ export class CallForApplications {
         this.metadata.targetCourts.includes(id) ? { ...court, targetable: true } : court,
       ]),
     );
-    const metadata = validated(requested, allowed, this.metadata.targetPositions);
+    const metadata = validated(
+      requested,
+      { knownCourts: allowed, knownProfiledPosts },
+      this.metadata.targetPositions,
+    );
     const required = documentMetadataRequired({ document: this.document });
     if (required && (!metadata.deadline || !metadata.publishedOn)) throw new DocumentDatesRequired();
     ensureStaysOnline(

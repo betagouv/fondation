@@ -1096,7 +1096,7 @@ test.describe('Calls for applications E2E', () => {
     expect((await postsOf(callId)).get('Conseiller (profilé)')).toMatchObject({ profiledPostId });
   });
 
-  test('should offer a profiled post with the precision its latest call typed until no call names it', async ({
+  test('should offer a profiled post with the precision a line corrects until no call names it', async ({
     agent,
     createCall,
     expect,
@@ -1129,26 +1129,254 @@ test.describe('Calls for applications E2E', () => {
     expect(await offered()).toEqual([]);
   });
 
-  test('should refuse a new profiled post with the precision of one already offered whatever its case', async ({
-    agent,
+  test('should name the known profiled post a precision names whatever its case', async ({
     createCall,
     expect,
+    postsOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
-    await createCall({ ...form, targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })] });
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
 
-    const refused = await agent.callsForApplications.createCallForApplications({
+    const second = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: precision.toUpperCase(), profiled: true })],
+    });
+
+    expect((await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId).toBe(
+      (await postsOf(first)).get('Conseiller (profilé)')!.profiledPostId,
+    );
+  });
+
+  test('should add a profiled post for a precision that names the post another line of the call picks', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const [precision, corrected] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+
+    const second = await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: corrected, profiled: true, profiledPostId }),
+        targetPost('COUNSELLOR', { precision, profiled: true }),
+      ],
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplications({
+      path: { callId: second },
+      throwOnError: true,
+    });
+    const [picked, added] = data.call.targetPositions.map((line) => line.profiledPostId);
+    expect(picked).toBe(profiledPostId);
+    expect([profiledPostId, null]).not.toContain(added);
+  });
+
+  test('should keep offering the precision a line typed last when an older call changes', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const [first, latest] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      ],
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, publishedOn: '2099-12-02', targetPositions: [line] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect(
+      data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+    ).toEqual([{ id: line.profiledPostId, precision: latest }]);
+  });
+
+  test('should offer the precision an older call corrects last', async ({ agent, createCall, expect, postsOf }) => {
+    const [first, latest, corrected] = [
+      uniquePrecision('chargé de mission'),
+      uniquePrecision('chargé de mission'),
+      uniquePrecision('chargé de mission'),
+    ];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      ],
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, precision: corrected }] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect(
+      data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+    ).toEqual([{ id: line.profiledPostId, precision: corrected }]);
+  });
+
+  test('should add a profiled post for a line that leaves its post whose precision another call changed', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const [precision, renamed] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: renamed, profiled: true, profiledPostId: line.profiledPostId }),
+      ],
+    });
+
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, profiledPostId: null }] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect([line.profiledPostId, null]).not.toContain(
+      (await postsOf(callId)).get('Conseiller (profilé)')!.profiledPostId,
+    );
+  });
+
+  test('should name the oldest of two profiled posts a precision names', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const [precision, other] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const oldest = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const newest = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: other, profiled: true })],
+    });
+    const line = (await postsOf(newest)).get('Conseiller (profilé)')!;
+    await agent.callsForApplications.updateCallForApplications({
+      body: { ...form, targetPositions: [{ ...line, precision }] },
+      path: { callId: newest },
+      throwOnError: true,
+    });
+
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+
+    expect((await postsOf(callId)).get('Conseiller (profilé)')!.profiledPostId).toBe(
+      (await postsOf(oldest)).get('Conseiller (profilé)')!.profiledPostId,
+    );
+  });
+
+  test('should name from the document the known profiled post its precision names', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const second = await createCall({ ...form, targetPositions: [targetPost('COUNSELLOR', { profiled: true })] });
+    const { id } = (await postsOf(second)).get('Conseiller (profilé)')!;
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
       body: {
-        ...form,
-        targetPositions: [targetPost('COUNSELLOR', { precision: precision.toUpperCase(), profiled: true })],
+        date: '2099-11-20',
+        deadline: '2100-01-15',
+        precisions: [{ id, precision: precision.toUpperCase() }],
+        publishedOn: '2099-12-01',
       },
+      path: { callId: second },
+      throwOnError: true,
     });
 
-    expect(refused.error).toMatchObject({
-      validationError:
-        "Ce poste profilé existe déjà avec cette précision : choisissez-le dans les postes profilés du formulaire de l'appel",
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect({
+      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
+      offered: data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.filter((post) => post.id === profiledPostId),
+    }).toEqual({ named: profiledPostId, offered: [{ id: profiledPostId, precision: precision.toUpperCase() }] });
+  });
+
+  test('should offer again the precision typed before once the call that typed the latest is deleted', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const [first, latest] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const callId = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
     });
+    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const latestCallId = await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      ],
+    });
+
+    await agent.callsForApplications.deleteCallForApplications({ path: { callId: latestCallId }, throwOnError: true });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect(
+      data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+    ).toEqual([{ id: line.profiledPostId, precision: first }]);
   });
 
   test('should refuse a profiled post of another position', async ({ agent, createCall, expect, postsOf }) => {

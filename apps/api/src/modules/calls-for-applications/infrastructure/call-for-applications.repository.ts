@@ -116,11 +116,15 @@ export class CallForApplicationsRepository {
         targetCourts: { create: targetCourtsOf(message.metadata) },
         targetCourtTypes: { create: message.metadata.targetCourtTypes.map((type) => ({ type })) },
         targetPositions: {
-          create: message.metadata.targetPositions.map((line, rank) => ({ ...line, rank })),
+          create: message.metadata.targetPositions.map((line, rank) => ({
+            ...line,
+            precisionTypedAt: line.precision === null ? null : this.clock.now(),
+            rank,
+          })),
         },
       },
     });
-    await this.profiledPosts.link({ authorId: message.authorId, id: message.id });
+    await this.profiledPosts.link(message, message.metadata.targetPositions);
     await this.journal('CREATED', message);
   }
 
@@ -180,11 +184,34 @@ export class CallForApplicationsRepository {
       data: targetCourtsOf(message.metadata).map((court) => ({ ...court, callId: message.id })),
     });
     await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
+    // a line written again keeps the date of its precision unless the update types it
+    const typedAt = new Map(
+      (
+        await this.db.tx.callForApplicationsTargetPosition.findMany({
+          select: {
+            id: true,
+            precisionTypedAt: true,
+          } satisfies Prisma.CallForApplicationsTargetPositionSelect,
+          where: { callId: message.id },
+        })
+      ).map(({ id, precisionTypedAt }) => [id, precisionTypedAt]),
+    );
+    const retyped = new Set(message.precisions.map(({ line }) => line.id));
     await this.db.tx.callForApplicationsTargetPosition.deleteMany({ where: { callId: message.id } });
     await this.db.tx.callForApplicationsTargetPosition.createMany({
-      data: message.metadata.targetPositions.map((line, rank) => ({ ...line, callId: message.id, rank })),
+      data: message.metadata.targetPositions.map((line, rank) => ({
+        ...line,
+        callId: message.id,
+        precisionTypedAt:
+          line.precision === null
+            ? null
+            : retyped.has(line.id)
+              ? this.clock.now()
+              : (typedAt.get(line.id) ?? this.clock.now()),
+        rank,
+      })),
     });
-    await this.profiledPosts.link({ authorId: message.authorId, id: message.id });
+    await this.profiledPosts.link(message, message.metadata.targetPositions);
     await this.journal('UPDATED', message, {
       changedCourts: {
         create: [

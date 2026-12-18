@@ -235,9 +235,10 @@ export class CallForApplicationsDocumentRepository {
           message.id,
           changed.map(({ id }) => id),
           changed.map(({ precision }) => precision),
+          this.clock.now(),
         ),
       );
-    await this.profiledPosts.link({ authorId: message.authorId, id: message.id });
+    await this.profiledPosts.link(message, message.metadata.targetPositions);
   }
 
   private async journal(

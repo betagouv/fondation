@@ -31,6 +31,32 @@ export function precisionKeyOf(precision: string): string {
   return precision.toLocaleLowerCase('fr');
 }
 
+/** the profiled posts a line may name again from the oldest: a call or an application still names them */
+export type KnownProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+export type KnownProfiledPosts = { knownProfiledPosts: readonly KnownProfiledPost[] };
+
+/**
+ * a profiled line without post names the known post of its position its precision names whatever its case: the oldest
+ * of two and never one another line of the call names since a call names a profiled post once
+ */
+export function withKnownProfiledPosts<Line extends TargetPosition>(
+  lines: readonly Line[],
+  known: readonly KnownProfiledPost[],
+): Line[] {
+  const named = new Set(lines.flatMap(({ profiledPostId }) => (profiledPostId ? [profiledPostId] : [])));
+  return lines.map((line) => {
+    if (!line.profiled || line.profiledPostId || !line.precision) return line;
+    const key = precisionKeyOf(line.precision);
+    const post = known.find(
+      ({ id, position, precision }) =>
+        position === line.position && precisionKeyOf(precision) === key && !named.has(id),
+    );
+    if (!post) return line;
+    named.add(post.id);
+    return { ...line, profiledPostId: post.id };
+  });
+}
+
 /** a line as the form sends it: a new one has no id yet */
 export type RequestedTargetPosition = Omit<TargetPosition, 'id' | 'profiledPostId'> & {
   id: string | null;

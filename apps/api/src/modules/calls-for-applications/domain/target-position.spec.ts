@@ -1,4 +1,9 @@
-import { preciseTargetPositionLabelOf, type TargetPosition, targetPostOptions } from './target-position';
+import {
+  preciseTargetPositionLabelOf,
+  type TargetPosition,
+  targetPostOptions,
+  withKnownProfiledPosts,
+} from './target-position';
 
 describe('targetPostOptions', () => {
   it('offers each chamber president then a profiled post after the one not profiled of a position', () => {
@@ -33,5 +38,44 @@ describe('preciseTargetPositionLabelOf', () => {
       'Conseiller (profilé) – chargé de mission',
       'Président de la chambre sociale',
     ]);
+  });
+});
+
+describe('withKnownProfiledPosts', () => {
+  const line = (props: Partial<TargetPosition>): TargetPosition => ({
+    adaptsGuidelines: false,
+    chamber: null,
+    id: 'line',
+    position: 'COUNSELLOR',
+    precision: 'chef du SRI',
+    profiled: true,
+    profiledPostId: null,
+    ...props,
+  });
+  const sri = { id: 'sri', position: 'COUNSELLOR' as const, precision: 'Chef du SRI' };
+
+  it('names the known post of its position a precision names whatever its case', () => {
+    expect(withKnownProfiledPosts([line({})], [sri])).toEqual([line({ profiledPostId: 'sri' })]);
+  });
+
+  it('names the oldest of two known posts with the same precision', () => {
+    expect(withKnownProfiledPosts([line({})], [sri, { ...sri, id: 'newer' }])).toEqual([
+      line({ profiledPostId: 'sri' }),
+    ]);
+  });
+
+  it('never names a post another line of the call names', () => {
+    const picked = line({ id: 'picked', precision: 'chef du service', profiledPostId: 'sri' });
+
+    expect(withKnownProfiledPosts([picked, line({})], [sri])).toEqual([picked, line({})]);
+  });
+
+  it.each([
+    ['a line that names a post', line({ profiledPostId: 'sder' })],
+    ['a line not profiled', line({ precision: null, profiled: false })],
+    ['a line without precision', line({ precision: null })],
+    ['a line of another position', line({ position: 'AUDITOR_FIRST_GRADE' })],
+  ])('leaves %s as it is', (_, kept) => {
+    expect(withKnownProfiledPosts([kept], [sri])).toEqual([kept]);
   });
 });

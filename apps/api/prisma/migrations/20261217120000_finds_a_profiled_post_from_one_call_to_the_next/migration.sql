@@ -11,21 +11,25 @@ CREATE TABLE "nominations_context"."court_of_cassation_profiled_post" (
 );
 ALTER TABLE "nominations_context"."court_of_cassation_profiled_post" ADD CONSTRAINT "court_of_cassation_profiled_post_author_id_fkey" FOREIGN KEY ("author_id") REFERENCES "identity_and_access_context"."users"("id") ON DELETE SET NULL ON UPDATE NO ACTION;
 
-ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD COLUMN "profiled_post_id" UUID;
+ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD COLUMN "precision_typed_at" TIMESTAMP(3),
+ADD COLUMN "profiled_post_id" UUID;
 ALTER TABLE "nominations_context"."call_for_applications_target_position" ADD CONSTRAINT "call_for_applications_target_position_profiled_post_id_fkey" FOREIGN KEY ("profiled_post_id") REFERENCES "nominations_context"."court_of_cassation_profiled_post"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 ALTER TABLE "nominations_context"."application" ADD COLUMN "profiled_post_id" UUID;
 ALTER TABLE "nominations_context"."application" ADD CONSTRAINT "application_profiled_post_id_fkey" FOREIGN KEY ("profiled_post_id") REFERENCES "nominations_context"."court_of_cassation_profiled_post"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
--- each precision typed until now names a post: the same precision of a position is one post whatever its case and the
--- first call that typed it gives its precision and its date
+-- each precision typed until now names a post: the same precision of a position is one post whatever its case. It
+-- takes the precision of the latest call and the date of the first
 INSERT INTO "nominations_context"."court_of_cassation_profiled_post" ("created_at", "id", "position", "precision")
 SELECT DISTINCT ON (line.position, LOWER(line.precision))
-  call.created_on, gen_random_uuid(), line.position, line.precision
+  MIN(call.created_on) OVER (PARTITION BY line.position, LOWER(line.precision)),
+  gen_random_uuid(),
+  line.position,
+  line.precision
 FROM "nominations_context"."call_for_applications_target_position" AS line
 JOIN "nominations_context"."call_for_applications" AS call ON call.id = line.call_id
 WHERE line.profiled AND line.precision IS NOT NULL
-ORDER BY line.position, LOWER(line.precision), call.created_on, call.id;
+ORDER BY line.position, LOWER(line.precision), call.created_on DESC, call.id DESC;
 
 UPDATE "nominations_context"."call_for_applications_target_position" AS line
 SET profiled_post_id = post.id
@@ -37,3 +41,9 @@ UPDATE "nominations_context"."application" AS application
 SET profiled_post_id = line.profiled_post_id
 FROM "nominations_context"."call_for_applications_target_position" AS line
 WHERE line.id = application.target_position_id AND line.profiled_post_id IS NOT NULL;
+
+-- a precision typed until now dates from the creation of its call: only a day tells two calls apart
+UPDATE "nominations_context"."call_for_applications_target_position" AS line
+SET precision_typed_at = call.created_on
+FROM "nominations_context"."call_for_applications" AS call
+WHERE call.id = line.call_id AND line.precision IS NOT NULL;

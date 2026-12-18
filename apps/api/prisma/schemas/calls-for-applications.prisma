@@ -269,7 +269,7 @@ model CourtOfCassationProfiledPost {
   createdAt DateTime                           @map("created_at") @db.Timestamp(3)
   id        String                             @id @db.Uuid
   position  PrismaCourtOfCassationPositionEnum
-  // the first precision typed: the form offers the latest
+  // offered while no line names the post with a precision
   precision String
 
   applications Application[]
@@ -290,8 +290,10 @@ model CallForApplicationsTargetPosition {
   id               String                             @id @db.Uuid
   position         PrismaCourtOfCassationPositionEnum
   precision        String?
+  // the post the line names offers the precision a line typed last
+  precisionTypedAt DateTime?                          @map("precision_typed_at") @db.Timestamp(3)
   profiled         Boolean                            @default(false)
-  // picked in the form or added with the first precision typed
+  // picked in the form or named by its precision
   profiledPostId   String?                            @map("profiled_post_id") @db.Uuid
   // the order of the form: two posts of the same name keep their number
   rank             Int                                @db.SmallInt

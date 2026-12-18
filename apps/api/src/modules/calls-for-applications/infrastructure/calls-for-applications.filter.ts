@@ -21,7 +21,6 @@ import {
   MissingTargetPosition,
   OnlineCallPostponed,
   PrecisionRepeated,
-  ProfiledPostExists,
   ProfiledPostRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
@@ -133,11 +132,6 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new BadRequestException({
               validationError:
                 "Un même poste profilé figure deux fois : choisissez un autre poste pour l'une des lignes",
-            });
-          if (err instanceof ProfiledPostExists)
-            return new BadRequestException({
-              validationError:
-                "Ce poste profilé existe déjà avec cette précision : choisissez-le dans les postes profilés du formulaire de l'appel",
             });
           if (err instanceof UnknownProfiledPost)
             return new BadRequestException({

@@ -40,6 +40,7 @@ import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candi
 import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
+import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
 import {
@@ -116,6 +117,7 @@ export class CallsForApplicationsService {
     private readonly knownCourts: KnownCourtFinder,
     private readonly objects: Objects,
     private readonly openCallForApplicationsAttachmentQuery: OpenCallForApplicationsAttachmentQuery,
+    private readonly profiledPosts: ProfiledPosts,
     private readonly validateCallForApplicationsDocumentUseCase: ValidateCallForApplicationsDocumentUseCase,
   ) {}
 
@@ -164,6 +166,7 @@ export class CallsForApplicationsService {
       ...command,
       createdOn: DateOnly.fromInstantInParis(this.clock.now()),
       knownCourts: await this.knownCourts.among(command.targetCourts),
+      knownProfiledPosts: await this.profiledPosts.offered(),
     });
     await this.calls.persist(call);
 
@@ -302,6 +305,7 @@ export class CallsForApplicationsService {
     document.generate({
       ...metadata,
       actor: await this.documents.actorOf(actor),
+      knownProfiledPosts: await this.profiledPosts.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.documents.persist(document);
@@ -422,6 +426,7 @@ export class CallsForApplicationsService {
     call.update({
       ...update,
       knownCourts: await this.knownCourts.among(command.targetCourts),
+      knownProfiledPosts: await this.profiledPosts.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.calls.persist(call);
@@ -442,6 +447,7 @@ export class CallsForApplicationsService {
     document.update({
       ...update,
       actor: await this.documents.actorOf(actor),
+      knownProfiledPosts: await this.profiledPosts.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.documents.persist(document);
