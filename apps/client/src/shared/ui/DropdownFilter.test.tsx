@@ -113,12 +113,16 @@ describe('DropdownFilter', () => {
       { label: "Suppression d'une session", value: 'SESSION_DELETED' },
     ];
 
-    function renderSearchableFilter(selectedValues: string[] = [], onSelectionChange = vi.fn()) {
+    function renderSearchableFilter(
+      selectedValues: string[] = [],
+      onSelectionChange = vi.fn(),
+      options = ACTIONS,
+    ) {
       render(
         <IntlProvider defaultLocale="fr" locale="fr">
           <DropdownFilter
             onSelectionChange={onSelectionChange}
-            options={ACTIONS}
+            options={options}
             search={{
               emptyLabel: 'Aucune action ne correspond à la recherche',
               label: 'Rechercher une action',
@@ -164,6 +168,15 @@ describe('DropdownFilter', () => {
       expect(status).toHaveTextContent('Aucune action ne correspond à la recherche');
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
       expect(await axe(document.body)).toHaveNoViolations();
+    });
+
+    it('should announce nothing while no text is typed even with no options yet', async () => {
+      const user = userEvent.setup();
+      const button = renderSearchableFilter([], vi.fn(), []);
+
+      await user.click(button);
+
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('should keep checked an option the text typed hides', async () => {

@@ -105,25 +105,38 @@ export function DropdownFilter({
 
       {isOpen && (
         <div
-          className="animate-in slide-in-from-top-2 fr-mt-2v fr-p-4v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200"
+          className={clsx(
+            'animate-in slide-in-from-top-2 fr-mt-2v absolute top-full left-0 z-50 max-h-[250px] w-max max-w-[90vw] min-w-[230px] overflow-y-auto rounded-lg border border-(--border-default-grey) bg-(--background-default-grey) shadow-lg duration-200',
+            // the sticky field carries the top padding, or the options would scroll by in the strip above it
+            search ? 'fr-px-4v fr-pb-4v' : 'fr-p-4v',
+          )}
           id={panelId}
         >
           {search && (
-            <SearchInput
-              inputProps={{ autoFocus: true }}
-              onChange={setSearchText}
-              onClear={() => setSearchText('')}
-              placeholder={search.label}
-              value={searchText}
-            />
+            <div className="fr-pt-4v fr-pb-2v sticky top-0 z-1 bg-(--background-default-grey)">
+              <SearchInput
+                inputProps={{ autoFocus: true }}
+                onChange={setSearchText}
+                onClear={() => setSearchText('')}
+                placeholder={search.label}
+                value={searchText}
+              />
+            </div>
           )}
           {checkboxOptions.length > 0 && (
-            <Checkbox className="fr-mt-2v fr-mb-0" options={checkboxOptions} small state="default" />
+            <Checkbox
+              className={clsx('fr-mb-0', !search && 'fr-mt-2v')}
+              options={checkboxOptions}
+              small
+              state="default"
+            />
           )}
           {search && (
             // mounted before the list empties so that a screen reader announces the message
             <p className="fr-mb-0 text-center text-sm text-(--text-mention-grey)" role="status">
-              {checkboxOptions.length === 0 && <span className="fr-pt-4v block">{search.emptyLabel}</span>}
+              {checkboxOptions.length === 0 && searchText.trim() !== '' && (
+                <span className="fr-pt-4v block">{search.emptyLabel}</span>
+              )}
             </p>
           )}
         </div>
