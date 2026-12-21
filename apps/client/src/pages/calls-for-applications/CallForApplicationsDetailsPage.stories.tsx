@@ -521,17 +521,17 @@ const ATTACHMENTS: ListedCallForApplicationsAttachmentsDto['items'] = [
 const AUCH_POST = {
   activeApplicationCount: 2,
   id: 'TJ  AUCH',
-  label: "Président – Tribunal judiciaire d'Auch",
+  label: "Président - Tribunal judiciaire d'Auch",
 };
 const CAHORS_POST = {
   activeApplicationCount: 0,
   id: 'TJ  CAHORS',
-  label: 'Président – Tribunal judiciaire de Cahors',
+  label: 'Président - Tribunal judiciaire de Cahors',
 };
 const AGEN_POST = {
   activeApplicationCount: 1,
   id: 'CA  AGEN',
-  label: "Premier président – Cour d'appel d'Agen",
+  label: "Premier président - Cour d'appel d'Agen",
 };
 
 // the posts of a general call whatever the type picked: the story does not redo the grouping of the API

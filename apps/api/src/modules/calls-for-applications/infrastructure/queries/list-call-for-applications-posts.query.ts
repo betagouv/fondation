@@ -113,7 +113,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
                 activeApplicationCount: z.number().int(),
                 /** the code of a court or the id of a post of the Cour de cassation: the post of the list of its applications */
                 id: z.string(),
-                /** as displayed: "Président – Tribunal judiciaire de Grasse" for the head of a court or "Conseiller (profilé)" for a post of the Cour de cassation */
+                /** as displayed: "Président - Tribunal judiciaire de Grasse" for the head of a court or "Conseiller (profilé)" for a post of the Cour de cassation */
                 label: z.string(),
               }),
             )

@@ -206,11 +206,11 @@ describe('callPostGroupsOf', () => {
         id: 'FIRST_PRESIDENT',
         label: "Premier président de cour d'appel",
         posts: [
-          { activeApplicationCount: 0, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
+          { activeApplicationCount: 0, id: 'CA  AGEN', label: "Premier président - Cour d'appel d'Agen" },
           {
             activeApplicationCount: 0,
             id: 'CA  BASTIA',
-            label: 'Premier président – Cour d’appel de Bastia',
+            label: 'Premier président - Cour d’appel de Bastia',
           },
         ],
       },
@@ -218,11 +218,11 @@ describe('callPostGroupsOf', () => {
         id: 'PRESIDENT',
         label: 'Président de tribunal',
         posts: [
-          { activeApplicationCount: 2, id: 'TJ  AUCH', label: 'Président – Tribunal judiciaire d’Auch' },
+          { activeApplicationCount: 2, id: 'TJ  AUCH', label: 'Président - Tribunal judiciaire d’Auch' },
           {
             activeApplicationCount: 0,
             id: 'TSA MAMOUDZOU',
-            label: "Président – Tribunal supérieur d'appel de Mamoudzou",
+            label: "Président - Tribunal supérieur d'appel de Mamoudzou",
           },
         ],
       },
@@ -295,9 +295,9 @@ describe('callPostGroupsOf', () => {
     };
 
     expect(callPostGroupsOf(call, [], applied)[0]!.posts.map(({ label }) => label)).toEqual([
-      'Conseiller (profilé) – chargé de mission',
-      'Conseiller (profilé) – affecté au service de documentation',
-      'Conseiller (profilé) – affecté au parquet général',
+      'Conseiller (profilé) - chargé de mission',
+      'Conseiller (profilé) - affecté au service de documentation',
+      'Conseiller (profilé) - affecté au parquet général',
     ]);
   });
 });

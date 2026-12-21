@@ -242,7 +242,7 @@ describe('CourtPoolPage', () => {
   it('lists the pool of a profiled post of the Cour de cassation', async () => {
     const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
     const label =
-      'Conseiller (profilé) de la Cour de cassation – chef du service des relations internationales';
+      'Conseiller (profilé) de la Cour de cassation - chef du service des relations internationales';
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,

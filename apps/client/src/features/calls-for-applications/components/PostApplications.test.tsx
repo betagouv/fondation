@@ -30,12 +30,12 @@ type Application = ListedApplicationsDto['items'][number];
 const GRASSE: Post = {
   activeApplicationCount: 2,
   id: 'TJ  GRASSE',
-  label: 'Président – Tribunal judiciaire de Grasse',
+  label: 'Président - Tribunal judiciaire de Grasse',
 };
 const NICE: Post = {
   activeApplicationCount: 0,
   id: 'TJ  NICE',
-  label: 'Président – Tribunal judiciaire de Nice',
+  label: 'Président - Tribunal judiciaire de Nice',
 };
 
 const ACTIVE: Application = {
@@ -52,7 +52,7 @@ const ACTIVE: Application = {
 const AGEN: Post = {
   activeApplicationCount: 1,
   id: 'CA  AGEN',
-  label: "Premier président – Cour d'appel d'Agen",
+  label: "Premier président - Cour d'appel d'Agen",
 };
 
 function onlyGroup(posts: Post[]): Group[] {
@@ -124,7 +124,7 @@ describe('PostApplications', () => {
     await user.type(await screen.findByRole('combobox', { name: 'Poste' }), 'Grasse');
     await user.click(
       await screen.findByRole('option', {
-        name: /Président – Tribunal judiciaire de Grasse\s*2 candidatures actives/,
+        name: /Président - Tribunal judiciaire de Grasse\s*2 candidatures actives/,
       }),
     );
 
@@ -148,7 +148,7 @@ describe('PostApplications', () => {
     await act(() => client.refetchQueries());
 
     expect(screen.getByRole('combobox', { name: 'Poste' })).toHaveValue(
-      'Président – Tribunal judiciaire de Grasse',
+      'Président - Tribunal judiciaire de Grasse',
     );
     expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
     expect(screen.queryByText(/n'ont pas pu être chargés/)).not.toBeInTheDocument();
@@ -210,7 +210,7 @@ describe('PostApplications', () => {
 
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Poste' })).toHaveValue(
-      'Président – Tribunal judiciaire de Grasse',
+      'Président - Tribunal judiciaire de Grasse',
     );
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({ query: expect.objectContaining({ postId: 'TJ  GRASSE' }) }),
@@ -228,13 +228,13 @@ describe('PostApplications', () => {
     const firstPresidents = await screen.findByRole('combobox', {
       name: "Premier président de cour d'appel",
     });
-    expect(firstPresidents).toHaveValue("Premier président – Cour d'appel d'Agen");
+    expect(firstPresidents).toHaveValue("Premier président - Cour d'appel d'Agen");
 
     await user.type(screen.getByRole('combobox', { name: 'Président de tribunal' }), 'Grasse');
     await user.click(await screen.findByRole('option', { name: /Tribunal judiciaire de Grasse/ }));
 
     expect(screen.getByRole('combobox', { name: 'Président de tribunal' })).toHaveValue(
-      'Président – Tribunal judiciaire de Grasse',
+      'Président - Tribunal judiciaire de Grasse',
     );
     expect(firstPresidents).toHaveValue('');
   });
@@ -256,7 +256,7 @@ describe('PostApplications', () => {
     await user.keyboard('{Escape}');
 
     expect(screen.getByRole('combobox', { name: "Premier président de cour d'appel" })).toHaveValue(
-      "Premier président – Cour d'appel d'Agen",
+      "Premier président - Cour d'appel d'Agen",
     );
     expect(screen.getByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
     expect(onUrlUpdate).not.toHaveBeenCalled();

@@ -143,9 +143,9 @@ export function appliedPostsOf(
   };
 }
 
-/** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
+/** the head of a court named with its function, as an agent reads it: « Président - Tribunal judiciaire de Grasse » */
 function headPostOf(head: { function: { label: string }; id: string; label: string }) {
-  return { id: head.id, label: `${head.function.label} – ${head.label}` };
+  return { id: head.id, label: `${head.function.label} - ${head.label}` };
 }
 
 function positionPostOf(

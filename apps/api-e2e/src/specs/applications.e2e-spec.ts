@@ -518,9 +518,9 @@ test.describe('Applications E2E', () => {
         label: 'Poste',
         // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
         posts: [
-          { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
-          { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
-          { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+          { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président - Tribunal judiciaire de Grasse' },
+          { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président - Cour d'appel de Lyon" },
+          { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président - Tribunal judiciaire de Toulon' },
         ],
       },
     ]);
@@ -619,12 +619,12 @@ test.describe('Applications E2E', () => {
     expect(firstPresidents!.posts[0]).toEqual({
       activeApplicationCount: 1,
       id: 'CA  LYON',
-      label: "Premier président – Cour d'appel de Lyon",
+      label: "Premier président - Cour d'appel de Lyon",
     });
     expect(presidents!.posts).toContainEqual({
       activeApplicationCount: 0,
       id: 'TJ  GRASSE',
-      label: 'Président – Tribunal judiciaire de Grasse',
+      label: 'Président - Tribunal judiciaire de Grasse',
     });
     expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
@@ -682,7 +682,7 @@ test.describe('Applications E2E', () => {
       applications: counsellor.toSorted(),
       posts: [
         { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) – ${precision}` },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) - ${precision}` },
       ],
     });
   });
@@ -765,7 +765,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
     expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
-      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) – ${precision}` },
+      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) - ${precision}` },
       { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
     ]);
   });
@@ -832,7 +832,7 @@ test.describe('Applications E2E', () => {
             Identifiant: zola.externalId,
             Magistrat: 'ZOLA Emile',
             'Modifiée le': '05/12/2026',
-            Poste: "Premier président – Cour d'appel de Lyon",
+            Poste: "Premier président - Cour d'appel de Lyon",
             'Retirée ou close le': '',
             Statut: 'Active',
             'Statut du magistrat': 'Statut vérifié',
@@ -849,7 +849,7 @@ test.describe('Applications E2E', () => {
             Identifiant: abel.externalId,
             Magistrat: 'ABEL Anne',
             'Modifiée le': '',
-            Poste: 'Président – Tribunal judiciaire de Grasse',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
             'Retirée ou close le': '06/12/2026',
             Statut: 'Retirée',
             'Statut du magistrat': 'Statut vérifié',
@@ -859,7 +859,7 @@ test.describe('Applications E2E', () => {
             Identifiant: martin.externalId,
             Magistrat: 'MARTIN Claire',
             'Modifiée le': '',
-            Poste: 'Président – Tribunal judiciaire de Grasse',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
             'Retirée ou close le': '',
             Statut: 'Active',
             'Statut du magistrat': 'Statut non vérifié',
@@ -928,8 +928,8 @@ test.describe('Applications E2E', () => {
     expect(sheets.map(({ name }) => name)).toEqual(['Candidatures']);
     // the application the nomination of VALERY closed leaves Grasse without any active one
     expect(sheets[0]!.rows.map((row) => [row.Poste, row.Magistrat, row.Statut, row['Retirée ou close le']])).toEqual([
-      ["Premier président – Cour d'appel de Lyon", 'MARTIN Claire', 'Active', ''],
-      ['Président – Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
+      ["Premier président - Cour d'appel de Lyon", 'MARTIN Claire', 'Active', ''],
+      ['Président - Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
     ]);
   });
 
@@ -1016,7 +1016,7 @@ test.describe('Applications E2E', () => {
       { name: 'Premiers présidents', rows: [['Aucune candidature à ces postes']] },
       {
         name: 'Présidents',
-        rows: [expect.arrayContaining(['Président – Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
+        rows: [expect.arrayContaining(['Président - Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
       },
     ]);
   });
