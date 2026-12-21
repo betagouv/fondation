@@ -9,10 +9,6 @@ on:
         type: string
         required: true
 
-      tags_previous:
-        type: string
-        required: false
-
       environment:
         type: string
         required: true

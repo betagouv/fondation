@@ -17,10 +17,6 @@ on:
         description: 'the deployed tag'
         required: false
         type: string
-      tags_previous:
-        description: 'the tag deployed before it'
-        required: false
-        type: string
 
     secrets:
       TCHAP_ACCESS_TOKEN:
@@ -56,14 +52,13 @@ jobs:
         env:
           environment: ${{ inputs.environment }}
           tags_current: ${{ inputs.tags_current }}
-          tags_previous: ${{ inputs.tags_previous }}
         run: |
           if [[ "$environment" == 'production' ]]; then
             head='HEAD'
             previous='HEAD^1'
           else
             head="$tags_current"
-            previous="$tags_previous"
+            previous=$(git describe --tags --abbrev=0 "$tags_current^")
           fi
           {
             echo 'markdown<<EOF'
