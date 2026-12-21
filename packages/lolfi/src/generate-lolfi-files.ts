@@ -442,12 +442,14 @@ export async function* generateLolfiFiles(
     buffer: toXml(
       'desiderata',
       fullSessions.flatMap((session) =>
-        session.candidates.flatMap((candidate) => ({
-          date_enregistrement: session.createdAt,
-          num_candidat: candidate.id,
-          num_desiderata: desiderataIdCounter++,
-          num_emploi_cible: candidate.targetPosition.id,
-        })),
+        session.candidates
+          .filter((candidate) => candidate.desiderataId !== null)
+          .map((candidate) => ({
+            date_enregistrement: session.createdAt,
+            num_candidat: candidate.id,
+            num_desiderata: candidate.desiderataId ?? desiderataIdCounter++,
+            num_emploi_cible: candidate.targetPosition.id,
+          })),
       ),
     ),
     filename: 'DESIDERATA.xml',

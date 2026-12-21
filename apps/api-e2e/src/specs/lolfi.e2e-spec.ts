@@ -588,7 +588,56 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     expect(unknownMagistrat('CANDIDATS.xml')).toBe('WARNING');
     expect(unknownMagistrat('TRANSPARENCES.xml')).toBe('ERROR');
   });
+
+  test('should date the absence of a wish from the extraction until it returns', async ({ expect, lolfi, sql }) => {
+    const leaving = { ...trevoux(), desiderataId: randomWishId() };
+    const alreadyAbsent = { ...trevoux(), desiderataId: randomWishId(), id: crypto.randomInt(20_000, 900_000) };
+    const rejected = { ...berger(), desiderataId: randomWishId() };
+    const wishIds = [leaving.desiderataId, alreadyAbsent.desiderataId, rejected.desiderataId];
+
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, alreadyAbsent, rejected] });
+    expect(await absencesOf(sql, wishIds)).toEqual([null, null, null]);
+
+    await sql`
+      update data_administration_context.candidate_wish
+      set absent_since = '2026-05-01'
+      where id = ${alreadyAbsent.desiderataId}
+    `;
+
+    // the file still holds this wish, now of a candidate nobody knows: its insertion is rejected
+    const unknown = { ...rejected, id: crypto.randomInt(1_000_000_000, 2_000_000_000) };
+    const job = await lolfi.send(
+      await generateLolfiArchive({
+        absentMagistratIds: [unknown.id],
+        sessions: [{ createdAt: '22/04/2026', candidates: [{ ...leaving, desiderataId: null }, unknown] }],
+      }),
+    );
+    expect(job.status).toBe('SUCCEEDED');
+    expect(await absencesOf(sql, wishIds)).toEqual([todayInParis(), '2026-05-01', null]);
+
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, alreadyAbsent, rejected] });
+    expect(await absencesOf(sql, wishIds)).toEqual([null, null, null]);
+  });
 });
+
+// above every wish id the generator draws, so that no other import holds it
+function randomWishId(): number {
+  return crypto.randomInt(1_000_000_000, 2_000_000_000);
+}
+
+async function absencesOf(sql: Sql, wishIds: number[]): Promise<(string | null | undefined)[]> {
+  const wishes = await sql<{ absentSince: string | null; id: number }[]>`
+    select id, absent_since::text as "absentSince"
+    from data_administration_context.candidate_wish
+    where id in ${sql(wishIds)}
+  `;
+
+  return wishIds.map((wishId) => wishes.find(({ id }) => id === wishId)?.absentSince);
+}
+
+function todayInParis(): string {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+}
 
 function randomLastName(): string {
   return Array.from({ length: 12 }, () => String.fromCharCode(97 + crypto.randomInt(26))).join('');

@@ -144,10 +144,12 @@ model Candidate {
 }
 
 model CandidateWish {
-  id          Int      @id @db.Integer
-  candidateId Int      @map("candidate_id") @db.Integer
-  positionId  Int      @map("position_id") @db.Integer
-  createdAt   DateTime @map("created_at") @db.Date
+  id          Int       @id @db.Integer
+  candidateId Int       @map("candidate_id") @db.Integer
+  positionId  Int       @map("position_id") @db.Integer
+  createdAt   DateTime  @map("created_at") @db.Date
+  /// Day of the first import whose extraction no longer held the wish, null while it holds it
+  absentSince DateTime? @map("absent_since") @db.Date
 
   candidat Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   position Position  @relation(fields: [positionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
