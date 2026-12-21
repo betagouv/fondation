@@ -1,14 +1,6 @@
 import { EditorContent, EditorContext, useEditor, type EditorContextValue } from '@tiptap/react';
 import clsx from 'clsx';
-import {
-  type ReactNode,
-  type Ref,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useState,
-} from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -21,21 +13,14 @@ import type { FilesUploader } from './extensions/editor-file-uploader';
 import { withoutUnreachableImages } from './extensions/pasted-images';
 import { useTipTapExtensions } from './extensions/useTipTapExtensions';
 import { MenuBar } from './MenuBar';
-import { replaceContent } from './replace-content';
 import { type SaveStatus, SaveStatusNotice } from './SaveStatusNotice';
 import { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';
-
-export type TipTapEditorHandle = {
-  /** does nothing once the editor holds something else than `from`, such as a keystroke not told yet */
-  replaceContent: (props: { from: string; to: string }) => void;
-};
 
 type TipTapEditorProps = {
   ariaLabelledby: string;
   features?: EditorFeatures;
   onChange?: (value: string) => void;
   readOnly?: boolean;
-  ref?: Ref<TipTapEditorHandle>;
   /** what the toolbar shows at its right end, such as a way to the preview */
   toolbarEnd?: ReactNode;
   /** a constant: a new object at each render would rebuild the editor */
@@ -162,16 +147,6 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
   useBeforeUnloadOrUnmount(() => {
     onChangeDebounced.flush();
   });
-
-  useImperativeHandle(
-    props.ref,
-    () => ({
-      replaceContent({ from, to }) {
-        if (editor.getHTML() === from) replaceContent(editor, to);
-      },
-    }),
-    [editor],
-  );
 
   const providerValue = useMemo((): EditorContextValue => ({ editor }), [editor]);
 
