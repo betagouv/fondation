@@ -99,6 +99,10 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
               <PositionCommentPreview
                 commentPreview={row.original.commentPreview}
                 onOpen={() => onPositionOpened(row.original)}
+                openLabel={formatMessage(
+                  { defaultMessage: 'Lire le commentaire de la juridiction {court}' },
+                  { court: row.original.court.label },
+                )}
               />
             );
           }
@@ -137,6 +141,7 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
                 ? formatMessage({ defaultMessage: 'Modifier le statut' })
                 : formatMessage({ defaultMessage: 'Commenter le poste' })
             }
+            holderName={row.original.magistrat?.name}
             onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />

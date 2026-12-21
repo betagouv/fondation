@@ -11,6 +11,7 @@ export function PositionCommentPreview(props: {
   className?: string;
   commentPreview: CommentPreview | null;
   onOpen: () => void;
+  openLabel: string;
 }) {
   const { canEdit } = useVeilleDesPostesSpace();
 
@@ -24,6 +25,7 @@ export function PositionCommentPreview(props: {
           <button
             aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}
             aria-haspopup="dialog"
+            aria-label={props.openLabel}
             className="fr-link fr-link--sm"
             onClick={props.onOpen}
             type="button"

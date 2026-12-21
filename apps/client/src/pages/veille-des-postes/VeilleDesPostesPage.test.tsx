@@ -48,11 +48,16 @@ const ROW = {
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;
 
-function renderPage(path: string) {
+type Row = Omit<ListedCourtOfAppealFirstPresidentsDto['items'][number], 'court'>;
+
+function renderPage(path: string, rows: Row[] = [ROW]) {
   vi.spyOn($api.veilleDesPostes, 'listCourtOfAppealFirstPresidents').mockResolvedValue({
     data: {
       ...PAGE,
-      items: [{ ...ROW, court: { id: 'CA-LYON', label: "Cour d'appel de Lyon" } }],
+      items: rows.map((row, index) => ({
+        ...row,
+        court: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
+      })),
     } satisfies ListedCourtOfAppealFirstPresidentsDto,
   } as never);
   vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
@@ -61,13 +66,11 @@ function renderPage(path: string) {
   vi.spyOn($api.veilleDesPostes, 'listJudicialCourtPresidents').mockResolvedValue({
     data: {
       ...PAGE,
-      items: [
-        {
-          ...ROW,
-          court: { id: 'TJ-LYON', label: 'Tribunal judiciaire de Lyon' },
-          ressort: { id: 'CA-LYON', label: 'Lyon' },
-        },
-      ],
+      items: rows.map((row, index) => ({
+        ...row,
+        court: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
+        ressort: { id: 'CA-LYON', label: 'Lyon' },
+      })),
       ressorts: [],
     } satisfies ListedJudicialCourtPresidentsDto,
   } as never);
@@ -117,5 +120,26 @@ describe('VeilleDesPostesPage', () => {
       ]),
     );
     expect(links.filter((href) => href?.startsWith('/secretariat-general'))).toEqual([]);
+  });
+
+  it.each([
+    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, "Cour d'appel de Lyon"],
+    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, 'Tribunal judiciaire de Lyon'],
+  ])('names the position in the buttons of its row from %s', async (path, court) => {
+    const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
+    renderPage(path, [
+      { ...ROW, ...commented, attachmentCount: 1 },
+      { ...ROW, ...commented, magistrat: null },
+    ]);
+
+    expect(
+      await screen.findByRole('button', { name: 'Voir le justificatif de la vacance de CARON Hélène' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court}` }),
+    ).toBeInTheDocument();
   });
 });

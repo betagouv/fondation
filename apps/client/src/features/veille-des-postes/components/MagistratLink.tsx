@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
@@ -16,6 +16,7 @@ export function MagistratLink(props: {
   onClick: (event: MouseEvent, magistratId: string) => void;
   onCommentOpened: () => void;
 }) {
+  const { formatMessage } = useIntl();
   const { id, name } = props.magistrat;
   const { magistratContext } = useVeilleDesPostesSpace();
 
@@ -35,6 +36,7 @@ export function MagistratLink(props: {
           className="fr-ml-1v"
           commentPreview={props.commentPreview}
           onOpen={props.onCommentOpened}
+          openLabel={formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })}
         />
       </div>
       {props.isFormerHolder && (

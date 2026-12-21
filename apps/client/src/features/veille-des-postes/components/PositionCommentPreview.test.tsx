@@ -12,7 +12,11 @@ function renderPreview(page: string, isCut: boolean) {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter initialEntries={[page]}>
-        <PositionCommentPreview commentPreview={{ isCut, text: 'Souhaite partir…' }} onOpen={onOpen} />
+        <PositionCommentPreview
+          commentPreview={{ isCut, text: 'Souhaite partir…' }}
+          onOpen={onOpen}
+          openLabel="Lire le commentaire du poste de CARON Hélène"
+        />
       </MemoryRouter>
     </IntlProvider>,
   );
@@ -23,7 +27,7 @@ describe('PositionCommentPreview', () => {
   it('opens a cut comment to a member', () => {
     const onOpen = renderPreview(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, true);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Lire le commentaire' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }));
 
     expect(onOpen).toHaveBeenCalledOnce();
   });

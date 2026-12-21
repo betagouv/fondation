@@ -21,7 +21,13 @@ function renderCell(page: string, props: { attachmentCount: number; status: Hold
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter initialEntries={[page]}>
-        <PositionStatusCell alerts={[]} editLabel="Modifier le statut" onOpen={onOpen} {...props} />
+        <PositionStatusCell
+          alerts={[]}
+          editLabel="Modifier le statut"
+          holderName="CARON Hélène"
+          onOpen={onOpen}
+          {...props}
+        />
       </MemoryRouter>
     </IntlProvider>,
   );
@@ -36,8 +42,8 @@ describe('PositionStatusCell', () => {
   });
 
   it.each([
-    [1, 'Voir le justificatif'],
-    [2, 'Voir les 2 justificatifs'],
+    [1, 'Voir le justificatif de la vacance de CARON Hélène'],
+    [2, 'Voir les 2 justificatifs de la vacance de CARON Hélène'],
   ])('opens the panel to a member from a vacancy with %i attachments', (attachmentCount, name) => {
     const onOpen = renderCell(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, {
       attachmentCount,

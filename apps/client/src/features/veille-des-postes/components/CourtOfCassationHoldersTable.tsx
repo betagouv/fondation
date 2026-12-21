@@ -111,6 +111,7 @@ function useCourtOfCassationHoldersColumns(props: {
             alerts={row.original.alerts}
             attachmentCount={row.original.attachmentCount}
             editLabel={formatMessage({ defaultMessage: 'Modifier le statut' })}
+            holderName={row.original.magistrat.name}
             onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />
