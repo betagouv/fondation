@@ -9,13 +9,16 @@ import { ReporterTagList } from '@/shared/components/reporter-tag';
 import { DataTable } from '@/shared/ui/data-table';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
+import { getObservationDetailsPath, getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
 import { isPastSchedule, toScheduledDate } from '@/utils/time-only.util';
 import type { ListedMagistratNominationFilesDto } from '@api/types';
 
 export type MagistratNominationFile = ListedMagistratNominationFilesDto['items'][number];
 
-const columnHelper = createColumnHelper<MagistratNominationFile>();
+/** observationId: the observation the magistrat made on someone else's proposition, opened instead of it */
+type MagistratNominationFileRow = MagistratNominationFile & { observationId?: string };
+
+const columnHelper = createColumnHelper<MagistratNominationFileRow>();
 
 export function MagistratNominationFilesTable({
   context,
@@ -24,7 +27,7 @@ export function MagistratNominationFilesTable({
   showAuditionDate = true,
 }: {
   context: 'sg' | 'membre';
-  nominationFiles: MagistratNominationFile[];
+  nominationFiles: MagistratNominationFileRow[];
   onEndReached?: () => void;
   showAuditionDate?: boolean;
 }) {
@@ -97,7 +100,7 @@ export function MagistratNominationFilesTable({
       }),
       columnHelper.accessor('targetedPosition', {
         cell: (info) => {
-          const { id, session, targetedGrade, targetedPosition } = info.row.original;
+          const { id, observationId, session, targetedGrade, targetedPosition } = info.row.original;
           const position = [targetedGrade, targetedPosition].filter(Boolean).join(' - ');
           if (!position) return '-';
           if (!session.canOpen) return position;
@@ -105,10 +108,19 @@ export function MagistratNominationFilesTable({
           return (
             <Link
               className="fr-link fr-link--sm fr-reset-link underline-offset-4!"
-              to={{
-                pathname: getSessionPath({ context, sessionId: session.id }),
-                search: openedDossierSearch(id),
-              }}
+              to={
+                observationId
+                  ? getObservationDetailsPath({
+                      context,
+                      nominationFileId: id,
+                      observationId,
+                      sessionId: session.id,
+                    })
+                  : {
+                      pathname: getSessionPath({ context, sessionId: session.id }),
+                      search: openedDossierSearch(id),
+                    }
+              }
             >
               {position}
             </Link>
