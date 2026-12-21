@@ -135,39 +135,14 @@ describe('MagistratNominationFilesSection', () => {
     );
   });
 
-  it('links the file number when the proposition has no targeted position', () => {
+  it('links the session only when the proposition has no targeted position', () => {
     query = {
       ...query,
       data: { pages: [{ items: [makeNominationFile({ targetedGrade: null, targetedPosition: null })] }] },
     };
     renderSection();
 
-    expect(screen.getByRole('link', { name: '12' })).toHaveAttribute(
-      'href',
-      '/secretariat-general/gds/session/session-1?dossier=dossier-1',
-    );
-  });
-
-  it('leaves the file number to its own column when the proposition cannot be opened', () => {
-    query = {
-      ...query,
-      data: {
-        pages: [
-          {
-            items: [
-              makeNominationFile({
-                session: { ...makeNominationFile().session, canOpen: false },
-                targetedGrade: null,
-                targetedPosition: null,
-              }),
-            ],
-          },
-        ],
-      },
-    };
-    renderSection();
-
-    expect(screen.getAllByText('12')).toHaveLength(1);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/secretariat-general/gds/session/session-1');
   });
 
   it('loads the next page once the last row is shown', () => {
