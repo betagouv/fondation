@@ -85,7 +85,7 @@ export function AdminHelpPage() {
         title: formatMessage(
           {
             defaultMessage:
-              '{count, plural, one {Une image ou une vidéo ne vient pas de Fondation et a été retirée} other {# images ou vidéos ne viennent pas de Fondation et ont été retirées}}',
+              "{count, plural, one {Une image ou une vidéo ne vient pas du centre d'aide et a été retirée} other {# images ou vidéos ne viennent pas du centre d'aide et ont été retirées}}",
           },
           { count: removedMediaCount },
         ),

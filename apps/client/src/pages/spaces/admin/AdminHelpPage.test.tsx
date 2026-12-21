@@ -82,7 +82,7 @@ describe('AdminHelpPage', () => {
     await userEvent.click(saveButton());
 
     expect(
-      await screen.findByText('2 images ou vidéos ne viennent pas de Fondation et ont été retirées'),
+      await screen.findByText("2 images ou vidéos ne viennent pas du centre d'aide et ont été retirées"),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Ajoutez-les en collant ou en glissant le fichier lui-même.'),
@@ -105,7 +105,7 @@ describe('AdminHelpPage', () => {
     save.resolve(written(1));
 
     expect(
-      await screen.findByText('Une image ou une vidéo ne vient pas de Fondation et a été retirée'),
+      await screen.findByText("Une image ou une vidéo ne vient pas du centre d'aide et a été retirée"),
     ).toBeInTheDocument();
     expect(editor()).toHaveTextContent('Suite et fin');
     expect(saveButton()).toBeEnabled();
