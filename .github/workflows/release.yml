@@ -13,8 +13,6 @@ on:
     outputs:
       tags_current:
         value: ${{ jobs.tags.outputs.current }}
-      tags_previous:
-        value: ${{ jobs.tags.outputs.previous }}
 
     secrets:
       VITE_SENTRY_DSN:
@@ -58,7 +56,6 @@ jobs:
       SCALINGO_API_TOKEN: ${{ secrets.SCALINGO_API_TOKEN }}
     with:
       tags_current: ${{ needs.tags.outputs.current }}
-      tags_previous: ${{ needs.tags.outputs.previous }}
       environment: ${{ inputs.environment }}
 
   deploy:
@@ -70,4 +67,3 @@ jobs:
     with:
       environment: ${{ inputs.environment }}
       tags_current: ${{ needs.tags.outputs.current }}
-      tags_previous: ${{ needs.tags.outputs.previous }}

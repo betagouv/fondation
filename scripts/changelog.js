@@ -63,10 +63,13 @@ function decorateCommit(commit, format) {
     return format.code(hash);
   });
 
-  const issueRe = new RegExp(`(?<type>fix|feat|refactor|docs|chore)\\((?<issueId>${TRGM}-\\d+)\\): `);
+  // Same types as `task_types` in .github/workflows/validates-pr.yml
+  const issueRe = new RegExp(
+    `(?<type>feat|fix|docs|test|ci|refactor|perf|chore|revert)\\((?<issueId>${TRGM}-\\d+)\\): `,
+  );
   outputCommit = outputCommit.replace(issueRe, (...args) => {
     const { type, issueId } = args.at(-1);
-    if (!/0+$/.test(issueId)) {
+    if (!/-0+$/.test(issueId)) {
       return `${type}(${format.link(issueId, TEMPLATES.ISSUE(issueId))}): `;
     }
 
