@@ -38,4 +38,12 @@ export class MemberReportPage {
   async backToSession(): Promise<void> {
     await this.app.page.getByRole('link', { exact: true, name: 'Retour' }).click();
   }
+
+  /** by the "Précédent" or "Suivant" link, whichever leads to the report on this magistrate */
+  async goToReportOn(magistrat: string): Promise<void> {
+    await this.app.page
+      .getByRole('navigation', { name: 'Navigation entre mes rapports' })
+      .getByRole('link', { name: new RegExp(magistrat, 'i') })
+      .click();
+  }
 }

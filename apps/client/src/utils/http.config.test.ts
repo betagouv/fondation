@@ -60,6 +60,14 @@ describe('timeoutFor', () => {
     expect(timeoutFor(new Request('https://api.dev/api/sessions/v2/s1/files/f1/observations'))).toBe(10_000);
     expect(timeoutFor(new Request(`${attachments}?fileIds=a`, { method: 'DELETE' }))).toBe(60_000);
   });
+
+  it.each([
+    'https://api.dev/api/reports/v2/r1/screenshots',
+    'https://api.dev/api/sessions/v2/s1/files/f1/summary/screenshots',
+    'https://api.dev/api/sessions/v2/s1/files/f1/observations/o1/member-comments/screenshots',
+  ])('gives five minutes to the upload of a screenshot pasted in a text: %s', (url) => {
+    expect(timeoutFor(new Request(url, { method: 'POST' }))).toBe(300_000);
+  });
 });
 
 describe('UPLOAD_ROUTES', () => {

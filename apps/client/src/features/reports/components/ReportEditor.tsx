@@ -1,7 +1,12 @@
 import { useCallback } from 'react';
 
 import { REPORT_LOCKED } from '@/features/reports/report-locked';
-import { type FilesUploader, SCREENSHOT_FAILURES, type UploadFailures } from '@/shared/ui/tip-tap-editor';
+import {
+  type FilesUploader,
+  type SaveStatus,
+  SCREENSHOT_FAILURES,
+  type UploadFailures,
+} from '@/shared/ui/tip-tap-editor';
 import { useAttachScreenshotMutation } from '@queries/reports.queries';
 
 import { ReportCommentCard } from './ReportCommentCard';
@@ -11,8 +16,10 @@ const UPLOAD_FAILURES: UploadFailures = { ...SCREENSHOT_FAILURES, forbidden: REP
 export function ReportEditor(props: {
   comment: string | null;
   isReadOnly: boolean;
+  onRetry: (() => void) | undefined;
   onUpdate: (comment: string) => void;
   reportId: string;
+  saveStatus: SaveStatus;
 }) {
   const { reportId } = props;
   const { mutateAsync } = useAttachScreenshotMutation();
@@ -29,7 +36,9 @@ export function ReportEditor(props: {
     <ReportCommentCard
       comment={props.comment}
       isReadOnly={props.isReadOnly}
+      onRetry={props.onRetry}
       onUpdate={props.onUpdate}
+      saveStatus={props.saveStatus}
       uploadFailures={UPLOAD_FAILURES}
       uploadFiles={uploadFiles}
     />

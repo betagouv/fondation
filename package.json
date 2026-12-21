@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "husky": "9.1.7",
-    "oxfmt": "0.80.0",
+    "oxfmt": "0.81.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "vitest": "catalog:"
@@ -24,5 +24,5 @@
   "engines": {
     "node": ">=24.22.1 <25"
   },
-  "packageManager": "pnpm@12.24.0"
+  "packageManager": "pnpm@12.27.0"
 }

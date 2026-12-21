@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Navigate, useParams, useSearchParams } from 'react-router';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
@@ -7,18 +7,29 @@ import { ObservationDetailsContent } from '@/features/observations/components/Ob
 import { ObservationFollowUpCommentProvider } from '@/features/observations/context/ObservationFollowUpCommentDialogProvider';
 import { ArchiveBannerPortal } from '@/shared/components/banners';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
+import { useAutosave } from '@/shared/hooks/useAutosave';
 import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
+import { HttpException } from '@/utils/http-exception';
 import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
+  observationMutationKeys,
   useAttachObservationMemberCommentScreenshotsMutation,
   useGetObservationFileUrlMutation,
   useObservationDetailsQuery,
   useWriteObservationMemberCommentMutation,
 } from '@queries/observations.queries';
+
+// see ObservationService.writeMemberComment in apps/api: a session no longer open, or a member no longer reporter, is refused with a 403
+const COMMENT_REFUSALS = defineMessages({
+  forbidden: {
+    defaultMessage:
+      "La session a été archivée ou supprimée entre-temps, ou vous n'êtes plus rapporteur de ce dossier : le commentaire n'est plus modifiable.",
+  },
+});
 
 export function ObservationDetailsPage() {
   const { nominationFileId, observationId, sessionId } = useParams<{
@@ -35,7 +46,7 @@ export function ObservationDetailsPage() {
 
   const {
     data: observation,
-    isError,
+    error,
     isLoading,
   } = useObservationDetailsQuery({
     nominationFileId: nominationFileId ?? '',
@@ -48,7 +59,21 @@ export function ObservationDetailsPage() {
   const tab = useTab();
   const { mutate: download } = useDownloadFileMutation();
   const { mutate: getFileUrl } = useGetObservationFileUrlMutation();
-  const { mutate: writeMemberComment } = useWriteObservationMemberCommentMutation();
+  const commentPath = {
+    nominationFileId: nominationFileId ?? '',
+    observationId: observationId ?? '',
+    sessionId: sessionId ?? '',
+  };
+  const { mutateAsync: writeMemberComment } = useWriteObservationMemberCommentMutation(commentPath);
+  const memberComment = useAutosave({
+    failureTitle: formatMessage(
+      { defaultMessage: "Le commentaire sur l'observation de {name} n'a pas pu être enregistré" },
+      { name: observation?.observant.name },
+    ),
+    mutateAsync: writeMemberComment,
+    mutationKey: observationMutationKeys.writeMemberComment(commentPath),
+    reasons: COMMENT_REFUSALS,
+  });
   const { mutateAsync: attachFiles } = useAttachObservationMemberCommentScreenshotsMutation();
 
   const uploadFiles = useCallback<FilesUploader>(
@@ -84,7 +109,10 @@ export function ObservationDetailsPage() {
     ? generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: sessionId ?? '' })
     : getDetailSessionGdsPath({ sessionId: sessionId ?? '' });
 
-  if (!observationId || !sessionId || !nominationFileId || isError || !observation) {
+  const isForbiddenOrMissing = error instanceof HttpException && [403, 404].includes(error.statusCode);
+  // a failed reload keeps the observation loaded before: the page stays, with the comment being written
+  if (error && !isForbiddenOrMissing && !observation) throw error;
+  if (!observationId || !sessionId || !nominationFileId || isForbiddenOrMissing || !observation) {
     return <Navigate replace={true} to={fallbackPath} />;
   }
 
@@ -120,15 +148,6 @@ export function ObservationDetailsPage() {
     );
   };
 
-  const handleUpdateMemberComment = (comment: string) => {
-    writeMemberComment({
-      comment,
-      nominationFileId,
-      observationId,
-      sessionId,
-    });
-  };
-
   const openedSidePanel = openedDossierSearch(nominationFileId);
 
   const backTo = isSgContext
@@ -143,13 +162,16 @@ export function ObservationDetailsPage() {
         <ObservationDetailsContent
           backTo={backTo}
           context={context}
+          memberCommentSaveStatus={memberComment.status}
           nominationFileId={nominationFileId}
           observation={observation}
           observationId={observationId}
           onDownloadFile={handleDownloadFile}
           onOpenFile={handleOpenFile}
-          onUpdateMemberComment={handleUpdateMemberComment}
+          onRetryMemberComment={memberComment.retry}
+          onUpdateMemberComment={(text) => void memberComment.save({ text })}
           sessionId={sessionId}
+          unsavedMemberComment={memberComment.unsavedText}
           uploadFiles={uploadFiles}
         />
       </ObservationFollowUpCommentProvider>

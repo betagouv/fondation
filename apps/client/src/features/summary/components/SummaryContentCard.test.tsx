@@ -1,25 +1,31 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
 import { SummaryContext } from '@/features/summary/context/SummaryContext';
 import { makeSummary } from '@/shared/storybook/summary.fixtures';
+import { ToastProvider } from '@/shared/ui/toast';
 
 import { SummaryContentCard } from './SummaryContentCard';
 
 function renderReadOnly(content: string) {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
-      <SummaryContext
-        value={{
-          canWriteSummary: false,
-          nominationFileId: 'nomination-file-1',
-          sessionId: 'session-1',
-          summary: makeSummary({ summary: { content } }),
-        }}
-      >
-        <SummaryContentCard />
-      </SummaryContext>
+      <QueryClientProvider client={new QueryClient()}>
+        <ToastProvider>
+          <SummaryContext
+            value={{
+              canWriteSummary: false,
+              nominationFileId: 'nomination-file-1',
+              sessionId: 'session-1',
+              summary: makeSummary({ summary: { content } }),
+            }}
+          >
+            <SummaryContentCard />
+          </SummaryContext>
+        </ToastProvider>
+      </QueryClientProvider>
     </IntlProvider>,
   );
 }

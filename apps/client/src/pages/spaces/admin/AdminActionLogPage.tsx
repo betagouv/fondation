@@ -113,6 +113,10 @@ function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
             filterId: 'personIds',
             label: formatMessage({ defaultMessage: 'Personne' }),
             query: { ...actionLogFiltersQuery, select: selectPersons },
+            search: {
+              emptyLabel: formatMessage({ defaultMessage: 'Aucune personne ne correspond à la recherche' }),
+              label: formatMessage({ defaultMessage: 'Rechercher une personne' }),
+            },
             type: 'asyncList',
           },
         },
@@ -128,6 +132,10 @@ function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
               filterId: 'actions',
               label: formatMessage({ defaultMessage: 'Action' }),
               query: { ...actionLogFiltersQuery, select: selectActions },
+              search: {
+                emptyLabel: formatMessage({ defaultMessage: 'Aucune action ne correspond à la recherche' }),
+                label: formatMessage({ defaultMessage: 'Rechercher une action' }),
+              },
               type: 'asyncList',
             },
             {
@@ -149,6 +157,10 @@ function useActionLogColumns(periods: ListedActionLogFiltersDto['periods']) {
             filterId: 'sessionIds',
             label: formatMessage({ defaultMessage: 'Session' }),
             query: { ...actionLogFiltersQuery, select: selectSessions },
+            search: {
+              emptyLabel: formatMessage({ defaultMessage: 'Aucune session ne correspond à la recherche' }),
+              label: formatMessage({ defaultMessage: 'Rechercher une session' }),
+            },
             type: 'asyncList',
           },
         },

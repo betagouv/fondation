@@ -70,12 +70,20 @@ const LINES: ListedActionLog[] = [
 ];
 
 const FILTERS: ListedActionLogFiltersDto = {
+  // in the order of their label, as the API sends them
   actions: [
-    { id: 'SESSION_VALIDATED', label: "Validation des données d'une nouvelle session" },
+    { id: 'REPORTERS_AUTO_AFFECTED', label: 'Affectation automatique des rapporteurs' },
     { id: 'REPORTERS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },
+    { id: 'OBSERVATION_ADDED', label: "Ajout d'une observation" },
+    { id: 'SESSION_ARCHIVED', label: "Archivage d'une session" },
+    { id: 'LOGGED_IN', label: 'Connexion' },
+    { id: 'IMPERSONATION_STARTED', label: "Début d'une connexion en tant qu'un autre utilisateur" },
+    { id: 'LOGGED_OUT', label: 'Déconnexion' },
+    { id: 'REPORT_UPDATED', label: "Dernière modification d'un rapport" },
     { id: 'AFFECTATIONS_PUBLISHED', label: 'Publication aux membres' },
     { id: 'NOMINATION_FILE_OUTCOME_DEFINED', label: "Renseignement ou modification d'une issue" },
     { id: 'SESSION_DELETED', label: "Suppression d'une session" },
+    { id: 'SESSION_VALIDATED', label: "Validation des données d'une nouvelle session" },
   ],
   defaultPeriod: 'LAST_7_DAYS',
   kinds: [

@@ -4,13 +4,8 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { SearchInput } from '@/shared/ui/search-input';
-import { unaccent } from '@/utils/string.utils';
 
 type Option = { aside?: ReactNode; hint?: ReactNode; id: string; label: ReactNode };
-
-export function matchesSearch(label: string, search: string): boolean {
-  return unaccent(label).toLowerCase().includes(unaccent(search.trim()).toLowerCase());
-}
 
 function OptionRow(props: { checked: boolean; onToggle: () => void; option: Option }) {
   const id = useId();

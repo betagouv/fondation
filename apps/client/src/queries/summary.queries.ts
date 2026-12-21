@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { withScreenshotUrls } from '@/utils/with-screenshot-urls';
 import * as $api from '@api/sdk';
-import type { DetailedSummaryDto } from '@api/types';
+import type { DetailedSummaryDto, WriteSummaryContentDto } from '@api/types';
+
+import { autosaveMutationOptions } from './autosave-mutation';
 
 export const summaryKeys = {
   detailsSummary: (props?: { nominationFileId: string; sessionId: string }) =>
@@ -145,31 +147,28 @@ export function useIncludeFileInSummaryContentMutation() {
   });
 }
 
-export function useWriteSummaryMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (mutation: { content: string; nominationFileId: string; sessionId: string }) => {
-      const { content, nominationFileId, sessionId } = mutation;
-      await $api.summaries.writeSummary({
-        body: { content },
-        path: { nominationFileId, sessionId },
-      });
-    },
-    onSuccess(_, { content, nominationFileId, sessionId }) {
-      queryClient.setQueryData(
-        summaryKeys.detailsSummary({ nominationFileId, sessionId }),
-        (old: DetailedSummaryDto | undefined) => {
-          if (!old) return old;
+export const summaryMutationKeys = {
+  write: (props: { nominationFileId: string }) => ['writeSummary', props.nominationFileId],
+};
 
-          return {
-            ...old,
-            summary: {
-              ...old.summary,
-              content,
-            },
-          } satisfies DetailedSummaryDto;
-        },
-      );
+export function useWriteSummaryMutation(path: { nominationFileId: string; sessionId: string }) {
+  const queryClient = useQueryClient();
+  const queryKey = summaryKeys.detailsSummary(path);
+  return useMutation({
+    ...autosaveMutationOptions({
+      invalidate: () => queryClient.invalidateQueries({ queryKey }),
+      mutationKey: summaryMutationKeys.write(path),
+      queryClient,
+      queryKey,
+      write: (summary: DetailedSummaryDto, { text }: { text: string }): DetailedSummaryDto => ({
+        ...summary,
+        summary: { ...summary.summary, content: text },
+      }),
+    }),
+
+    mutationFn: async ({ text }: { text: string }): Promise<void> => {
+      const body: WriteSummaryContentDto = { content: text };
+      await $api.summaries.writeSummary({ body, path });
     },
   });
 }

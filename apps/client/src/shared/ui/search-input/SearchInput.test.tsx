@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -60,6 +60,23 @@ describe('SearchInput', () => {
     await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
 
     expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it('should give the focus back to the input once the search is cleared', async () => {
+    const user = userEvent.setup();
+    function ClearableSearchInput() {
+      const [value, setValue] = useState('tarabeux');
+      return <SearchInput onChange={setValue} onClear={() => setValue('')} value={value} />;
+    }
+    render(
+      <IntlProvider defaultLocale="fr" locale="fr">
+        <ClearableSearchInput />
+      </IntlProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
   it('should have no accessibility violations', async () => {
