@@ -1,11 +1,12 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { generateHTML, generateJSON } from '@tiptap/core';
-import { useCallback, useMemo } from 'react';
+import { type Ref, useCallback, useMemo } from 'react';
 import { defineMessage, FormattedMessage } from 'react-intl';
 
 import {
   type FilesUploader,
   TipTapEditor,
+  type TipTapEditorHandle,
   type UploadFailures,
   useTipTapExtensions,
 } from '@/shared/ui/tip-tap-editor';
@@ -30,6 +31,7 @@ export function HelpPageEditor(props: {
   onDraftChange: (draft: string | null) => void;
   onPreview: () => void;
   page: HelpPageEnum;
+  ref?: Ref<TipTapEditorHandle>;
 }) {
   const { content, onDraftChange, page } = props;
   const { mutateAsync: includeFiles } = useIncludeFilesInHelpPageContentMutation();
@@ -61,6 +63,7 @@ export function HelpPageEditor(props: {
         autosave={false}
         features="page"
         onChange={onChange}
+        ref={props.ref}
         toolbarEnd={
           <Button
             iconId="fr-icon-eye-line"

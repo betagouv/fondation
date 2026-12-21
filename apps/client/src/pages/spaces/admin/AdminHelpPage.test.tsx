@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -27,11 +27,11 @@ const FOREIGN_MEDIA =
   '<img alt="Capture de staging" data-file-id="staging-1" src="https://staging.test/capture.png">' +
   '<img alt="Logo" src="https://ailleurs.test/logo.png">';
 
-function helpPage(content: string): never {
+function helpPage(content: string, screenshots: DetailedHelpPageDto['screenshots'] = []): never {
   return {
     data: {
       content,
-      screenshots: [],
+      screenshots,
       updatedAt: '2026-12-21T09:00:00.000Z',
       updatedBy: null,
     } satisfies DetailedHelpPageDto,
@@ -42,11 +42,9 @@ function written(removedMediaCount: number): never {
   return { data: { removedMediaCount } satisfies WrittenHelpPageContentDto } as never;
 }
 
-async function openPageWithForeignMedia() {
+async function openPageWithForeignMedia(content = `<p>Étapes</p>${FOREIGN_MEDIA}`) {
   vi.spyOn($api.auth, 'introspectSession').mockResolvedValue({ data: null } as never);
-  const read = vi
-    .spyOn($api.help, 'detailHelpPage')
-    .mockResolvedValueOnce(helpPage(`<p>Étapes</p>${FOREIGN_MEDIA}`));
+  const read = vi.spyOn($api.help, 'detailHelpPage').mockResolvedValueOnce(helpPage(content));
   const write = vi.spyOn($api.help, 'writeHelpPageContent');
 
   const router = createMemoryRouter([{ element: <AdminHelpPage />, path: '/' }]);
@@ -67,6 +65,13 @@ async function openPageWithForeignMedia() {
 }
 
 const editor = () => screen.getByRole('textbox', { name: "Rédiger le centre d'aide" });
+const paragraphs = () => [...editor().querySelectorAll('p')].map((paragraph) => paragraph.textContent);
+// jsdom has no layout to turn a click into a caret
+async function putCaretIn(text: string, offset: number) {
+  editor().focus();
+  getSelection()?.collapse(screen.getByText(text).firstChild, offset);
+  await new Promise((resolve) => document.addEventListener('selectionchange', resolve, { once: true }));
+}
 const saveButton = () => screen.getByRole('button', { name: 'Enregistrer' });
 
 describe('AdminHelpPage', () => {
@@ -111,6 +116,100 @@ describe('AdminHelpPage', () => {
     expect(saveButton()).toBeEnabled();
   });
 
+  it('leaves the caret where it was put back while the page lost a media on saving', async () => {
+    const { read, write } = await openPageWithForeignMedia(`<p>Étapes</p>${FOREIGN_MEDIA}<p>Suite</p>`);
+    read.mockResolvedValue(helpPage('<p>Étapes :</p><p>Suite</p>'));
+    const save = Promise.withResolvers<never>();
+    write.mockReturnValue(save.promise as never);
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await userEvent.click(saveButton());
+    await putCaretIn('Suite', 3);
+    save.resolve(written(2));
+    await screen.findByText(/ont été retirées$/);
+    await waitFor(() => expect(screen.queryByAltText('Logo')).not.toBeInTheDocument());
+
+    expect(editor()).toHaveFocus();
+    await userEvent.keyboard('-');
+    expect(paragraphs()).toEqual(['Étapes :', 'Sui-te']);
+  });
+
+  it('leaves the caret in its paragraph when a callout before it held nothing but a removed media', async () => {
+    const { read, write } = await openPageWithForeignMedia(
+      `<p>Étapes</p><aside data-kind="tip">${FOREIGN_MEDIA}</aside><p>Suite</p>`,
+    );
+    read.mockResolvedValue(helpPage('<p>Étapes :</p><aside data-kind="tip"></aside><p>Suite</p>'));
+    write.mockResolvedValue(written(2));
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await putCaretIn('Suite', 3);
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(screen.queryByAltText('Logo')).not.toBeInTheDocument());
+
+    editor().focus();
+    await userEvent.keyboard('-');
+    expect(paragraphs()).toEqual(['Étapes :', '', 'Sui-te']);
+  });
+
+  it('keeps the space typed last and the way back to the former text when the page loses a media on saving', async () => {
+    const { read, write } = await openPageWithForeignMedia();
+    read.mockResolvedValue(helpPage('<p>Étapes </p>'));
+    write.mockResolvedValue(written(2));
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' ');
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(screen.queryByAltText('Logo')).not.toBeInTheDocument());
+
+    editor().focus();
+    await userEvent.keyboard('et');
+    expect(paragraphs()).toEqual(['Étapes et']);
+    for (let step = 0; step < 3; step++)
+      await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(paragraphs()).toEqual(['Étapes']);
+  });
+
+  it('shows the kept images with their new links when the page loses a media on saving', async () => {
+    const kept = (url: string) => `<img alt="Capture" data-file-id="uploaded-1" src="${url}">`;
+    const { read, write } = await openPageWithForeignMedia(
+      `<p>Étapes</p>${kept('https://storage.test/expired')}${FOREIGN_MEDIA}`,
+    );
+    read.mockResolvedValue(
+      helpPage(`<p>Étapes :</p>${kept('https://storage.test/expired')}`, [
+        { id: 'uploaded-1', name: 'capture.png', url: 'https://storage.test/fresh' },
+      ]),
+    );
+    write.mockResolvedValue(written(2));
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(screen.queryByAltText('Logo')).not.toBeInTheDocument());
+    expect(screen.getByAltText('Capture')).toHaveAttribute('src', 'https://storage.test/fresh');
+  });
+
+  it('keeps a text pasted at the very moment the page comes back without a media', async () => {
+    const { read, write } = await openPageWithForeignMedia();
+    read.mockResolvedValue(helpPage('<p>Étapes :</p>'));
+    const save = Promise.withResolvers<never>();
+    write.mockReturnValue(save.promise as never);
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await userEvent.click(saveButton());
+    save.resolve(written(2));
+    fireEvent.paste(editor(), {
+      clipboardData: { files: [], getData: (type: string) => (type === 'text/plain' ? ' collé' : '') },
+    });
+    await screen.findByText(/ont été retirées$/);
+
+    expect(paragraphs()).toEqual(['Étapes : collé']);
+    await waitFor(() => expect(saveButton()).toBeEnabled());
+  });
+
   it('keeps the text on screen when the page saved without a media cannot be read again', async () => {
     const { read, write } = await openPageWithForeignMedia();
     read.mockRejectedValue(new Error('read failed'));
@@ -124,28 +223,32 @@ describe('AdminHelpPage', () => {
     expect(editor()).toHaveTextContent('Suite');
   });
 
-  it('keeps an image still on its way when the page saved without a media comes back', async () => {
-    const { read, write } = await openPageWithForeignMedia();
+  it('keeps a video still on its way in its place when the page saved without a media comes back', async () => {
+    const { read, write } = await openPageWithForeignMedia(`<p>Étapes</p>${FOREIGN_MEDIA}<p>Suite</p>`);
     read.mockResolvedValue(helpPage('<p>Étapes</p><p>Suite</p>'));
     write.mockResolvedValue(written(2));
     const upload = Promise.withResolvers<never>();
-    vi.spyOn($api.help, 'includeFilesInHelpPageContent').mockReturnValue(upload.promise as never);
+    const include = vi
+      .spyOn($api.help, 'includeFilesInHelpPageContent')
+      .mockReturnValue(upload.promise as never);
 
-    await userEvent.type(editor(), 'Suite');
+    await putCaretIn('Suite', 5);
     await userEvent.upload(
       screen.getByLabelText('Ajouter une image ou une vidéo', { selector: 'input' }),
-      new File(['image'], 'capture.png', { type: 'image/png' }),
+      new File(['video'], 'demo.mp4', { type: 'video/mp4' }),
     );
     await waitFor(() => expect(saveButton()).toBeEnabled());
+    await putCaretIn('Étapes', 3);
     await userEvent.click(saveButton());
     await screen.findByText(/ont été retirées$/);
+    const { name } = include.mock.lastCall![0].body.files[0] as File;
     upload.resolve({
-      data: { items: [{ id: 'uploaded-1', name: 'capture.png', url: 'https://storage.test/capture.png' }] },
+      data: { items: [{ id: 'uploaded-1', name, url: 'https://storage.test/demo.mp4' }] },
     } as never);
 
     await waitFor(() => expect(saveButton()).toBeEnabled());
     await userEvent.click(saveButton());
     await waitFor(() => expect(write).toHaveBeenCalledTimes(2));
-    expect(write.mock.lastCall?.[0].body.content).toContain('data-file-id="uploaded-1"');
+    expect(write.mock.lastCall?.[0].body.content).toMatch(/<p>Suite<\/p><video data-file-id="uploaded-1"/);
   });
 });

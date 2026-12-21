@@ -2,7 +2,6 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 
 import { HelpPageContent } from '@/features/help/components/HelpPageContent';
@@ -13,7 +12,9 @@ import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import type { TipTapEditorHandle } from '@/shared/ui/tip-tap-editor';
 import { useToasts } from '@/shared/ui/toast';
+import type { DetailedHelpPageDto } from '@api/types';
 import {
   helpKeys,
   helpMutationKeys,
@@ -40,6 +41,7 @@ export function AdminHelpPage() {
   const [isPreviewing, setIsPreviewing] = useState(false);
   // remounting the editor is how a draft is thrown away
   const [editorKey, setEditorKey] = useState(0);
+  const editorRef = useRef<TipTapEditorHandle>(null);
 
   const { data } = useHelpPageQuery({ page });
   const { isPending: isSaving, mutateAsync: writeContent } = useWriteHelpPageContentMutation();
@@ -57,11 +59,6 @@ export function AdminHelpPage() {
     },
     [setDirty],
   );
-
-  const discard = useCallback(() => {
-    setDraft(null);
-    setEditorKey((key) => key + 1);
-  }, [setDraft]);
 
   const save = useCallback(async () => {
     if (draft === null) return;
@@ -94,17 +91,22 @@ export function AdminHelpPage() {
     // what was typed during the request is still to save
     if (draftRef.current !== draft) return;
 
-    // remounted on a page that could not be read again, the editor would show the former one;
-    // remounted during an upload, it would lose the file
-    const isReread = queryClient.getQueryState(helpKeys.detailHelpPage({ page }))?.isInvalidated === false;
+    setDraft(null);
+    // a page that could not be read again is still the former one; a file on its way would lose its place
+    const reread = queryClient.getQueryState<DetailedHelpPageDto>(helpKeys.detailHelpPage({ page }));
     const isUploading = queryClient.isMutating({ mutationKey: helpMutationKeys.includeFiles() }) > 0;
-    // flushSync leaves no time to type in an editor about to go
-    if (removedMediaCount > 0 && isReread && !isUploading) flushSync(discard);
-    else setDraft(null);
-  }, [discard, draft, formatMessage, page, queryClient, setDraft, toasts, writeContent]);
+    if (removedMediaCount > 0 && reread?.data && !reread.isInvalidated && !isUploading) {
+      editorRef.current?.replaceContent({ from: draft, to: reread.data.content });
+    }
+  }, [draft, formatMessage, page, queryClient, setDraft, toasts, writeContent]);
   useEffect(() => {
     saveRef.current = save;
   }, [save]);
+
+  const discard = () => {
+    setDraft(null);
+    setEditorKey((key) => key + 1);
+  };
 
   // a draft belongs to its page: the other one opens once it is saved or thrown away
   const onTabChange = async (next: HelpPageEnum) => {
@@ -216,6 +218,7 @@ export function AdminHelpPage() {
                   onDraftChange={setDraft}
                   onPreview={() => setIsPreviewing(true)}
                   page={page}
+                  ref={editorRef}
                 />
               </div>
             </>

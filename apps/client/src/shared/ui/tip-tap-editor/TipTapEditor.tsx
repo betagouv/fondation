@@ -1,6 +1,14 @@
 import { EditorContent, EditorContext, useEditor, type EditorContextValue } from '@tiptap/react';
 import clsx from 'clsx';
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from 'react';
 import { useIntl } from 'react-intl';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -13,14 +21,21 @@ import type { FilesUploader } from './extensions/editor-file-uploader';
 import { withoutUnreachableImages } from './extensions/pasted-images';
 import { useTipTapExtensions } from './extensions/useTipTapExtensions';
 import { MenuBar } from './MenuBar';
+import { replaceContent } from './replace-content';
 import { type SaveStatus, SaveStatusNotice } from './SaveStatusNotice';
 import { SCREENSHOT_FAILURES, type UploadFailures } from './upload-failures';
+
+export type TipTapEditorHandle = {
+  /** does nothing once the editor holds something else than `from`, such as a keystroke not told yet */
+  replaceContent: (props: { from: string; to: string }) => void;
+};
 
 type TipTapEditorProps = {
   ariaLabelledby: string;
   features?: EditorFeatures;
   onChange?: (value: string) => void;
   readOnly?: boolean;
+  ref?: Ref<TipTapEditorHandle>;
   /** what the toolbar shows at its right end, such as a way to the preview */
   toolbarEnd?: ReactNode;
   /** a constant: a new object at each render would rebuild the editor */
@@ -80,24 +95,22 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
   const extensions = useTipTapExtensions({ features, uploadFiles: uploadFilesOrTell });
 
   const [isWaiting, setIsWaiting] = useState(false);
-  const onChangeDebounced = useDebouncedCallback((next: string) => {
-    setIsWaiting(false);
-    onChange?.(next);
-  }, 2_000);
+  const onChangeDebounced = useDebouncedCallback(
+    (next: string) => {
+      setIsWaiting(false);
+      onChange?.(next);
+    },
+    autosave ? 2_000 : 0,
+  );
   // words typed just before the text turned read-only, never sent
   const [isDropped, setIsDropped] = useState(false);
-  const isAutosaved = autosave !== null;
   const onUpdate = useCallback(
     (value: string) => {
-      if (!isAutosaved) {
-        onChange?.(value);
-        return;
-      }
       setIsDropped(false);
       setIsWaiting(true);
       onChangeDebounced(value);
     },
-    [isAutosaved, onChange, onChangeDebounced],
+    [onChangeDebounced],
   );
 
   const shownStatus: SaveStatus | null =
@@ -149,6 +162,16 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
   useBeforeUnloadOrUnmount(() => {
     onChangeDebounced.flush();
   });
+
+  useImperativeHandle(
+    props.ref,
+    () => ({
+      replaceContent({ from, to }) {
+        if (editor.getHTML() === from) replaceContent(editor, to);
+      },
+    }),
+    [editor],
+  );
 
   const providerValue = useMemo((): EditorContextValue => ({ editor }), [editor]);
 
