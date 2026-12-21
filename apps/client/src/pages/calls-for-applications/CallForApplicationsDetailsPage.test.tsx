@@ -645,15 +645,22 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(listPosts).not.toHaveBeenCalled();
   });
 
-  it('counts the active applications of a call that lists them in the title of their card', async () => {
-    found({ ...FOUND, call: { ...FOUND.call, activeApplicationCount: 2, canListApplications: true } });
-    vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
-      data: { groups: [] },
-    } as never);
-    renderPage();
+  it.each([
+    { activeApplicationCount: 0, title: 'Candidatures reçues (0 active)' },
+    { activeApplicationCount: 1, title: 'Candidatures reçues (1 active)' },
+    { activeApplicationCount: 2, title: 'Candidatures reçues (2 actives)' },
+  ])(
+    'titles "$title" the card of a call that lists its applications',
+    async ({ activeApplicationCount, title }) => {
+      found({ ...FOUND, call: { ...FOUND.call, activeApplicationCount, canListApplications: true } });
+      vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
+        data: { groups: [] },
+      } as never);
+      renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Candidatures reçues (2)' })).toBeInTheDocument();
-  });
+      expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+    },
+  );
 
   it('asks for the posts of a call that lists its applications', async () => {
     found({ ...FOUND, call: { ...FOUND.call, canListApplications: true } });

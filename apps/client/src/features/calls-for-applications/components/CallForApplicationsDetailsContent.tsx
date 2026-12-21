@@ -268,7 +268,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           title={
             call.canListApplications ? (
               <FormattedMessage
-                defaultMessage="Candidatures reçues ({count})"
+                defaultMessage="Candidatures reçues ({count, plural, one {# active} other {# actives}})"
                 values={{ count: call.activeApplicationCount }}
               />
             ) : (
