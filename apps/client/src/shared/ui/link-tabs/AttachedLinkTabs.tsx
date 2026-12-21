@@ -1,7 +1,7 @@
-import clsx from 'clsx';
 import { createContext, type ReactNode, useContext, useLayoutEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 
+import { AttachedTabCount, attachedTabClassName } from './attached-tab';
 import { useQueryKeepingClick } from './useQueryKeepingClick';
 
 const MergesIntoBannerContext = createContext(false);
@@ -61,39 +61,14 @@ export function AttachedLinkTab(props: {
   return (
     <li className="fr-p-0 flex flex-auto">
       <NavLink
-        className={({ isActive }) =>
-          clsx(
-            'fr-px-4v fr-py-2v flex w-full items-center justify-center gap-2 bg-none! text-sm leading-5 font-medium whitespace-nowrap no-underline!',
-            isActive
-              ? [
-                  'relative z-3 -mb-px border-x border-t border-(--border-contrast-grey) text-(--text-active-blue-france)',
-                  mergesIntoBanner ? 'bg-(--background-alt-grey)!' : 'bg-(--background-contrast-grey)!',
-                ]
-              : 'bg-(--background-action-low-blue-france)! text-(--text-action-high-blue-france) hover:bg-(--background-action-low-blue-france-hover)!',
-          )
-        }
+        className={({ isActive }) => attachedTabClassName({ isActive, mergesIntoBanner })}
         onClick={onClick}
         to={props.to}
       >
         {({ isActive }) => (
           <>
             {props.label}
-            {Number.isFinite(props.count) && (
-              <span
-                className={clsx(
-                  'inline-flex h-5 min-w-5 items-center justify-center rounded px-1.5 text-xs',
-                  props.countClassName
-                    ? ['font-bold', props.countClassName]
-                    : [
-                        'font-normal text-(--text-mention-grey)',
-                        // a shade darker on the grey of the current tab, where the off-white would hardly show
-                        isActive ? 'bg-(--background-contrast-grey-hover)' : 'bg-(--background-alt-grey)',
-                      ],
-                )}
-              >
-                {props.count}
-              </span>
-            )}
+            <AttachedTabCount className={props.countClassName} count={props.count} isActive={isActive} />
           </>
         )}
       </NavLink>

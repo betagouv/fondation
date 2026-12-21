@@ -8,6 +8,8 @@ import clsx from 'clsx';
 import * as React from 'react';
 
 export const ComboboxRoot = BaseCombobox.Root;
+export const ComboboxCollection = BaseCombobox.Collection;
+export const ComboboxGroup = BaseCombobox.Group;
 export type ComboboxChangeEventDetails = BaseCombobox.Root.ChangeEventDetails;
 
 export function ComboboxInput({
@@ -95,5 +97,13 @@ export function ComboboxItem({ className, ...props }: ComboboxItemProps) {
         className,
       )}
     />
+  );
+}
+
+export function ComboboxGroupLabel(props: React.PropsWithChildren) {
+  return (
+    <BaseCombobox.GroupLabel className="fr-px-3v fr-pt-3v fr-pb-1v sticky top-0 z-1 bg-[canvas] text-xs font-bold text-(--text-mention-grey)">
+      {props.children}
+    </BaseCombobox.GroupLabel>
   );
 }

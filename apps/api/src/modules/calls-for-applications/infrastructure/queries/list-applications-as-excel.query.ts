@@ -11,7 +11,7 @@ import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../s
 import { callForApplicationsHeadingOf } from '../../domain/call-for-applications';
 import { type ExportedRow, exportedApplicationsOf } from '../../domain/exported-applications';
 import { applicationStateOf, listedStatusOf, magistratStatusOf } from '../../domain/listed-application';
-import { appliedPostsOf, type CallPostGroup, callPostGroupsOf } from '../../domain/targeted-posts';
+import { appliedPostsOf, type CallPostGroup, callSheetGroupsOf } from '../../domain/targeted-posts';
 import { APPLICATION_MAGISTRAT_SELECT } from '../application-magistrat';
 
 const COURT_SELECT = {
@@ -21,7 +21,7 @@ const COURT_SELECT = {
   ville_jur: true,
 } satisfies Prisma.JurisdictionSelect;
 
-/** a tab name holds 31 characters at most: « Premier président de cour d'appel » would be cut */
+/** a tab name holds 31 characters at most: "Premier président de cour d'appel" would be cut */
 const SHEET_NAMES = {
   ALL: 'Candidatures',
   FIRST_PRESIDENT: 'Premiers présidents',
@@ -115,7 +115,7 @@ export class ListApplicationsAsExcelQuery {
     });
 
     const today = DateOnly.fromInstantInParis(now);
-    const groups = callPostGroupsOf(
+    const groups = callSheetGroupsOf(
       {
         targetCourts: call.targetCourts.map(({ adaptsGuidelines, court }) => ({
           ...court,

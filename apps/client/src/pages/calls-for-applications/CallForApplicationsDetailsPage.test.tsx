@@ -50,6 +50,7 @@ vi.stubGlobal('IntersectionObserver', NoopObserver);
 vi.stubGlobal('ResizeObserver', NoopObserver);
 
 const FOUND: FoundCallForApplicationsDto = {
+  applicationCount: 0,
   call: {
     activeApplicationCount: 0,
     canChange: true,
@@ -646,21 +647,24 @@ describe('CallForApplicationsDetailsPage', () => {
   });
 
   it.each([
-    { activeApplicationCount: 0, title: 'Candidatures reçues (0 active)' },
-    { activeApplicationCount: 1, title: 'Candidatures reçues (1 active)' },
-    { activeApplicationCount: 2, title: 'Candidatures reçues (2 actives)' },
-  ])(
-    'titles "$title" the card of a call that lists its applications',
-    async ({ activeApplicationCount, title }) => {
-      found({ ...FOUND, call: { ...FOUND.call, activeApplicationCount, canListApplications: true } });
-      vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
-        data: { groups: [] },
-      } as never);
-      renderPage();
+    { active: 5, title: 'Candidatures reçues (5 actives sur 8)', total: 8 },
+    { active: 5, title: 'Candidatures reçues (5 actives)', total: 5 },
+    { active: 1, title: 'Candidatures reçues (1 active sur 3)', total: 3 },
+    { active: 0, title: 'Candidatures reçues (0 active sur 3)', total: 3 },
+    { active: 0, title: 'Candidatures reçues (0)', total: 0 },
+  ])('titles the card of the applications "$title"', async ({ active, title, total }) => {
+    found({
+      ...FOUND,
+      applicationCount: total,
+      call: { ...FOUND.call, activeApplicationCount: active, canListApplications: true },
+    });
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
+      data: { groups: [] },
+    } as never);
+    renderPage();
 
-      expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
-    },
-  );
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+  });
 
   it('asks for the posts of a call that lists its applications', async () => {
     found({ ...FOUND, call: { ...FOUND.call, canListApplications: true } });

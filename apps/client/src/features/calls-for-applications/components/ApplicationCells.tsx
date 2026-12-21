@@ -31,7 +31,10 @@ export function ApplicationMagistratCell(props: Pick<ListedApplication, 'magistr
   );
 }
 
-export function ApplicationSubmittedOnCell(props: Pick<ListedApplication, 'modifiedOn' | 'submittedOn'>) {
+export function ApplicationSubmittedOnCell(
+  props: Pick<ListedApplication, 'modifiedOn' | 'submittedOn'> &
+    Partial<Pick<ListedApplication, 'closedOn' | 'withdrawnOn'>>,
+) {
   return (
     <span className="flex flex-col gap-1">
       {formatDateOnly(props.submittedOn)}
@@ -40,6 +43,22 @@ export function ApplicationSubmittedOnCell(props: Pick<ListedApplication, 'modif
           <FormattedMessage
             defaultMessage="Modifiée le {date}"
             values={{ date: formatDateOnly(props.modifiedOn) }}
+          />
+        </span>
+      )}
+      {props.withdrawnOn && (
+        <span className="text-xs leading-4.5 text-(--text-mention-grey)">
+          <FormattedMessage
+            defaultMessage="Retirée le {date}"
+            values={{ date: formatDateOnly(props.withdrawnOn) }}
+          />
+        </span>
+      )}
+      {props.closedOn && (
+        <span className="text-xs leading-4.5 text-(--text-mention-grey)">
+          <FormattedMessage
+            defaultMessage="Close le {date}"
+            values={{ date: formatDateOnly(props.closedOn) }}
           />
         </span>
       )}

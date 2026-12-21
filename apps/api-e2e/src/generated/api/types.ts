@@ -3580,6 +3580,7 @@ export type ListedCallsForApplicationsDto = {
 };
 
 export type FoundCallForApplicationsDto = {
+    applicationCount: number;
     call: {
         activeApplicationCount: number;
         canChange: boolean;
@@ -3755,6 +3756,10 @@ export type ListedApplicationsDto = {
         next?: string;
         previous?: string;
     };
+    statuses: Array<{
+        count: number;
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+    }>;
 };
 
 export type FoundApplicationDto = {
@@ -3895,18 +3900,20 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts (PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without any post has none
+     * FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ALL groups the posts of the Cour de cassation. A group without posts is left out.
      */
     groups: Array<{
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
-         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court removed from the call, or a post removed from a call of the Cour de cassation)
+         * The posts with an active application come first. A post the call no longer targets stays listed when it received applications.
          */
         posts: Array<{
             activeApplicationCount: number;
+            hasApplications: boolean;
             id: string;
             label: string;
+            shortLabel: string;
         }>;
     }>;
 };
@@ -8186,6 +8193,7 @@ export type ListApplicationsData = {
     };
     query: {
         postId: string;
+        status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
         page?: number;
         limit?: number;
     };
