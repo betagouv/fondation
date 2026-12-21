@@ -82,6 +82,15 @@ describe('queryClient', () => {
     queryClient.clear();
   });
 
+  it('keeps nothing the API answered to a user who logged out', async () => {
+    const { logOut } = await renderSummaryWrittenBy('user-1');
+    queryClient.setQueryData(['veilleDesPostes'], { updatedBy: 'Sophie BERNARD' });
+
+    await logOut();
+
+    expect(queryClient.getQueryData(['veilleDesPostes'])).toBeUndefined();
+  });
+
   it('reloads the open nomination file when the API refuses a mutation', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const detailsNominationFile = vi.fn().mockResolvedValue(null);
