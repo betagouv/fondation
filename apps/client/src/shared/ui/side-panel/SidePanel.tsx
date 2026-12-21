@@ -9,6 +9,13 @@ function openersOf(panelId: string): string {
   return `[aria-controls="${panelId}"]`;
 }
 
+/** a click beside the panel can have moved the focus to a field: closing must not take it back */
+export function hasFocusLeftFor(panel: HTMLElement | null) {
+  const active = document.activeElement;
+  if (!active || active === document.body || panel?.contains(active)) return false;
+  return !(panel?.id && active.matches(openersOf(panel.id)));
+}
+
 export function SidePanel(props: {
   ariaLabel?: string;
   ariaLabelledBy?: string;
@@ -22,6 +29,7 @@ export function SidePanel(props: {
   const { ariaLabel, ariaLabelledBy, children, disableClose, header, id, onClose, open } = props;
   const panelRef = useRef<HTMLElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const isPressedOutside = useRef(false);
   const openerInRow = useRef<{ index: number; row: Element } | null>(null);
 
   function trapTab(event: KeyboardEvent<HTMLElement>) {
@@ -77,7 +85,7 @@ export function SidePanel(props: {
         ? row?.querySelectorAll<HTMLElement>(openersOf(id))[index]
         : previouslyFocused.current;
     // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
-    opener?.focus({ preventScroll: true });
+    if (!hasFocusLeftFor(panelRef.current)) opener?.focus({ preventScroll: true });
     openerInRow.current = null;
     previouslyFocused.current = null;
   }, [id, open]);
@@ -85,17 +93,31 @@ export function SidePanel(props: {
   useEffect(() => {
     if (!open) return;
 
+    function isOutside(target: EventTarget | null) {
+      if (!(target instanceof Element) || panelRef.current?.contains(target)) return false;
+      if (target.closest('dialog, [role="dialog"], .fr-modal, [data-side-panel-companion]')) return false;
+      return !(id && target.closest(openersOf(id)));
+    }
+
     function onPointerDown(event: PointerEvent) {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      if (panelRef.current?.contains(target)) return;
-      if (target.closest('dialog, [role="dialog"], .fr-modal, [data-side-panel-companion]')) return;
-      if (id && target.closest(openersOf(id))) return;
+      isPressedOutside.current = isOutside(event.target);
+    }
+
+    // closing on the press would move the page before the click reaches the link under the pointer
+    function onClick(event: MouseEvent) {
+      const isFromKeyboard = event.detail === 0;
+      if (!isPressedOutside.current || isFromKeyboard) return;
+
+      isPressedOutside.current = false;
       onClose();
     }
 
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onClick, { capture: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('click', onClick, { capture: true });
+    };
   }, [id, onClose, open]);
 
   useEffect(() => {

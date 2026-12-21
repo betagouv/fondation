@@ -405,6 +405,20 @@ describe('CourtPoolPage', () => {
     );
   });
 
+  it('leaves the focus to the search clicked beside the panel', async () => {
+    pool([GAUTHIER]);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Voir la candidature/ }));
+    await screen.findByRole('dialog');
+
+    const search = screen.getByPlaceholderText('Rechercher un magistrat');
+    await user.click(search);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(search).toHaveFocus();
+  });
+
   it('moves from an application to the next one and back', async () => {
     const martin = {
       ...GAUTHIER,

@@ -91,24 +91,63 @@ describe('SidePanel', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('closes on an outside pointer down but not on an inside one', () => {
+  it('closes on a click outside but not on one inside', async () => {
+    const user = userEvent.setup();
     const { onClose } = renderPanel();
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'First' }));
+    await user.click(screen.getByRole('button', { name: 'First' }));
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.pointerDown(document.body);
+    await user.click(document.body);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('stays open on a pointer down in a companion standing beside it', () => {
+  it('stays open until the click ends so that the page does not move under the pointer', async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderPanel();
+
+    await user.pointer({ keys: '[MouseLeft>]', target: document.body });
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.pointer({ keys: '[/MouseLeft]', target: document.body });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays open when a button inside is pressed with the keyboard after a right click outside', async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderPanel();
+
+    await user.pointer({ keys: '[MouseRight]', target: document.body });
+    fireEvent.click(screen.getByRole('button', { name: 'First' }), { detail: 0 });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('leaves the focus to the field clicked beside it', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <input aria-label="Rechercher" />
+        <TableWithPanel />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Comment' }));
+
+    await user.click(screen.getByRole('textbox', { name: 'Rechercher' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Rechercher' })).toHaveFocus();
+  });
+
+  it('stays open on a click in a companion standing beside it', async () => {
+    const user = userEvent.setup();
     const { onClose } = renderPanel();
     const companion = document.createElement('div');
     companion.setAttribute('data-side-panel-companion', '');
     const button = companion.appendChild(document.createElement('button'));
     document.body.appendChild(companion);
 
-    fireEvent.pointerDown(button);
+    await user.click(button);
 
     expect(onClose).not.toHaveBeenCalled();
     companion.remove();
