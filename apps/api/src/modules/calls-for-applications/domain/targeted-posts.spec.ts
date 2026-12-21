@@ -1,5 +1,7 @@
+import { DateOnly } from '../../../utils/date-only';
+
 import { headFunctionOf } from './call-for-applications-posts';
-import { callPostGroupsOf, targetedPostsOf } from './targeted-posts';
+import { appliedPostsOf, callPostGroupsOf, targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
 const AUCH = { codejur: 'TJ  AUCH', libelle: 'Tribunal judiciaire d’Auch', typeJur: 'TJ', ville_jur: 'AUCH' };
@@ -123,6 +125,59 @@ describe('targetedPostsOf', () => {
           label: 'Conseiller (profilé)',
           position: { id: 'COUNSELLOR', label: 'Conseiller' },
           precision: 'SRI',
+        },
+      ],
+    });
+  });
+});
+
+describe('appliedPostsOf', () => {
+  const TODAY = DateOnly.fromString('2026-12-18', 'yyyy-MM-dd');
+  const SUBMITTED = {
+    courtId: null,
+    magistrat: { nominationDate: null },
+    position: null,
+    positionChamber: null,
+    positionPrecision: null,
+    positionProfiled: null,
+    status: 'SUBMITTED',
+    submittedAt: new Date('2026-12-01T10:00:00Z'),
+    targetPositionId: null,
+  } as const;
+  const onCourt = (courtId: string) => ({ ...SUBMITTED, courtId });
+
+  it('counts the active applications of each court, leaving out the withdrawn and the closed ones', () => {
+    const closed = { ...onCourt(AUCH.codejur), magistrat: { nominationDate: new Date('2026-12-10') } };
+    const withdrawn = { ...onCourt(AUCH.codejur), status: 'WITHDRAWN' as const };
+
+    expect(
+      appliedPostsOf([onCourt(AUCH.codejur), closed, withdrawn, onCourt(AGEN.codejur)], [AGEN, AUCH], TODAY)
+        .courts,
+    ).toEqual([
+      { ...AGEN, activeApplicationCount: 1 },
+      { ...AUCH, activeApplicationCount: 1 },
+    ]);
+  });
+
+  it('keeps a post of the Cour de cassation as its applications recorded it, without any active one when all were withdrawn', () => {
+    const removed = {
+      ...SUBMITTED,
+      position: 'CHAMBER_PRESIDENT' as const,
+      positionChamber: 'CRIMINAL' as const,
+      status: 'WITHDRAWN' as const,
+      targetPositionId: 'removed',
+    };
+
+    expect(appliedPostsOf([removed, removed], [], TODAY)).toEqual({
+      courts: [],
+      positions: [
+        {
+          activeApplicationCount: 0,
+          chamber: 'CRIMINAL',
+          id: 'removed',
+          position: 'CHAMBER_PRESIDENT',
+          precision: null,
+          profiled: false,
         },
       ],
     });

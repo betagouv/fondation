@@ -138,6 +138,7 @@ const FORM: FoundCallForApplicationsFormDto = {
 };
 
 const SAVED = {
+  activeApplicationCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,

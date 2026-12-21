@@ -653,6 +653,7 @@ const FOUND_APPLICATIONS = {
 } satisfies Record<string, FoundApplicationDto>;
 
 type StoryArgs = {
+  activeApplicationCount: number;
   application: keyof typeof FOUND_APPLICATIONS | 'NOT_FOUND';
   applications: 'NONE' | 'SEVERAL';
   attachments: boolean;
@@ -692,6 +693,7 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 
 const meta = {
   args: {
+    activeApplicationCount: 3,
     application: 'COMPLETE',
     applications: 'SEVERAL',
     attachments: true,
@@ -715,6 +717,10 @@ const meta = {
     updated: true,
   },
   argTypes: {
+    activeApplicationCount: {
+      control: { min: 0, type: 'number' },
+      description: "Les candidatures actives de l'appel : ni retirées ni closes par une nomination.",
+    },
     application: {
       control: 'inline-radio',
       description:
@@ -816,6 +822,7 @@ const meta = {
         args.found
           ? HttpResponse.json<FoundCallForApplicationsDto>({
               call: {
+                activeApplicationCount: args.activeApplicationCount,
                 canChange: args.canChange,
                 canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
@@ -974,6 +981,17 @@ const meta = {
         HttpResponse.json<ListedCallForApplicationsPostsDto>({
           groups: args.singlePost ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }] : POST_GROUPS,
         }),
+      ),
+      http.get(
+        '*/api/calls-for-applications/v1/:callId/applications.xlsx',
+        () =>
+          new HttpResponse('PK', {
+            headers: {
+              'Content-Disposition':
+                'attachment; filename="candidatures-appel-a-candidatures-general-2026-12-01-2026-12-18.xlsx"',
+              'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
+          }),
       ),
       http.get('*/api/calls-for-applications/v1/:callId/applications', () => {
         const items = args.applications === 'SEVERAL' ? APPLICATIONS : [];
