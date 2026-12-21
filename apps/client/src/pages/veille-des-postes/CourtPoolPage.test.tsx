@@ -242,7 +242,7 @@ describe('CourtPoolPage', () => {
   it('lists the pool of a profiled post of the Cour de cassation', async () => {
     const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
     const label =
-      'Conseiller (profilé) de la Cour de cassation – chef du service des relations internationales';
+      'Conseiller (profilé) de la Cour de cassation - chef du service des relations internationales';
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
@@ -403,6 +403,20 @@ describe('CourtPoolPage', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
       'bg-(--background-alt-blue-france)',
     );
+  });
+
+  it('leaves the focus to the search clicked beside the panel', async () => {
+    pool([GAUTHIER]);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Voir la candidature/ }));
+    await screen.findByRole('dialog');
+
+    const search = screen.getByPlaceholderText('Rechercher un magistrat');
+    await user.click(search);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(search).toHaveFocus();
   });
 
   it('moves from an application to the next one and back', async () => {

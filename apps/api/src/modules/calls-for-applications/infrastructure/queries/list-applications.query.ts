@@ -7,6 +7,8 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import {
+  APPLICATION_STATES,
+  type ApplicationState,
   applicationStateOf,
   listedStatusOf,
   magistratStatusOf,
@@ -31,6 +33,7 @@ export class ListApplicationsQuery {
     callId: string;
     pagination: Pagination;
     postId: string;
+    status: ApplicationState | undefined;
   }): Promise<ListedApplicationsDto> {
     // a court code is never a uuid
     const isTargetPosition = z.uuid().safeParse(query.postId).success;
@@ -54,30 +57,37 @@ export class ListApplicationsQuery {
       where: { id: query.callId },
     });
     if (!call) throw new NotFoundException();
-    const listed = sortedApplications(call.applications);
     const today = DateOnly.fromInstantInParis(this.clock.now());
+    const received = sortedApplications(call.applications).map((application) => ({
+      application,
+      state: applicationStateOf(
+        application,
+        DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+        today,
+      ),
+    }));
+    const listed = query.status ? received.filter(({ state }) => state.status.id === query.status) : received;
 
-    return paginate({
-      items: pageOf(listed, query.pagination).map((application) => {
-        const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
-          application,
-          DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
-          today,
-        );
-        return {
-          closedOn: closedOn?.toJson() ?? null,
+    return {
+      ...paginate({
+        items: pageOf(listed, query.pagination).map(({ application, state }) => ({
+          closedOn: state.closedOn?.toJson() ?? null,
           id: application.id,
           magistrat: applicationMagistratOf(application.magistrat),
           magistratStatus: magistratStatusOf(application.magistratStatus),
-          modifiedOn: modifiedOn?.toJson() ?? null,
-          status: listedStatusOf(status.id),
+          modifiedOn: state.modifiedOn?.toJson() ?? null,
+          status: listedStatusOf(state.status.id),
           submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
-          withdrawnOn: withdrawnOn?.toJson() ?? null,
-        };
+          withdrawnOn: state.withdrawnOn?.toJson() ?? null,
+        })),
+        pagination: query.pagination,
+        totalCount: listed.length,
       }),
-      pagination: query.pagination,
-      totalCount: listed.length,
-    });
+      statuses: APPLICATION_STATES.map((id) => ({
+        count: received.filter(({ state }) => state.status.id === id).length,
+        id,
+      })),
+    };
   }
 }
 
@@ -99,5 +109,9 @@ export class ListedApplicationsDto extends createPaginatedZodDto(
     submittedOn: dateOnlyJsonSchema,
     /** the day of the withdrawal of a withdrawn application, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
+  }),
+  z.object({
+    /** the counts of the tabs: the status filter does not change them */
+    statuses: z.array(z.object({ count: z.number().int(), id: z.enum(APPLICATION_STATES) })),
   }),
 ) {}

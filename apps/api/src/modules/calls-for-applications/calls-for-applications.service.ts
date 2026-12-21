@@ -26,6 +26,7 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import type { ApplicationState } from './domain/listed-application';
 import type { CourtOfCassationPool } from './domain/pool';
 import type { RequestedTargetPosition } from './domain/target-position';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
@@ -317,6 +318,7 @@ export class CallsForApplicationsService {
     callId: string;
     pagination: Pagination;
     postId: string;
+    status: ApplicationState | undefined;
   }): Promise<ListedApplicationsDto> {
     return this.listApplicationsQuery.handle(query);
   }

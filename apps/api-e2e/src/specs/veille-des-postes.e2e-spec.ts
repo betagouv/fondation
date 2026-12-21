@@ -1469,7 +1469,7 @@ test.describe('Veille des postes E2E', () => {
       post: data.post,
     }).toEqual({
       ids: expect.arrayContaining([counsellor]),
-      opened: { label: `Conseiller (profilé) – ${precision}` },
+      opened: { label: `Conseiller (profilé) - ${precision}` },
       post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
     });
     expect(data.items.map(({ id }) => id)).not.toContain(profiledCounsellor);
@@ -1574,7 +1574,7 @@ test.describe('Veille des postes E2E', () => {
     ).toEqual({ applicationCount: 2, chamber: null, profiledPost: { id: profiledPostId, precision } });
     expect({ ids: pool.items.map(({ id }) => id).toSorted(), post: pool.post }).toEqual({
       ids: [inFirst, inSecond].toSorted(),
-      post: { id: profiledPostId, label: `Conseiller (profilé) de la Cour de cassation – ${precision}` },
+      post: { id: profiledPostId, label: `Conseiller (profilé) de la Cour de cassation - ${precision}` },
     });
   });
 

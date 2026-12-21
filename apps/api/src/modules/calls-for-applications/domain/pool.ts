@@ -78,7 +78,7 @@ export function positionPoolLabelOf(post: CourtOfCassationPoolPost): string {
 
 export function profiledPostPoolLabelOf(post: ProfiledPost): string {
   const label = targetPositionLabelOf({ chamber: null, position: post.position, profiled: true });
-  return `${label} de la Cour de cassation – ${post.precision}`;
+  return `${label} de la Cour de cassation - ${post.precision}`;
 }
 
 export type ProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };

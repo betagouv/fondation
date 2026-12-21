@@ -1,14 +1,17 @@
+import { Tabs } from '@base-ui/react/tabs';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import clsx from 'clsx';
 import { useCallback, useMemo } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, loadFailureOf } from '@/shared/ui/data-table';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { TotalBadge } from '@/shared/ui/total-badge';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { type PostApplication, usePostApplicationsQuery } from '@queries/calls-for-applications.queries';
+import {
+  type ListedApplicationStatus,
+  type PostApplication,
+  usePostApplicationsQuery,
+} from '@queries/calls-for-applications.queries';
 
 import { ApplicationStatusBadge } from './ApplicationBadges';
 import { ApplicationMagistratCell, ApplicationSubmittedOnCell } from './ApplicationCells';
@@ -17,10 +20,20 @@ import {
   OpenApplicationButton,
   useFocusOpenButtonOnClose,
 } from './ApplicationSidePanel';
+import { ApplicationStatusTabs } from './ApplicationStatusTabs';
+
+const EMPTY_LABELS = defineMessages({
+  ACTIVE: { defaultMessage: 'Aucune candidature active' },
+  ALL: { defaultMessage: 'Aucune candidature' },
+  CLOSED: { defaultMessage: 'Aucune candidature close' },
+  INACTIVE: { defaultMessage: 'Aucune candidature retirée' },
+} satisfies Record<ListedApplicationStatus, { defaultMessage: string }>);
 
 const h = createColumnHelper<PostApplication>();
 const idOf = (application: PostApplication) => application.id;
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, status: false };
+// the tab already says the status of its applications
+const COLUMNS_HIDDEN_UNDER_A_STATUS = { status: false };
 
 function ApplicationStatusCell(props: Pick<PostApplication, 'closedOn' | 'status' | 'withdrawnOn'>) {
   const badge = <ApplicationStatusBadge status={props.status} />;
@@ -89,7 +102,8 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
         ),
         header: formatMessage({ defaultMessage: 'Actions' }),
         id: 'actions',
-        size: 180,
+        minSize: 190,
+        size: 190,
       }),
     ],
     [formatMessage, onOpen],
@@ -98,11 +112,14 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
 
 export function PostApplicationsTable(props: {
   callId: string;
+  className?: string;
   /** @warning must stay stable: the columns are built again when it changes */
   onOpenApplication: (applicationId: string | null) => void;
+  onStatusChange: (status: ListedApplicationStatus) => void;
   openedApplicationId: string | null;
   postId: string;
   postLabel: string;
+  status: ListedApplicationStatus;
 }) {
   const { formatMessage } = useIntl();
   const {
@@ -114,12 +131,15 @@ export function PostApplicationsTable(props: {
     isFetchingNextPage,
     isFetchNextPageError,
     isLoading,
+    isPlaceholderData,
     refetch,
-  } = usePostApplicationsQuery({ callId: props.callId, postId: props.postId });
+  } = usePostApplicationsQuery({ callId: props.callId, postId: props.postId, status: props.status });
+  // the placeholder only keeps the counts of the tabs
+  const listed = isPlaceholderData ? undefined : data;
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
-  const items = useMemo(() => data?.items ?? [], [data]);
+  const items = useMemo(() => listed?.items ?? [], [listed]);
   const { onOpenApplication, openedApplicationId } = props;
   const table = useReactTable({
     columns: usePostApplicationsColumns(onOpenApplication),
@@ -127,13 +147,19 @@ export function PostApplicationsTable(props: {
     enableSorting: false,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (application) => application.id,
-    state: { columnVisibility: openedApplicationId ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : {} },
+    state: {
+      columnVisibility: openedApplicationId
+        ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL
+        : props.status === 'ALL'
+          ? {}
+          : COLUMNS_HIDDEN_UNDER_A_STATUS,
+    },
   });
   useFocusOpenButtonOnClose(openedApplicationId);
   const navigation = useRowNavigation({
     activeId: openedApplicationId,
     idOf,
-    loaded: { isFetching, onEndReached: fetchMore, totalCount: data?.totalCount ?? 0 },
+    loaded: { isFetching, onEndReached: fetchMore, totalCount: listed?.totalCount ?? 0 },
     onMove: useCallback(
       (application: PostApplication) => onOpenApplication(application.id),
       [onOpenApplication],
@@ -142,32 +168,17 @@ export function PostApplicationsTable(props: {
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* names the post: a call with one post has no selector to show it */}
-      <TotalBadge
-        value={
-          <FormattedMessage
-            defaultMessage="{count, plural, one {# candidature} other {# candidatures}}"
-            values={{ count: data?.totalCount ?? 0 }}
-          />
-        }
-      >
-        {props.postLabel}
-      </TotalBadge>
-      <div
-        className={clsx(
-          'w-full transition-[width] duration-300 ease-out',
-          openedApplicationId && 'md:w-[52%]',
-        )}
-      >
+    <Tabs.Root className={props.className} onValueChange={props.onStatusChange} value={props.status}>
+      <ApplicationStatusTabs statuses={data?.statuses} />
+      <Tabs.Panel tabIndex={-1} value={props.status}>
         <DataTable
           ariaLabel={formatMessage(
             { defaultMessage: 'Candidatures reçues pour le poste {post}' },
             { post: props.postLabel },
           )}
-          emptyLabel={formatMessage({ defaultMessage: 'Aucune candidature pour ce poste' })}
+          emptyLabel={formatMessage(EMPTY_LABELS[props.status])}
           fluid
-          isLoading={!isError && isLoading}
+          isLoading={!isError && (isLoading || isPlaceholderData)}
           loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
           onEndReached={fetchMore}
           revealedRowId={openedApplicationId}
@@ -177,13 +188,13 @@ export function PostApplicationsTable(props: {
           scrollsWithPage
           table={table}
         />
-      </div>
+      </Tabs.Panel>
       <ApplicationSidePanel
         applicationId={openedApplicationId}
         callId={props.callId}
         navigation={{ onNext: navigation.next, onPrevious: navigation.previous }}
         onClose={() => onOpenApplication(null)}
       />
-    </div>
+    </Tabs.Root>
   );
 }

@@ -97,39 +97,41 @@ export class ListCallForApplicationsPostsQuery {
   }
 }
 
-/** the options of the selectors, one per group: every post of the call, unpaginated */
+/** every post of the call by group and without pages: the selector searches among them */
 export class ListedCallForApplicationsPostsDto extends createZodDto(
   z.object({
     groups: z
       .array(
         z.object({
           id: z.enum(CALL_POST_GROUPS),
-          /** the label of its selector: « Premier président de cour d'appel » for a general call, « Poste » for another */
+          /** "Premier président de cour d'appel" for the heads of courts or "Poste" for the Cour de cassation */
           label: z.string(),
           posts: z
             .array(
               z.object({
-                /** a withdrawn or closed application excluded: the list of the post still shows it */
+                /** without the withdrawn and closed applications */
                 activeApplicationCount: z.number().int(),
-                /** the code of a court or the id of a post of the Cour de cassation: the post of the list of its applications */
+                /** withdrawn and closed applications included */
+                hasApplications: z.boolean(),
+                /** the code of a court or the id of a post of the Cour de cassation */
                 id: z.string(),
-                /** as displayed: "Président – Tribunal judiciaire de Grasse" for the head of a court or "Conseiller (profilé)" for a post of the Cour de cassation */
+                /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
                 label: z.string(),
+                /** under the label of its group: "Tribunal judiciaire de Grasse" */
+                shortLabel: z.string(),
               }),
             )
             .meta({
               description:
-                'the posts with an active application first, then the others; each part lists the posts the call ' +
-                'targets, then those it no longer targets that received applications (a court closed since, a ' +
-                'court removed from the call, or a post removed from a call of the Cour de cassation)',
+                'The posts with an active application come first. ' +
+                'A post the call no longer targets stays listed when it received applications.',
             }),
         }),
       )
       .meta({
         description:
-          'a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts ' +
-          '(PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without ' +
-          'any post has none',
+          'FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ' +
+          'ALL groups the posts of the Cour de cassation. A group without posts is left out.',
       }),
   }),
 ) {}

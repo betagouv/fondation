@@ -72,6 +72,7 @@ export class FindCallForApplicationsQuery {
       today,
     );
     return {
+      applicationCount: row._count.applications,
       call: callDtoOf({
         activeApplicationCount: activeApplicationCounts.get(query.id) ?? 0,
         actor: query.actor,
@@ -90,6 +91,8 @@ export class FindCallForApplicationsQuery {
 
 export class FoundCallForApplicationsDto extends createZodDto(
   z.object({
+    /** withdrawn and closed applications included */
+    applicationCount: z.number().int(),
     call: callForApplicationsSchema,
     heading: z.string(),
     /** in progress until the day after its deadline */

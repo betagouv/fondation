@@ -187,7 +187,12 @@ export class CallsForApplicationsController {
     @Query() query: ListApplicationsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedApplicationsDto> {
-    return this.callsForApplications.listApplications({ callId, pagination, postId: query.postId });
+    return this.callsForApplications.listApplications({
+      callId,
+      pagination,
+      postId: query.postId,
+      status: query.status,
+    });
   }
 
   @Get('/:callId/applications.xlsx')

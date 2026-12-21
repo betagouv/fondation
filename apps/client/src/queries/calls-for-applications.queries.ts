@@ -1,5 +1,6 @@
 import {
   type InfiniteData,
+  partialMatchKey,
   queryOptions,
   useInfiniteQuery,
   useMutation,
@@ -33,6 +34,14 @@ export type CallForApplicationsAttachmentType = AddCallForApplicationsAttachment
 export type CallForApplicationsPostGroup = ListedCallForApplicationsPostsDto['groups'][number];
 export type CallForApplicationsPost = CallForApplicationsPostGroup['posts'][number];
 export type PostApplication = ListedApplicationsDto['items'][number];
+export type ApplicationStatus = PostApplication['status']['id'];
+export const LISTED_APPLICATION_STATUSES = [
+  'ACTIVE',
+  'INACTIVE',
+  'CLOSED',
+  'ALL',
+] as const satisfies readonly (ApplicationStatus | 'ALL')[];
+export type ListedApplicationStatus = (typeof LISTED_APPLICATION_STATUSES)[number];
 export type CallsForApplicationsPeriod = ListCallsForApplicationsData['query']['period'];
 export type CallForApplicationsStatus = CallForApplications['status']['id'];
 export type CallForApplicationsType = CallForApplications['type']['id'];
@@ -72,6 +81,7 @@ export function useCallsForApplicationsCountQuery(period: CallsForApplicationsPe
 const callsForApplicationsKeys = {
   applicationOf: (callId: string, applicationId: string) =>
     ['callsForApplications', 'details', callId, 'application', applicationId] as const,
+  /** a prefix: the status listed completes it */
   applicationsOf: (callId: string, postId: string) =>
     ['callsForApplications', 'details', callId, 'applications', postId] as const,
   attachmentsOf: (callId: string) => ['callsForApplications', 'details', callId, 'attachments'] as const,
@@ -168,26 +178,40 @@ export function useCallForApplicationsAttachmentsQuery(callId: string) {
 function selectPostApplications(data: InfiniteData<ListedApplicationsDto>) {
   return {
     items: data.pages.flatMap((page) => page.items),
+    statuses: data.pages.at(-1)?.statuses ?? [],
     totalCount: data.pages.at(-1)?.totalCount ?? 0,
   };
 }
 
 /** the post id goes as served: the SDK encodes the double spaces of a court code, which a trim would break */
-export function usePostApplicationsQuery(props: { callId: string; postId: string }) {
-  const { callId, postId } = props;
+export function usePostApplicationsQuery(props: {
+  callId: string;
+  postId: string;
+  status: ListedApplicationStatus;
+}) {
+  const { callId, postId, status } = props;
+  const postKey = callsForApplicationsKeys.applicationsOf(callId, postId);
   return useInfiniteQuery({
     initialPageParam: 1,
+    // the counts of the tabs hold from one status to the next but not for another post
+    placeholderData: (previous, previousQuery) =>
+      previousQuery && partialMatchKey(previousQuery.queryKey, postKey) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
       const { data } = await $api.callsForApplications.listApplications({
         path: { callId },
-        query: { limit: POST_APPLICATIONS_PAGE_SIZE, page: pageParam, postId },
+        query: {
+          limit: POST_APPLICATIONS_PAGE_SIZE,
+          page: pageParam,
+          postId,
+          status: status === 'ALL' ? undefined : status,
+        },
         throwOnError: true,
       });
       return data;
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: callsForApplicationsKeys.applicationsOf(callId, postId),
+    queryKey: [...postKey, status] as const,
     select: selectPostApplications,
   });
 }
@@ -208,6 +232,14 @@ function applicationQuery(props: { applicationId: string; callId: string }) {
 
 export function useApplicationQuery(props: { applicationId: string; callId: string }) {
   return useQuery(applicationQuery(props));
+}
+
+export function useApplicationStatusQuery(props: { applicationId: string | null; callId: string }) {
+  return useQuery({
+    ...applicationQuery({ applicationId: props.applicationId ?? '', callId: props.callId }),
+    enabled: props.applicationId !== null,
+    select: (application) => application.status.id,
+  });
 }
 
 export const useListApplicationsAsExcelMutation = () =>

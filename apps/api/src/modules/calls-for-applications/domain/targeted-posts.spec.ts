@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import { headFunctionOf } from './call-for-applications-posts';
-import { appliedPostsOf, callPostGroupsOf, targetedPostsOf } from './targeted-posts';
+import { appliedPostsOf, callPostGroupsOf, callSheetGroupsOf, targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
 const AUCH = { codejur: 'TJ  AUCH', libelle: 'Tribunal judiciaire d’Auch', typeJur: 'TJ', ville_jur: 'AUCH' };
@@ -206,11 +206,19 @@ describe('callPostGroupsOf', () => {
         id: 'FIRST_PRESIDENT',
         label: "Premier président de cour d'appel",
         posts: [
-          { activeApplicationCount: 0, id: 'CA  AGEN', label: "Premier président – Cour d'appel d'Agen" },
           {
             activeApplicationCount: 0,
+            hasApplications: false,
+            id: 'CA  AGEN',
+            label: "Premier président - Cour d'appel d'Agen",
+            shortLabel: "Cour d'appel d'Agen",
+          },
+          {
+            activeApplicationCount: 0,
+            hasApplications: true,
             id: 'CA  BASTIA',
-            label: 'Premier président – Cour d’appel de Bastia',
+            label: 'Premier président - Cour d’appel de Bastia',
+            shortLabel: 'Cour d’appel de Bastia',
           },
         ],
       },
@@ -218,14 +226,41 @@ describe('callPostGroupsOf', () => {
         id: 'PRESIDENT',
         label: 'Président de tribunal',
         posts: [
-          { activeApplicationCount: 2, id: 'TJ  AUCH', label: 'Président – Tribunal judiciaire d’Auch' },
+          {
+            activeApplicationCount: 2,
+            hasApplications: true,
+            id: 'TJ  AUCH',
+            label: 'Président - Tribunal judiciaire d’Auch',
+            shortLabel: 'Tribunal judiciaire d’Auch',
+          },
           {
             activeApplicationCount: 0,
+            hasApplications: false,
             id: 'TSA MAMOUDZOU',
-            label: "Président – Tribunal supérieur d'appel de Mamoudzou",
+            label: "Président - Tribunal supérieur d'appel de Mamoudzou",
+            shortLabel: "Tribunal supérieur d'appel de Mamoudzou",
           },
         ],
       },
+    ]);
+  });
+
+  it('splits by function the heads of the courts of a specific call and one removed since', () => {
+    const call = {
+      ...NO_TARGET,
+      targetCourts: [AUCH, AGEN].map((court) => ({ ...court, adaptsGuidelines: false })),
+      type: 'SPECIFIC' as const,
+    };
+    const applied = { courts: [{ ...BASTIA, activeApplicationCount: 1 }], positions: [] };
+
+    expect(
+      callPostGroupsOf(call, [], applied).map(({ id, posts }) => ({
+        id,
+        posts: posts.map((post) => post.id),
+      })),
+    ).toEqual([
+      { id: 'FIRST_PRESIDENT', posts: ['CA  BASTIA', 'CA  AGEN'] },
+      { id: 'PRESIDENT', posts: ['TJ  AUCH'] },
     ]);
   });
 
@@ -272,8 +307,20 @@ describe('callPostGroupsOf', () => {
         id: 'ALL',
         label: 'Poste',
         posts: [
-          { activeApplicationCount: 3, id: 'removed', label: 'Président de la chambre criminelle' },
-          { activeApplicationCount: 0, id: 'counsellor', label: 'Conseiller' },
+          {
+            activeApplicationCount: 3,
+            hasApplications: true,
+            id: 'removed',
+            label: 'Président de la chambre criminelle',
+            shortLabel: 'Président de la chambre criminelle',
+          },
+          {
+            activeApplicationCount: 0,
+            hasApplications: false,
+            id: 'counsellor',
+            label: 'Conseiller',
+            shortLabel: 'Conseiller',
+          },
         ],
       },
     ]);
@@ -295,9 +342,38 @@ describe('callPostGroupsOf', () => {
     };
 
     expect(callPostGroupsOf(call, [], applied)[0]!.posts.map(({ label }) => label)).toEqual([
-      'Conseiller (profilé) – chargé de mission',
-      'Conseiller (profilé) – affecté au service de documentation',
-      'Conseiller (profilé) – affecté au parquet général',
+      'Conseiller (profilé) - chargé de mission',
+      'Conseiller (profilé) - affecté au service de documentation',
+      'Conseiller (profilé) - affecté au parquet général',
     ]);
+  });
+});
+
+describe('callSheetGroupsOf', () => {
+  const targetCourts = [AUCH, AGEN].map((court) => ({ ...court, adaptsGuidelines: false }));
+  const applied = { courts: [{ ...AUCH, activeApplicationCount: 1 }], positions: [] };
+
+  it('keeps the posts of a specific call in one group with the active applications first', () => {
+    const groups = callSheetGroupsOf({ ...NO_TARGET, targetCourts, type: 'SPECIFIC' }, [], applied);
+
+    expect(groups.map(({ id, posts }) => ({ id, posts: posts.map((post) => post.id) }))).toEqual([
+      { id: 'ALL', posts: ['TJ  AUCH', 'CA  AGEN'] },
+    ]);
+  });
+
+  it('keeps a court removed from a specific call after those it still targets', () => {
+    const groups = callSheetGroupsOf(
+      { ...NO_TARGET, targetCourts: [{ ...AUCH, adaptsGuidelines: false }], type: 'SPECIFIC' },
+      [],
+      { courts: [AGEN, AUCH].map((court) => ({ ...court, activeApplicationCount: 1 })), positions: [] },
+    );
+
+    expect(groups.map(({ posts }) => posts.map((post) => post.id))).toEqual([['TJ  AUCH', 'CA  AGEN']]);
+  });
+
+  it('splits a general call as its page does', () => {
+    const groups = callSheetGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN], applied);
+
+    expect(groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
   });
 });

@@ -281,7 +281,7 @@ test.describe('Applications E2E', () => {
       query: { postId: 'TJ  GRASSE' },
       throwOnError: true,
     });
-    expect({ items: data.items, totalCount: data.totalCount }).toEqual({
+    expect({ items: data.items, statuses: data.statuses, totalCount: data.totalCount }).toEqual({
       items: [
         {
           closedOn: null,
@@ -314,7 +314,59 @@ test.describe('Applications E2E', () => {
           withdrawnOn: null,
         },
       ],
+      statuses: [
+        { count: 2, id: 'ACTIVE' },
+        { count: 1, id: 'INACTIVE' },
+        { count: 0, id: 'CLOSED' },
+      ],
       totalCount: 3,
+    });
+  });
+
+  test('should list the applications of a post in the status asked and still count the others', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [zola, nominated] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
+    );
+    const [active, closed] = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const [applicationId, magistrat] of [
+      [active, zola],
+      [closed, nominated],
+    ] as const) {
+      await sendApplication({
+        applicationId,
+        callForApplications: { id: callId },
+        magistrat: { id: magistrat.id },
+        submittedAt: '2026-12-03T10:00:00+01:00',
+        target: { id: 'TJ  GRASSE' },
+      });
+    }
+
+    const { data } = await agent.callsForApplications.listApplications({
+      path: { callId },
+      query: { postId: 'TJ  GRASSE', status: 'CLOSED' },
+      throwOnError: true,
+    });
+    expect({ ids: data.items.map(({ id }) => id), statuses: data.statuses, totalCount: data.totalCount }).toEqual({
+      ids: [closed],
+      statuses: [
+        { count: 1, id: 'ACTIVE' },
+        { count: 0, id: 'INACTIVE' },
+        { count: 1, id: 'CLOSED' },
+      ],
+      totalCount: 1,
     });
   });
 
@@ -448,7 +500,7 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call with an active application first, a court removed from the call since included', async ({
+  test('should list the posts of a specific call by function with an active application first, a court removed from the call since included', async ({
     admin,
     agent,
     expect,
@@ -514,19 +566,43 @@ test.describe('Applications E2E', () => {
     });
     expect(data.groups).toEqual([
       {
-        id: 'ALL',
-        label: 'Poste',
+        id: 'FIRST_PRESIDENT',
+        label: "Premier président de cour d'appel",
+        posts: [
+          {
+            activeApplicationCount: 1,
+            hasApplications: true,
+            id: 'CA  LYON',
+            label: "Premier président - Cour d'appel de Lyon",
+            shortLabel: "Cour d'appel de Lyon",
+          },
+        ],
+      },
+      {
+        id: 'PRESIDENT',
+        label: 'Président de tribunal',
         // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
         posts: [
-          { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
-          { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
-          { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+          {
+            activeApplicationCount: 1,
+            hasApplications: true,
+            id: 'TJ  GRASSE',
+            label: 'Président - Tribunal judiciaire de Grasse',
+            shortLabel: 'Tribunal judiciaire de Grasse',
+          },
+          {
+            activeApplicationCount: 0,
+            hasApplications: false,
+            id: 'TJ  TOULON',
+            label: 'Président - Tribunal judiciaire de Toulon',
+            shortLabel: 'Tribunal judiciaire de Toulon',
+          },
         ],
       },
     ]);
   });
 
-  test('should count the active applications of a call in the list and on its page', async ({
+  test('should count the active applications of a call in the list and on its page with all it received', async ({
     agent,
     expect,
     knownMagistrats,
@@ -588,11 +664,11 @@ test.describe('Applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
+    // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is active
     expect({
-      found: found.call.activeApplicationCount,
+      found: { active: found.call.activeApplicationCount, received: found.applicationCount },
       listed: listed.items.find(({ id }) => id === callId)?.activeApplicationCount,
-    }).toEqual({ found: 2, listed: 2 });
+    }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
   test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
@@ -618,13 +694,17 @@ test.describe('Applications E2E', () => {
     expect(data.groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
     expect(firstPresidents!.posts[0]).toEqual({
       activeApplicationCount: 1,
+      hasApplications: true,
       id: 'CA  LYON',
-      label: "Premier président – Cour d'appel de Lyon",
+      label: "Premier président - Cour d'appel de Lyon",
+      shortLabel: "Cour d'appel de Lyon",
     });
     expect(presidents!.posts).toContainEqual({
       activeApplicationCount: 0,
+      hasApplications: false,
       id: 'TJ  GRASSE',
-      label: 'Président – Tribunal judiciaire de Grasse',
+      label: 'Président - Tribunal judiciaire de Grasse',
+      shortLabel: 'Tribunal judiciaire de Grasse',
     });
     expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
@@ -677,12 +757,14 @@ test.describe('Applications E2E', () => {
     });
     expect({
       applications: applications.data.items.map(({ id }) => id).toSorted(),
-      posts: posts.data.groups.flatMap((group) => group.posts),
+      posts: posts.data.groups.flatMap((group) =>
+        group.posts.map(({ activeApplicationCount, id, label }) => ({ activeApplicationCount, id, label })),
+      ),
     }).toEqual({
       applications: counsellor.toSorted(),
       posts: [
         { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) – ${precision}` },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) - ${precision}` },
       ],
     });
   });
@@ -764,8 +846,12 @@ test.describe('Applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
-      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) – ${precision}` },
+    expect(
+      data.groups.flatMap(({ posts }) =>
+        posts.map(({ activeApplicationCount, id, label }) => ({ activeApplicationCount, id, label })),
+      ),
+    ).toEqual([
+      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) - ${precision}` },
       { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
     ]);
   });
@@ -832,7 +918,7 @@ test.describe('Applications E2E', () => {
             Identifiant: zola.externalId,
             Magistrat: 'ZOLA Emile',
             'Modifiée le': '05/12/2026',
-            Poste: "Premier président – Cour d'appel de Lyon",
+            Poste: "Premier président - Cour d'appel de Lyon",
             'Retirée ou close le': '',
             Statut: 'Active',
             'Statut du magistrat': 'Statut vérifié',
@@ -849,7 +935,7 @@ test.describe('Applications E2E', () => {
             Identifiant: abel.externalId,
             Magistrat: 'ABEL Anne',
             'Modifiée le': '',
-            Poste: 'Président – Tribunal judiciaire de Grasse',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
             'Retirée ou close le': '06/12/2026',
             Statut: 'Retirée',
             'Statut du magistrat': 'Statut vérifié',
@@ -859,7 +945,7 @@ test.describe('Applications E2E', () => {
             Identifiant: martin.externalId,
             Magistrat: 'MARTIN Claire',
             'Modifiée le': '',
-            Poste: 'Président – Tribunal judiciaire de Grasse',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
             'Retirée ou close le': '',
             Statut: 'Active',
             'Statut du magistrat': 'Statut non vérifié',
@@ -928,8 +1014,8 @@ test.describe('Applications E2E', () => {
     expect(sheets.map(({ name }) => name)).toEqual(['Candidatures']);
     // the application the nomination of VALERY closed leaves Grasse without any active one
     expect(sheets[0]!.rows.map((row) => [row.Poste, row.Magistrat, row.Statut, row['Retirée ou close le']])).toEqual([
-      ["Premier président – Cour d'appel de Lyon", 'MARTIN Claire', 'Active', ''],
-      ['Président – Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
+      ["Premier président - Cour d'appel de Lyon", 'MARTIN Claire', 'Active', ''],
+      ['Président - Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
     ]);
   });
 
@@ -1016,7 +1102,7 @@ test.describe('Applications E2E', () => {
       { name: 'Premiers présidents', rows: [['Aucune candidature à ces postes']] },
       {
         name: 'Présidents',
-        rows: [expect.arrayContaining(['Président – Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
+        rows: [expect.arrayContaining(['Président - Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
       },
     ]);
   });

@@ -12,6 +12,12 @@ import type {
   ListedCallForApplicationsAttachmentsDto,
   ListedCallForApplicationsPostsDto,
 } from '@api/types';
+import type {
+  ApplicationStatus,
+  CallForApplicationsPost,
+  CallForApplicationsPostGroup,
+  ListedApplicationStatus,
+} from '@queries/calls-for-applications.queries';
 
 import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage';
 
@@ -519,69 +525,113 @@ const ATTACHMENTS: ListedCallForApplicationsAttachmentsDto['items'] = [
 ];
 
 const AUCH_POST = {
-  activeApplicationCount: 2,
+  hasApplications: true,
   id: 'TJ  AUCH',
-  label: "Président – Tribunal judiciaire d'Auch",
+  label: "Président - Tribunal judiciaire d'Auch",
+  shortLabel: "Tribunal judiciaire d'Auch",
 };
 const CAHORS_POST = {
-  activeApplicationCount: 0,
+  hasApplications: false,
   id: 'TJ  CAHORS',
-  label: 'Président – Tribunal judiciaire de Cahors',
+  label: 'Président - Tribunal judiciaire de Cahors',
+  shortLabel: 'Tribunal judiciaire de Cahors',
 };
 const AGEN_POST = {
-  activeApplicationCount: 1,
+  hasApplications: true,
   id: 'CA  AGEN',
-  label: "Premier président – Cour d'appel d'Agen",
+  label: "Premier président - Cour d'appel d'Agen",
+  shortLabel: "Cour d'appel d'Agen",
 };
 
-// the posts of a general call whatever the type picked: the story does not redo the grouping of the API
-const POST_GROUPS: ListedCallForApplicationsPostsDto['groups'] = [
-  { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
-  { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
-];
+const COUNSELLOR_POST = {
+  hasApplications: true,
+  id: 'post-3',
+  label: 'Conseiller',
+  shortLabel: 'Conseiller',
+};
+const PROFILED_COUNSELLOR_POST = {
+  hasApplications: true,
+  id: 'post-4',
+  label: 'Conseiller (profilé) - chargé de mission à la première présidence',
+  shortLabel: 'Conseiller (profilé) - chargé de mission à la première présidence',
+};
 
-const APPLICATIONS: ListedApplicationsDto['items'] = [
-  {
-    closedOn: null,
-    id: 'application-1',
-    magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
-    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    modifiedOn: null,
-    status: { id: 'ACTIVE', label: 'Active' },
-    submittedOn: { day: 3, month: 12, year: 2026 },
-    withdrawnOn: null,
+type PostGroup = Omit<CallForApplicationsPostGroup, 'posts'> & {
+  posts: Omit<CallForApplicationsPost, 'activeApplicationCount'>[];
+};
+
+// fixed groups: the story does not redo the grouping of the API
+const POST_GROUPS = {
+  CCASS: [{ id: 'ALL', label: 'Poste', posts: [COUNSELLOR_POST, PROFILED_COUNSELLOR_POST] }],
+  COURTS: [
+    { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
+    { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
+  ],
+  SINGLE_POST: [{ id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST] }],
+} satisfies Record<string, PostGroup[]>;
+
+const VERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
+  closedOn: null,
+  id: 'application-1',
+  magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+  modifiedOn: null,
+  status: { id: 'ACTIVE', label: 'Active' },
+  submittedOn: { day: 3, month: 12, year: 2026 },
+  withdrawnOn: null,
+};
+const UNVERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
+  closedOn: null,
+  id: 'application-2',
+  magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
+  magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+  modifiedOn: { day: 4, month: 12, year: 2026 },
+  status: { id: 'ACTIVE', label: 'Active' },
+  submittedOn: { day: 2, month: 12, year: 2026 },
+  withdrawnOn: null,
+};
+const WITHDRAWN_APPLICATION: ListedApplicationsDto['items'][number] = {
+  closedOn: null,
+  id: 'application-3',
+  magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
+  magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+  modifiedOn: null,
+  status: { id: 'INACTIVE', label: 'Retirée' },
+  submittedOn: { day: 1, month: 12, year: 2026 },
+  withdrawnOn: { day: 3, month: 12, year: 2026 },
+};
+const CLOSED_APPLICATION: ListedApplicationsDto['items'][number] = {
+  closedOn: { day: 5, month: 12, year: 2026 },
+  id: 'application-4',
+  magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
+  magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+  modifiedOn: null,
+  status: { id: 'CLOSED', label: 'Close' },
+  submittedOn: { day: 1, month: 12, year: 2026 },
+  withdrawnOn: null,
+};
+
+const APPLICATIONS = {
+  ACTIVE: {
+    ACTIVE: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
+    ALL: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
+    CLOSED: [],
+    INACTIVE: [],
   },
-  {
-    closedOn: null,
-    id: 'application-2',
-    magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
-    magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
-    modifiedOn: { day: 4, month: 12, year: 2026 },
-    status: { id: 'ACTIVE', label: 'Active' },
-    submittedOn: { day: 2, month: 12, year: 2026 },
-    withdrawnOn: null,
+  ENDED: {
+    ACTIVE: [],
+    ALL: [WITHDRAWN_APPLICATION, CLOSED_APPLICATION],
+    CLOSED: [CLOSED_APPLICATION],
+    INACTIVE: [WITHDRAWN_APPLICATION],
   },
-  {
-    closedOn: null,
-    id: 'application-3',
-    magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
-    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    modifiedOn: null,
-    status: { id: 'INACTIVE', label: 'Retirée' },
-    submittedOn: { day: 1, month: 12, year: 2026 },
-    withdrawnOn: { day: 3, month: 12, year: 2026 },
+  NONE: { ACTIVE: [], ALL: [], CLOSED: [], INACTIVE: [] },
+  SEVERAL: {
+    ACTIVE: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
+    ALL: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION, WITHDRAWN_APPLICATION, CLOSED_APPLICATION],
+    CLOSED: [CLOSED_APPLICATION],
+    INACTIVE: [WITHDRAWN_APPLICATION],
   },
-  {
-    closedOn: { day: 5, month: 12, year: 2026 },
-    id: 'application-4',
-    magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
-    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    modifiedOn: null,
-    status: { id: 'CLOSED', label: 'Close' },
-    submittedOn: { day: 1, month: 12, year: 2026 },
-    withdrawnOn: null,
-  },
-];
+} satisfies Record<string, Record<ListedApplicationStatus, ListedApplicationsDto['items']>>;
 
 const CALL: FoundApplicationDto['call'] = {
   deadline: { day: 15, month: 1, year: 2027 },
@@ -653,9 +703,8 @@ const FOUND_APPLICATIONS = {
 } satisfies Record<string, FoundApplicationDto>;
 
 type StoryArgs = {
-  activeApplicationCount: number;
   application: keyof typeof FOUND_APPLICATIONS | 'NOT_FOUND';
-  applications: 'NONE' | 'SEVERAL';
+  applications: keyof typeof APPLICATIONS;
   attachments: boolean;
   canChange: boolean;
   canChangeType: boolean;
@@ -693,7 +742,6 @@ function CallForApplicationsDetailsPageStory(props: StoryArgs) {
 
 const meta = {
   args: {
-    activeApplicationCount: 3,
     application: 'COMPLETE',
     applications: 'SEVERAL',
     attachments: true,
@@ -717,21 +765,17 @@ const meta = {
     updated: true,
   },
   argTypes: {
-    activeApplicationCount: {
-      control: { min: 0, type: 'number' },
-      description: "Les candidatures actives de l'appel : ni retirées ni closes par une nomination.",
-    },
     application: {
       control: 'inline-radio',
       description:
-        'La candidature ouverte par « Voir la candidature », la même quelle que soit la ligne : complète et modifiée depuis son dépôt, retirée sans rien de déclaré, close par la nomination du magistrat, ou introuvable.',
+        'La candidature ouverte par "Voir la candidature". COMPLETE : tout est rempli. NOTHING_DECLARED : le magistrat n\'a rien déclaré et l\'a retirée. CLOSED : close par une nomination. NOT_FOUND : elle est introuvable.',
       options: ['COMPLETE', 'NOTHING_DECLARED', 'CLOSED', 'NOT_FOUND'],
     },
     applications: {
       control: 'inline-radio',
       description:
-        'Les candidatures reçues pour le poste choisi, les mêmes quel que soit le poste : une active, une au statut non vérifié modifiée depuis son dépôt, une retirée, une close par la nomination de son magistrat.',
-      options: ['NONE', 'SEVERAL'],
+        'Les candidatures reçues par poste. NONE : aucune. ACTIVE : deux actives. ENDED : une retirée et une close. SEVERAL : les quatre.',
+      options: ['NONE', 'ACTIVE', 'ENDED', 'SEVERAL'],
     },
     attachments: {
       control: 'boolean',
@@ -750,12 +794,12 @@ const meta = {
     canListApplications: {
       control: 'boolean',
       description:
-        "Les candidatures reçues s'affichent. Sinon l'appel, non publié, n'en a jamais reçu et le bloc le dit.",
+        "Les candidatures reçues s'affichent. Sinon l'appel n'est pas publié et n'en a jamais reçu : le bloc le dit.",
     },
     canRemoveSignedDocument: {
       control: 'boolean',
       description:
-        "La version signée peut être supprimée : jamais une fois l'appel publié, le site du CSM la publie et seul son remplacement reste possible.",
+        "La version signée peut être supprimée. Une fois l'appel publié elle est sur le site du CSM et peut seulement être remplacée.",
     },
     changeNeedsConfirmation: {
       control: 'boolean',
@@ -771,13 +815,13 @@ const meta = {
     document: {
       control: 'inline-radio',
       description:
-        "Le document de l'appel : aucun (l'appel ne peut plus en générer), à générer, en brouillon, validé par le SG, signé par le président ou publié avec l'appel. Signé ou publié, sa version signée s'affiche avec lui. Signé, l'appel peut être publié.",
+        "L'état du document de l'appel. NONE : l'appel ne peut plus en générer. VALIDATED : validé par le SG. SIGNED : signé par le président et l'appel peut être publié. PUBLISHED : publié avec l'appel. La version signée s'affiche pour SIGNED et PUBLISHED.",
       options: ['NONE', 'TO_GENERATE', 'DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'],
     },
     documentGenerated: {
       control: 'boolean',
       description:
-        "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes, sans texte ni aperçu.",
+        "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes : ni texte ni aperçu.",
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
     period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
@@ -793,13 +837,26 @@ const meta = {
     },
     singlePost: {
       control: 'boolean',
-      description: "L'appel n'a qu'un poste : ses candidatures s'affichent sans sélecteur.",
+      description: "L'appel n'a qu'un poste : ses candidatures s'affichent sans champ ni liste de postes.",
     },
     status: { control: 'inline-radio', options: ['UNPUBLISHED', 'PUBLISHED'] },
     type: { control: 'inline-radio', options: ['GENERAL', 'SPECIFIC', 'CCASS'] },
     updated: { control: 'boolean', description: "L'appel a été modifié après sa création." },
   },
   beforeEach: ({ args, msw }) => {
+    const callGroups =
+      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'COURTS'];
+    // every post that received applications lists the same ones
+    const applications = APPLICATIONS[args.applications];
+    const groups = callGroups.map((group) => ({
+      ...group,
+      posts: group.posts.map((post) => ({
+        ...post,
+        activeApplicationCount: post.hasApplications ? applications.ACTIVE.length : 0,
+        hasApplications: post.hasApplications && applications.ALL.length > 0,
+      })),
+    }));
+    const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasApplications);
     const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
@@ -821,8 +878,9 @@ const meta = {
       http.get('*/api/calls-for-applications/v1/:callId', () =>
         args.found
           ? HttpResponse.json<FoundCallForApplicationsDto>({
+              applicationCount: appliedPosts.length * applications.ALL.length,
               call: {
-                activeApplicationCount: args.activeApplicationCount,
+                activeApplicationCount: appliedPosts.length * applications.ACTIVE.length,
                 canChange: args.canChange,
                 canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
@@ -978,9 +1036,7 @@ const meta = {
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.get('*/api/calls-for-applications/v1/:callId/posts', () =>
-        HttpResponse.json<ListedCallForApplicationsPostsDto>({
-          groups: args.singlePost ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }] : POST_GROUPS,
-        }),
+        HttpResponse.json<ListedCallForApplicationsPostsDto>({ groups }),
       ),
       http.get(
         '*/api/calls-for-applications/v1/:callId/applications.xlsx',
@@ -993,11 +1049,16 @@ const meta = {
             },
           }),
       ),
-      http.get('*/api/calls-for-applications/v1/:callId/applications', () => {
-        const items = args.applications === 'SEVERAL' ? APPLICATIONS : [];
+      http.get('*/api/calls-for-applications/v1/:callId/applications', ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status') as ApplicationStatus | null;
+        const items = applications[status ?? 'ALL'];
         return HttpResponse.json<ListedApplicationsDto>({
           currentPageIndex: 1,
           items,
+          statuses: (['ACTIVE', 'INACTIVE', 'CLOSED'] as const).map((id) => ({
+            count: applications[id].length,
+            id,
+          })),
           totalCount: items.length,
         });
       }),
@@ -1017,7 +1078,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "La fiche d'un appel à candidatures avec son titre et ses dates dans un bandeau. Au défilement le fil d'Ariane, le type et le commentaire se replient et le titre reste en haut avec les dates et les boutons. Les cartes donnent la cible, le document de l'appel puis les candidatures reçues pour le poste choisi dans la liste, ou pour le seul poste de l'appel. Le document se génère depuis sa carte et son nom ouvre le PDF une fois validé. Une fois signée la version importée s'affiche avec le document. En dessous les autres pièces jointes de l'appel s'ajoutent avec leur type. Une candidature retirée porte le badge \"Retirée\" et le jour du retrait dans son infobulle. « Voir la candidature » ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM, une rubrique vide disant qu'il n'a rien déclaré. La cible montre cinq juridictions ou postes et les autres à la demande. Sous les tags chaque poste profilé a sa précision.",
+          'La fiche d\'un appel à candidatures : son titre et ses dates dans un bandeau puis sa cible, son document et les candidatures reçues. Le bandeau se replie au défilement. Les candidatures se lisent poste par poste. Le poste se choisit dans le champ ou dans la liste de gauche et les onglets trient par statut. Un appel à un seul poste n\'a ni champ ni liste. "Voir la candidature" ouvre son détail dans un panneau.',
       },
     },
     layout: 'fullscreen',

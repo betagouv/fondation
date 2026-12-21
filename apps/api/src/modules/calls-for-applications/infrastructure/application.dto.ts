@@ -5,6 +5,7 @@ import { errorAnswerShape } from '../../framework/exception';
 import { FILE_NAME_MAX_LENGTH } from '../../framework/files';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/application-attachment';
+import { APPLICATION_STATES } from '../domain/listed-application';
 
 // Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
 const text = (max: number) => z.string().trim().max(max);
@@ -15,7 +16,7 @@ const identifier = () => z.guid();
 // Replaced at each sending under the lock of the call: a bound keeps that short
 const RELATED_MAGISTRATS_MAX = 20;
 
-// The body of « Envoyer une candidature » in the SFD, field for field, in its order
+// The body of "Envoyer une candidature" in the SFD field for field and in its order
 export class SendApplicationDto extends createZodDto(
   z.object({
     callForApplications: z
@@ -186,5 +187,7 @@ export class ListApplicationsDto extends createZodDto(
      * without applications lists none
      */
     postId: z.string().min(1).max(100),
+    /** every state when left out */
+    status: z.enum(APPLICATION_STATES).optional(),
   }),
 ) {}

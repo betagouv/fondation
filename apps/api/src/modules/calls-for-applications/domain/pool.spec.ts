@@ -76,7 +76,7 @@ describe('profiledPostsPooled', () => {
 describe('profiledPostPoolLabelOf', () => {
   it('names the pool of a profiled post after its position and its precision', () => {
     expect(profiledPostPoolLabelOf({ id: 'sri', position: 'COUNSELLOR', precision: 'chef du SRI' })).toBe(
-      'Conseiller (profilé) de la Cour de cassation – chef du SRI',
+      'Conseiller (profilé) de la Cour de cassation - chef du SRI',
     );
   });
 });
