@@ -5,6 +5,7 @@ import type {
   HelpPageEnum,
   IncludedFilesInHelpPageContentDto,
   WriteHelpPageContentDto,
+  WrittenHelpPageContentDto,
 } from '@api/types';
 
 import { STORY_AUTHORS } from './story-users';
@@ -85,7 +86,7 @@ export function helpPageHandlers(state: HelpPageState, readerPage: HelpPageEnum)
         updatedBy: STORY_AUTHORS.sg,
       });
 
-      return new HttpResponse(null, { status: 204 });
+      return HttpResponse.json<WrittenHelpPageContentDto>({ removedMediaCount: 0 });
     }),
     http.post('*/api/help/v1/pages/:page/screenshots', async ({ params, request }) => {
       const files = (await request.formData()).getAll('files').filter((file) => file instanceof File);

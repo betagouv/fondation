@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   ParseEnumPipe,
@@ -25,6 +24,7 @@ import {
   IncludeFilesInHelpPageContentDto,
   VIDEO_MAX_BYTES,
   WriteHelpPageContentDto,
+  WrittenHelpPageContentDto,
 } from './help.dto';
 import { DetailedHelpPageDto } from './queries/detail-help-page.query';
 
@@ -67,13 +67,13 @@ export class HelpController {
 
   @Put('/content')
   @HasRole('ADMIN')
-  @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
+  @ZodResponse({ status: HttpStatus.OK, type: WrittenHelpPageContentDto })
   writeHelpPageContent(
     @AuthedUser() user: { id: string },
     @Param('page', new ParseEnumPipe(HELP_PAGES)) page: HelpPageEnum,
     @Body() body: WriteHelpPageContentDto,
-  ): Promise<void> {
+  ): Promise<WrittenHelpPageContentDto> {
     return this.help.writeContent({ content: body.content, editorId: user.id, page });
   }
 }
