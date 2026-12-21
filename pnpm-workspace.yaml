@@ -5,7 +5,7 @@ packages:
 catalog:
   'zod': 4.4.3
   '@faker-js/faker': 10.6.0
-  'oxlint': 1.95.0
+  'oxlint': 1.96.0
   'oxlint-tsgolint': 0.25.0
   # TypeScript 7 has no compiler API yet: `typescript` stays on 6 for the tools that import it
   # (@hey-api/openapi-ts, prisma-selects.spec.ts) while `tsc` comes from 7.
@@ -27,7 +27,7 @@ overrides:
   # Security updates: these parents pin the vulnerable version exactly
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
   '@hey-api/shared>cross-spawn': 7.1.2
-  '@prisma/config>effect': 3.22.5
+  '@prisma/config>effect': 3.22.6
   # Security updates: exceljs has had no release since 4.4.0 (October 2023) and its ranges exclude the fixes.
   # See apps/api/docs/adr/2026-12-10-exports-excel-par-spreadsheet.md
   exceljs>unzipper: 0.12.5
@@ -40,9 +40,9 @@ overrides:
   pagedjs>css-tree: '-'
   pagedjs>event-emitter: '-'
   # Security update: prisma pins the vulnerable version exactly
-  prisma>mysql2: 3.24.6
+  prisma>mysql2: 3.26.1
   prosemirror-model: 1.25.13
-  prosemirror-view: 1.44.0
+  prosemirror-view: 1.44.1
 
 # jest-dom augments `vitest` without depending on it, so pnpm resolves its
 # augmentation against the api's vitest instead of the client's. Declaring the
