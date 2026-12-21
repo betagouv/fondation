@@ -1,4 +1,4 @@
-import { DateOnly } from '../../../utils/date-only';
+import type { DateOnly } from '../../../utils/date-only';
 
 import type { ApplicationStatus } from './application';
 import {
@@ -13,7 +13,7 @@ import {
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
-import { stateOf } from './listed-application';
+import { activeApplicationCountsBy } from './listed-application';
 import {
   preciseTargetPositionLabelOf,
   sortedTargetPositions,
@@ -104,13 +104,11 @@ export function appliedPostsOf(
   on: DateOnly,
 ): AppliedPosts {
   // a post whose applications were all withdrawn or closed still lists, with no active application
-  const activeApplicationCounts = new Map<string, number>();
-  for (const application of applications) {
-    const post = application.courtId ?? application.targetPositionId;
-    const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
-    if (!post || stateOf(application, nominatedOn, on) !== 'ACTIVE') continue;
-    activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
-  }
+  const activeApplicationCounts = activeApplicationCountsBy(
+    applications,
+    ({ courtId, targetPositionId }) => courtId ?? targetPositionId,
+    on,
+  );
   const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
   // what an application recorded of its post: the call may have removed it since
   const positions = new Map(

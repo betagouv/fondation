@@ -526,6 +526,75 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
+  test('should count the active applications of a call in the list and on its page', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2085-03-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const [zola, abel, martin, nominated] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
+    );
+    const withdrawn = crypto.randomUUID();
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'CA  LYON' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      magistrat: { id: abel.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      changedAt: '2026-12-04T10:00:00+01:00',
+      magistrat: { id: abel.id },
+      status: 'WITHDRAWN',
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data: listed } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2085'] },
+      throwOnError: true,
+    });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
+    expect({
+      found: found.call.activeApplicationCount,
+      listed: listed.items.find(({ id }) => id === callId)?.activeApplicationCount,
+    }).toEqual({ found: 2, listed: 2 });
+  });
+
   test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
     agent,
     expect,

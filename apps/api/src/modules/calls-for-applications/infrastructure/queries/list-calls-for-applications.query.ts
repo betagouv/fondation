@@ -21,13 +21,20 @@ import {
   type CallForApplicationsSortableColumn,
   sortedCalls,
 } from '../../domain/call-for-applications-sorting';
+import { activeApplicationCountsBy } from '../../domain/listed-application';
 import {
   callForApplicationsSchema,
   callForApplicationsStatusSchema,
   callForApplicationsTypeSchema,
 } from '../call-for-applications.dto';
 
-import { CALL_SELECT, CHANGE_SELECT, callDtoOf, callOf } from './call-for-applications-item';
+import {
+  CALL_SELECT,
+  CHANGE_SELECT,
+  COUNTED_APPLICATION_SELECT,
+  callDtoOf,
+  callOf,
+} from './call-for-applications-item';
 
 @Injectable()
 export class ListCallsForApplicationsQuery {
@@ -81,11 +88,20 @@ export class ListCallsForApplicationsQuery {
       select: { callId: true } satisfies Prisma.CallForApplicationsDocumentSelect,
       where: { callId: { in: page.map(({ id }) => id) }, html: { not: null } },
     });
+    const activeApplicationCounts = activeApplicationCountsBy(
+      await this.db.tx.application.findMany({
+        select: COUNTED_APPLICATION_SELECT satisfies Prisma.ApplicationSelect,
+        where: { callId: { in: page.map(({ id }) => id) } },
+      }),
+      ({ callId }) => callId,
+      today,
+    );
 
     return {
       ...paginate({
         items: page.map((call) =>
           callDtoOf({
+            activeApplicationCount: activeApplicationCounts.get(call.id) ?? 0,
             actor: query.actor,
             call,
             changes: changes.filter(({ callId }) => callId === call.id),

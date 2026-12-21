@@ -36,6 +36,7 @@ const STATUSES = {
 
 const GENERAL: FoundCallForApplicationsDto = {
   call: {
+    activeApplicationCount: 0,
     canChange: true,
     canChangeType: true,
     canDelete: true,
