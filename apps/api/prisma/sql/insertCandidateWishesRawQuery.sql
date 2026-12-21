@@ -21,7 +21,9 @@ gold_wish AS (
   ON CONFLICT (id) DO UPDATE SET
     candidate_id = EXCLUDED.candidate_id,
     position_id = EXCLUDED.position_id,
-    created_at = EXCLUDED.created_at
+    created_at = EXCLUDED.created_at,
+    -- Cleared here too: updateCandidateWishAbsencesRawQuery does not run when a line or a batch of the file fails
+    absent_since = NULL
 )
 
 SELECT
