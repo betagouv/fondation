@@ -589,57 +589,71 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     expect(unknownMagistrat('TRANSPARENCES.xml')).toBe('ERROR');
   });
 
-  test(
-    'should date the absence of a wish from the extraction until it returns',
-    // five waits
-    { timeout: 75_000 },
-    async ({ expect, lolfi, sql }) => {
-      const leaving = { ...trevoux(), desiderataId: randomWishId() };
-      const alreadyAbsent = { ...trevoux(), desiderataId: randomWishId(), id: crypto.randomInt(20_000, 900_000) };
-      const rejected = { ...berger(), desiderataId: randomWishId() };
-      const wishIds = [leaving.desiderataId, alreadyAbsent.desiderataId, rejected.desiderataId];
+  test('should date the absence of a wish from the extraction until it returns', async ({ expect, lolfi, sql }) => {
+    const leaving = { ...trevoux(), desiderataId: randomWishId() };
+    const staying = { ...berger(), desiderataId: randomWishId() };
+    const wishIds = [leaving.desiderataId, staying.desiderataId];
 
-      await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, alreadyAbsent, rejected] });
-      expect(await absencesOf(sql, wishIds)).toEqual([null, null, null]);
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, staying] });
+    expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
 
-      await sql`
-        update data_administration_context.candidate_wish
-        set absent_since = '2026-05-01'
-        where id = ${alreadyAbsent.desiderataId}
-      `;
+    const withoutWish = { ...leaving, desiderataId: null };
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [withoutWish, staying] });
+    expect(await absencesOf(sql, wishIds)).toEqual([todayInParis(), null]);
 
-      const withoutWish = { ...leaving, desiderataId: null };
-      // the file still holds this wish, now of a candidate nobody knows: its insertion is rejected
-      const unknown = { ...rejected, id: crypto.randomInt(1_000_000_000, 2_000_000_000) };
-      const job = await lolfi.send(
-        await generateLolfiArchive({
-          absentMagistratIds: [unknown.id],
-          sessions: [{ createdAt: '22/04/2026', candidates: [withoutWish, unknown] }],
-        }),
-      );
-      expect(job.status).toBe('SUCCEEDED');
-      expect(await candidateIdOf(sql, rejected.desiderataId)).toBe(rejected.id);
-      const absences = [todayInParis(), '2026-05-01', null];
-      expect(await absencesOf(sql, wishIds)).toEqual(absences);
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, staying] });
+    expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
+  });
 
-      await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [withoutWish] });
-      expect(await absencesOf(sql, wishIds)).toEqual(absences);
+  test('should keep the first date of a wish still absent and clear the one of a rejected wish', async ({
+    expect,
+    lolfi,
+    sql,
+  }) => {
+    const absent = { ...trevoux(), desiderataId: randomWishId() };
+    const rejected = { ...berger(), desiderataId: randomWishId() };
+    const wishIds = [absent.desiderataId, rejected.desiderataId];
 
-      // above the INT range: the insertion of the whole batch fails
-      const outOfRange = { ...berger(), desiderataId: randomWishId(), id: 3_000_000_000 };
-      const failedJob = await lolfi.send(
-        await generateLolfiArchive({
-          absentMagistratIds: [outOfRange.id],
-          sessions: [{ createdAt: '22/04/2026', candidates: [outOfRange] }],
-        }),
-      );
-      expect(failedJob.status).toBe('FAILED');
-      expect(await absencesOf(sql, wishIds)).toEqual(absences);
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [absent, rejected] });
+    await sql`
+      update data_administration_context.candidate_wish
+      set absent_since = '2026-05-01'
+      where id in ${sql(wishIds)}
+    `;
 
-      await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, alreadyAbsent, rejected] });
-      expect(await absencesOf(sql, wishIds)).toEqual([null, null, null]);
-    },
-  );
+    const withoutWish = { ...absent, desiderataId: null };
+    // the file still holds this wish, now of a candidate nobody knows: its insertion is rejected
+    const unknown = { ...rejected, id: crypto.randomInt(1_000_000_000, 2_000_000_000) };
+    const job = await lolfi.send(
+      await generateLolfiArchive({
+        absentMagistratIds: [unknown.id],
+        sessions: [{ createdAt: '22/04/2026', candidates: [withoutWish, unknown] }],
+      }),
+    );
+    expect(job.status).toBe('SUCCEEDED');
+
+    expect(await candidateIdOf(sql, rejected.desiderataId)).toBe(rejected.id);
+    expect(await absencesOf(sql, wishIds)).toEqual(['2026-05-01', null]);
+  });
+
+  test('should date no absence when the file holds no wish or a batch fails', async ({ expect, lolfi, sql }) => {
+    const held = { ...trevoux(), desiderataId: randomWishId() };
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [held] });
+
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [{ ...held, desiderataId: null }] });
+    expect(await absencesOf(sql, [held.desiderataId])).toEqual([null]);
+
+    // above the INT range: the insertion of the whole batch fails
+    const outOfRange = { ...berger(), desiderataId: randomWishId(), id: 3_000_000_000 };
+    const job = await lolfi.send(
+      await generateLolfiArchive({
+        absentMagistratIds: [outOfRange.id],
+        sessions: [{ createdAt: '22/04/2026', candidates: [outOfRange] }],
+      }),
+    );
+    expect(job.status).toBe('FAILED');
+    expect(await absencesOf(sql, [held.desiderataId])).toEqual([null]);
+  });
 
   test('should clear the absence of a wish back in a file with an invalid line', async ({ expect, lolfi, sql }) => {
     const returning = { ...trevoux(), desiderataId: randomWishId() };
