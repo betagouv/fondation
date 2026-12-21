@@ -216,6 +216,23 @@ describe('AdminHelpPage', () => {
     await waitFor(() => expect(saveButton()).toBeEnabled());
   });
 
+  it('offers no way to throw the writing away while it is being saved', async () => {
+    const { read, write } = await openPageWithForeignMedia();
+    read.mockResolvedValue(helpPage('<p>Étapes</p>'));
+    const save = Promise.withResolvers<never>();
+    write.mockReturnValue(save.promise as never);
+    const discardButton = screen.getByRole('button', { name: 'Abandonner' });
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await waitFor(() => expect(discardButton).toBeEnabled());
+    await userEvent.click(saveButton());
+    expect(discardButton).toBeDisabled();
+
+    save.reject(new Error('save failed'));
+    await waitFor(() => expect(discardButton).toBeEnabled());
+  });
+
   it('holds the departure of a page that lost a media on saving, then lets it go', async () => {
     const { read, write } = await openPageWithForeignMedia();
     read.mockResolvedValue(helpPage('<p>Étapes :</p>'));

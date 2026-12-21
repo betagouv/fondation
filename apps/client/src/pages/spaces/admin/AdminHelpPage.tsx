@@ -152,7 +152,7 @@ export function AdminHelpPage() {
               </p>
               {!isPreviewing && (
                 <div className="ml-auto flex flex-wrap items-center gap-4">
-                  <Button disabled={draft === null} onClick={discard} priority="secondary">
+                  <Button disabled={draft === null || isSaving} onClick={discard} priority="secondary">
                     <FormattedMessage defaultMessage="Abandonner" />
                   </Button>
                   <Button disabled={draft === null || isSaving} onClick={() => void save().catch(() => {})}>
