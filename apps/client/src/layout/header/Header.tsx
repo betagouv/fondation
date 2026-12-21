@@ -1,3 +1,5 @@
+import Badge from '@codegouvfr/react-dsfr/Badge';
+import Button from '@codegouvfr/react-dsfr/Button';
 import Header from '@codegouvfr/react-dsfr/Header';
 import type { MainNavigationProps } from '@codegouvfr/react-dsfr/MainNavigation';
 import clsx from 'clsx';
@@ -147,6 +149,8 @@ export const AppHeader = () => {
       linkProps: { to: ROUTE_PATHS.SG.MANAGE_MEMBERS, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Gérer les membres' }),
     },
+    // PROTOTYPE FON-959
+    { isActive: true, linkProps: { to: ROUTE_PATHS.SG.DASHBOARD }, text: 'Agenda' },
   ];
   if (isUserAdmin) {
     sgCommonNavigation.push({
@@ -267,6 +271,17 @@ export const AppHeader = () => {
         classes={{ menu: 'lg:[&_.fr-nav>ul]:gap-2 lg:[&_.fr-nav>ul>li:not(:last-child)]:ml-0!' }}
         navigation={navigation}
         quickAccessItems={[
+          // PROTOTYPE FON-959: the way in for a member
+          ...(isUserSg
+            ? []
+            : [
+                <Button className="fr-mb-0 self-center" iconId="fr-icon-calendar-line" key="header agenda">
+                  Agenda{' '}
+                  <Badge as="span" className="fr-ml-1v before:m-0! before:content-['']" severity="new" small>
+                    3
+                  </Badge>
+                </Button>,
+              ]),
           <LolfiCsm key="header lolfi link" />,
           <NewsHeaderButton key="header news button" />,
           <HelpPageButton key="header help link" />,
