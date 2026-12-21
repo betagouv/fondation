@@ -47,7 +47,13 @@ async function openPageWithForeignMedia(content = `<p>Étapes</p>${FOREIGN_MEDIA
   const read = vi.spyOn($api.help, 'detailHelpPage').mockResolvedValueOnce(helpPage(content));
   const write = vi.spyOn($api.help, 'writeHelpPageContent');
 
-  const router = createMemoryRouter([{ element: <AdminHelpPage />, path: '/' }]);
+  const router = createMemoryRouter(
+    [
+      { element: <AdminHelpPage />, path: '/aide' },
+      { element: <p>Page d'accueil</p>, path: '/' },
+    ],
+    { initialEntries: ['/aide'] },
+  );
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -208,6 +214,27 @@ describe('AdminHelpPage', () => {
 
     expect(paragraphs()).toEqual(['Étapes : collé']);
     await waitFor(() => expect(saveButton()).toBeEnabled());
+  });
+
+  it('holds the departure of a page that lost a media on saving, then lets it go', async () => {
+    const { read, write } = await openPageWithForeignMedia();
+    read.mockResolvedValue(helpPage('<p>Étapes :</p>'));
+    write.mockResolvedValue(written(2));
+
+    await putCaretIn('Étapes', 6);
+    await userEvent.keyboard(' :');
+    await waitFor(() => expect(saveButton()).toBeEnabled());
+    await userEvent.click(screen.getByRole('link', { name: 'Accueil' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer et quitter' }));
+
+    expect(await screen.findByText(/ont été retirées$/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByAltText('Logo')).not.toBeInTheDocument());
+    expect(paragraphs()).toEqual(['Étapes :']);
+    expect(screen.queryByText("La page n'a pas pu être enregistrée")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Accueil' }));
+    expect(await screen.findByText("Page d'accueil")).toBeInTheDocument();
+    expect(write).toHaveBeenCalledOnce();
   });
 
   it('keeps the text on screen when the page saved without a media cannot be read again', async () => {

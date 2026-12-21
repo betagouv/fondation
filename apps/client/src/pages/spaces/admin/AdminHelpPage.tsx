@@ -70,34 +70,36 @@ export function AdminHelpPage() {
       throw error;
     }
     toasts.success({ title: formatMessage({ defaultMessage: 'Page enregistrée' }) });
-    if (removedMediaCount > 0) {
-      toasts.error({
-        description: formatMessage(
-          {
-            defaultMessage:
-              '{count, plural, one {Ajoutez-la} other {Ajoutez-les}} en collant ou en glissant le fichier lui-même.',
-          },
-          { count: removedMediaCount },
-        ),
-        title: formatMessage(
-          {
-            defaultMessage:
-              "{count, plural, one {Une image ou une vidéo ne vient pas du centre d'aide et a été retirée} other {# images ou vidéos ne viennent pas du centre d'aide et ont été retirées}}",
-          },
-          { count: removedMediaCount },
-        ),
-      });
-    }
     // what was typed during the request is still to save
-    if (draftRef.current !== draft) return;
+    const isUnchanged = draftRef.current === draft;
+    if (isUnchanged) setDraft(null);
+    if (removedMediaCount === 0) return;
 
-    setDraft(null);
+    toasts.error({
+      description: formatMessage(
+        {
+          defaultMessage:
+            '{count, plural, one {Ajoutez-la} other {Ajoutez-les}} en collant ou en glissant le fichier lui-même.',
+        },
+        { count: removedMediaCount },
+      ),
+      title: formatMessage(
+        {
+          defaultMessage:
+            "{count, plural, one {Une image ou une vidéo ne vient pas du centre d'aide et a été retirée} other {# images ou vidéos ne viennent pas du centre d'aide et ont été retirées}}",
+        },
+        { count: removedMediaCount },
+      ),
+    });
     // a page that could not be read again is still the former one; a file on its way would lose its place
     const reread = queryClient.getQueryState<DetailedHelpPageDto>(helpKeys.detailHelpPage({ page }));
     const isUploading = queryClient.isMutating({ mutationKey: helpMutationKeys.includeFiles() }) > 0;
-    if (removedMediaCount > 0 && reread?.data && !reread.isInvalidated && !isUploading) {
+    if (isUnchanged && reread?.data && !reread.isInvalidated && !isUploading) {
       editorRef.current?.replaceContent({ from: draft, to: reread.data.content });
     }
+
+    // the guard holds the departure on an error: leaving could reload the application, and the toast with it
+    throw new Error('Images or videos were removed from the saved help page');
   }, [draft, formatMessage, page, queryClient, setDraft, toasts, writeContent]);
   useEffect(() => {
     saveRef.current = save;
