@@ -88,15 +88,19 @@ jobs:
           VERSION: ${{ inputs.tags_current }}
         run: |
           if [[ "$RESULT" == 'success' ]]; then
+            if [[ -z "$CHANGELOG" ]]; then
+              CHANGELOG="Liste des tickets indisponible : $RUN_URL"
+              CHANGELOG_HTML="<p>Liste des tickets indisponible : <a href=\"$RUN_URL\">$RUN_URL</a></p>"
+            fi
             # A Matrix event is refused beyond 64 KB, the full changelog stays in the run summary
             if (( $(printf '%s%s' "$CHANGELOG" "$CHANGELOG_HTML" | wc -c) > 50000 )); then
               CHANGELOG="Changelog complet : $RUN_URL"
               CHANGELOG_HTML="<p><a href=\"$RUN_URL\">Changelog complet</a></p>"
             fi
             message=$(jq -n --arg title "Déploiement $ENVIRONMENT $VERSION par $DEPLOYER" --arg changelog "$CHANGELOG" --arg html "$CHANGELOG_HTML" '{
-              body: ([$title, $changelog] | map(select(length > 0)) | join("\n\n")),
+              body: "\($title)\n\n\($changelog)",
               format: "org.matrix.custom.html",
-              formatted_body: ("<strong>\($title)</strong>" + (if $html == "" then "" else "<br><br>\($html)" end)),
+              formatted_body: "<strong>\($title)</strong><br><br>\($html)",
               msgtype: "m.text"
             }')
           else
