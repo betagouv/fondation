@@ -90,8 +90,9 @@ export class LolfiDesiderataIngestor {
       job: options.job,
       file: options.file,
       beforeSucceeding: async () => {
-        // A file without a single wish is a truncated extraction, not the departure of them all
-        if (mappingResult.success && presentIds.length > 0) await this.updateAbsences(presentIds);
+        // A file without a single wish is a truncated extraction, not the absence of them all
+        if (presentIds.length === 0) this.logger.warn('DESIDERATA.xml holds no wish: no absence is dated');
+        else if (mappingResult.success) await this.updateAbsences(presentIds);
 
         return undefined;
       },
