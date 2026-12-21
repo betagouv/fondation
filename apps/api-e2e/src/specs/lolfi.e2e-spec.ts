@@ -618,6 +618,25 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, alreadyAbsent, rejected] });
     expect(await absencesOf(sql, wishIds)).toEqual([null, null, null]);
   });
+
+  test('should clear the absence of a wish back in a file with an invalid line', async ({ expect, lolfi, sql }) => {
+    const returning = { ...trevoux(), desiderataId: randomWishId() };
+    const missing = { ...berger(), desiderataId: randomWishId() };
+    const wishIds = [returning.desiderataId, missing.desiderataId];
+
+    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [returning, missing] });
+    await sql`
+      update data_administration_context.candidate_wish
+      set absent_since = '2026-05-01'
+      where id = ${returning.desiderataId}
+    `;
+
+    const invalid = { ...berger(), desiderataId: 0 };
+    const job = await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [returning, invalid] }]);
+    expect(job.status).toBe('FAILED');
+
+    expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
+  });
 });
 
 // above every wish id the generator draws, so that no other import holds it
