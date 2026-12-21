@@ -13,12 +13,15 @@ const refetch = vi.fn();
 const useListMemberGdsSessions = vi.hoisted(() => vi.fn());
 const useUser = vi.hoisted(() => vi.fn());
 
-vi.mock('@queries/auth.queries', () => ({ useUser }));
+vi.mock('@queries/auth.queries', () => ({ sessionQueryOptions: {}, useUser }));
 vi.mock('@queries/members.queries', () => ({ useListMemberGdsSessions }));
+vi.mock('@/features/veille-des-postes/components/VeilleDesPostesCard', () => ({
+  VeilleDesPostesCard: () => <h2>Veille des postes</h2>,
+}));
 
-function renderPage() {
+function renderPage(location = '/transparences') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[location]}>
       <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
         <MemberHomePage />
       </IntlProvider>
@@ -29,7 +32,9 @@ function renderPage() {
 describe('MemberHomePage', () => {
   beforeEach(() => {
     useListMemberGdsSessions.mockReturnValue({ data: { items: [] }, isError: false });
-    useUser.mockReturnValue({ user: { civility: 'Madame BASSELIN', formation: 'SIEGE', id: 'member' } });
+    useUser.mockReturnValue({
+      user: { civility: 'Madame BASSELIN', id: 'member', isAdmin: false, role: 'MEMBRE_DU_SIEGE' },
+    });
   });
 
   afterEach(() => vi.useRealTimers());
@@ -45,22 +50,36 @@ describe('MemberHomePage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(greeting);
   });
 
-  it('works on the Garde des Sceaux while the CSM is under construction', () => {
-    renderPage();
+  it.each(['MEMBRE_COMMUN', 'MEMBRE_DU_SIEGE'])(
+    'shows a %s the veille des postes under the CSM',
+    async (role) => {
+      useUser.mockReturnValue({ user: { civility: 'Madame BASSELIN', id: 'member', isAdmin: false, role } });
+      renderPage();
 
-    expect(screen.getByRole('tab', { name: 'Garde des Sceaux' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'CSM (en construction)' })).toBeDisabled();
-    expect(screen.getByRole('tabpanel', { name: 'Garde des Sceaux' })).toHaveTextContent(
-      'Aucune session en cours',
-    );
-  });
+      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Garde des Sceaux');
+      expect(screen.queryByRole('heading', { name: 'Veille des postes' })).toBeNull();
+
+      await userEvent.click(screen.getByRole('link', { name: 'CSM' }));
+
+      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('CSM');
+      expect(screen.getByRole('heading', { name: 'Veille des postes' })).toBeVisible();
+      expect(screen.queryByText('Aucune session en cours')).toBeNull();
+
+      await userEvent.click(screen.getByRole('link', { name: 'Garde des Sceaux' }));
+
+      expect(screen.getByText('Aucune session en cours')).toBeVisible();
+    },
+  );
 
   it('shows a member of the parquet their sessions without a choice of proposal power', () => {
-    useUser.mockReturnValue({ user: { civility: 'Madame BASSELIN', formation: 'PARQUET', id: 'member' } });
-    renderPage();
+    useUser.mockReturnValue({
+      user: { civility: 'Madame BASSELIN', id: 'member', isAdmin: false, role: 'MEMBRE_DU_PARQUET' },
+    });
+    renderPage('/transparences?pouvoir=csm');
 
     expect(screen.queryByText('Sur quel pouvoir de proposition souhaitez-vous travailler ?')).toBeNull();
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Pouvoir de proposition' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Veille des postes' })).toBeNull();
     expect(screen.getByText('Aucune session en cours')).toBeVisible();
   });
 

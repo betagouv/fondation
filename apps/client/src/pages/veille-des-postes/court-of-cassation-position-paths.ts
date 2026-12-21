@@ -1,6 +1,6 @@
 import { generatePath } from 'react-router';
 
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
 import type { CourtOfCassationChamber, CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
 
 const SLUGS: Record<CourtOfCassationPosition, string> = {
@@ -14,8 +14,11 @@ const SLUGS: Record<CourtOfCassationPosition, string> = {
 
 export const FIRST_COURT_OF_CASSATION_POSITION: CourtOfCassationPosition = 'FIRST_PRESIDENT';
 
-export function courtOfCassationPositionPath(position: CourtOfCassationPosition): string {
-  return generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION, {
+export function courtOfCassationPositionPath(
+  position: CourtOfCassationPosition,
+  paths: VeilleDesPostesPaths,
+): string {
+  return generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION, {
     position: SLUGS[position],
   });
 }
@@ -32,12 +35,13 @@ const CHAMBER_SLUGS: Record<CourtOfCassationChamber, string> = {
 export function courtOfCassationPoolPath(
   position: CourtOfCassationPosition,
   chamber: CourtOfCassationChamber | null,
+  paths: VeilleDesPostesPaths,
 ): string {
   return chamber
-    ? generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+    ? generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
         chamber: CHAMBER_SLUGS[chamber],
       })
-    : generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+    : generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
         position: SLUGS[position],
       });
 }
@@ -45,8 +49,9 @@ export function courtOfCassationPoolPath(
 export function courtOfCassationProfiledPostPoolPath(
   position: CourtOfCassationPosition,
   profiledPostId: string,
+  paths: VeilleDesPostesPaths,
 ): string {
-  return generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
+  return generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
     position: SLUGS[position],
     profiledPostId,
   });

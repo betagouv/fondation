@@ -37,6 +37,18 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
   >;
   summaries: Pick<TestSteps['summaries'], 'detailSummary' | 'generateAttachmentPublicUrl'>;
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
+  veilleDesPostes: Pick<
+    TestSteps['veilleDesPostes'],
+    | 'findCourtComment'
+    | 'findPositionComment'
+    | 'findPositionVacancy'
+    | 'listCourtOfAppealFirstPresidents'
+    | 'listCourtOfCassationHolders'
+    | 'listCourtOfCassationPoolApplications'
+    | 'listCourtPoolApplications'
+    | 'listJudicialCourtPresidents'
+    | 'openPositionVacancyAttachment'
+  >;
 };
 
 export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
@@ -66,6 +78,8 @@ export type TestStepsAgent = Omit<
   // the secretariat also reads the summaries it writes
   summaries: Pick<TestSteps['summaries'], 'detailSummary'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
+  // the secretariat also reads the veille it edits
+  veilleDesPostes: TestSteps['veilleDesPostes'];
   ['@user']: TestSteps['@user'];
 };
 

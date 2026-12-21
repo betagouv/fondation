@@ -67,7 +67,8 @@ export function FileList(props: { 'aria-labelledby'?: string; children: ReactNod
 }
 
 export function FileListItem(props: {
-  addedAt: string;
+  /** null when the reader is not told who added the file and when */
+  addedAt: string | null;
   addedBy: { id: string; name: string } | null;
   children?: ReactNode;
   disabled?: boolean;
@@ -120,14 +121,16 @@ export function FileListItem(props: {
             {[
               format,
               props.size != null && formatFileSize(props.size),
-              <FormattedMessage
-                defaultMessage="Ajoutée le {date} à {time}{who, select, self { par vous} someone { par {author}} other {}}"
-                values={{
-                  author: props.addedBy?.name,
-                  ...dateAndTime(props.addedAt),
-                  who: whoWrote({ currentUserId, writer: props.addedBy }),
-                }}
-              />,
+              props.addedAt !== null && (
+                <FormattedMessage
+                  defaultMessage="Ajoutée le {date} à {time}{who, select, self { par vous} someone { par {author}} other {}}"
+                  values={{
+                    author: props.addedBy?.name,
+                    ...dateAndTime(props.addedAt),
+                    who: whoWrote({ currentUserId, writer: props.addedBy }),
+                  }}
+                />
+              ),
             ]
               .filter(Boolean)
               .map((detail, index) => (

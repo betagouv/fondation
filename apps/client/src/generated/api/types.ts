@@ -2877,7 +2877,11 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        commentPreview: string | null;
+        attachmentCount: number;
+        commentPreview: {
+            isCut: boolean;
+            text: string;
+        } | null;
         court: {
             id: string;
             label: string;
@@ -2931,13 +2935,17 @@ export type ListedCourtOfCassationHoldersDto = {
             label: string;
             shortLabel: string;
         }>;
+        attachmentCount: number;
         installationDate: {
             year: number;
             month: number;
             day: number;
         } | null;
         magistrat: {
-            commentPreview: string | null;
+            commentPreview: {
+                isCut: boolean;
+                text: string;
+            } | null;
             id: string;
             name: string;
             title: string;
@@ -3002,7 +3010,11 @@ export type ListedJudicialCourtPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        commentPreview: string | null;
+        attachmentCount: number;
+        commentPreview: {
+            isCut: boolean;
+            text: string;
+        } | null;
         court: {
             id: string;
             label: string;
@@ -3162,7 +3174,7 @@ export type FoundPositionVacancyDto = {
     };
     vacancy: {
         attachments: Array<{
-            addedAt: string;
+            addedAt: string | null;
             addedBy: {
                 id: string;
                 name: string;
@@ -3181,7 +3193,7 @@ export type FoundPositionVacancyDto = {
             month: number;
             day: number;
         };
-        updatedAt: string;
+        updatedAt: string | null;
         updatedBy: {
             id: string;
             name: string;

@@ -18,6 +18,7 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourtOfAppealFirstPresidentsDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
@@ -87,6 +88,7 @@ export class ListCourtOfAppealFirstPresidentsQuery {
         : [];
       return {
         alerts,
+        attachmentCount: court.attachmentCount ?? 0,
         commentPreview: commentPreviewOf(court.comment),
         court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
         installationDate: installationDate?.toJson() ?? null,
@@ -127,15 +129,18 @@ export class ListCourtOfAppealFirstPresidentsQuery {
 
     return {
       ...paginate({
-        items: page.map(({ alerts, commentPreview, court, installationDate, magistrat, status }) => ({
-          alerts: alerts.map(alertJson),
-          applicationCount: applicationCounts.get(court.id) ?? 0,
-          commentPreview,
-          court,
-          installationDate,
-          magistrat,
-          status,
-        })),
+        items: page.map(
+          ({ alerts, attachmentCount, commentPreview, court, installationDate, magistrat, status }) => ({
+            alerts: alerts.map(alertJson),
+            applicationCount: applicationCounts.get(court.id) ?? 0,
+            attachmentCount,
+            commentPreview,
+            court,
+            installationDate,
+            magistrat,
+            status,
+          }),
+        ),
         pagination: query.pagination,
         totalCount: matching.length,
       }),
@@ -149,7 +154,9 @@ export class ListedCourtOfAppealFirstPresidentsDto extends createPaginatedZodDto
     alerts: z.array(holderAlertSchema),
     /** the applications still in the running for the post, whatever their call */
     applicationCount: z.number().int(),
-    commentPreview: z.string().nullable(),
+    /** the attachments of the declared vacancy */
+    attachmentCount: z.number().int(),
+    commentPreview: commentPreviewSchema.nullable(),
     court: z.object({ id: z.string(), label: z.string() }),
     installationDate: dateOnlyJsonSchema.nullable(),
     magistrat: z

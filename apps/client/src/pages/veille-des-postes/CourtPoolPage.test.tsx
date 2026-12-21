@@ -104,6 +104,10 @@ function renderPage(
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
                 />
                 <Route
+                  element={<CourtOfAppealPoolPage />}
+                  path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                />
+                <Route
                   element={<CourtOfCassationPoolPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
                 />
@@ -524,6 +528,28 @@ describe('CourtPoolPage', () => {
     expect(screen.queryByRole('link', { name: GAUTHIER.magistrat.name })).not.toBeInTheDocument();
     failOtherPool();
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
+  });
+
+  it('keeps a member in their space without leading to the call or opening the application', async () => {
+    pool([GAUTHIER]);
+    renderPage(
+      '',
+      '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
+    );
+
+    expect(await screen.findByRole('link', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveAttribute(
+      'href',
+      '/magistrats/magistrat-1',
+    );
+    expect(screen.getByText('Appel à candidatures général')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Appel à candidatures général' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Voir la candidature/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+    );
+    expect(screen.getByRole('link', { name: 'CSM' })).toHaveAttribute('href', '/transparences?pouvoir=csm');
   });
 
   it('says the court has no pool', async () => {

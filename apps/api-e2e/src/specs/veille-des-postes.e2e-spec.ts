@@ -55,11 +55,14 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    expect((await listed()).status).toEqual({
-      detail: 'Autre motif depuis le 05/01/2026',
-      hint: 'Détachement',
-      id: 'VACANT',
-      label: 'Vacant',
+    expect(await listed()).toMatchObject({
+      attachmentCount: 1,
+      status: {
+        detail: 'Autre motif depuis le 05/01/2026',
+        hint: 'Détachement',
+        id: 'VACANT',
+        label: 'Vacant',
+      },
     });
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({
       path: { magistratId },
@@ -87,6 +90,82 @@ test.describe('Veille des postes E2E', () => {
       hint: null,
       id: 'MAY_BECOME_VACANT',
       label: 'Susceptible de devenir vacant',
+    });
+  });
+
+  test('should show a member the vacancy, its attachment and the comment without who wrote them or when', async ({
+    agent,
+    expect,
+    member,
+    sessions,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const counsellor = {
+      function: seed.functions.C,
+      grade: 'G3sup' as const,
+      jurisdiction: seed.jurisdictions['CC  PARIS'],
+    };
+    const { files } = await sessions.createOne({
+      candidates: [
+        {
+          birthDate: YOUNG_BIRTH_DATE,
+          firstName: 'ZOE',
+          installationDate: lolfiDateIn(TWO_YEARS_AGO),
+          lastName,
+          position: counsellor,
+          targetPosition: counsellor,
+        },
+      ],
+      createdAt: '22/04/2026',
+      name: `Transparence ${lastName}`,
+    });
+    const { magistratId } = files[0]!;
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
+        form: vacancyForm({ reason: 'OTHER', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
+      },
+      path: { magistratId },
+      throwOnError: true,
+    });
+    await agent.veilleDesPostes.writePositionComment({
+      body: { comment: 'Souhaite partir en 2027' },
+      path: { magistratId },
+      throwOnError: true,
+    });
+
+    const { data: listed } = await member.veilleDesPostes.listCourtOfCassationHolders({
+      query: { search: lastName },
+      throwOnError: true,
+    });
+    const { data: found } = await member.veilleDesPostes.findPositionVacancy({
+      path: { magistratId },
+      throwOnError: true,
+    });
+    const { data: opened } = await member.veilleDesPostes.openPositionVacancyAttachment({
+      path: { fileId: found.vacancy!.attachments[0]!.id, magistratId },
+      throwOnError: true,
+    });
+    const { data: commented } = await member.veilleDesPostes.findPositionComment({
+      path: { magistratId },
+      throwOnError: true,
+    });
+
+    expect({
+      attachment: opened.name,
+      comment: commented,
+      listed: listed.items.map(({ attachmentCount, status }) => ({ attachmentCount, status: status.id })),
+      vacancy: found.vacancy,
+    }).toEqual({
+      attachment: 'decision.pdf',
+      comment: { comment: 'Souhaite partir en 2027', lastChange: null, maxLength: expect.any(Number) },
+      listed: [{ attachmentCount: 1, status: 'VACANT' }],
+      vacancy: expect.objectContaining({
+        attachments: [expect.objectContaining({ addedAt: null, addedBy: null, name: 'decision.pdf' })],
+        reasonDetail: 'Détachement',
+        updatedAt: null,
+        updatedBy: null,
+      }),
     });
   });
 
@@ -212,6 +291,7 @@ test.describe('Veille des postes E2E', () => {
         ],
         // other scenarios send applications to the first president of Lyon
         applicationCount: expect.any(Number),
+        attachmentCount: 0,
         commentPreview: null,
         court: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
@@ -263,6 +343,7 @@ test.describe('Veille des postes E2E', () => {
         ],
         // other scenarios send applications to the president of Grasse
         applicationCount: expect.any(Number),
+        attachmentCount: 0,
         commentPreview: null,
         court: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
@@ -346,7 +427,7 @@ test.describe('Veille des postes E2E', () => {
     // no other test names a president of Narbonne: the court is left without one
     expect(data.items).toEqual([
       expect.objectContaining({
-        commentPreview: `Successeur pressenti ${lastName}`,
+        commentPreview: { isCut: false, text: `Successeur pressenti ${lastName}` },
         court: expect.objectContaining({ id: 'TJ  NARBONNE' }),
         magistrat: null,
       }),
@@ -588,6 +669,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toContainEqual({
       alerts: [],
       applicationCount: 0,
+      attachmentCount: 0,
       commentPreview: null,
       court: { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
       installationDate: null,
@@ -714,6 +796,7 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
+        attachmentCount: 0,
         installationDate: null,
         magistrat: {
           commentPreview: null,
@@ -728,6 +811,7 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
+        attachmentCount: 0,
         installationDate: null,
         magistrat: {
           commentPreview: null,
@@ -742,6 +826,7 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
+        attachmentCount: 0,
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
         magistrat: {
           commentPreview: null,
@@ -883,14 +968,18 @@ test.describe('Veille des postes E2E', () => {
     expect(await attachments()).toEqual([]);
   });
 
-  test('should show the comment of a court of appeal in its table', async ({ agent, expect, sessions }) => {
+  test('should show the comment of a court of appeal and count the attachments of its vacancy in its table', async ({
+    agent,
+    expect,
+    sessions,
+  }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
     const firstPresident = {
       function: seed.functions.PP,
       grade: 'G3sup' as const,
       jurisdiction: seed.jurisdictions['CA  MONTPELLIER'],
     };
-    await sessions.createOne({
+    const { files } = await sessions.createOne({
       candidates: [
         {
           birthDate: YOUNG_BIRTH_DATE,
@@ -904,6 +993,17 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName}`,
     });
 
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        files: [
+          makeFile({ name: 'arrete.pdf', type: 'application/pdf' }),
+          makeFile({ name: 'courrier.pdf', type: 'application/pdf' }),
+        ],
+        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
+      },
+      path: { magistratId: files[0]!.magistratId },
+      throwOnError: true,
+    });
     await agent.veilleDesPostes.writeCourtComment({
       body: { comment: `Souhaite partir en 2027 ${lastName}` },
       path: { courtId: 'CA  MONTPELLIER' },
@@ -914,7 +1014,10 @@ test.describe('Veille des postes E2E', () => {
       query: { search: `Montpellier ${lastName}` },
       throwOnError: true,
     });
-    expect(data.items[0]!.commentPreview).toBe(`Souhaite partir en 2027 ${lastName}`);
+    expect(data.items[0]).toMatchObject({
+      attachmentCount: 2,
+      commentPreview: { isCut: false, text: `Souhaite partir en 2027 ${lastName}` },
+    });
   });
 
   test('should show the comment of a holder of the Cour de cassation in its table', async ({
@@ -946,7 +1049,7 @@ test.describe('Veille des postes E2E', () => {
       query: { search: lastName },
       throwOnError: true,
     });
-    expect(data.items[0]!.magistrat.commentPreview).toBe('Souhaite partir en 2027');
+    expect(data.items[0]!.magistrat.commentPreview).toEqual({ isCut: false, text: 'Souhaite partir en 2027' });
   });
 
   test('should warn of the retirement and of the seven years on the position of a president', async ({
@@ -1012,7 +1115,7 @@ test.describe('Veille des postes E2E', () => {
       comment: 'Souhaite partir en 2027',
       lastChange: { at: expect.any(String), by: expect.objectContaining({ id: expect.any(String) }) },
     });
-    expect((await listed()).commentPreview).toBe('Souhaite partir en 2027');
+    expect((await listed()).commentPreview).toEqual({ isCut: false, text: 'Souhaite partir en 2027' });
 
     await write('   ');
 
@@ -1036,7 +1139,10 @@ test.describe('Veille des postes E2E', () => {
     });
     // no test names a first president of Reims
     expect(data.items).toEqual([
-      expect.objectContaining({ commentPreview: `Poste à pourvoir ${lastName}`, magistrat: null }),
+      expect.objectContaining({
+        commentPreview: { isCut: false, text: `Poste à pourvoir ${lastName}` },
+        magistrat: null,
+      }),
     ]);
   });
 
@@ -1276,6 +1382,36 @@ test.describe('Veille des postes E2E', () => {
     });
 
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
+  });
+
+  test('should show a member the pool of a court of appeal', async ({
+    expect,
+    magistratId,
+    member,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const applicationId = crypto.randomUUID();
+    await sendApplication({
+      applicationId,
+      callForApplications: { id: callId },
+      magistrat: { id: magistratId },
+      target: { id: 'CA  LYON' },
+    });
+
+    const { data: pool } = await member.veilleDesPostes.listCourtPoolApplications({
+      path: { courtId: 'CA  LYON' },
+      query: { limit: 200 },
+      throwOnError: true,
+    });
+
+    expect(pool.items.map(({ id }) => id)).toContain(applicationId);
   });
 
   test('should leave an application to a profiled post out of the pool of its position but name the post in the application', async ({

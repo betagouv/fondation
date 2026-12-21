@@ -17,6 +17,13 @@ export const MEMBER_ROLES = [
   'MEMBRE_DU_SIEGE',
 ] as const satisfies RoleEnum[];
 
+/** the CSM proposes no magistrat of the parquet: its members read nothing of this pouvoir de proposition */
+export const CSM_READER_ROLES = [
+  'ADJOINT_SECRETAIRE_GENERAL',
+  'MEMBRE_COMMUN',
+  'MEMBRE_DU_SIEGE',
+] as const satisfies RoleEnum[];
+
 export function isSecretariat(role: RoleEnum): boolean {
   return role === 'ADJOINT_SECRETAIRE_GENERAL';
 }

@@ -8,17 +8,30 @@ import {
 
 describe('commentPreviewOf', () => {
   it('cuts a long comment for the tooltip', () => {
-    expect(commentPreviewOf('a'.repeat(400))).toBe(`${'a'.repeat(300)}…`);
+    expect(commentPreviewOf('a'.repeat(400))).toEqual({
+      isCut: true,
+      text: `${'a'.repeat(300)}…`,
+    });
   });
 
   it('cuts between two characters rather than inside an emoji', () => {
-    expect(commentPreviewOf(`${'a'.repeat(299)}👩‍⚖️ fin`)).toBe(`${'a'.repeat(299)}👩‍⚖️…`);
+    expect(commentPreviewOf(`${'a'.repeat(299)}👩‍⚖️ fin`)).toEqual({
+      isCut: true,
+      text: `${'a'.repeat(299)}👩‍⚖️…`,
+    });
+  });
+
+  it('cuts a comment after its sixth line', () => {
+    const sixLines = '1\n2\n3\n4\n5\n6';
+
+    expect(commentPreviewOf(sixLines)).toEqual({ isCut: false, text: sixLines });
+    expect(commentPreviewOf(`${sixLines}\n7`)).toEqual({ isCut: true, text: `${sixLines}…` });
   });
 
   it('keeps whole a comment of three hundred characters with an emoji longer than one code unit', () => {
     const comment = `${'a'.repeat(299)}👩‍⚖️`;
 
-    expect(commentPreviewOf(comment)).toBe(comment);
+    expect(commentPreviewOf(comment)).toEqual({ isCut: false, text: comment });
   });
 
   it('leaves no preview without an icon to show it', () => {

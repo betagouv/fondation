@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { matchPath, Outlet, useLocation } from 'react-router';
 
+import { useVeilleDesPostesBreadcrumbRoot } from '@/features/veille-des-postes/hooks/useVeilleDesPostesBreadcrumbRoot';
+import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { PinnedHeader } from '@/shared/components/pinned-header';
-import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
-  useCourtOfAppealFirstPresidentsCountQuery,
-  useCourtOfCassationHoldersCountQuery,
-  useJudicialCourtPresidentsCountQuery,
+  useUnfilteredCourtOfAppealFirstPresidentsQuery,
+  useUnfilteredCourtOfCassationHoldersQuery,
+  useUnfilteredJudicialCourtPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -20,27 +20,28 @@ export function VeilleDesPostesPage() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
-  const breadcrumbRoot = useBreadcrumbRoot();
+  const { paths } = useVeilleDesPostesSpace();
+  const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
   const { pathname } = useLocation();
-  const courtOfAppealFirstPresidents = useCourtOfAppealFirstPresidentsCountQuery();
-  const courtOfCassationHolders = useCourtOfCassationHoldersCountQuery();
-  const judicialCourtPresidents = useJudicialCourtPresidentsCountQuery();
+  const courtOfAppealFirstPresidents = useUnfilteredCourtOfAppealFirstPresidentsQuery();
+  const courtOfCassationHolders = useUnfilteredCourtOfCassationHoldersQuery();
+  const judicialCourtPresidents = useUnfilteredJudicialCourtPresidentsQuery();
 
   const tabs = [
     {
-      count: courtOfAppealFirstPresidents,
+      count: courtOfAppealFirstPresidents.data?.totalCount,
       label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
-      to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+      to: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
     },
     {
-      count: judicialCourtPresidents,
+      count: judicialCourtPresidents.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
-      to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+      to: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
     },
     {
-      count: courtOfCassationHolders,
+      count: courtOfCassationHolders.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-      to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION,
+      to: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION,
     },
   ];
   const currentTab = tabs.find((tab) => matchPath({ end: false, path: tab.to }, pathname));

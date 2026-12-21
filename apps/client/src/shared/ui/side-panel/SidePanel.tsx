@@ -5,6 +5,10 @@ import { FormattedMessage } from 'react-intl';
 
 import { FOCUSABLE_SELECTOR } from '../focusable';
 
+function openersOf(panelId: string): string {
+  return `[aria-controls="${panelId}"]`;
+}
+
 export function SidePanel(props: {
   ariaLabel?: string;
   ariaLabelledBy?: string;
@@ -18,6 +22,7 @@ export function SidePanel(props: {
   const { ariaLabel, ariaLabelledBy, children, disableClose, header, id, onClose, open } = props;
   const panelRef = useRef<HTMLElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const openerInRow = useRef<{ index: number; row: Element } | null>(null);
 
   function trapTab(event: KeyboardEvent<HTMLElement>) {
     const panel = panelRef.current;
@@ -39,16 +44,43 @@ export function SidePanel(props: {
     }
   }
 
+  // a table hides the column of the opener beside the panel: on close the row holds another button in its place
+  useEffect(() => {
+    if (!id) return;
+
+    function rememberOpener(event: MouseEvent) {
+      const opener = event.target instanceof Element ? event.target.closest(openersOf(id!)) : null;
+      if (!opener) return;
+
+      const row = opener.closest('[role="row"]');
+      openerInRow.current = row && {
+        index: [...row.querySelectorAll(openersOf(id!))].indexOf(opener),
+        row,
+      };
+    }
+
+    document.addEventListener('click', rememberOpener, { capture: true });
+    return () => document.removeEventListener('click', rememberOpener, { capture: true });
+  }, [id]);
+
   useEffect(() => {
     if (open) {
       previouslyFocused.current = document.activeElement as HTMLElement | null;
       panelRef.current?.focus();
-    } else {
-      // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
-      previouslyFocused.current?.focus({ preventScroll: true });
-      previouslyFocused.current = null;
+      return;
     }
-  }, [open]);
+
+    const { index = 0, row } = openerInRow.current ?? {};
+    const isOpenerHidden = previouslyFocused.current === document.body;
+    const opener =
+      isOpenerHidden && id
+        ? row?.querySelectorAll<HTMLElement>(openersOf(id))[index]
+        : previouslyFocused.current;
+    // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
+    opener?.focus({ preventScroll: true });
+    openerInRow.current = null;
+    previouslyFocused.current = null;
+  }, [id, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +90,7 @@ export function SidePanel(props: {
       if (!target) return;
       if (panelRef.current?.contains(target)) return;
       if (target.closest('dialog, [role="dialog"], .fr-modal, [data-side-panel-companion]')) return;
-      if (id && target.closest(`[aria-controls="${id}"]`)) return;
+      if (id && target.closest(openersOf(id))) return;
       onClose();
     }
 

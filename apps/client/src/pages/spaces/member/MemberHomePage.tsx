@@ -1,22 +1,28 @@
 import clsx from 'clsx';
-import { useId } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { Link, useSearchParams } from 'react-router';
 
+import { AUTHORIZED_ROLES } from '@/features/auth/constants/authorized-roles.constants';
+import { isAuthorized } from '@/features/auth/guards/role-guard';
 import { MemberOngoingSessions } from '@/features/sessions/components/MemberOngoingSessions';
+import { VeilleDesPostesCard } from '@/features/veille-des-postes/components/VeilleDesPostesCard';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { clock } from '@/utils/clock';
 import { greetingAt, GreetingMessages } from '@/utils/greeting.utils';
+import { MEMBER_CSM_HOME_PATH, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 import { useListMemberGdsSessions } from '@queries/members.queries';
+
+/** the look of the DSFR tabs on links: the DSFR only draws the current one from aria-selected, reserved to real tabs */
+const PROPOSAL_POWER_CLASS =
+  'fr-tabs__tab w-full! justify-center bg-(--background-action-low-blue-france) text-(--text-action-high-blue-france) aria-[current=page]:bg-(--background-default-grey) aria-[current=page]:text-(--text-active-blue-france) aria-[current=page]:shadow-[inset_0_2px_0_0_var(--border-active-blue-france)]';
 
 export function MemberHomePage() {
   const { formatMessage } = useIntl();
   const { user } = useUser();
-  const sessions = useListMemberGdsSessions({ userId: user?.id });
-  const gdsTabId = useId();
-  const gdsPanelId = useId();
-  // the CSM proposes no magistrate of the parquet
-  const choosesProposalPower = user?.formation !== 'PARQUET';
+  const [searchParams] = useSearchParams();
+  const choosesProposalPower = isAuthorized(user, AUTHORIZED_ROLES.CSM_MEMBER);
+  const isCsm = choosesProposalPower && searchParams.get('pouvoir') === 'csm';
 
   return (
     <div className="grow">
@@ -37,51 +43,58 @@ export function MemberHomePage() {
           </div>
 
           {choosesProposalPower && (
-            <ul
-              aria-label={formatMessage({ defaultMessage: 'Pouvoir de proposition' })}
-              className="fr-tabs__list m-0 gap-6 p-0 [&_button]:w-full [&_button]:justify-center [&>li]:flex-1 md:[&>li]:max-w-sm"
-              role="tablist"
-            >
-              <li role="presentation">
-                <button
-                  aria-controls={gdsPanelId}
-                  aria-selected
-                  className="fr-tabs__tab"
-                  id={gdsTabId}
-                  role="tab"
-                  type="button"
-                >
-                  <FormattedMessage defaultMessage="Garde des Sceaux" />
-                </button>
-              </li>
-              <li role="presentation">
-                <button aria-selected={false} className="fr-tabs__tab" disabled role="tab" type="button">
-                  <FormattedMessage defaultMessage="CSM (en construction)" />
-                </button>
-              </li>
-            </ul>
+            <nav aria-label={formatMessage({ defaultMessage: 'Pouvoir de proposition' })}>
+              <ul className="fr-tabs__list m-0 gap-6 p-0 [&>li]:flex-1 md:[&>li]:max-w-sm">
+                <li>
+                  <Link
+                    aria-current={isCsm ? undefined : 'page'}
+                    className={PROPOSAL_POWER_CLASS}
+                    to={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
+                  >
+                    <FormattedMessage defaultMessage="Garde des Sceaux" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    aria-current={isCsm ? 'page' : undefined}
+                    className={PROPOSAL_POWER_CLASS}
+                    to={MEMBER_CSM_HOME_PATH}
+                  >
+                    <FormattedMessage defaultMessage="CSM" />
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           )}
         </div>
       </div>
 
-      <div
-        className="fr-container pt-14 pb-12"
-        {...(choosesProposalPower && { 'aria-labelledby': gdsTabId, id: gdsPanelId, role: 'tabpanel' })}
-      >
-        {sessions.isError ? (
-          <LoadFailure
-            isRetrying={sessions.isRefetching}
-            message={<FormattedMessage defaultMessage="Les sessions en cours n'ont pas pu être chargées" />}
-            onRetry={() => void sessions.refetch()}
-          />
-        ) : sessions.data ? (
-          <MemberOngoingSessions sessions={sessions.data.items} />
-        ) : (
-          <p className="fr-mb-0" role="status">
-            <FormattedMessage defaultMessage="Chargement des sessions en cours..." />
-          </p>
-        )}
+      <div className="fr-container pt-14 pb-12">
+        {isCsm ? <VeilleDesPostesCard /> : <MemberGdsSessions />}
       </div>
     </div>
+  );
+}
+
+function MemberGdsSessions() {
+  const { user } = useUser();
+  const sessions = useListMemberGdsSessions({ userId: user?.id });
+
+  if (sessions.isError) {
+    return (
+      <LoadFailure
+        isRetrying={sessions.isRefetching}
+        message={<FormattedMessage defaultMessage="Les sessions en cours n'ont pas pu être chargées" />}
+        onRetry={() => void sessions.refetch()}
+      />
+    );
+  }
+
+  return sessions.data ? (
+    <MemberOngoingSessions sessions={sessions.data.items} />
+  ) : (
+    <p className="fr-mb-0" role="status">
+      <FormattedMessage defaultMessage="Chargement des sessions en cours..." />
+    </p>
   );
 }

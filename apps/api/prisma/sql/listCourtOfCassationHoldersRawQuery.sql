@@ -18,6 +18,11 @@ WITH ranked_position AS (
 -- TypedSQL ignores the LEFT JOINs: NULLIF types the comment, the reason and the date of the vacancy as nullable
 SELECT
   m.id,
+  (
+    SELECT COUNT(*)::INT
+    FROM nominations_context.position_vacancy_attachment AS pva
+    WHERE pva.magistrat_id = pv.magistrat_id AND pva.position_id = pv.position_id
+  ) AS "attachmentCount",
   m.birth_date AS "birthDate",
   m.civilite AS civility,
   NULLIF(pc.comment, NULL) AS comment,

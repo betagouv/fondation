@@ -12,6 +12,7 @@ import { JudicialCourtPresidentsTable } from './JudicialCourtPresidentsTable';
 import {
   positionVacancyHandlers,
   storyCountOf,
+  storyCommentPreviewOf,
   storyCounts,
   storyHolderOf,
 } from './veille-des-postes.story-fixtures';
@@ -97,7 +98,8 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
         applicationCount: index % 4,
-        commentPreview: index === 17 ? 'Intérim assuré par le premier vice-président' : null,
+        commentPreview:
+          index === 17 ? { isCut: false, text: 'Intérim assuré par le premier vice-président' } : null,
         court: { id: `${index}`, label },
         installationDate: null,
         magistrat: null,
@@ -106,7 +108,7 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
         applicationCount: index % 4,
-        commentPreview: index % 5 === 1 ? 'Souhaite partir en 2027' : null,
+        commentPreview: storyCommentPreviewOf(index),
         court: { id: `${index}`, label },
         installationDate:
           index % 11 === 4
@@ -194,6 +196,7 @@ const meta = {
       },
     },
     layout: 'fullscreen',
+    router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires'] },
   },
   title: 'Session/CSM/VeilleDesPostes/JudicialCourtPresidentsTable',
 } satisfies Meta<typeof JudicialCourtPresidentsStory>;
@@ -201,3 +204,16 @@ const meta = {
 export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
+
+export const Member: StoryObj<typeof meta> = {
+  beforeEach: ({ msw }) => {
+    msw.use(...positionVacancyHandlers(JUDICIAL_COURTS, { withAuthorship: false }));
+  },
+  parameters: {
+    router: {
+      initialEntries: [
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
+      ],
+    },
+  },
+};

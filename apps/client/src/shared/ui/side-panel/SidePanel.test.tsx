@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +18,31 @@ function renderPanel(props: { open?: boolean; onClose?: () => void } = {}) {
     </IntlProvider>,
   );
   return { onClose, view };
+}
+
+/** a table that hides the column of its last button beside the panel */
+function TableWithPanel() {
+  const [isOpen, setIsOpen] = useState(false);
+  const opener = (name: string) => (
+    <button aria-controls="panel" onClick={() => setIsOpen(true)} type="button">
+      {name}
+    </button>
+  );
+
+  return (
+    <IntlProvider defaultLocale="fr" locale="fr">
+      <div role="table">
+        <div role="row">{!isOpen && opener('Other row')}</div>
+        <div role="row">
+          <span>{opener('Comment')}</span>
+          {!isOpen && <span>{opener('Status')}</span>}
+        </div>
+      </div>
+      <SidePanel ariaLabel="Détails" id="panel" onClose={() => setIsOpen(false)} open={isOpen}>
+        Content
+      </SidePanel>
+    </IntlProvider>
+  );
 }
 
 describe('SidePanel', () => {
@@ -119,6 +145,17 @@ describe('SidePanel', () => {
     expect(trigger).toHaveFocus();
 
     trigger.remove();
+  });
+
+  it.each(['Comment', 'Status'])('restores the focus to the button of the row: %s', async (name) => {
+    const user = userEvent.setup();
+    render(<TableWithPanel />);
+
+    await user.click(screen.getByRole('button', { name }));
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('button', { name })).toHaveFocus();
   });
 
   it('restores the focus on close without scrolling the page back to the element', () => {

@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import type { FoundPositionCommentDto, FoundPositionVacancyDto } from '@api/types';
 import type {
   AlertDeadline,
+  CommentPreview,
   HolderAlert,
   HolderStatus,
   PositionAlert,
@@ -13,6 +14,7 @@ import type {
 
 type StoryRow = {
   alerts: HolderAlert[];
+  attachmentCount: number;
   status: HolderStatus;
 };
 
@@ -111,19 +113,37 @@ const DECLARED_DETACHMENT = {
   },
 } satisfies { status: HolderStatus; vacancy: StoryVacancy };
 
+const LONG_COMMENT = Array.from(
+  { length: 6 },
+  (_, index) =>
+    `${index + 1}. Entretien avec le secrétariat général : souhaite rester sur son poste jusqu'à la fin de la réorganisation de la chambre puis rejoindre une juridiction du sud de la France, où réside sa famille.`,
+).join('\n');
+
+/** now and then a comment and once in a while one too long for its bubble */
+export function storyCommentPreviewOf(index: number): CommentPreview | null {
+  if (index % 10 === 3) return { isCut: true, text: `${LONG_COMMENT.slice(0, 300)}…` };
+  return index % 5 === 1 ? { isCut: false, text: 'Souhaite partir en 2027' } : null;
+}
+
 export function storyHolderOf(
   index: number,
   options: { held: boolean; movesAfterSevenYears: boolean },
 ): StoryRow {
-  if (!options.held) return { alerts: [], status: { ...STATUSES[2], detail: null, hint: null } };
+  if (!options.held)
+    return { alerts: [], attachmentCount: 0, status: { ...STATUSES[2], detail: null, hint: null } };
 
   const alerts = SAMPLES[index % SAMPLES.length]!.filter(
     ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSITION',
   );
   // now and then a vacancy declared by an agent with the alerts that go with it
-  if (index % 9 === 4) return { alerts: [REACHED_RETIREMENT], status: DECLARED_RETIREMENT.status };
-  if (index % 9 === 7) return { alerts: [], status: DECLARED_DETACHMENT.status };
-  return { alerts, status: { ...(alerts.length > 0 ? STATUSES[1] : STATUSES[0]), detail: null, hint: null } };
+  if (index % 9 === 4)
+    return { alerts: [REACHED_RETIREMENT], attachmentCount: 2, status: DECLARED_RETIREMENT.status };
+  if (index % 9 === 7) return { alerts: [], attachmentCount: 1, status: DECLARED_DETACHMENT.status };
+  return {
+    alerts,
+    attachmentCount: 0,
+    status: { ...(alerts.length > 0 ? STATUSES[1] : STATUSES[0]), detail: null, hint: null },
+  };
 }
 
 export function storyCountOf<Row>(rows: Row[], valuesOf: (row: Row) => string[], id: string): number {
@@ -154,6 +174,27 @@ function deadlinesOf(alert: HolderAlert): AlertDeadline[] {
     : ['WITHIN_TWELVE_MONTHS'];
 }
 
+/** the three tables without their rows for the card that only adds up their statuses */
+export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
+  return [
+    { counts: [21, 12, 3], path: 'cours-d-appel' },
+    { counts: [118, 45, 5], path: 'tribunaux-judiciaires' },
+    { counts: [150, 60, 1], path: 'cour-de-cassation' },
+  ].map(({ counts, path }) =>
+    http.get(`*/api/veille-des-postes/v1/${path}`, () =>
+      HttpResponse.json({
+        ...storyCounts([]),
+        items: [],
+        nextPageIndex: null,
+        positions: [],
+        ressorts: [],
+        statuses: STATUSES.map((status, index) => ({ ...status, count: counts[index]! })),
+        totalCount: counts.reduce((total, count) => total + count),
+      }),
+    ),
+  );
+}
+
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
 const HOLDER_COMMENT_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/commentaire';
 const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
@@ -170,21 +211,26 @@ function reasonOf(id: VacancyReason): PositionVacancy['reason'] {
  */
 export function positionVacancyHandlers(
   rows: readonly (StoryRow & {
-    commentPreview?: string | null;
+    commentPreview?: CommentPreview | null;
     court?: { id: string };
-    magistrat: { commentPreview?: string | null; id: string } | null;
+    magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
+  /** the API gives a member neither the authors nor the dates of the changes */
+  options = { withAuthorship: true },
 ): ReturnType<typeof http.get>[] {
   const writer = { id: 'story-user', name: 'Jess TEST' };
   const written = (comment: string, at = '2026-11-10T09:30:00.000Z') => ({
     comment,
-    lastChange: { at, by: writer },
+    lastChange: options.withAuthorship ? { at, by: writer } : null,
   });
+  const fullTextOf = (preview: CommentPreview) => (preview.isCut ? LONG_COMMENT : preview.text);
   const comments = new Map<string, Pick<FoundPositionCommentDto, 'comment' | 'lastChange'>>(
     rows.flatMap(({ commentPreview, court, magistrat }) => [
-      ...(court && commentPreview ? [[`court ${court.id}`, written(commentPreview)] as const] : []),
+      ...(court && commentPreview
+        ? [[`court ${court.id}`, written(fullTextOf(commentPreview))] as const]
+        : []),
       ...(magistrat?.commentPreview
-        ? [[`holder ${magistrat.id}`, written(magistrat.commentPreview)] as const]
+        ? [[`holder ${magistrat.id}`, written(fullTextOf(magistrat.commentPreview))] as const]
         : []),
     ]),
   );
@@ -194,10 +240,16 @@ export function positionVacancyHandlers(
       if (!row.magistrat || !declared) return [];
       const vacancy: PositionVacancy = {
         ...declared.vacancy,
-        attachments: [],
+        attachments: Array.from({ length: row.attachmentCount }, (_, index) => ({
+          addedAt: options.withAuthorship ? '2026-11-10T09:30:00.000Z' : null,
+          addedBy: options.withAuthorship ? writer : null,
+          id: `${row.magistrat!.id}-${index}`,
+          name: index === 0 ? 'arrete.pdf' : 'courrier.pdf',
+          size: 248_900,
+        })),
         reason: reasonOf(declared.vacancy.reason),
-        updatedAt: '2026-11-10T09:30:00.000Z',
-        updatedBy: writer,
+        updatedAt: options.withAuthorship ? '2026-11-10T09:30:00.000Z' : null,
+        updatedBy: options.withAuthorship ? writer : null,
       };
       return [[row.magistrat.id, vacancy] as const];
     }),

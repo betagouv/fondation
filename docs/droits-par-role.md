@@ -2,7 +2,7 @@
 
 Ce document liste ce que chaque rôle peut voir et faire dans Fondation. Il couvre les vues du client, les actions de l'API puis les accès sans utilisateur. Le préfixe `/api` des endpoints est omis.
 
-Deux tests le confrontent au code à chaque pull request. Une ligne manquante, en trop ou aux rôles différents les fait échouer. Ils vérifient les colonnes Membre et Secrétariat général où une case `✓ si …` compte comme `✓`. Les conditions relèvent des tests du domaine.
+Deux tests le confrontent au code à chaque pull request. Une ligne manquante, en trop ou aux rôles différents les fait échouer. Ils vérifient les colonnes Membre et Secrétariat général où une case `✓ si …` compte comme `✓`, sauf `✓ si siège ou commun` qu'ils vérifient telle quelle. Les conditions relèvent des tests du domaine.
 
 La colonne Journal des actions de l'API dit ce que chacune écrit dans le journal des actions, lu par les administrateurs, ou `—` si elle n'y écrit rien. Un troisième test la compare aux `@LogAction` des contrôleurs : une nouvelle action décide ainsi si elle entre dans le journal au moment où elle entre dans ce document. Seule la connexion (`POST /auth/v2/login` et le retour OpenID) écrit dans le journal sans figurer dans cette colonne : elle s'écrit « Connexion », par le service d'authentification.
 
@@ -20,6 +20,7 @@ La colonne Journal des actions de l'API dit ce que chacune écrit dans le journa
 - `—` : refusé.
 - `✓ si …` : autorisé sous condition. Les conditions viennent de cette liste :
   - _sa formation_ : la session appartient à la formation du Membre ;
+  - _siège ou commun_ : le Membre est du siège ou commun. Le CSM ne propose aucun magistrat du parquet ;
   - _affectation publiée_ : le Membre ne voit que la dernière affectation publiée ;
   - _rapporteur du dossier_ : le Membre est rapporteur du dossier dans l'affectation publiée ;
   - _session non archivée_ : la session n'est pas archivée ;
@@ -59,19 +60,28 @@ L'Administrateur voit le questionnaire de satisfaction en aperçu. Sa réponse n
 
 ### Espace membre
 
-Le menu propose Accueil, Archives et Magistrats.
+Le menu propose Accueil, Archives et Magistrats. L'accueil d'un Membre du siège ou commun propose aussi le pouvoir de proposition du CSM, avec un bloc qui compte les postes par statut et mène à la veille des postes.
 
-| URL                                                                                                                                    | Vue                                                  | Membre                                 | Secrétariat général | Administrateur |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------- | ------------------- | -------------- |
-| `/transparences`                                                                                                                       | Accueil : sessions en cours et ses dossiers par état | ✓ si sa formation, affectation publiée | —                   | ✓              |
-| `/transparences/archives/sessions`                                                                                                     | Sessions archivées                                   | ✓ si sa formation, affectation publiée | —                   | ✓              |
-| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId`                                                        | Session : dossiers et ses rapports                   | ✓ si sa formation                      | —                   | ✓              |
-| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/auditions`                                              | Session, onglet Auditions                            | ✓ si sa formation                      | —                   | ✓              |
-| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/pieces-jointes`                                         | Session, onglet Pièces jointes                       | ✓ si sa formation                      | —                   | ✓              |
-| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id`                                                               | Rapport sur un dossier                               | ✓ si rapporteur du dossier             | —                   | ✓              |
-| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/dossiers/:nominationFileId/observations/:observationId` | Détail d'une observation                             | ✓ si sa formation                      | —                   | ✓              |
-| `/magistrats`                                                                                                                          | Recherche de magistrats                              | ✓                                      | —                   | ✓              |
-| `/magistrats/:magistratId`                                                                                                             | Fiche d'un magistrat et son historique               | ✓                                      | —                   | ✓              |
+| URL                                                                                                                                    | Vue                                                                                            | Membre                                 | Secrétariat général | Administrateur |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------- | -------------- |
+| `/transparences`                                                                                                                       | Accueil : sessions en cours et ses dossiers par état                                           | ✓ si sa formation, affectation publiée | —                   | ✓              |
+| `/transparences/archives/sessions`                                                                                                     | Sessions archivées                                                                             | ✓ si sa formation, affectation publiée | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId`                                                        | Session : dossiers et ses rapports                                                             | ✓ si sa formation                      | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/auditions`                                              | Session, onglet Auditions                                                                      | ✓ si sa formation                      | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/pieces-jointes`                                         | Session, onglet Pièces jointes                                                                 | ✓ si sa formation                      | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id`                                                               | Rapport sur un dossier                                                                         | ✓ si rapporteur du dossier             | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/dossiers/:nominationFileId/observations/:observationId` | Détail d'une observation                                                                       | ✓ si sa formation                      | —                   | ✓              |
+| `/magistrats`                                                                                                                          | Recherche de magistrats                                                                        | ✓                                      | —                   | ✓              |
+| `/magistrats/:magistratId`                                                                                                             | Fiche d'un magistrat et son historique                                                         | ✓                                      | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes`                                                                       | Veille des postes : les trois tableaux de postes, en lecture seule                             | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel`                                                         | Veille des postes, premiers présidents de cour d'appel, en lecture seule                       | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires`                                                 | Veille des postes, présidents de tribunaux judiciaires, en lecture seule                       | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:courtId/vivier`                                         | Candidatures en cours pour un premier président de cour d'appel, en lecture seule              | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier`                                 | Candidatures en cours pour un président de tribunal judiciaire, en lecture seule               | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position`                                           | Veille des postes, magistrats du siège de la Cour de cassation, en lecture seule               | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier`               | Candidatures en cours pour une présidence de chambre de la Cour de cassation, en lecture seule | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/vivier`                                    | Candidatures en cours pour un poste de la Cour de cassation, en lecture seule                  | ✓ si siège ou commun                   | —                   | ✓              |
+| `/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier`    | Candidatures en cours pour un poste profilé de la Cour de cassation, en lecture seule          | ✓ si siège ou commun                   | —                   | ✓              |
 
 ### Espace Secrétariat général
 
@@ -346,23 +356,25 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 
 ### Veille des postes
 
-| Action                                                   | Endpoint                                                                              | Membre | Secrétariat général | Administrateur | Journal |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------ | ------------------- | -------------- | ------- |
-| Lister les cours d'appel et leur premier président       | `GET /veille-des-postes/v1/cours-d-appel`                                             | —      | ✓                   | ✓              | —       |
-| Lister les magistrats du siège de la Cour de cassation   | `GET /veille-des-postes/v1/cour-de-cassation`                                         | —      | ✓                   | ✓              | —       |
-| Lister les tribunaux judiciaires et leur président       | `GET /veille-des-postes/v1/tribunaux-judiciaires`                                     | —      | ✓                   | ✓              | —       |
-| Voir les candidatures à un poste de la Cour de cassation | `GET /veille-des-postes/v1/cour-de-cassation/:position/candidatures`                  | —      | ✓                   | ✓              | —       |
-| Voir les candidatures au poste de chef de juridiction    | `GET /veille-des-postes/v1/juridictions/:courtId/candidatures`                        | —      | ✓                   | ✓              | —       |
-| Voir le commentaire d'une juridiction                    | `GET /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
-| Écrire le commentaire d'une juridiction                  | `PUT /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —      | ✓                   | ✓              | —       |
-| Voir le commentaire d'un poste                           | `GET /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
-| Écrire le commentaire d'un poste                         | `PUT /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —      | ✓                   | ✓              | —       |
-| Voir la vacance déclarée d'un poste                      | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
-| Déclarer la vacance d'un poste                           | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —      | ✓                   | ✓              | —       |
-| Revenir au statut calculé d'un poste                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —      | ✓                   | ✓              | —       |
-| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —      | ✓                   | ✓              | —       |
-| Renommer une pièce jointe de la vacance                  | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —      | ✓                   | ✓              | —       |
-| Supprimer une pièce jointe de la vacance                 | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —      | ✓                   | ✓              | —       |
+| Action                                                   | Endpoint                                                                              | Membre               | Secrétariat général | Administrateur | Journal |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------- | ------------------- | -------------- | ------- |
+| Lister les cours d'appel et leur premier président       | `GET /veille-des-postes/v1/cours-d-appel`                                             | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Lister les magistrats du siège de la Cour de cassation   | `GET /veille-des-postes/v1/cour-de-cassation`                                         | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Lister les tribunaux judiciaires et leur président       | `GET /veille-des-postes/v1/tribunaux-judiciaires`                                     | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Voir les candidatures à un poste de la Cour de cassation | `GET /veille-des-postes/v1/cour-de-cassation/:position/candidatures`                  | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Voir les candidatures au poste de chef de juridiction    | `GET /veille-des-postes/v1/juridictions/:courtId/candidatures`                        | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Voir le commentaire d'une juridiction                    | `GET /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Écrire le commentaire d'une juridiction                  | `PUT /veille-des-postes/v1/juridictions/:courtId/commentaire`                         | —                    | ✓                   | ✓              | —       |
+| Voir le commentaire d'un poste                           | `GET /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Écrire le commentaire d'un poste                         | `PUT /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —                    | ✓                   | ✓              | —       |
+| Voir la vacance déclarée d'un poste                      | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Déclarer la vacance d'un poste                           | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —                    | ✓                   | ✓              | —       |
+| Revenir au statut calculé d'un poste                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —                    | ✓                   | ✓              | —       |
+| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Renommer une pièce jointe de la vacance                  | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —                    | ✓                   | ✓              | —       |
+| Supprimer une pièce jointe de la vacance                 | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —                    | ✓                   | ✓              | —       |
+
+Un Membre lit la veille des postes sans la modifier : commentaires, motif et justificatifs d'une vacance, liste des candidatures en cours. L'API ne lui donne ni l'auteur ni la date de ces ajouts et modifications. Elle lui refuse le détail d'une candidature, qui contient des données personnelles.
 
 ### Appels à candidatures
 
