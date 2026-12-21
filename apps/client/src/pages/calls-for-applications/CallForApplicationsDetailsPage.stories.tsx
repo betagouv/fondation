@@ -975,6 +975,17 @@ const meta = {
           groups: args.singlePost ? [{ id: 'ALL', label: 'Poste', posts: [AUCH_POST] }] : POST_GROUPS,
         }),
       ),
+      http.get(
+        '*/api/calls-for-applications/v1/:callId/applications.xlsx',
+        () =>
+          new HttpResponse('PK', {
+            headers: {
+              'Content-Disposition':
+                'attachment; filename="candidatures-appel-a-candidatures-general-2026-12-01-2026-12-18.xlsx"',
+              'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
+          }),
+      ),
       http.get('*/api/calls-for-applications/v1/:callId/applications', () => {
         const items = args.applications === 'SEVERAL' ? APPLICATIONS : [];
         return HttpResponse.json<ListedApplicationsDto>({

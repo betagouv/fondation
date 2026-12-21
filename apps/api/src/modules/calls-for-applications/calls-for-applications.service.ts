@@ -56,6 +56,7 @@ import {
   FoundCallForApplicationsDto,
 } from './infrastructure/queries/find-call-for-applications.query';
 import { FindPublishedCallForApplicationsDocumentQuery } from './infrastructure/queries/find-published-call-for-applications-document.query';
+import { ListApplicationsAsExcelQuery } from './infrastructure/queries/list-applications-as-excel.query';
 import {
   ListApplicationsQuery,
   ListedApplicationsDto,
@@ -107,6 +108,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly findPublishedCallForApplicationsDocumentQuery: FindPublishedCallForApplicationsDocumentQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
+    private readonly listApplicationsAsExcelQuery: ListApplicationsAsExcelQuery,
     private readonly listApplicationsQuery: ListApplicationsQuery,
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
@@ -317,6 +319,10 @@ export class CallsForApplicationsService {
     postId: string;
   }): Promise<ListedApplicationsDto> {
     return this.listApplicationsQuery.handle(query);
+  }
+
+  listApplicationsAsExcel(query: { callId: string }): Promise<StreamableFile> {
+    return this.listApplicationsAsExcelQuery.handle(query);
   }
 
   listCallForApplicationsPosts(query: { callId: string }): Promise<ListedCallForApplicationsPostsDto> {

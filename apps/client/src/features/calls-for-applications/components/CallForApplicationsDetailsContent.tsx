@@ -15,6 +15,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { FoundCallForApplicationsDto } from '@api/types';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsApplicationsExportButton } from './CallForApplicationsApplicationsExportButton';
 import {
   AddCallForApplicationsAttachmentButton,
   CallForApplicationsAttachments,
@@ -262,6 +263,7 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           <CallForApplicationsAttachments call={call} />
         </CallForApplicationsCard>
         <CallForApplicationsCard
+          action={<CallForApplicationsApplicationsExportButton call={call} />}
           className="lg:col-span-2"
           title={<FormattedMessage defaultMessage="Candidatures reçues" />}
         >

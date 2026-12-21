@@ -210,6 +210,17 @@ export function useApplicationQuery(props: { applicationId: string; callId: stri
   return useQuery(applicationQuery(props));
 }
 
+export const useListApplicationsAsExcelMutation = () =>
+  useMutation({
+    mutationFn: async (props: { callId: string }): Promise<void> => {
+      const { data, response } = await $api.callsForApplications.listApplicationsAsExcel({
+        parseAs: 'blob',
+        path: props,
+      });
+      saveBlob(data as Blob, fileNameFromResponse(response, 'candidatures.xlsx'));
+    },
+  });
+
 /** the API answers 404 to an attachment a newer version of the application removed as to a file lost in storage */
 export class ApplicationAttachmentRemovedError extends Error {}
 
