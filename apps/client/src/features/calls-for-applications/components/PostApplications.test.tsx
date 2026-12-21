@@ -102,7 +102,7 @@ function renderPostApplications(searchParams = '', onUrlUpdate?: OnUrlUpdateFunc
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate} searchParams={searchParams}>
-          <MemoryRouter>
+          <MemoryRouter initialEntries={['/secretariat-general/csm/appels-a-candidature/call-1']}>
             <PostApplications callId="call-1" />
           </MemoryRouter>
         </NuqsTestingAdapter>

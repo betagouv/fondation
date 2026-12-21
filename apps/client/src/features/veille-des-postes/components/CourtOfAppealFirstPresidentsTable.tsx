@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
 import { useEditedPosition } from '../hooks/useEditedPosition';
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { KNOWN_ALERTS, KNOWN_DEADLINES, KNOWN_STATUSES } from '../utils/known-values.utils';
 import {
   NO_STATUS_AND_ALERT_COUNTS,
@@ -12,7 +13,6 @@ import {
   statusAndAlertFilters,
 } from '../utils/status-and-alert-filters.utils';
 import { VEILLE_ROW_CLASS } from '../utils/veille-row.utils';
-import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { useRowRevealedOnReturn } from '@/shared/hooks/useRowRevealedOnReturn';
 import {
   DataTable,
@@ -25,7 +25,6 @@ import {
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   type AlertDeadline,
   type CourtOfAppealFirstPresident,
@@ -39,6 +38,7 @@ import {
 
 import { CourtApplicationsLink } from './CourtApplicationsLink';
 import { MagistratLink } from './MagistratLink';
+import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
@@ -71,13 +71,14 @@ function editedPositionOf(row: CourtOfAppealFirstPresident): EditedPosition {
 }
 
 function useCourtOfAppealFirstPresidentsColumns(props: {
-  onPositionEdited: (row: CourtOfAppealFirstPresident) => void;
+  onPositionOpened: (row: CourtOfAppealFirstPresident) => void;
   /** a link of a row leaves the page: the row comes back into view on return */
   onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onPositionEdited, onRowLinkClick, statusAndAlertCounts } = props;
+  const { onPositionOpened, onRowLinkClick, statusAndAlertCounts } = props;
+  const { paths } = useVeilleDesPostesSpace();
 
   return useMemo(
     () => [
@@ -95,7 +96,10 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
             return row.original.commentPreview === null ? (
               '-'
             ) : (
-              <CommentPreviewIcon commentPreview={row.original.commentPreview} />
+              <PositionCommentPreview
+                commentPreview={row.original.commentPreview}
+                onOpen={() => onPositionOpened(row.original)}
+              />
             );
           }
           return (
@@ -104,6 +108,7 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}
+              onCommentOpened={() => onPositionOpened(row.original)}
             />
           );
         },
@@ -126,12 +131,13 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            edit={{
-              label: row.original.magistrat
+            attachmentCount={row.original.attachmentCount}
+            editLabel={
+              row.original.magistrat
                 ? formatMessage({ defaultMessage: 'Modifier le statut' })
-                : formatMessage({ defaultMessage: 'Commenter le poste' }),
-              onClick: () => onPositionEdited(row.original),
-            }}
+                : formatMessage({ defaultMessage: 'Commenter le poste' })
+            }
+            onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />
         ),
@@ -147,7 +153,7 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
             applicationCount={getValue()}
             court={row.original.court}
             onClick={onRowLinkClick}
-            poolPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+            poolPath={paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
             rowId={rowIdOf(row.original)}
           />
         ),
@@ -157,7 +163,7 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
         size: 160,
       }),
     ],
-    [formatMessage, onPositionEdited, onRowLinkClick, statusAndAlertCounts],
+    [formatMessage, onPositionOpened, onRowLinkClick, paths, statusAndAlertCounts],
   );
 }
 
@@ -248,7 +254,7 @@ export function CourtOfAppealFirstPresidentsTable(props: {
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useCourtOfAppealFirstPresidentsColumns({
-      onPositionEdited: editing.open,
+      onPositionOpened: editing.open,
       onRowLinkClick: remember,
       statusAndAlertCounts,
     }),

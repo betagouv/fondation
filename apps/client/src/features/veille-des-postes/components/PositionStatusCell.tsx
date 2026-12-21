@@ -1,5 +1,8 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
+import { FormattedMessage } from 'react-intl';
 
+import { POSITION_STATUS_SEVERITIES } from '../constants/position-status.constants';
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { IconButton } from '@/shared/ui/icon-button';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { Tooltip } from '@/shared/ui/tooltip';
@@ -7,19 +10,13 @@ import type { HolderAlert, HolderStatus, PositionStatus } from '@queries/veille-
 
 import { POSITION_VACANCY_SIDE_PANEL_ID } from './PositionVacancySidePanel';
 
-const SEVERITIES: Record<PositionStatus, 'error' | 'info' | 'warning'> = {
-  MAY_BECOME_VACANT: 'warning',
-  OCCUPIED: 'info',
-  VACANT: 'error',
-};
-
 export function PositionStatusBadge(props: { status: { id: PositionStatus; label: string } }) {
   return (
     <Badge
       // inline: a badge on two lines hugs each of them rather than keeping the width of the cell
       className="inline box-decoration-clone whitespace-normal"
       noIcon
-      severity={SEVERITIES[props.status.id]}
+      severity={POSITION_STATUS_SEVERITIES[props.status.id]}
       small
     >
       {props.status.label}
@@ -29,16 +26,20 @@ export function PositionStatusBadge(props: { status: { id: PositionStatus; label
 
 export function PositionStatusCell(props: {
   alerts: HolderAlert[];
-  edit?: { label: string; onClick: () => void };
+  attachmentCount: number;
+  editLabel: string;
+  onOpen: () => void;
   status: HolderStatus;
 }) {
+  const { canEdit } = useVeilleDesPostesSpace();
+
   // the badge wraps between its words only: the pencil follows its last word and never sits alone on a line
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-col items-start gap-1">
         <div className="text-xs leading-5 whitespace-nowrap">
           <PositionStatusBadge status={props.status} />
-          {props.edit && (
+          {canEdit && (
             <IconButton
               aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}
               aria-haspopup="dialog"
@@ -46,8 +47,8 @@ export function PositionStatusCell(props: {
               // higher than the middle of the badge
               className="-my-1.5 ml-1 translate-y-1 align-middle"
               iconId={ACTION_ICONS.edit}
-              label={props.edit.label}
-              onClick={props.edit.onClick}
+              label={props.editLabel}
+              onClick={props.onOpen}
               small
             />
           )}
@@ -60,6 +61,20 @@ export function PositionStatusCell(props: {
           ) : (
             <span className="text-xs leading-5 text-(--text-default-grey)">{props.status.detail}</span>
           ))}
+        {!canEdit && props.attachmentCount > 0 && (
+          <button
+            aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}
+            aria-haspopup="dialog"
+            className="fr-link fr-link--sm"
+            onClick={props.onOpen}
+            type="button"
+          >
+            <FormattedMessage
+              defaultMessage="{count, plural, one {Voir le justificatif} other {Voir les {count} justificatifs}}"
+              values={{ count: props.attachmentCount }}
+            />
+          </button>
+        )}
       </div>
       {props.alerts.map((alert) => (
         <Tooltip align="start" focusable key={alert.id} label={alert.label}>

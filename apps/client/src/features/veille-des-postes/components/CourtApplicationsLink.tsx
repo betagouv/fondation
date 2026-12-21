@@ -4,18 +4,17 @@ import { generatePath, Link } from 'react-router';
 
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { areCallsForApplicationsReleased } from '@/utils/release.utils';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
 
-const POOL_PATHS = [
-  ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL,
-  ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
-] as const;
+type CourtPoolPath = VeilleDesPostesPaths[
+  | 'VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL'
+  | 'VEILLE_DES_POSTES_JUDICIAL_COURT_POOL'];
 
 export function CourtApplicationsLink(props: {
   applicationCount: number;
   court: { id: string; label: string };
   onClick: (event: MouseEvent, rowId: string) => void;
-  poolPath: (typeof POOL_PATHS)[number];
+  poolPath: CourtPoolPath;
   rowId: string;
 }) {
   const { formatMessage } = useIntl();

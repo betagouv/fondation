@@ -7,6 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
 import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
+import { readsAuthorship, type VeilleReader } from '../../domain/veille-reader';
 import { CommentedPositionFinder } from '../finders/commented-position.finder';
 
 const COMMENT_SELECT = {
@@ -23,7 +24,9 @@ export class FindPositionCommentQuery {
   ) {}
 
   @Transactional()
-  async handle(query: { courtId: string } | { magistratId: string }): Promise<FoundPositionCommentDto> {
+  async handle(
+    query: ({ courtId: string } | { magistratId: string }) & { reader: VeilleReader },
+  ): Promise<FoundPositionCommentDto> {
     const position =
       'courtId' in query
         ? await this.commentedPositions.ofCourt(query)
@@ -42,7 +45,10 @@ export class FindPositionCommentQuery {
 
     return {
       comment: comment?.comment ?? null,
-      lastChange: comment && { at: comment.updatedAt.toISOString(), by: writerOf(comment.author) },
+      lastChange:
+        comment && readsAuthorship(query.reader)
+          ? { at: comment.updatedAt.toISOString(), by: writerOf(comment.author) }
+          : null,
       maxLength: COMMENT_MAX_LENGTH,
     };
   }
@@ -51,6 +57,7 @@ export class FindPositionCommentQuery {
 export class FoundPositionCommentDto extends createZodDto(
   z.object({
     comment: z.string().nullable(),
+    /** null without a comment or for a member */
     lastChange: lastChangeSchema.nullable(),
     maxLength: z.number().int(),
   }),

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { delay, http, HttpResponse } from 'msw';
+import { useLocation } from 'react-router';
 
+import { storyStatusCountsHandlers } from '@/features/veille-des-postes/components/veille-des-postes.story-fixtures';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { STORY_USERS } from '@/shared/storybook/story-users';
 import { clock } from '@/utils/clock';
@@ -65,18 +67,20 @@ function MemberHomePageStory(props: {
   moment: Moment;
   response: Response;
 }) {
+  const { search } = useLocation();
   response = props.response;
   clock.now = () => new Date(2026, 10, 20, MOMENTS[props.moment]);
 
   return (
     <PageStory
       key={`${props.formation}-${props.moment}-${props.response}`}
-      location={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
+      location={`${ROUTE_PATHS.TRANSPARENCES.DASHBOARD}${search}`}
       path={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
       seed={(client) =>
         client.setQueryData(authKeys.introspectSession(), {
           ...STORY_USERS.member,
           formation: props.formation,
+          role: `MEMBRE_DU_${props.formation}`,
         })
       }
       view="member"
@@ -104,6 +108,12 @@ const meta = {
         if (items === 'error') return new HttpResponse(null, { status: 500 });
         return HttpResponse.json<ListedMemberSessionsDto>({ items });
       }),
+      // answers nothing when the counts come: msw goes on to their own handlers
+      http.get('*/api/veille-des-postes/v1/*', async () => {
+        if (response === 'loading') await delay('infinite');
+        return response === 'error' ? new HttpResponse(null, { status: 500 }) : undefined;
+      }),
+      ...storyStatusCountsHandlers(),
     );
   },
   component: MemberHomePageStory,
@@ -111,7 +121,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Accueil du membre. Il est salué d\'un "Bonjour" de 6 h à 18 h et d\'un "Bonsoir" sinon. S\'il est du siège, il choisit le pouvoir de proposition (le CSM est en construction). Le CSM ne propose aucun magistrat du parquet. Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport et "Vos dossiers" ouvre la session sur ses seuls dossiers. L\'interrupteur ne garde que ces sessions et disparaît quand aucune session n\'est en cours.',
+          'Accueil du membre. Il est salué d\'un "Bonjour" de 6 h à 18 h et d\'un "Bonsoir" sinon. S\'il est du siège, il choisit le pouvoir de proposition : le CSM montre la veille des postes avec le nombre de postes par statut. Le CSM ne propose aucun magistrat du parquet. Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport et "Vos dossiers" ouvre la session sur ses seuls dossiers. L\'interrupteur ne garde que ces sessions et disparaît quand aucune session n\'est en cours.',
       },
     },
     layout: 'fullscreen',

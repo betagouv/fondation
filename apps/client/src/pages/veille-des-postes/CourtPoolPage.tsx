@@ -6,13 +6,13 @@ import { z } from 'zod';
 import { CourtPoolNotFound } from '@/features/veille-des-postes/components/CourtPoolNotFound';
 import { CourtPoolTable } from '@/features/veille-des-postes/components/CourtPoolTable';
 import { useCourtPoolFilters } from '@/features/veille-des-postes/hooks/useCourtPoolFilters';
+import { useVeilleDesPostesBreadcrumbRoot } from '@/features/veille-des-postes/hooks/useVeilleDesPostesBreadcrumbRoot';
+import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
-import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DataTableCount } from '@/shared/ui/data-table';
 import { isNotFound } from '@/utils/http-exception';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { isSamePoolPost, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
 
 import {
@@ -36,7 +36,7 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
     lastReceived.current && isSamePoolPost(lastReceived.current.post, props.post)
       ? (query.data ?? lastReceived.current.data)
       : query.data;
-  const breadcrumbRoot = useBreadcrumbRoot();
+  const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
   const { onBackLinkClick } = useBackThroughHistory();
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
 
@@ -110,6 +110,7 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
 
 export function CourtOfAppealPoolPage() {
   const { formatMessage } = useIntl();
+  const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
 
   return (
@@ -117,7 +118,7 @@ export function CourtOfAppealPoolPage() {
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
-        to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+        to: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
       }}
     />
   );
@@ -125,6 +126,7 @@ export function CourtOfAppealPoolPage() {
 
 export function JudicialCourtPoolPage() {
   const { formatMessage } = useIntl();
+  const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
 
   return (
@@ -132,7 +134,7 @@ export function JudicialCourtPoolPage() {
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
-        to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+        to: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
       }}
     />
   );
@@ -140,16 +142,16 @@ export function JudicialCourtPoolPage() {
 
 export function CourtOfCassationPoolPage() {
   const { formatMessage } = useIntl();
+  const { paths } = useVeilleDesPostesSpace();
   const position = courtOfCassationPositionOf(useParams().position);
-  if (!position)
-    return <CourtPoolNotFound veilleTab={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  if (!position) return <CourtPoolNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
 
   return (
     <CourtPoolPage
       post={{ chamber: null, position }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courtOfCassationPositionPath(position),
+        to: courtOfCassationPositionPath(position, paths),
       }}
     />
   );
@@ -157,20 +159,20 @@ export function CourtOfCassationPoolPage() {
 
 export function CourtOfCassationProfiledPostPoolPage() {
   const { formatMessage } = useIntl();
+  const { paths } = useVeilleDesPostesSpace();
   const { profiledPostId = '', ...params } = useParams();
   const position = courtOfCassationPositionOf(params.position);
-  if (!position)
-    return <CourtPoolNotFound veilleTab={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  if (!position) return <CourtPoolNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
   // the API answers 400 rather than 404 to an id typed by hand that is not a UUID
   if (!z.uuid().safeParse(profiledPostId).success)
-    return <CourtPoolNotFound veilleTab={courtOfCassationPositionPath(position)} />;
+    return <CourtPoolNotFound veilleTab={courtOfCassationPositionPath(position, paths)} />;
 
   return (
     <CourtPoolPage
       post={{ position, profiledPostId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courtOfCassationPositionPath(position),
+        to: courtOfCassationPositionPath(position, paths),
       }}
     />
   );
@@ -178,10 +180,11 @@ export function CourtOfCassationProfiledPostPoolPage() {
 
 export function CourtOfCassationChamberPoolPage() {
   const { formatMessage } = useIntl();
+  const { paths } = useVeilleDesPostesSpace();
   const chamber = courtOfCassationChamberOf(useParams().chamber);
   const veilleTab = {
     label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-    to: courtOfCassationPositionPath('CHAMBER_PRESIDENT'),
+    to: courtOfCassationPositionPath('CHAMBER_PRESIDENT', paths),
   };
   if (!chamber) return <CourtPoolNotFound veilleTab={veilleTab.to} />;
 

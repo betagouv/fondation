@@ -3,6 +3,7 @@ import { Navigate, useOutletContext, useParams } from 'react-router';
 
 import { CourtOfCassationHoldersTable } from '@/features/veille-des-postes/components/CourtOfCassationHoldersTable';
 import { CourtOfCassationPoolBanner } from '@/features/veille-des-postes/components/CourtOfCassationPoolBanner';
+import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
 import { areCallsForApplicationsReleased } from '@/utils/release.utils';
 
@@ -18,10 +19,11 @@ import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-co
 export function CourtOfCassationTab() {
   const { formatMessage } = useIntl();
   const { filtersSlot, onSidePanelToggle, titleSlot } = useOutletContext<VeilleDesPostesOutletContext>();
+  const { paths } = useVeilleDesPostesSpace();
   const position = courtOfCassationPositionOf(useParams().position);
 
   if (!position)
-    return <Navigate replace to={courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION)} />;
+    return <Navigate replace to={courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION, paths)} />;
 
   return (
     <CourtOfCassationHoldersTable
@@ -38,10 +40,10 @@ export function CourtOfCassationTab() {
             banner={
               pools && (
                 <CourtOfCassationPoolBanner
-                  poolPathOf={(chamber) => courtOfCassationPoolPath(position, chamber)}
+                  poolPathOf={(chamber) => courtOfCassationPoolPath(position, chamber, paths)}
                   pools={pools}
                   profiledPostPoolPathOf={(profiledPostId) =>
-                    courtOfCassationProfiledPostPoolPath(position, profiledPostId)
+                    courtOfCassationProfiledPostPoolPath(position, profiledPostId, paths)
                   }
                 />
               )
@@ -53,7 +55,7 @@ export function CourtOfCassationTab() {
                 keepsQuery
                 key={id}
                 label={label}
-                to={courtOfCassationPositionPath(id)}
+                to={courtOfCassationPositionPath(id, paths)}
               />
             ))}
           </AttachedLinkTabs>

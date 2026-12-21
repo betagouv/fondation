@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import type { EditedPosition } from '../components/PositionVacancySidePanel';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { useEditedPosition } from './useEditedPosition';
 
@@ -33,16 +35,35 @@ function editedPositionOf(row: Row): EditedPosition {
 }
 
 /** the neighbours are read ahead but never answered here */
-function renderEditedPosition(rows: readonly Row[]) {
+function renderEditedPosition(rows: readonly Row[], page: string = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES) {
   const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
-  return renderHook(({ shown }) => useEditedPosition(shown, editedPositionOf, () => {}), {
+  const hook = renderHook(({ shown }) => useEditedPosition(shown, editedPositionOf, () => {}), {
     initialProps: { shown: rows },
     wrapper: ({ children }: { children: ReactNode }) =>
-      createElement(QueryClientProvider, { client }, children),
+      createElement(
+        MemoryRouter,
+        { initialEntries: [page] },
+        createElement(QueryClientProvider, { client }, children),
+      ),
   });
+  return { ...hook, client };
 }
 
 describe('useEditedPosition', () => {
+  it.each([
+    ['reads the neighbours ahead for the secretariat', ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, true],
+    [
+      'reads no neighbour ahead for a member who has no way to them',
+      ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES,
+      false,
+    ],
+  ])('%s', (_, page, readsAhead) => {
+    const { client, result } = renderEditedPosition(ROWS, page);
+    act(() => result.current.open(ROWS[1]!));
+
+    expect(client.getQueryCache().getAll().length > 0).toBe(readsAhead);
+  });
+
   it('keeps the neighbours of a position that a filter left out', () => {
     const { rerender, result } = renderEditedPosition([
       ...ROWS,

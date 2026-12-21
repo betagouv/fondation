@@ -11,7 +11,8 @@ import { queryClient } from '@queries/query-client';
 import { routes } from './routes';
 
 type View = { guards: LoaderFunction[]; path: string };
-type Access = { isPublic: boolean; member: boolean; path: string; secretariat: boolean };
+type Access = { isPublic: boolean; member: MemberAccess; path: string; secretariat: boolean };
+type MemberAccess = 'all' | 'none' | 'siège ou commun';
 type NewsAudience = 'MEMBRE' | 'SECRETARIAT_GENERAL';
 type News = { audiences: NewsAudience[]; name: string; route?: string };
 
@@ -55,16 +56,27 @@ async function allows(view: View, user: { isAdmin: boolean; role: string } | nul
   return true;
 }
 
+function memberAccessOf(path: string, members: string[]): MemberAccess {
+  if (members.length === 0) return 'none';
+  if (members.length === AUTHORIZED_ROLES.MEMBER.length) return 'all';
+  if (members.toSorted().join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE') return 'siège ou commun';
+  throw new Error(`${path} lets some members in but neither all of them nor those of the siège and commun`);
+}
+
+function listedMemberAccess(cell: string): MemberAccess {
+  if (!cell.startsWith('✓')) return 'none';
+  return cell.startsWith('✓ si siège ou commun') ? 'siège ou commun' : 'all';
+}
+
 async function accessOf(view: View): Promise<Access> {
   // one after the other: each check mocks the same session query
-  const members = new Set<boolean>();
+  const members: string[] = [];
   for (const role of AUTHORIZED_ROLES.MEMBER as string[])
-    members.add(await allows(view, { isAdmin: false, role }));
-  if (members.size > 1) throw new Error(`${view.path} lets some members in but not all of them`);
+    if (await allows(view, { isAdmin: false, role })) members.push(role);
 
   return {
     isPublic: await allows(view, null),
-    member: [...members][0]!,
+    member: memberAccessOf(view.path, members),
     path: view.path,
     secretariat: await allows(view, { isAdmin: false, role: 'ADJOINT_SECRETAIRE_GENERAL' }),
   };
@@ -91,7 +103,7 @@ function listedAccesses(listing: string): Access[] {
 
     accesses.push({
       isPublic: section === 'Pages publiques',
-      member: cells[headers.indexOf('Membre')]!.startsWith('✓'),
+      member: listedMemberAccess(cells[headers.indexOf('Membre')]!),
       path: cells[0]!.slice(1, -1),
       secretariat: cells[headers.indexOf('Secrétariat général')]!.startsWith('✓'),
     });
@@ -136,7 +148,7 @@ async function faultsOf(news: readonly News[], router: RouteObject[]): Promise<s
       .filter((loader): loader is LoaderFunction => typeof loader === 'function' && roleGuards.has(loader));
     const access = await accessOf({ guards, path: route });
     for (const audience of audiences) {
-      if (!access[audience === 'MEMBRE' ? 'member' : 'secretariat']) {
+      if (audience === 'MEMBRE' ? access.member === 'none' : !access.secretariat) {
         faults.push(`${name}: ${audience} cannot enter ${route}`);
       }
     }

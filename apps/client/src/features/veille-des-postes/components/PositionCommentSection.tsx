@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { CommentLastChange } from '@/shared/components/comment-last-change';
 import { CommentEditor } from '@/shared/ui/comment-editor';
 import { HttpException } from '@/utils/http-exception';
@@ -12,12 +13,16 @@ import {
 
 import { RetryableLoadFailure } from './RetryableLoadFailure';
 
-/** the comment of a watched position: saved with "Valider" like the comment of the secretariat */
+/**
+ * the comment of a watched position: saved with "Valider" like the comment of the secretariat. A member reads it
+ * and sees nothing without one
+ */
 export function PositionCommentSection(props: {
   onDirtyChange: (isDirty: boolean) => void;
   position: CommentedPosition;
 }) {
   const { formatMessage } = useIntl();
+  const { canEdit } = useVeilleDesPostesSpace();
   const { data, error, isFetching, refetch } = usePositionCommentQuery(props.position);
   const write = useWritePositionCommentMutation();
 
@@ -48,6 +53,7 @@ export function PositionCommentSection(props: {
   if (!isDirty && savedVersion !== editorVersion) setEditorVersion(savedVersion);
 
   if (isGone) return null;
+  if (!canEdit && (data ? data.comment === null : !error)) return null;
 
   return (
     <section className="flex flex-col gap-4 border-t border-(--border-default-grey) pt-8">
@@ -57,6 +63,11 @@ export function PositionCommentSection(props: {
         </h3>
         {data?.lastChange && <CommentLastChange {...data.lastChange} />}
       </div>
+      {canEdit && (
+        <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+          <FormattedMessage defaultMessage="Ce commentaire est visible par les membres du siège et les membres communs" />
+        </p>
+      )}
       {!data && error && (
         <RetryableLoadFailure
           isRetrying={isFetching}
@@ -64,7 +75,8 @@ export function PositionCommentSection(props: {
           title={<FormattedMessage defaultMessage="Le commentaire n'a pas pu être chargé" />}
         />
       )}
-      {data && (
+      {data && !canEdit && <p className="fr-mb-0 whitespace-pre-line">{data.comment}</p>}
+      {data && canEdit && (
         <div
           onBlur={(event) => {
             if (!isPressing.current && !event.currentTarget.contains(event.relatedTarget))

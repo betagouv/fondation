@@ -1,8 +1,9 @@
 import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { SidePanel } from '@/shared/ui/side-panel';
 import { Tooltip } from '@/shared/ui/tooltip';
@@ -14,12 +15,14 @@ import {
   type CommentedPosition,
   type HolderAlert,
   type HolderStatus,
+  type PositionVacancy,
   usePositionCommentQuery,
   usePositionVacancyQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { PositionCommentSection } from './PositionCommentSection';
 import { PositionStatusBadge } from './PositionStatusCell';
+import { PositionVacancyAttachments } from './PositionVacancyAttachments';
 import { PositionVacancyForm } from './PositionVacancyForm';
 import { RetryableLoadFailure } from './RetryableLoadFailure';
 import { WithdrawPositionVacancyButton } from './WithdrawPositionVacancyButton';
@@ -53,33 +56,38 @@ export function PositionVacancySidePanel(props: {
   /** undefined on the first row */
   onPrevious: (() => void) | undefined;
 }) {
+  const { canEdit } = useVeilleDesPostesSpace();
+
   return (
     <SidePanel
       ariaLabelledBy="position-vacancy-title"
       disableClose={props.isLeaveBlocked}
+      // the neighbours often have nothing more to tell a member than their row
       header={
-        <>
-          <Button
-            disabled={props.isLeaveBlocked || !props.onPrevious}
-            iconId="fr-icon-arrow-left-s-line"
-            iconPosition="left"
-            onClick={props.onPrevious}
-            priority="tertiary no outline"
-            size="small"
-          >
-            <FormattedMessage defaultMessage="Précédent" />
-          </Button>
-          <Button
-            disabled={props.isLeaveBlocked || !props.onNext}
-            iconId="fr-icon-arrow-right-s-line"
-            iconPosition="right"
-            onClick={props.onNext}
-            priority="tertiary no outline"
-            size="small"
-          >
-            <FormattedMessage defaultMessage="Suivant" />
-          </Button>
-        </>
+        canEdit && (
+          <>
+            <Button
+              disabled={props.isLeaveBlocked || !props.onPrevious}
+              iconId="fr-icon-arrow-left-s-line"
+              iconPosition="left"
+              onClick={props.onPrevious}
+              priority="tertiary no outline"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Précédent" />
+            </Button>
+            <Button
+              disabled={props.isLeaveBlocked || !props.onNext}
+              iconId="fr-icon-arrow-right-s-line"
+              iconPosition="right"
+              onClick={props.onNext}
+              priority="tertiary no outline"
+              size="small"
+            >
+              <FormattedMessage defaultMessage="Suivant" />
+            </Button>
+          </>
+        )
       }
       id={POSITION_VACANCY_SIDE_PANEL_ID}
       onClose={props.onClose}
@@ -169,6 +177,7 @@ function PositionVacancyContent({
   const { formatMessage } = useIntl();
   const dateAndTime = useDateAndTime();
   const { user } = useUser();
+  const { canEdit } = useVeilleDesPostesSpace();
   const { data, error, isFetching, refetch } = usePositionVacancyQuery(magistrat.id);
 
   const [isFormIncomplete, setFormIncomplete] = useState(false);
@@ -196,7 +205,7 @@ function PositionVacancyContent({
   const alerts = data?.alerts ?? edited.alerts;
 
   const definedBy =
-    data?.vacancy &&
+    data?.vacancy?.updatedAt &&
     formatMessage(
       {
         defaultMessage:
@@ -230,7 +239,7 @@ function PositionVacancyContent({
           <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
             <FormattedMessage defaultMessage="Statut du poste" />
           </h3>
-          {data?.vacancy && <WithdrawPositionVacancyButton magistratId={magistrat.id} />}
+          {canEdit && data?.vacancy && <WithdrawPositionVacancyButton magistratId={magistrat.id} />}
         </div>
         <div className="flex flex-col items-start gap-2">
           <div className="flex items-center gap-2">
@@ -258,7 +267,7 @@ function PositionVacancyContent({
       {!data && error && (
         <PositionVacancyLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
       )}
-      {data && (
+      {data && canEdit && (
         <PositionVacancyForm
           key={`${magistrat.id} ${resets}`}
           magistratId={magistrat.id}
@@ -267,8 +276,33 @@ function PositionVacancyContent({
           vacancy={data.vacancy}
         />
       )}
+      {!canEdit && !!data?.vacancy?.attachments.length && (
+        <ReadOnlyPositionVacancyAttachments
+          attachments={data.vacancy.attachments}
+          magistratId={magistrat.id}
+        />
+      )}
       <PositionCommentSection key={edited.id} onDirtyChange={setCommentDirty} position={edited.commented} />
     </div>
+  );
+}
+
+function ReadOnlyPositionVacancyAttachments(props: {
+  attachments: PositionVacancy['attachments'];
+  magistratId: string;
+}) {
+  const titleId = useId();
+
+  return (
+    <section className="flex flex-col gap-4 border-t border-(--border-default-grey) pt-8">
+      <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)" id={titleId}>
+        <FormattedMessage
+          defaultMessage="{count, plural, one {Justificatif} other {Justificatifs ({count})}}"
+          values={{ count: props.attachments.length }}
+        />
+      </h3>
+      <PositionVacancyAttachments {...props} labelledBy={titleId} />
+    </section>
   );
 }
 

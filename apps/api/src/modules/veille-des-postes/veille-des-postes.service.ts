@@ -15,6 +15,7 @@ import type { CourtOfCassationPosition } from '../shared/court-of-cassation-posi
 import type { AlertDeadline, PositionAlert } from './domain/position-alert';
 import type { PositionStatus } from './domain/position-status';
 import type { VacancyReason } from './domain/position-vacancy';
+import type { VeilleReader } from './domain/veille-reader';
 import type {
   ListCourtOfAppealFirstPresidentsDto,
   ListCourtOfCassationHoldersDto,
@@ -83,15 +84,21 @@ export class VeilleDesPostesService {
     await this.vacancies.persist(vacancy);
   }
 
-  findCourtComment(query: { courtId: string }): Promise<FoundPositionCommentDto> {
+  findCourtComment(query: { courtId: string; reader: VeilleReader }): Promise<FoundPositionCommentDto> {
     return this.findPositionCommentQuery.handle(query);
   }
 
-  findPositionComment(query: { magistratId: string }): Promise<FoundPositionCommentDto> {
+  findPositionComment(query: {
+    magistratId: string;
+    reader: VeilleReader;
+  }): Promise<FoundPositionCommentDto> {
     return this.findPositionCommentQuery.handle(query);
   }
 
-  findPositionVacancy(query: { magistratId: string }): Promise<FoundPositionVacancyDto> {
+  findPositionVacancy(query: {
+    magistratId: string;
+    reader: VeilleReader;
+  }): Promise<FoundPositionVacancyDto> {
     return this.findPositionVacancyQuery.handle(query);
   }
 

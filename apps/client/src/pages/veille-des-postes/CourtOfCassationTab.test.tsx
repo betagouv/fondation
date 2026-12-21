@@ -46,12 +46,18 @@ function renderTab(path: string) {
             <ConfirmModalProvider>
               <MemoryRouter initialEntries={[path]}>
                 <Routes>
-                  <Route element={<VeilleHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
+                  {[ROUTE_PATHS.SG.CSM, ROUTE_PATHS.TRANSPARENCES.CSM].map((paths) => (
                     <Route
-                      element={<CourtOfCassationTab />}
-                      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION}
-                    />
-                  </Route>
+                      element={<VeilleHeader />}
+                      key={paths.VEILLE_DES_POSTES}
+                      path={paths.VEILLE_DES_POSTES}
+                    >
+                      <Route
+                        element={<CourtOfCassationTab />}
+                        path={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION}
+                      />
+                    </Route>
+                  ))}
                 </Routes>
               </MemoryRouter>
             </ConfirmModalProvider>
@@ -153,6 +159,20 @@ describe('CourtOfCassationTab', () => {
     expect(await screen.findByRole('link', { name: /^chef du service/ })).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f/vivier',
+    );
+  });
+
+  it('keeps a member in their space from a position to its pool', async () => {
+    holders();
+    renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    expect(await screen.findByRole('link', { name: /^Présidents de chambre/ })).toHaveAttribute(
+      'href',
+      '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
+    );
+    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+      'href',
+      '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
   });
 
