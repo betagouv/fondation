@@ -43,8 +43,10 @@ export class HelpPage {
     this.#messages.push(new IncludedFilesInHelpPageContent(command.fileIds, this.page));
   }
 
-  writeContent(command: { content: string; editorId: string }): void {
-    const { html } = removeForeignMedia(command.content, this.helpCenterFileIds);
+  writeContent(command: { content: string; editorId: string }): { removedMediaCount: number } {
+    const { html, removedCount } = removeForeignMedia(command.content, this.helpCenterFileIds);
     this.#messages.push(new HelpPageContentWritten(html, command.editorId, this.page));
+
+    return { removedMediaCount: removedCount };
   }
 }

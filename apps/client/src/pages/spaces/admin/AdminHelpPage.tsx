@@ -1,6 +1,8 @@
 import Button from '@codegouvfr/react-dsfr/Button';
+import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 
 import { HelpPageContent } from '@/features/help/components/HelpPageContent';
@@ -12,7 +14,13 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { useToasts } from '@/shared/ui/toast';
-import { type HelpPageEnum, useHelpPageQuery, useWriteHelpPageContentMutation } from '@queries/help.queries';
+import {
+  helpKeys,
+  helpMutationKeys,
+  type HelpPageEnum,
+  useHelpPageQuery,
+  useWriteHelpPageContentMutation,
+} from '@queries/help.queries';
 
 const TITLE_ID = 'admin-help-title';
 
@@ -24,6 +32,7 @@ const HELP_TABS: readonly { label: { defaultMessage: string }; page: HelpPageEnu
 export function AdminHelpPage() {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
+  const queryClient = useQueryClient();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
   const [page, setPage] = useState<HelpPageEnum>('SECRETARIAT_GENERAL');
@@ -49,26 +58,53 @@ export function AdminHelpPage() {
     [setDirty],
   );
 
+  const discard = useCallback(() => {
+    setDraft(null);
+    setEditorKey((key) => key + 1);
+  }, [setDraft]);
+
   const save = useCallback(async () => {
     if (draft === null) return;
+    let removedMediaCount: number;
     try {
-      await writeContent({ content: draft, page });
+      ({ removedMediaCount } = await writeContent({ content: draft, page }));
     } catch (error) {
       toasts.error({ title: formatMessage({ defaultMessage: "La page n'a pas pu être enregistrée" }) });
       throw error;
     }
-    // what was typed during the request is still to save
-    if (draftRef.current === draft) setDraft(null);
     toasts.success({ title: formatMessage({ defaultMessage: 'Page enregistrée' }) });
-  }, [draft, formatMessage, page, setDraft, toasts, writeContent]);
+    if (removedMediaCount > 0) {
+      toasts.error({
+        description: formatMessage(
+          {
+            defaultMessage:
+              '{count, plural, one {Ajoutez-la} other {Ajoutez-les}} en collant ou en glissant le fichier lui-même.',
+          },
+          { count: removedMediaCount },
+        ),
+        title: formatMessage(
+          {
+            defaultMessage:
+              '{count, plural, one {Une image ou une vidéo ne vient pas de Fondation et a été retirée} other {# images ou vidéos ne viennent pas de Fondation et ont été retirées}}',
+          },
+          { count: removedMediaCount },
+        ),
+      });
+    }
+    // what was typed during the request is still to save
+    if (draftRef.current !== draft) return;
+
+    // remounted on a page that could not be read again, the editor would show the former one;
+    // remounted during an upload, it would lose the file
+    const isReread = queryClient.getQueryState(helpKeys.detailHelpPage({ page }))?.isInvalidated === false;
+    const isUploading = queryClient.isMutating({ mutationKey: helpMutationKeys.includeFiles() }) > 0;
+    // flushSync leaves no time to type in an editor about to go
+    if (removedMediaCount > 0 && isReread && !isUploading) flushSync(discard);
+    else setDraft(null);
+  }, [discard, draft, formatMessage, page, queryClient, setDraft, toasts, writeContent]);
   useEffect(() => {
     saveRef.current = save;
   }, [save]);
-
-  const discard = () => {
-    setDraft(null);
-    setEditorKey((key) => key + 1);
-  };
 
   // a draft belongs to its page: the other one opens once it is saved or thrown away
   const onTabChange = async (next: HelpPageEnum) => {

@@ -80,7 +80,8 @@ test.describe('Help E2E', () => {
     const content =
       `<p>Étapes</p>${image}<img data-file-id="${randomUUID()}" src="https://staging.test/capture.png">` +
       `<p>Suite<img src="https://ailleurs.test/logo.png"></p>`;
-    await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
+    const written = await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
+    expect(written.data).toEqual({ removedMediaCount: 2 });
 
     const read = await member.help.detailHelpPage({ path, throwOnError: true });
     expect(read.data.content).toBe(`<p>Étapes</p>${image}<p>Suite</p>`);

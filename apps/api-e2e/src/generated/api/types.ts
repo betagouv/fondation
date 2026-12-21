@@ -4437,6 +4437,10 @@ export type WriteHelpPageContentDto = {
     content: string;
 };
 
+export type WrittenHelpPageContentDto = {
+    removedMediaCount: number;
+};
+
 export type ListedFeedbacksDto = {
     items: Array<{
         author: {
@@ -8936,7 +8940,7 @@ export type WriteHelpPageContentData = {
 };
 
 export type WriteHelpPageContentResponses = {
-    204: void;
+    200: WrittenHelpPageContentDto;
 };
 
 export type WriteHelpPageContentResponse = WriteHelpPageContentResponses[keyof WriteHelpPageContentResponses];

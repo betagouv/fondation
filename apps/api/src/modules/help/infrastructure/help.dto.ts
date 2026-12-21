@@ -51,3 +51,7 @@ export class IncludedFilesInHelpPageContentDto extends createZodDto(
 ) {}
 
 export class WriteHelpPageContentDto extends createZodDto(z.object({ content: richPageHtml })) {}
+
+export class WrittenHelpPageContentDto extends createZodDto(
+  z.object({ removedMediaCount: z.number().int() }),
+) {}

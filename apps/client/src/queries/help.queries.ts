@@ -12,6 +12,10 @@ export const helpKeys = {
   detailReaderHelpPage: () => ['help', 'detailReaderHelpPage'] as const,
 };
 
+export const helpMutationKeys = {
+  includeFiles: () => ['help', 'includeFiles'] as const,
+};
+
 export const useHelpPageQuery = (options: { page: HelpPageEnum }) =>
   useQuery({
     queryFn: async () => {
@@ -49,6 +53,7 @@ export function useIncludeFilesInHelpPageContentMutation() {
 
       return data;
     },
+    mutationKey: helpMutationKeys.includeFiles(),
     onSuccess(data, { page }) {
       queryClient.setQueryData(helpKeys.detailHelpPage({ page }), (old: DetailedHelpPageDto | undefined) =>
         old
@@ -64,11 +69,13 @@ export function useWriteHelpPageContentMutation() {
 
   return useMutation({
     mutationFn: async (mutation: { content: string; page: HelpPageEnum }) => {
-      await $api.help.writeHelpPageContent({
+      const { data } = await $api.help.writeHelpPageContent({
         body: { content: mutation.content },
         path: { page: mutation.page },
         throwOnError: true,
       });
+
+      return data;
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: helpKeys.all() }),
   });

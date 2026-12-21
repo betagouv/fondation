@@ -80,22 +80,24 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
   const extensions = useTipTapExtensions({ features, uploadFiles: uploadFilesOrTell });
 
   const [isWaiting, setIsWaiting] = useState(false);
-  const onChangeDebounced = useDebouncedCallback(
-    (next: string) => {
-      setIsWaiting(false);
-      onChange?.(next);
-    },
-    autosave ? 2_000 : 0,
-  );
+  const onChangeDebounced = useDebouncedCallback((next: string) => {
+    setIsWaiting(false);
+    onChange?.(next);
+  }, 2_000);
   // words typed just before the text turned read-only, never sent
   const [isDropped, setIsDropped] = useState(false);
+  const isAutosaved = autosave !== null;
   const onUpdate = useCallback(
     (value: string) => {
+      if (!isAutosaved) {
+        onChange?.(value);
+        return;
+      }
       setIsDropped(false);
       setIsWaiting(true);
       onChangeDebounced(value);
     },
-    [onChangeDebounced],
+    [isAutosaved, onChange, onChangeDebounced],
   );
 
   const shownStatus: SaveStatus | null =
