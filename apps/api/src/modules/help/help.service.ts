@@ -36,7 +36,7 @@ export class HelpService {
     page: HelpPageEnum;
   }): Promise<IncludedFilesInHelpPageContentDto> {
     await this.db.withTransaction(async () => {
-      const helpPage = this.helpPageRepository.find(command);
+      const helpPage = await this.helpPageRepository.find(command);
       helpPage.includeFilesIntoContent({ fileIds: command.files.map(({ id }) => id) });
       await this.helpPageRepository.persist(helpPage);
     });
@@ -60,7 +60,7 @@ export class HelpService {
 
   @Transactional()
   async writeContent(command: { content: string; editorId: string; page: HelpPageEnum }): Promise<void> {
-    const helpPage = this.helpPageRepository.find(command);
+    const helpPage = await this.helpPageRepository.find(command);
     helpPage.writeContent(command);
     await this.helpPageRepository.persist(helpPage);
   }

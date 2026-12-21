@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { test } from '../fixtures.ts';
 import { makeFile } from '../utils/files.ts';
 import { isStored } from '../utils/screenshots.ts';
@@ -63,6 +65,46 @@ test.describe('Help E2E', () => {
 
     const read = await member.help.detailHelpPage({ path, throwOnError: true });
     expect(read.data.screenshots.map(({ id }) => id)).not.toContain(abandoned!.id);
+  });
+
+  test('should keep in a help page only the media uploaded to the help center', async ({ admin, expect, member }) => {
+    const path = { page: 'MEMBRE' as const };
+    const included = await admin.help.includeFilesInHelpPageContent({
+      body: { files: [makeFile({ name: 'capture.png', type: 'image/png' })] },
+      path,
+      throwOnError: true,
+    });
+    const [uploaded] = included.data.items;
+
+    const image = `<img data-file-id="${uploaded!.id}" src="${uploaded!.url}">`;
+    const content =
+      `<p>Étapes</p>${image}<img data-file-id="${randomUUID()}" src="https://staging.test/capture.png">` +
+      `<p>Suite<img src="https://ailleurs.test/logo.png"></p>`;
+    await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
+
+    const read = await member.help.detailHelpPage({ path, throwOnError: true });
+    expect(read.data.content).toBe(`<p>Étapes</p>${image}<p>Suite</p>`);
+    expect(read.data.screenshots.map(({ id }) => id)).toEqual([uploaded!.id]);
+  });
+
+  test('should serve on both help pages an image copied from one to the other', async ({ admin, expect }) => {
+    const origin = { page: 'MEMBRE' as const };
+    const copy = { page: 'SECRETARIAT_GENERAL' as const };
+    const included = await admin.help.includeFilesInHelpPageContent({
+      body: { files: [makeFile({ name: 'capture.png', type: 'image/png' })] },
+      path: origin,
+      throwOnError: true,
+    });
+    const [uploaded] = included.data.items;
+
+    const content = `<p>Étapes</p><img data-file-id="${uploaded!.id}" src="${uploaded!.url}">`;
+    await admin.help.writeHelpPageContent({ body: { content }, path: origin, throwOnError: true });
+    await admin.help.writeHelpPageContent({ body: { content }, path: copy, throwOnError: true });
+
+    const originRead = await admin.help.detailHelpPage({ path: origin, throwOnError: true });
+    const copyRead = await admin.help.detailHelpPage({ path: copy, throwOnError: true });
+    expect(originRead.data.screenshots.map(({ id }) => id)).toEqual([uploaded!.id]);
+    expect(copyRead.data.screenshots.map(({ id }) => id)).toEqual([uploaded!.id]);
   });
 
   test('should let an admin embed a video that its readers play by ranges of bytes', async ({ admin, expect }) => {

@@ -96,6 +96,17 @@ export function fileIdsReferencedIn(html: string): Set<string> {
   );
 }
 
+export function removeForeignMedia(
+  html: string,
+  fileIds: ReadonlySet<string>,
+): { html: string; removedCount: number } {
+  const $ = load(html, null, false);
+  const foreign = $('img, video').filter((_, element) => !fileIds.has($(element).attr('data-file-id') ?? ''));
+  foreign.remove();
+
+  return { html: $.html(), removedCount: foreign.length };
+}
+
 /** mirrors the rich text editor: a tag it does not write is unwrapped to its text rather than dropped */
 export function sanitizeRichTextHtml(html: string): string {
   return sanitizeHtml(html, ATTRIBUTES_BY_TEXT_TAG);
