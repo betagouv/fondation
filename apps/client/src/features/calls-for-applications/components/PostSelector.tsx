@@ -47,7 +47,10 @@ export function PostSelector(props: {
     >
       <ComboboxInput
         label={formatMessage({ defaultMessage: 'Poste' })}
-        onBlur={() => setTyped(null)}
+        // the scrollbar and the group labels of the list take the focus while it is searched
+        onBlur={(event) => {
+          if (!event.relatedTarget?.closest('[role="listbox"]')) setTyped(null);
+        }}
         placeholder={formatMessage({ defaultMessage: 'Rechercher un poste' })}
       />
       <ComboboxContent>

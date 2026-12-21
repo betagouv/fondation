@@ -2,7 +2,12 @@ import { Tabs } from '@base-ui/react/tabs';
 import clsx from 'clsx';
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
-import { AttachedTabCount, attachedTabClassName } from '@/shared/ui/link-tabs';
+import {
+  ATTACHED_TABS_STICKY_CLASS_NAME,
+  AttachedTabCount,
+  attachedTabClassName,
+  useAttachedTabsHeight,
+} from '@/shared/ui/link-tabs';
 import type { ApplicationStatus, ListedApplicationStatus } from '@queries/calls-for-applications.queries';
 
 import { APPLICATION_STATUS_COUNT_COLORS } from './ApplicationBadges';
@@ -34,16 +39,17 @@ function ApplicationStatusTab(props: {
 }
 
 export function ApplicationStatusTabs(props: {
-  className?: string;
   statuses: { count: number; id: ApplicationStatus }[] | undefined;
 }) {
   const { formatMessage } = useIntl();
+  const stickyRef = useAttachedTabsHeight();
 
   return (
     <Tabs.List
       activateOnFocus
       aria-label={formatMessage({ defaultMessage: 'Statut des candidatures' })}
-      className={clsx('flex min-h-10 w-full gap-1', props.className)}
+      className={clsx('flex min-h-10 w-full gap-1', ATTACHED_TABS_STICKY_CLASS_NAME)}
+      ref={stickyRef}
     >
       {(['ACTIVE', 'INACTIVE', 'CLOSED'] as const).map((status) => (
         <ApplicationStatusTab

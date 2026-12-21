@@ -35,7 +35,6 @@ function useSwitchToLinkedApplicationStatus(props: {
   }, [linkedId, linkedStatus, applicationId, onStatusChange, status]);
 }
 
-/** opens on the first post that received applications. A call with one post has neither field nor list */
 export function PostApplications(props: { callId: string }) {
   const { data, isError, isFetching, refetch } = useCallForApplicationsPostsQuery(props.callId);
   const [postId, setPostId] = useQueryState('poste', parseAsString);
@@ -65,7 +64,7 @@ export function PostApplications(props: { callId: string }) {
   const openApplication = useCallback(
     (next: string | null) => {
       // the post a call opens on can change: the address names it
-      if (selectedId) void setPostId(selectedId);
+      if (next && selectedId) void setPostId(selectedId);
       void setApplicationId(next);
     },
     [selectedId, setApplicationId, setPostId],
@@ -80,7 +79,6 @@ export function PostApplications(props: { callId: string }) {
     [setApplicationId, setStatus],
   );
 
-  // a failed refresh keeps the posts already loaded
   if (isError && !data) {
     return (
       <LoadFailure
@@ -104,15 +102,16 @@ export function PostApplications(props: { callId: string }) {
     void setApplicationId(null);
   };
   const isPanelOpen = applicationId !== null;
+  const isNavigationShown = posts.length > 1 && !isPanelOpen;
 
   return (
     <div
       className={clsx(
-        'grid w-full grid-cols-[minmax(0,1fr)] items-end gap-x-6 transition-[width] duration-300 ease-out',
+        'grid w-full grid-cols-[minmax(0,1fr)] items-start gap-x-6 transition-[width] duration-300 ease-out',
         // the side panel covers the rest
-        isPanelOpen
-          ? 'md:w-[52%]'
-          : posts.length > 1 && 'lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]',
+        isPanelOpen && 'md:w-[52%]',
+        isNavigationShown &&
+          'lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[24rem_minmax(0,1fr)]',
       )}
     >
       {posts.length > 1 && (
@@ -120,9 +119,9 @@ export function PostApplications(props: { callId: string }) {
           <div className={clsx('[&_.fr-input-group]:mb-0!', isPanelOpen && 'mb-4')}>
             <PostSelector groups={groups} onChange={changePost} selected={selected} />
           </div>
-          {!isPanelOpen && (
+          {isNavigationShown && (
             <AppliedPostsNavigation
-              className="my-4 self-start lg:row-start-2 lg:mb-0"
+              className="my-4 lg:row-start-2 lg:mb-0"
               groups={groups}
               onChange={changePost}
               selectedId={selected.id}
@@ -133,6 +132,8 @@ export function PostApplications(props: { callId: string }) {
       {posts.length === 1 && <p className="fr-mb-3v font-bold text-(--text-title-grey)">{selected.label}</p>}
       <PostApplicationsTable
         callId={props.callId}
+        // the padding lines the tabs up with the field
+        className={clsx(isNavigationShown && 'lg:col-start-2 lg:row-[1/span_2] lg:pt-8')}
         onOpenApplication={openApplication}
         onStatusChange={changeStatus}
         openedApplicationId={applicationId}

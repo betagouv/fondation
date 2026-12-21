@@ -1,7 +1,8 @@
-import { createContext, type ReactNode, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 import { NavLink } from 'react-router';
 
-import { AttachedTabCount, attachedTabClassName } from './attached-tab';
+import { ATTACHED_TABS_STICKY_CLASS_NAME, AttachedTabCount, attachedTabClassName } from './attached-tab';
+import { useAttachedTabsHeight } from './useAttachedTabsHeight';
 import { useQueryKeepingClick } from './useQueryKeepingClick';
 
 const MergesIntoBannerContext = createContext(false);
@@ -11,32 +12,10 @@ const MergesIntoBannerContext = createContext(false);
  * banner under them that stays with the tabs on scroll
  */
 export function AttachedLinkTabs(props: { ariaLabel: string; banner?: ReactNode; children: ReactNode }) {
-  const [sticky, setSticky] = useState<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    const parent = sticky?.parentElement;
-    if (!sticky || !parent) return;
-
-    const measure = () =>
-      parent.style.setProperty(
-        '--fondation-attached-tabs-height',
-        `${sticky.getBoundingClientRect().height}px`,
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(sticky);
-
-    return () => {
-      observer.disconnect();
-      parent.style.removeProperty('--fondation-attached-tabs-height');
-    };
-  }, [sticky]);
+  const stickyRef = useAttachedTabsHeight();
 
   return (
-    <div
-      className="sticky top-(--fondation-table-header-top) z-3 bg-(--background-default-grey)"
-      ref={setSticky}
-    >
+    <div className={ATTACHED_TABS_STICKY_CLASS_NAME} ref={stickyRef}>
       <nav aria-label={props.ariaLabel}>
         <MergesIntoBannerContext value={props.banner !== undefined}>
           <ul className="fr-m-0 fr-p-0 flex min-h-9 w-full list-none gap-1">{props.children}</ul>

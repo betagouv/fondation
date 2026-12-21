@@ -52,7 +52,6 @@ export class ListApplicationsAsExcelQuery {
     private readonly spreadsheet: Spreadsheet,
   ) {}
 
-  /** every application of the call, withdrawn and closed ones included, a sheet per group of posts of its page */
   async handle(query: { callId: string }): Promise<StreamableFile> {
     const now = this.clock.now();
     const { appliedCourts, call, openCourts } = await this.db.withTransaction(async () => {

@@ -202,6 +202,20 @@ describe('PostApplications', () => {
     expect(list).not.toHaveBeenCalled();
   });
 
+  it('keeps the search when the label of a group is clicked', async () => {
+    groups(BY_FUNCTION);
+    applications([ACTIVE]);
+    renderPostApplications();
+    const user = userEvent.setup();
+    const field = await screen.findByRole('combobox', { name: 'Poste' });
+
+    await user.clear(field);
+    await user.type(field, 'tribunal');
+    await user.click(await screen.findByText('Président de tribunal', { ignore: 'h3' }));
+
+    expect(field).toHaveValue('tribunal');
+  });
+
   it('keeps the post chosen when the text of the field is erased', async () => {
     posts([NICE, GRASSE]);
     applications([ACTIVE]);
@@ -307,6 +321,7 @@ describe('PostApplications', () => {
     await user.click(screen.getByRole('tab', { name: /Retirées/ }));
 
     expect(screen.queryByText('GAUTHIER Isabelle (ép. ROBERT)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Aucune candidature retirée')).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Retirées/ })).toHaveTextContent('Retirées1');
   });
 
@@ -561,6 +576,20 @@ describe('PostApplications', () => {
       expect(onUrlUpdate).not.toHaveBeenCalled();
     },
   );
+
+  it('names no post in the address when a linked application is closed', async () => {
+    posts([GRASSE, AGEN]);
+    applications([ACTIVE]);
+    foundApplication();
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPostApplications('?candidature=application-1', onUrlUpdate);
+    const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+
+    await userEvent.click(within(panel).getByRole('button', { name: 'Fermer' }));
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.toString()).toBe('');
+  });
 
   it('names in the address the post of the application opened', async () => {
     posts([GRASSE, NICE]);

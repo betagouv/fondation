@@ -112,6 +112,7 @@ function usePostApplicationsColumns(onOpen: (applicationId: string) => void) {
 
 export function PostApplicationsTable(props: {
   callId: string;
+  className?: string;
   /** @warning must stay stable: the columns are built again when it changes */
   onOpenApplication: (applicationId: string | null) => void;
   onStatusChange: (status: ListedApplicationStatus) => void;
@@ -167,9 +168,9 @@ export function PostApplicationsTable(props: {
   });
 
   return (
-    <Tabs.Root className="contents" onValueChange={props.onStatusChange} value={props.status}>
-      <ApplicationStatusTabs className="-col-end-1" statuses={data?.statuses} />
-      <Tabs.Panel className="-col-end-1 self-start" tabIndex={-1} value={props.status}>
+    <Tabs.Root className={props.className} onValueChange={props.onStatusChange} value={props.status}>
+      <ApplicationStatusTabs statuses={data?.statuses} />
+      <Tabs.Panel tabIndex={-1} value={props.status}>
         <DataTable
           ariaLabel={formatMessage(
             { defaultMessage: 'Candidatures reçues pour le poste {post}' },

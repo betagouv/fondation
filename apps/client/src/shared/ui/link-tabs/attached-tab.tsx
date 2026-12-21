@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 
-/** for the tabs that are links and those that are buttons */
+export const ATTACHED_TABS_STICKY_CLASS_NAME =
+  'sticky top-(--fondation-table-header-top) z-3 bg-(--background-default-grey)';
+
 export function attachedTabClassName(props: { isActive: boolean; mergesIntoBanner?: boolean }) {
   return clsx(
     'fr-px-4v fr-py-2v flex w-full items-center justify-center gap-2 bg-none! text-sm leading-5 font-medium whitespace-nowrap no-underline!',
