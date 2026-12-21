@@ -9,7 +9,7 @@ import { PriorityBadge } from '@/shared/components/priority-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsHeader } from '@/shared/ui/details';
-import { openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
 import { requiresElision } from '@/utils/string.utils';
 import { useSessionBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
 import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
@@ -24,9 +24,7 @@ export function SummaryDetailsHeader() {
   const { data: session } = useDetailedNominationSessionQuery({ sessionId });
 
   const sessionPath = {
-    pathname: isSg
-      ? ROUTE_PATHS.SG.GDS.SESSION_ID.replace(':sessionId', sessionId)
-      : ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS.replace(':sessionId', sessionId),
+    pathname: getSessionPath({ context: isSg ? 'sg' : 'membre', sessionId }),
     search: openedDossierSearch(nominationFileId),
   };
 

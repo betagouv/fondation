@@ -35,7 +35,10 @@ export function MagistratObservationsSection(props: { context: 'sg' | 'membre'; 
     <>
       <MagistratNominationFilesTable
         context={props.context}
-        nominationFiles={observations.map((observation) => observation.nominationFile)}
+        nominationFiles={observations.map(({ id, nominationFile }) => ({
+          ...nominationFile,
+          observationId: id,
+        }))}
         onEndReached={fetchMore}
         showAuditionDate={false}
       />
