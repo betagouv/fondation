@@ -5,8 +5,9 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { useDateRangeMessage } from '@/shared/hooks/useDateRangeMessage';
 import { useToasts } from '@/shared/ui/toast';
-import { dateOnlyToIso } from '@/utils/date-only.util';
+import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
 import type { FoundPositionVacancyDto } from '@api/types';
 import {
   type PositionVacancy,
@@ -29,8 +30,7 @@ function isDetailRequired(rules: Rules, reason: VacancyReason | null): boolean {
 function missingFieldOf(declaration: Declaration, rules: Rules): MissingField | null {
   if (!declaration.reason) return declaration.startDate ? 'reason' : null;
   if (!declaration.startDate) return 'date';
-  const { max, min } = rules.startDateRange;
-  if (declaration.startDate < min || declaration.startDate > max) return 'dateRange';
+  if (!isInDateRange(declaration.startDate, rules.startDateRange)) return 'dateRange';
   return isDetailRequired(rules, declaration.reason) && !declaration.reasonDetail.trim() ? 'detail' : null;
 }
 
@@ -40,10 +40,6 @@ function isSameDeclaration(declaration: Declaration, saved: Declaration, rules: 
     declaration.startDate === saved.startDate &&
     (!isDetailRequired(rules, declaration.reason) || declaration.reasonDetail === saved.reasonDetail)
   );
-}
-
-function frenchDateOf(isoDate: string): string {
-  return isoDate.split('-').toReversed().join('/');
 }
 
 function declarationOf(vacancy: PositionVacancy | null): Declaration {
@@ -67,6 +63,7 @@ export function PositionVacancyForm(props: {
 }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
+  const outOfRange = useDateRangeMessage(props.rules.startDateRange);
   const declare = useDeclarePositionVacancyMutation();
   const [declaration, setDeclaration] = useState(() => declarationOf(props.vacancy));
   // picked before the reason and the date or on their way: each leaves the list once saved
@@ -239,13 +236,7 @@ export function PositionVacancyForm(props: {
         state={shownMissingField === 'date' || shownMissingField === 'dateRange' ? 'error' : 'default'}
         stateRelatedMessage={
           shownMissingField === 'dateRange' ? (
-            <FormattedMessage
-              defaultMessage="Renseignez une date entre le {min} et le {max}"
-              values={{
-                max: frenchDateOf(props.rules.startDateRange.max),
-                min: frenchDateOf(props.rules.startDateRange.min),
-              }}
-            />
+            outOfRange
           ) : (
             <FormattedMessage defaultMessage="Renseignez la date de la vacance pour enregistrer le statut" />
           )

@@ -131,6 +131,9 @@ describe('TableauDeBordEditTransparenceModal', () => {
     renderModal();
 
     const input = screen.getByLabelText(label);
+    expect(input).toHaveAttribute('max', '2100-12-31');
+    expect(input).toHaveAttribute('min', '2000-01-01');
+
     await user.clear(input);
     await user.type(input, date);
     await user.click(saveButton());
@@ -138,6 +141,24 @@ describe('TableauDeBordEditTransparenceModal', () => {
     expect(input).toHaveAccessibleDescription('Renseignez une date entre le 01/01/2000 et le 31/12/2100');
     expect(mocks.updateNominationSession).not.toHaveBeenCalled();
   });
+
+  it.each(["Date d'échéance", 'Date de présentation DSJ', 'Date de prise de poste'])(
+    'should refuse « %s » typed halfway instead of clearing it',
+    async (label) => {
+      const user = userEvent.setup();
+      const date = { year: 2028, month: 4, day: 1 };
+      renderModal({ ...SESSION, dsjPresentationDate: date, dueDate: date, positionStartDate: date });
+
+      const input = screen.getByLabelText(label);
+      await user.clear(input);
+      // jsdom has no field typed halfway: Chrome gives it an empty value and this validity
+      Object.defineProperty(input, 'validity', { value: { badInput: true } });
+      await user.click(saveButton());
+
+      expect(input).toHaveAccessibleDescription('Format de date invalide');
+      expect(mocks.updateNominationSession).not.toHaveBeenCalled();
+    },
+  );
 
   it('should close only once the session validation has settled', async () => {
     const user = userEvent.setup();
