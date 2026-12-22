@@ -49,7 +49,7 @@ describe('CallForApplicationsApplicationsExportButton', () => {
       response: new Response(null, {
         headers: {
           'content-disposition':
-            'attachment; filename="candidatures-appel-a-candidatures-general-2020-01-06-2026-12-18.xlsx"',
+            'attachment; filename="candidatures-aac-general-du-2020-01-06-exporte-le-2026-12-18.xlsx"',
         },
       }),
     } as never);
@@ -62,7 +62,7 @@ describe('CallForApplicationsApplicationsExportButton', () => {
     );
     expect(saveBlob).toHaveBeenCalledExactlyOnceWith(
       file,
-      'candidatures-appel-a-candidatures-general-2020-01-06-2026-12-18.xlsx',
+      'candidatures-aac-general-du-2020-01-06-exporte-le-2026-12-18.xlsx',
     );
   });
 

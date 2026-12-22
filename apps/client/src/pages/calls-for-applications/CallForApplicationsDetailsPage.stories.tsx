@@ -665,6 +665,7 @@ const FOUND_APPLICATIONS = {
       endedOn: { day: 31, month: 8, year: 2010 },
     },
     attachment: { name: 'Curriculum vitae.pdf' },
+    comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
     call: CALL,
     targetPosition: null,
   },
@@ -681,6 +682,7 @@ const FOUND_APPLICATIONS = {
     relatedMagistrats: [],
     priorProfession: null,
     attachment: null,
+    comment: null,
     call: CALL,
     targetPosition: null,
   },
@@ -697,6 +699,7 @@ const FOUND_APPLICATIONS = {
     relatedMagistrats: [],
     priorProfession: null,
     attachment: null,
+    comment: null,
     call: CALL,
     targetPosition: null,
   },
@@ -1053,7 +1056,7 @@ const meta = {
           new HttpResponse('PK', {
             headers: {
               'Content-Disposition':
-                'attachment; filename="candidatures-appel-a-candidatures-general-2026-12-01-2026-12-18.xlsx"',
+                'attachment; filename="candidatures-aac-general-du-2026-12-01-exporte-le-2026-12-18.xlsx"',
               'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             },
           }),
