@@ -36,6 +36,7 @@ describe('isAuthorized', () => {
 
 const member = {
   canListDeactivatedMembers: false,
+  canManageMagistratEmails: false,
   canManageApiClients: false,
   canManageTechnicalAccounts: false,
   civility: 'Madame LOVELACE',

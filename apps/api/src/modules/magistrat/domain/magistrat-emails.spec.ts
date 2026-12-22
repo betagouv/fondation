@@ -1,6 +1,16 @@
-import { magistratEmailsOf } from './magistrat-emails';
+import { canManageMagistratEmails, magistratEmailsOf } from './magistrat-emails';
 
 const attached = { email: 'claire.dubois@diplomatie.gouv.fr', id: 'attached-1' };
+
+describe('canManageMagistratEmails', () => {
+  it('lets an admin manage the addresses of the magistrats', () => {
+    expect(canManageMagistratEmails({ isAdmin: true })).toBe(true);
+  });
+
+  it('keeps them from a user who is no admin', () => {
+    expect(canManageMagistratEmails({ isAdmin: false })).toBe(false);
+  });
+});
 
 describe('magistratEmailsOf', () => {
   it('lists the LOLFI address first and then the attached ones', () => {

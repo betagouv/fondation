@@ -1,5 +1,10 @@
 type Holder = { id: string; name: string };
 
+/** attaching, setting aside and detaching an address go together: whoever attaches also undoes it */
+export function canManageMagistratEmails(user: { isAdmin: boolean }): boolean {
+  return user.isAdmin;
+}
+
 /** the LOLFI address of a magistrat once and then the addresses an administrator attached */
 export function magistratEmailsOf<Attached extends { email: string }>(props: {
   attached: readonly Attached[];

@@ -26,7 +26,7 @@ class NoopObserver {
 vi.stubGlobal('IntersectionObserver', NoopObserver);
 vi.stubGlobal('ResizeObserver', NoopObserver);
 
-function renderPage(props: { isAdmin: boolean }) {
+function renderPage(props: { canManageMagistratEmails: boolean }) {
   const router = createMemoryRouter(
     [
       {
@@ -49,7 +49,7 @@ function renderPage(props: { isAdmin: boolean }) {
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(authKeys.introspectSession(), {
-    isAdmin: props.isAdmin,
+    canManageMagistratEmails: props.canManageMagistratEmails,
     role: 'ADJOINT_SECRETAIRE_GENERAL',
   });
 
@@ -85,7 +85,7 @@ describe('CallsForApplicationsPage', () => {
 
   it('keeps the title in place and the focus on the tab picked, the filters or the explanation in the header', async () => {
     stubLists();
-    renderPage({ isAdmin: true });
+    renderPage({ canManageMagistratEmails: true });
     const user = userEvent.setup();
     await screen.findByRole('region', { name: 'Appels à candidatures en cours' });
     const title = screen.getByRole('heading', { level: 1, name: 'Appels à candidatures' });
@@ -107,9 +107,9 @@ describe('CallsForApplicationsPage', () => {
     expect(await screen.findByText('Filtrer par')).toBeInTheDocument();
   });
 
-  it('offers the addresses to attach to the admin only', async () => {
+  it('offers the addresses to attach only to whoever can manage them', async () => {
     const listUnrecognisedMagistratEmails = stubLists();
-    renderPage({ isAdmin: false });
+    renderPage({ canManageMagistratEmails: false });
 
     await screen.findByRole('region', { name: 'Appels à candidatures en cours' });
 

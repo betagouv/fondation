@@ -168,9 +168,9 @@ const PATHS = {
 } satisfies Record<StoryView, string>;
 
 function MagistratDetailsPageStory(props: {
+  canManageMagistratEmails: boolean;
   emails: keyof typeof EMAILS;
   emailsLoadFails: boolean;
-  isAdmin: boolean;
   response: (typeof RESPONSES)[number];
   status: DetailedMagistratDto['status'];
   view: StoryView;
@@ -178,7 +178,7 @@ function MagistratDetailsPageStory(props: {
   return (
     <PageStory
       // a new response needs a new fetch: the query cache lives in PageStory
-      key={`${props.response} ${props.emails} ${props.emailsLoadFails} ${props.isAdmin}`}
+      key={`${props.response} ${props.emails} ${props.emailsLoadFails} ${props.canManageMagistratEmails}`}
       location={getMagistratDetailsPath({
         context: props.view === 'sg' ? 'sg' : 'membre',
         magistratId: MAGISTRAT.id,
@@ -187,7 +187,7 @@ function MagistratDetailsPageStory(props: {
       seed={(client) =>
         client.setQueryData(authKeys.introspectSession(), {
           ...STORY_USERS[props.view],
-          isAdmin: props.isAdmin,
+          canManageMagistratEmails: props.view === 'sg' && props.canManageMagistratEmails,
         })
       }
       view={props.view}
@@ -199,14 +199,18 @@ function MagistratDetailsPageStory(props: {
 
 const meta = {
   args: {
+    canManageMagistratEmails: true,
     emailsLoadFails: false,
-    isAdmin: true,
     response: 200,
     status: 'ACTIVE',
     view: 'sg',
     emails: 'attached',
   },
   argTypes: {
+    canManageMagistratEmails: {
+      control: 'boolean',
+      description: "L'utilisateur peut détacher une adresse rattachée. Vue Secrétariat général seulement.",
+    },
     emails: {
       control: 'inline-radio',
       description:
@@ -216,10 +220,6 @@ const meta = {
     emailsLoadFails: {
       control: 'boolean',
       description: 'Les adresses email répondent par une erreur.',
-    },
-    isAdmin: {
-      control: 'boolean',
-      description: "Seul l'administrateur peut détacher une adresse rattachée.",
     },
     response: { control: 'inline-radio', options: RESPONSES },
     status: { control: 'inline-radio', options: STATUSES },

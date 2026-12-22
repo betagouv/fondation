@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { matchPath, Outlet, useLocation } from 'react-router';
 
-import { useIsAdmin } from '@/features/auth/hooks/roles.hook';
 import { CreateCallForApplicationsButton } from '@/features/calls-for-applications/components/CreateCallForApplicationsButton';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { useUser } from '@queries/auth.queries';
 import { useCallsForApplicationsCountQuery } from '@queries/calls-for-applications.queries';
 import { useUnrecognisedMagistratEmailsCountQuery } from '@queries/magistrats.queries';
 
@@ -26,8 +26,10 @@ export function CallsForApplicationsPage() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const ongoingCount = useCallsForApplicationsCountQuery('ONGOING');
   const pastCount = useCallsForApplicationsCountQuery('PAST');
-  const canAttachEmails = useIsAdmin();
-  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery({ enabled: canAttachEmails });
+  const canManageMagistratEmails = !!useUser().user?.canManageMagistratEmails;
+  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery({
+    enabled: canManageMagistratEmails,
+  });
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // a call deleted from its page sends the focus back to this title
@@ -78,7 +80,7 @@ export function CallsForApplicationsPage() {
                 label={formatMessage({ defaultMessage: 'Passés' })}
                 to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST}
               />
-              {canAttachEmails ? (
+              {canManageMagistratEmails ? (
                 <LinkTab
                   className="ml-auto"
                   count={unrecognisedEmailsCount}

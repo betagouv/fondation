@@ -31,6 +31,7 @@ export type DetailedUserResponseDto = {
     canManageTechnicalAccounts: boolean;
     canManageApiClients: boolean;
     canListDeactivatedMembers: boolean;
+    canManageMagistratEmails: boolean;
     duty: 'PRESIDENT' | 'DEPUTY_PRESIDENT' | 'SECRETARY' | 'OFFICER' | null;
     title: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_PARQUET' | 'FIRST_SECRETARY' | null;
 };

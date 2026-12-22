@@ -12,6 +12,7 @@ import {
   ServedAdminUserRoleSchema,
 } from '../../../administration/infrastructure/dto/administration.dto';
 import { Db } from '../../../framework/database';
+import { canManageMagistratEmails } from '../../../magistrat/domain/magistrat-emails';
 import { canListDeactivatedMembers } from '../../../members/domain/member-list.policy';
 import { NewsService } from '../../../news/news.service';
 import { FormationEnum } from '../../../shared/formation.enum';
@@ -61,6 +62,7 @@ export class DetailsUserQuery {
     return {
       ...user,
       canListDeactivatedMembers: canListDeactivatedMembers(user),
+      canManageMagistratEmails: canManageMagistratEmails(user),
       canManageApiClients: User.canManageApiClients({ isAdmin: user.isAdmin, isTechnical }),
       canManageTechnicalAccounts: User.canManageTechnicalAccounts({ isTechnical }),
       displayedRole: servedAdminUserRole(
@@ -98,6 +100,8 @@ export class DetailedUserResponseDto extends createZodDto(
     canManageTechnicalAccounts: z.boolean(),
     canManageApiClients: z.boolean(),
     canListDeactivatedMembers: z.boolean(),
+    /** attaching, setting aside and detaching the addresses a magistrat logs in with on the website of the CSM */
+    canManageMagistratEmails: z.boolean(),
     duty: z.enum(USER_DUTIES).nullable(),
     title: z.enum(USER_TITLES).nullable(),
   }),
