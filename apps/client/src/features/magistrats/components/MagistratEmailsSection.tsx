@@ -175,13 +175,15 @@ function AttachedEmailItem(props: {
         },
       )}
     >
-      <IconButton
-        disabled={props.disabled}
-        iconId="fr-icon-delete-line"
-        label={formatMessage({ defaultMessage: 'Détacher {email}' }, { email: email.email })}
-        onClick={props.onDetach}
-        small
-      />
+      {user?.canManageMagistratEmails ? (
+        <IconButton
+          disabled={props.disabled}
+          iconId="fr-icon-delete-line"
+          label={formatMessage({ defaultMessage: 'Détacher {email}' }, { email: email.email })}
+          onClick={props.onDetach}
+          small
+        />
+      ) : null}
     </EmailItem>
   );
 }

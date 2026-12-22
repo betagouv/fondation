@@ -85,7 +85,7 @@ Le menu propose Accueil, Archives et Magistrats. L'accueil d'un Membre du siège
 
 ### Espace Secrétariat général
 
-L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu garde partout Gérer les membres et Rechercher un magistrat. Le pouvoir du garde des Sceaux (GDS) y ajoute Gérer une session, Restitutions, Suivi des observations et Archives. Celui du CSM y ajoute Veille des postes et, hors production, Appels à candidatures. L'Administrateur a en plus un sous-menu Administration et peut créer une session depuis une extraction Lodam.
+L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu garde partout Gérer les membres et Rechercher un magistrat. Le pouvoir du garde des Sceaux (GDS) y ajoute Gérer une session, Restitutions, Suivi des observations et Archives. Celui du CSM y ajoute Veille des postes et, hors production, Appels à candidatures. L'Administrateur a en plus un sous-menu Administration et l'onglet Adresses à rattacher des appels à candidatures. Il peut créer une session depuis une extraction Lodam et détacher une adresse de la fiche d'un magistrat.
 
 | URL                                                                                                             | Vue                                                                          | Membre | Secrétariat général | Administrateur |
 | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | ------------------- | -------------- |
@@ -99,10 +99,10 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier`            | Candidatures en cours pour une présidence de chambre de la Cour de cassation | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier`                                 | Candidatures en cours pour un poste de la Cour de cassation                  | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier` | Candidatures en cours pour un poste profilé de la Cour de cassation          | —      | ✓                   | ✓              |
-| `/secretariat-general/csm/appels-a-candidature`                                                                 | Appels à candidatures, les trois onglets                                     | —      | ✓                   | ✓              |
+| `/secretariat-general/csm/appels-a-candidature`                                                                 | Appels à candidatures et leurs onglets                                       | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/en-cours`                                                        | Appels à candidatures en cours                                               | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/passes`                                                          | Appels à candidatures passés                                                 | —      | ✓                   | ✓              |
-| `/secretariat-general/csm/appels-a-candidature/adresses-a-rattacher`                                            | Appels à candidatures, onglet Adresses à rattacher                           | —      | ✓                   | ✓              |
+| `/secretariat-general/csm/appels-a-candidature/adresses-a-rattacher`                                            | Appels à candidatures, onglet Adresses à rattacher                           | —      | —                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/:callId`                                                         | Fiche d'un appel à candidatures                                              | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/:callId/document`                                                | Document d'un appel à candidatures                                           | —      | ✓                   | ✓              |
 | `/secretariat-general/csm/appels-a-candidature/:callId/document/texte`                                          | Texte du document d'un appel à candidatures                                  | —      | ✓                   | ✓              |
@@ -337,10 +337,10 @@ Un Membre ne voit les auditions qu'une fois publiées et sans les coordonnées d
 | Modifier un numéro de téléphone      | `PATCH /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId`  | —      | ✓                   | ✓              | —       |
 | Supprimer un numéro de téléphone     | `DELETE /magistrats/v1/:magistratId/phone-numbers/:phoneNumberId` | —      | ✓                   | ✓              | —       |
 | Lister les adresses email            | `GET /magistrats/v1/:magistratId/emails`                          | —      | ✓                   | ✓              | —       |
-| Détacher une adresse                 | `DELETE /magistrats/v1/:magistratId/emails/:attachedEmailId`      | —      | ✓                   | ✓              | —       |
-| Lister les adresses à rattacher      | `GET /magistrats/v1/unrecognised-emails`                          | —      | ✓                   | ✓              | —       |
-| Rattacher une adresse                | `POST /magistrats/v1/unrecognised-emails/:id/attachment`          | —      | ✓                   | ✓              | —       |
-| Écarter une adresse                  | `DELETE /magistrats/v1/unrecognised-emails/:id`                   | —      | ✓                   | ✓              | —       |
+| Détacher une adresse                 | `DELETE /magistrats/v1/:magistratId/emails/:attachedEmailId`      | —      | —                   | ✓              | —       |
+| Lister les adresses à rattacher      | `GET /magistrats/v1/unrecognised-emails`                          | —      | —                   | ✓              | —       |
+| Rattacher une adresse                | `POST /magistrats/v1/unrecognised-emails/:id/attachment`          | —      | —                   | ✓              | —       |
+| Écarter une adresse                  | `DELETE /magistrats/v1/unrecognised-emails/:id`                   | —      | —                   | ✓              | —       |
 
 Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les auditions publiées.
 

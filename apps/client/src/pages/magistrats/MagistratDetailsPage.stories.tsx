@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 
 import { PageStory } from '@/shared/storybook/PageStory';
-import { STORY_AUTHORS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
+import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
 import { getMagistratDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedMagistratDto,
@@ -11,6 +11,7 @@ import type {
   ListedMagistratObservationsDto,
   ListedMagistratPhoneNumbersDto,
 } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
 
 import { MagistratDetailsPage } from './MagistratDetailsPage';
 
@@ -167,6 +168,7 @@ const PATHS = {
 } satisfies Record<StoryView, string>;
 
 function MagistratDetailsPageStory(props: {
+  canManageMagistratEmails: boolean;
   emails: keyof typeof EMAILS;
   emailsLoadFails: boolean;
   response: (typeof RESPONSES)[number];
@@ -176,12 +178,18 @@ function MagistratDetailsPageStory(props: {
   return (
     <PageStory
       // a new response needs a new fetch: the query cache lives in PageStory
-      key={`${props.response} ${props.emails} ${props.emailsLoadFails}`}
+      key={`${props.response} ${props.emails} ${props.emailsLoadFails} ${props.canManageMagistratEmails}`}
       location={getMagistratDetailsPath({
         context: props.view === 'sg' ? 'sg' : 'membre',
         magistratId: MAGISTRAT.id,
       })}
       path={PATHS[props.view]}
+      seed={(client) =>
+        client.setQueryData(authKeys.introspectSession(), {
+          ...STORY_USERS[props.view],
+          canManageMagistratEmails: props.view === 'sg' && props.canManageMagistratEmails,
+        })
+      }
       view={props.view}
     >
       <MagistratDetailsPage />
@@ -191,6 +199,7 @@ function MagistratDetailsPageStory(props: {
 
 const meta = {
   args: {
+    canManageMagistratEmails: true,
     emailsLoadFails: false,
     response: 200,
     status: 'ACTIVE',
@@ -198,10 +207,14 @@ const meta = {
     emails: 'attached',
   },
   argTypes: {
+    canManageMagistratEmails: {
+      control: 'boolean',
+      description: "L'utilisateur peut détacher une adresse rattachée. Vue Secrétariat général seulement.",
+    },
     emails: {
       control: 'inline-radio',
       description:
-        "attached montre l'adresse LOLFI puis trois adresses rattachées par le pôle. heldByAnother montre l'adresse LOLFI rattachée à un autre magistrat qui la partage. Visible du Secrétariat général seulement.",
+        "attached montre l'adresse LOLFI puis trois adresses rattachées par un administrateur. heldByAnother montre l'adresse LOLFI rattachée à un autre magistrat qui la partage. Visible du Secrétariat général seulement.",
       options: Object.keys(EMAILS),
     },
     emailsLoadFails: {

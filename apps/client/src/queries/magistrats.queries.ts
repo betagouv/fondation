@@ -180,12 +180,17 @@ export const UNRECOGNISED_MAGISTRAT_EMAILS_DEFAULT_SORTING: UnrecognisedMagistra
   { desc: true, id: 'lastAttemptAt' },
 ];
 
-export function useUnrecognisedMagistratEmailsCountQuery() {
-  return useUnrecognisedMagistratEmailsQuery(UNRECOGNISED_MAGISTRAT_EMAILS_DEFAULT_SORTING).data?.totalCount;
+export function useUnrecognisedMagistratEmailsCountQuery(props: { enabled: boolean }) {
+  return useUnrecognisedMagistratEmailsQuery(UNRECOGNISED_MAGISTRAT_EMAILS_DEFAULT_SORTING, props).data
+    ?.totalCount;
 }
 
-export function useUnrecognisedMagistratEmailsQuery(sorting: UnrecognisedMagistratEmailsSorting) {
+export function useUnrecognisedMagistratEmailsQuery(
+  sorting: UnrecognisedMagistratEmailsSorting,
+  props: { enabled: boolean } = { enabled: true },
+) {
   return useInfiniteQuery({
+    enabled: props.enabled,
     initialPageParam: 1,
     // the rows stay while the sort changes rather than giving way to the loader
     placeholderData: (previous) => previous,

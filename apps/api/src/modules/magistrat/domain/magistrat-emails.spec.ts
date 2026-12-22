@@ -1,6 +1,16 @@
-import { magistratEmailsOf } from './magistrat-emails';
+import { canManageMagistratEmails, magistratEmailsOf } from './magistrat-emails';
 
 const attached = { email: 'claire.dubois@diplomatie.gouv.fr', id: 'attached-1' };
+
+describe('canManageMagistratEmails', () => {
+  it('lets an admin manage the addresses of the magistrats', () => {
+    expect(canManageMagistratEmails({ isAdmin: true })).toBe(true);
+  });
+
+  it('keeps them from a user who is no admin', () => {
+    expect(canManageMagistratEmails({ isAdmin: false })).toBe(false);
+  });
+});
 
 describe('magistratEmailsOf', () => {
   it('lists the LOLFI address first and then the attached ones', () => {
@@ -15,7 +25,7 @@ describe('magistratEmailsOf', () => {
     ]);
   });
 
-  it('shows once the LOLFI address the pole attached to the same magistrat', () => {
+  it('shows once the LOLFI address an administrator attached to the same magistrat', () => {
     expect(
       magistratEmailsOf({
         attached: [{ email: 'contact@justice.fr', id: 'attached-2' }],
@@ -24,7 +34,7 @@ describe('magistratEmailsOf', () => {
     ).toEqual([{ email: 'contact@justice.fr', id: 'attached-2', source: 'FONDATION' }]);
   });
 
-  it('names the other magistrat the pole attached the LOLFI address to', () => {
+  it('names the other magistrat an administrator attached the LOLFI address to', () => {
     const heldBy = { id: 'magistrat-2', name: 'DUBOIS Claire' };
 
     expect(

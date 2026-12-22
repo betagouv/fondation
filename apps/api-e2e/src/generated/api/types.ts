@@ -31,6 +31,7 @@ export type DetailedUserResponseDto = {
     canManageTechnicalAccounts: boolean;
     canManageApiClients: boolean;
     canListDeactivatedMembers: boolean;
+    canManageMagistratEmails: boolean;
     duty: 'PRESIDENT' | 'DEPUTY_PRESIDENT' | 'SECRETARY' | 'OFFICER' | null;
     title: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_PARQUET' | 'FIRST_SECRETARY' | null;
 };
@@ -2449,7 +2450,7 @@ export type IdentifyMagistratDto = {
 
 export type IdentifiedMagistratDto = {
     /**
-     * The professional address of a single active _Magistrat_ or an address the nominations pole attached to an active _Magistrat_
+     * The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_
      */
     status: 'ACTIVE';
     magistrat: {

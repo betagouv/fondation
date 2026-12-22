@@ -179,9 +179,6 @@ function emptyLists() {
   vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue({
     data: { items: [], total: 0 },
   } as never);
-  vi.spyOn($api.magistrats, 'listUnrecognisedMagistratEmails').mockResolvedValue({
-    data: { items: [], total: 0 },
-  } as never);
 }
 
 function courts(count: number) {
