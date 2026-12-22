@@ -71,6 +71,8 @@ enum PrismaPositionVacancyReasonEnum {
   OTHER
   RETIREMENT
   STRIKING_OFF
+  TRANSFER
+  TRANSPARENCE_GDS_NOMINATION
 
   @@map("position_vacancy_reason_enum")
   @@schema("nominations_context")

@@ -92,6 +92,8 @@ const REASONS: FoundPositionVacancyDto['reasons'] = [
   { detailRequired: false, id: 'DISCIPLINARY_DISMISSAL', label: 'Révocation disciplinaire' },
   { detailRequired: false, id: 'RETIREMENT', label: 'Retraite' },
   { detailRequired: false, id: 'STRIKING_OFF', label: 'Radiation' },
+  { detailRequired: false, id: 'TRANSPARENCE_GDS_NOMINATION', label: 'Nomination transparence GDS' },
+  { detailRequired: false, id: 'TRANSFER', label: 'Mutation' },
   { detailRequired: true, id: 'OTHER', label: 'Autre' },
 ];
 

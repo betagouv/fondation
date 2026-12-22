@@ -198,7 +198,7 @@ test.describe('Veille des postes E2E', () => {
     await agent.veilleDesPostes.declarePositionVacancy({
       body: {
         form: vacancyForm({
-          reason: 'RETIREMENT',
+          reason: 'TRANSFER',
           startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })),
         }),
       },
@@ -968,7 +968,7 @@ test.describe('Veille des postes E2E', () => {
     expect(await attachments()).toEqual([]);
   });
 
-  test('should show the comment of a court of appeal and count the attachments of its vacancy in its table', async ({
+  test('should show the comment of a court of appeal and its vacancy with its attachments counted in its table', async ({
     agent,
     expect,
     sessions,
@@ -999,7 +999,7 @@ test.describe('Veille des postes E2E', () => {
           makeFile({ name: 'arrete.pdf', type: 'application/pdf' }),
           makeFile({ name: 'courrier.pdf', type: 'application/pdf' }),
         ],
-        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
+        form: vacancyForm({ reason: 'TRANSPARENCE_GDS_NOMINATION', startDate: '2026-01-05' }),
       },
       path: { magistratId: files[0]!.magistratId },
       throwOnError: true,
@@ -1017,6 +1017,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items[0]).toMatchObject({
       attachmentCount: 2,
       commentPreview: { isCut: false, text: `Souhaite partir en 2027 ${lastName}` },
+      status: { detail: 'Nomination transparence GDS depuis le 05/01/2026', id: 'VACANT' },
     });
   });
 
