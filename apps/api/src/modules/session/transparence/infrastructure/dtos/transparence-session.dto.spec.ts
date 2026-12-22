@@ -18,7 +18,10 @@ describe('UpdateNominationSessionDto', () => {
     expect(isAccepted(UPDATE)).toBe(true);
   });
 
-  it.each(['dsjPresentationDate'])('should refuse a %s whose year was typed on two digits', (field) => {
-    expect(isAccepted({ ...UPDATE, [field]: '0027-01-15' })).toBe(false);
-  });
+  it.each(['date', 'dsjPresentationDate', 'dueDate', 'observationsClosingDate', 'positionStartDate'])(
+    'should refuse a %s whose year was typed on two digits',
+    (field) => {
+      expect(isAccepted({ ...UPDATE, [field]: '0027-01-15' })).toBe(false);
+    },
+  );
 });

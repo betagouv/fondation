@@ -58,8 +58,8 @@ export function TableauDeBordEditTransparenceModal(props: {
     resolver: zodResolver(
       z.object({
         name: z.string().nonempty(),
-        date: z.iso.date(invalidDate),
-        observationsClosingDate: z.iso.date(invalidDate),
+        date: typedDate,
+        observationsClosingDate: typedDate,
         dueDate: clearableDate,
         dsjPresentationDate: clearableDate,
         positionStartDate: clearableDate,

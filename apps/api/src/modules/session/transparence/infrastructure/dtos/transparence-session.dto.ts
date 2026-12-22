@@ -49,11 +49,11 @@ export class UpdateNominationSessionFilesObserversDto extends createZodDto(
 export class UpdateNominationSessionDto extends createZodDto(
   z.object({
     name: z.string(),
-    date: z.iso.date(),
-    observationsClosingDate: z.iso.date(),
-    dueDate: z.iso.date().nullable(),
+    date: typedDateSchema,
+    observationsClosingDate: typedDateSchema,
+    dueDate: typedDateSchema.nullable(),
     dsjPresentationDate: typedDateSchema.nullable(),
-    positionStartDate: z.iso.date().nullable(),
+    positionStartDate: typedDateSchema.nullable(),
   }),
 ) {}
 

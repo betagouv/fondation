@@ -119,11 +119,18 @@ describe('TableauDeBordEditTransparenceModal', () => {
     );
   });
 
-  it('should say under the DSJ presentation date that its year was typed on two digits', async () => {
+  it.each([
+    /^Date de la transparence/,
+    /^Clôture du délai d'observation/,
+    "Date d'échéance",
+    'Date de présentation DSJ',
+    'Date de prise de poste',
+  ])('should say under « %s » that its year was typed on two digits', async (label) => {
     const user = userEvent.setup();
     renderModal();
 
-    const input = screen.getByLabelText('Date de présentation DSJ');
+    const input = screen.getByLabelText(label);
+    await user.clear(input);
     await user.type(input, '0027-01-15');
     await user.click(saveButton());
 
