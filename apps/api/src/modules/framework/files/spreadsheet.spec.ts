@@ -66,7 +66,7 @@ describe('Spreadsheet', () => {
 
     expect(sheet.getCell('A1').value).toBe("Dossiers de nomination · Transparence d'été");
     expect(sheet.getCell('A2').value).toBe(
-      '2 dossiers · Exporté le 09/12/2026 à 14 h 32 · Formation : Siège',
+      '2 dossiers · Exporté le 09/12/2026 à 14 h 32 (heure de Paris) · Formation : Siège',
     );
     expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 3 });
     expect(sheet.autoFilter).toBe('A3:E5');
@@ -195,7 +195,9 @@ describe('Spreadsheet', () => {
   it('says so when there is nothing to export', async () => {
     const { sheet } = await exportOf([sheetOf([])]);
 
-    expect(sheet.getCell('A2').value).toBe('0 dossier · Exporté le 09/12/2026 à 14 h 32 · Formation : Siège');
+    expect(sheet.getCell('A2').value).toBe(
+      '0 dossier · Exporté le 09/12/2026 à 14 h 32 (heure de Paris) · Formation : Siège',
+    );
     expect(sheet.getCell('A4').value).toBe('Aucun dossier dans cette session');
   });
 
