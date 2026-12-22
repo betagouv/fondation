@@ -92,19 +92,40 @@ const REASONS: FoundPositionVacancyDto['reasons'] = [
   { detailRequired: false, id: 'DISCIPLINARY_DISMISSAL', label: 'Révocation disciplinaire' },
   { detailRequired: false, id: 'RETIREMENT', label: 'Retraite' },
   { detailRequired: false, id: 'STRIKING_OFF', label: 'Radiation' },
+  { detailRequired: false, id: 'TRANSPARENCE_GDS_NOMINATION', label: 'Nomination transparence GDS' },
+  { detailRequired: false, id: 'TRANSFER', label: 'Mutation' },
   { detailRequired: true, id: 'OTHER', label: 'Autre' },
 ];
 
 /** the vacancies the stories start with: the side panel finds them by the status of their row */
 const DECLARED_RETIREMENT = {
-  status: { ...STATUSES[2], detail: 'Retraite depuis le 05/01/2026', hint: null },
+  status: {
+    ...STATUSES[2],
+    detail: 'Depuis le 05/01/2026',
+    hint: null,
+    reason: reasonOf('RETIREMENT'),
+  },
   vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate: { day: 5, month: 1, year: 2026 } },
+} satisfies { status: HolderStatus; vacancy: StoryVacancy };
+const DECLARED_NOMINATION = {
+  status: {
+    ...STATUSES[1],
+    detail: 'À compter du 01/03/2027',
+    hint: null,
+    reason: reasonOf('TRANSPARENCE_GDS_NOMINATION'),
+  },
+  vacancy: {
+    reason: 'TRANSPARENCE_GDS_NOMINATION',
+    reasonDetail: null,
+    startDate: { day: 1, month: 3, year: 2027 },
+  },
 } satisfies { status: HolderStatus; vacancy: StoryVacancy };
 const DECLARED_DETACHMENT = {
   status: {
     ...STATUSES[1],
-    detail: 'Autre motif à compter du 01/03/2027',
+    detail: 'À compter du 01/03/2027',
     hint: 'Détachement au ministère de la Justice',
+    reason: { id: 'OTHER', label: 'Autre motif' },
   },
   vacancy: {
     reason: 'OTHER',
@@ -130,19 +151,24 @@ export function storyHolderOf(
   options: { held: boolean; movesAfterSevenYears: boolean },
 ): StoryRow {
   if (!options.held)
-    return { alerts: [], attachmentCount: 0, status: { ...STATUSES[2], detail: null, hint: null } };
+    return {
+      alerts: [],
+      attachmentCount: 0,
+      status: { ...STATUSES[2], detail: null, hint: null, reason: null },
+    };
 
   const alerts = SAMPLES[index % SAMPLES.length]!.filter(
     ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSITION',
   );
   // now and then a vacancy declared by an agent with the alerts that go with it
+  if (index % 9 === 1) return { alerts: [PROPOSAL], attachmentCount: 0, status: DECLARED_NOMINATION.status };
   if (index % 9 === 4)
     return { alerts: [REACHED_RETIREMENT], attachmentCount: 2, status: DECLARED_RETIREMENT.status };
   if (index % 9 === 7) return { alerts: [], attachmentCount: 1, status: DECLARED_DETACHMENT.status };
   return {
     alerts,
     attachmentCount: 0,
-    status: { ...(alerts.length > 0 ? STATUSES[1] : STATUSES[0]), detail: null, hint: null },
+    status: { ...(alerts.length > 0 ? STATUSES[1] : STATUSES[0]), detail: null, hint: null, reason: null },
   };
 }
 
@@ -236,7 +262,9 @@ export function positionVacancyHandlers(
   );
   const vacancies = new Map<string, PositionVacancy>(
     rows.flatMap((row) => {
-      const declared = [DECLARED_DETACHMENT, DECLARED_RETIREMENT].find(({ status }) => status === row.status);
+      const declared = [DECLARED_DETACHMENT, DECLARED_NOMINATION, DECLARED_RETIREMENT].find(
+        ({ status }) => status === row.status,
+      );
       if (!row.magistrat || !declared) return [];
       const vacancy: PositionVacancy = {
         ...declared.vacancy,
@@ -263,7 +291,7 @@ export function positionVacancyHandlers(
       reasons: REASONS,
       startDateRange: { max: '2100-12-31', min: '2000-01-01' },
       // the status of the row as it was: the API computes it, the stories do not copy its rule
-      status: row?.status ?? { ...STATUSES[0], detail: null, hint: null },
+      status: row?.status ?? { ...STATUSES[0], detail: null, hint: null, reason: null },
       vacancy,
     };
   };

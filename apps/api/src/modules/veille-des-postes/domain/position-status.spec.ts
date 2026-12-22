@@ -8,25 +8,35 @@ describe('positionStatusOf', () => {
   it.each([
     [
       new DateOnly(2026, 11, 16),
-      { detail: 'Retraite depuis le 16/11/2026', hint: null, id: 'VACANT', label: 'Vacant' },
+      {
+        detail: 'Depuis le 16/11/2026',
+        hint: null,
+        id: 'VACANT',
+        label: 'Vacant',
+        reason: { id: 'RETIREMENT', label: 'Retraite' },
+      },
     ],
     [
       new DateOnly(2027, 3, 1),
       {
-        detail: 'Retraite à compter du 01/03/2027',
+        detail: 'À compter du 01/03/2027',
         hint: null,
         id: 'MAY_BECOME_VACANT',
         label: 'Susceptible de devenir vacant',
+        reason: { id: 'RETIREMENT', label: 'Retraite' },
       },
     ],
-  ])('dates a vacancy declared from %s, even without alert', (startDate, status) => {
-    expect(
-      positionStatusOf(
-        { alertCount: 0, held: true, vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate } },
-        today,
-      ),
-    ).toEqual(status);
-  });
+  ])(
+    'gives the reason and the date of a vacancy declared from %s, even without alert',
+    (startDate, status) => {
+      expect(
+        positionStatusOf(
+          { alertCount: 0, held: true, vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate } },
+          today,
+        ),
+      ).toEqual(status);
+    },
+  );
 
   it.each([
     [{ alertCount: 0, held: false, vacancy: null }, 'VACANT'],
@@ -50,8 +60,9 @@ describe('positionStatusOf', () => {
     } as const;
 
     expect(positionStatusOf({ alertCount: 0, held: true, vacancy }, today)).toMatchObject({
-      detail: 'Autre motif depuis le 05/01/2026',
+      detail: 'Depuis le 05/01/2026',
       hint: 'Détachement au ministère',
+      reason: { id: 'OTHER', label: 'Autre motif' },
     });
   });
 });

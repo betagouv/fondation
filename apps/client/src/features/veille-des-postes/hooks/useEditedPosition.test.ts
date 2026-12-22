@@ -29,8 +29,8 @@ function editedPositionOf(row: Row): EditedPosition {
       title: `Premier président de la cour d'appel ${row.court}`,
     },
     status: row.magistrat
-      ? { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé' }
-      : { detail: null, hint: null, id: 'VACANT', label: 'Vacant' },
+      ? { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé', reason: null }
+      : { detail: null, hint: null, id: 'VACANT', label: 'Vacant', reason: null },
   };
 }
 

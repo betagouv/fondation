@@ -10,16 +10,11 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
-import {
-  REASON_DETAIL_MAX_LENGTH,
-  VACANCY_REASONS,
-  vacancyReasonOf,
-  vacancyReasons,
-} from '../../domain/position-vacancy';
+import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/position-vacancy';
 import { readsAuthorship, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPositionFinder } from '../finders/held-position.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
-import { alertJson, holderAlertSchema, positionStatusSchema } from '../holder-alerts';
+import { alertJson, holderAlertSchema, positionStatusSchema, vacancyReasonSchema } from '../holder-alerts';
 
 @Injectable()
 export class FindPositionVacancyQuery {
@@ -112,8 +107,6 @@ export class FindPositionVacancyQuery {
     };
   }
 }
-
-const vacancyReasonSchema = z.object({ id: z.enum(VACANCY_REASONS), label: z.string() });
 
 export class FoundPositionVacancyDto extends createZodDto(
   z.object({
