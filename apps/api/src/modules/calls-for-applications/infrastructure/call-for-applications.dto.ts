@@ -141,6 +141,8 @@ export const callForApplicationsSchema = z.object({
   id: z.uuid(),
   /** the latest update (null for a call only created) */
   lastUpdate: lastChangeSchema.nullable(),
+  /** shown beside the signed document of a call that can no longer be published as it is */
+  publicationRefusal: z.string().nullable(),
   published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
   /** the generation of the document reminds to check the call that adapts no guidelines */

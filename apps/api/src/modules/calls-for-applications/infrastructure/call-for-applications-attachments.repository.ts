@@ -55,6 +55,7 @@ export class CallForApplicationsAttachmentsRepository {
         targetPositions: call.targetPositions,
       },
       status: call.status,
+      today: DateOnly.fromInstantInParis(this.clock.now()),
     });
   }
 

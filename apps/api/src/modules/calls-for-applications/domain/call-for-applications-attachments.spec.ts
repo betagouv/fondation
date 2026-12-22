@@ -3,6 +3,7 @@ import { DateOnly } from '../../../utils/date-only';
 import {
   type CallForApplicationsStatus,
   type DocumentMetadata,
+  PUBLICATION_DEADLINE_PASSED,
   PublishedCallLocked,
 } from './call-for-applications';
 import {
@@ -18,7 +19,7 @@ import {
   journaledFieldOf,
   PublishedSignedDocumentKept,
   SignedDocumentChanged,
-  SignatureTooEarly,
+  SignatureUnavailable,
   SignedDocumentRefused,
 } from './call-for-applications-attachments';
 
@@ -29,6 +30,8 @@ const PDF = 'application/pdf';
 function filesOf(...ids: string[]) {
   return ids.map((id) => ({ id, mimeType: PDF }));
 }
+
+const TODAY = new DateOnly(2026, 12, 22);
 
 /** a call with the dates and the precisions its document prints */
 const READY: DocumentMetadata = {
@@ -42,7 +45,7 @@ function attachmentsOf(
   status: CallForApplicationsStatus = 'UNPUBLISHED',
   metadata: DocumentMetadata = READY,
 ) {
-  return CallForApplicationsAttachments.from({ attachments, callId: 'call', metadata, status });
+  return CallForApplicationsAttachments.from({ attachments, callId: 'call', metadata, status, today: TODAY });
 }
 
 describe('additionRefusalOf', () => {
@@ -59,11 +62,56 @@ describe('additionRefusalOf', () => {
     ],
     ['with all its document prints', READY, null],
   ])('tells why a call %s cannot take its signed version yet', (_, call, refusal) => {
-    expect(additionRefusalOf(call, 'SIGNED_DOCUMENT')).toBe(refusal);
+    expect(
+      additionRefusalOf({ ...call, signed: false, status: 'UNPUBLISHED' }, 'SIGNED_DOCUMENT', TODAY),
+    ).toBe(refusal);
+  });
+
+  it.each([
+    ['on its deadline', READY.deadline, null],
+    [
+      'the day after its deadline',
+      new DateOnly(2027, 1, 14),
+      "La date limite est dépassée. Changez-la avant d'ajouter la version signée et de publier l'appel",
+    ],
+  ])('tells whether an unpublished call takes its signed version %s', (_, deadline, refusal) => {
+    const call = { ...READY, deadline, signed: false, status: 'UNPUBLISHED' } as const;
+
+    expect(additionRefusalOf(call, 'SIGNED_DOCUMENT', new DateOnly(2027, 1, 15))).toBe(refusal);
+  });
+
+  it('tells to remove the signed version of an unpublished call past its deadline before changing its deadline', () => {
+    const call = { ...READY, signed: true, status: 'UNPUBLISHED' } as const;
+
+    expect(additionRefusalOf(call, 'SIGNED_DOCUMENT', new DateOnly(2027, 1, 16))).toBe(
+      "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel",
+    );
+  });
+
+  it('takes a new signed version of a published call past its deadline', () => {
+    const call = { ...READY, signed: true, status: 'PUBLISHED' } as const;
+
+    expect(additionRefusalOf(call, 'SIGNED_DOCUMENT', new DateOnly(2027, 1, 16))).toBeNull();
   });
 
   it('takes an annex of a call without dates', () => {
-    expect(additionRefusalOf({ ...READY, publishedOn: null }, 'TEMPLATE_ANNEX')).toBeNull();
+    expect(
+      additionRefusalOf(
+        { ...READY, publishedOn: null, signed: false, status: 'UNPUBLISHED' },
+        'TEMPLATE_ANNEX',
+        TODAY,
+      ),
+    ).toBeNull();
+  });
+
+  it('takes an annex of a call past its deadline', () => {
+    expect(
+      additionRefusalOf(
+        { ...READY, signed: false, status: 'UNPUBLISHED' },
+        'TEMPLATE_ANNEX',
+        new DateOnly(2027, 1, 16),
+      ),
+    ).toBeNull();
   });
 });
 
@@ -118,7 +166,36 @@ describe('CallForApplicationsAttachments', () => {
         replacedFileId: null,
         type: 'SIGNED_DOCUMENT',
       }),
-    ).toThrow(SignatureTooEarly);
+    ).toThrow(SignatureUnavailable);
+  });
+
+  it('refuses the version the president signed once the deadline of an unpublished call is over', () => {
+    const attachments = attachmentsOf([], 'UNPUBLISHED', { ...READY, deadline: new DateOnly(2026, 12, 21) });
+
+    expect(() =>
+      attachments.add({
+        actor: AGENT,
+        files: filesOf('signed'),
+        replacedFileId: null,
+        type: 'SIGNED_DOCUMENT',
+      }),
+    ).toThrow(SignatureUnavailable);
+  });
+
+  it('tells to remove the signed version of an unpublished call past its deadline rather than replace it', () => {
+    const attachments = attachmentsOf([{ fileId: 'signed', type: 'SIGNED_DOCUMENT' }], 'UNPUBLISHED', {
+      ...READY,
+      deadline: new DateOnly(2026, 12, 21),
+    });
+
+    expect(() =>
+      attachments.add({
+        actor: AGENT,
+        files: filesOf('signed-again'),
+        replacedFileId: 'signed',
+        type: 'SIGNED_DOCUMENT',
+      }),
+    ).toThrow(new SignatureUnavailable(PUBLICATION_DEADLINE_PASSED));
   });
 
   it('replaces the version the president signed with a new one', () => {

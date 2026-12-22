@@ -25,6 +25,7 @@ export class ListCallForApplicationsAttachmentsQuery {
   async handle(query: {
     actor: { isAdmin: boolean };
     callId: string;
+    today: DateOnly;
   }): Promise<ListedCallForApplicationsAttachmentsDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
@@ -62,17 +63,19 @@ export class ListCallForApplicationsAttachmentsQuery {
       size: file.sizeInBytes,
       type: callForApplicationsAttachmentTypeOf(type),
     }));
+    const signedDocument = attachments.find(({ type }) => signsDocument(type.id)) ?? null;
     const metadata = {
       deadline: DateOnly.fromOptionalUtcDate(call.deadline),
       publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
+      signed: signedDocument !== null,
+      status: call.status,
       targetPositions: call.targetPositions,
     };
-    const signedDocument = attachments.find(({ type }) => signsDocument(type.id)) ?? null;
     return {
       items: attachments.filter((attachment) => attachment !== signedDocument),
       signedDocument,
       types: CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES.map((type) => ({
-        additionRefusal: additionRefusalOf(metadata, type),
+        additionRefusal: additionRefusalOf(metadata, type, query.today),
         multiple: takesSeveralFiles(type),
         pdfOnly: takesOnlyPdf(type),
         replaces:

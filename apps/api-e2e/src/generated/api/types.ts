@@ -3511,6 +3511,7 @@ export type ListedCallsForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
+        publicationRefusal: string | null;
         published: {
             at: string;
             by: {
@@ -3650,6 +3651,7 @@ export type FoundCallForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
+        publicationRefusal: string | null;
         published: {
             at: string;
             by: {
