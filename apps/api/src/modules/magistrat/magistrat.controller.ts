@@ -61,7 +61,7 @@ export class MagistratController {
 
   // before /:magistratId that would take its path for an identifier
   @Get('/unrecognised-emails')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('ADMIN')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedUnrecognisedMagistratEmailsDto })
@@ -76,7 +76,7 @@ export class MagistratController {
   }
 
   @Post('/unrecognised-emails/:id/attachment')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('ADMIN')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async attachUnrecognisedMagistratEmail(
@@ -88,7 +88,7 @@ export class MagistratController {
   }
 
   @Delete('/unrecognised-emails/:id')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
   async dismissUnrecognisedMagistratEmail(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.magistrats.dismissUnrecognisedEmail({ id });
@@ -114,7 +114,7 @@ export class MagistratController {
   }
 
   @Delete('/:magistratId/emails/:attachedEmailId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
   async detachMagistratEmail(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,

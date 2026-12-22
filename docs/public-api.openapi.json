@@ -380,7 +380,7 @@
               "status": {
                 "type": "string",
                 "const": "ACTIVE",
-                "description": "The professional address of a single active _Magistrat_ or an address the nominations pole attached to an active _Magistrat_"
+                "description": "The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_"
               },
               "magistrat": {
                 "type": "object",

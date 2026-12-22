@@ -1,6 +1,6 @@
 type Holder = { id: string; name: string };
 
-/** the LOLFI address of a magistrat once and then the addresses the pole attached */
+/** the LOLFI address of a magistrat once and then the addresses an administrator attached */
 export function magistratEmailsOf<Attached extends { email: string }>(props: {
   attached: readonly Attached[];
   professional: { email: string; heldBy: Holder | null } | null;

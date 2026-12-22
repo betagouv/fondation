@@ -3,6 +3,7 @@ import { useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
+import { useIsAdmin } from '@/features/auth/hooks/roles.hook';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { IconButton } from '@/shared/ui/icon-button';
 import { LoadFailure } from '@/shared/ui/load-failure';
@@ -158,6 +159,7 @@ function AttachedEmailItem(props: {
 }) {
   const { formatDate, formatMessage } = useIntl();
   const { user } = useUser();
+  const canDetach = useIsAdmin();
   const { email } = props;
 
   return (
@@ -175,13 +177,15 @@ function AttachedEmailItem(props: {
         },
       )}
     >
-      <IconButton
-        disabled={props.disabled}
-        iconId="fr-icon-delete-line"
-        label={formatMessage({ defaultMessage: 'Détacher {email}' }, { email: email.email })}
-        onClick={props.onDetach}
-        small
-      />
+      {canDetach ? (
+        <IconButton
+          disabled={props.disabled}
+          iconId="fr-icon-delete-line"
+          label={formatMessage({ defaultMessage: 'Détacher {email}' }, { email: email.email })}
+          onClick={props.onDetach}
+          small
+        />
+      ) : null}
     </EmailItem>
   );
 }

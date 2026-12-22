@@ -307,6 +307,7 @@ export const routes: RouteObject[] = [
                       Component: UnrecognisedEmailsCallsForApplicationsTab,
                     }),
                   ),
+                loader: roleGuard(AUTHORIZED_ROLES.NONE),
                 path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
               },
             ],

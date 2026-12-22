@@ -10,6 +10,7 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import * as $api from '@api/sdk';
 import type { ListedMagistratEmailsDto } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
 
 import { MagistratEmailsSection } from './MagistratEmailsSection';
 
@@ -22,8 +23,13 @@ const EMAIL = {
 } as const;
 const LOLFI_EMAIL = { attachedTo: null, email: 'jean.dupont@justice.fr', source: 'LOLFI' } as const;
 
-function renderSection() {
+function renderSection(props: { isAdmin: boolean } = { isAdmin: true }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(authKeys.introspectSession(), {
+    id: 'sg-1',
+    isAdmin: props.isAdmin,
+    role: 'ADJOINT_SECRETAIRE_GENERAL',
+  });
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
@@ -119,6 +125,17 @@ describe('MagistratEmailsSection', () => {
       ),
     );
   });
+  it('offers the detachment of an address to the admin only', async () => {
+    vi.spyOn($api.magistrats, 'listMagistratEmails').mockResolvedValue({
+      data: { items: [LOLFI_EMAIL, EMAIL] } satisfies ListedMagistratEmailsDto,
+    } as never);
+    renderSection({ isAdmin: false });
+
+    await screen.findByText(EMAIL.email);
+
+    expect(screen.queryByRole('button', { name: `Détacher ${EMAIL.email}` })).toBeNull();
+  });
+
   it('gives the focus to the title once an address is detached', async () => {
     vi.spyOn($api.magistrats, 'listMagistratEmails')
       .mockResolvedValueOnce({ data: { items: [LOLFI_EMAIL, EMAIL] } } as never)

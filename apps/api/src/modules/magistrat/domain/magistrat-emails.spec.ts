@@ -15,7 +15,7 @@ describe('magistratEmailsOf', () => {
     ]);
   });
 
-  it('shows once the LOLFI address the pole attached to the same magistrat', () => {
+  it('shows once the LOLFI address an administrator attached to the same magistrat', () => {
     expect(
       magistratEmailsOf({
         attached: [{ email: 'contact@justice.fr', id: 'attached-2' }],
@@ -24,7 +24,7 @@ describe('magistratEmailsOf', () => {
     ).toEqual([{ email: 'contact@justice.fr', id: 'attached-2', source: 'FONDATION' }]);
   });
 
-  it('names the other magistrat the pole attached the LOLFI address to', () => {
+  it('names the other magistrat an administrator attached the LOLFI address to', () => {
     const heldBy = { id: 'magistrat-2', name: 'DUBOIS Claire' };
 
     expect(

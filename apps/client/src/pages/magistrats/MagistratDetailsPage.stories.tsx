@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 
 import { PageStory } from '@/shared/storybook/PageStory';
-import { STORY_AUTHORS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
+import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
 import { getMagistratDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedMagistratDto,
@@ -11,6 +11,7 @@ import type {
   ListedMagistratObservationsDto,
   ListedMagistratPhoneNumbersDto,
 } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
 
 import { MagistratDetailsPage } from './MagistratDetailsPage';
 
@@ -169,6 +170,7 @@ const PATHS = {
 function MagistratDetailsPageStory(props: {
   emails: keyof typeof EMAILS;
   emailsLoadFails: boolean;
+  isAdmin: boolean;
   response: (typeof RESPONSES)[number];
   status: DetailedMagistratDto['status'];
   view: StoryView;
@@ -176,12 +178,18 @@ function MagistratDetailsPageStory(props: {
   return (
     <PageStory
       // a new response needs a new fetch: the query cache lives in PageStory
-      key={`${props.response} ${props.emails} ${props.emailsLoadFails}`}
+      key={`${props.response} ${props.emails} ${props.emailsLoadFails} ${props.isAdmin}`}
       location={getMagistratDetailsPath({
         context: props.view === 'sg' ? 'sg' : 'membre',
         magistratId: MAGISTRAT.id,
       })}
       path={PATHS[props.view]}
+      seed={(client) =>
+        client.setQueryData(authKeys.introspectSession(), {
+          ...STORY_USERS[props.view],
+          isAdmin: props.isAdmin,
+        })
+      }
       view={props.view}
     >
       <MagistratDetailsPage />
@@ -192,6 +200,7 @@ function MagistratDetailsPageStory(props: {
 const meta = {
   args: {
     emailsLoadFails: false,
+    isAdmin: true,
     response: 200,
     status: 'ACTIVE',
     view: 'sg',
@@ -201,12 +210,16 @@ const meta = {
     emails: {
       control: 'inline-radio',
       description:
-        "attached montre l'adresse LOLFI puis trois adresses rattachées par le pôle. heldByAnother montre l'adresse LOLFI rattachée à un autre magistrat qui la partage. Visible du Secrétariat général seulement.",
+        "attached montre l'adresse LOLFI puis trois adresses rattachées par un administrateur. heldByAnother montre l'adresse LOLFI rattachée à un autre magistrat qui la partage. Visible du Secrétariat général seulement.",
       options: Object.keys(EMAILS),
     },
     emailsLoadFails: {
       control: 'boolean',
       description: 'Les adresses email répondent par une erreur.',
+    },
+    isAdmin: {
+      control: 'boolean',
+      description: "Seul l'administrateur peut détacher une adresse rattachée.",
     },
     response: { control: 'inline-radio', options: RESPONSES },
     status: { control: 'inline-radio', options: STATUSES },

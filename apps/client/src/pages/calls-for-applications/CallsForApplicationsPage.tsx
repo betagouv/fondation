@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { matchPath, Outlet, useLocation } from 'react-router';
 
+import { useIsAdmin } from '@/features/auth/hooks/roles.hook';
 import { CreateCallForApplicationsButton } from '@/features/calls-for-applications/components/CreateCallForApplicationsButton';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
@@ -25,7 +26,8 @@ export function CallsForApplicationsPage() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const ongoingCount = useCallsForApplicationsCountQuery('ONGOING');
   const pastCount = useCallsForApplicationsCountQuery('PAST');
-  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery();
+  const canAttachEmails = useIsAdmin();
+  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery({ enabled: canAttachEmails });
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // a call deleted from its page sends the focus back to this title
@@ -76,12 +78,14 @@ export function CallsForApplicationsPage() {
                 label={formatMessage({ defaultMessage: 'Passés' })}
                 to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST}
               />
-              <LinkTab
-                className="ml-auto"
-                count={unrecognisedEmailsCount}
-                label={formatMessage({ defaultMessage: 'Adresses à rattacher' })}
-                to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS}
-              />
+              {canAttachEmails ? (
+                <LinkTab
+                  className="ml-auto"
+                  count={unrecognisedEmailsCount}
+                  label={formatMessage({ defaultMessage: 'Adresses à rattacher' })}
+                  to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS}
+                />
+              ) : null}
             </LinkTabs>
           </div>
         )}
