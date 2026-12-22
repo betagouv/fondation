@@ -1130,12 +1130,21 @@ export type DetailedNominationSessionDto = {
         month: number;
         day: number;
     };
+    dateRange: {
+        max: string;
+        min: string;
+    };
     observationsClosingDate: {
         year: number;
         month: number;
         day: number;
     };
     dueDate: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    dsjPresentationDate: {
         year: number;
         month: number;
         day: number;
@@ -1157,6 +1166,7 @@ export type UpdateNominationSessionDto = {
     date: string;
     observationsClosingDate: string;
     dueDate: string | null;
+    dsjPresentationDate: string | null;
     positionStartDate: string | null;
 };
 

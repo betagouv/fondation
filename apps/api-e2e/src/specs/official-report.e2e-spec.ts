@@ -24,6 +24,7 @@ async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: st
   await agent.sessions.updateNominationSession({
     body: {
       date,
+      dsjPresentationDate: details.dsjPresentationDate && isoDate(details.dsjPresentationDate),
       dueDate: details.dueDate && isoDate(details.dueDate),
       name: details.name,
       observationsClosingDate: isoDate(details.observationsClosingDate),
@@ -846,18 +847,7 @@ test.describe('Official report', () => {
       path: { agendaId: agenda.id },
       throwOnError: true,
     });
-    const { data: details } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
-    await agent.sessions.updateNominationSession({
-      body: {
-        date: '2027-04-17',
-        dueDate: details!.dueDate && isoDate(details!.dueDate),
-        name: details!.name,
-        observationsClosingDate: isoDate(details!.observationsClosingDate),
-        positionStartDate: details!.positionStartDate && isoDate(details!.positionStartDate),
-      },
-      path: { sessionId: session.id },
-      throwOnError: true,
-    });
+    await setSessionDate(agent, session.id, '2027-04-17');
 
     const { data: report } = await agent.docs.detailsOfficialReport({ path: { officialReportId } });
     expect(report!.changedSinceValidation).toEqual(

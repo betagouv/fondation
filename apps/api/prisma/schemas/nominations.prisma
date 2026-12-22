@@ -231,6 +231,7 @@ model SessionTransparenceGds {
   sessionId String @id @map("session_id") @db.Uuid
 
   dueDate                 DateTime? @map("due_date") @db.Date
+  dsjPresentationDate     DateTime? @map("dsj_presentation_date") @db.Date
   positionStartDate       DateTime? @map("position_start_date") @db.Date
   observationsClosingDate DateTime  @map("observations_closing_date") @db.Date
 

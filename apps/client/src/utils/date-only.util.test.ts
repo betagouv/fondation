@@ -8,6 +8,7 @@ import {
   dateOnlyToLocalStartOfDay,
   formatDateOnly,
   formatLongDateOnly,
+  isInDateRange,
 } from './date-only.util';
 
 const FIRST_OF_JUNE = { day: 1, month: 6, year: 2026 };
@@ -122,5 +123,17 @@ describe('compareDateOnly', () => {
     expect(compareDateOnly(FIRST_OF_JUNE, { day: 28, month: 5, year: 2026 })).toBeGreaterThan(0);
     expect(compareDateOnly(FIRST_OF_JUNE, { day: 1, month: 6, year: 2025 })).toBeGreaterThan(0);
     expect(compareDateOnly(FIRST_OF_JUNE, FIRST_OF_JUNE)).toBe(0);
+  });
+});
+
+describe('isInDateRange', () => {
+  const RANGE = { max: '2100-12-31', min: '2000-01-01' };
+
+  it.each(['2000-01-01', '2100-12-31'])('takes %s, at the edge of the range', (date) => {
+    expect(isInDateRange(date, RANGE)).toBe(true);
+  });
+
+  it.each(['0027-01-15', '1999-12-31', '2101-01-01'])('refuses %s, out of the range', (date) => {
+    expect(isInDateRange(date, RANGE)).toBe(false);
   });
 });

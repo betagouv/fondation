@@ -2,14 +2,16 @@ import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
 import Input from '@codegouvfr/react-dsfr/Input';
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { BaseSyntheticEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { z } from 'zod';
 
+import { useDateRangeMessage } from '@/shared/hooks/useDateRangeMessage';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { useToasts } from '@/shared/ui/toast';
-import { dateOnlyToIso } from '@/utils/date-only.util';
+import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
 import type { DetailedNominationSessionDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
 import {
@@ -18,6 +20,15 @@ import {
 } from '@queries/nomination-sessions.queries';
 
 const FORM_ID = 'edit-transparence-form';
+const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'positionStartDate'] as const;
+
+/** a date typed halfway has an empty value like a cleared one: only its validity tells them apart */
+function incompleteDatesOf(form: HTMLFormElement): (typeof CLEARABLE_DATES)[number][] {
+  return CLEARABLE_DATES.filter((name) => {
+    const input = form.elements.namedItem(name);
+    return input instanceof HTMLInputElement && input.validity.badInput;
+  });
+}
 
 export function TableauDeBordEditTransparenceModal(props: {
   onClose: () => void;
@@ -37,7 +48,12 @@ export function TableauDeBordEditTransparenceModal(props: {
   const isSaving = isUpdating || isValidating;
 
   const invalidDate = formatMessage({ defaultMessage: 'Format de date invalide' });
-  const clearableDate = z.iso.date(invalidDate).nullable().or(z.literal(''));
+  const { max, min } = session.dateRange;
+  const outOfRange = useDateRangeMessage(session.dateRange);
+  const typedDate = z.iso
+    .date(invalidDate)
+    .refine((date) => isInDateRange(date, session.dateRange), outOfRange);
+  const clearableDate = typedDate.nullable().or(z.literal(''));
 
   const {
     control,
@@ -48,9 +64,10 @@ export function TableauDeBordEditTransparenceModal(props: {
     resolver: zodResolver(
       z.object({
         name: z.string().nonempty(),
-        date: z.iso.date(invalidDate),
-        observationsClosingDate: z.iso.date(invalidDate),
+        date: typedDate,
+        observationsClosingDate: typedDate,
         dueDate: clearableDate,
+        dsjPresentationDate: clearableDate,
         positionStartDate: clearableDate,
       }),
     ),
@@ -61,21 +78,31 @@ export function TableauDeBordEditTransparenceModal(props: {
         ? dateOnlyToIso(session.observationsClosingDate)
         : '',
       dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
+      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
       positionStartDate: session.positionStartDate ? dateOnlyToIso(session.positionStartDate) : null,
     },
   });
 
-  const onSubmit = (data: {
-    name: string;
-    date: string;
-    observationsClosingDate: string;
-    dueDate: string | null;
-    positionStartDate: string | null;
-  }) => {
+  const onSubmit = (
+    data: {
+      name: string;
+      date: string;
+      observationsClosingDate: string;
+      dueDate: string | null;
+      dsjPresentationDate: string | null;
+      positionStartDate: string | null;
+    },
+    event?: BaseSyntheticEvent,
+  ) => {
+    const incompleteDates = incompleteDatesOf(event?.target);
+    for (const name of incompleteDates) setError(name, { message: invalidDate });
+    if (incompleteDates.length > 0) return;
+
     updateNominationSession(
       {
         data: {
           ...data,
+          dsjPresentationDate: data.dsjPresentationDate || null,
           dueDate: data.dueDate || null,
           positionStartDate: data.positionStartDate || null,
         },
@@ -118,7 +145,8 @@ export function TableauDeBordEditTransparenceModal(props: {
       open={props.open}
       title={<FormattedMessage defaultMessage='Éditer "{name}"' values={{ name: session.name }} />}
     >
-      <form id={FORM_ID} onSubmit={handleSubmit(onSubmit)}>
+      {/* noValidate: the browser would stop on min and max before the message under the field shows */}
+      <form id={FORM_ID} noValidate onSubmit={handleSubmit(onSubmit)}>
         {errors.root && (
           <Alert className="fr-mb-2v" description="" severity="error" small title={errors.root.message} />
         )}
@@ -160,6 +188,8 @@ export function TableauDeBordEditTransparenceModal(props: {
                 </RequiredLabel>
               }
               nativeInputProps={{
+                max,
+                min,
                 onChange,
                 type: 'date',
                 value,
@@ -184,6 +214,8 @@ export function TableauDeBordEditTransparenceModal(props: {
                 </RequiredLabel>
               }
               nativeInputProps={{
+                max,
+                min,
                 onChange,
                 type: 'date',
                 value,
@@ -203,6 +235,8 @@ export function TableauDeBordEditTransparenceModal(props: {
               id="date-echeance"
               label={<FormattedMessage defaultMessage="Date d'échéance" />}
               nativeInputProps={{
+                max,
+                min,
                 onChange,
                 type: 'date',
                 value: value ?? undefined,
@@ -215,6 +249,27 @@ export function TableauDeBordEditTransparenceModal(props: {
         />
         <Controller
           control={control}
+          name="dsjPresentationDate"
+          render={({ field: { onChange, value, ...field } }) => (
+            <Input
+              className="w-full"
+              id="date-presentation-dsj"
+              label={<FormattedMessage defaultMessage="Date de présentation DSJ" />}
+              nativeInputProps={{
+                max,
+                min,
+                onChange,
+                type: 'date',
+                value: value ?? undefined,
+                ...field,
+              }}
+              state={errors.dsjPresentationDate ? 'error' : 'default'}
+              stateRelatedMessage={errors.dsjPresentationDate?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
           name="positionStartDate"
           render={({ field: { onChange, value, ...field } }) => (
             <Input
@@ -222,6 +277,8 @@ export function TableauDeBordEditTransparenceModal(props: {
               id="date-prise-de-poste"
               label={<FormattedMessage defaultMessage="Date de prise de poste" />}
               nativeInputProps={{
+                max,
+                min,
                 onChange,
                 type: 'date',
                 value: value ?? undefined,

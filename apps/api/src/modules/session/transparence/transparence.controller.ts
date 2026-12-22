@@ -787,6 +787,9 @@ export class SessionController {
         ...data,
 
         date: DateOnly.fromString(data.date, 'yyyy-MM-dd'),
+        dsjPresentationDate: data.dsjPresentationDate
+          ? DateOnly.fromString(data.dsjPresentationDate, 'yyyy-MM-dd')
+          : null,
         dueDate: data.dueDate ? DateOnly.fromString(data.dueDate, 'yyyy-MM-dd') : null,
         observationsClosingDate: DateOnly.fromString(data.observationsClosingDate, 'yyyy-MM-dd'),
         positionStartDate: data.positionStartDate

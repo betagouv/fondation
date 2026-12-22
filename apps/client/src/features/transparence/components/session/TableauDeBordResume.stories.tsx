@@ -40,8 +40,17 @@ const STATUSES = {
 } satisfies Record<string, Partial<DetailedNominationSessionDto>>;
 type Status = keyof typeof STATUSES;
 
-function TableauDeBordResumeStory(props: { formation: FormationEnum; status: Status }) {
-  const session = { ...SESSION, ...STATUSES[props.status], formation: props.formation };
+function TableauDeBordResumeStory(props: {
+  formation: FormationEnum;
+  hasDsjPresentationDate: boolean;
+  status: Status;
+}) {
+  const session: DetailedNominationSessionDto = {
+    ...SESSION,
+    ...STATUSES[props.status],
+    dsjPresentationDate: props.hasDsjPresentationDate ? { day: 20, month: 3, year: 2026 } : null,
+    formation: props.formation,
+  };
 
   return (
     <StoryQueryClient>
@@ -59,9 +68,10 @@ function TableauDeBordResumeStory(props: { formation: FormationEnum; status: Sta
 }
 
 const meta = {
-  args: { formation: 'SIEGE', status: 'newDraft' },
+  args: { formation: 'SIEGE', hasDsjPresentationDate: false, status: 'newDraft' },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
+    hasDsjPresentationDate: { control: 'boolean' },
     status: { control: 'inline-radio', options: Object.keys(STATUSES) },
   },
   beforeEach: ({ msw }) => {

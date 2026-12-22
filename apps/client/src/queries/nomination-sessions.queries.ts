@@ -585,6 +585,7 @@ export const useUpdateNominationSessionMutation = () => {
     mutationFn: async (input: {
       data: {
         date: string;
+        dsjPresentationDate: string | null;
         dueDate: string | null;
         name: string;
         observationsClosingDate: string;
