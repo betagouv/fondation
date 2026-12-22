@@ -8,7 +8,10 @@ import { Db } from '../../../framework/database';
 import { type Sheet, Spreadsheet } from '../../../framework/files';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { callForApplicationsHeadingOf } from '../../domain/call-for-applications';
+import {
+  callForApplicationsHeadingOf,
+  callForApplicationsTypeInSentenceOf,
+} from '../../domain/call-for-applications';
 import { type ExportedRow, exportedApplicationsOf } from '../../domain/exported-applications';
 import { applicationStateOf, listedStatusOf, magistratStatusOf } from '../../domain/listed-application';
 import { appliedPostsOf, type CallPostGroup, callSheetGroupsOf } from '../../domain/targeted-posts';
@@ -213,7 +216,8 @@ export class ListApplicationsAsExcelQuery {
     return this.spreadsheet.toFile({
       fileName: [
         'candidatures',
-        heading,
+        'AAC',
+        callForApplicationsTypeInSentenceOf(call.type),
         // the date of publication tells apart two calls of the same type; the file then ends with the date of its export
         ...(publishedOn ? ['du', publishedOn.toDate().toISOString().slice(0, 10), 'exporté le'] : []),
       ],

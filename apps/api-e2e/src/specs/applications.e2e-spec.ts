@@ -903,7 +903,7 @@ test.describe('Applications E2E', () => {
     });
 
     expect(response.headers.get('content-disposition')).toMatch(
-      /"TEST-candidatures-appel-a-candidatures-general-du-2020-01-06-exporte-le-\d{4}-\d{2}-\d{2}\.xlsx"/,
+      /"TEST-candidatures-aac-general-du-2020-01-06-exporte-le-\d{4}-\d{2}-\d{2}\.xlsx"/,
     );
     const sheets = sheetsOf(data);
     expect(
