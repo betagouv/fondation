@@ -7,6 +7,7 @@ export const STORY_SESSION_ID = 'session-1';
 
 export const STORY_SESSION: DetailedNominationSessionDto = {
   date: { day: 20, month: 2, year: 2026 },
+  dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
   dueDate: null,
   formation: 'SIEGE',

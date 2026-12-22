@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { useToasts } from '@/shared/ui/toast';
-import { dateOnlyToIso } from '@/utils/date-only.util';
+import { dateOnlyFromIso, dateOnlyToIso, formatDateOnly } from '@/utils/date-only.util';
 import type { DetailedNominationSessionDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
 import {
@@ -37,7 +37,17 @@ export function TableauDeBordEditTransparenceModal(props: {
   const isSaving = isUpdating || isValidating;
 
   const invalidDate = formatMessage({ defaultMessage: 'Format de date invalide' });
-  const clearableDate = z.iso.date(invalidDate).nullable().or(z.literal(''));
+  const { max, min } = session.dateRange;
+  const typedDate = z.iso
+    .date(invalidDate)
+    .refine(
+      (date) => date >= min && date <= max,
+      formatMessage(
+        { defaultMessage: 'Renseignez une date entre le {min} et le {max}' },
+        { max: formatDateOnly(dateOnlyFromIso(max)), min: formatDateOnly(dateOnlyFromIso(min)) },
+      ),
+    );
+  const clearableDate = typedDate.nullable().or(z.literal(''));
 
   const {
     control,

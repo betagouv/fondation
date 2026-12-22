@@ -4,7 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { DateOnly, dateOnlyJsonSchema } from '../../../../../utils/date-only';
+import { DateOnly, dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../../utils/date-only';
 import { assertIsDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
@@ -89,6 +89,7 @@ export class DetailNominationSessionQuery {
         ),
       ).toJson(),
       date: date.toJson(),
+      dateRange: TYPED_DATE_RANGE,
       dueDate: DateOnly.fromOptionalUtcDate(session.transparenceGds?.dueDate)?.toJson() ?? null,
       dsjPresentationDate:
         DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
@@ -117,6 +118,7 @@ export class DetailedNominationSessionDto extends createZodDto(
       }),
     ),
     date: dateOnlyJsonSchema,
+    dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     observationsClosingDate: dateOnlyJsonSchema,
     dueDate: dateOnlyJsonSchema.nullable(),
     dsjPresentationDate: dateOnlyJsonSchema.nullable(),

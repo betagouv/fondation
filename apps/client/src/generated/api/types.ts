@@ -1133,6 +1133,10 @@ export type DetailedNominationSessionDto = {
         month: number;
         day: number;
     };
+    dateRange: {
+        max: string;
+        min: string;
+    };
     observationsClosingDate: {
         year: number;
         month: number;

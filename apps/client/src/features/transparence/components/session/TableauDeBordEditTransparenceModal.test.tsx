@@ -28,6 +28,7 @@ vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), succes
 
 const SESSION: DetailedNominationSessionDto = {
   date: { year: 2028, month: 3, day: 12 },
+  dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
   dueDate: { year: 2028, month: 4, day: 1 },
   formation: 'SIEGE',
@@ -116,6 +117,18 @@ describe('TableauDeBordEditTransparenceModal', () => {
       expect.objectContaining({ data: expect.objectContaining({ dsjPresentationDate: null }) }),
       expect.any(Object),
     );
+  });
+
+  it('should say under the DSJ presentation date that its year was typed on two digits', async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    const input = screen.getByLabelText('Date de présentation DSJ');
+    await user.type(input, '0027-01-15');
+    await user.click(saveButton());
+
+    expect(input).toHaveAccessibleDescription('Renseignez une date entre le 01/01/2000 et le 31/12/2100');
+    expect(mocks.updateNominationSession).not.toHaveBeenCalled();
   });
 
   it('should close only once the session validation has settled', async () => {
