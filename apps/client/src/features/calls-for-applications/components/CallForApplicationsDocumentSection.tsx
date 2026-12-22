@@ -1,5 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate } from 'react-router';
 
@@ -30,6 +30,7 @@ type Call = Pick<
   | 'deadline'
   | 'document'
   | 'id'
+  | 'publicationRefusal'
   | 'publishedOn'
   | 'guidelinesAdaptationCheckRequired'
   | 'targetPositions'
@@ -61,6 +62,7 @@ function CallForApplicationsDocumentRow(props: {
   callId: string;
   name: string;
   onDeleted: () => void;
+  publicationRefusal: string | null;
   signedVersionOutdated: boolean;
   status: NonNullable<Call['document']>['status'];
 }) {
@@ -146,22 +148,39 @@ function CallForApplicationsDocumentRow(props: {
           {!trace?.validated && trace?.updated && <DocumentTrace change={trace.updated} gesture="UPDATED" />}
         </>
       )}
-      {props.signedVersionOutdated && <SignedVersionOutdated />}
+      <DocumentWarnings
+        publicationRefusal={props.publicationRefusal}
+        signedVersionOutdated={props.signedVersionOutdated}
+      />
     </div>
   );
 }
 
-function SignedVersionOutdated() {
+function DocumentWarnings(props: { publicationRefusal: string | null; signedVersionOutdated: boolean }) {
+  return (
+    <>
+      {props.signedVersionOutdated && (
+        <DocumentWarning>
+          <FormattedMessage defaultMessage="La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée" />
+        </DocumentWarning>
+      )}
+      {props.publicationRefusal && <DocumentWarning>{props.publicationRefusal}</DocumentWarning>}
+    </>
+  );
+}
+
+function DocumentWarning(props: { children: ReactNode }) {
   return (
     <p className="fr-m-0 text-sm text-(--text-default-warning)">
       <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
-      <FormattedMessage defaultMessage="La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée" />
+      {props.children}
     </p>
   );
 }
 
 /** the call was signed without a generated document: its signed version lives among the attachments */
 function CallForApplicationsSignedOnlyRow(props: {
+  publicationRefusal: string | null;
   signedVersionOutdated: boolean;
   status: NonNullable<Call['document']>['status'];
 }) {
@@ -173,7 +192,10 @@ function CallForApplicationsSignedOnlyRow(props: {
         </p>
         <CallForApplicationsDocumentStatusBadge status={props.status} />
       </div>
-      {props.signedVersionOutdated && <SignedVersionOutdated />}
+      <DocumentWarnings
+        publicationRefusal={props.publicationRefusal}
+        signedVersionOutdated={props.signedVersionOutdated}
+      />
     </div>
   );
 }
@@ -202,6 +224,7 @@ export function CallForApplicationsDocumentSection(props: {
   if (call.document && !call.document.isGenerated)
     return (
       <CallForApplicationsSignedOnlyRow
+        publicationRefusal={call.publicationRefusal}
         signedVersionOutdated={call.document.signedVersionOutdated}
         status={call.document.status}
       />
@@ -213,6 +236,7 @@ export function CallForApplicationsDocumentSection(props: {
         callId={call.id}
         name={props.name}
         onDeleted={() => setFocusesAfterDeletion(true)}
+        publicationRefusal={call.publicationRefusal}
         signedVersionOutdated={call.document.signedVersionOutdated}
         status={call.document.status}
       />

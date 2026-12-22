@@ -32,6 +32,7 @@ const CALL: CallForApplications = {
   history: [],
   id: 'call-1',
   lastUpdate: null,
+  publicationRefusal: null,
   published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
@@ -62,6 +63,7 @@ const SIGNED: CallForApplications = {
     typeChangeDiscardsText: false,
   },
   deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
+  publicationRefusal: null,
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
 

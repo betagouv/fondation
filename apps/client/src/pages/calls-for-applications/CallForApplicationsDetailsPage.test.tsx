@@ -70,6 +70,7 @@ const FOUND: FoundCallForApplicationsDto = {
     history: [CREATION],
     id: 'call-1',
     lastUpdate: null,
+    publicationRefusal: null,
     published: null,
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
@@ -935,6 +936,31 @@ describe('CallForApplicationsDetailsPage', () => {
         "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée",
       ),
     ).toBeInTheDocument();
+  });
+
+  it('tells why a signed call past its deadline offers no publication', async () => {
+    const refusal =
+      "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel";
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        canPublish: false,
+        document: {
+          editNeedsConfirmation: false,
+          isGenerated: false,
+          signedVersionOutdated: false,
+          status: { id: 'SIGNED', label: 'Validé Pdt' },
+          summary: "Document de l'appel validé par le président",
+          typeChangeDiscardsText: false,
+        },
+        publicationRefusal: refusal,
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText(refusal)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
   });
 
   it('opens the pdf of a validated document from its name beside its state and who created and validated it', async () => {

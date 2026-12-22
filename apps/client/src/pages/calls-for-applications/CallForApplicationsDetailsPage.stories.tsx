@@ -824,7 +824,12 @@ const meta = {
         "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes : ni texte ni aperçu.",
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
-    period: { control: 'inline-radio', options: ['ONGOING', 'PAST'] },
+    period: {
+      control: 'inline-radio',
+      description:
+        'Un appel validé Pdt dont la date limite est passée ne peut plus être publié et dit pourquoi.',
+      options: ['ONGOING', 'PAST'],
+    },
     signatureRefused: {
       control: 'boolean',
       description:
@@ -886,7 +891,7 @@ const meta = {
                 canDelete: args.canDelete && args.canChange && !validated,
                 canGenerateDocument: args.document === 'TO_GENERATE',
                 canListApplications: args.canListApplications,
-                canPublish: args.document === 'SIGNED',
+                canPublish: args.document === 'SIGNED' && args.period === 'ONGOING',
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },
@@ -942,6 +947,10 @@ const meta = {
                 lastUpdate: args.updated
                   ? { at: '2026-11-25T10:00:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }
                   : null,
+                publicationRefusal:
+                  args.document === 'SIGNED' && args.period === 'PAST'
+                    ? "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel"
+                    : null,
                 published:
                   args.document === 'PUBLISHED'
                     ? { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }

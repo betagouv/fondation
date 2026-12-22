@@ -62,6 +62,7 @@ const GENERAL: FoundCallForApplicationsDto = {
     history: [],
     id: CALL_ID,
     lastUpdate: null,
+    publicationRefusal: null,
     published: null,
     publishedOn: { day: 7, month: 12, year: 2026 },
     guidelinesAdaptationCheckRequired: false,
