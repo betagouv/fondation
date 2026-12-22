@@ -62,7 +62,7 @@ test.describe('Veille des postes E2E', () => {
         hint: 'Détachement',
         id: 'VACANT',
         label: 'Vacant',
-        reason: { id: 'OTHER', label: 'Autre' },
+        reason: { id: 'OTHER', label: 'Autre motif' },
       },
     });
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({
@@ -74,7 +74,7 @@ test.describe('Veille des postes E2E', () => {
       hint: 'Détachement',
       id: 'VACANT',
       label: 'Vacant',
-      reason: { id: 'OTHER', label: 'Autre' },
+      reason: { id: 'OTHER', label: 'Autre motif' },
     });
     expect(found.vacancy).toEqual({
       attachments: [expect.objectContaining({ name: 'decision.pdf' })],

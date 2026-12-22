@@ -62,7 +62,7 @@ describe('positionStatusOf', () => {
     expect(positionStatusOf({ alertCount: 0, held: true, vacancy }, today)).toMatchObject({
       detail: 'Depuis le 05/01/2026',
       hint: 'Détachement au ministère',
-      reason: { id: 'OTHER', label: 'Autre' },
+      reason: { id: 'OTHER', label: 'Autre motif' },
     });
   });
 });

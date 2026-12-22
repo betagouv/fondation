@@ -125,7 +125,7 @@ const DECLARED_DETACHMENT = {
     ...STATUSES[1],
     detail: 'À compter du 01/03/2027',
     hint: 'Détachement au ministère de la Justice',
-    reason: reasonOf('OTHER'),
+    reason: { id: 'OTHER', label: 'Autre motif' },
   },
   vacancy: {
     reason: 'OTHER',

@@ -6,6 +6,11 @@ import { isDetailRequired, type VacancyReason, vacancyReasonOf } from './positio
 export const POSITION_STATUSES = ['OCCUPIED', 'MAY_BECOME_VACANT', 'VACANT'] as const;
 export type PositionStatus = (typeof POSITION_STATUSES)[number];
 
+/** next to a status and away from the form, "Autre" alone would not read as a reason */
+function statusReasonOf(id: VacancyReason): NonNullable<Status['reason']> {
+  return id === 'OTHER' ? { id, label: 'Autre motif' } : vacancyReasonOf(id);
+}
+
 const LABELS: Record<PositionStatus, string> = {
   MAY_BECOME_VACANT: 'Susceptible de devenir vacant',
   OCCUPIED: 'Occupé',
@@ -40,7 +45,7 @@ export function positionStatusOf(
 
   const { vacancy } = position;
   if (vacancy) {
-    const reason = vacancyReasonOf(vacancy.reason);
+    const reason = statusReasonOf(vacancy.reason);
     const date = frenchDate(vacancy.startDate);
     // the detail of "other" can be long: the tables show it on hover
     const hint = isDetailRequired(vacancy.reason) ? vacancy.reasonDetail : null;

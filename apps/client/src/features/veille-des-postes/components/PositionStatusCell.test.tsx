@@ -46,6 +46,17 @@ describe('PositionStatusCell', () => {
     expect(screen.getByText('Depuis le 05/01/2026')).toBeInTheDocument();
   });
 
+  it('describes another reason with its detail, within reach of the keyboard', () => {
+    renderCell(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, {
+      attachmentCount: 0,
+      status: { ...DECLARED, hint: 'Détachement', reason: { id: 'OTHER', label: 'Autre motif' } },
+    });
+
+    const reason = screen.getByText('Autre motif').parentElement;
+    expect(reason).toHaveAccessibleDescription('Détachement');
+    expect(reason).toHaveAttribute('tabindex', '0');
+  });
+
   it('gives the secretariat its pencil and no link to the attachments', () => {
     renderCell(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, { attachmentCount: 1, status: DECLARED });
 
