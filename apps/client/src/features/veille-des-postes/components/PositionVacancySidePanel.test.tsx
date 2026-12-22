@@ -14,10 +14,11 @@ import type { FoundPositionCommentDto, FoundPositionVacancyDto } from '@api/type
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
 const VACANT = {
-  detail: 'Autre motif depuis le 05/01/2026',
+  detail: 'Depuis le 05/01/2026',
   hint: 'Détachement',
   id: 'VACANT',
   label: 'Vacant',
+  reason: { id: 'OTHER', label: 'Autre' },
 } as const;
 
 const EDITED: EditedPosition = {
@@ -114,7 +115,8 @@ describe('PositionVacancySidePanel', () => {
 
     expect(await screen.findByTitle(/^Ouvrir arrete.pdf/)).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Justificatif' })).toBeInTheDocument();
-    expect(screen.getByText('Autre motif depuis le 05/01/2026')).toBeInTheDocument();
+    expect(screen.getByText('Autre')).toBeInTheDocument();
+    expect(screen.getByText('Depuis le 05/01/2026')).toBeInTheDocument();
     expect(screen.getByText('Détachement')).toBeInTheDocument();
     for (const name of EDITING_BUTTONS)
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();

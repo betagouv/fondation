@@ -2901,6 +2901,10 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -2959,6 +2963,10 @@ export type ListedCourtOfCassationHoldersDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -3038,6 +3046,10 @@ export type ListedJudicialCourtPresidentsDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -3171,6 +3183,10 @@ export type FoundPositionVacancyDto = {
         hint: string | null;
         id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
         label: string;
+        reason: {
+            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+            label: string;
+        } | null;
     };
     vacancy: {
         attachments: Array<{

@@ -43,7 +43,7 @@ const ROW = {
   commentPreview: null,
   installationDate: null,
   magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },
-  status: { detail: null, hint: null, id: 'OCCUPIED' as const, label: 'Occupé' },
+  status: { detail: null, hint: null, id: 'OCCUPIED' as const, label: 'Occupé', reason: null },
 };
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;

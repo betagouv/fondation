@@ -58,10 +58,11 @@ test.describe('Veille des postes E2E', () => {
     expect(await listed()).toMatchObject({
       attachmentCount: 1,
       status: {
-        detail: 'Autre motif depuis le 05/01/2026',
+        detail: 'Depuis le 05/01/2026',
         hint: 'Détachement',
         id: 'VACANT',
         label: 'Vacant',
+        reason: { id: 'OTHER', label: 'Autre' },
       },
     });
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({
@@ -69,10 +70,11 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
     expect(found.status).toEqual({
-      detail: 'Autre motif depuis le 05/01/2026',
+      detail: 'Depuis le 05/01/2026',
       hint: 'Détachement',
       id: 'VACANT',
       label: 'Vacant',
+      reason: { id: 'OTHER', label: 'Autre' },
     });
     expect(found.vacancy).toEqual({
       attachments: [expect.objectContaining({ name: 'decision.pdf' })],
@@ -90,6 +92,7 @@ test.describe('Veille des postes E2E', () => {
       hint: null,
       id: 'MAY_BECOME_VACANT',
       label: 'Susceptible de devenir vacant',
+      reason: null,
     });
   });
 
@@ -296,7 +299,13 @@ test.describe('Veille des postes E2E', () => {
         court: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
         magistrat: { id: expect.any(String), name: `${lastName} Zoe`, title: expect.any(String) },
-        status: { detail: null, hint: null, id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
+        status: {
+          detail: null,
+          hint: null,
+          id: 'MAY_BECOME_VACANT',
+          label: 'Susceptible de devenir vacant',
+          reason: null,
+        },
       },
     ]);
   });
@@ -350,7 +359,13 @@ test.describe('Veille des postes E2E', () => {
         magistrat: { id: expect.any(String), name: `${lastName} Zoe`, title: expect.any(String) },
         // the archive of the test labels a court of appeal only met as a ressort with its code
         ressort: { id: 'CA  AIX EN PROVENCE', label: expect.any(String) },
-        status: { detail: null, hint: null, id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
+        status: {
+          detail: null,
+          hint: null,
+          id: 'MAY_BECOME_VACANT',
+          label: 'Susceptible de devenir vacant',
+          reason: null,
+        },
       },
     ]);
 
@@ -674,7 +689,7 @@ test.describe('Veille des postes E2E', () => {
       court: { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
       installationDate: null,
       magistrat: null,
-      status: { detail: null, hint: null, id: 'VACANT', label: 'Vacant' },
+      status: { detail: null, hint: null, id: 'VACANT', label: 'Vacant', reason: null },
     });
   });
 
@@ -805,7 +820,13 @@ test.describe('Veille des postes E2E', () => {
           title: expect.any(String),
         },
         service: { id: 'ORDINARY', label: 'Service ordinaire' },
-        status: { detail: null, hint: null, id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
+        status: {
+          detail: null,
+          hint: null,
+          id: 'MAY_BECOME_VACANT',
+          label: 'Susceptible de devenir vacant',
+          reason: null,
+        },
       },
       {
         alerts: [
@@ -820,7 +841,13 @@ test.describe('Veille des postes E2E', () => {
           title: expect.any(String),
         },
         service: { id: 'ORDINARY', label: 'Service ordinaire' },
-        status: { detail: null, hint: null, id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
+        status: {
+          detail: null,
+          hint: null,
+          id: 'MAY_BECOME_VACANT',
+          label: 'Susceptible de devenir vacant',
+          reason: null,
+        },
       },
       {
         alerts: [
@@ -835,7 +862,13 @@ test.describe('Veille des postes E2E', () => {
           title: expect.any(String),
         },
         service: { id: 'ORDINARY', label: 'Service ordinaire' },
-        status: { detail: null, hint: null, id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
+        status: {
+          detail: null,
+          hint: null,
+          id: 'MAY_BECOME_VACANT',
+          label: 'Susceptible de devenir vacant',
+          reason: null,
+        },
       },
     ]);
   });
@@ -1017,7 +1050,11 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items[0]).toMatchObject({
       attachmentCount: 2,
       commentPreview: { isCut: false, text: `Souhaite partir en 2027 ${lastName}` },
-      status: { detail: 'Nomination transparence GDS depuis le 05/01/2026', id: 'VACANT' },
+      status: {
+        detail: 'Depuis le 05/01/2026',
+        id: 'VACANT',
+        reason: { id: 'TRANSPARENCE_GDS_NOMINATION', label: 'Nomination transparence GDS' },
+      },
     });
   });
 

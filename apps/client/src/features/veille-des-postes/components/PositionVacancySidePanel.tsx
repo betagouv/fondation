@@ -21,7 +21,7 @@ import {
 } from '@queries/veille-des-postes.queries';
 
 import { PositionCommentSection } from './PositionCommentSection';
-import { PositionStatusBadge } from './PositionStatusCell';
+import { PositionStatusBadge, VacancyReasonBadge } from './PositionStatusCell';
 import { PositionVacancyAttachments } from './PositionVacancyAttachments';
 import { PositionVacancyForm } from './PositionVacancyForm';
 import { RetryableLoadFailure } from './RetryableLoadFailure';
@@ -242,8 +242,9 @@ function PositionVacancyContent({
           {canEdit && data?.vacancy && <WithdrawPositionVacancyButton magistratId={magistrat.id} />}
         </div>
         <div className="flex flex-col items-start gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <PositionStatusBadge status={status} />
+            {status.reason && <VacancyReasonBadge reason={status.reason} />}
             {definedBy && (
               <Tooltip focusable label={definedBy}>
                 <i

@@ -10,16 +10,22 @@ import type { HolderAlert, HolderStatus, PositionStatus } from '@queries/veille-
 
 import { POSITION_VACANCY_SIDE_PANEL_ID } from './PositionVacancySidePanel';
 
+/** inline: a badge on two lines hugs each of them rather than keeping the width of the cell */
+const WRAPPING_BADGE = 'inline box-decoration-clone whitespace-normal';
+
 export function PositionStatusBadge(props: { status: { id: PositionStatus; label: string } }) {
   return (
-    <Badge
-      // inline: a badge on two lines hugs each of them rather than keeping the width of the cell
-      className="inline box-decoration-clone whitespace-normal"
-      noIcon
-      severity={POSITION_STATUS_SEVERITIES[props.status.id]}
-      small
-    >
+    <Badge className={WRAPPING_BADGE} noIcon severity={POSITION_STATUS_SEVERITIES[props.status.id]} small>
       {props.status.label}
+    </Badge>
+  );
+}
+
+/** without color: the colors tell the status */
+export function VacancyReasonBadge(props: { reason: { label: string } }) {
+  return (
+    <Badge as="span" className={WRAPPING_BADGE} small>
+      {props.reason.label}
     </Badge>
   );
 }
@@ -55,14 +61,20 @@ export function PositionStatusCell(props: {
             />
           )}
         </div>
-        {props.status.detail &&
-          (props.status.hint ? (
-            <Tooltip align="start" focusable label={props.status.hint}>
-              <span className="text-xs leading-5 text-(--text-default-grey)">{props.status.detail}</span>
-            </Tooltip>
-          ) : (
-            <span className="text-xs leading-5 text-(--text-default-grey)">{props.status.detail}</span>
-          ))}
+        {props.status.reason && (
+          <div className="text-xs leading-5">
+            {props.status.hint ? (
+              <Tooltip align="start" focusable label={props.status.hint}>
+                <VacancyReasonBadge reason={props.status.reason} />
+              </Tooltip>
+            ) : (
+              <VacancyReasonBadge reason={props.status.reason} />
+            )}
+          </div>
+        )}
+        {props.status.detail && (
+          <span className="text-xs leading-5 text-(--text-default-grey)">{props.status.detail}</span>
+        )}
         {!canEdit && props.attachmentCount > 0 && (
           <button
             aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}

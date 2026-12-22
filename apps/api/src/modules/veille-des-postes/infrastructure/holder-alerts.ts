@@ -11,6 +11,7 @@ import {
 } from '../domain/position-alert';
 import { POSITION_STATUSES, positionStatuses } from '../domain/position-status';
 import { alertFacetValues, type AssessedPosition } from '../domain/position-urgency';
+import { VACANCY_REASONS } from '../domain/position-vacancy';
 
 /** the deadline and the due date serve the filter and the sort, done here: the client only shows the labels */
 export const holderAlertSchema = z.object({
@@ -19,12 +20,16 @@ export const holderAlertSchema = z.object({
   shortLabel: z.string(),
 });
 
-/** a declared vacancy puts its reason and date in the detail and the text of "other" in the hint */
+export const vacancyReasonSchema = z.object({ id: z.enum(VACANCY_REASONS), label: z.string() });
+
+/** a declared vacancy puts its date in the detail and the text of "other" in the hint */
 export const positionStatusSchema = z.object({
   detail: z.string().nullable(),
   hint: z.string().nullable(),
   id: z.enum(POSITION_STATUSES),
   label: z.string(),
+  /** null without a declared vacancy */
+  reason: vacancyReasonSchema.nullable(),
 });
 
 export const statusAndAlertFacetsSchema = z.object({

@@ -8,12 +8,13 @@ import type { HolderStatus } from '@queries/veille-des-postes.queries';
 
 import { PositionStatusCell } from './PositionStatusCell';
 
-const OCCUPIED: HolderStatus = { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé' };
+const OCCUPIED: HolderStatus = { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé', reason: null };
 const DECLARED: HolderStatus = {
-  detail: 'Retraite depuis le 05/01/2026',
+  detail: 'Depuis le 05/01/2026',
   hint: null,
   id: 'VACANT',
   label: 'Vacant',
+  reason: { id: 'RETIREMENT', label: 'Retraite' },
 };
 
 function renderCell(page: string, props: { attachmentCount: number; status: HolderStatus }) {
@@ -35,6 +36,16 @@ function renderCell(page: string, props: { attachmentCount: number; status: Hold
 }
 
 describe('PositionStatusCell', () => {
+  it.each([
+    ['the secretariat', ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES],
+    ['a member', ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES],
+  ])('shows %s the reason and the date of a vacancy', (_, page) => {
+    renderCell(page, { attachmentCount: 0, status: DECLARED });
+
+    expect(screen.getByText('Retraite')).toBeInTheDocument();
+    expect(screen.getByText('Depuis le 05/01/2026')).toBeInTheDocument();
+  });
+
   it('gives the secretariat its pencil and no link to the attachments', () => {
     renderCell(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, { attachmentCount: 1, status: DECLARED });
 
