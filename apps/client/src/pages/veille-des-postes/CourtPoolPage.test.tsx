@@ -585,6 +585,7 @@ function application(): FoundApplicationDto {
     attachment: null,
     call: CALL,
     closedOn: null,
+    comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
     magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: GAUTHIER.magistratStatus,

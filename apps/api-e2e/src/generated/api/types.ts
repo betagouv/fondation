@@ -3319,6 +3319,10 @@ export type SendApplicationDto = {
          */
         name: string;
     } | null;
+    /**
+     * What the magistrat typed in the "Commentaire" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one
+     */
+    comment?: string | null;
 };
 
 export type SendApplicationRefusedDto = {
@@ -3819,6 +3823,7 @@ export type FoundApplicationDto = {
     attachment: {
         name: string;
     } | null;
+    comment: string | null;
     call: {
         deadline: {
             year: number;

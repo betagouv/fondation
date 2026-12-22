@@ -249,6 +249,16 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
         )}
       </ApplicationSection>
 
+      <ApplicationSection title={<FormattedMessage defaultMessage="Commentaire du magistrat" />}>
+        {data.comment ? (
+          <p className="fr-mb-0 leading-6 wrap-break-word whitespace-pre-line">{data.comment}</p>
+        ) : (
+          <NothingDeclared>
+            <FormattedMessage defaultMessage="Aucun commentaire" />
+          </NothingDeclared>
+        )}
+      </ApplicationSection>
+
       {data.attachment && (
         <ApplicationSection title={<FormattedMessage defaultMessage="Pièce jointe" />}>
           <ApplicationAttachmentButton

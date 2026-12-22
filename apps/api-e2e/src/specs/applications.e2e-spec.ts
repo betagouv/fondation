@@ -35,6 +35,7 @@ test.describe('Applications E2E', () => {
       applicationId,
       attachment: { id: attachmentId, name: 'CV.pdf' },
       callForApplications: { id: callId },
+      comment: 'Disponible dès le 1er septembre',
       contact: { email: 'emile.zola@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: zola.id },
       priorProfession: { endedOn: '2019-01-01', profession: 'Avocat', workplace: 'Barreau de Nice' },
@@ -51,6 +52,7 @@ test.describe('Applications E2E', () => {
       ...deposit,
       attachment: { id: attachmentId, name: 'Curriculum vitæ.pdf' },
       changedAt: '2026-12-05T18:42:00+01:00',
+      comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
     });
 
@@ -67,6 +69,7 @@ test.describe('Applications E2E', () => {
         publishedOn: { day: 6, month: 1, year: 2020 },
       },
       closedOn: null,
+      comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: { name: 'ZOLA Emile' },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -88,7 +91,7 @@ test.describe('Applications E2E', () => {
     });
   });
 
-  test('should show an application where the magistrat declared nothing, without spouse, prior profession nor attachment', async ({
+  test('should show an application where the magistrat declared nothing', async ({
     agent,
     expect,
     magistratId,
@@ -115,6 +118,7 @@ test.describe('Applications E2E', () => {
     });
     expect(data).toMatchObject({
       attachment: null,
+      comment: null,
       modifiedOn: null,
       priorProfession: null,
       relatedMagistrats: [],
