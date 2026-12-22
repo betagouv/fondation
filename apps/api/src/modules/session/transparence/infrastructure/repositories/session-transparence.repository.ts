@@ -594,6 +594,7 @@ export class SessionTransparenceRepository {
         name: message.data.name,
         transparenceGds: {
           update: {
+            dsjPresentationDate: message.data.dsjPresentationDate?.toDate() ?? null,
             dueDate: message.data.dueDate?.toDate() ?? null,
             observationsClosingDate: message.data.observationsClosingDate.toDate(),
             positionStartDate: message.data.positionStartDate?.toDate() ?? null,

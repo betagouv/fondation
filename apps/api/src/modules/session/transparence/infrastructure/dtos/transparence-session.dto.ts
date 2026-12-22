@@ -52,6 +52,7 @@ export class UpdateNominationSessionDto extends createZodDto(
     date: z.iso.date(),
     observationsClosingDate: z.iso.date(),
     dueDate: z.iso.date().nullable(),
+    dsjPresentationDate: z.iso.date().nullable(),
     positionStartDate: z.iso.date().nullable(),
   }),
 ) {}

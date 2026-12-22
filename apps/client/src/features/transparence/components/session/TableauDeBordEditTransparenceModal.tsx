@@ -51,6 +51,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         date: z.iso.date(invalidDate),
         observationsClosingDate: z.iso.date(invalidDate),
         dueDate: clearableDate,
+        dsjPresentationDate: clearableDate,
         positionStartDate: clearableDate,
       }),
     ),
@@ -61,6 +62,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         ? dateOnlyToIso(session.observationsClosingDate)
         : '',
       dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
+      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
       positionStartDate: session.positionStartDate ? dateOnlyToIso(session.positionStartDate) : null,
     },
   });
@@ -70,12 +72,14 @@ export function TableauDeBordEditTransparenceModal(props: {
     date: string;
     observationsClosingDate: string;
     dueDate: string | null;
+    dsjPresentationDate: string | null;
     positionStartDate: string | null;
   }) => {
     updateNominationSession(
       {
         data: {
           ...data,
+          dsjPresentationDate: data.dsjPresentationDate || null,
           dueDate: data.dueDate || null,
           positionStartDate: data.positionStartDate || null,
         },
@@ -210,6 +214,25 @@ export function TableauDeBordEditTransparenceModal(props: {
               }}
               state={errors.dueDate ? 'error' : 'default'}
               stateRelatedMessage={errors.dueDate?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="dsjPresentationDate"
+          render={({ field: { onChange, value, ...field } }) => (
+            <Input
+              className="w-full"
+              id="date-presentation-dsj"
+              label={<FormattedMessage defaultMessage="Date de présentation DSJ" />}
+              nativeInputProps={{
+                onChange,
+                type: 'date',
+                value: value ?? undefined,
+                ...field,
+              }}
+              state={errors.dsjPresentationDate ? 'error' : 'default'}
+              stateRelatedMessage={errors.dsjPresentationDate?.message}
             />
           )}
         />

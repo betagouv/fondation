@@ -28,6 +28,7 @@ vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), succes
 
 const SESSION: DetailedNominationSessionDto = {
   date: { year: 2028, month: 3, day: 12 },
+  dsjPresentationDate: null,
   dueDate: { year: 2028, month: 4, day: 1 },
   formation: 'SIEGE',
   id: 'session-1',
@@ -84,6 +85,35 @@ describe('TableauDeBordEditTransparenceModal', () => {
       expect.objectContaining({
         data: expect.objectContaining({ dueDate: null, positionStartDate: null }),
       }),
+      expect.any(Object),
+    );
+  });
+
+  it('should send the DSJ presentation date picked by the reader', async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await user.type(screen.getByLabelText('Date de présentation DSJ'), '2028-03-20');
+    await user.click(saveButton());
+
+    expect(mocks.updateNominationSession).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ dsjPresentationDate: '2028-03-20' }) }),
+      expect.any(Object),
+    );
+  });
+
+  it('should drop the DSJ presentation date once cleared', async () => {
+    const user = userEvent.setup();
+    renderModal({ ...SESSION, dsjPresentationDate: { year: 2028, month: 3, day: 20 } });
+
+    const input = screen.getByLabelText('Date de présentation DSJ');
+    expect(input).toHaveValue('2028-03-20');
+
+    await user.clear(input);
+    await user.click(saveButton());
+
+    expect(mocks.updateNominationSession).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ dsjPresentationDate: null }) }),
       expect.any(Object),
     );
   });

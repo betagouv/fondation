@@ -24,6 +24,7 @@ async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: st
   await agent.sessions.updateNominationSession({
     body: {
       date,
+      dsjPresentationDate: details.dsjPresentationDate && isoDate(details.dsjPresentationDate),
       dueDate: details.dueDate && isoDate(details.dueDate),
       name: details.name,
       observationsClosingDate: isoDate(details.observationsClosingDate),
@@ -850,6 +851,7 @@ test.describe('Official report', () => {
     await agent.sessions.updateNominationSession({
       body: {
         date: '2027-04-17',
+        dsjPresentationDate: details!.dsjPresentationDate && isoDate(details!.dsjPresentationDate),
         dueDate: details!.dueDate && isoDate(details!.dueDate),
         name: details!.name,
         observationsClosingDate: isoDate(details!.observationsClosingDate),

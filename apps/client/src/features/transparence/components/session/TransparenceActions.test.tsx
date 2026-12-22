@@ -30,6 +30,7 @@ function CurrentPath() {
 
 const NEW_SESSION: DetailedNominationSessionDto = {
   date: { year: 2028, month: 3, day: 12 },
+  dsjPresentationDate: null,
   dueDate: null,
   formation: 'SIEGE',
   id: 'session-1',
