@@ -44,15 +44,17 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
       <FormattedMessage defaultMessage="Date limite" key="label" />,
       <span className="flex items-center gap-2" key="value">
         {call.deadline ? formatDateOnly(call.deadline) : unset}
-        <Badge
-          as="span"
-          className="h-6 whitespace-nowrap"
-          noIcon
-          severity={period.id === 'ONGOING' ? 'info' : undefined}
-          small
-        >
-          {period.label}
-        </Badge>
+        {call.deadline && (
+          <Badge
+            as="span"
+            className="h-6 whitespace-nowrap"
+            noIcon
+            severity={period.id === 'ONGOING' ? 'info' : undefined}
+            small
+          >
+            {period.label}
+          </Badge>
+        )}
       </span>,
     ],
     [<FormattedMessage defaultMessage="Créé le" key="label" />, formatDateOnly(call.createdOn)],
