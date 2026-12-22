@@ -634,6 +634,26 @@ describe('CallForApplicationsDetailsPage', () => {
     expect((await screen.findByText('Dernière mise à jour')).nextElementSibling).toHaveTextContent('Aucune');
   });
 
+  it('shows no period for a call without deadline', async () => {
+    found({ ...FOUND, period: { id: 'ONGOING', label: 'En cours' } });
+    renderPage();
+
+    expect((await screen.findByText('Date limite')).nextElementSibling).toHaveTextContent(/^Non renseignée$/);
+  });
+
+  it('shows the period of a call beside its deadline', async () => {
+    found({
+      ...FOUND,
+      call: { ...FOUND.call, deadline: { day: 15, month: 1, year: 2027 } },
+      period: { id: 'ONGOING', label: 'En cours' },
+    });
+    renderPage();
+
+    const deadline = (await screen.findByText('Date limite')).nextElementSibling;
+    expect(deadline).toHaveTextContent('15/01/2027');
+    expect(deadline).toHaveTextContent('En cours');
+  });
+
   it('says a call that cannot list applications has none without asking for its posts', async () => {
     found();
     const listPosts = vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts');

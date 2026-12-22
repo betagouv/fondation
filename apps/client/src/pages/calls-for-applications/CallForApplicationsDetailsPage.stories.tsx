@@ -717,6 +717,7 @@ type StoryArgs = {
   changeNeedsConfirmation: boolean;
   comment: boolean;
   courtsCount: 3 | 50;
+  deadline: boolean;
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
   documentGenerated: boolean;
   found: boolean;
@@ -756,6 +757,7 @@ const meta = {
     changeNeedsConfirmation: false,
     comment: true,
     courtsCount: 3,
+    deadline: true,
     document: 'TO_GENERATE',
     documentGenerated: true,
     found: true,
@@ -814,6 +816,10 @@ const meta = {
       description:
         "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
       options: [3, 50],
+    },
+    deadline: {
+      control: 'boolean',
+      description: "L'appel a une date limite. Sinon sa période ne s'affiche pas.",
     },
     document: {
       control: 'inline-radio',
@@ -893,7 +899,7 @@ const meta = {
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
                 createdOn: { day: 20, month: 11, year: 2026 },
-                deadline: { day: 15, month: 1, year: 2027 },
+                deadline: args.deadline ? { day: 15, month: 1, year: 2027 } : null,
                 deletionRefusal: !args.canDelete
                   ? 'Cet appel a déjà reçu des candidatures. Il ne peut plus être supprimé'
                   : !args.canChange
