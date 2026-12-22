@@ -121,6 +121,7 @@ function columnsOf(application: ReceivedApplication) {
     attachmentId: attachment?.id ?? null,
     attachmentName: attachment?.name ?? null,
     changedAt: application.changedAt,
+    comment: application.comment,
     contactEmail: application.contact.email,
     contactPhone: application.contact.phone,
     magistratStatus: application.magistratStatus,

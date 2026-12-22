@@ -58,6 +58,7 @@ const DEPOSIT: SentApplication = {
   attachment: null,
   callId: 'call-1',
   changedAt: new Date('2026-12-05T18:42:00+01:00'),
+  comment: null,
   contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
   id: 'application-1',
   magistratId: 'magistrat-1',

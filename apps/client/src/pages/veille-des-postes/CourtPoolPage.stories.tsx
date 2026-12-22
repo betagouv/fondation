@@ -198,6 +198,7 @@ const meta = {
           attachment: { name: 'Curriculum vitae.pdf' },
           call: application.call,
           closedOn: null,
+          comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },
           magistrat: { name: application.magistrat.name },
           magistratStatus: application.magistratStatus,

@@ -16,6 +16,7 @@ const DEPOSIT = {
   relatedMagistrats: [],
   priorProfession: null,
   attachment: null,
+  comment: null,
 };
 
 describe('SendApplicationDto', () => {
@@ -33,4 +34,32 @@ describe('SendApplicationDto', () => {
       expect(SendApplicationDto.schema.safeParse(body).error).toBeUndefined();
     },
   );
+
+  it('should refuse a text with a NUL byte', () => {
+    const body = { ...DEPOSIT, contact: { ...DEPOSIT.contact, phone: '06 12\u0000 34' } };
+
+    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+  });
+
+  it.each([null, '  '])('should take the comment %j as none', (comment) => {
+    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, comment }).comment).toBeNull();
+  });
+
+  it('should refuse an application without its comment', () => {
+    const { comment: _, ...body } = DEPOSIT;
+
+    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+  });
+
+  it('should take a comment of 2000 characters once trimmed', () => {
+    const body = { ...DEPOSIT, comment: ` ${'a'.repeat(2_000)} ` };
+
+    expect(SendApplicationDto.schema.parse(body).comment).toBe('a'.repeat(2_000));
+  });
+
+  it('should refuse a comment of 2001 characters', () => {
+    const body = { ...DEPOSIT, comment: 'a'.repeat(2_001) };
+
+    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+  });
 });

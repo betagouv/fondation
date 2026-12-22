@@ -27,6 +27,7 @@ export type SentApplication = {
   attachment: CitedAttachment | null;
   callId: string;
   changedAt: Date;
+  comment: string | null;
   contact: { email: string; phone: string };
   id: string;
   magistratId: string;

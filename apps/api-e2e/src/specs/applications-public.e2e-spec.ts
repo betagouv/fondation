@@ -210,6 +210,7 @@ test.describe('public applications routes', () => {
         ],
         priorProfession: { profession: 'Avocat', workplace: 'Paris', endedOn: '2012-08-31' },
         attachment: null,
+        comment: null,
       },
       client: site.http,
       path: { applicationId },
@@ -286,6 +287,7 @@ test.describe('public applications routes', () => {
         relatedMagistrats: [],
         priorProfession: null,
         attachment: null,
+        comment: null,
       },
       client: site.http,
       path: { applicationId },
@@ -331,6 +333,7 @@ test.describe('public applications routes', () => {
         relatedMagistrats: [],
         priorProfession: null,
         attachment: null,
+        comment: null,
       },
       client: site.http,
       path: { applicationId },
@@ -385,6 +388,7 @@ test.describe('public applications routes', () => {
       ],
       priorProfession: null,
       attachment: null,
+      comment: null,
     };
 
     await send(deposit);
@@ -443,6 +447,7 @@ test.describe('public applications routes', () => {
       relatedMagistrats: [],
       priorProfession: null,
       attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+      comment: null,
     };
 
     await sendAttachment({
@@ -510,6 +515,7 @@ test.describe('public applications routes', () => {
         relatedMagistrats: [],
         priorProfession: null,
         attachment: { id: crypto.randomUUID(), name: 'Curriculum vitae.pdf' },
+        comment: null,
       },
       client: site.http,
       path: { applicationId },
@@ -553,6 +559,7 @@ test.describe('public applications routes', () => {
       relatedMagistrats: [],
       priorProfession: null,
       attachment: null,
+      comment: null,
     };
     const withdrawnAt = new Date();
 
@@ -596,6 +603,7 @@ test.describe('public applications routes', () => {
       relatedMagistrats: [],
       priorProfession: null,
       attachment: null,
+      comment: null,
     };
 
     await send(deposit);
@@ -640,6 +648,7 @@ test.describe('public applications routes', () => {
       relatedMagistrats: [],
       priorProfession: null,
       attachment: null,
+      comment: null,
     };
 
     await send(deposit);
@@ -681,6 +690,7 @@ test.describe('public applications routes', () => {
       relatedMagistrats: [],
       priorProfession: null,
       attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+      comment: null,
     };
 
     await sendAttachment({
@@ -746,6 +756,7 @@ test.describe('purge of the unused files', () => {
         relatedMagistrats: [],
         priorProfession: null,
         attachment: { id: cited, name: 'Curriculum vitae.pdf' },
+        comment: null,
       },
       client: site.http,
       path: { applicationId: crypto.randomUUID() },

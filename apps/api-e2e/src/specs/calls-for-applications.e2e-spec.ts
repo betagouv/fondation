@@ -528,6 +528,7 @@ test.describe('Calls for applications E2E', () => {
         relatedMagistrats: [],
         priorProfession: null,
         attachment: null,
+        comment: null,
       },
       client: site.http,
       path: { applicationId: crypto.randomUUID() },
