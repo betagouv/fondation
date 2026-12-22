@@ -13,21 +13,17 @@ export function matchesSearch(label: string, search: string): boolean {
 }
 
 export function capitalize(input: string): string {
-  const normalized = unaccent(input);
   let output = '';
   let shouldCapitalize = true;
 
-  for (let i = 0; i < normalized.length; i++) {
-    const char = input[i];
-    if (!char) continue;
-
+  for (const char of input) {
     if (shouldCapitalize) {
       output += char.toUpperCase();
       shouldCapitalize = false;
       continue;
     }
 
-    if (/\W/.test(normalized[i])) shouldCapitalize = true;
+    if (/[^\p{L}\p{M}\p{N}_]/u.test(char)) shouldCapitalize = true;
 
     output += char;
   }

@@ -1,22 +1,15 @@
-import { unaccent } from './unaccent';
-
 export function capitalize(input: string): string {
-  const normalized = unaccent(input);
   let output = '';
   let shouldCapitalize = true;
 
-  for (let i = 0; i < normalized.length; i++) {
-    const char = input[i];
-    if (!char) continue;
-
+  for (const char of input) {
     if (shouldCapitalize) {
       output += char.toUpperCase();
       shouldCapitalize = false;
       continue;
     }
 
-    const c = normalized[i];
-    if (c && /\W/.test(c)) shouldCapitalize = true;
+    if (/[^\p{L}\p{M}\p{N}_]/u.test(char)) shouldCapitalize = true;
 
     output += char;
   }

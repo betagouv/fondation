@@ -6,6 +6,7 @@ describe('initials', () => {
     ${'Michel'}       | ${'Foucault'} | ${'MF'}
     ${'Jean-Jacques'} | ${'Rousseau'} | ${'JJR'}
     ${'Françoise'}    | ${'Héritier'} | ${'FH'}
+    ${'Lætitia'}      | ${'Casta'}    | ${'LC'}
   `('initials($firstName $lastName) -> $initials', ({ firstName, lastName, expected }) => {
     expect(initials({ firstName, lastName })).toBe(expected);
   });
