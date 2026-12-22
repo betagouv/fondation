@@ -24,4 +24,12 @@ describe('UpdateNominationSessionDto', () => {
       expect(isAccepted({ ...UPDATE, [field]: '0027-01-15' })).toBe(false);
     },
   );
+
+  it.each(['2000-01-01', '2100-12-31'])('should accept %s, at the edge of the range', (date) => {
+    expect(isAccepted({ ...UPDATE, dsjPresentationDate: date })).toBe(true);
+  });
+
+  it.each(['1999-12-31', '2101-01-01'])('should refuse %s, just out of the range', (date) => {
+    expect(isAccepted({ ...UPDATE, dsjPresentationDate: date })).toBe(false);
+  });
 });

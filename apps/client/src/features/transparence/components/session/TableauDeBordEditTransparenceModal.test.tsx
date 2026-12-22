@@ -120,18 +120,19 @@ describe('TableauDeBordEditTransparenceModal', () => {
   });
 
   it.each([
-    /^Date de la transparence/,
-    /^Clôture du délai d'observation/,
-    "Date d'échéance",
-    'Date de présentation DSJ',
-    'Date de prise de poste',
-  ])('should say under « %s » that its year was typed on two digits', async (label) => {
+    { date: '0027-01-15', label: /^Date de la transparence/ },
+    { date: '0027-01-15', label: /^Clôture du délai d'observation/ },
+    { date: '0027-01-15', label: "Date d'échéance" },
+    { date: '0027-01-15', label: 'Date de présentation DSJ' },
+    { date: '2101-01-01', label: 'Date de présentation DSJ' },
+    { date: '0027-01-15', label: 'Date de prise de poste' },
+  ])('should refuse $date in « $label » and say which dates it takes', async ({ date, label }) => {
     const user = userEvent.setup();
     renderModal();
 
     const input = screen.getByLabelText(label);
     await user.clear(input);
-    await user.type(input, '0027-01-15');
+    await user.type(input, date);
     await user.click(saveButton());
 
     expect(input).toHaveAccessibleDescription('Renseignez une date entre le 01/01/2000 et le 31/12/2100');
