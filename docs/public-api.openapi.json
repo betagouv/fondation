@@ -758,7 +758,7 @@
           },
           "target": {
             "type": "object",
-            "properties": { "id": { "type": "string" } },
+            "properties": { "id": { "type": "string", "maxLength": 100, "pattern": "^[^\\0]*$" } },
             "required": ["id"],
             "description": "The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`"
           },
@@ -871,7 +871,7 @@
             "description": "The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it"
           },
           "comment": {
-            "description": "What the magistrat typed in the \"Commentaire\" field of the form. 2000 characters at most once trimmed. `null` or empty when there is none. Each version replaces the previous one like every other field",
+            "description": "What the magistrat typed in the \"Commentaire\" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one",
             "anyOf": [{ "type": "string", "maxLength": 2000, "pattern": "^[^\\0]*$" }, { "type": "null" }]
           }
         },
@@ -887,8 +887,7 @@
           "spouse",
           "relatedMagistrats",
           "priorProfession",
-          "attachment",
-          "comment"
+          "attachment"
         ]
       },
       "SendApplicationRefusedDto": {

@@ -145,7 +145,6 @@ export const test = base
           relatedMagistrats: [],
           priorProfession: null,
           attachment: null,
-          comment: null,
           ...sent,
         },
         client: site.http,

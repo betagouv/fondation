@@ -8,17 +8,18 @@ import { APPLICATION_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/app
 import { APPLICATION_STATES } from '../domain/listed-application';
 
 /**
- * Trimmed and bounded. The site already checked the format of what the magistrat typed. Only the NUL byte is refused
- * because Postgres cannot store it
+ * Trimmed and bounded. The site already checked the format of what the magistrat typed. A line break counts as one
+ * character as in a textarea of the site. Only the NUL byte is refused because Postgres cannot store it
  */
 const text = (max: number) =>
   z
     .string()
+    .overwrite((value) => value.replaceAll('\r\n', '\n'))
     .trim()
     .max(max)
     .regex(/^[^\0]*$/);
 const TEXT_MAX_LENGTH = 200;
-const COMMENT_MAX_LENGTH = 2_000;
+const APPLICATION_COMMENT_MAX_LENGTH = 2_000;
 // Any UUID, whatever its version, as ParseUUIDPipe takes one on the routes of the public API: z.uuid() would refuse
 // in a body an identifier a route took, as the `attachmentId` of a file
 const identifier = () => z.guid();
@@ -34,7 +35,7 @@ export class SendApplicationDto extends createZodDto(
     magistrat: z.object({ id: identifier() }).meta({
       description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
     }),
-    target: z.object({ id: z.string() }).meta({
+    target: z.object({ id: text(100) }).meta({
       description:
         'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
         'that court, or of one of its `target.positions`',
@@ -108,14 +109,14 @@ export class SendApplicationDto extends createZodDto(
           'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
           '_Magistrat_: the site is trusted with it',
       }),
-    comment: text(COMMENT_MAX_LENGTH)
-      .nullable()
+    comment: text(APPLICATION_COMMENT_MAX_LENGTH)
+      .nullish()
       .transform((comment) => comment || null)
       .meta({
         description:
-          `What the magistrat typed in the "Commentaire" field of the form. ${COMMENT_MAX_LENGTH} characters at most ` +
-          'once trimmed. `null` or empty when there is none. Each version replaces the previous one like every other ' +
-          'field',
+          `What the magistrat typed in the "Commentaire" field of the form. ${APPLICATION_COMMENT_MAX_LENGTH} ` +
+          'characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the ' +
+          'previous one',
       }),
   }),
 ) {}

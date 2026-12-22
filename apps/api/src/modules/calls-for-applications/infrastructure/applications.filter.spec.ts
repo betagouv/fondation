@@ -34,7 +34,6 @@ const SENT = {
   relatedMagistrats: [],
   priorProfession: null,
   attachment: null,
-  comment: null,
 };
 
 const receiveAttachment = vi.fn();

@@ -16,7 +16,6 @@ const DEPOSIT = {
   relatedMagistrats: [],
   priorProfession: null,
   attachment: null,
-  comment: null,
 };
 
 describe('SendApplicationDto', () => {
@@ -35,20 +34,27 @@ describe('SendApplicationDto', () => {
     },
   );
 
-  it('should refuse a text with a NUL byte', () => {
-    const body = { ...DEPOSIT, contact: { ...DEPOSIT.contact, phone: '06 12\u0000 34' } };
-
-    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+  it.each([
+    ['a contact', { contact: { ...DEPOSIT.contact, phone: '06 12\u0000 34' } }],
+    ['a target', { target: { id: 'TJ  LY\u0000ON' } }],
+  ])('should refuse %s with a NUL byte', (_, field) => {
+    expect(SendApplicationDto.schema.safeParse({ ...DEPOSIT, ...field }).success).toBe(false);
   });
 
-  it.each([null, '  '])('should take the comment %j as none', (comment) => {
-    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, comment }).comment).toBeNull();
+  it.each([
+    ['left out', {}],
+    ['null', { comment: null }],
+    ['blank', { comment: '  ' }],
+  ])('should take a comment %s as none', (_, comment) => {
+    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, ...comment }).comment).toBeNull();
   });
 
-  it('should refuse an application without its comment', () => {
-    const { comment: _, ...body } = DEPOSIT;
+  it('should count a line break sent as CRLF as one character', () => {
+    const comment = `${'a'.repeat(1_985)}${'\r\n'.repeat(10)}a`;
 
-    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, comment }).comment).toBe(
+      `${'a'.repeat(1_985)}${'\n'.repeat(10)}a`,
+    );
   });
 
   it('should take a comment of 2000 characters once trimmed', () => {

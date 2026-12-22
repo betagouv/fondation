@@ -99,7 +99,9 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
     expect(
-      section('Commentaire').getByText('Disponible dès le 1er septembre. Mobilité géographique possible.'),
+      section('Commentaire du magistrat').getByText(
+        'Disponible dès le 1er septembre. Mobilité géographique possible.',
+      ),
     ).toBeInTheDocument();
     // a single call lists its own applications
     expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
@@ -117,7 +119,7 @@ describe('ApplicationSidePanel', () => {
     expect(
       section('Profession antérieure').getByText('Aucune profession antérieure déclarée'),
     ).toBeInTheDocument();
-    expect(section('Commentaire').getByText('Aucun commentaire')).toBeInTheDocument();
+    expect(section('Commentaire du magistrat').getByText('Aucun commentaire')).toBeInTheDocument();
   });
 
   it('gives the day of the last change and of the withdrawal of an application', async () => {
