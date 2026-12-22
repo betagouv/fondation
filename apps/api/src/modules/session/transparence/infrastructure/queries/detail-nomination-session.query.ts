@@ -93,8 +93,7 @@ export class DetailNominationSessionQuery {
       dueDate: DateOnly.fromOptionalUtcDate(session.transparenceGds?.dueDate)?.toJson() ?? null,
       dsjPresentationDate:
         DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
-      positionStartDate:
-        DateOnly.fromOptionalUtcDate(session.transparenceGds?.positionStartDate)?.toJson() ?? null,
+      positionStartDate: DateOnly.fromOptionalUtcDate(secretariatDates?.positionStartDate)?.toJson() ?? null,
       typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(session.typeDeSaisine),
       isValidated: session.validatedAt !== null,
       isDeletable,

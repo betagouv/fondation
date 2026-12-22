@@ -216,6 +216,8 @@ Cette connexion ne vaut que pour l'onglet ouvert pour elle et ceux ouverts depui
 
 Le Secrétariat général n'a pas de sessions en cours à lui : la liste lui revient vide.
 
+Un Membre lit le détail d'une session sans la date de présentation DSJ ni la date de prise de poste.
+
 ### Dossiers
 
 | Action                                            | Endpoint                                                                                                 | Membre                                                       | Secrétariat général | Administrateur | Journal                                        |

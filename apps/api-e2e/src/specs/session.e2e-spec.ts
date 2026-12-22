@@ -643,11 +643,16 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
 
+      const { data: managed } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
+      expect(managed.positionStartDate).toEqual({ day: 1, month: 9, year: 2027 });
+
       const member = await logIn('MEMBRE_COMMUN');
       const { data: read } = await member.sessions.detailsNominationSession({ path, throwOnError: true });
 
       expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
       expect(read.dsjPresentationDate).toBeNull();
+      expect(read.positionStartDate).toBeNull();
     });
 
     test('should list the nomination files it is asked for', async ({ agent, sessions, expect }) => {
