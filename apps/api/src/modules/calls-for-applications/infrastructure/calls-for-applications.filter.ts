@@ -24,6 +24,7 @@ import {
   ProfiledPostRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
+  PublicationRefused,
   PublishedCallLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
@@ -41,7 +42,7 @@ import {
   AttachmentNotPdf,
   callForApplicationsAttachmentTypeOf,
   PublishedSignedDocumentKept,
-  SignatureTooEarly,
+  SignatureUnavailable,
   SignedDocumentChanged,
   SignedDocumentRefused,
 } from '../domain/call-for-applications-attachments';
@@ -162,7 +163,7 @@ export class CallsForApplicationsFilter implements NestInterceptor {
               validationError:
                 "Retirez la version signée avant de modifier une information qu'elle reprend, comme la date limite",
             });
-          if (err instanceof SignatureTooEarly)
+          if (err instanceof SignatureUnavailable)
             return new ConflictException({ validationError: err.refusal });
           if (err instanceof SignedDocumentRefused)
             return new ConflictException({
@@ -193,6 +194,8 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new ConflictException({
               validationError: `Ajoutez la version signée avant de publier l'appel`,
             });
+          if (err instanceof PublicationRefused)
+            return new ConflictException({ validationError: err.refusal });
           if (err instanceof PublicationDatesChanged)
             return new ConflictException({
               validationError:

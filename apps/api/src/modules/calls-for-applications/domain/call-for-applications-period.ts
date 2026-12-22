@@ -28,6 +28,14 @@ export function periodOf(call: Pick<DatedCall, 'deadline'>, today: DateOnly): Ca
   return call.deadline && call.deadline.toDate() < today.toDate() ? 'PAST' : 'ONGOING';
 }
 
+/** an unpublished call past its deadline would open to applications it can no longer receive */
+export function expiredBeforePublication(
+  call: Pick<DatedCall, 'deadline'> & { status: CallForApplicationsStatus },
+  today: DateOnly,
+): boolean {
+  return call.status === 'UNPUBLISHED' && periodOf(call, today) === 'PAST';
+}
+
 /**
  * from the earliest of its creation and publication to the latest of its publication and deadline. Without deadline it
  * runs until today since it is still open

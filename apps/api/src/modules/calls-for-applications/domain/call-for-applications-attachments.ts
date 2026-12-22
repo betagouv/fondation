@@ -1,11 +1,15 @@
+import type { DateOnly } from '../../../utils/date-only';
+
 import {
   type CallForApplicationsField,
   type CallForApplicationsStatus,
   canChange,
   type DocumentMetadata,
   documentMetadataMissing,
+  PUBLICATION_DEADLINE_PASSED,
   PublishedCallLocked,
 } from './call-for-applications';
+import { expiredBeforePublication } from './call-for-applications-period';
 
 export const CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES = ['SIGNED_DOCUMENT', 'TEMPLATE_ANNEX', 'OTHER'] as const;
 export type CallForApplicationsAttachmentType = (typeof CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES)[number];
@@ -48,16 +52,27 @@ export function signsDocument(type: CallForApplicationsAttachmentType): boolean 
 
 const SIGNATURE_REFUSALS = {
   DATES: "Renseignez la date de publication et la date limite avant d'ajouter la version signée",
+  PAST_DEADLINE:
+    "La date limite est dépassée. Changez-la avant d'ajouter la version signée et de publier l'appel",
   PRECISION: "Renseignez la précision de chaque poste profilé avant d'ajouter la version signée",
+  // the deadline stays locked while a signed version prints it
+  REPLACEMENT_PAST_DEADLINE: PUBLICATION_DEADLINE_PASSED,
 } as const;
 
-/** the version signed by the president prints the dates and the precisions of its call as a generated document does */
+/**
+ * the version signed by the president prints the dates and the precisions of its call as a generated document does. An
+ * unpublished call past its deadline can no longer generate its document: it cannot be signed either
+ */
 export function additionRefusalOf(
-  call: DocumentMetadata,
+  call: DocumentMetadata & { signed: boolean; status: CallForApplicationsStatus },
   type: CallForApplicationsAttachmentType,
+  today: DateOnly,
 ): string | null {
-  const missing = signsDocument(type) ? documentMetadataMissing(call) : null;
-  return missing && SIGNATURE_REFUSALS[missing];
+  if (!signsDocument(type)) return null;
+  const missing = documentMetadataMissing(call);
+  if (missing) return SIGNATURE_REFUSALS[missing];
+  if (!expiredBeforePublication(call, today)) return null;
+  return call.signed ? SIGNATURE_REFUSALS.REPLACEMENT_PAST_DEADLINE : SIGNATURE_REFUSALS.PAST_DEADLINE;
 }
 
 /** the signed document has its own line in the history: the status of the document depends on it */
@@ -67,7 +82,7 @@ export function journaledFieldOf(type: CallForApplicationsAttachmentType): CallF
 
 export class AttachmentNotFound extends Error {}
 export class SignedDocumentRefused extends Error {}
-export class SignatureTooEarly extends Error {
+export class SignatureUnavailable extends Error {
   constructor(readonly refusal: string) {
     super();
   }
@@ -135,6 +150,7 @@ export class CallForApplicationsAttachments {
     private readonly metadata: DocumentMetadata,
     private readonly status: CallForApplicationsStatus,
     private readonly attachments: readonly Attachment[],
+    private readonly today: DateOnly,
   ) {}
 
   get messages(): readonly CallForApplicationsAttachmentsEvent[] {
@@ -146,8 +162,15 @@ export class CallForApplicationsAttachments {
     callId: string;
     metadata: DocumentMetadata;
     status: CallForApplicationsStatus;
+    today: DateOnly;
   }): CallForApplicationsAttachments {
-    return new CallForApplicationsAttachments(props.callId, props.metadata, props.status, props.attachments);
+    return new CallForApplicationsAttachments(
+      props.callId,
+      props.metadata,
+      props.status,
+      props.attachments,
+      props.today,
+    );
   }
 
   add(command: {
@@ -157,14 +180,18 @@ export class CallForApplicationsAttachments {
     type: CallForApplicationsAttachmentType;
   }): void {
     if (!canChange({ status: this.status }, command.actor)) throw new PublishedCallLocked();
-    const refusal = additionRefusalOf(this.metadata, command.type);
-    if (refusal) throw new SignatureTooEarly(refusal);
+    const signed = this.attachments.find(({ type }) => signsDocument(type));
+    const refusal = additionRefusalOf(
+      { ...this.metadata, signed: !!signed, status: this.status },
+      command.type,
+      this.today,
+    );
+    if (refusal) throw new SignatureUnavailable(refusal);
     if (!takesSeveralFiles(command.type) && command.files.length !== 1) throw new SignedDocumentRefused();
     if (takesOnlyPdf(command.type) && command.files.some(({ mimeType }) => mimeType !== 'application/pdf'))
       throw new AttachmentNotPdf(command.type);
 
     const [file] = command.files;
-    const signed = this.attachments.find(({ type }) => signsDocument(type));
     // another signed version attached meanwhile would be replaced without the user knowing it
     if (signsDocument(command.type) && (signed?.fileId ?? null) !== command.replacedFileId)
       throw new SignedDocumentChanged();

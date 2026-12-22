@@ -65,6 +65,7 @@ test.describe('Calls for applications E2E', () => {
       ],
       id: created.id,
       lastUpdate: null,
+      publicationRefusal: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
       guidelinesAdaptationCheckRequired: false,
@@ -2715,6 +2716,85 @@ test.describe('Calls for applications E2E', () => {
     });
     expect(refused.response?.status).toBe(409);
     expect(refused.error).toMatchObject({ validationError: refusal });
+  });
+
+  test('should refuse the version signed by the president of an unpublished call past its deadline and tell why', async ({
+    agent,
+    expect,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2001-02-10', publishedOn: '2001-01-10', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    const refusal = "La date limite est dépassée. Changez-la avant d'ajouter la version signée et de publier l'appel";
+
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    expect(attachments.types.find(({ type }) => type.id === 'SIGNED_DOCUMENT')).toMatchObject({
+      additionRefusal: refusal,
+    });
+
+    const refused = await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+    });
+    expect(refused.response?.status).toBe(409);
+    expect(refused.error).toMatchObject({ validationError: refusal });
+  });
+
+  test('should tell to remove the signed version of a call whose deadline passed since rather than publish or replace it', async ({
+    agent,
+    expect,
+    sql,
+  }) => {
+    const { data: created } = await agent.callsForApplications.createCallForApplications({
+      body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
+      throwOnError: true,
+    });
+    const path = { callId: created.id };
+    await agent.callsForApplications.addCallForApplicationsAttachments({
+      body: {
+        files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
+        form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    // the API refuses a signature past the deadline: only time brings a signed call there
+    await sql`
+      update nominations_context.call_for_applications
+      set deadline = '2001-02-10', published_on = '2001-01-10'
+      where id = ${created.id}
+    `;
+
+    const refusal =
+      "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel";
+
+    const { data: found } = await agent.callsForApplications.findCallForApplications({ path, throwOnError: true });
+    expect(found.call).toMatchObject({
+      canPublish: false,
+      document: { status: { id: 'SIGNED' } },
+      publicationRefusal: refusal,
+    });
+    const refused = await agent.callsForApplications.publishCallForApplications({
+      body: { deadline: '2001-02-10', publishedOn: '2001-01-10' },
+      path,
+    });
+    expect(refused.response?.status).toBe(409);
+    expect(refused.error).toMatchObject({ validationError: refusal });
+    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+      path,
+      throwOnError: true,
+    });
+    expect(attachments.types.find(({ type }) => type.id === 'SIGNED_DOCUMENT')).toMatchObject({
+      additionRefusal: refusal,
+    });
   });
 
   test('should keep online the outdated signed version of a call published without a generated document until it is replaced', async ({

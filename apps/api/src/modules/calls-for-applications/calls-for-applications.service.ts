@@ -209,7 +209,10 @@ export class CallsForApplicationsService {
     actor: { isAdmin: boolean };
     callId: string;
   }): Promise<ListedCallForApplicationsAttachmentsDto> {
-    return this.listCallForApplicationsAttachmentsQuery.handle(query);
+    return this.listCallForApplicationsAttachmentsQuery.handle({
+      ...query,
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
   }
 
   openCallForApplicationsAttachment(query: {
@@ -494,7 +497,7 @@ export class CallsForApplicationsService {
     publishedOn: DateOnly;
   }): Promise<void> {
     const call = await this.calls.find(command);
-    call.publish(command);
+    call.publish({ ...command, today: DateOnly.fromInstantInParis(this.clock.now()) });
     await this.calls.persist(call);
   }
 
