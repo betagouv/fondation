@@ -4,6 +4,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
+import { currentPositionIdOf } from '../../../shared/current-position';
 import { type HolderProposal, proposalStageOf } from '../../domain/position-alert';
 
 @Injectable()
@@ -32,7 +33,7 @@ export class HolderProposalsFinder {
       where: { id: { in: holderIds } },
     });
     const currentPositionIds = new Map(
-      holders.map(({ currentPositionId, id }) => [id, Number.parseInt(currentPositionId ?? '', 10)]),
+      holders.map(({ currentPositionId, id }) => [id, currentPositionIdOf(currentPositionId)]),
     );
 
     const earliest = new Map<string, HolderProposal>();

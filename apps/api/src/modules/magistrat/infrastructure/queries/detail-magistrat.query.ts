@@ -7,6 +7,7 @@ import { PrismaMagistratStatusEnum } from '../../../../generated/prisma/enums';
 import { buildMagistratLolfiUrl } from '../../../../utils/build-magistrat-lolfi-url';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
+import { currentPositionIdOf } from '../../../shared/current-position';
 import { GradeEnum } from '../../../shared/grade.enum';
 import { isGrade } from '../../../shared/mappers/grade.mapper';
 import { magistratTitledFullName } from '../../domain/magistrat-name';
@@ -69,7 +70,7 @@ export class DetailMagistratQuery {
   }
 
   private async currentPosition(currentPositionId: string | null) {
-    const positionId = Number.parseInt(currentPositionId ?? '', 10);
+    const positionId = currentPositionIdOf(currentPositionId);
     if (!Number.isFinite(positionId)) return null;
 
     const position = await this.db.tx.position.findUnique({
