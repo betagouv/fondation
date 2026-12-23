@@ -69,10 +69,9 @@ function PositionVacancySidePanelStory(props: {
 }
 
 const ROWS = [
-  { ...EDITED, attachmentCount: 1 },
+  EDITED,
   {
     ...VACANT,
-    attachmentCount: 0,
     commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
     court: { id: 'CA  REIMS' },
   },
@@ -96,7 +95,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Voir le justificatif" ou "Lire le commentaire" et ne peut rien y modifier.',
+          "Le panneau ouvert par le stylo de la colonne \"Alerte / statut\". Le motif, la date et les justificatifs s'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu'elle tourne. Le statut affiché reste celui de la ligne puisque c'est l'API qui le calcule. Une juridiction vacante s'ouvre par \"Commenter le poste\" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par \"Lire le commentaire\". Il y lit le motif et la date d'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.",
       },
     },
     layout: 'fullscreen',
@@ -111,7 +110,7 @@ export const Playground: StoryObj<typeof meta> = {};
 
 export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ args, msw }) => {
-    if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { withAuthorship: false }));
+    if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { asSecretariat: false }));
   },
   parameters: {
     router: { initialEntries: ['/transparences/pouvoir-de-proposition-du-csm/veille-des-postes'] },

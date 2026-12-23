@@ -67,11 +67,13 @@ export class VeilleDesPostesController {
   listCourtOfAppealFirstPresidents(
     @Query() query: ListCourtOfAppealFirstPresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+    @AuthedUser() reader: VeilleReader,
   ): Promise<ListedCourtOfAppealFirstPresidentsDto> {
     return this.veilleDesPostes.listCourtOfAppealFirstPresidents({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
+      reader,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
       statuses: query.statuses ?? [],
@@ -86,12 +88,14 @@ export class VeilleDesPostesController {
   listCourtOfCassationHolders(
     @Query() query: ListCourtOfCassationHoldersDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+    @AuthedUser() reader: VeilleReader,
   ): Promise<ListedCourtOfCassationHoldersDto> {
     return this.veilleDesPostes.listCourtOfCassationHolders({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
       positions: query.positions ?? [],
+      reader,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
       statuses: query.statuses ?? [],
@@ -106,11 +110,13 @@ export class VeilleDesPostesController {
   listJudicialCourtPresidents(
     @Query() query: ListJudicialCourtPresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+    @AuthedUser() reader: VeilleReader,
   ): Promise<ListedJudicialCourtPresidentsDto> {
     return this.veilleDesPostes.listJudicialCourtPresidents({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
+      reader,
       ressorts: query.ressorts ?? [],
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
@@ -219,7 +225,7 @@ export class VeilleDesPostesController {
 
   /** @warning this is a mutation: it signs a URL */
   @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole(...CSM_READER_ROLES)
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedPositionVacancyAttachmentDto })
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,

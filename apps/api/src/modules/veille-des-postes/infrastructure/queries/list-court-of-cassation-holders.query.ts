@@ -30,6 +30,7 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourtOfCassationHoldersDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
@@ -57,10 +58,12 @@ export class ListCourtOfCassationHoldersQuery {
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
     positions: readonly CourtOfCassationPosition[];
+    reader: VeilleReader;
     search: string | undefined;
     sorting: Sortable<ListCourtOfCassationHoldersDto>;
     statuses: readonly PositionStatus[];
   }): Promise<ListedCourtOfCassationHoldersDto> {
+    const withDetails = readsVacancyDetails(query.reader);
     const { functionIds, gradeIds, ranks } = rankedLolfiPositions();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const holders = await this.db.tx.$queryRawTyped(
@@ -87,7 +90,7 @@ export class ListCourtOfCassationHoldersQuery {
         holder.vacancyReason && vacancyStartDate
           ? {
               reason: holder.vacancyReason,
-              reasonDetail: holder.vacancyReasonDetail,
+              reasonDetail: withDetails ? holder.vacancyReasonDetail : null,
               startDate: vacancyStartDate,
             }
           : null;
@@ -103,7 +106,6 @@ export class ListCourtOfCassationHoldersQuery {
       );
       return {
         alerts,
-        attachmentCount: holder.attachmentCount ?? 0,
         installationDate: installationDate?.toJson() ?? null,
         magistrat: {
           commentPreview: commentPreviewOf(holder.comment),
@@ -141,9 +143,8 @@ export class ListCourtOfCassationHoldersQuery {
     return {
       ...paginate({
         items: pageOf(sorted, query.pagination).map(
-          ({ alerts, attachmentCount, installationDate, magistrat, service, status }) => ({
+          ({ alerts, installationDate, magistrat, service, status }) => ({
             alerts: alerts.map(alertJson),
-            attachmentCount,
             installationDate,
             magistrat,
             service,
@@ -166,8 +167,6 @@ export class ListCourtOfCassationHoldersQuery {
 export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
-    /** the attachments of the declared vacancy */
-    attachmentCount: z.number().int(),
     installationDate: dateOnlyJsonSchema.nullable(),
     magistrat: z.object({
       commentPreview: commentPreviewSchema.nullable(),

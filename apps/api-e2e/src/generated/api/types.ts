@@ -2885,7 +2885,6 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        attachmentCount: number;
         commentPreview: {
             isCut: boolean;
             text: string;
@@ -2947,7 +2946,6 @@ export type ListedCourtOfCassationHoldersDto = {
             label: string;
             shortLabel: string;
         }>;
-        attachmentCount: number;
         installationDate: {
             year: number;
             month: number;
@@ -3026,7 +3024,6 @@ export type ListedJudicialCourtPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        attachmentCount: number;
         commentPreview: {
             isCut: boolean;
             text: string;
@@ -3198,7 +3195,7 @@ export type FoundPositionVacancyDto = {
     };
     vacancy: {
         attachments: Array<{
-            addedAt: string | null;
+            addedAt: string;
             addedBy: {
                 id: string;
                 name: string;

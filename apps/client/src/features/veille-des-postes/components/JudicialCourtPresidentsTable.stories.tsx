@@ -11,6 +11,7 @@ import type { ListedJudicialCourtPresidentsDto } from '@api/types';
 import { JudicialCourtPresidentsTable } from './JudicialCourtPresidentsTable';
 import {
   positionVacancyHandlers,
+  storyStatusFor,
   storyCountOf,
   storyCommentPreviewOf,
   storyCounts,
@@ -123,32 +124,35 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
       },
 );
 
-const courtsHandler = http.get('*/api/veille-des-postes/v1/tribunaux-judiciaires', ({ request }) => {
-  const params = new URL(request.url).searchParams;
-  const search = params.get('search')?.toLowerCase();
-  const page = Number(params.get('page') ?? 1);
-  const limit = Number(params.get('limit') ?? 20);
+const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
+  http.get('*/api/veille-des-postes/v1/tribunaux-judiciaires', ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    const search = params.get('search')?.toLowerCase();
+    const page = Number(params.get('page') ?? 1);
+    const limit = Number(params.get('limit') ?? 20);
 
-  const searched = JUDICIAL_COURTS.filter(
-    (court) =>
-      !search ||
-      `${court.ressort.label} ${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
-  );
-  const counts = storyCounts(searched);
+    const searched = JUDICIAL_COURTS.filter(
+      (court) =>
+        !search ||
+        `${court.ressort.label} ${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
+    );
+    const counts = storyCounts(searched);
 
-  return HttpResponse.json<ListedJudicialCourtPresidentsDto>({
-    ...counts,
-    currentPageIndex: page,
-    items: searched.slice((page - 1) * limit, page * limit),
-    nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
-    ressorts: RESSORTS.map(([label], index) => ({
-      count: storyCountOf(searched, (court) => [court.ressort.id], `ressort-${index}`),
-      id: `ressort-${index}`,
-      label,
-    })),
-    totalCount: searched.length,
+    return HttpResponse.json<ListedJudicialCourtPresidentsDto>({
+      ...counts,
+      currentPageIndex: page,
+      items: searched
+        .slice((page - 1) * limit, page * limit)
+        .map((court) => ({ ...court, status: storyStatusFor(court.status, reader) })),
+      nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
+      ressorts: RESSORTS.map(([label], index) => ({
+        count: storyCountOf(searched, (court) => [court.ressort.id], `ressort-${index}`),
+        id: `ressort-${index}`,
+        label,
+      })),
+      totalCount: searched.length,
+    });
   });
-});
 
 function JudicialCourtPresidentsStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
@@ -185,7 +189,7 @@ function JudicialCourtPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandler, ...positionVacancyHandlers(JUDICIAL_COURTS));
+    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(JUDICIAL_COURTS));
   },
   component: JudicialCourtPresidentsStory,
   parameters: {
@@ -207,7 +211,10 @@ export const Playground: StoryObj<typeof meta> = {};
 
 export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
-    msw.use(...positionVacancyHandlers(JUDICIAL_COURTS, { withAuthorship: false }));
+    msw.use(
+      courtsHandlerFor({ asSecretariat: false }),
+      ...positionVacancyHandlers(JUDICIAL_COURTS, { asSecretariat: false }),
+    );
   },
   parameters: {
     router: {

@@ -109,9 +109,7 @@ function useCourtOfCassationHoldersColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            attachmentCount={row.original.attachmentCount}
             editLabel={formatMessage({ defaultMessage: 'Modifier le statut' })}
-            holderName={row.original.magistrat.name}
             onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />

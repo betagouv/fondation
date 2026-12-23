@@ -1,5 +1,4 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
-import { FormattedMessage, useIntl } from 'react-intl';
 
 import { POSITION_STATUS_SEVERITIES } from '../constants/position-status.constants';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
@@ -32,13 +31,10 @@ export function VacancyReasonBadge(props: { reason: { label: string } }) {
 
 export function PositionStatusCell(props: {
   alerts: HolderAlert[];
-  attachmentCount: number;
   editLabel: string;
-  holderName: string | undefined;
   onOpen: () => void;
   status: HolderStatus;
 }) {
-  const { formatMessage } = useIntl();
   const { canEdit } = useVeilleDesPostesSpace();
 
   // the badge wraps between its words only: the pencil follows its last word and never sits alone on a line
@@ -74,27 +70,6 @@ export function PositionStatusCell(props: {
         )}
         {props.status.detail && (
           <span className="text-xs leading-5 text-(--text-default-grey)">{props.status.detail}</span>
-        )}
-        {!canEdit && props.attachmentCount > 0 && (
-          <button
-            aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}
-            aria-haspopup="dialog"
-            aria-label={formatMessage(
-              {
-                defaultMessage:
-                  '{count, plural, one {Voir le justificatif} other {Voir les {count} justificatifs}} de la vacance de {name}',
-              },
-              { count: props.attachmentCount, name: props.holderName },
-            )}
-            className="fr-link fr-link--sm"
-            onClick={props.onOpen}
-            type="button"
-          >
-            <FormattedMessage
-              defaultMessage="{count, plural, one {Voir le justificatif} other {Voir les {count} justificatifs}}"
-              values={{ count: props.attachmentCount }}
-            />
-          </button>
         )}
       </div>
       {props.alerts.map((alert) => (

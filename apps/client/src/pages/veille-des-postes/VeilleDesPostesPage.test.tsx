@@ -39,7 +39,6 @@ const PAGE = {
 const ROW = {
   alerts: [],
   applicationCount: 2,
-  attachmentCount: 0,
   commentPreview: null,
   installationDate: null,
   magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },
@@ -128,15 +127,12 @@ describe('VeilleDesPostesPage', () => {
   ])('names the position in the buttons of its row from %s', async (path, court) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
-      { ...ROW, ...commented, attachmentCount: 1 },
+      { ...ROW, ...commented },
       { ...ROW, ...commented, magistrat: null },
     ]);
 
     expect(
-      await screen.findByRole('button', { name: 'Voir le justificatif de la vacance de CARON Hélène' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
+      await screen.findByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court}` }),

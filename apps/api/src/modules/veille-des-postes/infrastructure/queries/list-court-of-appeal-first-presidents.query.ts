@@ -18,6 +18,7 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourtOfAppealFirstPresidentsDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
@@ -44,10 +45,12 @@ export class ListCourtOfAppealFirstPresidentsQuery {
     alerts: readonly PositionAlert[];
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
+    reader: VeilleReader;
     search: string | undefined;
     sorting: Sortable<ListCourtOfAppealFirstPresidentsDto>;
     statuses: readonly PositionStatus[];
   }): Promise<ListedCourtOfAppealFirstPresidentsDto> {
+    const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const courts = await this.db.tx.$queryRawTyped(
       listCourtOfAppealFirstPresidentsRawQuery(
@@ -70,7 +73,7 @@ export class ListCourtOfAppealFirstPresidentsQuery {
         court.vacancyReason && vacancyStartDate
           ? {
               reason: court.vacancyReason,
-              reasonDetail: court.vacancyReasonDetail,
+              reasonDetail: withDetails ? court.vacancyReasonDetail : null,
               startDate: vacancyStartDate,
             }
           : null;
@@ -88,7 +91,6 @@ export class ListCourtOfAppealFirstPresidentsQuery {
         : [];
       return {
         alerts,
-        attachmentCount: court.attachmentCount ?? 0,
         commentPreview: commentPreviewOf(court.comment),
         court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
         installationDate: installationDate?.toJson() ?? null,
@@ -129,18 +131,15 @@ export class ListCourtOfAppealFirstPresidentsQuery {
 
     return {
       ...paginate({
-        items: page.map(
-          ({ alerts, attachmentCount, commentPreview, court, installationDate, magistrat, status }) => ({
-            alerts: alerts.map(alertJson),
-            applicationCount: applicationCounts.get(court.id) ?? 0,
-            attachmentCount,
-            commentPreview,
-            court,
-            installationDate,
-            magistrat,
-            status,
-          }),
-        ),
+        items: page.map(({ alerts, commentPreview, court, installationDate, magistrat, status }) => ({
+          alerts: alerts.map(alertJson),
+          applicationCount: applicationCounts.get(court.id) ?? 0,
+          commentPreview,
+          court,
+          installationDate,
+          magistrat,
+          status,
+        })),
         pagination: query.pagination,
         totalCount: matching.length,
       }),
@@ -154,8 +153,6 @@ export class ListedCourtOfAppealFirstPresidentsDto extends createPaginatedZodDto
     alerts: z.array(holderAlertSchema),
     /** the applications still in the running for the post, whatever their call */
     applicationCount: z.number().int(),
-    /** the attachments of the declared vacancy */
-    attachmentCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
     court: z.object({ id: z.string(), label: z.string() }),
     installationDate: dateOnlyJsonSchema.nullable(),
