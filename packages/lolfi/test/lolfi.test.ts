@@ -208,6 +208,36 @@ describe('lolfi', () => {
     assert.doesNotMatch(jurisdictions, /<codejur>CA<\/codejur>/);
   });
 
+  it('should give its label to a court of appeal that comes after a court of its ressort', async () => {
+    const president = { formation: 'SIEGE', id: 'P', label: 'Président' } as const;
+    const candidate = (jurisdiction: { id: string; label: string }) => ({
+      firstName: 'AMINATA',
+      lastName: 'DIALLO',
+      position: { function: president, grade: 'G1', jurisdiction } as const,
+      targetPosition: { function: president, grade: 'G1', jurisdiction } as const,
+    });
+    let jurisdictions = '';
+
+    for await (const file of generateLolfiFiles(
+      {
+        sessions: [
+          {
+            candidates: [
+              candidate({ id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' }),
+              candidate({ id: 'CA  LYON', label: "Cour d'appel de Lyon" }),
+            ],
+            createdAt: '22/04/2026',
+          },
+        ],
+      },
+      faker,
+    )) {
+      if (file.filename === 'JURIDICTIONS.xml') jurisdictions = file.buffer;
+    }
+
+    assert.match(jurisdictions, /<codejur>CA {2}LYON<\/codejur>[\s\S]*?<libelle>Cour d'appel de Lyon</);
+  });
+
   it('should attach a jurisdiction without ressort to the court of appeal of its city', async () => {
     let jurisdictions = '';
     for await (const file of generateLolfiFiles(
