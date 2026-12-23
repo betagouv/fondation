@@ -1199,7 +1199,7 @@ test.describe('Veille des postes E2E', () => {
       type: 'GENERAL',
     });
     const [zola, sand, martin] = await knownMagistrats(
-      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { court: 'CA  GRENOBLE', firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'GEORGE', lastName: 'SAND' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
     );
@@ -1251,7 +1251,16 @@ test.describe('Veille des postes E2E', () => {
         {
           call: callOf(generalCallId, 'Appel à candidatures général'),
           id: general,
-          magistrat: { id: sand.id, lolfiId: sand.externalId, name: 'SAND George' },
+          magistrat: {
+            currentPosition: {
+              function: { id: 'PR', label: 'Procureur de la République' },
+              jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+            },
+            grade: 'G3',
+            id: sand.id,
+            lolfiId: sand.externalId,
+            name: 'SAND George',
+          },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 5, month: 12, year: 2026 },
@@ -1259,7 +1268,16 @@ test.describe('Veille des postes E2E', () => {
         {
           call: callOf(specificCallId, 'Appel à candidatures spécifique'),
           id: specific,
-          magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
+          magistrat: {
+            currentPosition: {
+              function: { id: 'PR', label: 'Procureur de la République' },
+              jurisdiction: { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble" },
+            },
+            grade: 'G3',
+            id: zola.id,
+            lolfiId: zola.externalId,
+            name: 'ZOLA Emile',
+          },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
           submittedOn: { day: 3, month: 12, year: 2026 },

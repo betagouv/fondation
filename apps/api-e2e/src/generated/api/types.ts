@@ -3120,6 +3120,17 @@ export type ListedPoolApplicationsDto = {
             id: string;
             lolfiId: string;
             name: string;
+            currentPosition: {
+                function: {
+                    id: string;
+                    label: string;
+                } | null;
+                jurisdiction: {
+                    id: string;
+                    label: string | null;
+                };
+            } | null;
+            grade: string | null;
         };
         magistratStatus: {
             id: 'VERIFIED' | 'UNVERIFIED';

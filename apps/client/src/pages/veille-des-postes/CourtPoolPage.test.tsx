@@ -40,7 +40,16 @@ const COUNSELLOR = { label: 'Conseiller' };
 const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   call: CALL,
   id: 'application-1',
-  magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistrat: {
+    currentPosition: {
+      function: { id: 'PP', label: 'Premier président' },
+      jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+    },
+    grade: 'HH',
+    id: 'magistrat-1',
+    lolfiId: '12345',
+    name: 'GAUTHIER Isabelle (ép. ROBERT)',
+  },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
   submittedOn: { day: 2, month: 12, year: 2026 },
@@ -132,7 +141,7 @@ function renderPage(
 describe('CourtPoolPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists the pool of the court with the call each application answers', async () => {
+  it('lists the pool of the court with the current position of each magistrat and the call they answer', async () => {
     const list = pool(
       [
         GAUTHIER,
@@ -145,6 +154,7 @@ describe('CourtPoolPage', () => {
             publishedOn: { day: 27, month: 11, year: 2026 },
           },
           id: 'application-0',
+          magistrat: { ...GAUTHIER.magistrat, currentPosition: null, grade: null },
         },
       ],
       1,
@@ -165,6 +175,11 @@ describe('CourtPoolPage', () => {
     );
     expect(within(rows[0]!).getByText('Du 01/12/2026 au 15/01/2027')).toBeInTheDocument();
     expect(within(rows[1]!).getByText('Publié le 27/11/2026')).toBeInTheDocument();
+    expect(within(rows[0]!).getByText('HH').parentElement).toHaveTextContent(
+      /^HH - Premier président Cour d'appel de Lyon$/,
+    );
+    expect(within(rows[0]!).getByText('CA LYON')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('-')).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: /^Voir la candidature/ }).map((button) => button.ariaLabel),
     ).toEqual([
@@ -399,7 +414,7 @@ describe('CourtPoolPage', () => {
     );
     const headers = within(screen.getByRole('table')).getAllByRole('columnheader');
     expect(headers).toHaveLength(3);
-    expect(headers.map((header) => header.textContent).join()).not.toMatch(/Appel|Actions/);
+    expect(headers.map((header) => header.textContent).join()).not.toMatch(/Poste actuel|Appel|Actions/);
     expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
       'bg-(--background-alt-blue-france)',
     );

@@ -30,6 +30,21 @@ const CALLS: FoundApplicationDto['call'][] = [
   },
 ];
 
+const CURRENT_POSITIONS = [
+  {
+    function: { id: 'PP', label: 'Premier président' },
+    jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+  },
+  {
+    function: { id: 'P', label: 'Président' },
+    jurisdiction: { id: 'TJ  BORDEAUX', label: 'Tribunal judiciaire de Bordeaux' },
+  },
+  {
+    function: { id: 'PCH', label: 'Président de chambre' },
+    jurisdiction: { id: 'CA  DOUAI', label: "Cour d'appel de Douai" },
+  },
+];
+
 const NAMES = [
   'GAUTHIER Isabelle (ép. ROBERT)',
   'MARTIN Paul',
@@ -57,6 +72,10 @@ function poolOf(applicationCount: number): PoolApplication[] {
     call: CALLS[index % 2]!,
     id: `application-${index}`,
     magistrat: {
+      // now and then a magistrat whose grade and position LOLFI does not give
+      currentPosition:
+        index % 6 === 4 ? null : CURRENT_POSITIONS[Math.floor(index / 2) % CURRENT_POSITIONS.length]!,
+      grade: index % 6 === 4 ? null : 'HH',
       id: `magistrat-${Math.floor(index / 2)}`,
       lolfiId: `${10_000 + Math.floor(index / 2)}`,
       name: `${NAMES[Math.floor(index / 2) % NAMES.length]} ${Math.floor(index / 2) + 1}`,
@@ -234,7 +253,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. \"Voir la candidature\" ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste ou d'une chambre de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet.",
+          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. \"Voir la candidature\" ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. La colonne \"Poste actuel\" donne le grade et le poste du magistrat dans LOLFI comme sa fiche, avec le code de la juridiction. Un tiret les remplace quand LOLFI ne les donne pas. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste ou d'une chambre de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet.",
       },
     },
     layout: 'fullscreen',
