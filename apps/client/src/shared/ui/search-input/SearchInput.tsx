@@ -8,6 +8,8 @@ export function SearchInput(props: {
   /** a visible label points at the field by this id so the placeholder no longer names it */
   id?: string;
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'onChange' | 'value'>;
+  /** false in a form since each search landmark fills the list of the screen reader */
+  landmark?: boolean;
   onChange: (value: string) => void;
   onClear: () => void;
   placeholder?: string;
@@ -21,7 +23,7 @@ export function SearchInput(props: {
   const searchLabel = props.placeholder ?? intl.formatMessage({ defaultMessage: 'Rechercher' });
 
   return (
-    <div className={clsx('relative', props.className)} role="search">
+    <div className={clsx('relative', props.className)} role={props.landmark === false ? undefined : 'search'}>
       <input
         aria-label={props.id ? undefined : searchLabel}
         type="text"

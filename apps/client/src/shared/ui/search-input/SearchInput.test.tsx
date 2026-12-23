@@ -45,6 +45,12 @@ describe('SearchInput', () => {
     expect(onChange).toHaveBeenNthCalledWith(2, 'b');
   });
 
+  it('should leave out the search landmark for a field of a form', () => {
+    renderSearchInput({ landmark: false });
+
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+  });
+
   it('should replace the magnifier with a clear button once there is text', () => {
     const { container } = renderSearchInput({ value: 'tarabeux' });
 
