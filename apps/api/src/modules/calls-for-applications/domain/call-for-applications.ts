@@ -22,6 +22,7 @@ import {
   sortedTargetPositions,
   type TargetPosition,
   targetPositionLabelOf,
+  profiledPostsFoundByPrecision,
   withKnownProfiledPosts,
 } from './target-position';
 
@@ -595,7 +596,7 @@ function targetPositionsOf(
   requested: readonly RequestedTargetPosition[],
   previous: readonly TargetPosition[],
   knownProfiledPosts: readonly KnownProfiledPost[],
-): TargetPosition[] {
+): { foundProfiledPostIds: string[]; lines: TargetPosition[] } {
   const ids = new Set<string>();
   const picked = requested.map(({ id, ...line }) => {
     const chamber = headsChamber(line.position) ? line.chamber : null;
@@ -635,7 +636,10 @@ function targetPositionsOf(
   const profiledPosts = lines.flatMap(({ profiledPostId }) => (profiledPostId ? [profiledPostId] : []));
   if (new Set(profiledPosts).size < profiledPosts.length) throw new ProfiledPostRepeated();
 
-  return sortedTargetPositions(lines);
+  return {
+    foundProfiledPostIds: profiledPostsFoundByPrecision(picked, lines),
+    lines: sortedTargetPositions(lines),
+  };
 }
 
 /** two profiled posts of a position with the same precision would be one post for a candidate and for the document */
@@ -653,17 +657,17 @@ function validated(
   metadata: RequestedMetadata,
   known: KnownCourts & KnownProfiledPosts,
   previousPositions: readonly TargetPosition[],
-): Metadata {
+): { foundProfiledPostIds: string[]; metadata: Metadata } {
   const { knownCourts, knownProfiledPosts } = known;
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
 
   const pick = targetPickOf(metadata.type);
-  const targetPositions =
+  const { foundProfiledPostIds, lines: targetPositions } =
     pick === 'POSITIONS'
       ? targetPositionsOf(metadata.targetPositions, previousPositions, knownProfiledPosts)
-      : [];
+      : { foundProfiledPostIds: [], lines: [] };
 
   const targetCourtTypes =
     pick === 'COURT_TYPES'
@@ -679,12 +683,15 @@ function validated(
     targetCourts.includes(court),
   );
   return {
-    ...metadata,
-    comment: metadata.comment?.trim() || null,
-    guidelinesAdaptations,
-    targetCourts,
-    targetCourtTypes,
-    targetPositions,
+    foundProfiledPostIds,
+    metadata: {
+      ...metadata,
+      comment: metadata.comment?.trim() || null,
+      guidelinesAdaptations,
+      targetCourts,
+      targetCourtTypes,
+      targetPositions,
+    },
   };
 }
 
@@ -824,6 +831,7 @@ export class CallForApplicationsCreated {
   constructor(
     readonly authorId: string,
     readonly createdOn: DateOnly,
+    readonly foundProfiledPostIds: readonly string[],
     readonly id: string,
     readonly metadata: Metadata,
   ) {}
@@ -866,6 +874,7 @@ export class CallForApplicationsUpdated {
     /** what becomes of its text edited by hand */
     readonly editedText: EditedTextFate,
     readonly fields: readonly CallForApplicationsChangedField[],
+    readonly foundProfiledPostIds: readonly string[],
     readonly id: string,
     readonly metadata: Metadata,
     readonly positions: AddedAndRemoved<TargetPosition>,
@@ -941,13 +950,11 @@ export class CallForApplications {
     command: RequestedMetadata & KnownCourts & KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
     const { authorId, createdOn, knownCourts, knownProfiledPosts, ...metadata } = command;
-    const call = new CallForApplications(
-      makeId(),
-      'UNPUBLISHED',
-      validated(metadata, { knownCourts, knownProfiledPosts }, []),
-      null,
+    const valid = validated(metadata, { knownCourts, knownProfiledPosts }, []);
+    const call = new CallForApplications(makeId(), 'UNPUBLISHED', valid.metadata, null);
+    call.#messages.push(
+      new CallForApplicationsCreated(authorId, createdOn, valid.foundProfiledPostIds, call.id, call.metadata),
     );
-    call.#messages.push(new CallForApplicationsCreated(authorId, createdOn, call.id, call.metadata));
 
     return call;
   }
@@ -973,7 +980,7 @@ export class CallForApplications {
         this.metadata.targetCourts.includes(id) ? { ...court, targetable: true } : court,
       ]),
     );
-    const metadata = validated(
+    const { foundProfiledPostIds, metadata } = validated(
       requested,
       { knownCourts: allowed, knownProfiledPosts },
       this.metadata.targetPositions,
@@ -1026,6 +1033,7 @@ export class CallForApplications {
             ((printed && this.document.status === 'VALIDATED') || signedVersionOutdated),
           editedText,
           editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
+          foundProfiledPostIds,
           this.id,
           metadata,
           positions,

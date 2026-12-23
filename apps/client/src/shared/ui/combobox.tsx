@@ -7,9 +7,13 @@ import { Input } from '@codegouvfr/react-dsfr/Input';
 import clsx from 'clsx';
 import * as React from 'react';
 
+import { SearchInput } from './search-input';
+
 export const ComboboxRoot = BaseCombobox.Root;
 export const ComboboxCollection = BaseCombobox.Collection;
 export const ComboboxGroup = BaseCombobox.Group;
+/** needs `grid` on the root */
+export const ComboboxRow = BaseCombobox.Row;
 export type ComboboxChangeEventDetails = BaseCombobox.Root.ChangeEventDetails;
 
 export function ComboboxInput({
@@ -36,6 +40,35 @@ export function ComboboxInput({
         `text-base font-normal text-(--text-default-grey) outline-hidden`,
         className,
       )}
+    />
+  );
+}
+
+export function ComboboxSearchInput({
+  id,
+  onClear,
+  placeholder,
+  ...props
+}: Omit<ComboboxInputProps, 'id' | 'render'> & { id: string; onClear: () => void; placeholder?: string }) {
+  return (
+    <BaseCombobox.Input
+      {...props}
+      render={({ ref, ...rendered }) => {
+        const { id: _, value, ...inputProps } = rendered as React.InputHTMLAttributes<HTMLInputElement>;
+        return (
+          <SearchInput
+            id={id}
+            inputProps={inputProps}
+            landmark={false}
+            // the root follows the typing through the onChange of the field
+            onChange={() => {}}
+            onClear={onClear}
+            placeholder={placeholder}
+            ref={ref}
+            value={String(value ?? '')}
+          />
+        );
+      }}
     />
   );
 }

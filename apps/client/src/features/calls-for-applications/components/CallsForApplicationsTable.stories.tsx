@@ -496,6 +496,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'premier président',
     },
     {
       chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
@@ -504,6 +505,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la première chambre civile',
     },
     {
       chamber: { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
@@ -512,6 +514,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la deuxième chambre civile',
     },
     {
       chamber: { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
@@ -520,6 +523,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la troisième chambre civile',
     },
     {
       chamber: { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
@@ -528,6 +532,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre commerciale, financière et économique',
     },
     {
       chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
@@ -536,6 +541,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre sociale',
     },
     {
       chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
@@ -544,6 +550,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre criminelle',
     },
     {
       chamber: null,
@@ -552,6 +559,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -561,15 +569,18 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiledPosts: [
         {
           id: SRI_PROFILED_POST_ID,
+          lastCall: { publishedOn: { day: 2, month: 11, year: 2026 } },
           precision:
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
         },
         {
           id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
+          lastCall: { publishedOn: { day: 7, month: 9, year: 2026 } },
           precision: 'affecté au service de documentation, des études et du rapport (SDER)',
         },
       ],
       repeatable: true,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -578,6 +589,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
@@ -586,6 +598,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
@@ -594,6 +607,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
@@ -602,6 +616,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
@@ -610,6 +625,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'auditeur 1er grade',
     },
     {
       chamber: null,
@@ -619,10 +635,12 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiledPosts: [
         {
           id: '4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d',
+          lastCall: null,
           precision: 'chargé de mission auprès du procureur général',
         },
       ],
       repeatable: true,
+      titleInSentence: 'auditeur 1er grade',
     },
   ],
   types: [
@@ -653,6 +671,7 @@ function CallsForApplicationsTableStory(props: {
   nextPageFails: boolean;
   period: 'ONGOING' | 'PAST';
   saveFails: boolean;
+  withdrawalFails: boolean;
 }) {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
 
@@ -704,6 +723,7 @@ const meta = {
     nextPageFails: false,
     period: 'ONGOING',
     saveFails: false,
+    withdrawalFails: false,
   },
   argTypes: {
     deadlineRefused: {
@@ -724,8 +744,13 @@ const meta = {
       options: ['ONGOING', 'PAST'],
     },
     saveFails: { control: 'boolean', description: 'La création ou la modification répond par une erreur.' },
+    withdrawalFails: {
+      control: 'boolean',
+      description: '« Ne plus proposer » un poste profilé répond par une erreur.',
+    },
   },
   beforeEach: ({ args, msw }) => {
+    const withdrawn = new Set<string>();
     msw.use(
       http.get('*/api/calls-for-applications/v1', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
@@ -746,7 +771,25 @@ const meta = {
       http.get('*/api/calls-for-applications/v1/form', () =>
         args.formLoadFails
           ? new HttpResponse(null, { status: 500 })
-          : HttpResponse.json<FoundCallForApplicationsFormDto>(FORM),
+          : HttpResponse.json<FoundCallForApplicationsFormDto>({
+              ...FORM,
+              targetPositions: FORM.targetPositions.map((option) => ({
+                ...option,
+                profiledPosts: option.profiledPosts.filter(({ id }) => !withdrawn.has(id)),
+              })),
+            }),
+      ),
+      http.post('*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal', ({ params }) => {
+        if (args.withdrawalFails) return new HttpResponse(null, { status: 500 });
+        withdrawn.add(String(params.profiledPostId));
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.delete(
+        '*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal',
+        ({ params }) => {
+          withdrawn.delete(String(params.profiledPostId));
+          return new HttpResponse(null, { status: 204 });
+        },
       ),
       http.post(
         '*/api/calls-for-applications/v1',
@@ -768,7 +811,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom court ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom court ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. « Ne plus proposer » retire un poste de la liste et le toast permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

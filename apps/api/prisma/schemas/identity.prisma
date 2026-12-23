@@ -57,7 +57,7 @@ model User {
   authorOfAffectationVersions                  AffectationVersion[]                   @relation("affectation_version_author")
   authorOfAgendaVersions                       AgendaVersion[]                        @relation("agenda_version_author")
   authorOfCallForApplicationsChanges           CallForApplicationsChange[]
-  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]
+  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]         @relation("court_of_cassation_profiled_post_author")
   authorOfFeedbacks                            Feedback[]                             @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                 @relation("feedback_status_change_author")
   authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
@@ -122,6 +122,7 @@ model User {
   validatorOfAgendaVersions                    AgendaVersion[]                        @relation("agenda_version_validator")
   validatorOfJusticePresentationPlans          JusticePresentationPlan[]              @relation("justice_presentation_validator")
   validatorOfOfficialReportVersions            OfficialReportVersion[]                @relation("official_report_version_validator")
+  withdrawerOfCourtOfCassationProfiledPosts    CourtOfCassationProfiledPost[]         @relation("court_of_cassation_profiled_post_withdrawer")
 
   @@map("users")
   @@schema("identity_and_access_context")

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type ComponentProps, useState } from 'react';
+import { type ComponentProps, createRef, useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -45,6 +45,26 @@ describe('SearchInput', () => {
     expect(onChange).toHaveBeenNthCalledWith(2, 'b');
   });
 
+  it('should notify the onChange of its input props before its own', async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    renderSearchInput({
+      inputProps: { onChange: (event) => calls.push(`input ${event.target.value}`) },
+      onChange: (value) => calls.push(`search ${value}`),
+    });
+
+    await user.type(screen.getByRole('textbox'), 'a');
+
+    expect(calls).toEqual(['input a', 'search a']);
+  });
+
+  it('should give its input to the ref a combobox drives it by', () => {
+    const ref = createRef<HTMLInputElement>();
+    renderSearchInput({ ref });
+
+    expect(ref.current).toBe(screen.getByRole('textbox'));
+  });
+
   it('should leave out the search landmark for a field of a form', () => {
     renderSearchInput({ landmark: false });
 
@@ -66,6 +86,17 @@ describe('SearchInput', () => {
     await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
 
     expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it('should keep the focus in the input while its clear button is pressed', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    renderSearchInput({ inputProps: { onBlur }, value: 'tarabeux' });
+
+    await user.click(screen.getByRole('textbox'));
+    await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+
+    expect(onBlur).not.toHaveBeenCalled();
   });
 
   it('should give the focus back to the input once the search is cleared', async () => {

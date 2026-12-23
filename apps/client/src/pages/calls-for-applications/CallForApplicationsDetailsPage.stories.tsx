@@ -349,6 +349,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'premier président',
     },
     {
       chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
@@ -357,6 +358,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la première chambre civile',
     },
     {
       chamber: { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
@@ -365,6 +367,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la deuxième chambre civile',
     },
     {
       chamber: { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
@@ -373,6 +376,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la troisième chambre civile',
     },
     {
       chamber: { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
@@ -381,6 +385,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre commerciale, financière et économique',
     },
     {
       chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
@@ -389,6 +394,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre sociale',
     },
     {
       chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
@@ -397,6 +403,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre criminelle',
     },
     {
       chamber: null,
@@ -405,6 +412,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -414,15 +422,18 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiledPosts: [
         {
           id: SRI_PROFILED_POST_ID,
+          lastCall: { publishedOn: { day: 2, month: 11, year: 2026 } },
           precision:
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
         },
         {
           id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
+          lastCall: { publishedOn: { day: 7, month: 9, year: 2026 } },
           precision: 'affecté au service de documentation, des études et du rapport (SDER)',
         },
       ],
       repeatable: true,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -431,6 +442,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
@@ -439,6 +451,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
@@ -447,6 +460,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
@@ -455,6 +469,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
@@ -463,6 +478,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'auditeur 1er grade',
     },
     {
       chamber: null,
@@ -471,6 +487,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'auditeur 1er grade',
     },
   ],
   types: [

@@ -37,6 +37,7 @@ import {
   type KnownProfiledPost,
   type KnownProfiledPosts,
   type TargetPosition,
+  profiledPostsFoundByPrecision,
   withKnownProfiledPosts,
 } from './target-position';
 
@@ -371,6 +372,7 @@ export class CallForApplicationsDocumentGenerated {
   constructor(
     readonly authorId: string,
     readonly fields: readonly CallForApplicationsChangedField[],
+    readonly foundProfiledPostIds: readonly string[],
     readonly id: string,
     readonly metadata: DocumentMetadata,
     readonly precisions: readonly PrecisionChange[],
@@ -383,6 +385,7 @@ export class CallForApplicationsDocumentUpdated {
     /** its pdf no longer matches the call: the journal records an update of the document rather than of the call */
     readonly backToDraft: boolean,
     readonly fields: readonly CallForApplicationsChangedField[],
+    readonly foundProfiledPostIds: readonly string[],
     /** null follows the call again and undefined keeps the text */
     readonly html: string | null | undefined,
     readonly id: string,
@@ -457,6 +460,7 @@ export class CallForApplicationsDocument {
       new CallForApplicationsDocumentGenerated(
         command.actor.id,
         [...this.callDateFields(metadata), ...(precisions.length > 0 ? [PRECISION_CHANGED] : [])],
+        profiledPostsFoundByPrecision(this.call.targetPositions, metadata.targetPositions),
         this.call.id,
         metadata,
         precisions,
@@ -489,6 +493,8 @@ export class CallForApplicationsDocument {
         fields,
         document.html !== null && printedChanged ? null : undefined,
         precisions,
+        [],
+        profiledPostsFoundByPrecision(this.call.targetPositions, metadata.targetPositions),
       );
   }
 
@@ -546,6 +552,7 @@ export class CallForApplicationsDocument {
     html: string | null | undefined,
     precisions: readonly PrecisionChange[],
     changedRecipients: readonly Recipient[] = [],
+    foundProfiledPostIds: readonly string[] = [],
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
     const printed = html !== undefined || changesPrinted(this.call.type, fields);
@@ -554,6 +561,7 @@ export class CallForApplicationsDocument {
         actor.id,
         printed,
         [...fields, ...text],
+        foundProfiledPostIds,
         html,
         this.call.id,
         metadata,

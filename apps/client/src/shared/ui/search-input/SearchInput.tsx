@@ -1,18 +1,20 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import clsx from 'clsx';
-import { useRef, useState, type InputHTMLAttributes } from 'react';
+import { type InputHTMLAttributes, type Ref, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 export function SearchInput(props: {
   className?: string;
   /** a visible label points at the field by this id so the placeholder no longer names it */
   id?: string;
-  inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'onChange' | 'value'>;
+  /** its onChange runs first so that a combobox follows the typing */
+  inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'value'>;
   /** false in a form since each search landmark fills the list of the screen reader */
   landmark?: boolean;
   onChange: (value: string) => void;
   onClear: () => void;
   placeholder?: string;
+  ref?: Ref<HTMLInputElement>;
   value: string;
 }) {
   const intl = useIntl();
@@ -34,13 +36,20 @@ export function SearchInput(props: {
           setIsFocused(false);
           props.inputProps?.onBlur?.(event);
         }}
-        onChange={(e) => props.onChange(e.target.value)}
+        onChange={(event) => {
+          props.inputProps?.onChange?.(event);
+          props.onChange(event.target.value);
+        }}
         onFocus={(event) => {
           setIsFocused(true);
           props.inputProps?.onFocus?.(event);
         }}
         placeholder={searchLabel}
-        ref={inputRef}
+        ref={(input) => {
+          inputRef.current = input;
+          if (typeof props.ref === 'function') return props.ref(input);
+          if (props.ref) props.ref.current = input;
+        }}
         value={props.value}
       />
       {hasText ? (
@@ -50,6 +59,8 @@ export function SearchInput(props: {
             cx('fr-icon-close-circle-fill'),
             'absolute top-0 right-0 flex h-full w-10 items-center justify-center rounded-tr bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france) hover:bg-(--background-action-high-blue-france-hover)',
           )}
+          // leaving the field would count as done with the text
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             props.onClear();
             // the button leaves with the text: without this, the focus would fall back to the page
