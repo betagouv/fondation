@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundPositionCommentDto, FoundPositionVacancyDto } from '@api/types';
@@ -33,13 +35,23 @@ const EDITED: EditedPosition = {
 
 const WRITER = { id: 'agent', name: 'Sophie BERNARD' };
 
-function renderPanel(page: string) {
+/** a court lists the magistrat who left it as long as their declared vacancy is kept */
+const FORMER_HOLDER: EditedPosition = {
+  ...EDITED,
+  commented: { courtId: 'CA  AMIENS' },
+  courtLabel: "Cour d'appel d'Amiens",
+  id: 'CA  AMIENS',
+};
+
+function renderPanel(page: string, edited = EDITED) {
   // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
-  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue({
+  const comment = {
     data: { comment: null, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
-  } as never);
+  } as never;
+  vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockResolvedValue(comment);
+  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(comment);
   vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockResolvedValue({
     data: {
       alerts: [],
@@ -75,7 +87,7 @@ function renderPanel(page: string) {
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
               <PositionVacancySidePanel
-                edited={{ ...EDITED, status: { ...status, detail: null } }}
+                edited={{ ...edited, status: { ...status, detail: null } }}
                 isLeaveBlocked={false}
                 onClose={vi.fn()}
                 onLeaveBlockedChange={vi.fn()}
@@ -123,5 +135,33 @@ describe('PositionVacancySidePanel', () => {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /^Ce statut a été défini/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Commentaire' })).not.toBeInTheDocument();
+  });
+
+  it('tells that a former holder left the position', async () => {
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+
+    expect(await screen.findByRole('heading', { name: 'CARON Hélène' })).toBeInTheDocument();
+    expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
+  });
+
+  it('shows the court as vacant once the vacancy of its former holder is withdrawn', async () => {
+    const user = userEvent.setup();
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    const comment = await screen.findByRole('heading', { name: 'Commentaire' });
+    vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () => {
+      vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockImplementation((async () =>
+        httpAssert(new Response(null, { status: 404 }))) as never);
+    }) as never);
+
+    await user.click(await screen.findByRole('button', { name: 'Réinitialiser le statut' }));
+    const confirmation = await screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
+    await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
+
+    expect(await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" })).toBeInTheDocument();
+    expect(screen.getByText('Vacant')).toBeInTheDocument();
+    expect(screen.queryByText('Autre motif')).not.toBeInTheDocument();
+    expect(screen.queryByText("Ce magistrat n'occupe plus ce poste")).not.toBeInTheDocument();
+    // the same block rather than a new one: it keeps a comment being typed
+    expect(screen.getByRole('heading', { name: 'Commentaire' })).toBe(comment);
   });
 });

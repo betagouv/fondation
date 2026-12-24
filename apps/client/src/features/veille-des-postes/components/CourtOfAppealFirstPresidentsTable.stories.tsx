@@ -11,6 +11,7 @@ import type { ListedCourtOfAppealFirstPresidentsDto } from '@api/types';
 import { CourtOfAppealFirstPresidentsTable } from './CourtOfAppealFirstPresidentsTable';
 import {
   positionVacancyHandlers,
+  STORY_FORMER_HOLDER,
   storyStatusFor,
   storyCommentPreviewOf,
   storyCounts,
@@ -70,6 +71,8 @@ const LAST_NAMES = [
 ];
 const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa', 'Sophie'];
 
+/** one of the rows without installation date */
+const FORMER_HOLDER_COURT = 4;
 const VACANT_COURT = 9;
 
 const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
@@ -83,7 +86,9 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
         magistrat: null,
       }
     : {
-        ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
+        ...(index === FORMER_HOLDER_COURT
+          ? STORY_FORMER_HOLDER
+          : storyHolderOf(index, { held: true, movesAfterSevenYears: true })),
         applicationCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         court: { id: `${index}`, label },
@@ -165,7 +170,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une ligne par cour d\'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d\'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans titulaire est "Vacant". La recherche porte sur le ressort et sur le magistrat. Le filtre "Alerte / statut" donne le nombre de cours de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
+          'Une ligne par cour d\'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d\'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans titulaire est "Vacant". Si une vacance était déclarée avant le départ du titulaire, il reste affiché en gris avec "N\'occupe plus le poste". La recherche porte sur le ressort et sur le magistrat. Le filtre "Alerte / statut" donne le nombre de cours de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
       },
     },
     layout: 'fullscreen',

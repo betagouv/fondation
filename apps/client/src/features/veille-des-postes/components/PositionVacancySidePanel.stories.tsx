@@ -7,7 +7,11 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
-import { positionVacancyHandlers, storyHolderOf } from './veille-des-postes.story-fixtures';
+import {
+  positionVacancyHandlers,
+  STORY_FORMER_HOLDER,
+  storyHolderOf,
+} from './veille-des-postes.story-fixtures';
 
 const EDITED: EditedPosition = {
   ...storyHolderOf(2, { held: true, movesAfterSevenYears: true }),
@@ -38,6 +42,20 @@ const DECLARED: EditedPosition = {
   },
 };
 
+const FORMER_HOLDER: EditedPosition = {
+  ...STORY_FORMER_HOLDER,
+  commented: { courtId: 'CA  METZ' },
+  courtLabel: "Cour d'appel de Metz",
+  id: 'CA  METZ',
+  installationDate: null,
+  magistrat: {
+    id: 'magistrat-3',
+    name: 'DIALLO Mamadou',
+    positionId: 3,
+    title: "Premier président de la cour d'appel de Metz",
+  },
+};
+
 const VACANT: EditedPosition = {
   ...storyHolderOf(9, { held: false, movesAfterSevenYears: true }),
   commented: { courtId: 'CA  REIMS' },
@@ -47,7 +65,7 @@ const VACANT: EditedPosition = {
   magistrat: null,
 };
 
-const POSITIONS = { DECLARED, HELD: EDITED, VACANT };
+const POSITIONS = { DECLARED, FORMER_HOLDER, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
@@ -88,6 +106,11 @@ const ROWS = [
   DECLARED,
   EDITED,
   {
+    ...FORMER_HOLDER,
+    commentPreview: { isCut: false, text: 'Intérim assuré par la première présidente de chambre' },
+    court: { id: 'CA  METZ' },
+  },
+  {
     ...VACANT,
     commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
     court: { id: 'CA  REIMS' },
@@ -112,7 +135,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le panneau ouvert par le stylo de la colonne \"Alerte / statut\". Le motif, la date et les justificatifs s'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu'elle tourne. Le statut affiché reste celui de la ligne puisque c'est l'API qui le calcule. Une juridiction vacante s'ouvre par \"Commenter le poste\" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par \"Lire le commentaire\". Il y lit le motif et la date d'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.",
+          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Un ancien titulaire garde la vacance déclarée avant son départ avec la mention "N\'occupe plus le poste" : la réinitialiser montre la juridiction vacante. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Lire le commentaire". Il y lit le motif et la date d\'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.',
       },
     },
     layout: 'fullscreen',

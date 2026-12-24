@@ -135,6 +135,19 @@ const DECLARED_DETACHMENT = {
     startDate: { day: 1, month: 3, year: 2027 },
   },
 } satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
+const DECLARED_BEFORE_DEPARTURE = {
+  attachmentCount: 1,
+  status: {
+    ...STATUSES[2],
+    detail: 'Depuis le 01/09/2026',
+    hint: null,
+    reason: reasonOf('TRANSFER'),
+  },
+  vacancy: { reason: 'TRANSFER', reasonDetail: null, startDate: { day: 1, month: 9, year: 2026 } },
+} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
+
+/** a magistrat LOLFI no longer places at the head of their court: known only by the vacancy declared before */
+export const STORY_FORMER_HOLDER: StoryRow = { alerts: [], status: DECLARED_BEFORE_DEPARTURE.status };
 
 const LONG_COMMENT = Array.from(
   { length: 6 },
@@ -270,9 +283,12 @@ export function positionVacancyHandlers(
   );
   const vacancies = new Map<string, PositionVacancy>(
     rows.flatMap((row) => {
-      const declared = [DECLARED_DETACHMENT, DECLARED_NOMINATION, DECLARED_RETIREMENT].find(
-        ({ status }) => status === row.status,
-      );
+      const declared = [
+        DECLARED_BEFORE_DEPARTURE,
+        DECLARED_DETACHMENT,
+        DECLARED_NOMINATION,
+        DECLARED_RETIREMENT,
+      ].find(({ status }) => status === row.status);
       if (!row.magistrat || !declared) return [];
       const vacancy: PositionVacancy = {
         ...declared.vacancy,
@@ -291,11 +307,13 @@ export function positionVacancyHandlers(
       return [[vacancyKeyOf({ magistratId, positionId }), vacancy] as const];
     }),
   );
-  const found = (key: string): FoundPositionVacancyDto => {
+  const found = (key: string): FoundPositionVacancyDto | null => {
     const row = rows.find(
       ({ magistrat }) =>
         magistrat && vacancyKeyOf({ magistratId: magistrat.id, positionId: magistrat.positionId }) === key,
     );
+    const vacancy = vacancies.get(key) ?? null;
+    if (!vacancy && row?.status === STORY_FORMER_HOLDER.status) return null;
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
@@ -305,7 +323,7 @@ export function positionVacancyHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy: options.asSecretariat ? (vacancies.get(key) ?? null) : null,
+      vacancy: options.asSecretariat ? vacancy : null,
     };
   };
 
@@ -334,7 +352,10 @@ export function positionVacancyHandlers(
         return new HttpResponse(null, { status: 204 });
       }),
     ]),
-    http.get(VACANCY_PATH, ({ params }) => HttpResponse.json(found(vacancyKeyOf(params)))),
+    http.get(VACANCY_PATH, ({ params }) => {
+      const vacancy = found(vacancyKeyOf(params));
+      return vacancy ? HttpResponse.json(vacancy) : new HttpResponse(null, { status: 404 });
+    }),
     http.put(VACANCY_PATH, async ({ params, request }) => {
       const body = await request.formData();
       const form = JSON.parse(await (body.get('form') as Blob).text()) as {

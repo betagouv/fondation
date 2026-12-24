@@ -11,6 +11,7 @@ import type { ListedJudicialCourtPresidentsDto } from '@api/types';
 import { JudicialCourtPresidentsTable } from './JudicialCourtPresidentsTable';
 import {
   positionVacancyHandlers,
+  STORY_FORMER_HOLDER,
   storyStatusFor,
   storyCountOf,
   storyCommentPreviewOf,
@@ -90,6 +91,8 @@ const LAST_NAMES = [
 ];
 const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa', 'Sophie'];
 
+/** one of the rows without installation date */
+const FORMER_HOLDER_COURT = 15;
 const VACANT_COURTS = new Set([4, 17]);
 
 const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], ressortIndex) =>
@@ -107,7 +110,9 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
         ressort,
       }
     : {
-        ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
+        ...(index === FORMER_HOLDER_COURT
+          ? STORY_FORMER_HOLDER
+          : storyHolderOf(index, { held: true, movesAfterSevenYears: true })),
         applicationCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         court: { id: `${index}`, label },
@@ -197,7 +202,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une ligne par tribunal judiciaire ou de première instance, par ressort puis par juridiction, avec son président. Le ressort n\'est écrit qu\'une fois, au milieu de ses tribunaux, et un trait bleu marque le passage à un autre ressort. Un tribunal sans président est "Vacant". La recherche porte sur le ressort, la juridiction et le magistrat. Les filtres "Ressort" et "Alerte / statut" donnent le nombre de tribunaux de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
+          'Une ligne par tribunal judiciaire ou de première instance, par ressort puis par juridiction, avec son président. Le ressort n\'est écrit qu\'une fois, au milieu de ses tribunaux, et un trait bleu marque le passage à un autre ressort. Un tribunal sans président est "Vacant". Si une vacance était déclarée avant le départ du président, il reste affiché en gris avec "N\'occupe plus le poste". La recherche porte sur le ressort, la juridiction et le magistrat. Les filtres "Ressort" et "Alerte / statut" donnent le nombre de tribunaux de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
       },
     },
     layout: 'fullscreen',
