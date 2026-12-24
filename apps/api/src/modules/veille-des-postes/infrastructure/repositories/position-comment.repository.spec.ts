@@ -37,6 +37,14 @@ describe('PositionCommentRepository', () => {
     persist = (comment) => inTransaction(() => repository.persist(comment));
   });
 
+  it('reads no vacancy without a comment that could lapse', async () => {
+    prisma.positionComment.findMany.mockResolvedValue([]);
+
+    await expect(deleteLapsed()).resolves.toBe(0);
+
+    expect(declaredVacancies.all).not.toHaveBeenCalled();
+  });
+
   it('deletes nothing while every magistrat holds their position', async () => {
     prisma.positionComment.findMany.mockResolvedValue([
       { magistrat: { currentPositionId: '7', status: 'ACTIVE' }, magistratId: 'kept', positionId: 7 },

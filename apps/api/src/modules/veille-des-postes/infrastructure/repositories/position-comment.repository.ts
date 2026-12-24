@@ -53,6 +53,7 @@ export class PositionCommentRepository {
       } satisfies Prisma.PositionCommentSelect,
       where,
     });
+    if (comments.length === 0) return 0;
 
     const vacancies = await this.declaredVacancies.all();
     const lapsed = comments.filter((comment) => hasCommentLapsed(comment, vacancies));
