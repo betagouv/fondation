@@ -6,11 +6,16 @@ import { PRESIDENT_FUNCTION_ID } from './judicial-court-president';
 import type { WatchedPosition } from './position-alert';
 
 /** the function that heads a court of the veille, by type of court: the Cour de cassation has its own positions */
-export const COURT_HEADS: readonly { functionId: string; jurisdictionTypeId: string }[] = [
-  ...COURT_OF_APPEAL_HEADS,
+export const COURT_HEADS: readonly {
+  functionId: string;
+  jurisdictionTypeId: string;
+  watched: WatchedPosition;
+}[] = [
+  ...COURT_OF_APPEAL_HEADS.map((head) => ({ ...head, watched: 'COURT_OF_APPEAL_FIRST_PRESIDENT' as const })),
   ...JUDICIAL_COURT_TYPE_IDS.map((jurisdictionTypeId) => ({
     functionId: PRESIDENT_FUNCTION_ID,
     jurisdictionTypeId,
+    watched: 'JUDICIAL_COURT_PRESIDENT' as const,
   })),
 ];
 
@@ -22,14 +27,10 @@ export function watchedPositionOf(lolfi: {
   jurisdictionId: string;
 }): WatchedPosition | null {
   if (lolfi.jurisdictionId === COURT_OF_CASSATION_ID) return courtOfCassationPositionOf(lolfi);
-  const headsCourtOfAppeal = COURT_OF_APPEAL_HEADS.some(
-    (head) => head.jurisdictionTypeId === lolfi.courtTypeId && head.functionId === lolfi.functionId,
+
+  const head = COURT_HEADS.find(
+    ({ functionId, jurisdictionTypeId }) =>
+      jurisdictionTypeId === lolfi.courtTypeId && functionId === lolfi.functionId,
   );
-  if (headsCourtOfAppeal) {
-    return 'COURT_OF_APPEAL_FIRST_PRESIDENT';
-  }
-  if (JUDICIAL_COURT_TYPE_IDS.includes(lolfi.courtTypeId) && lolfi.functionId === PRESIDENT_FUNCTION_ID) {
-    return 'JUDICIAL_COURT_PRESIDENT';
-  }
-  return null;
+  return head?.watched ?? null;
 }
