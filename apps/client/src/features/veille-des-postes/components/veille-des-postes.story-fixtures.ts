@@ -245,7 +245,7 @@ export function positionVacancyHandlers(
     court?: { id: string };
     magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
-  /** the API gives a member neither the authors nor the dates of the changes nor the details of a vacancy */
+  /** the API gives a member neither the authors nor the dates of the changes nor the vacancy beyond its status */
   options = { asSecretariat: true },
 ): ReturnType<typeof http.get>[] {
   const writer = { id: 'story-user', name: 'Jess TEST' };
@@ -272,27 +272,22 @@ export function positionVacancyHandlers(
       if (!row.magistrat || !declared) return [];
       const vacancy: PositionVacancy = {
         ...declared.vacancy,
-        attachments: Array.from(
-          { length: options.asSecretariat ? declared.attachmentCount : 0 },
-          (_, index) => ({
-            addedAt: '2026-11-10T09:30:00.000Z',
-            addedBy: writer,
-            id: `${row.magistrat!.id}-${index}`,
-            name: index === 0 ? 'arrete.pdf' : 'courrier.pdf',
-            size: 248_900,
-          }),
-        ),
+        attachments: Array.from({ length: declared.attachmentCount }, (_, index) => ({
+          addedAt: '2026-11-10T09:30:00.000Z',
+          addedBy: writer,
+          id: `${row.magistrat!.id}-${index}`,
+          name: index === 0 ? 'arrete.pdf' : 'courrier.pdf',
+          size: 248_900,
+        })),
         reason: reasonOf(declared.vacancy.reason),
-        reasonDetail: options.asSecretariat ? declared.vacancy.reasonDetail : null,
-        updatedAt: options.asSecretariat ? '2026-11-10T09:30:00.000Z' : null,
-        updatedBy: options.asSecretariat ? writer : null,
+        updatedAt: '2026-11-10T09:30:00.000Z',
+        updatedBy: writer,
       };
       return [[row.magistrat.id, vacancy] as const];
     }),
   );
   const found = (magistratId: string): FoundPositionVacancyDto => {
     const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
-    const vacancy = vacancies.get(magistratId) ?? null;
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
@@ -302,7 +297,7 @@ export function positionVacancyHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy,
+      vacancy: options.asSecretariat ? (vacancies.get(magistratId) ?? null) : null,
     };
   };
 

@@ -22,6 +22,20 @@ const EDITED: EditedPosition = {
   },
 };
 
+/** "Autre motif" with its detail and an attachment that a member does not read */
+const DECLARED: EditedPosition = {
+  ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
+  commented: { courtId: 'CA  DOUAI' },
+  courtLabel: "Cour d'appel de Douai",
+  id: 'magistrat-7',
+  installationDate: { day: 4, month: 1, year: 2022 },
+  magistrat: {
+    id: 'magistrat-7',
+    name: 'MARTIN Paul',
+    title: "Premier président de la cour d'appel de Douai",
+  },
+};
+
 const VACANT: EditedPosition = {
   ...storyHolderOf(9, { held: false, movesAfterSevenYears: true }),
   commented: { courtId: 'CA  REIMS' },
@@ -31,7 +45,7 @@ const VACANT: EditedPosition = {
   magistrat: null,
 };
 
-const POSITIONS = { HELD: EDITED, VACANT };
+const POSITIONS = { DECLARED, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
@@ -69,6 +83,7 @@ function PositionVacancySidePanelStory(props: {
 }
 
 const ROWS = [
+  DECLARED,
   EDITED,
   {
     ...VACANT,
@@ -109,6 +124,7 @@ export default meta;
 export const Playground: StoryObj<typeof meta> = {};
 
 export const Member: StoryObj<typeof meta> = {
+  args: { position: 'DECLARED' },
   beforeEach: ({ args, msw }) => {
     if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { asSecretariat: false }));
   },

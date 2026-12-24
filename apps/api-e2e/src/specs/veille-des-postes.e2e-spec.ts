@@ -95,51 +95,52 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should show a member only the reason and the date of a vacancy and the comment without its author', async ({
+  test('should show a member only the reason and the date of a vacancy in the three tables and the comment without its author', async ({
     agent,
     expect,
     member,
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const counsellor = {
-      function: seed.functions.C,
-      grade: 'G3sup' as const,
-      jurisdiction: seed.jurisdictions['CC  PARIS'],
-    };
+    const positions = [
+      { function: seed.functions.C, grade: 'G3sup' as const, jurisdiction: seed.jurisdictions['CC  PARIS'] },
+      { function: seed.functions.P, grade: 'G3' as const, jurisdiction: seed.jurisdictions['TJ  NARBONNE'] },
+      { function: seed.functions.PP, grade: 'G3sup' as const, jurisdiction: seed.jurisdictions['CA  TOULOUSE'] },
+    ];
     const { files } = await sessions.createOne({
-      candidates: [
-        {
-          birthDate: YOUNG_BIRTH_DATE,
-          firstName: 'ZOE',
-          installationDate: lolfiDateIn(TWO_YEARS_AGO),
-          lastName,
-          position: counsellor,
-          targetPosition: counsellor,
-        },
-      ],
+      candidates: positions.map((position) => ({
+        birthDate: YOUNG_BIRTH_DATE,
+        firstName: 'ZOE',
+        installationDate: lolfiDateIn(TWO_YEARS_AGO),
+        lastName,
+        position,
+        targetPosition: position,
+      })),
       createdAt: '22/04/2026',
       name: `Transparence ${lastName}`,
     });
+    for (const { magistratId } of files)
+      await agent.veilleDesPostes.declarePositionVacancy({
+        body: {
+          files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
+          form: vacancyForm({ reason: 'OTHER', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
+        },
+        path: { magistratId },
+        throwOnError: true,
+      });
     const { magistratId } = files[0]!;
-    await agent.veilleDesPostes.declarePositionVacancy({
-      body: {
-        files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
-        form: vacancyForm({ reason: 'OTHER', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
-      },
-      path: { magistratId },
-      throwOnError: true,
-    });
     await agent.veilleDesPostes.writePositionComment({
       body: { comment: 'Souhaite partir en 2027' },
       path: { magistratId },
       throwOnError: true,
     });
 
-    const { data: listed } = await member.veilleDesPostes.listCourtOfCassationHolders({
-      query: { search: lastName },
-      throwOnError: true,
-    });
+    const search = { query: { search: lastName }, throwOnError: true } as const;
+    const listed = await Promise.all([
+      member.veilleDesPostes.listCourtOfCassationHolders(search),
+      member.veilleDesPostes.listJudicialCourtPresidents(search),
+      member.veilleDesPostes.listCourtOfAppealFirstPresidents(search),
+    ]);
     const { data: found } = await member.veilleDesPostes.findPositionVacancy({
       path: { magistratId },
       throwOnError: true,
@@ -149,24 +150,23 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
+    const vacantStatus = {
+      detail: 'Depuis le 05/01/2026',
+      hint: null,
+      reason: expect.objectContaining({ id: 'OTHER' }),
+    };
     expect({
       comment: commented,
-      found: { hint: found.status.hint, vacancy: found.vacancy },
-      listed: listed.items.map(({ status }) => ({ hint: status.hint, id: status.id, reason: status.reason })),
+      found: { status: found.status, vacancy: found.vacancy },
+      listed: listed.map(({ data }) => data.items.map(({ status }) => status)),
     }).toEqual({
       comment: { comment: 'Souhaite partir en 2027', lastChange: null, maxLength: expect.any(Number) },
-      found: {
-        hint: null,
-        vacancy: {
-          attachments: [],
-          reason: expect.objectContaining({ id: 'OTHER' }),
-          reasonDetail: null,
-          startDate: { day: 5, month: 1, year: 2026 },
-          updatedAt: null,
-          updatedBy: null,
-        },
-      },
-      listed: [{ hint: null, id: 'VACANT', reason: expect.objectContaining({ id: 'OTHER' }) }],
+      found: { status: expect.objectContaining(vacantStatus), vacancy: null },
+      listed: [
+        [expect.objectContaining(vacantStatus)],
+        [expect.objectContaining(vacantStatus)],
+        [expect.objectContaining(vacantStatus)],
+      ],
     });
   });
 

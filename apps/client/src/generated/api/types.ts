@@ -3217,7 +3217,7 @@ export type FoundPositionVacancyDto = {
             month: number;
             day: number;
         };
-        updatedAt: string | null;
+        updatedAt: string;
         updatedBy: {
             id: string;
             name: string;
