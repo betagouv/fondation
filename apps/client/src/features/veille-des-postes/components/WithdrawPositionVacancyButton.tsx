@@ -44,6 +44,8 @@ export function WithdrawPositionVacancyButton(props: {
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
   const withdraw = useWithdrawPositionVacancyMutation({
+    onError: () =>
+      toasts.error({ title: formatMessage({ defaultMessage: "Le statut n'a pas pu être réinitialisé" }) }),
     onSuccess: () => {
       props.onWithdrawn();
       toasts.success({ title: formatMessage({ defaultMessage: 'Le statut a été réinitialisé' }) });
@@ -81,12 +83,7 @@ export function WithdrawPositionVacancyButton(props: {
     });
     if (!isConfirmed) return;
 
-    withdraw.mutate(props.position, {
-      onError: () =>
-        toasts.error({
-          title: formatMessage({ defaultMessage: "Le statut n'a pas pu être réinitialisé" }),
-        }),
-    });
+    withdraw.mutate(props.position);
   };
 
   return (

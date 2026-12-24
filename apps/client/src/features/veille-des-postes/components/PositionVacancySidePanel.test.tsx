@@ -43,6 +43,11 @@ const FORMER_HOLDER: EditedPosition = {
   id: 'CA  AMIENS',
 };
 
+const ANOTHER: EditedPosition = {
+  ...EDITED,
+  magistrat: { id: 'another', name: 'PETIT Paul', positionId: 1, title: 'Premier président' },
+};
+
 const COMMENT_GOES = 'Le commentaire sur ce magistrat sera aussi supprimé.';
 const NAME_GOES =
   "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.";
@@ -130,11 +135,15 @@ async function askToWithdraw(user: UserEvent) {
   return screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
 }
 
+async function confirmWithdrawal(user: UserEvent) {
+  const confirmation = await askToWithdraw(user);
+  await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
+}
+
 async function withdrawVacancy(user: UserEvent) {
   vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () =>
     answerNotFound()) as never);
-  const confirmation = await askToWithdraw(user);
-  await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
+  await confirmWithdrawal(user);
 }
 
 const EDITING_BUTTONS = [
@@ -232,13 +241,27 @@ describe('PositionVacancySidePanel', () => {
     await waitFor(() => expect(panel).toHaveFocus());
   });
 
+  it('tells that a reset failed even once the panel moved to another magistrat', async () => {
+    const user = userEvent.setup();
+    const { show } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    const answer = Promise.withResolvers<never>();
+    vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockReturnValue(answer.promise);
+    await confirmWithdrawal(user);
+
+    show(ANOTHER);
+    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
+    answer.reject(new Error('500'));
+
+    expect(await screen.findByText("Le statut n'a pas pu être réinitialisé")).toBeInTheDocument();
+  });
+
   it('shows the court as vacant again when the panel comes back to it', async () => {
     const user = userEvent.setup();
     const { show } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
     await withdrawVacancy(user);
     await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" });
 
-    show({ ...EDITED, magistrat: { ...EDITED.magistrat!, id: 'next', name: 'PETIT Paul' } });
+    show(ANOTHER);
     expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
     show(FORMER_HOLDER);
 

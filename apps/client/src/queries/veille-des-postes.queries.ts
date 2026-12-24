@@ -396,13 +396,23 @@ export function useRenamePositionVacancyAttachmentMutation() {
   });
 }
 
-/** onSuccess: called before the vacancy is read again, unlike the one given to mutate */
-export function useWithdrawPositionVacancyMutation({ onSuccess }: { onSuccess: () => void }) {
+/**
+ * unlike those given to mutate, these are called before the vacancy is read again and even once the panel moved to
+ * another position
+ */
+export function useWithdrawPositionVacancyMutation({
+  onError,
+  onSuccess,
+}: {
+  onError: () => void;
+  onSuccess: () => void;
+}) {
   const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
     mutationFn: async (path: VacancyPosition) => {
       await $api.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
     },
+    onError,
     onSettled,
     onSuccess,
   });
