@@ -47,7 +47,7 @@ export class GenerateOfficialReportPage {
   }
 
   private get secretaireDeSeanceSelect(): Locator {
-    return this.app.page.getByLabel('Secrétaire général');
+    return this.app.page.getByLabel('Secrétaire de séance');
   }
 
   private get sessionMeetingDateInput(): Locator {

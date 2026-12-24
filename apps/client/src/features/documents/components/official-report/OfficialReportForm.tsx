@@ -351,7 +351,7 @@ export function OfficialReportForm() {
             disabled={field.disabled || isFetchingSecretairesDeSeance}
             label={
               <RequiredLabel>
-                <FormattedMessage defaultMessage={'Secrétaire général'} />
+                <FormattedMessage defaultMessage={'Secrétaire de séance'} />
               </RequiredLabel>
             }
             nativeSelectProps={{

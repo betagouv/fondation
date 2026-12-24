@@ -165,7 +165,7 @@ export function PresentationMetadataStep(props: { className?: string }) {
         render={({ field }) => (
           <Select
             disabled={isDisabled || isFetchingSecretairesDeSeance}
-            label={<RequiredLabel>Secrétaire Général</RequiredLabel>}
+            label={<RequiredLabel>Secrétaire de séance</RequiredLabel>}
             nativeSelectProps={{
               value: field.value,
               onChange: (e) => field.onChange(e.target.value),
