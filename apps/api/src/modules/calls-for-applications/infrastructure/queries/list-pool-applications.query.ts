@@ -35,11 +35,13 @@ import {
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
+  applicationMagistratGradeAndPositionSchema,
   applicationMagistratOf,
   applicationMagistratSchema,
 } from '../application-magistrat';
 import { applicationMagistratStatusSchema } from '../application-status.dto';
 import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
+import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
 import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
@@ -47,6 +49,7 @@ export class ListPoolApplicationsQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
     private readonly profiledPosts: ProfiledPosts,
   ) {}
 
@@ -68,7 +71,7 @@ export class ListPoolApplicationsQuery {
         call: { select: APPLICATION_CALL_SELECT },
         changedAt: true,
         id: true,
-        magistrat: { select: APPLICATION_MAGISTRAT_SELECT },
+        magistrat: { select: { ...APPLICATION_MAGISTRAT_SELECT, currentPositionId: true, grade: true } },
         magistratId: true,
         magistratStatus: true,
         positionProfiled: true,
@@ -101,12 +104,21 @@ export class ListPoolApplicationsQuery {
       magistratStatus: (application) => [application.magistratStatus],
     }));
 
+    const page = pageOf(matching, query.pagination);
+    const currentPositions = await this.magistratCurrentPositionFinder.among(
+      page.map(({ magistrat }) => magistrat.currentPositionId),
+    );
+
     return {
       ...paginate({
-        items: pageOf(matching, query.pagination).map((application) => ({
+        items: page.map((application) => ({
           call: applicationCallOf(application.call),
           id: application.id,
-          magistrat: applicationMagistratOf(application.magistrat),
+          magistrat: {
+            ...applicationMagistratOf(application.magistrat),
+            currentPosition: currentPositions.get(application.magistrat.currentPositionId ?? '') ?? null,
+            grade: application.magistrat.grade,
+          },
           magistratStatus: magistratStatusOf(application.magistratStatus),
           modifiedOn:
             applicationStateOf(application, application.magistratNominatedOn, today).modifiedOn?.toJson() ??
@@ -216,7 +228,10 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
   z.object({
     call: applicationCallSchema,
     id: z.uuid(),
-    magistrat: applicationMagistratSchema,
+    magistrat: z.object({
+      ...applicationMagistratSchema.shape,
+      ...applicationMagistratGradeAndPositionSchema.shape,
+    }),
     magistratStatus: applicationMagistratStatusSchema,
     /** the day of the last change of the application, null while it is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),

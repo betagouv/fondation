@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { applicationCallNameOf } from '../utils/application-call-name.utils';
+import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { hasFocusLeftFor, SidePanel } from '@/shared/ui/side-panel';
@@ -162,6 +163,11 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
         }
         title={data.magistrat.name}
       >
+        {(data.magistrat.currentPosition || data.magistrat.grade) && (
+          <span className="text-xs leading-5">
+            <MagistratGradeAndPosition {...data.magistrat} />
+          </span>
+        )}
         <ApplicationDates application={data} />
       </ApplicationHeading>
 
