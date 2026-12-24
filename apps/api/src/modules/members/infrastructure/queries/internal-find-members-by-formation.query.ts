@@ -42,14 +42,14 @@ export class InternalFindMembersByFormationQuery {
     });
 
     return users.filter(isMember).map((u) => ({
-      titre: u.titre ?? null,
       firstName: u.firstName,
+      fonctionAuCsm: u.fonctionAuCsm ?? null,
       gender: prismaGenderEnumToGenderEnum(u.gender),
       id: u.id,
       lastName: u.lastName,
       role: prismaRoleEnumToRoleEnum(u.role),
       sort: u.sort,
-      fonctionAuCsm: u.fonctionAuCsm ?? null,
+      titre: u.titre ?? null,
     }));
   }
 }

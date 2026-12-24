@@ -137,7 +137,7 @@ function presidentDeSeanceRole(
     : 'PRESIDENT';
 }
 
-function displayPresidentDeSeanceTitle(ctx: OfficialReportRenderContext): string | null {
+function displayPresidentDeSeanceFonction(ctx: OfficialReportRenderContext): string | null {
   const role = presidentDeSeanceRole(ctx.presidentDeSeance);
   if (!role) return null;
 
@@ -152,7 +152,7 @@ function displayIntroduction(
   if (!opts?.ignoreUserDefinedContent && ctx.userDefinedBlocks.intro?.html)
     return new SafeHtml(ctx.userDefinedBlocks.intro.html);
 
-  const presidentTitle = displayPresidentDeSeanceTitle(ctx);
+  const presidentFonction = displayPresidentDeSeanceFonction(ctx);
 
   const role = presidentDeSeanceRole(ctx.presidentDeSeance);
   const presence = [
@@ -176,14 +176,14 @@ function displayIntroduction(
     )}
   </ul>`;
 
-  const secretaireDeSeanceTitle = lowerFirst(
+  const secretaireDeSeanceFonction = lowerFirst(
     adminUserRoleLabel(
       ctx.secretaireDeSeance.fonctionAuCsm ?? 'SECRETAIRE_GENERAL_ADJOINT',
       ctx.secretaireDeSeance.gender,
     ),
   );
   const secretaireDeSeance = html`${ctx.secretaireDeSeance.gender === 'MALE' ? 'M.' : 'Mme'}&nbsp;${fullname(ctx.secretaireDeSeance)},
-  ${secretaireDeSeanceTitle}`;
+  ${secretaireDeSeanceFonction}`;
 
   const renouncement = ctx.hasRenouncement
     ? html`<p>
@@ -200,10 +200,11 @@ function displayIntroduction(
       ? html`de l'avis émis par le Conseil sur la proposition figurant`
       : html`des avis émis par le Conseil sur les propositions figurant`;
   const opening = html`<p>
-    À ${sessionMeetingTime}, ${fullname(ctx.presidentDeSeance)}${presidentTitle ? `, ${presidentTitle}` : ''},
-    déclare la séance ouverte. ${ctx.presidentDeSeance.gender === 'MALE' ? 'Il' : 'Elle'} fait part
-    ${opinions} à l'ordre du jour arrêté le ${date(ctx.ordreDuJour.date, 'do MMMM yyyy')} sur la circulaire de
-    transparence du ${date(ctx.session.date, 'do MMMM yyyy')}&nbsp;:
+    À ${sessionMeetingTime},
+    ${fullname(ctx.presidentDeSeance)}${presidentFonction ? `, ${presidentFonction}` : ''}, déclare la séance
+    ouverte. ${ctx.presidentDeSeance.gender === 'MALE' ? 'Il' : 'Elle'} fait part ${opinions} à l'ordre du
+    jour arrêté le ${date(ctx.ordreDuJour.date, 'do MMMM yyyy')} sur la circulaire de transparence du
+    ${date(ctx.session.date, 'do MMMM yyyy')}&nbsp;:
   </p>`;
 
   const attendees = html`<ul>
@@ -334,9 +335,9 @@ function displayConclusion(
   const { hours, minutes } = ctx.sessionMeeting.end;
   const endTime = [hours, minutes].map((x) => x.toString().padStart(2, '0')).join(':');
 
-  const presidentTitle = displayPresidentDeSeanceTitle(ctx);
+  const presidentFonction = displayPresidentDeSeanceFonction(ctx);
 
-  const closing = `À ${endTime}, ${fullname(ctx.presidentDeSeance)}${presidentTitle ? `, ${presidentTitle}` : ''}, clôture la séance.`;
+  const closing = `À ${endTime}, ${fullname(ctx.presidentDeSeance)}${presidentFonction ? `, ${presidentFonction}` : ''}, clôture la séance.`;
 
   return html`<p class="end-time"><em>${closing}</em></p>`;
 }
@@ -350,8 +351,8 @@ function displayFooterSignatures(ctx: OfficialReportRenderContext): SafeHtml {
   return html`
     <section class="signatures">
       <div>
-        <p class="secretaireDeSeance-general">${secretaireDeSeance}</p>
-        <p class="secretaireDeSeance-general">${fullname(ctx.secretaireDeSeance)}</p>
+        <p class="secretaire-de-seance">${secretaireDeSeance}</p>
+        <p class="secretaire-de-seance">${fullname(ctx.secretaireDeSeance)}</p>
       </div>
       <div>
         <p class="president">${president}</p>

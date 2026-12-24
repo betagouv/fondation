@@ -72,7 +72,6 @@ export class DetailsUserQuery {
       canReactivate: admin.canReactivate(),
       canResetPassword: admin.canResetPassword(),
       deactivatedAt: user.deactivatedAt?.toISOString() ?? null,
-      titre: user.titre ?? null,
       email: user.email,
       firstName: user.firstName,
       gender,
@@ -80,7 +79,6 @@ export class DetailsUserQuery {
       isAdmin: user.isAdmin,
       isTechnical: user.isTechnical,
       lastName: user.lastName,
-      titreDeDeport: user.titreDeDeport,
       role: servedAdminUserRole(role, gender),
       status,
       statusChanges: user.statusChanges.map(({ author, changedAt, status }) => ({
@@ -88,6 +86,8 @@ export class DetailsUserQuery {
         changedBy: writerOf(author),
         status,
       })),
+      titre: user.titre ?? null,
+      titreDeDeport: user.titreDeDeport,
     };
   }
 }

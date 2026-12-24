@@ -30,9 +30,9 @@ export class ListUsersQuery {
     const roles: Prisma.UserWhereInput[] | undefined = query.roles?.map((role) => {
       const idRoles = adminUserRoleEnumToIdentityRoles(role);
       return {
+        fonctionAuCsm: adminUserRoleEnumToFonctionAuCsm(role),
         OR: idRoles.length > 1 ? idRoles.map((role) => ({ role })) : undefined,
         role: idRoles.length === 1 ? idRoles[0] : undefined,
-        fonctionAuCsm: adminUserRoleEnumToFonctionAuCsm(role),
       } satisfies Prisma.UserWhereInput;
     });
 

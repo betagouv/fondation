@@ -8,6 +8,8 @@ import {
   JusticePresentationPlanDeleted,
   JusticePresentationPlanNotPresented,
   JusticePresentationPlanUpdated,
+  UnknownPresentationPlanPresidentDeSeance,
+  type CreateJusticePresentationPlanCommand,
   type UpdateJusticePresentationPlanCommand,
 } from './justice-presentation-plan';
 import { JusticePresentationPlanContent } from './justice-presentation-plan-content';
@@ -15,17 +17,35 @@ import { JusticePresentationPlanSettings } from './justice-presentation-plan-set
 
 describe('JusticePresentationPlan', () => {
   describe('create', () => {
-    it('should refuse a notice where no member other than the président de séance is present', () => {
-      const presidentDeSeance = {
-        firstName: 'Marie',
-        fonctionAuCsm: 'PRESIDENT_PARQUET',
-        gender: 'FEMALE',
-        id: 'presidentDeSeance-1',
-        lastName: 'Curie',
-        role: 'MEMBRE_DU_PARQUET',
-        titre: null,
-      } as const;
-      const secretaireDeSeance = {
+    const presidentDeSeance = {
+      firstName: 'Marie',
+      fonctionAuCsm: 'PRESIDENT_PARQUET',
+      gender: 'FEMALE',
+      id: 'presidentDeSeance-1',
+      lastName: 'Curie',
+      role: 'MEMBRE_DU_PARQUET',
+      titre: null,
+    } as const;
+    const command = {
+      authorId: 'user-1',
+      date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
+      hasRenunciation: false,
+      justiceContactId: 'contact-1',
+      members: [
+        { id: presidentDeSeance.id, isAbsent: false },
+        { id: 'member-1', isAbsent: false },
+      ],
+      ordresDuJour: [
+        {
+          comment: null,
+          formation: 'PARQUET',
+          id: 'ordreDuJour-1',
+          presentationPlan: null,
+          session: { id: 'session-1', name: 'Session' },
+        },
+      ],
+      presidentDeSeance,
+      secretaireDeSeance: {
         firstName: 'Louis',
         fonctionAuCsm: 'SECRETAIRE_GENERAL',
         gender: 'MALE',
@@ -33,32 +53,33 @@ describe('JusticePresentationPlan', () => {
         lastName: 'Pasteur',
         role: 'SECRETARIAT_GENERAL',
         titre: null,
-      } as const;
+      },
+      time: { hours: 9, minutes: 30, seconds: 0 },
+    } satisfies CreateJusticePresentationPlanCommand;
 
+    it('should refuse a notice where no member other than the président de séance is present', () => {
       expect(() =>
         JusticePresentationPlan.create({
-          authorId: 'user-1',
-          date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
-          hasRenunciation: false,
-          justiceContactId: 'contact-1',
+          ...command,
           members: [
             { id: presidentDeSeance.id, isAbsent: false },
             { id: 'member-1', isAbsent: true },
           ],
-          ordresDuJour: [
-            {
-              comment: null,
-              formation: 'PARQUET',
-              id: 'ordreDuJour-1',
-              presentationPlan: null,
-              session: { id: 'session-1', name: 'Session' },
-            },
-          ],
-          presidentDeSeance,
-          secretaireDeSeance,
-          time: { hours: 9, minutes: 30, seconds: 0 },
         }),
       ).toThrow(EmptyPresentationPlanMemberList);
+    });
+
+    it('should refuse a président de séance who holds no presidence', () => {
+      expect(() =>
+        JusticePresentationPlan.create({
+          ...command,
+          presidentDeSeance: {
+            ...presidentDeSeance,
+            fonctionAuCsm: 'SECRETAIRE_GENERAL',
+            role: 'MEMBRE_COMMUN',
+          },
+        }),
+      ).toThrow(UnknownPresentationPlanPresidentDeSeance);
     });
   });
 
