@@ -245,19 +245,19 @@ function PositionVacancyContent({
   // read again after each change: the row may have left a filtered table
   const status = data?.status ?? edited.status;
   const alerts = data?.alerts ?? edited.alerts;
-  const isFormerHolder = status.id === 'VACANT';
+  const isVacant = status.id === 'VACANT';
 
   // tanstack keeps the last vacancy read once the API no longer finds it
   const isGone = isNotFound(error);
   const isWithdrawn = !!withdrawn && data?.vacancy === withdrawn;
 
-  const isHolderGone = isWithdrawn && data.holderStatus === 'FORMER' && edited.courtLabel === null;
+  const isHolderGone = isWithdrawn && data.holderStatus === 'FORMER';
   useEffect(() => {
     if (isHolderGone) onHolderGone?.();
   }, [isHolderGone, onHolderGone]);
 
   // the court is vacant before the table says so. Without a withdrawal from here a successor took the position
-  if (isFormerHolder && isGone && isWithdrawn && edited.courtLabel !== null) {
+  if (isVacant && isGone && isWithdrawn && edited.courtLabel !== null) {
     return <VacantCourtContent commented={edited.commented} courtLabel={edited.courtLabel} status={status} />;
   }
 
@@ -278,7 +278,7 @@ function PositionVacancyContent({
   return (
     <>
       <PositionHeading
-        isFormerHolder={isFormerHolder}
+        isFormerHolder={isVacant}
         name={magistrat.name}
         title={
           edited.installationDate ? (

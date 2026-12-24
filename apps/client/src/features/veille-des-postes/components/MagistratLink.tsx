@@ -13,7 +13,7 @@ export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
   /** where one magistrat can have two rows: the vacancy they left on their former court and their new court */
   courtLabel?: string;
-  /** the date of their declared vacancy is past, or it is kept since they left the head of their court */
+  /** the date of their declared vacancy is past, or it is kept since they left their position */
   isFormerHolder?: boolean;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, rowId: string) => void;
