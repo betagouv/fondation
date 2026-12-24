@@ -51,7 +51,6 @@ export class FindOrdreDuJourDocumentPdfQuery {
     if (!version) throw new NotFoundException();
     const ordreDuJour = version.ordreDuJour;
 
-    // Stream the cached PDF from S3 outside of any transaction.
     if (!query.forceNew && version.pdf?.id) {
       const file$ = await this.files.getFile({ fileId: version.pdf.id });
       if (file$) {

@@ -78,7 +78,6 @@ const OrdreDuJourHardBreak = HardBreak.extend({
   },
 });
 
-/** Minimal schema used to parse a block's inline html into inline nodes. */
 export const ordreDuJourInlineExtensions: AnyExtension[] = [
   Document,
   Paragraph,
