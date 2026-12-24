@@ -38,8 +38,8 @@ _Quand ne pas utiliser l'anglais ?_
 1. Lorsque le produit pilote : certains tests, par exemple, reprennent directement les
    discussions avec le produit.
 
-2. Lorsqu'un terme métier n'a pas d'équivalent : une traduction approximative crée de la
-   confusion. Le terme français est alors conservé.
+2. Un terme métier garde son nom français (voir l'ADR
+   [Les termes métier restent en français](./2026-12-24-les-termes-metier-restent-en-francais.md)).
 
 3. Dans les documents rédigés, comme celui-ci.
 
@@ -57,7 +57,6 @@ _Quand ne pas utiliser l'anglais ?_
 | **Anglais**                   | Français                       | Définition                                                                                     |
 | ----------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
 | **Documents / Docs**          | Éditique                       | Génération documentaire                                                                        |
-| **Agenda**                    | Ordre du jour                  | L'ordre du jour annoncé à la DSJ                                                               |
 | **Official report**           | Procès-verbal de restitution   | Le document rapportant les décisions du Conseil à la Direction des Services Judiciaires (DSJ)  |
 | **Justice Presentation Plan** | Notice de restitution à la DSJ | La notice / trame interne fournie au président pour l'accompagner dans sa restitution à la DSJ |
 
@@ -69,3 +68,5 @@ _Quand ne pas utiliser l'anglais ?_
 2. **Magistrat**
 
 3. **Veille des postes** : faute d'équivalent anglais, le module garde son nom (`veille-des-postes`).
+
+4. **Ordre du jour** (`OrdreDuJour`). `Agenda` se confondait avec l'agenda des événements du CSM.
