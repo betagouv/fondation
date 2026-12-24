@@ -83,9 +83,8 @@ export function PositionVacancyForm(props: {
   const isQueued = useRef(false);
 
   // leaving would lose what is not saved: a message naming what is missing, files waiting or a failed save. Nothing
-  // holds it back once a save failed on a position that is gone: every other try would fail too
-  const isUnsaveable = props.isGone && hasFailed;
-  const isIncomplete = !isUnsaveable && (hasFailed || shownMissingField !== null || waitingFiles.length > 0);
+  // holds it back on a position that is gone: no save can succeed any more
+  const isIncomplete = !props.isGone && (hasFailed || shownMissingField !== null || waitingFiles.length > 0);
   const { onIncompleteChange } = props;
   useEffect(() => {
     onIncompleteChange(isIncomplete);

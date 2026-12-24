@@ -139,7 +139,6 @@ function EditedPositionContent({
       {edited.magistrat ? (
         <PositionVacancyContent
           edited={edited}
-          isFormIncomplete={isFormIncomplete}
           magistrat={edited.magistrat}
           onFormIncompleteChange={setFormIncomplete}
           onHolderGone={onHolderGone}
@@ -209,7 +208,6 @@ function PositionHeading(props: { isFormerHolder?: boolean; name: string; title?
 
 function PositionVacancyContent({
   edited,
-  isFormIncomplete,
   magistrat,
   onFormIncompleteChange,
   onHolderGone,
@@ -217,7 +215,6 @@ function PositionVacancyContent({
   withdrawn,
 }: {
   edited: EditedPosition;
-  isFormIncomplete: boolean;
   magistrat: NonNullable<EditedPosition['magistrat']>;
   onFormIncompleteChange: (isIncomplete: boolean) => void;
   onHolderGone: (() => void) | undefined;
@@ -335,8 +332,8 @@ function PositionVacancyContent({
       {error && (!data || isGone) && (
         <PositionVacancyLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
       )}
-      {/* without the form the panel could be left, and what is typed lost */}
-      {data && canEdit && (!isGone || isFormIncomplete) && (
+      {/* kept once the position is gone: what is typed stays readable and the focus in the panel */}
+      {data && canEdit && (
         <PositionVacancyForm
           isGone={isGone}
           key={`${position.magistratId} ${position.positionId} ${resets}`}

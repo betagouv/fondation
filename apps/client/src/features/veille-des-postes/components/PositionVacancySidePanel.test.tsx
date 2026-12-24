@@ -1,20 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type UserEvent, userEvent } from '@testing-library/user-event';
-import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useEditedPosition } from '../hooks/useEditedPosition';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
-import { httpAssert } from '@/utils/http-exception';
+import { failureWith } from '@/test-utils/http-failure';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundPositionCommentDto, FoundPositionVacancyDto } from '@api/types';
 
-import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
+import {
+  type EditedPosition,
+  POSITION_VACANCY_SIDE_PANEL_ID,
+  PositionVacancySidePanel,
+} from './PositionVacancySidePanel';
 
 const VACANT = {
   detail: 'Depuis le 05/01/2026',
@@ -44,9 +48,17 @@ const FORMER_HOLDER: EditedPosition = {
   id: 'CA  AMIENS',
 };
 
+const SUCCESSOR: EditedPosition = {
+  ...FORMER_HOLDER,
+  magistrat: { id: 'successor', name: 'PETIT Paul', positionId: 2, title: 'Premier président' },
+};
+
 const ANOTHER: EditedPosition = {
-  ...EDITED,
-  magistrat: { id: 'another', name: 'PETIT Paul', positionId: 1, title: 'Premier président' },
+  ...FORMER_HOLDER,
+  commented: { courtId: 'CA  DIJON' },
+  courtLabel: "Cour d'appel de Dijon",
+  id: 'CA  DIJON',
+  magistrat: { id: 'another', name: 'ROUX Marie', positionId: 3, title: 'Première présidente' },
 };
 
 const COMMENT_GOES = 'Le commentaire sur ce magistrat sera aussi supprimé.';
@@ -55,36 +67,64 @@ const NAME_GOES =
 
 const LOLFI_STATUS = 'Le poste reprendra le statut déduit des données LOLFI.';
 
-function Panel({ edited }: { edited: EditedPosition }) {
-  const [isLeaveBlocked, setLeaveBlocked] = useState(false);
+const positionOf = (row: EditedPosition) => row;
+const noop = () => {};
+
+/** the panel beside its table, whose rows change once LOLFI is imported again */
+function Table({ rows }: { rows: EditedPosition[] }) {
+  const editing = useEditedPosition(rows, positionOf, noop);
 
   return (
-    <PositionVacancySidePanel
-      edited={edited}
-      isLeaveBlocked={isLeaveBlocked}
-      onClose={() => {}}
-      onLeaveBlockedChange={setLeaveBlocked}
-      onNext={undefined}
-      onPrevious={undefined}
-    />
+    <>
+      {rows.map((row) => (
+        <button
+          aria-controls={POSITION_VACANCY_SIDE_PANEL_ID}
+          key={row.id}
+          onClick={() => editing.open(row)}
+          type="button"
+        >
+          Ouvrir {row.courtLabel}
+        </button>
+      ))}
+      <PositionVacancySidePanel
+        edited={editing.edited}
+        isLeaveBlocked={editing.isLeaveBlocked}
+        onClose={editing.close}
+        onLeaveBlockedChange={editing.setLeaveBlocked}
+        onNext={editing.next}
+        onPrevious={editing.previous}
+      />
+    </>
   );
 }
 
-function renderPanel(
-  page: string,
-  edited = EDITED,
-  holderStatus: FoundPositionVacancyDto['holderStatus'] = edited === FORMER_HOLDER ? 'FORMER' : 'CURRENT',
-  comment: string | null = null,
-) {
+function openFirstRow() {
+  fireEvent.click(screen.getAllByRole('button', { name: /^Ouvrir/ })[0]!);
+}
+
+function renderPanel({
+  comment = null,
+  page = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
+  rows = [EDITED],
+  holderStatus = rows[0] === FORMER_HOLDER ? 'FORMER' : 'CURRENT',
+}: {
+  /** an error when it cannot be read */
+  comment?: Error | string | null;
+  holderStatus?: FoundPositionVacancyDto['holderStatus'];
+  page?: string;
+  rows?: [EditedPosition, ...EditedPosition[]];
+} = {}) {
   // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
-  const commentAnswer = {
-    data: { comment, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
-  } as never;
-  vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockResolvedValue(commentAnswer);
-  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(commentAnswer);
-  vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockResolvedValue({
+  const answerComment = (async () => {
+    if (comment instanceof Error) throw comment;
+    return { data: { comment, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto };
+  }) as never;
+  vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockImplementation(answerComment);
+  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockImplementation(answerComment);
+  // a new answer at each call: the panel tells the vacancy it withdrew from the one of another position
+  vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockImplementation((async () => ({
     data: {
       alerts: [],
       detailMaxLength: 200,
@@ -111,35 +151,35 @@ function renderPanel(
           }
         : null,
     } satisfies FoundPositionVacancyDto,
-  } as never);
+  })) as never);
 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const panelOf = (position: EditedPosition) => (
+  const tableOf = (shown: EditedPosition[]) => (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
-              <Panel edited={{ ...position, status: { ...status, detail: null } }} />
+              <Table rows={shown.map((row) => ({ ...row, status: { ...status, detail: null } }))} />
             </MemoryRouter>
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>
     </IntlProvider>
   );
-  const { rerender } = render(panelOf(edited));
+  const { rerender } = render(tableOf(rows));
+  openFirstRow();
 
   return {
+    changeRows: (changed: EditedPosition[]) => rerender(tableOf(changed)),
     /** as when the tab gets the focus back */
     readAgain: () => act(() => client.invalidateQueries()),
-    show: (position: EditedPosition) => rerender(panelOf(position)),
   };
 }
 
 /** a successor took the position, or its vacancy was withdrawn */
 function answerNotFound() {
-  vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockImplementation((async () =>
-    httpAssert(new Response(null, { status: 404 }))) as never);
+  vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockRejectedValue(failureWith(404));
 }
 
 async function askToWithdraw(user: UserEvent) {
@@ -172,7 +212,7 @@ describe('PositionVacancySidePanel', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('lets the secretariat edit the vacancy and its attachments', async () => {
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES);
+    renderPanel();
     await screen.findByTitle(/^Ouvrir arrete.pdf/);
 
     for (const name of EDITING_BUTTONS) expect(screen.getByRole('button', { name })).toBeInTheDocument();
@@ -183,7 +223,7 @@ describe('PositionVacancySidePanel', () => {
   });
 
   it('shows a member the reason and the date of a vacancy without any way to change them', async () => {
-    renderPanel(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
+    renderPanel({ page: ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES });
 
     expect(await screen.findByText('Depuis le 05/01/2026')).toBeInTheDocument();
     expect(screen.getByText('Autre motif')).toBeInTheDocument();
@@ -194,7 +234,7 @@ describe('PositionVacancySidePanel', () => {
   });
 
   it('tells that a former holder left the position', async () => {
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    renderPanel({ rows: [FORMER_HOLDER] });
 
     expect(await screen.findByRole('heading', { name: 'CARON Hélène' })).toBeInTheDocument();
     expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
@@ -230,7 +270,7 @@ describe('PositionVacancySidePanel', () => {
       [NAME_GOES],
     ],
   ])('announces before a reset %s', async (_, edited, holderStatus, comment, announced) => {
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited, holderStatus, comment);
+    renderPanel({ comment, holderStatus, rows: [edited] });
 
     const confirmation = await askToWithdraw(userEvent.setup());
 
@@ -244,7 +284,7 @@ describe('PositionVacancySidePanel', () => {
 
   it('shows the court as vacant once the vacancy of its former holder is withdrawn', async () => {
     const user = userEvent.setup();
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    renderPanel({ rows: [FORMER_HOLDER] });
     const comment = await screen.findByRole('heading', { name: 'Commentaire' });
     let hasAlerted = false;
     const observer = new MutationObserver(() => {
@@ -265,7 +305,7 @@ describe('PositionVacancySidePanel', () => {
 
   it('announces the reset and keeps the focus in the panel once its button is gone', async () => {
     const user = userEvent.setup();
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    renderPanel({ rows: [FORMER_HOLDER] });
 
     await withdrawVacancy(user);
 
@@ -277,13 +317,13 @@ describe('PositionVacancySidePanel', () => {
 
   it('tells that a reset failed even once the panel moved to another magistrat', async () => {
     const user = userEvent.setup();
-    const { show } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    renderPanel({ rows: [FORMER_HOLDER, ANOTHER] });
     const answer = Promise.withResolvers<never>();
     vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockReturnValue(answer.promise);
     await confirmWithdrawal(user);
 
-    show(ANOTHER);
-    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Suivant' }));
+    expect(await screen.findByRole('heading', { name: 'ROUX Marie' })).toBeInTheDocument();
     answer.reject(new Error('500'));
 
     expect(await screen.findByText("Le statut n'a pas pu être réinitialisé")).toBeInTheDocument();
@@ -291,67 +331,134 @@ describe('PositionVacancySidePanel', () => {
 
   it('shows the court as vacant again when the panel comes back to it', async () => {
     const user = userEvent.setup();
-    const { show } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    renderPanel({ rows: [FORMER_HOLDER, ANOTHER] });
     await withdrawVacancy(user);
     await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" });
 
-    show(ANOTHER);
-    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
-    show(FORMER_HOLDER);
+    await user.click(screen.getByRole('button', { name: 'Suivant' }));
+    expect(await screen.findByRole('heading', { name: 'ROUX Marie' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Précédent' }));
 
     expect(await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" })).toBeInTheDocument();
   });
 
-  it('tells that a former holder no longer holds the position once a successor took it', async () => {
-    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
-    await screen.findByRole('button', { name: 'Réinitialiser le statut' });
-
-    answerNotFound();
-    await readAgain();
-
-    expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'CARON Hélène' })).toBeInTheDocument();
-    for (const name of ['Autre', 'Ajouter des justificatifs', 'Réinitialiser le statut'])
-      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
-  });
-
-  it('keeps what is being typed once a successor took the position', async () => {
+  it('blocks leaving a position still held while a save failed', async () => {
     const user = userEvent.setup();
-    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
-    await user.clear(await screen.findByRole('textbox', { name: 'Précisez le motif' }));
+    renderPanel();
+    vi.spyOn($api.veilleDesPostes, 'declarePositionVacancy').mockRejectedValue(new TypeError('network'));
+    await user.type(await screen.findByRole('textbox', { name: 'Précisez le motif' }), ' long');
     await user.tab();
 
-    answerNotFound();
-    await readAgain();
-
-    expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toBeInTheDocument();
+    expect(await screen.findByText("Le statut n'a pas été enregistré")).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'CARON Hélène' })).toBeInTheDocument();
   });
 
-  it('lets the panel close once a waiting attachment can no longer be saved, a successor having taken the position', async () => {
-    const user = userEvent.setup();
-    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
-    vi.spyOn($api.veilleDesPostes, 'declarePositionVacancy').mockImplementation((async () =>
-      httpAssert(new Response(null, { status: 404 }))) as never);
-    const detail = await screen.findByRole('textbox', { name: 'Précisez le motif' });
-    await user.clear(detail);
-    await user.click(screen.getByRole('button', { name: 'Ajouter des justificatifs' }));
-    const modal = await screen.findByRole('dialog', { name: 'Ajouter des justificatifs' });
-    await user.upload(
-      modal.querySelector<HTMLInputElement>('input[type="file"]')!,
-      new File(['a'], 'décret.pdf', { type: 'application/pdf' }),
-    );
-    await user.click(within(modal).getByRole('button', { name: 'Ajouter' }));
-    expect(await screen.findByRole('button', { name: 'Retirer décret.pdf' })).toBeInTheDocument();
-    answerNotFound();
-    await readAgain();
+  describe('once a successor took the position', () => {
+    async function openThenReplaceHolder(beforeReplacing: (detail: HTMLElement) => Promise<void>) {
+      const { changeRows, readAgain } = renderPanel({ rows: [FORMER_HOLDER] });
+      await beforeReplacing(await screen.findByRole('textbox', { name: 'Précisez le motif' }));
 
-    await user.type(detail, 'Disponibilité');
-    await user.tab();
+      answerNotFound();
+      changeRows([SUCCESSOR]);
+      await readAgain();
+      expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
+    }
 
-    expect(await screen.findByText("Le statut n'a pas pu être enregistré")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Fermer' })).toBeEnabled());
-    expect(screen.getByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
+    function expectPanelOnFormerHolder() {
+      expect(screen.getByRole('dialog', { name: 'CARON Hélène' })).toBeInTheDocument();
+      expect(screen.getByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
+    }
+
+    async function expectEscapeToClose(user: UserEvent) {
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Fermer' })).toBeEnabled());
+      await user.keyboard('{Escape}');
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'CARON Hélène' })).not.toBeInTheDocument(),
+      );
+    }
+
+    it('stays on the former holder until the panel is left, without taking the focus away', async () => {
+      const user = userEvent.setup();
+      await openThenReplaceHolder((detail) => user.click(detail));
+
+      expectPanelOnFormerHolder();
+      expect(screen.queryByRole('button', { name: 'Réinitialiser le statut' })).not.toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toHaveFocus();
+      await expectEscapeToClose(user);
+
+      openFirstRow();
+      expect(await screen.findByRole('dialog', { name: 'PETIT Paul' })).toBeInTheDocument();
+    });
+
+    it('lets the panel close on a required field left empty', async () => {
+      const user = userEvent.setup();
+      await openThenReplaceHolder(async (detail) => {
+        await user.clear(detail);
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled();
+      });
+
+      expectPanelOnFormerHolder();
+      expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toHaveValue('');
+      expect(screen.getByLabelText('Modifier la date de la vacance')).toHaveFocus();
+      await expectEscapeToClose(user);
+    });
+
+    it('stays on the former holder with what is typed once its save failed', async () => {
+      const user = userEvent.setup();
+      vi.spyOn($api.veilleDesPostes, 'declarePositionVacancy').mockRejectedValue(failureWith(404));
+      await openThenReplaceHolder(async (detail) => {
+        await user.clear(detail);
+        await user.tab();
+      });
+
+      await user.type(screen.getByRole('textbox', { name: 'Précisez le motif' }), 'Disponibilité');
+      await user.tab();
+
+      expect(await screen.findByText("Le statut n'a pas pu être enregistré")).toBeInTheDocument();
+      expectPanelOnFormerHolder();
+      expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toHaveValue('Disponibilité');
+      expect(screen.getByLabelText('Modifier la date de la vacance')).toHaveFocus();
+      await expectEscapeToClose(user);
+    });
+
+    it('lets the panel close on an attachment waiting to be saved', async () => {
+      const user = userEvent.setup();
+      await openThenReplaceHolder(async (detail) => {
+        await user.clear(detail);
+        await user.click(screen.getByRole('button', { name: 'Ajouter des justificatifs' }));
+        const modal = await screen.findByRole('dialog', { name: 'Ajouter des justificatifs' });
+        await user.upload(
+          modal.querySelector<HTMLInputElement>('input[type="file"]')!,
+          new File(['a'], 'décret.pdf', { type: 'application/pdf' }),
+        );
+        await user.click(within(modal).getByRole('button', { name: 'Ajouter' }));
+        // the modal closed: the panel is left with the only "Fermer"
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled());
+      });
+
+      expectPanelOnFormerHolder();
+      expect(screen.getByRole('button', { name: 'Retirer décret.pdf' })).toBeInTheDocument();
+      await expectEscapeToClose(user);
+    });
+
+    it('blocks leaving on the comment of the court until it is validated, then stays on the former holder', async () => {
+      const user = userEvent.setup();
+      vi.spyOn($api.veilleDesPostes, 'writeCourtComment').mockResolvedValue({} as never);
+      await openThenReplaceHolder(async () =>
+        user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Intérim'),
+      );
+
+      expectPanelOnFormerHolder();
+      expect(screen.getByRole('textbox', { name: 'Commentaire' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled();
+
+      await user.click(screen.getByRole('button', { name: 'Valider' }));
+
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Fermer' })).toBeEnabled());
+      expectPanelOnFormerHolder();
+    });
   });
 });

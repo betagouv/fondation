@@ -9,8 +9,8 @@ import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
 /**
  * the position whose status or comment the side panel edits among the rows loaded: read again from them
  * once a change refreshed them or kept as it was once a filter left it out. toEdited must keep its identity:
- * the columns are built with open. While the form tells what it lacks to be saved the panel stays on its
- * position, and on its magistrat even if a successor takes their row
+ * the columns are built with open. The panel stays on its magistrat until it is left, even if a successor takes
+ * their row: what is shown and typed was meant for them
  */
 export function useEditedPosition<Row>(
   rows: readonly Row[],
@@ -39,11 +39,9 @@ export function useEditedPosition<Row>(
     onMove: leave,
     rows: editable,
   });
-  // the row of a court goes to the successor of its magistrat: what is being typed was meant for the latter
   const row = editable[navigation.index];
-  const shown = row && !(isLeaveBlocked && edited && !isSameHolder(row, edited)) ? row : edited;
-  const shownRef = useRef(shown);
-  shownRef.current = shown;
+  // a vacant court has no magistrat to stay on
+  if (edited && !edited.magistrat && row?.magistrat) setEdited(row);
 
   const { canEdit } = useVeilleDesPostesSpace();
   usePrefetchedPositionPanels(
@@ -61,16 +59,12 @@ export function useEditedPosition<Row>(
       setLeaveBlocked(false);
       setEdited(null);
     }, []),
-    edited: shown,
+    edited: row && edited && isSameHolder(row, edited) ? row : edited,
     isLeaveBlocked,
     next: navigation.next,
-    open: useCallback((row: Row) => leave(toEdited(row)), [leave, toEdited]),
+    open: useCallback((opened: Row) => leave(toEdited(opened)), [leave, toEdited]),
     previous: navigation.previous,
-    setLeaveBlocked: useCallback((isBlocked: boolean) => {
-      // the one opened may have changed magistrat or position since
-      if (isBlocked) setEdited(shownRef.current);
-      setLeaveBlocked(isBlocked);
-    }, []),
+    setLeaveBlocked,
   };
 }
 
