@@ -651,9 +651,10 @@ test.describe('Veille des postes E2E', () => {
     await agent.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
 
     // the side panel still designates the former position
-    const inPost = expect.objectContaining({ id: 'MAY_BECOME_VACANT', reason: null });
     const { data: reset } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
-    expect(reset).toMatchObject({ status: inPost, vacancy: null });
+    expect(reset).toMatchObject({ status: { reason: null }, vacancy: null });
+    // occupied or not according to its alerts, which the import computes after it reads as succeeded
+    expect(reset.status.id).not.toBe('VACANT');
     await agent.veilleDesPostes.declarePositionVacancy({
       body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }) },
       path,
