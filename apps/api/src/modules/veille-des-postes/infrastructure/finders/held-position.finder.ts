@@ -23,7 +23,7 @@ export type HeldPosition = {
   positionId: number;
   watched: WatchedPosition;
 };
-type LeftPosition = { holderStatus: 'FORMER' };
+export type LeftPosition = { courtId: string; holderStatus: 'FORMER'; watched: WatchedPosition };
 
 @Injectable()
 export class HeldPositionFinder {
@@ -34,32 +34,24 @@ export class HeldPositionFinder {
   ) {}
 
   /**
-   * the position where a vacancy is declared or can be, held or left by the magistrat. Not found once they left it
-   * without a vacancy to keep
+   * the position the veille shows with the magistrat, who holds it or left it. Not found once they left it without a
+   * vacancy to keep
    */
   async byHolder(query: { magistratId: string; positionId: number }): Promise<HeldPosition | LeftPosition> {
-    const current = await this.#findCurrentOf(query);
+    const current = await this.findCurrentOf(query);
     if (current?.positionId === query.positionId) return current;
 
     // still in post on another position of their court, a tribunal having one per grade, even once their vacancy is reset
-    const asked = current && (await this.#findWatched(query.positionId));
+    const asked = current && (await this.findWatched(query.positionId));
     if (asked && isHeadOfCourt(asked.watched) && asked.courtId === current.courtId) return current;
 
     const vacancy = await this.declaredVacancies.byHolder(query);
-    if (!vacancy?.headsOpenCourt || hasLapsed(vacancy)) throw new NotFoundException();
+    if (!vacancy?.watched || hasLapsed(vacancy)) throw new NotFoundException();
 
-    return { holderStatus: 'FORMER' };
+    return { courtId: vacancy.courtId, holderStatus: 'FORMER', watched: vacancy.watched };
   }
 
-  /** the position LOLFI gives the magistrat today: not found unless a table of the veille lists it */
-  async currentOf(query: { magistratId: string }): Promise<HeldPosition> {
-    const current = await this.#findCurrentOf(query);
-    if (!current) throw new NotFoundException();
-
-    return current;
-  }
-
-  async #findCurrentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition | null> {
+  private async findCurrentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition | null> {
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: {
         birthDate: true,
@@ -73,7 +65,7 @@ export class HeldPositionFinder {
     const positionId = currentPositionIdOf(magistrat?.currentPositionId);
     if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) return null;
 
-    const position = await this.#findWatched(positionId);
+    const position = await this.findWatched(positionId);
     if (!position) return null;
 
     return {
@@ -88,7 +80,7 @@ export class HeldPositionFinder {
   }
 
   /** null unless a table of the veille lists the position */
-  async #findWatched(positionId: number): Promise<Pick<HeldPosition, 'courtId' | 'watched'> | null> {
+  private async findWatched(positionId: number): Promise<Pick<HeldPosition, 'courtId' | 'watched'> | null> {
     const position = await this.db.tx.position.findUnique({
       select: {
         functionId: true,

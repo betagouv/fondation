@@ -13,11 +13,10 @@ import { HeldPositionFinder } from './held-position.finder';
 const LEFT: DeclaredVacancy = {
   activeHeadIds: [],
   courtId: 'TJ  AGEN',
-  headsOpenCourt: true,
-  magistrat: { currentPositionId: '7', status: 'INACTIVE' },
   magistratId: 'magistrat',
   positionId: 7,
   startDate: new DateOnly(2027, 3, 1),
+  watched: 'JUDICIAL_COURT_PRESIDENT',
 };
 
 describe('HeldPositionFinder', () => {
@@ -42,33 +41,41 @@ describe('HeldPositionFinder', () => {
   it('tells the former head of a court while their vacancy is kept', async () => {
     declaredVacancies.byHolder.mockResolvedValue(LEFT);
 
-    await expect(byHolder()).resolves.toEqual({ holderStatus: 'FORMER' });
+    await expect(byHolder()).resolves.toEqual({
+      courtId: 'TJ  AGEN',
+      holderStatus: 'FORMER',
+      watched: 'JUDICIAL_COURT_PRESIDENT',
+    });
+  });
+
+  it('tells the former holder of a position of the Cour de cassation who holds another one there', async () => {
+    prisma.magistrat.findUnique.mockResolvedValue({ currentPositionId: '8', status: 'ACTIVE' } as never);
+    prisma.position.findUnique.mockResolvedValue({
+      functionId: 'PC',
+      gradeId: 'HH',
+      jurisdiction: { codejur: 'CC  PARIS', dateSuppression: null, typeJur: 'CC' },
+    } as never);
+    declaredVacancies.byHolder.mockResolvedValue({ ...LEFT, courtId: 'CC  PARIS', watched: 'COUNSELLOR' });
+
+    await expect(byHolder()).resolves.toEqual({
+      courtId: 'CC  PARIS',
+      holderStatus: 'FORMER',
+      watched: 'COUNSELLOR',
+    });
   });
 
   // an import deletes these vacancies in a later step: they can still be stored
   it.each<[string, DeclaredVacancy]>([
     ['that a successor made lapse', { ...LEFT, activeHeadIds: ['successor'] }],
-    ['of a removed court', { ...LEFT, headsOpenCourt: false }],
+    ['of a position no table lists any more', { ...LEFT, watched: null }],
   ])('does not find a vacancy %s', async (_, vacancy) => {
     declaredVacancies.byHolder.mockResolvedValue(vacancy);
 
     await expect(byHolder()).rejects.toThrow(NotFoundException);
   });
 
-  it('does not find the vacancy of a position of the Cour de cassation no table lists any more', async () => {
-    const inPost = { currentPositionId: '7', status: 'ACTIVE' };
-    prisma.magistrat.findUnique.mockResolvedValue(inPost as never);
-    prisma.position.findUnique.mockResolvedValue({
-      functionId: 'GREF',
-      gradeId: 'G2',
-      jurisdiction: { codejur: 'CC  PARIS', dateSuppression: null, typeJur: 'CC' },
-    } as never);
-    declaredVacancies.byHolder.mockResolvedValue({
-      ...LEFT,
-      courtId: 'CC  PARIS',
-      headsOpenCourt: false,
-      magistrat: inPost,
-    });
+  it('does not find the position left without a declared vacancy', async () => {
+    declaredVacancies.byHolder.mockResolvedValue(null);
 
     await expect(byHolder()).rejects.toThrow(NotFoundException);
   });

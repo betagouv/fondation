@@ -91,6 +91,7 @@ export class VeilleDesPostesService {
 
   findPositionComment(query: {
     magistratId: string;
+    positionId: number;
     reader: VeilleReader;
   }): Promise<FoundPositionCommentDto> {
     return this.findPositionCommentQuery.handle(query);
@@ -190,6 +191,8 @@ export class VeilleDesPostesService {
     const vacancy = await this.vacancies.find(command);
     vacancy.withdraw();
     await this.vacancies.persist(vacancy);
+    // the comment on a former holder of the Cour de cassation was kept for as long as their vacancy
+    await this.comments.deleteLapsed();
   }
 
   @Transactional()
@@ -204,6 +207,7 @@ export class VeilleDesPostesService {
     authorId: string;
     comment: string;
     magistratId: string;
+    positionId: number;
   }): Promise<void> {
     const comment = await this.comments.findOfHolder(command);
     comment.write(command);

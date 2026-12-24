@@ -12,8 +12,8 @@ model CourtComment {
   @@schema("nominations_context")
 }
 
-// a free comment on a holder of the Cour de cassation, where holders share a position: it lapses like their
-// declared vacancy once LOLFI moves the magistrat
+// a free comment on a holder of the Cour de cassation, where holders share a position. Once LOLFI moves the
+// magistrat, it stays with the vacancy declared on them, if any, and goes with it
 model PositionComment {
   authorId    String?  @map("author_id") @db.Uuid
   comment     String
@@ -30,9 +30,9 @@ model PositionComment {
   @@schema("nominations_context")
 }
 
-// a vacancy declared by an agent. Once LOLFI moves its magistrat, the one of the head of a court stays until
-// another magistrat heads the court, the one of a holder of the Cour de cassation lapses. A new holder starts
-// from the computed status
+// a vacancy declared by an agent. Once LOLFI moves its magistrat, the one of the head of a court or of the first
+// president of the Cour de cassation stays until another magistrat replaces them, the one of any other holder of
+// the Cour de cassation until an agent withdraws it. A new holder starts from the computed status
 model PositionVacancy {
   authorId     String?                         @map("author_id") @db.Uuid
   magistratId  String                          @map("magistrat_id") @db.Uuid

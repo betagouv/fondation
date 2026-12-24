@@ -206,14 +206,15 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.findCourtComment({ courtId, reader });
   }
 
-  @Get('/titulaires/:magistratId/commentaire')
+  @Get('/titulaires/:magistratId/postes/:positionId/commentaire')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionCommentDto })
   findPositionComment(
     @AuthedUser() reader: VeilleReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
   ): Promise<FoundPositionCommentDto> {
-    return this.veilleDesPostes.findPositionComment({ magistratId, reader });
+    return this.veilleDesPostes.findPositionComment({ magistratId, positionId, reader });
   }
 
   @Get('/titulaires/:magistratId/postes/:positionId/vacance')
@@ -285,15 +286,16 @@ export class VeilleDesPostesController {
     await this.veilleDesPostes.writeCourtComment({ authorId, comment, courtId });
   }
 
-  @Put('/titulaires/:magistratId/commentaire')
+  @Put('/titulaires/:magistratId/postes/:positionId/commentaire')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async writePositionComment(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
     @Body() { comment }: WritePositionCommentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.writePositionComment({ authorId, comment, magistratId });
+    await this.veilleDesPostes.writePositionComment({ authorId, comment, magistratId, positionId });
   }
 }

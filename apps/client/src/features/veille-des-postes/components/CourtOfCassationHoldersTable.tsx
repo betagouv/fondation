@@ -61,7 +61,7 @@ function rowIdOf({ magistrat }: CourtOfCassationHolder): string {
 function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
   return {
     alerts: row.alerts,
-    commented: { magistratId: row.magistrat.id },
+    commented: { magistratId: row.magistrat.id, positionId: row.magistrat.positionId },
     courtLabel: null,
     id: rowIdOf(row),
     installationDate: row.installationDate,

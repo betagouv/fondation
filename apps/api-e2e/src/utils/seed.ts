@@ -59,6 +59,7 @@ export const jurisdictions = {
   'CA  MONTPELLIER': { id: 'CA  MONTPELLIER', label: "Cour d'appel de Montpellier" },
   'CA  REIMS': { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
   'CA  TOULOUSE': { id: 'CA  TOULOUSE', label: "Cour d'appel de Toulouse" },
+  // its first president (PP) is alone on the position and belongs to one test of the veille des postes
   'CC  PARIS': { id: 'CC  PARIS', label: 'Cour de Cassation' },
   'TJ  ALBI': { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", ressort: 'CA  TOULOUSE' },
   'TJ  BEZIERS': {

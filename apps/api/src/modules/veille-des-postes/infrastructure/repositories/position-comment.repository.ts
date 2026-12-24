@@ -6,12 +6,13 @@ import { assertNever } from '../../../../utils/assert-never';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import {
+  hasCommentLapsed,
   PositionComment,
   PositionCommentErased,
   PositionCommentWritten,
 } from '../../domain/position-comment';
-import { hasLeftPosition } from '../../domain/position-vacancy';
 import { CommentedPositionFinder } from '../finders/commented-position.finder';
+import { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 
 @Injectable()
 export class PositionCommentRepository {
@@ -19,8 +20,10 @@ export class PositionCommentRepository {
     private readonly clock: Clock,
     private readonly commentedPositions: CommentedPositionFinder,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
   ) {}
 
+  /** the comments that a move in LOLFI or the withdrawal of a vacancy made lapse: no route reaches them any more */
   @Transactional(Propagation.Mandatory)
   async deleteLapsed(): Promise<number> {
     const comments = await this.db.tx.positionComment.findMany({
@@ -31,7 +34,8 @@ export class PositionCommentRepository {
       } satisfies Prisma.PositionCommentSelect,
     });
 
-    const lapsed = comments.filter((comment) => hasLeftPosition(comment, comment.magistrat));
+    const vacancies = await this.declaredVacancies.all();
+    const lapsed = comments.filter((comment) => hasCommentLapsed(comment, vacancies));
     if (lapsed.length === 0) return 0;
 
     await this.db.tx.positionComment.deleteMany({
@@ -46,9 +50,8 @@ export class PositionCommentRepository {
     return PositionComment.of(await this.commentedPositions.ofCourt(query));
   }
 
-  /** the comment of the position the magistrat holds today */
   @Transactional(Propagation.Mandatory)
-  async findOfHolder(query: { magistratId: string }): Promise<PositionComment> {
+  async findOfHolder(query: { magistratId: string; positionId: number }): Promise<PositionComment> {
     return PositionComment.of(await this.commentedPositions.ofHolder(query));
   }
 

@@ -1,7 +1,7 @@
 import type { DateOnly } from '../../../utils/date-only';
-import { currentPositionIdOf } from '../../shared/current-position';
 
 import { COURT_OF_CASSATION_ID } from './court-of-cassation-position';
+import { isHeadOfCourt, type WatchedPosition } from './position-alert';
 
 /** in the order of the form */
 export const VACANCY_REASONS = [
@@ -46,47 +46,46 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
 /** a former holder left the position and the vacancy declared on them is kept */
 export const HOLDER_STATUSES = ['CURRENT', 'FORMER'] as const;
 
-type LolfiMagistrat = { currentPositionId: string | null; status: string };
-
 export type DeclaredVacancy = {
-  /** the active magistrats LOLFI puts at the head of the court today, two of them during a handover */
+  /**
+   * the active magistrats LOLFI puts at the head of the court today, two of them during a handover. The first
+   * president heads the Cour de cassation
+   */
   activeHeadIds: readonly string[];
   courtId: string;
-  /** false once the court is removed or its position changes function, always false for the Cour de cassation */
-  headsOpenCourt: boolean;
-  magistrat: LolfiMagistrat;
   magistratId: string;
   positionId: number;
   startDate: DateOnly;
+  /** null once no table lists the position: its court is removed or it changed function */
+  watched: WatchedPosition | null;
 };
 
-export function hasLeftPosition(position: { positionId: number }, magistrat: LolfiMagistrat): boolean {
-  return (
-    magistrat.status !== 'ACTIVE' || currentPositionIdOf(magistrat.currentPositionId) !== position.positionId
-  );
-}
-
 /**
- * the vacancy of the head of a court outlives their departure until another magistrat heads the court, on
- * whichever of its positions: a tribunal has one per grade. LOLFI does not tell who replaces a holder of the
- * Cour de cassation: their vacancy goes with them
+ * a declared vacancy outlives the departure of its magistrat. The one of a head goes once another magistrat heads
+ * the court, on whichever of its positions: a tribunal has one per grade. The other holders of the Cour de
+ * cassation share their positions and LOLFI does not tell who replaces whom: theirs stays until it is withdrawn
  */
-export function hasLapsed(vacancy: DeclaredVacancy): boolean {
-  if (vacancy.courtId === COURT_OF_CASSATION_ID) return hasLeftPosition(vacancy, vacancy.magistrat);
+export function hasLapsed({ activeHeadIds, magistratId, watched }: DeclaredVacancy): boolean {
+  if (!watched) return true;
 
-  const { activeHeadIds, headsOpenCourt, magistratId } = vacancy;
-  return !headsOpenCourt || (activeHeadIds.length > 0 && !activeHeadIds.includes(magistratId));
+  const hasOneHolder = isHeadOfCourt(watched) || watched === 'FIRST_PRESIDENT';
+  return hasOneHolder && activeHeadIds.length > 0 && !activeHeadIds.includes(magistratId);
+}
+
+/** the vacancies the table of the Cour de cassation shows: it has one row per magistrat and position */
+export function courtOfCassationVacanciesOf(vacancies: readonly DeclaredVacancy[]): DeclaredVacancy[] {
+  return vacancies.filter((vacancy) => vacancy.courtId === COURT_OF_CASSATION_ID && !hasLapsed(vacancy));
 }
 
 /**
- * the vacancies the tables can show, which have one row per court: the latest of each head in post or, on a court
- * without one, the latest its former heads left
+ * the vacancies the other tables can show, which have one row per court: the latest of each head in post or, on a
+ * court without one, the latest its former heads left
  */
 export function courtVacanciesOf(vacancies: readonly DeclaredVacancy[]): DeclaredVacancy[] {
   const latest = new Map<string, DeclaredVacancy>();
   for (const vacancy of vacancies) {
-    const { activeHeadIds, courtId, headsOpenCourt, magistratId, startDate } = vacancy;
-    if (!headsOpenCourt || hasLapsed(vacancy)) continue;
+    const { activeHeadIds, courtId, magistratId, startDate } = vacancy;
+    if (courtId === COURT_OF_CASSATION_ID || hasLapsed(vacancy)) continue;
 
     const key = activeHeadIds.length > 0 ? `${courtId} ${magistratId}` : courtId;
     const other = latest.get(key);

@@ -114,10 +114,11 @@ export function isSamePoolPost(post: PoolPost, other: PoolPost): boolean {
 export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
 export const COURT_POOL_PAGE_SIZE = 20;
 
-export type CommentedPosition = { courtId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
 /** a vacancy is declared on a magistrat and one position: a court has a position per grade */
 export type VacancyPosition = { magistratId: string; positionId: number };
+/** the holders of the Cour de cassation share their positions: each one is commented on their own */
+export type CommentedPosition = { courtId: string } | VacancyPosition;
 export type VacancyReason = FoundPositionVacancyDto['reasons'][number]['id'];
 
 const veilleDesPostesKeys = {

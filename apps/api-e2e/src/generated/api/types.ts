@@ -7974,9 +7974,10 @@ export type FindPositionCommentData = {
     body?: never;
     path: {
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/commentaire';
 };
 
 export type FindPositionCommentResponses = {
@@ -7989,9 +7990,10 @@ export type WritePositionCommentData = {
     body: WritePositionCommentDto;
     path: {
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/commentaire';
 };
 
 export type WritePositionCommentResponses = {

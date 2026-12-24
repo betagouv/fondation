@@ -6,7 +6,7 @@ import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 
 import { CommentedPositionFinder } from './commented-position.finder';
-import type { HeldPosition, HeldPositionFinder } from './held-position.finder';
+import type { HeldPosition, HeldPositionFinder, LeftPosition } from './held-position.finder';
 
 const HELD: HeldPosition = {
   birthDate: null,
@@ -21,7 +21,7 @@ const HELD: HeldPosition = {
 describe('CommentedPositionFinder', () => {
   let heldPositions: MockProxy<HeldPositionFinder>;
   let ofCourt: (courtId: string) => Promise<unknown>;
-  let ofHolder: (magistratId: string) => Promise<unknown>;
+  let ofHolder: () => Promise<unknown>;
   let prisma: {
     $transaction: (fn: (client: object) => Promise<unknown>) => Promise<unknown>;
     jurisdiction: MockProxy<JurisdictionDelegate>;
@@ -34,7 +34,7 @@ describe('CommentedPositionFinder', () => {
     const finder = new CommentedPositionFinder(new Clock(), db, heldPositions);
 
     ofCourt = (courtId) => inTransaction(() => finder.ofCourt({ courtId }));
-    ofHolder = (magistratId) => inTransaction(() => finder.ofHolder({ magistratId }));
+    ofHolder = () => inTransaction(() => finder.ofHolder({ magistratId: 'magistrat', positionId: 7 }));
   });
 
   it('does not find a court that no table lists', async () => {
@@ -64,15 +64,18 @@ describe('CommentedPositionFinder', () => {
     await expect(ofCourt('TJ  GRASSE')).resolves.toEqual({ courtId: 'TJ  GRASSE' });
   });
 
-  it('gives a holder of the Cour de cassation a comment of their own', async () => {
-    heldPositions.currentOf.mockResolvedValue({ ...HELD, courtId: 'CC  PARIS', watched: 'COUNSELLOR' });
+  it.each<[string, HeldPosition | LeftPosition]>([
+    ['a holder', { ...HELD, courtId: 'CC  PARIS', watched: 'COUNSELLOR' }],
+    ['a former holder', { courtId: 'CC  PARIS', holderStatus: 'FORMER', watched: 'COUNSELLOR' }],
+  ])('gives %s of the Cour de cassation a comment of their own', async (_, position) => {
+    heldPositions.byHolder.mockResolvedValue(position);
 
-    await expect(ofHolder('magistrat')).resolves.toEqual({ magistratId: 'magistrat', positionId: 7 });
+    await expect(ofHolder()).resolves.toEqual({ magistratId: 'magistrat', positionId: 7 });
   });
 
   it('gives the head of a court the comment of their court', async () => {
-    heldPositions.currentOf.mockResolvedValue(HELD);
+    heldPositions.byHolder.mockResolvedValue(HELD);
 
-    await expect(ofHolder('magistrat')).resolves.toEqual({ courtId: 'TJ  GRASSE' });
+    await expect(ofHolder()).resolves.toEqual({ courtId: 'TJ  GRASSE' });
   });
 });

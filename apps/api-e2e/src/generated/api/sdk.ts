@@ -1412,12 +1412,12 @@ export class veilleDesPostes {
     }
     
     public static findPositionComment<ThrowOnError extends boolean = false>(options: Options<FindPositionCommentData, ThrowOnError>): RequestResult<FindPositionCommentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindPositionCommentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire', ...options });
+        return (options.client ?? client).get<FindPositionCommentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/commentaire', ...options });
     }
     
     public static writePositionComment<ThrowOnError extends boolean = false>(options: Options<WritePositionCommentData, ThrowOnError>): RequestResult<WritePositionCommentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<WritePositionCommentResponses, unknown, ThrowOnError>({
-            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire',
+            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/commentaire',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

@@ -29,8 +29,14 @@ export class CommentedPositionFinder {
     return { courtId };
   }
 
-  async ofHolder({ magistratId }: { magistratId: string }): Promise<CommentedPosition> {
-    const { courtId, positionId, watched } = await this.heldPositions.currentOf({ magistratId });
+  async ofHolder({
+    magistratId,
+    positionId,
+  }: {
+    magistratId: string;
+    positionId: number;
+  }): Promise<CommentedPosition> {
+    const { courtId, watched } = await this.heldPositions.byHolder({ magistratId, positionId });
 
     return isHeadOfCourt(watched) ? { courtId } : { magistratId, positionId };
   }

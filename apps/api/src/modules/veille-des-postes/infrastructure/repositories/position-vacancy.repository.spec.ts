@@ -9,6 +9,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 import type { Files } from '../../../framework/files';
+import type { DeclaredVacancy } from '../../domain/position-vacancy';
 import type { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 import type { HeldPositionFinder } from '../finders/held-position.finder';
 
@@ -24,14 +25,13 @@ describe('PositionVacancyRepository', () => {
     };
     prisma.positionVacancyAttachment.findMany.mockResolvedValue([{ file: decision }] as never);
     const declaredVacancies = mock<DeclaredVacancyFinder>();
-    const ofPresident = {
+    const ofPresident: DeclaredVacancy = {
       activeHeadIds: ['successor'],
       courtId: 'TJ  AGEN',
-      headsOpenCourt: true,
-      magistrat: { currentPositionId: '8', status: 'ACTIVE' },
       magistratId: 'replaced',
       positionId: 7,
       startDate: new DateOnly(2027, 3, 1),
+      watched: 'JUDICIAL_COURT_PRESIDENT',
     };
     declaredVacancies.all.mockResolvedValue([
       ofPresident,

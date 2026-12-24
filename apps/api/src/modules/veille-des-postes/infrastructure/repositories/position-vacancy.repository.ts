@@ -47,7 +47,7 @@ export class PositionVacancyRepository {
     return lapsed.length;
   }
 
-  /** the vacancy (declared or not) of a position its magistrat holds, or the one they left on their court */
+  /** the vacancy (declared or not) of a position its magistrat holds, or the one kept after they left it */
   @Transactional(Propagation.Mandatory)
   async find({
     magistratId,

@@ -25,7 +25,7 @@ const VACANT = {
 
 const EDITED: EditedPosition = {
   alerts: [],
-  commented: { magistratId: 'magistrat' },
+  commented: { magistratId: 'magistrat', positionId: 1 },
   courtLabel: null,
   id: 'magistrat',
   installationDate: null,

@@ -32,7 +32,7 @@ function notFound(): unknown {
 }
 
 function renderSection(
-  position: CommentedPosition = { magistratId: 'magistrat' },
+  position: CommentedPosition = { magistratId: 'magistrat', positionId: 1 },
   page: string = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
 ) {
   const client = new QueryClient({
