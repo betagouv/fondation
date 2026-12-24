@@ -319,6 +319,51 @@ test.describe('Veille des postes E2E', () => {
     await expect.poll(() => sql`select id from files_context.files where name = ${fileName}`).toHaveLength(0);
   });
 
+  test('should drop the vacancy and the attachment of a president who left once LOLFI removes the court', async ({
+    agent,
+    expect,
+    lolfi,
+    sql,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const foix = { function: seed.functions.P, grade: 'G3' as const, jurisdiction: seed.jurisdictions['TJ  FOIX'] };
+    const elsewhere = { ...foix, function: seed.functions.C, jurisdiction: seed.jurisdictions['CA  LYON'] };
+    const president = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ZOE',
+      id: crypto.randomInt(1e6, 1e7),
+      lastName,
+      targetPosition: elsewhere,
+    };
+    await lolfi.ingest([{ candidates: [{ ...president, position: foix }], createdAt: '22/04/2026' }]);
+    const { data: presidents } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+      query: { search: lastName },
+      throwOnError: true,
+    });
+    const path = vacancyPathOf(presidents.items[0]!);
+    const fileName = `${lastName}.pdf`;
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        files: [makeFile({ name: fileName, type: 'application/pdf' })],
+        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    // the generated archives never remove a court
+    await sql`
+      update data_administration_context.jurisdictions set date_suppression = '2026-01-01'
+      where codejur = ${foix.jurisdiction.id}
+    `;
+
+    await lolfi.ingest([{ candidates: [{ ...president, position: elsewhere }], createdAt: '22/04/2026' }]);
+
+    const vacancy = await agent.veilleDesPostes.findPositionVacancy({ path });
+    expect(vacancy.response?.status).toBe(404);
+    // the API no longer reaches the attachment, stored or not
+    await expect.poll(() => sql`select id from files_context.files where name = ${fileName}`).toHaveLength(0);
+  });
+
   test('should keep the vacancy and the comment of a counsellor who left the Cour de cassation until the reset', async ({
     agent,
     expect,
@@ -433,7 +478,7 @@ test.describe('Veille des postes E2E', () => {
         query: { positions: ['FIRST_PRESIDENT'], search: lastName },
         throwOnError: true,
       });
-      return data.items.map(({ magistrat, status }) => [magistrat.name, status.reason?.id ?? null]);
+      return data.items.map(({ magistrat, status }) => [magistrat.name, status.id, status.reason?.id ?? null]);
     };
     await lolfi.ingest([{ candidates: [{ ...zoe, position: firstPresident }], createdAt: '22/04/2026' }]);
     const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({
@@ -441,8 +486,9 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
     const path = vacancyPathOf(holders.items[0]!);
+    // they leave before the declared date: the position is vacant all the same
     await agent.veilleDesPostes.declarePositionVacancy({
-      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }) },
+      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })) }) },
       path,
       throwOnError: true,
     });
@@ -453,12 +499,13 @@ test.describe('Veille des postes E2E', () => {
     });
 
     await lolfi.ingest([{ candidates: [{ ...zoe, position: elsewhere }], createdAt: '22/04/2026' }]);
-    expect(await shown()).toEqual([[`${lastName} Zoe`, 'RETIREMENT']]);
+    expect(await shown()).toEqual([[`${lastName} Zoe`, 'VACANT', 'RETIREMENT']]);
 
     const bruno = { ...zoe, firstName: 'BRUNO', id: crypto.randomInt(1e6, 1e7), position: firstPresident };
     await lolfi.ingest([{ candidates: [bruno], createdAt: '22/04/2026' }]);
 
-    expect(await shown()).toEqual([[`${lastName} Bruno`, null]]);
+    // their status follows their proposal, which the sessions of other tests can change
+    expect(await shown()).toEqual([[`${lastName} Bruno`, expect.any(String), null]]);
     const vacancy = await agent.veilleDesPostes.findPositionVacancy({ path });
     expect(vacancy.response?.status).toBe(404);
     // the API no longer reaches the comment, stored or not

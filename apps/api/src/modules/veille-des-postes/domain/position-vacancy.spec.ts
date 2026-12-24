@@ -117,6 +117,14 @@ describe('courtVacanciesOf', () => {
 
     expect(courtVacanciesOf([ofPresident, ofLatest])).toEqual([ofLatest]);
   });
+
+  it('keeps the first one read of those that share their date, so a table never changes its mind', () => {
+    const ofFormer = { ...ofPresident, activeHeadIds: [] };
+    const ofSecond = { ...ofFormer, magistratId: 'second' };
+
+    expect(courtVacanciesOf([ofFormer, ofSecond])).toEqual([ofFormer]);
+    expect(courtVacanciesOf([ofSecond, ofFormer])).toEqual([ofSecond]);
+  });
 });
 
 describe('PositionVacancy', () => {

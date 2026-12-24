@@ -72,6 +72,8 @@ export const jurisdictions = {
     label: 'Tribunal judiciaire de Carcassonne',
     ressort: 'CA  MONTPELLIER',
   },
+  // removed from LOLFI by one test of the veille des postes: an archive that names it would bring it back
+  'TJ  FOIX': { id: 'TJ  FOIX', label: 'Tribunal judiciaire de Foix', ressort: 'CA  TOULOUSE' },
   'TJ  GRASSE': {
     id: 'TJ  GRASSE',
     label: 'Tribunal judiciaire de Grasse',

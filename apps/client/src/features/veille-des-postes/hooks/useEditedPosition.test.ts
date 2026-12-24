@@ -117,6 +117,18 @@ describe('useEditedPosition', () => {
     expect(result.current.edited?.magistrat?.name).toBe('Zoé');
   });
 
+  it('stays on the position being edited when its magistrat takes another one on the same row', () => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    act(() => result.current.open(ROWS[0]!));
+    act(() => result.current.setLeaveBlocked(true));
+
+    rerender({ shown: [{ court: 'Agen', magistrat: { id: 'a', name: 'Alice', positionId: 8 } }] });
+    expect(result.current.edited?.magistrat?.positionId).toBe(1);
+
+    act(() => result.current.setLeaveBlocked(false));
+    expect(result.current.edited?.magistrat?.positionId).toBe(8);
+  });
+
   it('reads the row of the magistrat being edited again while the form tells what it lacks', () => {
     const { rerender, result } = renderEditedPosition(ROWS);
     act(() => result.current.open(ROWS[0]!));
