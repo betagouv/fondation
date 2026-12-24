@@ -26,7 +26,6 @@ vi.mock('@queries/ordre-du-jour.queries', () => ({
 const DATE = { day: 3, month: 3, year: 2026 };
 
 const VALIDATED_ORDRE_DU_JOUR: FoundOrdresDuJourDto['items'][number] = {
-  chairman: { firstName: 'Claire', id: 'chairman-1', lastName: 'Dupont' },
   createdAt: '2026-03-01T08:00:00.000Z',
   createdBy: { id: 'sg-1', name: 'Anne Roy' },
   date: DATE,
@@ -35,6 +34,7 @@ const VALIDATED_ORDRE_DU_JOUR: FoundOrdresDuJourDto['items'][number] = {
   id: 'ordreDuJour-1',
   officialReportId: null,
   presentationPlan: null,
+  presidentDeSeance: { firstName: 'Claire', id: 'presidentDeSeance-1', lastName: 'Dupont' },
   session: {
     comment: null,
     date: DATE,
