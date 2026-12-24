@@ -65,7 +65,7 @@ export class ListJudicialCourtPresidentsQuery {
     );
     const searched = courts.filter(({ matchesSearch }) => matchesSearch);
     const proposals = await this.proposals.byHolders({
-      magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
+      magistratIds: searched.flatMap(({ id, isHeld }) => (id && isHeld ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
@@ -80,13 +80,14 @@ export class ListJudicialCourtPresidentsQuery {
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = court.id
+      const holderId = court.isHeld ? court.id : null;
+      const alerts = holderId
         ? alertsOf(
             {
               birthDate: DateOnly.fromOptionalUtcDate(court.birthDate),
               civility: civilityOf(court.civility),
               installationDate,
-              proposal: proposals.get(court.id) ?? null,
+              proposal: proposals.get(holderId) ?? null,
             },
             alertRulesOf('JUDICIAL_COURT_PRESIDENT'),
             today,
@@ -97,19 +98,20 @@ export class ListJudicialCourtPresidentsQuery {
         commentPreview: commentPreviewOf(court.comment),
         court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
         installationDate: installationDate?.toJson() ?? null,
-        magistrat: court.id
-          ? {
-              id: court.id,
-              name: magistratFullName(court),
-              positionId: court.positionId,
-              title: judicialCourtPresidentTitle({
-                civility: civilityOf(court.civility),
-                courtLabel: court.courtLabel ?? court.courtId,
-              }),
-            }
-          : null,
+        magistrat:
+          court.id && court.positionId !== null
+            ? {
+                id: court.id,
+                name: magistratFullName(court),
+                positionId: court.positionId,
+                title: judicialCourtPresidentTitle({
+                  civility: civilityOf(court.civility),
+                  courtLabel: court.courtLabel ?? court.courtId,
+                }),
+              }
+            : null,
         ressort: { id: court.ressortId, label: court.ressortLabel ?? court.ressortId },
-        status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
+        status: positionStatusOf({ alertCount: alerts.length, held: !!holderId, vacancy }, today),
         vacancyStartDate,
       };
     });

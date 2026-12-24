@@ -2,6 +2,7 @@ import { DateOnly } from '../../../utils/date-only';
 
 import {
   hasLapsed,
+  hasLeftPosition,
   MissingReasonDetail,
   NoDeclaredVacancy,
   PositionVacancy,
@@ -22,6 +23,58 @@ function vacancy(attachmentIds: readonly string[] | null) {
 }
 
 describe('hasLapsed', () => {
+  const held = { currentPositionId: '7', status: 'ACTIVE' };
+  const moved = { currentPositionId: '8', status: 'ACTIVE' };
+  const inactive = { currentPositionId: '7', status: 'INACTIVE' };
+  const ofPresident = {
+    activeHeadIds: ['president'],
+    courtId: 'TJ  AGEN',
+    headsOpenCourt: true,
+    magistrat: held,
+    magistratId: 'president',
+    positionId: 7,
+  };
+  const ofCounsellor = {
+    activeHeadIds: [],
+    courtId: 'CC  PARIS',
+    headsOpenCourt: false,
+    magistrat: held,
+    magistratId: 'counsellor',
+    positionId: 7,
+  };
+
+  it.each([
+    ['the president in post', ofPresident],
+    [
+      'a president gone inactive without successor',
+      { ...ofPresident, activeHeadIds: [], magistrat: inactive },
+    ],
+    ['a president moved without successor', { ...ofPresident, activeHeadIds: [], magistrat: moved }],
+    ['a president moved to another position of the same court', { ...ofPresident, magistrat: moved }],
+    ['a president in post beside a second one', { ...ofPresident, activeHeadIds: ['second', 'president'] }],
+    ['a counsellor of the Cour de cassation in post', ofCounsellor],
+  ])('keeps the vacancy of %s', (_, vacancy) => {
+    expect(hasLapsed(vacancy)).toBe(false);
+  });
+
+  it.each([
+    [
+      'a president gone inactive once another heads the court',
+      { ...ofPresident, activeHeadIds: ['successor'], magistrat: inactive },
+    ],
+    [
+      'a president moved once another heads the court',
+      { ...ofPresident, activeHeadIds: ['successor'], magistrat: moved },
+    ],
+    ['a court the veille no longer follows', { ...ofPresident, activeHeadIds: [], headsOpenCourt: false }],
+    ['a counsellor of the Cour de cassation gone inactive', { ...ofCounsellor, magistrat: inactive }],
+    ['a counsellor of the Cour de cassation moved', { ...ofCounsellor, magistrat: moved }],
+  ])('lets go the vacancy of %s', (_, vacancy) => {
+    expect(hasLapsed(vacancy)).toBe(true);
+  });
+});
+
+describe('hasLeftPosition', () => {
   it.each([
     [{ currentPositionId: '7', status: 'INACTIVE' }, true],
     [{ currentPositionId: '8', status: 'ACTIVE' }, true],
@@ -30,8 +83,8 @@ describe('hasLapsed', () => {
     [{ currentPositionId: ' 7', status: 'ACTIVE' }, false],
     [{ currentPositionId: null, status: 'ACTIVE' }, true],
     [{ currentPositionId: '', status: 'ACTIVE' }, true],
-  ])('tells whether a vacancy of a magistrat %j has lapsed: %s', (magistrat, lapsed) => {
-    expect(hasLapsed({ positionId: 7 }, magistrat)).toBe(lapsed);
+  ])('tells whether the magistrat %j has left the position 7: %s', (magistrat, left) => {
+    expect(hasLeftPosition({ positionId: 7 }, magistrat)).toBe(left);
   });
 });
 

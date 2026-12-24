@@ -4,27 +4,76 @@
 -- @param {String} $4:sortBy?
 -- @param {Boolean} $5:sortDesc
 
-WITH holder AS (
-  SELECT DISTINCT ON (p.jurisdiction_id)
+WITH head_position AS (
+  SELECT
+    p.id,
+    p.jurisdiction_id
+  FROM data_administration_context."position" AS p
+    -- the function that heads the court depends on its type
+    INNER JOIN UNNEST($1::TEXT[], $2::TEXT[]) AS head(jurisdiction_type_id, function_id)
+      ON head.jurisdiction_type_id = p.jurisdiction_type_id AND head.function_id = p.function_id
+),
+
+-- by court rather than by position: a magistrat keeps their vacancy on another position of the same court
+vacancy AS (
+  SELECT DISTINCT ON (hp.jurisdiction_id, pv.magistrat_id)
+    hp.jurisdiction_id,
+    pv.magistrat_id,
+    pv.position_id,
+    pv.reason,
+    pv.reason_detail,
+    pv.start_date
+  FROM nominations_context.position_vacancy AS pv
+    INNER JOIN head_position AS hp ON hp.id = pv.position_id
+  ORDER BY hp.jurisdiction_id, pv.magistrat_id, pv.start_date DESC, pv.position_id
+),
+
+holder_or_former AS (
+  SELECT
+    m.id AS magistrat_id,
+    hp.id AS position_id,
+    hp.jurisdiction_id,
+    TRUE AS is_holder,
+    NULL::DATE AS left_on
+  FROM data_administration_context.magistrat AS m
+    INNER JOIN head_position AS hp ON hp.id = NULLIF(m.current_position_id, '')::INT
+  WHERE m.status = 'ACTIVE'
+  UNION ALL
+  SELECT
+    v.magistrat_id,
+    v.position_id,
+    v.jurisdiction_id,
+    FALSE AS is_holder,
+    v.start_date AS left_on
+  FROM vacancy AS v
+),
+
+-- one row per court. A former holder only shows on a court left without one, as hasLapsed in the domain: once
+-- another magistrat heads the court their vacancy has lapsed
+court_head AS (
+  SELECT DISTINCT ON (hf.jurisdiction_id)
     m.id,
     m.birth_date,
     m.civilite,
     m.first_name,
-    m.installation_date,
     m.last_name,
     m.married_name,
     m."search",
-    p.id AS position_id,
-    p.jurisdiction_id
-  FROM data_administration_context.magistrat AS m
-    INNER JOIN data_administration_context."position" AS p
-      ON p.id = NULLIF(m.current_position_id, '')::INT
-    -- the function that heads the court depends on its type
-    INNER JOIN UNNEST($1::TEXT[], $2::TEXT[]) AS head(jurisdiction_type_id, function_id)
-      ON head.jurisdiction_type_id = p.jurisdiction_type_id AND head.function_id = p.function_id
-  WHERE m.status = 'ACTIVE'
-  -- one row per court: during a handover, the latest nominated, whose installation date can still be missing
-  ORDER BY p.jurisdiction_id, m.nomination_date DESC NULLS LAST, m.installation_date DESC NULLS LAST, m.id
+    hf.is_holder,
+    hf.jurisdiction_id,
+    hf.position_id,
+    -- LOLFI overwrites it when the magistrat changes position
+    CASE WHEN hf.is_holder THEN m.installation_date END AS installation_date
+  FROM holder_or_former AS hf
+    INNER JOIN data_administration_context.magistrat AS m ON m.id = hf.magistrat_id
+  -- during a handover, the latest nominated, whose installation date can still be missing
+  ORDER BY
+    hf.jurisdiction_id,
+    hf.is_holder DESC,
+    hf.left_on DESC NULLS LAST,
+    m.nomination_date DESC NULLS LAST,
+    m.installation_date DESC NULLS LAST,
+    m.id
 )
 
 -- TypedSQL ignores the LEFT JOINs: the cast types the id as nullable, the names and the position are null
@@ -39,17 +88,17 @@ SELECT
   NULLIF(cc.comment, NULL) AS comment,
   h.first_name AS "firstName",
   h.installation_date AS "installationDate",
+  COALESCE(h.is_holder, FALSE) AS "isHeld",
   h.last_name AS "lastName",
   h.married_name AS "marriedName",
-  h.position_id AS "positionId",
-  NULLIF(pv.reason, NULL) AS "vacancyReason",
-  pv.reason_detail AS "vacancyReasonDetail",
-  NULLIF(pv.start_date, NULL) AS "vacancyStartDate"
+  -- the position the vacancy was declared on designates it, even once LOLFI gives its magistrat another one
+  COALESCE(v.position_id, h.position_id) AS "positionId",
+  NULLIF(v.reason, NULL) AS "vacancyReason",
+  v.reason_detail AS "vacancyReasonDetail",
+  NULLIF(v.start_date, NULL) AS "vacancyStartDate"
 FROM data_administration_context.jurisdictions AS j
-  LEFT JOIN holder AS h ON h.jurisdiction_id = j.codejur
-  -- a vacancy declared on another position of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.position_vacancy AS pv
-    ON pv.magistrat_id = h.id AND pv.position_id = h.position_id
+  LEFT JOIN court_head AS h ON h.jurisdiction_id = j.codejur
+  LEFT JOIN vacancy AS v ON v.jurisdiction_id = j.codejur AND v.magistrat_id = h.id
   LEFT JOIN nominations_context.court_comment AS cc ON cc.court_id = j.codejur
 
 WHERE (

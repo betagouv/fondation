@@ -218,52 +218,315 @@ test.describe('Veille des postes E2E', () => {
     expect(await listedWithin('WITHIN_SIX_MONTHS')).toEqual([]);
   });
 
-  test('should delete a vacancy once a LOLFI import moved its magistrat', async ({
+  test('should keep the vacancy of a president who left until a successor of another grade heads the court', async ({
     agent,
     expect,
-    heldPositionOf,
-    sessions,
+    lolfi,
+    sql,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const holder = {
+    const president = {
       birthDate: YOUNG_BIRTH_DATE,
       firstName: 'ZOE',
       id: crypto.randomInt(1e6, 1e7),
       installationDate: lolfiDateIn(TWO_YEARS_AGO),
       lastName,
     };
-    const grasse = { function: seed.functions.P, grade: 'G3' as const, jurisdiction: seed.jurisdictions['TJ  GRASSE'] };
-    const lyon = { function: seed.functions.P, grade: 'G3' as const, jurisdiction: seed.jurisdictions['TJ  LYON'] };
-    const { files } = await sessions.createOne({
-      candidates: [{ ...holder, position: grasse, targetPosition: grasse }],
-      createdAt: '22/04/2026',
-      name: `Transparence ${lastName} à Grasse`,
-    });
-    const { magistratId } = files[0]!;
-    const left = await heldPositionOf(magistratId);
+    const carcassonne = {
+      function: seed.functions.P,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['TJ  CARCASSONNE'],
+    };
+    const counsellor = {
+      function: seed.functions.C,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['CA  LYON'],
+    };
+    const listed = async () => {
+      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+        query: { search: `Carcassonne ${lastName}` },
+        throwOnError: true,
+      });
+      return data.items;
+    };
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: carcassonne, targetPosition: counsellor }], createdAt: '22/04/2026' },
+    ]);
+    const path = vacancyPathOf((await listed())[0]!);
+    const fileName = `${lastName}.pdf`;
     await agent.veilleDesPostes.declarePositionVacancy({
       body: {
-        files: [makeFile({ name: 'acte.pdf', type: 'application/pdf' })],
-        form: vacancyForm({ reason: 'DEATH', startDate: '2026-01-05' }),
+        files: [makeFile({ name: fileName, type: 'application/pdf' })],
+        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
       },
-      path: left,
+      path,
       throwOnError: true,
     });
 
-    const { files: moved } = await sessions.createOne({
-      candidates: [{ ...holder, position: lyon, targetPosition: lyon }],
-      createdAt: '22/04/2026',
-      name: `Transparence ${lastName} à Lyon`,
-    });
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: counsellor, targetPosition: counsellor }], createdAt: '22/04/2026' },
+    ]);
 
-    expect(moved[0]!.magistratId).toBe(magistratId);
-    const { data: found } = await agent.veilleDesPostes.findPositionVacancy({
-      path: await heldPositionOf(magistratId),
-      throwOnError: true,
-    });
-    expect(found.vacancy).toBeNull();
-    const gone = await agent.veilleDesPostes.findPositionVacancy({ path: left });
+    const status = {
+      detail: 'Depuis le 05/01/2026',
+      hint: null,
+      id: 'VACANT',
+      label: 'Vacant',
+      reason: { id: 'RETIREMENT', label: 'Retraite' },
+    };
+    expect(await listed()).toEqual([
+      expect.objectContaining({
+        alerts: [],
+        court: expect.objectContaining({ id: 'TJ  CARCASSONNE' }),
+        installationDate: null,
+        magistrat: expect.objectContaining({
+          id: path.magistratId,
+          name: `${lastName} Zoe`,
+          positionId: path.positionId,
+        }),
+        status,
+      }),
+    ]);
+    const { data: kept } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
+    expect(kept).toMatchObject({ alerts: [], status, vacancy: { attachments: [{ name: fileName }] } });
+
+    await lolfi.ingest([
+      {
+        candidates: [
+          {
+            ...president,
+            firstName: 'BRUNO',
+            id: crypto.randomInt(1e6, 1e7),
+            position: { ...carcassonne, grade: 'G2' },
+            targetPosition: counsellor,
+          },
+        ],
+        createdAt: '22/04/2026',
+      },
+    ]);
+
+    expect(await listed()).toEqual([
+      expect.objectContaining({
+        magistrat: expect.objectContaining({ name: `${lastName} Bruno` }),
+        status: expect.objectContaining({ reason: null }),
+      }),
+    ]);
+    const gone = await agent.veilleDesPostes.findPositionVacancy({ path });
     expect(gone.response?.status).toBe(404);
+    // the API no longer reaches the attachment, stored or not
+    await expect.poll(() => sql`select id from files_context.files where name = ${fileName}`).toHaveLength(0);
+  });
+
+  test('should edit the vacancy of a first president who left, open its attachment, then reset it', async ({
+    agent,
+    expect,
+    lolfi,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const firstPresident = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ZOE',
+      id: crypto.randomInt(1e6, 1e7),
+      installationDate: lolfiDateIn(TWO_YEARS_AGO),
+      lastName,
+    };
+    const dijon = {
+      function: seed.functions.PP,
+      grade: 'G3sup' as const,
+      jurisdiction: seed.jurisdictions['CA  DIJON'],
+    };
+    const counsellor = { ...dijon, function: seed.functions.C, jurisdiction: seed.jurisdictions['CA  LYON'] };
+    const listed = async (search: string) => {
+      const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+        query: { search },
+        throwOnError: true,
+      });
+      return data.items;
+    };
+    await lolfi.ingest([
+      { candidates: [{ ...firstPresident, position: dijon, targetPosition: counsellor }], createdAt: '22/04/2026' },
+    ]);
+    const path = vacancyPathOf((await listed(lastName))[0]!);
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        files: [makeFile({ name: 'arrete.pdf', type: 'application/pdf' })],
+        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
+      },
+      path,
+      throwOnError: true,
+    });
+    await lolfi.ingest([
+      {
+        candidates: [{ ...firstPresident, position: counsellor, targetPosition: counsellor }],
+        createdAt: '22/04/2026',
+      },
+    ]);
+
+    const startDate = dateOnlyIn({ months: 8, years: 0 });
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'TRANSFER', startDate: isoDate(startDate) }) },
+      path,
+      throwOnError: true,
+    });
+
+    // LOLFI recorded the departure before the date declared: the court is vacant all the same
+    expect(await listed(lastName)).toEqual([
+      expect.objectContaining({
+        alerts: [],
+        court: expect.objectContaining({ id: 'CA  DIJON' }),
+        installationDate: null,
+        magistrat: expect.objectContaining({ id: path.magistratId, positionId: path.positionId }),
+        status: expect.objectContaining({
+          detail: expect.stringContaining('À compter du'),
+          id: 'VACANT',
+          reason: { id: 'TRANSFER', label: 'Mutation' },
+        }),
+      }),
+    ]);
+    const { data: found } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
+    expect(found.vacancy).toMatchObject({ reason: { id: 'TRANSFER' }, startDate });
+    const { data: opened } = await agent.veilleDesPostes.openPositionVacancyAttachment({
+      path: { ...path, fileId: found.vacancy!.attachments[0]!.id },
+      throwOnError: true,
+    });
+    expect(opened.name).toBe('arrete.pdf');
+
+    await agent.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
+
+    expect(await listed('Dijon')).toEqual([
+      expect.objectContaining({
+        magistrat: null,
+        status: { detail: null, hint: null, id: 'VACANT', label: 'Vacant', reason: null },
+      }),
+    ]);
+    const declaredAgain = await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }) },
+      path,
+    });
+    expect(declaredAgain.response?.status).toBe(404);
+  });
+
+  test('should tell apart the vacancy a president left on their former court from the one of their new court', async ({
+    agent,
+    expect,
+    lolfi,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const president = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ZOE',
+      id: crypto.randomInt(1e6, 1e7),
+      installationDate: lolfiDateIn(TWO_YEARS_AGO),
+      lastName,
+    };
+    const perpignan = {
+      function: seed.functions.P,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['TJ  PERPIGNAN'],
+    };
+    const rodez = { ...perpignan, jurisdiction: seed.jurisdictions['TJ  RODEZ'] };
+    const listed = async () => {
+      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+        query: { search: lastName },
+        throwOnError: true,
+      });
+      return data.items;
+    };
+    const reasonsByCourt = async () => (await listed()).map(({ court, status }) => [court.id, status.reason?.id]);
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: perpignan, targetPosition: rodez }], createdAt: '22/04/2026' },
+    ]);
+    const former = vacancyPathOf((await listed())[0]!);
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'TRANSFER', startDate: '2026-01-05' }) },
+      path: former,
+      throwOnError: true,
+    });
+
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: rodez, targetPosition: rodez }], createdAt: '22/04/2026' },
+    ]);
+
+    const rows = await listed();
+    expect(rows).toEqual([
+      expect.objectContaining({
+        alerts: [],
+        court: expect.objectContaining({ id: 'TJ  PERPIGNAN' }),
+        installationDate: null,
+        status: expect.objectContaining({ id: 'VACANT', reason: { id: 'TRANSFER', label: 'Mutation' } }),
+      }),
+      expect.objectContaining({
+        court: expect.objectContaining({ id: 'TJ  RODEZ' }),
+        installationDate: dateOnlyIn(TWO_YEARS_AGO),
+        status: expect.objectContaining({ reason: null }),
+      }),
+    ]);
+    const current = vacancyPathOf(rows[1]!);
+    expect(current.magistratId).toBe(former.magistratId);
+
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-02-05' }) },
+      path: current,
+      throwOnError: true,
+    });
+    expect(await reasonsByCourt()).toEqual([
+      ['TJ  PERPIGNAN', 'TRANSFER'],
+      ['TJ  RODEZ', 'RETIREMENT'],
+    ]);
+
+    await agent.veilleDesPostes.withdrawPositionVacancy({ path: former, throwOnError: true });
+    expect(await reasonsByCourt()).toEqual([['TJ  RODEZ', 'RETIREMENT']]);
+  });
+
+  test('should keep the vacancy of a president LOLFI puts on another position of their court', async ({
+    agent,
+    expect,
+    lolfi,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const president = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ZOE',
+      id: crypto.randomInt(1e6, 1e7),
+      installationDate: lolfiDateIn(TWO_YEARS_AGO),
+      lastName,
+    };
+    const nimes = {
+      function: seed.functions.P,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['TJ  NIMES'],
+    };
+    const listed = async () => {
+      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+        query: { search: lastName },
+        throwOnError: true,
+      });
+      return data.items;
+    };
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: nimes, targetPosition: nimes }], createdAt: '22/04/2026' },
+    ]);
+    const path = vacancyPathOf((await listed())[0]!);
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        form: vacancyForm({ reason: 'TRANSFER', startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })) }),
+      },
+      path,
+      throwOnError: true,
+    });
+
+    const promoted = { ...nimes, grade: 'G3sup' as const };
+    await lolfi.ingest([
+      { candidates: [{ ...president, position: promoted, targetPosition: promoted }], createdAt: '22/04/2026' },
+    ]);
+
+    // still in post: only likely to become vacant until the date declared
+    const status = expect.objectContaining({ id: 'MAY_BECOME_VACANT', reason: { id: 'TRANSFER', label: 'Mutation' } });
+    const rows = await listed();
+    expect(rows).toEqual([expect.objectContaining({ installationDate: dateOnlyIn(TWO_YEARS_AGO), status })]);
+    expect(vacancyPathOf(rows[0]!)).toEqual(path);
+    const { data: found } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
+    expect(found).toMatchObject({ status, vacancy: { reason: { id: 'TRANSFER' } } });
   });
 
   test('should find a court of appeal by its ressort and its first president', async ({ agent, expect, sessions }) => {

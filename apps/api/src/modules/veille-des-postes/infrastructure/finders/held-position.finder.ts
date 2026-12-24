@@ -9,7 +9,10 @@ import { isRemovedCourt } from '../../../shared/court';
 import { currentPositionIdOf } from '../../../shared/current-position';
 import { civilityOf } from '../../domain/holder-title';
 import type { WatchedPosition } from '../../domain/position-alert';
+import { hasLapsed } from '../../domain/position-vacancy';
 import { watchedPositionOf } from '../../domain/watched-position';
+
+import { DeclaredVacancyFinder } from './declared-vacancy.finder';
 
 export type HeldPosition = {
   birthDate: DateOnly | null;
@@ -25,24 +28,32 @@ export class HeldPositionFinder {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
   ) {}
 
-  /** the position a vacancy is declared on: not found once LOLFI moved the magistrat to another one */
-  async byHolder({
-    magistratId,
-    positionId,
-  }: {
-    magistratId: string;
-    positionId: number;
-  }): Promise<HeldPosition> {
-    const held = await this.currentOf({ magistratId });
-    if (held.positionId !== positionId) throw new NotFoundException();
+  /**
+   * what the magistrat holds where a vacancy is declared or can be: null once they left a court whose vacancy
+   * they keep. Not found on a position they left without such a vacancy
+   */
+  async byHolder(query: { magistratId: string; positionId: number }): Promise<HeldPosition | null> {
+    const current = await this.#findCurrentOf(query);
+    if (current?.positionId === query.positionId) return current;
 
-    return held;
+    const vacancy = await this.declaredVacancies.byHolder(query);
+    if (!vacancy?.headsOpenCourt || hasLapsed(vacancy)) throw new NotFoundException();
+
+    return current?.courtId === vacancy.courtId ? current : null;
   }
 
   /** the position LOLFI gives the magistrat today: not found unless a table of the veille lists it */
-  async currentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition> {
+  async currentOf(query: { magistratId: string }): Promise<HeldPosition> {
+    const current = await this.#findCurrentOf(query);
+    if (!current) throw new NotFoundException();
+
+    return current;
+  }
+
+  async #findCurrentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition | null> {
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: {
         birthDate: true,
@@ -54,7 +65,7 @@ export class HeldPositionFinder {
       where: { id: magistratId },
     });
     const positionId = currentPositionIdOf(magistrat?.currentPositionId);
-    if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) throw new NotFoundException();
+    if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) return null;
 
     const position = await this.db.tx.position.findUnique({
       select: {
@@ -74,7 +85,7 @@ export class HeldPositionFinder {
         gradeId: position.gradeId,
         jurisdictionId: position.jurisdiction.codejur,
       });
-    if (!watched) throw new NotFoundException();
+    if (!watched) return null;
 
     return {
       birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),

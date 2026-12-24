@@ -5,6 +5,15 @@ import { COURT_OF_CASSATION_ID, courtOfCassationPositionOf } from './court-of-ca
 import { PRESIDENT_FUNCTION_ID } from './judicial-court-president';
 import type { WatchedPosition } from './position-alert';
 
+/** the function that heads a court of the veille, by type of court: the Cour de cassation has its own positions */
+export const COURT_HEADS: readonly { functionId: string; jurisdictionTypeId: string }[] = [
+  ...COURT_OF_APPEAL_HEADS,
+  ...JUDICIAL_COURT_TYPE_IDS.map((jurisdictionTypeId) => ({
+    functionId: PRESIDENT_FUNCTION_ID,
+    jurisdictionTypeId,
+  })),
+];
+
 /** the position a table of the veille lists (as its query selects it): null for any other */
 export function watchedPositionOf(lolfi: {
   courtTypeId: string;

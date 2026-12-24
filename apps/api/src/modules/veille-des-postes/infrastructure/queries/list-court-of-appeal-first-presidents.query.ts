@@ -62,7 +62,7 @@ export class ListCourtOfAppealFirstPresidentsQuery {
       ),
     );
     const proposals = await this.proposals.byHolders({
-      magistratIds: courts.flatMap(({ id }) => (id ? [id] : [])),
+      magistratIds: courts.flatMap(({ id, isHeld }) => (id && isHeld ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
@@ -77,13 +77,14 @@ export class ListCourtOfAppealFirstPresidentsQuery {
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = court.id
+      const holderId = court.isHeld ? court.id : null;
+      const alerts = holderId
         ? alertsOf(
             {
               birthDate: DateOnly.fromOptionalUtcDate(court.birthDate),
               civility: civilityOf(court.civility),
               installationDate,
-              proposal: proposals.get(court.id) ?? null,
+              proposal: proposals.get(holderId) ?? null,
             },
             alertRulesOf('COURT_OF_APPEAL_FIRST_PRESIDENT'),
             today,
@@ -94,19 +95,20 @@ export class ListCourtOfAppealFirstPresidentsQuery {
         commentPreview: commentPreviewOf(court.comment),
         court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
         installationDate: installationDate?.toJson() ?? null,
-        magistrat: court.id
-          ? {
-              id: court.id,
-              name: magistratFullName(court),
-              positionId: court.positionId,
-              title: courtOfAppealHeadTitle({
-                civility: civilityOf(court.civility),
-                courtLabel: court.courtLabel ?? court.courtId,
-                courtTypeId: court.courtTypeId,
-              }),
-            }
-          : null,
-        status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
+        magistrat:
+          court.id && court.positionId !== null
+            ? {
+                id: court.id,
+                name: magistratFullName(court),
+                positionId: court.positionId,
+                title: courtOfAppealHeadTitle({
+                  civility: civilityOf(court.civility),
+                  courtLabel: court.courtLabel ?? court.courtId,
+                  courtTypeId: court.courtTypeId,
+                }),
+              }
+            : null,
+        status: positionStatusOf({ alertCount: alerts.length, held: !!holderId, vacancy }, today),
         vacancyStartDate,
       };
     });

@@ -10,7 +10,7 @@ import {
   PositionCommentErased,
   PositionCommentWritten,
 } from '../../domain/position-comment';
-import { hasLapsed } from '../../domain/position-vacancy';
+import { hasLeftPosition } from '../../domain/position-vacancy';
 import { CommentedPositionFinder } from '../finders/commented-position.finder';
 
 @Injectable()
@@ -31,7 +31,7 @@ export class PositionCommentRepository {
       } satisfies Prisma.PositionCommentSelect,
     });
 
-    const lapsed = comments.filter((comment) => hasLapsed(comment, comment.magistrat));
+    const lapsed = comments.filter((comment) => hasLeftPosition(comment, comment.magistrat));
     if (lapsed.length === 0) return 0;
 
     await this.db.tx.positionComment.deleteMany({

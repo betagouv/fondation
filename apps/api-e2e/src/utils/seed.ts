@@ -53,6 +53,7 @@ export const functions = {
 export const jurisdictions = {
   'CA  AIX EN PROVENCE': { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix en Provence" },
   'CA  AMIENS': { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
+  'CA  DIJON': { id: 'CA  DIJON', label: "Cour d'appel de Dijon" },
   'CA  GRENOBLE': { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble" },
   'CA  LYON': { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   'CA  MONTPELLIER': { id: 'CA  MONTPELLIER', label: "Cour d'appel de Montpellier" },
@@ -62,6 +63,11 @@ export const jurisdictions = {
   'TJ  BEZIERS': {
     id: 'TJ  BEZIERS',
     label: 'Tribunal judiciaire de Béziers',
+    ressort: 'CA  MONTPELLIER',
+  },
+  'TJ  CARCASSONNE': {
+    id: 'TJ  CARCASSONNE',
+    label: 'Tribunal judiciaire de Carcassonne',
     ressort: 'CA  MONTPELLIER',
   },
   'TJ  GRASSE': {
@@ -75,6 +81,13 @@ export const jurisdictions = {
     label: 'Tribunal judiciaire de Narbonne',
     ressort: 'CA  MONTPELLIER',
   },
+  'TJ  NIMES': { id: 'TJ  NIMES', label: 'Tribunal judiciaire de Nîmes', ressort: 'CA  NIMES' },
+  'TJ  PERPIGNAN': {
+    id: 'TJ  PERPIGNAN',
+    label: 'Tribunal judiciaire de Perpignan',
+    ressort: 'CA  MONTPELLIER',
+  },
+  'TJ  RODEZ': { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez', ressort: 'CA  MONTPELLIER' },
   'TJ  TOULON': {
     id: 'TJ  TOULON',
     label: 'Tribunal judiciaire de Toulon',

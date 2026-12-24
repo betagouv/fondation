@@ -61,18 +61,20 @@ export class FindPositionVacancyQuery {
       } satisfies Prisma.PositionVacancySelect,
       where: { primaryKey: { magistratId, positionId } },
     });
-    const proposals = await this.proposals.byHolders({ magistratIds: [magistratId] });
+    const proposals = await this.proposals.byHolders({ magistratIds: held ? [magistratId] : [] });
     const today = DateOnly.fromInstantInParis(this.clock.now());
-    const alerts = alertsOf(
-      {
-        birthDate: held.birthDate,
-        civility: held.civility,
-        installationDate: held.installationDate,
-        proposal: proposals.get(magistratId) ?? null,
-      },
-      alertRulesOf(held.watched),
-      today,
-    );
+    const alerts = held
+      ? alertsOf(
+          {
+            birthDate: held.birthDate,
+            civility: held.civility,
+            installationDate: held.installationDate,
+            proposal: proposals.get(magistratId) ?? null,
+          },
+          alertRulesOf(held.watched),
+          today,
+        )
+      : [];
 
     return {
       // as the tables give them: a filter may leave the row out once the status changed
@@ -83,7 +85,7 @@ export class FindPositionVacancyQuery {
       status: positionStatusOf(
         {
           alertCount: alerts.length,
-          held: true,
+          held: held !== null,
           vacancy: vacancy && {
             reason: vacancy.reason,
             reasonDetail: withDetails ? vacancy.reasonDetail : null,

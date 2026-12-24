@@ -4,6 +4,7 @@ import { CallsForApplicationsModule } from '../calls-for-applications/calls-for-
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { CommentedPositionFinder } from './infrastructure/finders/commented-position.finder';
+import { DeclaredVacancyFinder } from './infrastructure/finders/declared-vacancy.finder';
 import { HeldPositionFinder } from './infrastructure/finders/held-position.finder';
 import { HolderProposalsFinder } from './infrastructure/finders/holder-proposals.finder';
 import { FindPositionCommentQuery } from './infrastructure/queries/find-position-comment.query';
@@ -24,6 +25,7 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
   imports: [CallsForApplicationsModule, forwardRef(() => TransparenceModule)],
   providers: [
     CommentedPositionFinder,
+    DeclaredVacancyFinder,
     FindPositionCommentQuery,
     FindPositionVacancyQuery,
     HeldPositionFinder,

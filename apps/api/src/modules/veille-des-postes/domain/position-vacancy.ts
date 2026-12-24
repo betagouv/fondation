@@ -1,6 +1,8 @@
 import type { DateOnly } from '../../../utils/date-only';
 import { currentPositionIdOf } from '../../shared/current-position';
 
+import { COURT_OF_CASSATION_ID } from './court-of-cassation-position';
+
 /** in the order of the form */
 export const VACANCY_REASONS = [
   'DISCHARGE',
@@ -41,14 +43,35 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
   return VACANCY_REASONS.map((id) => ({ ...vacancyReasonOf(id), detailRequired: isDetailRequired(id) }));
 }
 
-/** a vacancy holds while LOLFI keeps its magistrat active on its position */
-export function hasLapsed(
-  vacancy: { positionId: number },
-  magistrat: { currentPositionId: string | null; status: string },
-): boolean {
+type LolfiMagistrat = { currentPositionId: string | null; status: string };
+
+export type DeclaredVacancy = {
+  /** the active magistrats LOLFI puts at the head of the court today, two of them during a handover */
+  activeHeadIds: readonly string[];
+  courtId: string;
+  /** false once the court is removed or its position changes function, always false for the Cour de cassation */
+  headsOpenCourt: boolean;
+  magistrat: LolfiMagistrat;
+  magistratId: string;
+  positionId: number;
+};
+
+export function hasLeftPosition(position: { positionId: number }, magistrat: LolfiMagistrat): boolean {
   return (
-    magistrat.status !== 'ACTIVE' || currentPositionIdOf(magistrat.currentPositionId) !== vacancy.positionId
+    magistrat.status !== 'ACTIVE' || currentPositionIdOf(magistrat.currentPositionId) !== position.positionId
   );
+}
+
+/**
+ * the vacancy of the head of a court outlives their departure until another magistrat heads the court, on
+ * whichever of its positions: a tribunal has one per grade. LOLFI does not tell who replaces a holder of the
+ * Cour de cassation: their vacancy goes with them
+ */
+export function hasLapsed(vacancy: DeclaredVacancy): boolean {
+  if (vacancy.courtId === COURT_OF_CASSATION_ID) return hasLeftPosition(vacancy, vacancy.magistrat);
+
+  const { activeHeadIds, headsOpenCourt, magistratId } = vacancy;
+  return !headsOpenCourt || (activeHeadIds.length > 0 && !activeHeadIds.includes(magistratId));
 }
 
 export class MissingReasonDetail extends Error {}

@@ -36,7 +36,7 @@ FROM data_administration_context.magistrat AS m
     ON p.id = NULLIF(m.current_position_id, '')::INT
   INNER JOIN ranked_position AS rp
     ON rp.function_id = p.function_id AND (rp.grade_id IS NULL OR rp.grade_id = p.grade_id)
-  -- a vacancy declared on another position of the magistrat lapsed when LOLFI moved them
+  -- not a vacancy on another position: the magistrat may have left one on the court they headed before
   LEFT JOIN nominations_context.position_vacancy AS pv
     ON pv.magistrat_id = m.id AND pv.position_id = p.id
   LEFT JOIN nominations_context.position_comment AS pc
