@@ -16,6 +16,8 @@ export class HolderProposalsFinder {
 
   /** the earliest proposal each holder is still awaiting */
   async byHolders(query: { magistratIds: readonly string[] }): Promise<Map<string, HolderProposal>> {
+    if (query.magistratIds.length === 0) return new Map();
+
     const propositions = await this.sessions.internalFindMagistratsPropositions(query);
     const proposed = [...propositions.values()].flat();
     const fileIds = new Set(proposed.map(({ id }) => id));
