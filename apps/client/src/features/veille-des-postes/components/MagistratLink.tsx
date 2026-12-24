@@ -14,7 +14,7 @@ export function MagistratLink(props: {
   /** where one magistrat can have two rows: the vacancy they left on their former court and their new court */
   courtLabel?: string;
   /** the date of their declared vacancy is past, or it is kept since they left their position */
-  isFormerHolder?: boolean;
+  isVacant?: boolean;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, rowId: string) => void;
   onCommentOpened: () => void;
@@ -32,7 +32,7 @@ export function MagistratLink(props: {
         <Link
           className={clsx(
             'fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone',
-            props.isFormerHolder && 'text-(--text-mention-grey)!',
+            props.isVacant && 'text-(--text-mention-grey)!',
           )}
           onClick={(event) => props.onClick(event, props.rowId)}
           to={getMagistratDetailsPath({ context: magistratContext, magistratId: id })}
@@ -53,7 +53,7 @@ export function MagistratLink(props: {
           }
         />
       </div>
-      {props.isFormerHolder && (
+      {props.isVacant && (
         <span className="text-xs leading-5 text-(--text-mention-grey)">
           <FormattedMessage defaultMessage="N'occupe plus le poste" />
         </span>

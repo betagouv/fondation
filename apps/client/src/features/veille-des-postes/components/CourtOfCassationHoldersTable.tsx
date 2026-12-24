@@ -87,7 +87,7 @@ function useCourtOfCassationHoldersColumns(props: {
           <div className="flex flex-col items-start gap-1 leading-6">
             <MagistratLink
               commentPreview={getValue().commentPreview}
-              isFormerHolder={row.original.status.id === 'VACANT'}
+              isVacant={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
               onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}

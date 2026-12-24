@@ -189,7 +189,7 @@ function VacantCourtContent(props: {
   );
 }
 
-function PositionHeading(props: { isFormerHolder?: boolean; name: string; title?: ReactNode }) {
+function PositionHeading(props: { isVacant?: boolean; name: string; title?: ReactNode }) {
   return (
     <div className="-mx-8 -mt-8 flex flex-col gap-2 bg-(--background-alt-blue-france) px-8 py-6">
       <div className="flex flex-col gap-2">
@@ -197,7 +197,7 @@ function PositionHeading(props: { isFormerHolder?: boolean; name: string; title?
           {props.name}
         </h2>
         {props.title && <p className="fr-mb-0">{props.title}</p>}
-        {props.isFormerHolder && (
+        {props.isVacant && (
           <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
             <FormattedMessage defaultMessage="N'occupe plus le poste" />
           </p>
@@ -278,7 +278,7 @@ function PositionVacancyContent({
   return (
     <>
       <PositionHeading
-        isFormerHolder={isVacant}
+        isVacant={isVacant}
         name={magistrat.name}
         title={
           edited.installationDate ? (
