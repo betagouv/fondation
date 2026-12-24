@@ -12,4 +12,10 @@ test.describe('Jobs E2E', () => {
       expect.objectContaining({ endedAt: null, startedAt: null }),
     );
   });
+
+  test('refuses an id that no job can have', async ({ admin, expect }) => {
+    const { response } = await admin.jobs.detailsJob({ path: { jobId: 2_147_483_648 } });
+
+    expect(response?.status).toBe(400);
+  });
 });
