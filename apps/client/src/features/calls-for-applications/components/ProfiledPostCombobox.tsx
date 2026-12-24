@@ -9,10 +9,10 @@ import {
   ComboboxRoot,
   ComboboxRow,
   ComboboxSearchInput,
+  useComboboxFilter,
 } from '@/shared/ui/combobox';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { SearchInput } from '@/shared/ui/search-input/SearchInput';
-import { useToasts } from '@/shared/ui/toast';
 import { formatLongDateOnly } from '@/utils/date-only.util';
 import { ValidationError } from '@/utils/validation-error';
 import type { FoundCallForApplicationsFormDto } from '@api/types';
@@ -25,6 +25,7 @@ type KnownPost = FoundCallForApplicationsFormDto['targetPositions'][number]['pro
 type Entry = KnownPost | { id: typeof TYPED_PRECISION; lastCall: null; precision: string };
 type Choice = { action: 'PICK' | 'WITHDRAW'; entry: Entry };
 type Line = { precision: string | null; profiledPostId: string | null };
+type Notice = { message: string; status: 'FAILED' } | { post: KnownPost; status: 'RESTORED' | 'WITHDRAWN' };
 
 const TYPED_PRECISION = 'TYPED';
 
@@ -42,13 +43,15 @@ export function ProfiledPostCombobox(
 ) {
   const { formatMessage } = useIntl();
   const id = useId();
-  const toasts = useToasts();
+  const { contains } = useComboboxFilter();
   const withdrawal = useWithdrawProfiledPostMutation();
   const restoration = useRestoreProfiledPostMutation();
   const [typed, setTyped] = useState('');
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [isPicking, setIsPicking] = useState(false);
-  const [correction, setCorrection] = useState<string | null>(null);
+  const [correction, setCorrection] = useState<{ corrected: string; original: string } | null>(null);
+  // a toast would stay under the modal out of sight and out of reach
+  const [notice, setNotice] = useState<Notice | null>(null);
   // the field and the sentence replace each other so the focus has to follow
   const container = useRef<HTMLDivElement>(null);
   const focusNext = useRef<'correct' | 'field' | 'pick' | null>(null);
@@ -65,20 +68,30 @@ export function ProfiledPostCombobox(
 
   const exact = props.suggested.find(({ precision }) => keyOf(precision) === keyOf(typed));
   const entries: Entry[] = [
-    ...props.suggested,
+    ...props.suggested.filter(({ precision }) => contains(precision, typed)),
     ...(typed.trim() && !exact
       ? [{ id: TYPED_PRECISION, lastCall: null, precision: typed.trim() } as const]
       : []),
   ];
+  // the arrows reach as many cells as the list counts items
+  const cells = entries.flatMap((entry): Choice[] =>
+    entry.id === TYPED_PRECISION
+      ? [{ action: 'PICK', entry }]
+      : [
+          { action: 'PICK', entry },
+          { action: 'WITHDRAW', entry },
+        ],
+  );
 
   const choose = (line: Line, focus: 'pick' | null) => {
     props.onChange(line);
     setTyped('');
     setIsHighlighted(false);
     setIsPicking(false);
+    setNotice(null);
     focusNext.current = focus;
   };
-  const commitTyped = (focus: 'pick' | null) => {
+  const typedLine = (): Line | null => {
     if (
       isPicking &&
       props.precision &&
@@ -87,68 +100,65 @@ export function ProfiledPostCombobox(
         // the document prints the precision
         (!typed.trim() && props.required))
     )
-      return choose({ precision: props.precision, profiledPostId: props.profiledPostId }, focus);
+      // a change of case alone is kept
+      return { precision: typed.trim() || props.precision, profiledPostId: props.profiledPostId };
     if (typed.trim())
-      return choose(
-        exact
-          ? { precision: exact.precision, profiledPostId: exact.id }
-          : { precision: typed.trim(), profiledPostId: null },
-        focus,
-      );
-    if (isPicking) choose({ precision: null, profiledPostId: null }, null);
+      return exact
+        ? { precision: exact.precision, profiledPostId: exact.id }
+        : { precision: typed.trim(), profiledPostId: null };
+    return isPicking ? { precision: null, profiledPostId: null } : null;
   };
-  const restore = (post: KnownPost, withdrawalToastId: string) =>
+  const commitTyped = (focus: 'pick' | null) => {
+    const line = typedLine();
+    if (line) choose(line, line.precision ? focus : null);
+  };
+  // the field stays until a choice or Enter so that its text and the focus stay where they are
+  const keepTyped = () => {
+    const line = typedLine();
+    if (!line) return;
+    props.onChange(line);
+    setIsPicking(line.precision !== null);
+  };
+  const failed = (error: Error, failure: string) =>
+    setNotice({
+      message: `${failure}. ${
+        ValidationError.messageOf(error) ??
+        formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' })
+      }`,
+      status: 'FAILED',
+    });
+  const restore = (post: KnownPost) =>
     restoration.mutate(post.id, {
       onError: (error) =>
-        toasts.error({
-          description:
-            ValidationError.messageOf(error) ??
-            formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
-          title: formatMessage({ defaultMessage: "Le poste n'a pas été proposé à nouveau" }),
-        }),
+        failed(error, formatMessage({ defaultMessage: "Le poste n'a pas été proposé à nouveau" })),
       onSuccess: () => {
-        toasts.close(withdrawalToastId);
-        // the button of the closed toast held the focus
-        container.current?.querySelector<HTMLElement>('input, [data-focus="pick"]')?.focus();
-        toasts.success({
-          title: formatMessage(
-            { defaultMessage: '« {precision} » est de nouveau proposé aux prochains appels' },
-            { precision: post.precision },
-          ),
-        });
+        setNotice({ post, status: 'RESTORED' });
+        // the button that held the focus leaves with the confirmation of the withdrawal
+        container.current?.querySelector('input')?.focus();
       },
     });
   const withdraw = (post: KnownPost) =>
     withdrawal.mutate(post.id, {
       onError: (error) =>
-        toasts.error({
-          description:
-            ValidationError.messageOf(error) ??
-            formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
-          title: formatMessage({ defaultMessage: "Le poste n'a pas été retiré de la liste" }),
-        }),
-      onSuccess: () => {
-        const toastId = toasts.success({
-          action: {
-            label: formatMessage({ defaultMessage: 'Annuler' }),
-            onClick: () => restore(post, toastId),
-          },
-          title: formatMessage(
-            { defaultMessage: "« {precision} » n'est plus proposé aux prochains appels" },
-            { precision: post.precision },
-          ),
-        });
-      },
+        failed(error, formatMessage({ defaultMessage: "Le poste n'a pas été retiré de la liste" })),
+      onSuccess: () => setNotice({ post, status: 'WITHDRAWN' }),
     });
 
+  // a correction counts as it is typed so that saving the call keeps it
+  const correct = (corrected: string, original: string) => {
+    setCorrection({ corrected, original });
+    props.onChange({ precision: corrected.trim() || original, profiledPostId: props.profiledPostId });
+  };
   const closeCorrection = () => {
     setCorrection(null);
     focusNext.current = 'correct';
   };
-  const validateCorrection = () => {
-    if (!correction?.trim()) return;
-    props.onChange({ precision: correction.trim(), profiledPostId: props.profiledPostId });
+  const cancelCorrection = (original: string) => {
+    props.onChange({ precision: original, profiledPostId: props.profiledPostId });
     closeCorrection();
+  };
+  const validateCorrection = () => {
+    if (correction?.corrected.trim()) closeCorrection();
   };
 
   if (props.precision && correction !== null)
@@ -164,22 +174,26 @@ export function ProfiledPostCombobox(
             inputProps={{
               maxLength: props.maxLength,
               onKeyDown: (event) => {
-                if (event.key === 'Escape') closeCorrection();
+                if (event.key === 'Escape') {
+                  // the modal around would close on the same key
+                  event.preventDefault();
+                  cancelCorrection(correction.original);
+                }
                 if (event.key !== 'Enter') return;
                 event.preventDefault();
                 validateCorrection();
               },
             }}
             landmark={false}
-            onChange={setCorrection}
-            onClear={() => setCorrection('')}
+            onChange={(corrected) => correct(corrected, correction.original)}
+            onClear={() => correct('', correction.original)}
             placeholder={formatMessage({ defaultMessage: "Saisir l'intitulé corrigé" })}
-            value={correction}
+            value={correction.corrected}
           />
         </div>
         <div className="flex gap-2">
           <Button
-            disabled={!correction.trim()}
+            disabled={!correction.corrected.trim()}
             nativeButtonProps={{ type: 'button' }}
             onClick={validateCorrection}
             size="small"
@@ -187,8 +201,11 @@ export function ProfiledPostCombobox(
             <FormattedMessage defaultMessage="Valider la correction" />
           </Button>
           <Button
-            nativeButtonProps={{ type: 'button' }}
-            onClick={closeCorrection}
+            nativeButtonProps={{
+              'aria-label': formatMessage({ defaultMessage: 'Annuler la correction' }),
+              type: 'button',
+            }}
+            onClick={() => cancelCorrection(correction.original)}
             priority="secondary"
             size="small"
           >
@@ -198,7 +215,8 @@ export function ProfiledPostCombobox(
       </div>
     );
 
-  if (props.precision && !isPicking)
+  const precision = props.precision;
+  if (precision && !isPicking)
     return (
       <div ref={container}>
         <p className="fr-mb-0">
@@ -216,13 +234,13 @@ export function ProfiledPostCombobox(
           {props.profiledPostId && (
             <button
               aria-label={formatMessage(
-                { defaultMessage: "Corriger l'intitulé « {precision} »" },
+                { defaultMessage: 'Corriger l\'intitulé "{precision}"' },
                 { precision: props.precision },
               )}
               className="fr-link fr-link--sm fr-ml-2w"
               data-focus="correct"
               onClick={() => {
-                setCorrection(props.precision);
+                setCorrection({ corrected: precision, original: precision });
                 focusNext.current = 'field';
               }}
               type="button"
@@ -232,7 +250,7 @@ export function ProfiledPostCombobox(
           )}
           <button
             aria-label={formatMessage(
-              { defaultMessage: 'Choisir un autre poste que « {precision} »' },
+              { defaultMessage: 'Choisir un autre poste que "{precision}"' },
               { precision: props.precision },
             )}
             className="fr-link fr-link--sm fr-ml-2w"
@@ -262,14 +280,18 @@ export function ProfiledPostCombobox(
       <ComboboxRoot
         grid
         inputValue={typed}
-        items={entries}
-        itemToStringLabel={(item: Choice | Entry) => ('entry' in item ? item.entry : item).precision}
+        filteredItems={cells}
+        items={cells}
+        itemToStringLabel={(choice: Choice) => choice.entry.precision}
         onInputValueChange={(value, details) => {
-          // base-ui fills the field with the text of the item chosen
-          if (details.reason === 'item-press') return;
-          // and empties it on Escape, which cancels the choice of another post
-          if (details.reason === 'escape-key' && isPicking)
+          // base-ui fills the field with the text of the item chosen and empties it once the list closes
+          if (details.reason === 'item-press' || details.reason === 'input-clear') return;
+          // and on Escape which cancels the choice of another post
+          if (details.reason === 'escape-key' && isPicking) {
+            // the modal around would close on the same key
+            details.event.preventDefault();
             return choose({ precision: props.precision, profiledPostId: props.profiledPostId }, 'pick');
+          }
           setTyped(value);
         }}
         onItemHighlighted={(value) => setIsHighlighted(value !== undefined)}
@@ -287,7 +309,7 @@ export function ProfiledPostCombobox(
             id={id}
             maxLength={props.maxLength}
             onBlur={(event) => {
-              if (!event.relatedTarget?.closest('[role="grid"]')) commitTyped(null);
+              if (!event.relatedTarget?.closest('[role="grid"]')) keepTyped();
             }}
             onClear={() => setTyped('')}
             onKeyDown={(event) => {
@@ -299,15 +321,15 @@ export function ProfiledPostCombobox(
             required={props.required}
           />
         </div>
-        <ComboboxContent>
+        <ComboboxContent container={container}>
           <ComboboxList>
-            {(entry: Entry) => (
+            {entries.map((entry) => (
               <ComboboxRow className="flex items-stretch" key={entry.id}>
                 {entry.id === TYPED_PRECISION ? (
                   <ComboboxItem className="grow text-sm! font-bold" value={{ action: 'PICK', entry }}>
                     <span aria-hidden className="fr-icon-add-line fr-icon--sm fr-mr-1w" />
                     <FormattedMessage
-                      defaultMessage="Utiliser l'intitulé « {precision} »"
+                      defaultMessage={'Utiliser l\'intitulé "{precision}"'}
                       values={{ precision: entry.precision }}
                     />
                   </ComboboxItem>
@@ -326,7 +348,7 @@ export function ProfiledPostCombobox(
                     </ComboboxItem>
                     <ComboboxItem
                       aria-label={formatMessage(
-                        { defaultMessage: 'Ne plus proposer « {precision} »' },
+                        { defaultMessage: 'Ne plus proposer "{precision}"' },
                         { precision: entry.precision },
                       )}
                       className="flex shrink-0 items-center gap-1 text-xs! text-(--text-action-high-blue-france) data-highlighted:underline"
@@ -338,10 +360,41 @@ export function ProfiledPostCombobox(
                   </>
                 )}
               </ComboboxRow>
-            )}
+            ))}
           </ComboboxList>
         </ComboboxContent>
       </ComboboxRoot>
+      <div role="status">
+        {notice?.status === 'WITHDRAWN' && (
+          <p className="fr-valid-text fr-mt-2v">
+            <FormattedMessage
+              defaultMessage={'"{precision}" n\'est plus proposé aux prochains appels'}
+              values={{ precision: notice.post.precision }}
+            />
+            <button
+              className="fr-link fr-link--sm fr-ml-2w"
+              disabled={restoration.isPending}
+              onClick={() => restore(notice.post)}
+              type="button"
+            >
+              <FormattedMessage defaultMessage="Annuler" />
+            </button>
+          </p>
+        )}
+        {notice?.status === 'RESTORED' && (
+          <p className="fr-valid-text fr-mt-2v">
+            <FormattedMessage
+              defaultMessage='"{precision}" est de nouveau proposé aux prochains appels'
+              values={{ precision: notice.post.precision }}
+            />
+          </p>
+        )}
+      </div>
+      {notice?.status === 'FAILED' && (
+        <p className="fr-error-text fr-mt-2v" role="alert">
+          {notice.message}
+        </p>
+      )}
     </div>
   );
 }

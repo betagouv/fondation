@@ -294,6 +294,7 @@ export class CallsForApplicationsService {
     return (await this.html.find(query)).html;
   }
 
+  @Transactional()
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {
     return this.findCallForApplicationsFormQuery.handle();
   }

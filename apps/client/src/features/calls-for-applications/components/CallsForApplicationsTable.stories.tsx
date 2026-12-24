@@ -746,11 +746,10 @@ const meta = {
     saveFails: { control: 'boolean', description: 'La création ou la modification répond par une erreur.' },
     withdrawalFails: {
       control: 'boolean',
-      description: '« Ne plus proposer » un poste profilé répond par une erreur.',
+      description: '"Ne plus proposer" un poste profilé répond par une erreur.',
     },
   },
   beforeEach: ({ args, msw }) => {
-    const withdrawn = new Set<string>();
     msw.use(
       http.get('*/api/calls-for-applications/v1', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
@@ -771,25 +770,16 @@ const meta = {
       http.get('*/api/calls-for-applications/v1/form', () =>
         args.formLoadFails
           ? new HttpResponse(null, { status: 500 })
-          : HttpResponse.json<FoundCallForApplicationsFormDto>({
-              ...FORM,
-              targetPositions: FORM.targetPositions.map((option) => ({
-                ...option,
-                profiledPosts: option.profiledPosts.filter(({ id }) => !withdrawn.has(id)),
-              })),
-            }),
+          : HttpResponse.json<FoundCallForApplicationsFormDto>(FORM),
       ),
-      http.post('*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal', ({ params }) => {
-        if (args.withdrawalFails) return new HttpResponse(null, { status: 500 });
-        withdrawn.add(String(params.profiledPostId));
-        return new HttpResponse(null, { status: 204 });
-      }),
+      http.post('*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal', () =>
+        args.withdrawalFails
+          ? new HttpResponse(null, { status: 500 })
+          : new HttpResponse(null, { status: 204 }),
+      ),
       http.delete(
         '*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal',
-        ({ params }) => {
-          withdrawn.delete(String(params.profiledPostId));
-          return new HttpResponse(null, { status: 204 });
-        },
+        () => new HttpResponse(null, { status: 204 }),
       ),
       http.post(
         '*/api/calls-for-applications/v1',
@@ -811,7 +801,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom court ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. « Ne plus proposer » retire un poste de la liste et le toast permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom court ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. \"Ne plus proposer\" retire un poste de la liste et le message sous le champ permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',
