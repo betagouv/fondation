@@ -41,10 +41,9 @@ type Context = {
   date: DateOnly;
   deadline: DateOnly;
   guidelinesAdaptations: readonly Court[];
-  /** the président suppléant names the president they replace: null while no one holds the title */
+  /** the président suppléant names the president they replace: null while no one holds the presidence */
   presidentGender: GenderEnum | null;
   recipients: readonly Recipient[];
-  /** null while no one holds the title */
   signatory: Signatory;
   targetCourts: readonly Court[];
   targetCourtTypes: readonly TargetCourtType[];
@@ -59,7 +58,7 @@ function signature({ holder }: Signatory): string {
 
 const FORMATION = "de la formation compétente à l'égard des magistrats du siège";
 
-/** the président suppléant gives their own title before the one they hold for the call */
+/** the président suppléant gives their own titre before the fonction au CSM they hold for the call */
 function sender({ fonctionAuCsm, holder }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
   const female = holder?.gender === 'FEMALE';
   if (fonctionAuCsm === 'PRESIDENT_SIEGE')

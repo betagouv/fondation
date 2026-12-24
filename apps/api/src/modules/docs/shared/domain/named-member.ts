@@ -1,7 +1,7 @@
 /** a member as a document names them: `id` is null when a name written before the ids were kept matched no single member */
 export type NamedMember = { id: string | null; name: string };
 
-/** how the members are printed today, by id: a recused member's name carries the title of their recusal */
+/** how the members are printed today, by id: a recused member's name carries their titre de déport */
 export type CurrentNames = {
   recusedMembers: ReadonlyMap<string, string>;
   reporters: ReadonlyMap<string, string>;

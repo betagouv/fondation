@@ -58,7 +58,6 @@ export class FoundDocsMembersDto extends createZodDto(
         firstName: z.string(),
         lastName: z.string(),
         gender: z.enum(GenderEnum),
-        /** a member holds no other fonction au CSM than a presidence */
         fonctionAuCsm: z.enum(PRESIDENCES).nullable(),
         titre: z.string().nullable(),
       }),

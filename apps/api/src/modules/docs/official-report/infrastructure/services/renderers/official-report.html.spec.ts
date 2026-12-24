@@ -224,7 +224,7 @@ describe('officialReportTemplate', () => {
       c.lastName,
       c.gender,
       null, // titre
-      null, // title
+      null, // fonctionAuCsm
     );
 
     const $ = load(

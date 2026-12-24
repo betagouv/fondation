@@ -246,7 +246,7 @@ export function signatoriesOf(type: CallForApplicationsType): readonly CallForAp
   return type === 'CCASS' ? CALL_FOR_APPLICATIONS_SIGNATORIES : [];
 }
 
-/** a title without a holder is still offered so that the screen never picks the other one silently */
+/** a fonction au CSM without a holder is still offered so that the screen never picks the other one silently */
 export function signatoryChoicesOf(
   type: CallForApplicationsType,
   holders: readonly {
