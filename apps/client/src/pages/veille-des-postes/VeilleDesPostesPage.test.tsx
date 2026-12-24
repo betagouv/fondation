@@ -55,7 +55,10 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
+        court:
+          index === 0
+            ? { id: 'CA-LYON', label: "Cour d'appel de Lyon" }
+            : { id: `CA-${index}`, label: "Cour d'appel de Dijon" },
       })),
     } satisfies ListedCourtOfAppealFirstPresidentsDto,
   } as never);
@@ -67,7 +70,10 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
+        court:
+          index === 0
+            ? { id: 'TJ-LYON', label: 'Tribunal judiciaire de Lyon' }
+            : { id: `TJ-${index}`, label: 'Tribunal judiciaire de Dijon' },
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
@@ -125,8 +131,8 @@ describe('VeilleDesPostesPage', () => {
   });
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, "Cour d'appel de Lyon"],
-    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, 'Tribunal judiciaire de Lyon'],
+    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, "Cour d'appel"],
+    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, 'Tribunal judiciaire'],
   ])('names the position in the buttons of its row from %s', async (path, court) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
@@ -135,12 +141,31 @@ describe('VeilleDesPostesPage', () => {
     ]);
 
     expect(
-      await screen.findByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
+      await screen.findByRole('button', {
+        name: `Lire le commentaire du poste de CARON Hélène, ${court} de Lyon`,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court}` }),
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court} de Dijon` }),
     ).toBeInTheDocument();
   });
+
+  it.each([PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS])(
+    'greys out only the magistrat who left their position from %s',
+    async (path) => {
+      renderPage(path, [
+        { ...ROW, status: { ...ROW.status, id: 'VACANT', label: 'Vacant' } },
+        { ...ROW, magistrat: { ...ROW.magistrat, id: 'in-post', name: 'PETIT Paul' } },
+      ]);
+
+      const greyed = 'text-(--text-mention-grey)!';
+      expect(await screen.findByRole('link', { name: 'CARON Hélène' })).toHaveClass(greyed);
+      expect(screen.getByRole('link', { name: 'PETIT Paul' })).not.toHaveClass(greyed);
+      expect(screen.getByText("N'occupe plus le poste").closest('[role="row"], tr')).toHaveTextContent(
+        'CARON Hélène',
+      );
+    },
+  );
 
   describe('with the same magistrat on two courts', () => {
     const commented = { ...ROW, commentPreview: { isCut: true, text: 'Souhaite partir…' } };
@@ -157,10 +182,11 @@ describe('VeilleDesPostesPage', () => {
           .mockReturnValue(new Promise(() => {}) as never);
         renderPage(path, rows);
 
-        const buttons = await screen.findAllByRole('button', {
-          name: 'Lire le commentaire du poste de CARON Hélène',
-        });
-        fireEvent.click(buttons[1]!);
+        fireEvent.click(
+          await screen.findByRole('button', {
+            name: /^Lire le commentaire du poste de CARON Hélène, .* de Dijon$/,
+          }),
+        );
 
         expect(await screen.findByText('Présidente')).toBeInTheDocument();
         expect(highlightedRows()).toEqual(['2']);

@@ -166,6 +166,7 @@ function useJudicialCourtPresidentsColumns(props: {
           return (
             <MagistratLink
               commentPreview={row.original.commentPreview}
+              courtLabel={row.original.court.label}
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}

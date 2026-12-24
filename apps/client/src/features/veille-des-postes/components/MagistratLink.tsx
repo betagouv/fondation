@@ -11,7 +11,9 @@ import { PositionCommentPreview } from './PositionCommentPreview';
 
 export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
-  /** a vacant position keeps its last magistrat, still in LOLFI or not, until another one takes it */
+  /** where one magistrat can have two rows: the vacancy they left on their former court and their new court */
+  courtLabel?: string;
+  /** the date of their declared vacancy is past, or it is kept since they left the head of their court */
   isFormerHolder?: boolean;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, rowId: string) => void;
@@ -41,7 +43,14 @@ export function MagistratLink(props: {
           className="fr-ml-1v"
           commentPreview={props.commentPreview}
           onOpen={props.onCommentOpened}
-          openLabel={formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })}
+          openLabel={
+            props.courtLabel
+              ? formatMessage(
+                  { defaultMessage: 'Lire le commentaire du poste de {name}, {court}' },
+                  { court: props.courtLabel, name },
+                )
+              : formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })
+          }
         />
       </div>
       {props.isFormerHolder && (
