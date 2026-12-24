@@ -2,9 +2,9 @@ import { contentDisposition } from './content-disposition';
 
 describe('contentDisposition', () => {
   it('previews by default and downloads on demand', () => {
-    expect(contentDisposition({ name: 'agenda.pdf' })).toBe('inline; filename="agenda.pdf"');
-    expect(contentDisposition({ download: true, name: 'agenda.pdf' })).toBe(
-      'attachment; filename="agenda.pdf"',
+    expect(contentDisposition({ name: 'ordre-du-jour.pdf' })).toBe('inline; filename="ordre-du-jour.pdf"');
+    expect(contentDisposition({ download: true, name: 'ordre-du-jour.pdf' })).toBe(
+      'attachment; filename="ordre-du-jour.pdf"',
     );
   });
 

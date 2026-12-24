@@ -38,7 +38,7 @@ class JusticeContactCombobox {
 }
 
 export class GenerateOfficialReportPage {
-  private get agendaSelect(): Locator {
+  private get ordreDuJourSelect(): Locator {
     return this.app.page.getByLabel('Ordre du jour');
   }
 
@@ -73,14 +73,14 @@ export class GenerateOfficialReportPage {
   }
 
   async fill(options: {
-    agendaId: string;
+    ordreDuJourId: string;
     sessionMeetingDate?: Date;
     startTime: string;
     endTime: string;
     chairman?: string;
     secretary?: string;
   }): Promise<JusticeContactCombobox> {
-    await this.agendaSelect.selectOption(options.agendaId);
+    await this.ordreDuJourSelect.selectOption(options.ordreDuJourId);
     await this.startTimeInput.fill(options.startTime);
     await this.endTimeInput.fill(options.endTime);
 

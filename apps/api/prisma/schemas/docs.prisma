@@ -19,7 +19,7 @@ enum PrismaDocsFileOutcomeEnum {
   SUSPENDED
   WITHDRAWN
 
-  @@map("agenda_file_outcome_enum")
+  @@map("ordre_du_jour_file_outcome_enum")
   @@schema("docs")
 }
 
@@ -32,9 +32,9 @@ enum PrismaDocVersionStatusEnum {
 }
 
 enum PrismaDocSystemUpdateCauseEnum {
-  AGENDA_DATE
-  AGENDA_PROPOSITIONS
-  AGENDA_TEXT
+  ORDRE_DU_JOUR_DATE
+  ORDRE_DU_JOUR_PROPOSITIONS
+  ORDRE_DU_JOUR_TEXT
   DESIGNATION
   OUTCOME
   RECUSAL
@@ -65,8 +65,8 @@ enum PrismaOfficialReportNoteOutdatedByEnum {
   @@schema("docs")
 }
 
-// #region Agenda
-model Agenda {
+// #region Ordre du jour
+model OrdreDuJour {
   id               String              @id @db.Uuid
   sessionId        String              @map("session_id") @db.Uuid
   sessionName      String              @map("session_name")
@@ -76,22 +76,22 @@ model Agenda {
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?  @map("created_by") @db.Uuid
 
-  versions                               AgendaVersion[]
-  author                                 User?                                   @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "agenda_author")
-  officialReport                         OfficialReport?                         @relation(fields: [officialReportId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  justicePresentationPlans               JusticePresentationPlanToAgenda[]
+  versions                               OrdreDuJourVersion[]
+  author                                 User?                                       @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_author")
+  officialReport                         OfficialReport?                             @relation(fields: [officialReportId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  justicePresentationPlans               JusticePresentationPlanToOrdreDuJour[]
   justicePresentationPlanNominationFiles JusticePresentationPlanNominationFile[]
-  removedFromJusticePresentationPlans    JusticePresentationPlanRemovedAgenda[]
+  removedFromJusticePresentationPlans    JusticePresentationPlanRemovedOrdreDuJour[]
 
-  @@map("agenda")
+  @@map("ordre_du_jour")
   @@schema("docs")
 }
 
-model AgendaVersion {
-  id       String                     @id @db.Uuid
-  agendaId String                     @map("agenda_id") @db.Uuid
-  version  Int
-  status   PrismaDocVersionStatusEnum @default(DRAFT)
+model OrdreDuJourVersion {
+  id            String                     @id @db.Uuid
+  ordreDuJourId String                     @map("ordre_du_jour_id") @db.Uuid
+  version       Int
+  status        PrismaDocVersionStatusEnum @default(DRAFT)
 
   date               DateTime @db.Date
   sessionMeetingDate DateTime @map("session_meeting_date") @db.Date
@@ -105,7 +105,7 @@ model AgendaVersion {
 
   html             String?
   outdated         Boolean @default(false) @map("html_outdated")
-  // computed value from all AgendaNominationFile.htmlEdited columns
+  // computed value from all OrdreDuJourNominationFile.htmlEdited columns
   isManuallyEdited Boolean @default(false) @map("is_manually_edited")
   pdfFileId        String? @map("pdf_file_id") @db.Uuid
 
@@ -119,21 +119,21 @@ model AgendaVersion {
   // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
-  nominationFiles AgendaNominationFile[]
-  agenda          Agenda                      @relation(fields: [agendaId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  chairman        User?                       @relation(fields: [chairmanId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  author          User?                       @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "agenda_version_author")
-  validator       User?                       @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "agenda_version_validator")
-  editor          User?                       @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "agenda_version_editor")
-  pdf             File?                       @relation("agenda_pdf_file", fields: [pdfFileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  systemUpdates   AgendaVersionSystemUpdate[]
+  nominationFiles OrdreDuJourNominationFile[]
+  ordreDuJour     OrdreDuJour                      @relation(fields: [ordreDuJourId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  chairman        User?                            @relation(fields: [chairmanId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  author          User?                            @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_version_author")
+  validator       User?                            @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_version_validator")
+  editor          User?                            @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_version_editor")
+  pdf             File?                            @relation("ordre_du_jour_pdf_file", fields: [pdfFileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  systemUpdates   OrdreDuJourVersionSystemUpdate[]
 
-  @@unique([agendaId, version])
-  @@map("agenda_version")
+  @@unique([ordreDuJourId, version])
+  @@map("ordre_du_jour_version")
   @@schema("docs")
 }
 
-model AgendaNominationFile {
+model OrdreDuJourNominationFile {
   id               BigInt  @id @default(autoincrement())
   versionId        String  @map("version_id") @db.Uuid
   nominationFileId String? @map("nomination_file_id") @db.Uuid
@@ -158,15 +158,15 @@ model AgendaNominationFile {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  version        AgendaVersion        @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version        OrdreDuJourVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   nominationFile DossierDeNomination? @relation(fields: [nominationFileId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  editor         User?                @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "agenda_block_editor")
+  editor         User?                @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_block_editor")
 
-  @@map("agenda_nomination_file")
+  @@map("ordre_du_jour_nomination_file")
   @@schema("docs")
 }
 
-// #endregion Agenda
+// #endregion Ordre du jour
 
 // #region OfficialReport
 model OfficialReport {
@@ -175,9 +175,9 @@ model OfficialReport {
   createdAt DateTime @default(now()) @map("created_at")
   authorId  String?  @map("author_id") @db.Uuid
 
-  versions OfficialReportVersion[]
-  agenda   Agenda?
-  author   User?                   @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_reports_author")
+  versions    OfficialReportVersion[]
+  ordreDuJour OrdreDuJour?
+  author      User?                   @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_reports_author")
 
   @@map("official_report")
   @@schema("docs")
@@ -194,11 +194,11 @@ model OfficialReportVersion {
   sessionMeetingEndingTime   DateTime @map("session_meeting_ending_time") @db.Time
   hasRenunciation            Boolean  @map("has_renunciation")
 
-  // what the intro of the stored html, the one its PDF prints, says of the agenda and the session: written
+  // what the intro of the stored html, the one its PDF prints, says of the ordre du jour and the session: written
   // with the html for the screen of a validated report to tell what its PDF does; a draft reads them live
-  agendaDate             DateTime? @map("agenda_date") @db.Date
-  agendaPropositionCount Int?      @map("agenda_proposition_count")
-  sessionDate            DateTime? @map("session_date") @db.Date
+  ordreDuJourDate             DateTime? @map("ordre_du_jour_date") @db.Date
+  ordreDuJourPropositionCount Int?      @map("ordre_du_jour_proposition_count")
+  sessionDate                 DateTime? @map("session_date") @db.Date
 
   justiceDepartmentContactId   BigInt? @map("justice_department_contact_id")
   justiceDepartmentContactName String  @map("justice_department_contact_name")
@@ -294,13 +294,13 @@ model OfficialReportNominationFile {
   // `{ id, name }[]`, like `recusedMembers`
   reporters        Json                      @db.JsonB
 
-  htmlEdited     String?   @map("html_edited")
-  htmlOutdated   Boolean   @default(false) @map("html_outdated")
+  htmlEdited          String?   @map("html_edited")
+  htmlOutdated        Boolean   @default(false) @map("html_outdated")
   // when the block was last rewritten by hand, untouched by the upstream data changes
-  htmlEditedAt   DateTime? @map("html_edited_at")
-  // the text was written in the agenda and taken as is, so the report is not the one to credit
-  htmlFromAgenda Boolean   @default(false) @map("html_from_agenda")
-  htmlEditedBy   String?   @map("html_edited_by") @db.Uuid
+  htmlEditedAt        DateTime? @map("html_edited_at")
+  // the text was written in the ordre du jour and taken as is, so the report is not the one to credit
+  htmlFromOrdreDuJour Boolean   @default(false) @map("html_from_ordre_du_jour")
+  htmlEditedBy        String?   @map("html_edited_by") @db.Uuid
 
   // `{ id, name }[]`: the members as the recusal named them when it was last read, printed in
   // protocol order. A row written before the ids were kept has `id: null` until the next refresh
@@ -394,19 +394,19 @@ model JusticePresentationPlan {
   justiceDepartmentContactId   BigInt? @map("justice_department_contact_id")
   justiceDepartmentContactName String  @map("justice_department_contact_name")
 
-  nominationFiles JusticePresentationPlanNominationFile[]
-  agendas         JusticePresentationPlanToAgenda[]
-  removedAgendas  JusticePresentationPlanRemovedAgenda[]  @relation("justice_presentation_removed_agenda")
-  takenAgendas    JusticePresentationPlanRemovedAgenda[]  @relation("justice_presentation_taken_agenda")
-  chairman        User?                                   @relation(fields: [chairmanId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_chairman")
-  secretary       User?                                   @relation(fields: [secretaryId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_secretary")
-  author          User?                                   @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_author")
-  editor          User?                                   @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_editor")
-  presenter       User?                                   @relation(fields: [presentedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_presenter")
-  validator       User?                                   @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_validator")
-  justiceContact  JusticeDepartmentContact?               @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  pdf             File?                                   @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "justice_presentation_pdf")
-  members         JusticePresentationPlanMember[]
+  nominationFiles     JusticePresentationPlanNominationFile[]
+  ordresDuJour        JusticePresentationPlanToOrdreDuJour[]
+  removedOrdresDuJour JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_removed_ordre_du_jour")
+  takenOrdresDuJour   JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_taken_ordre_du_jour")
+  chairman            User?                                       @relation(fields: [chairmanId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_chairman")
+  secretary           User?                                       @relation(fields: [secretaryId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_secretary")
+  author              User?                                       @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_author")
+  editor              User?                                       @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_editor")
+  presenter           User?                                       @relation(fields: [presentedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_presenter")
+  validator           User?                                       @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_validator")
+  justiceContact      JusticeDepartmentContact?                   @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  pdf                 File?                                       @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "justice_presentation_pdf")
+  members             JusticePresentationPlanMember[]
 
   @@index([isPresented])
   @@map("justice_presentation_plan")
@@ -418,7 +418,7 @@ model JusticePresentationPlanNominationFile {
   planId String @map("plan_id") @db.Uuid
 
   nominationFileId String? @map("nomination_file_id") @db.Uuid
-  agendaId         String  @map("agenda_id") @db.Uuid
+  ordreDuJourId    String  @map("ordre_du_jour_id") @db.Uuid
   sessionId        String  @map("session_id") @db.Uuid
   sessionName      String  @map("session_name")
 
@@ -437,42 +437,42 @@ model JusticePresentationPlanNominationFile {
 
   plan           JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   nominationFile DossierDeNomination?    @relation(fields: [nominationFileId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  agenda         Agenda                  @relation(fields: [agendaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ordreDuJour    OrdreDuJour             @relation(fields: [ordreDuJourId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@map("justice_presentation_plan_nomination_file")
   @@schema("docs")
 }
 
-// a draft notice shares its agendas with the others, a validated one holds them alone
-model JusticePresentationPlanToAgenda {
-  planId   String @map("plan_id") @db.Uuid
-  agendaId String @map("agenda_id") @db.Uuid
+// a draft notice shares its ordres du jour with the others, a validated one holds them alone
+model JusticePresentationPlanToOrdreDuJour {
+  planId        String @map("plan_id") @db.Uuid
+  ordreDuJourId String @map("ordre_du_jour_id") @db.Uuid
 
   comment String @default("")
 
-  plan   JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  agenda Agenda                  @relation(fields: [agendaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  plan        JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ordreDuJour OrdreDuJour             @relation(fields: [ordreDuJourId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@id([planId, agendaId])
-  @@index([agendaId])
-  @@map("justice_presentation_plan_to_agenda")
+  @@id([planId, ordreDuJourId])
+  @@index([ordreDuJourId])
+  @@map("justice_presentation_plan_to_ordre_du_jour")
   @@schema("docs")
 }
 
-model JusticePresentationPlanRemovedAgenda {
+model JusticePresentationPlanRemovedOrdreDuJour {
   planId        String   @map("plan_id") @db.Uuid
-  agendaId      String   @map("agenda_id") @db.Uuid
+  ordreDuJourId String   @map("ordre_du_jour_id") @db.Uuid
   takenByPlanId String   @map("taken_by_plan_id") @db.Uuid
   removedAt     DateTime @map("removed_at")
   removedBy     String?  @map("removed_by") @db.Uuid
 
-  plan    JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "justice_presentation_removed_agenda")
-  takenBy JusticePresentationPlan @relation(fields: [takenByPlanId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "justice_presentation_taken_agenda")
-  agenda  Agenda                  @relation(fields: [agendaId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  remover User?                   @relation(fields: [removedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_agenda_remover")
+  plan        JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "justice_presentation_removed_ordre_du_jour")
+  takenBy     JusticePresentationPlan @relation(fields: [takenByPlanId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "justice_presentation_taken_ordre_du_jour")
+  ordreDuJour OrdreDuJour             @relation(fields: [ordreDuJourId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  remover     User?                   @relation(fields: [removedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_ordre_du_jour_remover")
 
-  @@id([planId, agendaId])
-  @@map("justice_presentation_plan_removed_agenda")
+  @@id([planId, ordreDuJourId])
+  @@map("justice_presentation_plan_removed_ordre_du_jour")
   @@schema("docs")
 }
 
@@ -491,16 +491,16 @@ model JusticePresentationPlanMember {
 
 // #endregion JusticePresentationPlan
 
-/// each reason the application changed an agenda draft on its own, with the last time it did
-model AgendaVersionSystemUpdate {
+/// each reason the application changed an ordre du jour draft on its own, with the last time it did
+model OrdreDuJourVersionSystemUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum
   at        DateTime
 
-  version AgendaVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version OrdreDuJourVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, cause], name: "primaryKey")
-  @@map("agenda_version_system_update")
+  @@map("ordre_du_jour_version_system_update")
   @@schema("docs")
 }
 

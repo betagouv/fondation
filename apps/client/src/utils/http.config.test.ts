@@ -106,12 +106,12 @@ describe('LONG_RUNNING_ROUTES', () => {
   });
 
   it.each([
-    ['/api/docs/v1/agendas/abc.pdf', true],
+    ['/api/docs/v1/ordres-du-jour/abc.pdf', true],
     ['https://api.dev/api/docs/v1/sessions/s1/official-reports/o1', true],
     ['/api/docs/v1/presentation-plans/p1/url', true],
-    ['/api/docs/v1/sessions/s1/agendas/a1/blocks', false],
-    ['/api/docs/v1/sessions/s1/new-official-reports/agendas', false],
-    ['/api/docs/v1/agendas/a1', false],
+    ['/api/docs/v1/sessions/s1/ordres-du-jour/a1/blocks', false],
+    ['/api/docs/v1/sessions/s1/new-official-reports/ordres-du-jour', false],
+    ['/api/docs/v1/ordres-du-jour/a1', false],
     ['/api/docs/v1/presentation-plans/p1/html', false],
     ['/api/sessions/v2/s1/files.xlsx', true],
     ['/api/sessions/v2/s1/files/missing-evaluations.xlsx', true],

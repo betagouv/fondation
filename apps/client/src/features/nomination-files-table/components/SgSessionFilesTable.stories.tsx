@@ -36,7 +36,7 @@ const sgSessionFiles = sessionFiles.map((file) => {
 
 const sessions: Record<string, SessionDataset> = {
   draft: {
-    agendaEligibleFileIds: sessionFiles
+    ordreDuJourEligibleFileIds: sessionFiles
       .filter(({ content }) => content.status.value !== 'DSJ_REPORTED')
       .map(({ id }) => id),
     files: sgSessionFiles,

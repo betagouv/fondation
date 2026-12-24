@@ -7,7 +7,7 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 
 export type NominationFileLinkedDoc = {
-  agenda: { sessionMeetingDate: Date };
+  ordreDuJour: { sessionMeetingDate: Date };
   officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
 };
 
@@ -21,17 +21,17 @@ export class NominationFilesLinkedDocsFinder {
 
     const nominationFileIds = Array.from(predicate.nominationFileIds);
 
-    const agendaInclusions = await this.db.tx.agendaNominationFile.findMany({
+    const ordreDuJourInclusions = await this.db.tx.ordreDuJourNominationFile.findMany({
       select: {
         nominationFileId: true,
         version: {
           select: {
-            agenda: { select: { id: true, officialReportId: true } },
+            ordreDuJour: { select: { id: true, officialReportId: true } },
             sessionMeetingDate: true,
             status: true,
           },
         },
-      } satisfies Prisma.AgendaNominationFileSelect,
+      } satisfies Prisma.OrdreDuJourNominationFileSelect,
       where: { nominationFileId: { in: nominationFileIds } },
     });
     const officialReportInclusions = await this.db.tx.officialReportNominationFile.findMany({
@@ -44,8 +44,8 @@ export class NominationFilesLinkedDocsFinder {
       where: { nominationFileId: { in: nominationFileIds } },
     });
 
-    const agendaInclusionsByFileId = Map.groupBy(
-      agendaInclusions,
+    const ordreDuJourInclusionsByFileId = Map.groupBy(
+      ordreDuJourInclusions,
       ({ nominationFileId }) => nominationFileId,
     );
     const officialReportInclusionsByFileId = Map.groupBy(
@@ -62,14 +62,16 @@ export class NominationFilesLinkedDocsFinder {
           ).map((x) => [x.version.officialReportId, x] as const),
         );
         const docs = speakingVersions(
-          agendaInclusionsByFileId.get(nominationFileId) ?? [],
-          (inclusion) => inclusion.version.agenda.id,
+          ordreDuJourInclusionsByFileId.get(nominationFileId) ?? [],
+          (inclusion) => inclusion.version.ordreDuJour.id,
         ).map(({ version }) => {
-          const { agenda } = version;
-          const inclusion = agenda.officialReportId ? (byIds.get(agenda.officialReportId) ?? null) : null;
+          const { ordreDuJour } = version;
+          const inclusion = ordreDuJour.officialReportId
+            ? (byIds.get(ordreDuJour.officialReportId) ?? null)
+            : null;
 
           return {
-            agenda: { sessionMeetingDate: version.sessionMeetingDate },
+            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
             officialReport: inclusion
               ? {
                   isValidated: isDefined(inclusion.version.validatedAt),

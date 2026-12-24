@@ -8,9 +8,9 @@ export type PresentationPlanContextType = {
   hasFailed: boolean;
   recordedMemberIds: readonly string[];
   state: {
-    step: 'METADATA' | 'AGENDA_COMMENTS';
+    step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
     formation: FormationEnum | null;
-    agendas: Record<string, string | null>;
+    ordresDuJour: Record<string, string | null>;
     chairmanId: string | null;
     secretaryId: string | null;
     justiceContactId: string | null;
@@ -21,9 +21,9 @@ export type PresentationPlanContextType = {
   };
 
   goToMetadata(): void;
-  createPlan(options: { agendas: Record<string, string | null> }): Promise<void>;
-  initPlanCreation(options: { agendaIds: string[]; formation: 'PARQUET' | 'SIEGE' }): void;
-  isUnchanged(options: { agendas: Record<string, string | null> }): boolean;
+  createPlan(options: { ordresDuJour: Record<string, string | null> }): Promise<void>;
+  initPlanCreation(options: { ordreDuJourIds: string[]; formation: 'PARQUET' | 'SIEGE' }): void;
+  isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
     chairmanId: string;
     secretaryId: string;

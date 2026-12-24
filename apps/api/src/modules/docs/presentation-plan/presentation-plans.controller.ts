@@ -22,7 +22,7 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import { createdDocument, LogAction, presentationPlanOfRoute } from '../../action-log';
 import { ApiPaginated, Pagination, QueryPagination } from '../../framework/pagination';
 import { AuthedUser, HasRole } from '../../simple-auth';
-import { FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
+import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
   CreatedJusticePresentationPlanDto,
@@ -43,14 +43,14 @@ export class PresentationPlansController {
   constructor(private readonly presentationPlans: PresentationPlansService) {}
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Get('/presentation-plans/agendas')
+  @Get('/presentation-plans/ordres-du-jour')
   @ApiQuery({ name: 'ignore', required: false, type: 'string', format: 'uuid' })
-  @ZodResponse({ status: HttpStatus.OK, type: FoundAgendasDto })
-  listPresentationPlanAgendas(
+  @ZodResponse({ status: HttpStatus.OK, type: FoundOrdresDuJourDto })
+  listPresentationPlanOrdresDuJour(
     @Query('ignore', new ParseUUIDPipe({ optional: true }))
     ignorePlanId: string | undefined,
-  ): Promise<FoundAgendasDto> {
-    return this.presentationPlans.findPresentationPlanAgendas({ ignorePlanId });
+  ): Promise<FoundOrdresDuJourDto> {
+    return this.presentationPlans.findPresentationPlanOrdresDuJour({ ignorePlanId });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')

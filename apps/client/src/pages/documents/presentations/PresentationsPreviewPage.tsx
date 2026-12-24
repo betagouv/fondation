@@ -15,10 +15,10 @@ import {
   useJusticePresentationPlanHtmlQuery,
   useJusticePresentationPlanMetadataQuery,
   useValidatePresentationPlanMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { PresentationDriftBanner } from './PresentationDriftBanner';
-import { PresentationRemovedAgendasBanner } from './PresentationRemovedAgendasBanner';
+import { PresentationRemovedOrdresDuJourBanner } from './PresentationRemovedOrdresDuJourBanner';
 
 export function PresentationPreviewPage() {
   const { formatMessage } = useIntl();
@@ -105,8 +105,8 @@ export function PresentationPreviewPage() {
                 validation={metadata.validation}
               />
             )}
-            {metadata && metadata.removedAgendas.length > 0 && (
-              <PresentationRemovedAgendasBanner removedAgendas={metadata.removedAgendas} />
+            {metadata && metadata.removedOrdresDuJour.length > 0 && (
+              <PresentationRemovedOrdresDuJourBanner removedOrdresDuJour={metadata.removedOrdresDuJour} />
             )}
             {metadata?.outdated && (
               <PresentationDriftBanner

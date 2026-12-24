@@ -240,8 +240,8 @@ describe('OfficialReportSnapshot', () => {
 
     it('does nothing when the session date is unchanged', () => {
       const { snapshot } = makeSnapshot({
-        agenda: {
-          id: 'agenda-1',
+        ordreDuJour: {
+          id: 'ordreDuJour-1',
           formation: 'SIEGE',
           date: new DateOnly(2026, 3, 1),
           session: {
@@ -269,14 +269,14 @@ describe('OfficialReportSnapshot', () => {
       expect(diff.hasAny).toBe(false);
     });
 
-    it('marks the intro outdated when the agenda date changed', () => {
+    it('marks the intro outdated when the ordre du jour date changed', () => {
       const { snapshot } = makeSnapshot();
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'AgendaDateUpdated',
+        type: 'OrdreDuJourDateUpdated',
         payload: {
-          agendaId: 'agenda-1',
+          ordreDuJourId: 'ordreDuJour-1',
           currentDate: { year: 2027, month: 1, day: 1 },
           previousDate: { year: 2027, month: 1, day: 2 },
         },
@@ -305,7 +305,7 @@ describe('OfficialReportSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'AgendaNominationFilesUpdated',
+        type: 'OrdreDuJourNominationFilesUpdated',
         payload: {
           files: [
             {
@@ -330,12 +330,12 @@ describe('OfficialReportSnapshot', () => {
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
 
-    it('does nothing when the agenda nomination files are unchanged', () => {
+    it('does nothing when the ordre du jour nomination files are unchanged', () => {
       const { snapshot, file } = makeSnapshot();
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'AgendaNominationFilesUpdated',
+        type: 'OrdreDuJourNominationFilesUpdated',
         payload: {
           files: [
             {
@@ -432,7 +432,7 @@ describe('OfficialReportSnapshot', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'AgendaNominationFilesUpdated',
+        type: 'OrdreDuJourNominationFilesUpdated',
         payload: {
           files: [
             {
@@ -489,7 +489,7 @@ function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}) {
   );
 
   const update: UpdateOfficialReportCommand['officialReport'] = {
-    agenda: snapshot.meta.agenda,
+    ordreDuJour: snapshot.meta.ordreDuJour,
     chairman: snapshot.meta.chairman,
     secretary: snapshot.meta.secretary,
     hasRenunciation: snapshot.meta.hasRenunciation,

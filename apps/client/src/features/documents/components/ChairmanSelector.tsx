@@ -7,7 +7,7 @@ import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { memberFullName } from '@/utils/user.utils';
 import type { FoundDocsMembersDto } from '@api/types';
-import { useDocsMembersQuery } from '@queries/agenda.queries';
+import { useDocsMembersQuery } from '@queries/ordre-du-jour.queries';
 
 export function ChairmanSelector(
   props: UseControllerProps<{ chairmanId: string }, 'chairmanId'> & {

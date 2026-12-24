@@ -41,7 +41,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
       this.db.tx.file.findMany({
         select: { createdAt: true, id: true, path: true } satisfies Prisma.FileSelect,
         where: {
-          agendaPdf: { none: {} },
+          ordreDuJourPdf: { none: {} },
           attachedToApplications: {
             none: {
               OR: [

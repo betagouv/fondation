@@ -12,26 +12,26 @@ import { documentLabel } from '../../domain/document-label';
 export class LoggedDocumentsFinder {
   constructor(private readonly db: Db) {}
 
-  /** The session of each agenda and official report found */
+  /** The session of each ordre du jour and official report found */
   @Transactional()
   async sessions(query: {
-    agendaIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
   }): Promise<Map<string, string>> {
-    assertPgParams([...query.agendaIds, ...query.officialReportIds]);
+    assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds]);
 
-    const agendas = await this.db.tx.agenda.findMany({
-      select: { id: true, officialReportId: true, sessionId: true } satisfies Prisma.AgendaSelect,
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
+      select: { id: true, officialReportId: true, sessionId: true } satisfies Prisma.OrdreDuJourSelect,
       where: {
         OR: [
-          { id: { in: [...query.agendaIds] } },
+          { id: { in: [...query.ordreDuJourIds] } },
           { officialReportId: { in: [...query.officialReportIds] } },
         ],
       },
     });
 
     return new Map(
-      agendas.flatMap(({ id, officialReportId, sessionId }) =>
+      ordresDuJour.flatMap(({ id, officialReportId, sessionId }) =>
         officialReportId
           ? [[id, sessionId] as const, [officialReportId, sessionId] as const]
           : [[id, sessionId] as const],
@@ -42,18 +42,18 @@ export class LoggedDocumentsFinder {
   /** The label of each document found, by its id */
   @Transactional()
   async labels(query: {
-    agendaIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
     presentationPlanIds: readonly string[];
   }): Promise<Map<string, string>> {
-    assertPgParams([...query.agendaIds, ...query.officialReportIds, ...query.presentationPlanIds]);
+    assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds, ...query.presentationPlanIds]);
 
-    const agendas = await this.db.tx.agenda.findMany({
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       select: {
         id: true,
         versions: { orderBy: { version: 'desc' }, select: { sessionMeetingDate: true }, take: 1 },
-      } satisfies Prisma.AgendaSelect,
-      where: { id: { in: [...query.agendaIds] } },
+      } satisfies Prisma.OrdreDuJourSelect,
+      where: { id: { in: [...query.ordreDuJourIds] } },
     });
     const officialReports = await this.db.tx.officialReport.findMany({
       select: {
@@ -68,14 +68,14 @@ export class LoggedDocumentsFinder {
     });
 
     const ofSessionDocument =
-      (type: 'AGENDA' | 'OFFICIAL_REPORT') =>
+      (type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT') =>
       ({ id, versions: [last] }: { id: string; versions: { sessionMeetingDate: Date }[] }) =>
         last
           ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.sessionMeetingDate), type })] as const]
           : [];
 
     return new Map([
-      ...agendas.flatMap(ofSessionDocument('AGENDA')),
+      ...ordresDuJour.flatMap(ofSessionDocument('ORDRE_DU_JOUR')),
       ...officialReports.flatMap(ofSessionDocument('OFFICIAL_REPORT')),
       ...plans.map(
         ({ date, id }) =>

@@ -44,22 +44,22 @@ export class FindPresentationPlanDocumentPdfQuery {
       select: {
         date: true,
         pdf: { select: { id: true, name: true, path: true } },
-        agendas: {
+        ordresDuJour: {
           take: 1,
-          select: { agenda: { select: { formation: true } } },
+          select: { ordreDuJour: { select: { formation: true } } },
         },
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
-    if (!plan || !plan.agendas.length) throw new NotFoundException();
+    if (!plan || !plan.ordresDuJour.length) throw new NotFoundException();
     return plan;
   }
 
   private async store(
-    plan: { date: Date; agendas: { agenda: { formation: string } }[] },
+    plan: { date: Date; ordresDuJour: { ordreDuJour: { formation: string } }[] },
     html: string,
   ): Promise<{ id: string; path: string[] }> {
-    const formation = assertIsDefined(plan.agendas[0]).agenda.formation;
+    const formation = assertIsDefined(plan.ordresDuJour[0]).ordreDuJour.formation;
     const buffer = await this.pdfRenderer.render(html);
 
     const planDate = DateOnly.fromUtcDate(plan.date).toLocalStartOfDay();

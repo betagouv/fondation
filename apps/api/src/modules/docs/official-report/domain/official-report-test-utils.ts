@@ -8,10 +8,10 @@ import { GenderEnum } from '../../../shared/gender.enum';
 import { USER_DUTIES } from '../../../shared/user-duty.enum';
 import { USER_TITLES } from '../../../shared/user-title.enum';
 
-import { OfficialReportAgenda } from './official-report-agenda';
 import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMember } from './official-report-member';
 import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
 import { OfficialReportSecretary } from './official-report-secretary';
 import { OfficialReportSessionMeeting } from './official-report-session-meeting';
 import type { PlainOfficialReportSnapshot } from './snapshot/official-report-snapshot';
@@ -83,10 +83,10 @@ export function makeChairman(
 
 export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): PlainOfficialReportSnapshot {
   return {
-    agenda: OfficialReportAgenda.from({
+    ordreDuJour: OfficialReportOrdreDuJour.from({
       ignoreOfficialReportId: makeId('OfficialReportId', 'or-1'),
-      agenda: {
-        id: 'agenda-1',
+      ordreDuJour: {
+        id: 'ordreDuJour-1',
         formation: 'PARQUET',
         officialReportId: null,
         date: new DateOnly(2026, 3, 1),

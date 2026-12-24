@@ -17,7 +17,7 @@ import {
   useJusticePresentationPlanMetadataQuery,
   useResetPresentationPlanDocumentMutation,
   useUpdatePresentationPlanHtmlMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 export function PresentationEditPage() {
   const { formatMessage } = useIntl();

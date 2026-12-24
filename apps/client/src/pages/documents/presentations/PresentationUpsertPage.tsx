@@ -4,15 +4,15 @@ import clsx from 'clsx';
 import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Navigate, useParams } from 'react-router';
 
-import { PresentationAgendaCommentsStep } from '@/features/documents/components/presentations/PresentationAgendaCommentsStep';
 import { PresentationBreadcrumb } from '@/features/documents/components/presentations/PresentationBreadcrumb';
 import { PresentationMetadataStep } from '@/features/documents/components/presentations/PresentationMetadataStep';
+import { PresentationOrdreDuJourCommentsStep } from '@/features/documents/components/presentations/PresentationOrdreDuJourCommentsStep';
 import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useJusticePresentationPlanMetadataQuery } from '@queries/agenda.queries';
+import { useJusticePresentationPlanMetadataQuery } from '@queries/ordre-du-jour.queries';
 
 const STEP_TITLES = {
-  AGENDA_COMMENTS: defineMessage({ defaultMessage: 'Commentaires sur les ordres du jour' }),
+  ORDRE_DU_JOUR_COMMENTS: defineMessage({ defaultMessage: 'Commentaires sur les ordres du jour' }),
   METADATA: defineMessage({ defaultMessage: 'Données de la notice' }),
 };
 
@@ -23,7 +23,7 @@ export function PresentationUpsertPage() {
   const { data: metadata } = useJusticePresentationPlanMetadataQuery({ presentationPlanId: planId });
 
   const stepIndex = state.step === 'METADATA' ? 1 : 2;
-  const nextTitle = state.step === 'METADATA' ? formatMessage(STEP_TITLES.AGENDA_COMMENTS) : undefined;
+  const nextTitle = state.step === 'METADATA' ? formatMessage(STEP_TITLES.ORDRE_DU_JOUR_COMMENTS) : undefined;
 
   if (metadata && !metadata.canEdit) {
     return (
@@ -53,7 +53,9 @@ export function PresentationUpsertPage() {
             title={formatMessage(STEP_TITLES[state.step])}
           />
           <PresentationMetadataStep className={clsx({ hidden: state.step !== 'METADATA' })} />
-          <PresentationAgendaCommentsStep className={clsx({ hidden: state.step !== 'AGENDA_COMMENTS' })} />
+          <PresentationOrdreDuJourCommentsStep
+            className={clsx({ hidden: state.step !== 'ORDRE_DU_JOUR_COMMENTS' })}
+          />
         </>
       )}
     </div>

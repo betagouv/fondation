@@ -10,28 +10,28 @@ import { useUser } from '@queries/auth.queries';
 
 type Writer = { id: string; name: string } | null;
 
-export type DocBlockPlace = 'agenda' | 'officialReport';
+export type DocBlockPlace = 'ordreDuJour' | 'officialReport';
 
 export function DocBlockEditedBadge(props: {
-  agendaEditedAt?: string | null;
-  agendaEditedBy?: Writer;
+  ordreDuJourEditedAt?: string | null;
+  ordreDuJourEditedBy?: Writer;
   editedAt?: string | null;
   editedBy?: Writer;
-  fromAgenda?: boolean;
+  fromOrdreDuJour?: boolean;
   place: DocBlockPlace;
 }) {
-  const { agendaEditedAt, agendaEditedBy, editedAt, editedBy, fromAgenda, place } = props;
+  const { ordreDuJourEditedAt, ordreDuJourEditedBy, editedAt, editedBy, fromOrdreDuJour, place } = props;
 
-  const writtenHere = Boolean(editedAt) && !fromAgenda;
+  const writtenHere = Boolean(editedAt) && !fromOrdreDuJour;
 
   return (
     <span className="mb-3 flex flex-col items-start gap-1">
-      {agendaEditedAt && (
+      {ordreDuJourEditedAt && (
         <DocBlockEditedLine
-          at={agendaEditedAt}
+          at={ordreDuJourEditedAt}
           label={<FormattedMessage defaultMessage="modifié dans l'ODJ" />}
           tone="yellow"
-          writer={agendaEditedBy}
+          writer={ordreDuJourEditedBy}
         />
       )}
 
@@ -39,13 +39,13 @@ export function DocBlockEditedBadge(props: {
         <DocBlockEditedLine
           at={editedAt!}
           label={
-            place === 'agenda' ? (
+            place === 'ordreDuJour' ? (
               <FormattedMessage defaultMessage="modifié" />
             ) : (
               <FormattedMessage defaultMessage="modifié dans le PV" />
             )
           }
-          tone={agendaEditedAt ? 'orange' : 'yellow'}
+          tone={ordreDuJourEditedAt ? 'orange' : 'yellow'}
           writer={editedBy}
         />
       )}

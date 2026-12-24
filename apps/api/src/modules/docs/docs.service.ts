@@ -6,14 +6,14 @@ import { MembersService } from '../members';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../shared/formation.enum';
 
-import { AgendasService } from './agenda/agendas.service';
 import { OfficialReportsService } from './official-report/official-reports.service';
+import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
 import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
 import { FoundDocsMembersDto } from './shared/infrastructure/docs.dto';
 import {
   DocsNominationFilesFinder,
-  FoundAgendaNominationFiles,
+  FoundOrdreDuJourNominationFiles,
 } from './shared/infrastructure/finders/docs-nomination-files.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
 import {
@@ -42,9 +42,9 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
 @Injectable()
 export class DocsService {
   constructor(
-    // agendas.service imports this file back: loaded from the sessions first, the class would still be undefined here
-    @Inject(forwardRef(() => AgendasService))
-    readonly agendas: AgendasService,
+    // ordres-du-jour.service imports this file back: loaded from the sessions first, the class would still be undefined here
+    @Inject(forwardRef(() => OrdresDuJourService))
+    readonly ordresDuJour: OrdresDuJourService,
     readonly officialReports: OfficialReportsService,
     readonly presentationPlans: PresentationPlansService,
 
@@ -100,8 +100,8 @@ export class DocsService {
     return { items: items.map(({ role: _r, ...m }) => m) };
   }
 
-  findDocsNominationFiles(query: { sessionId: string }): Promise<FoundAgendaNominationFiles> {
-    return this.docsNominationFilesFinder.findForAgenda(query);
+  findDocsNominationFiles(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
+    return this.docsNominationFilesFinder.findForOrdreDuJour(query);
   }
 
   internalFindNominationFilesLinkedDocs(query: {
@@ -116,7 +116,7 @@ export class DocsService {
   }
 
   /**
-   * a draft official report or agenda prints the member's new name, or recusal title, at once; a validated one
+   * a draft official report or ordre du jour prints the member's new name, or recusal title, at once; a validated one
    * keeps the one it was sent with. The presentation plan still keeps the name it was given.
    */
   @Transactional(Propagation.Mandatory)
@@ -128,9 +128,9 @@ export class DocsService {
     return this.reportedNominationFilesFinder.find({ fileIds: query.nominationFileIds });
   }
 
-  /** @internal the session of each agenda and official report found, by its id */
+  /** @internal the session of each ordre du jour and official report found, by its id */
   internalFindDocumentSessions(query: {
-    agendaIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.sessions(query);
@@ -138,7 +138,7 @@ export class DocsService {
 
   /** @internal the label of each document found, by its id */
   internalFindDocumentLabels(query: {
-    agendaIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
     presentationPlanIds: readonly string[];
   }): Promise<Map<string, string>> {

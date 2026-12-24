@@ -5,13 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocActionDetails } from './DocActionDetails';
 
-const openAgenda = vi.fn();
+const openOrdreDuJour = vi.fn();
 const openOfficialReport = vi.fn();
 const error = vi.fn();
 
-vi.mock('@queries/agenda.queries', () => ({
-  useDetailsSessionAgendaMutation: () => ({
-    mutateAsync: openAgenda,
+vi.mock('@queries/ordre-du-jour.queries', () => ({
+  useDetailsSessionOrdreDuJourMutation: () => ({
+    mutateAsync: openOrdreDuJour,
     isPending: false,
   }),
   useDetailsSessionOfficialReportsMutation: () => ({
@@ -41,7 +41,7 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
           createdBy: null,
           draftChangesBy: null,
           draftUpdate: null,
-          id: 'agenda-1',
+          id: 'ordreDuJour-1',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'Ordre du jour du 12 mars',
           officialReportId: null,
@@ -50,7 +50,7 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
           status: 'VALIDATED',
-          type: 'agenda',
+          type: 'ordreDuJour',
           validatedAt: '2028-03-10T11:00:00.000Z',
           validatedBy: null,
         }}
@@ -65,14 +65,14 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
 
 describe('DocActionDetails', () => {
   beforeEach(() => {
-    openAgenda.mockReset();
+    openOrdreDuJour.mockReset();
     openOfficialReport.mockReset();
     error.mockClear();
   });
 
-  it('should ask for the agenda document when its name is clicked', async () => {
-    openAgenda.mockResolvedValue({
-      id: 'agenda-1',
+  it('should ask for the ordre du jour document when its name is clicked', async () => {
+    openOrdreDuJour.mockResolvedValue({
+      id: 'ordreDuJour-1',
       url: 'https://example.fr/doc.pdf',
     });
 
@@ -80,8 +80,8 @@ describe('DocActionDetails', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Ordre du jour du 12 mars' }));
 
-    expect(openAgenda).toHaveBeenCalledWith({
-      agendaId: 'agenda-1',
+    expect(openOrdreDuJour).toHaveBeenCalledWith({
+      ordreDuJourId: 'ordreDuJour-1',
       sessionId: 'session-1',
     });
     await waitFor(() => expect(replace).toHaveBeenCalledWith('https://example.fr/doc.pdf'));
@@ -89,7 +89,7 @@ describe('DocActionDetails', () => {
 
   it('should open the document even when the request outlives the component', async () => {
     let resolveDetails: (details: { id: string; url: string }) => void;
-    openAgenda.mockReturnValue(new Promise((resolve) => (resolveDetails = resolve)));
+    openOrdreDuJour.mockReturnValue(new Promise((resolve) => (resolveDetails = resolve)));
 
     const setIsActing = vi.fn();
     const { replace, unmount } = renderDocActionDetails(setIsActing);
@@ -97,14 +97,14 @@ describe('DocActionDetails', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ordre du jour du 12 mars' }));
     unmount();
 
-    resolveDetails!({ id: 'agenda-1', url: 'https://example.fr/doc.pdf' });
+    resolveDetails!({ id: 'ordreDuJour-1', url: 'https://example.fr/doc.pdf' });
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('https://example.fr/doc.pdf'));
     expect(setIsActing).toHaveBeenLastCalledWith(false);
   });
 
   it('should tell the user when the document cannot be opened', async () => {
-    openAgenda.mockRejectedValue(new Error('generation failed'));
+    openOrdreDuJour.mockRejectedValue(new Error('generation failed'));
 
     const setIsActing = vi.fn();
     const { close } = renderDocActionDetails(setIsActing);

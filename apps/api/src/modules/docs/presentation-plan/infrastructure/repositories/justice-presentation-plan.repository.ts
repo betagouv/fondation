@@ -11,11 +11,14 @@ import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { AGENDA_CONTENT_VERSIONS, agendaContentOf } from '../../../shared/infrastructure/agenda-content';
 import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
 import {
+  ORDRE_DU_JOUR_CONTENT_VERSIONS,
+  ordreDuJourContentOf,
+} from '../../../shared/infrastructure/ordre-du-jour-content';
+import {
   JusticePresentationPlan,
-  JusticePresentationPlanAgendaRemoved,
+  JusticePresentationPlanOrdreDuJourRemoved,
   JusticePresentationPlanContentChecked,
   JusticePresentationPlanCreated,
   JusticePresentationPlanDeleted,
@@ -43,8 +46,8 @@ export class JusticePresentationPlanRepository {
     const found = await this.db.tx.justicePresentationPlan.findUnique({
       where: { id: query.id },
       select: {
-        agendas: {
-          select: { agenda: { select: { formation: true } }, agendaId: true, comment: true },
+        ordresDuJour: {
+          select: { ordreDuJour: { select: { formation: true } }, ordreDuJourId: true, comment: true },
         },
         chairmanId: true,
         date: true,
@@ -71,21 +74,26 @@ export class JusticePresentationPlanRepository {
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
-    if (!found || found.agendas.length === 0) throw new NotFoundException();
+    if (!found || found.ordresDuJour.length === 0) throw new NotFoundException();
     return JusticePresentationPlan.from({
-      agendaIds: found.agendas.map(({ agendaId }) => agendaId),
+      ordreDuJourIds: found.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId),
       content: JusticePresentationPlanContent.from(
         found.nominationFiles.flatMap(({ nominationFileId, ...file }) =>
           isDefined(nominationFileId) ? [{ ...file, nominationFileId }] : [],
         ),
       ),
-      formation: prismaFormationEnumToFormationEnum(assertIsDefined(found.agendas[0]).agenda.formation),
+      formation: prismaFormationEnumToFormationEnum(
+        assertIsDefined(found.ordresDuJour[0]).ordreDuJour.formation,
+      ),
       id: found.id,
       isPresented: found.isPresented,
       isValidated: presentationPlanStatusOf(found) === 'VALIDATED',
       outdated: found.outdated,
       settings: JusticePresentationPlanSettings.from({
-        agendas: found.agendas.map(({ agendaId, comment }) => ({ comment: comment || null, id: agendaId })),
+        ordresDuJour: found.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
+          comment: comment || null,
+          id: ordreDuJourId,
+        })),
         chairmanId: found.chairmanId,
         date: DateOnly.fromUtcDate(found.date),
         hasRenunciation: found.hasRenunciation,
@@ -114,8 +122,8 @@ export class JusticePresentationPlanRepository {
         await this.persistJusticePresentationPlanUnPresented(message);
       } else if (message instanceof JusticePresentationPlanContentChecked) {
         await this.persistJusticePresentationPlanContentChecked(message);
-      } else if (message instanceof JusticePresentationPlanAgendaRemoved) {
-        await this.persistJusticePresentationPlanAgendaRemoved(message);
+      } else if (message instanceof JusticePresentationPlanOrdreDuJourRemoved) {
+        await this.persistJusticePresentationPlanOrdreDuJourRemoved(message);
       } else {
         assertNever(message);
       }
@@ -135,15 +143,15 @@ export class JusticePresentationPlanRepository {
       throw new InternalServerErrorException();
     }
 
-    const agendas = await this.db.tx.agenda.findMany({
-      where: { id: { in: message.state.agendas.map(({ id }) => id) } },
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
+      where: { id: { in: message.state.ordresDuJour.map(({ id }) => id) } },
       select: {
         id: true,
         sessionId: true,
         sessionName: true,
         formation: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             status: true,
             nominationFiles: {
@@ -152,27 +160,27 @@ export class JusticePresentationPlanRepository {
             },
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
     const nominationFiles = await Promise.all(
-      agendas.map(async ({ id: agendaId, sessionId, sessionName, formation, versions }) => {
+      ordresDuJour.map(async ({ id: ordreDuJourId, sessionId, sessionName, formation, versions }) => {
         const { items } = await this.docsNominationFilesFinder.find({
           sessionId,
           formation: prismaFormationEnumToFormationEnum(formation),
-          ids: (agendaContentOf(versions)?.nominationFiles ?? []).map(
+          ids: (ordreDuJourContentOf(versions)?.nominationFiles ?? []).map(
             ({ nominationFileId }) => nominationFileId as string,
           ),
         });
 
         return items
           .filter((file) => JusticePresentationPlanRepository.hasOutcome(file))
-          .map((f) => ({ ...f, agendaId, sessionId, sessionName }));
+          .map((f) => ({ ...f, ordreDuJourId, sessionId, sessionName }));
       }),
     ).then((result) => result.flat());
 
     const nominationFilesCreateMany = nominationFiles.map((f) => ({
-      agendaId: f.agendaId,
+      ordreDuJourId: f.ordreDuJourId,
       sessionId: f.sessionId,
       sessionName: f.sessionName,
       nominationFileId: f.id,
@@ -212,7 +220,7 @@ export class JusticePresentationPlanRepository {
       justiceDepartmentContactName: justiceContact.name,
     } satisfies Prisma.JusticePresentationPlanUncheckedUpdateInput;
 
-    await this.db.tx.justicePresentationPlanToAgenda.deleteMany({
+    await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({
       where: { planId: message.id },
     });
 
@@ -239,10 +247,10 @@ export class JusticePresentationPlanRepository {
         updatedAt: null,
         updatedBy: null,
         nominationFiles: { createMany: { data: nominationFilesCreateMany } },
-        agendas: {
+        ordresDuJour: {
           createMany: {
-            data: message.state.agendas.map(({ comment, id }) => ({
-              agendaId: id,
+            data: message.state.ordresDuJour.map(({ comment, id }) => ({
+              ordreDuJourId: id,
               comment: comment || undefined,
             })),
           },
@@ -259,10 +267,10 @@ export class JusticePresentationPlanRepository {
           createMany: { data: message.state.members.map((m) => ({ memberId: m.id, isAbsent: m.isAbsent })) },
         },
         nominationFiles: { createMany: { data: nominationFilesCreateMany } },
-        agendas: {
+        ordresDuJour: {
           createMany: {
-            data: message.state.agendas.map(({ comment, id }) => ({
-              agendaId: id,
+            data: message.state.ordresDuJour.map(({ comment, id }) => ({
+              ordreDuJourId: id,
               comment: comment || undefined,
             })),
           },
@@ -274,7 +282,7 @@ export class JusticePresentationPlanRepository {
   }
 
   private async persistJusticePresentationPlanDeleted(message: JusticePresentationPlanDeleted) {
-    await this.db.tx.justicePresentationPlanToAgenda.deleteMany({
+    await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({
       where: { planId: message.id },
     });
 
@@ -316,11 +324,15 @@ export class JusticePresentationPlanRepository {
     });
   }
 
-  private async persistJusticePresentationPlanAgendaRemoved(message: JusticePresentationPlanAgendaRemoved) {
-    const agenda = { agendaId: message.agendaId, planId: message.id };
+  private async persistJusticePresentationPlanOrdreDuJourRemoved(
+    message: JusticePresentationPlanOrdreDuJourRemoved,
+  ) {
+    const ordreDuJour = { ordreDuJourId: message.ordreDuJourId, planId: message.id };
 
-    await this.db.tx.justicePresentationPlanToAgenda.delete({ where: { planId_agendaId: agenda } });
-    await this.db.tx.justicePresentationPlanNominationFile.deleteMany({ where: agenda });
+    await this.db.tx.justicePresentationPlanToOrdreDuJour.delete({
+      where: { planId_ordreDuJourId: ordreDuJour },
+    });
+    await this.db.tx.justicePresentationPlanNominationFile.deleteMany({ where: ordreDuJour });
 
     // a text edited by hand is kept as it reads: the removal notice tells its author what to take out
     await this.db.tx.justicePresentationPlan.updateMany({
@@ -328,10 +340,10 @@ export class JusticePresentationPlanRepository {
       data: { html: null },
     });
 
-    await this.db.tx.justicePresentationPlanRemovedAgenda.upsert({
-      where: { planId_agendaId: agenda },
+    await this.db.tx.justicePresentationPlanRemovedOrdreDuJour.upsert({
+      where: { planId_ordreDuJourId: ordreDuJour },
       create: {
-        ...agenda,
+        ...ordreDuJour,
         takenByPlanId: message.takenByPlanId,
         removedAt: this.clock.now(),
         removedBy: message.removerId,

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
   useCreateOfficialReportMutation,
   useDetailsOfficialReportQuery,
   useUpdateOfficialReportMutation,
-} from '@queries/agenda.queries';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportContext } from './OfficialReportContext';
 import type { OfficialReport } from './OfficialReportContext.types';
@@ -38,7 +38,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
 
     setState((s) => ({
       ...s,
-      agendaId: officialReportMetadata.agendaId,
+      ordreDuJourId: officialReportMetadata.ordreDuJourId,
       sessionMeetingDate: officialReportMetadata.sessionMeetingDate,
       sessionMeetingStartingTime: officialReportMetadata.sessionMeetingStartingTime,
       sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
@@ -91,7 +91,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
         justiceDepartmentContactId: metadata.justiceContactId,
         chairmanId: metadata.chairmanId,
         secretaryId: metadata.secretaryId,
-        agendaId: metadata.agendaId,
+        ordreDuJourId: metadata.ordreDuJourId,
         members: metadata.memberIds,
       };
 

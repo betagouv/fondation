@@ -58,12 +58,12 @@ function makeReport(
   });
 }
 
-/** the form sent back as the report already knows it, files included since they come from the agenda */
+/** the form sent back as the report already knows it, files included since they come from the ordre du jour */
 function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['officialReport'] {
   const { meta } = report.snapshot;
 
   return {
-    agenda: meta.agenda,
+    ordreDuJour: meta.ordreDuJour,
     chairman: meta.chairman,
     files: [
       {
@@ -144,21 +144,21 @@ describe('OfficialReport', () => {
     });
   });
 
-  describe('when the agenda rewrites a proposition', () => {
-    const agendaFileBlockEdited = (report: OfficialReport, nominationFileId: string) =>
+  describe('when the ordre du jour rewrites a proposition', () => {
+    const ordreDuJourFileBlockEdited = (report: OfficialReport, nominationFileId: string) =>
       report.invalidate({
         id: report.id,
         payload: { nominationFileId },
-        type: 'AgendaFileBlockEdited',
+        type: 'OrdreDuJourFileBlockEdited',
       });
 
-    it('should take the agenda sentence without asking', () => {
+    it('should take the ordre du jour sentence without asking', () => {
       const report = makeReport({ actorId: null });
 
-      agendaFileBlockEdited(report, 'file-1');
+      ordreDuJourFileBlockEdited(report, 'file-1');
 
       expect(report.messages).toEqual([
-        new OfficialReportDraftUpdatedBySystem(report.id, 'AGENDA_TEXT'),
+        new OfficialReportDraftUpdatedBySystem(report.id, 'ORDRE_DU_JOUR_TEXT'),
         new OfficialReportFileReset(report.id, 'file-1'),
       ]);
     });
@@ -166,15 +166,15 @@ describe('OfficialReport', () => {
     it('should leave a validated report as it is and only say so', () => {
       const report = makeReport({ actorId: null, isValidated: true });
 
-      agendaFileBlockEdited(report, 'file-1');
+      ordreDuJourFileBlockEdited(report, 'file-1');
 
-      expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'AGENDA_TEXT')]);
+      expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'ORDRE_DU_JOUR_TEXT')]);
     });
 
     it('should ignore a proposition it does not carry', () => {
       const report = makeReport({ actorId: null });
 
-      agendaFileBlockEdited(report, 'file-unknown');
+      ordreDuJourFileBlockEdited(report, 'file-unknown');
 
       expect(report.messages).toEqual([]);
     });
@@ -534,11 +534,14 @@ describe('OfficialReport', () => {
     });
 
     describe('when a date comes back to the one its PDF prints', () => {
-      const printing = (printedDates: { agenda: DateOnly; session: DateOnly }) =>
+      const printing = (printedDates: { ordreDuJour: DateOnly; session: DateOnly }) =>
         makeReport({ actorId: null, isValidated: true, snapshot: { printedDates } });
 
       it('should no longer say the session date changed', () => {
-        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) });
+        const report = printing({
+          ordreDuJour: new DateOnly(2026, 3, 1),
+          session: new DateOnly(2026, 2, 20),
+        });
 
         report.invalidate({
           id: report.id,
@@ -555,21 +558,24 @@ describe('OfficialReport', () => {
         ]);
       });
 
-      it('should no longer say the agenda date changed', () => {
-        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) });
+      it('should no longer say the ordre du jour date changed', () => {
+        const report = printing({
+          ordreDuJour: new DateOnly(2026, 3, 1),
+          session: new DateOnly(2026, 2, 20),
+        });
 
         report.invalidate({
           id: report.id,
           payload: {
-            agendaId: 'agenda-1',
+            ordreDuJourId: 'ordreDuJour-1',
             currentDate: { day: 1, month: 3, year: 2026 },
             previousDate: { day: 2, month: 3, year: 2026 },
           },
-          type: 'AgendaDateUpdated',
+          type: 'OrdreDuJourDateUpdated',
         });
 
         expect(report.messages).toStrictEqual([
-          new OfficialReportSkippedUpdateSettled(report.id, 'AGENDA_DATE'),
+          new OfficialReportSkippedUpdateSettled(report.id, 'ORDRE_DU_JOUR_DATE'),
         ]);
       });
 
@@ -577,7 +583,7 @@ describe('OfficialReport', () => {
         const report = makeReport({
           actorId: null,
           snapshot: {
-            printedDates: { agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) },
+            printedDates: { ordreDuJour: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 20) },
           },
         });
 
@@ -597,7 +603,10 @@ describe('OfficialReport', () => {
       });
 
       it('should still say the session date changed when it moves to a third one', () => {
-        const report = printing({ agenda: new DateOnly(2026, 3, 1), session: new DateOnly(2026, 2, 19) });
+        const report = printing({
+          ordreDuJour: new DateOnly(2026, 3, 1),
+          session: new DateOnly(2026, 2, 19),
+        });
 
         report.invalidate({
           id: report.id,
@@ -645,7 +654,7 @@ describe('OfficialReport', () => {
       expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'OUTCOME')]);
     });
 
-    describe('when the agenda is validated again', () => {
+    describe('when the ordre du jour is validated again', () => {
       const withProposition = () =>
         makeReport({
           actorId: null,
@@ -666,7 +675,7 @@ describe('OfficialReport', () => {
             ]),
           },
         });
-      const agendaValidated = (report: OfficialReport, nominationFileIds: readonly string[]) =>
+      const ordreDuJourValidated = (report: OfficialReport, nominationFileIds: readonly string[]) =>
         report.invalidate({
           id: report.id,
           payload: {
@@ -677,21 +686,23 @@ describe('OfficialReport', () => {
               reporters: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
             })),
           },
-          type: 'AgendaNominationFilesUpdated',
+          type: 'OrdreDuJourNominationFilesUpdated',
         });
 
-      it('should say its propositions changed when the agenda adds one', () => {
+      it('should say its propositions changed when the ordre du jour adds one', () => {
         const report = withProposition();
 
-        agendaValidated(report, ['file-1', 'file-2']);
+        ordreDuJourValidated(report, ['file-1', 'file-2']);
 
-        expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'AGENDA_PROPOSITIONS')]);
+        expect(report.messages).toEqual([
+          new OfficialReportUpdateSkipped(report.id, 'ORDRE_DU_JOUR_PROPOSITIONS'),
+        ]);
       });
 
       it('should not say its propositions changed when only a reporter was renamed', () => {
         const report = withProposition();
 
-        agendaValidated(report, ['file-1']);
+        ordreDuJourValidated(report, ['file-1']);
 
         expect(report.messages).toEqual([]);
       });

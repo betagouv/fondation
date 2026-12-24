@@ -39,7 +39,11 @@ describe('ActionTarget', () => {
       sessionId: 'session-1',
       type: 'NOMINATION_FILE',
     } as const;
-    const agenda = { documentId: 'agenda-1', sessionId: 'session-1', type: 'AGENDA' } as const;
+    const ordreDuJour = {
+      documentId: 'ordreDuJour-1',
+      sessionId: 'session-1',
+      type: 'ORDRE_DU_JOUR',
+    } as const;
 
     it('links to the target', () => {
       expect(
@@ -94,19 +98,19 @@ describe('ActionTarget', () => {
 
     it('tells a document with its session', () => {
       expect(
-        describeTarget(agenda, {
+        describeTarget(ordreDuJour, {
           document: 'Ordre du jour · séance du 02/04/2026',
           owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' },
         }),
       ).toEqual({
         label: 'Ordre du jour · séance du 02/04/2026 · T 12/03/2026 (Transparence)',
-        page: agenda,
+        page: ordreDuJour,
       });
     });
 
     it('tells a deleted document, without a link', () => {
       expect(
-        describeTarget(agenda, { owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' } }),
+        describeTarget(ordreDuJour, { owner: { deleted: false, label: 'T 12/03/2026 (Transparence)' } }),
       ).toEqual({
         label: 'Ordre du jour supprimé · T 12/03/2026 (Transparence)',
         page: null,
@@ -115,7 +119,7 @@ describe('ActionTarget', () => {
 
     it('tells the document of a deleted session, without a link', () => {
       expect(
-        describeTarget(agenda, {
+        describeTarget(ordreDuJour, {
           document: 'Ordre du jour · séance du 02/04/2026',
           owner: { deleted: true, label: 'T 12/03/2026 (Transparence)' },
         }),

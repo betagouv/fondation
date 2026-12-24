@@ -12,7 +12,7 @@ import {
   FoundDocsMembersDto,
   SearchJusticeContactsQueryDto,
 } from './docs.dto';
-import { FoundAgendaNominationFiles } from './finders/docs-nomination-files.finder';
+import { FoundOrdreDuJourNominationFiles } from './finders/docs-nomination-files.finder';
 import { FoundJusticeContactsDto } from './queries/find-justice-contacts.query';
 import { FoundSessionDocsDto } from './queries/find-session-docs.query';
 import { DocGenerationSessionReadinessDto } from './queries/is-session-ready-for-doc-generation.query';
@@ -84,8 +84,10 @@ export class DocsController {
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Get('/sessions/:sessionId/files')
-  @ZodResponse({ type: FoundAgendaNominationFiles, status: HttpStatus.OK })
-  findAgendaNominationFiles(@Param('sessionId') sessionId: string): Promise<FoundAgendaNominationFiles> {
+  @ZodResponse({ type: FoundOrdreDuJourNominationFiles, status: HttpStatus.OK })
+  findOrdreDuJourNominationFiles(
+    @Param('sessionId') sessionId: string,
+  ): Promise<FoundOrdreDuJourNominationFiles> {
     return this.docs.findDocsNominationFiles({ sessionId });
   }
 }

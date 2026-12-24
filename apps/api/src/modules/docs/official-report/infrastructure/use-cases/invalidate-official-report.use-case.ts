@@ -7,12 +7,15 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
 import { nominationFileOutcomeToDocNominationFileOutcome } from '../../../shared/domain/doc-nomination-file-outcome';
-import { AGENDA_CONTENT_VERSIONS, agendaContentOf } from '../../../shared/infrastructure/agenda-content';
 import {
   DocsNominationFilesFinder,
   type FoundDocsNominationFiles,
 } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
 import { namedMembersOf } from '../../../shared/infrastructure/named-members';
+import {
+  ORDRE_DU_JOUR_CONTENT_VERSIONS,
+  ordreDuJourContentOf,
+} from '../../../shared/infrastructure/ordre-du-jour-content';
 import { readsTheSame } from '../../../shared/infrastructure/services/renderers/helpers';
 import { InvalidateOfficialReportCommand } from '../../domain/official-report-types';
 import { OfficialReportVersionFinder } from '../finders/official-report-version.finder';
@@ -35,14 +38,14 @@ export class InvalidateOfficialReportUseCase {
       case 'SessionDateUpdated':
         return this.invalidate(await this.mapSessionDateUpdated({ invalidation }));
 
-      case 'AgendaDateUpdated':
-        return this.invalidate(await this.mapAgendaDateUpdated({ invalidation }));
+      case 'OrdreDuJourDateUpdated':
+        return this.invalidate(await this.mapOrdreDuJourDateUpdated({ invalidation }));
 
-      case 'AgendaNominationFilesUpdated':
-        return this.invalidate(await this.mapAgendaNominationFilesUpdated({ invalidation }));
+      case 'OrdreDuJourNominationFilesUpdated':
+        return this.invalidate(await this.mapOrdreDuJourNominationFilesUpdated({ invalidation }));
 
-      case 'AgendaFileBlockEdited':
-        return this.invalidate(await this.mapAgendaFileBlockEdited({ invalidation }));
+      case 'OrdreDuJourFileBlockEdited':
+        return this.invalidate(await this.mapOrdreDuJourFileBlockEdited({ invalidation }));
 
       case 'NominationFilesOutcomeUpdated':
         return this.invalidate(await this.mapNominationFilesOutcomeUpdated({ invalidation }));
@@ -54,11 +57,11 @@ export class InvalidateOfficialReportUseCase {
         return this.invalidate(await this.mapMemberRenamed({ invalidation }));
 
       // the report speaks of the validated version, so a draft edited on it changes nothing until it is
-      // validated: its propositions are sent here, its date as an AgendaDateUpdated by the agendas service
-      case 'AgendaValidated':
+      // validated: its propositions are sent here, its date as an OrdreDuJourDateUpdated by OrdresDuJourService
+      case 'OrdreDuJourValidated':
         return this.invalidate(
-          await this.mapAgendaNominationFilesUpdated({
-            invalidation: { payload: invalidation.payload, type: 'AgendaNominationFilesUpdated' },
+          await this.mapOrdreDuJourNominationFilesUpdated({
+            invalidation: { payload: invalidation.payload, type: 'OrdreDuJourNominationFilesUpdated' },
           }),
         );
 
@@ -177,7 +180,7 @@ export class InvalidateOfficialReportUseCase {
       select: {
         nominationFileId: true,
         version: {
-          select: { officialReport: { select: { agenda: { select: { sessionId: true } }, id: true } } },
+          select: { officialReport: { select: { ordreDuJour: { select: { sessionId: true } }, id: true } } },
         },
       } satisfies Prisma.OfficialReportNominationFileSelect,
     });
@@ -185,7 +188,7 @@ export class InvalidateOfficialReportUseCase {
     // a report holding a draft carries a file twice, and it is invalidated once
     const reports = new Map<string, { nominationFileIds: Set<string>; sessionId: string }>();
     for (const { nominationFileId, version } of reportFiles) {
-      const sessionId = version.officialReport.agenda?.sessionId;
+      const sessionId = version.officialReport.ordreDuJour?.sessionId;
       if (!nominationFileId || !sessionId) continue;
 
       const report = reports.get(version.officialReport.id) ?? { nominationFileIds: new Set(), sessionId };
@@ -252,33 +255,34 @@ export class InvalidateOfficialReportUseCase {
    * the two documents write the very same sentence for a file: which one the report carries once
    * they part ways is the reader's call, and the block waits for it.
    */
-  private async mapAgendaFileBlockEdited(query: {
-    invalidation: Extract<DocInvalidation, { type: 'AgendaFileBlockEdited' }>;
+  private async mapOrdreDuJourFileBlockEdited(query: {
+    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourFileBlockEdited' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
-    const { agendaId, nominationFileId } = query.invalidation.payload;
+    const { ordreDuJourId, nominationFileId } = query.invalidation.payload;
 
-    const agenda = await this.db.tx.agenda.findFirst({
-      where: { id: agendaId, officialReportId: { not: null } },
+    const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
+      where: { id: ordreDuJourId, officialReportId: { not: null } },
       select: {
         officialReportId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             status: true,
             nominationFiles: { select: { htmlEdited: true }, where: { nominationFileId } },
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    if (!agenda?.officialReportId) return [];
+    if (!ordreDuJour?.officialReportId) return [];
 
     // the sentence compared is the one the report keeps once a discard of its draft is done
-    await this.db.tx.$queryRawTyped(lockOfficialReportsRawQuery([agenda.officialReportId]));
+    await this.db.tx.$queryRawTyped(lockOfficialReportsRawQuery([ordreDuJour.officialReportId]));
 
-    const agendaHtml = agendaContentOf(agenda.versions)?.nominationFiles[0]?.htmlEdited ?? null;
+    const ordreDuJourHtml =
+      ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles[0]?.htmlEdited ?? null;
     const reportVersionId = await this.officialReportVersionFinder.latest({
-      officialReportId: agenda.officialReportId,
+      officialReportId: ordreDuJour.officialReportId,
     });
     const reportFile = await this.db.tx.officialReportNominationFile.findFirst({
       where: { versionId: reportVersionId, nominationFileId },
@@ -286,48 +290,51 @@ export class InvalidateOfficialReportUseCase {
     });
 
     const reportHtml = reportFile?.htmlEdited ?? null;
-    if (agendaHtml === reportHtml || (agendaHtml && reportHtml && readsTheSame(agendaHtml, reportHtml))) {
+    if (
+      ordreDuJourHtml === reportHtml ||
+      (ordreDuJourHtml && reportHtml && readsTheSame(ordreDuJourHtml, reportHtml))
+    ) {
       return [];
     }
 
     return [
       {
-        type: 'AgendaFileBlockEdited',
-        id: agenda.officialReportId,
+        type: 'OrdreDuJourFileBlockEdited',
+        id: ordreDuJour.officialReportId,
         payload: { nominationFileId },
       },
     ];
   }
 
-  private async mapAgendaNominationFilesUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'AgendaNominationFilesUpdated' }>;
+  private async mapOrdreDuJourNominationFilesUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourNominationFilesUpdated' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
-    const agenda = await this.db.tx.agenda.findFirst({
-      where: { id: query.invalidation.payload.agendaId, officialReportId: { not: null } },
+    const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
+      where: { id: query.invalidation.payload.ordreDuJourId, officialReportId: { not: null } },
       select: {
         id: true,
         officialReportId: true,
         sessionId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: { nominationFiles: { select: { nominationFileId: true } }, status: true },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
-    if (!agenda?.officialReportId) return [];
+    if (!ordreDuJour?.officialReportId) return [];
 
-    const nominationFileIds = (agendaContentOf(agenda.versions)?.nominationFiles ?? []).flatMap(
+    const nominationFileIds = (ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles ?? []).flatMap(
       ({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : []),
     );
     const { items } = await this.docsNominationFilesFinder.find({
       ids: nominationFileIds,
-      sessionId: agenda.sessionId,
+      sessionId: ordreDuJour.sessionId,
     });
 
     return [
       {
-        type: 'AgendaNominationFilesUpdated',
-        id: agenda.officialReportId,
+        type: 'OrdreDuJourNominationFilesUpdated',
+        id: ordreDuJour.officialReportId,
         payload: {
           files: items
             .filter((file): file is typeof file & { outcome: NonNullable<(typeof file)['outcome']> } =>
@@ -344,22 +351,22 @@ export class InvalidateOfficialReportUseCase {
     ];
   }
 
-  private async mapAgendaDateUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'AgendaDateUpdated' }>;
+  private async mapOrdreDuJourDateUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourDateUpdated' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
-    const agenda = await this.db.tx.agenda.findUnique({
-      where: { id: query.invalidation.payload.agendaId },
-      select: { id: true, sessionId: true, officialReportId: true } satisfies Prisma.AgendaSelect,
+    const ordreDuJour = await this.db.tx.ordreDuJour.findUnique({
+      where: { id: query.invalidation.payload.ordreDuJourId },
+      select: { id: true, sessionId: true, officialReportId: true } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    if (!agenda?.officialReportId) return [];
+    if (!ordreDuJour?.officialReportId) return [];
 
     return [
       {
-        type: 'AgendaDateUpdated',
-        id: agenda.officialReportId,
+        type: 'OrdreDuJourDateUpdated',
+        id: ordreDuJour.officialReportId,
         payload: {
-          agendaId: agenda.id,
+          ordreDuJourId: ordreDuJour.id,
           currentDate: query.invalidation.payload.currentDate,
           previousDate: query.invalidation.payload.previousDate,
         },
@@ -370,20 +377,20 @@ export class InvalidateOfficialReportUseCase {
   private async mapSessionDateUpdated(query: {
     invalidation: Extract<DocInvalidation, { type: 'SessionDateUpdated' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
-    const agendas = await this.db.tx.agenda.findMany({
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       where: { sessionId: query.invalidation.payload.sessionId, officialReportId: { not: null } },
-      select: { id: true, sessionId: true, officialReportId: true } satisfies Prisma.AgendaSelect,
+      select: { id: true, sessionId: true, officialReportId: true } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    return agendas
-      .filter((agenda): agenda is typeof agenda & { officialReportId: string } =>
-        isDefined(agenda.officialReportId),
+    return ordresDuJour
+      .filter((ordreDuJour): ordreDuJour is typeof ordreDuJour & { officialReportId: string } =>
+        isDefined(ordreDuJour.officialReportId),
       )
-      .map((agenda) => ({
+      .map((ordreDuJour) => ({
         type: 'SessionDateUpdated',
-        id: agenda.officialReportId,
+        id: ordreDuJour.officialReportId,
         payload: {
-          sessionId: agenda.sessionId,
+          sessionId: ordreDuJour.sessionId,
           currentDate: query.invalidation.payload.currentDate,
           previousDate: query.invalidation.payload.previousDate,
         },
@@ -395,40 +402,41 @@ export class InvalidateOfficialReportUseCase {
   }): Promise<InvalidateOfficialReportCommand[]> {
     const { invalidation } = query;
 
-    const agendas = await this.db.tx.agenda.findMany({
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       where: { sessionId: invalidation.payload.sessionId, officialReportId: { not: null } },
       select: {
         id: true,
         officialReportId: true,
         sessionId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: { status: true, nominationFiles: { select: { nominationFileId: true } } },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const agendasWithOfficialReport = agendas.filter(
-      (agenda): agenda is typeof agenda & { officialReportId: string } => isDefined(agenda.officialReportId),
+    const ordresDuJourWithOfficialReport = ordresDuJour.filter(
+      (ordreDuJour): ordreDuJour is typeof ordreDuJour & { officialReportId: string } =>
+        isDefined(ordreDuJour.officialReportId),
     );
 
-    if (agendasWithOfficialReport.length === 0) return [];
+    if (ordresDuJourWithOfficialReport.length === 0) return [];
 
     const output: InvalidateOfficialReportCommand[] = [];
 
-    for (const agenda of agendasWithOfficialReport) {
-      const nominationFileIds = (agendaContentOf(agenda.versions)?.nominationFiles ?? []).flatMap(
+    for (const ordreDuJour of ordresDuJourWithOfficialReport) {
+      const nominationFileIds = (ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles ?? []).flatMap(
         ({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : []),
       );
 
       const { items } = await this.docsNominationFilesFinder.find({
         ids: nominationFileIds,
-        sessionId: agenda.sessionId,
+        sessionId: ordreDuJour.sessionId,
       });
 
       output.push({
         type: 'NominationFilesReportersUpdated',
-        id: agenda.officialReportId,
+        id: ordreDuJour.officialReportId,
         payload: {
           files: items.map((file) => ({
             nominationFileId: file.id,

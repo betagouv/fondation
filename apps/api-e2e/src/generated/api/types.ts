@@ -1498,7 +1498,7 @@ export type FoundDocsMembersDto = {
 
 export type FoundSessionDocsDto = {
     items: Array<{
-        type: 'agenda';
+        type: 'ordreDuJour';
         id: string;
         name: string;
         meetingDate: {
@@ -1535,7 +1535,7 @@ export type FoundSessionDocsDto = {
             };
             status: 'DRAFT' | 'VALIDATED';
             isPresented: boolean;
-            otherAgendasCount: number;
+            otherOrdresDuJourCount: number;
         }>;
         presentation: {
             status: 'TO_PRESENT';
@@ -1566,7 +1566,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+            causes: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1597,7 +1597,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+            causes: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1615,14 +1615,14 @@ export type FoundSessionDocsDto = {
 
 export type DocGenerationSessionReadinessDto = {
     isReady: boolean;
-    canCreateAgenda: boolean;
+    canCreateOrdreDuJour: boolean;
     canCreateOfficialReport: boolean;
-    agendaBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_REPORTED' | null;
-    agendaWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
+    ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_REPORTED' | null;
+    ordreDuJourWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
     officialReportBlocker: {
-        reason: 'NO_AGENDA' | 'ALL_AGENDAS_REPORTED' | 'NEVER_PUBLISHED' | 'INCOMPLETE_AGENDA';
-        agendas: Array<{
-            agendaId: string;
+        reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_REPORTED' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
+        ordresDuJour: Array<{
+            ordreDuJourId: string;
             chairmanInitials: string;
             filesCount: number;
             meetingDate: {
@@ -1637,7 +1637,7 @@ export type DocGenerationSessionReadinessDto = {
     } | null;
 };
 
-export type FoundAgendaNominationFiles = {
+export type FoundOrdreDuJourNominationFiles = {
     items: Array<{
         id: string;
         number: number;
@@ -1654,7 +1654,7 @@ export type FoundAgendaNominationFiles = {
     }>;
 };
 
-export type CreateOrUpdateAgendaDto = {
+export type CreateOrUpdateOrdreDuJourDto = {
     sessionMeetingDate: {
         year: number;
         month: number;
@@ -1669,11 +1669,11 @@ export type CreateOrUpdateAgendaDto = {
     nominationFileIds: Array<string>;
 };
 
-export type CreatedAgendaDto = {
+export type CreatedOrdreDuJourDto = {
     id: string;
 };
 
-export type UpdateAgendaMetadataDto = {
+export type UpdateOrdreDuJourMetadataDto = {
     sessionMeetingDate: {
         year: number;
         month: number;
@@ -1687,16 +1687,16 @@ export type UpdateAgendaMetadataDto = {
     chairmanId: string;
 };
 
-export type UpdateAgendaFilesDto = {
+export type UpdateOrdreDuJourFilesDto = {
     nominationFileIds: Array<string>;
 };
 
-export type DetailedSessionAgenda = {
+export type DetailedSessionOrdreDuJour = {
     id: string;
     url: string;
 };
 
-export type DetailedAgendaMetadata = {
+export type DetailedOrdreDuJourMetadata = {
     id: string;
     session: {
         id: string;
@@ -1714,7 +1714,7 @@ export type DetailedAgendaMetadata = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1743,11 +1743,11 @@ export type DetailedAgendaMetadata = {
     };
 };
 
-export type DetailedAgendaFilesDto = {
+export type DetailedOrdreDuJourFilesDto = {
     items: Array<string>;
 };
 
-export type DetailedAgendaDocumentBlocksDto = {
+export type DetailedOrdreDuJourDocumentBlocksDto = {
     blocks: Array<{
         kind: 'file';
         weight: number;
@@ -1766,7 +1766,7 @@ export type DetailedAgendaDocumentBlocksDto = {
     }>;
 };
 
-export type EditAgendaFileBlockDto = {
+export type EditOrdreDuJourFileBlockDto = {
     html: string;
     outdated: boolean;
 };
@@ -1797,14 +1797,14 @@ export type CreateOfficialReportDto = {
     chairmanId: string;
     secretaryId: string;
     absentMemberIds: Array<string>;
-    agendaId: string;
+    ordreDuJourId: string;
 };
 
 export type CreatedOfficialReportDto = {
     id: string;
 };
 
-export type FoundAgendasDto = {
+export type FoundOrdresDuJourDto = {
     items: Array<{
         id: string;
         date: {
@@ -1892,7 +1892,7 @@ export type DetailedOfficialReportMetadataDto = {
     hasRenunciation: boolean;
     absentMembers: Array<string>;
     recordedMembers: Array<string>;
-    agendaId: string;
+    ordreDuJourId: string;
     session: {
         id: string;
     };
@@ -1925,7 +1925,7 @@ export type DetailedOfficialReportMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1933,7 +1933,7 @@ export type DetailedOfficialReportMetadataDto = {
             name: string;
         } | null;
     } | null;
-    changedSinceValidation: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+    changedSinceValidation: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
     validation: {
         at: string;
         by: {
@@ -2001,10 +2001,10 @@ export type DetailedOfficialReportDocumentDto = {
         html: string;
         kind: 'file';
         nominationFileId: string | null;
-        agendaHtml: string | null;
-        agendaId: string | null;
-        agendaEditedAt: string | null;
-        agendaEditedBy: {
+        ordreDuJourHtml: string | null;
+        ordreDuJourId: string | null;
+        ordreDuJourEditedAt: string | null;
+        ordreDuJourEditedBy: {
             id: string;
             name: string;
         } | null;
@@ -2013,7 +2013,7 @@ export type DetailedOfficialReportDocumentDto = {
             id: string;
             name: string;
         } | null;
-        fromAgenda: boolean;
+        fromOrdreDuJour: boolean;
         name: string;
         note: {
             editedAt: string | null;
@@ -2136,7 +2136,7 @@ export type DetailedPresentationPlanMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'AGENDA_DATE' | 'AGENDA_PROPOSITIONS' | 'AGENDA_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'DESIGNATION' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -2169,7 +2169,7 @@ export type DetailedPresentationPlanMetadataDto = {
     } | null;
     isManuallyEdited: boolean;
     formation: 'SIEGE' | 'PARQUET';
-    agendas: Array<{
+    ordresDuJour: Array<{
         id: string;
         comment: string;
     }>;
@@ -2179,8 +2179,8 @@ export type DetailedPresentationPlanMetadataDto = {
     hasRenunciation: boolean;
     absentMemberIds: Array<string>;
     recordedMemberIds: Array<string>;
-    removedAgendas: Array<{
-        agenda: {
+    removedOrdresDuJour: Array<{
+        ordreDuJour: {
             id: string;
             sessionMeetingDate: {
                 year: number;
@@ -2233,7 +2233,7 @@ export type CreateOrUpdateJusticePresentationPlanDto = {
     justiceContactId: string;
     absentMembers: Array<string>;
     hasRenunciation: boolean;
-    agendas: Array<{
+    ordresDuJour: Array<{
         id: string;
         comment: string | null;
     }>;
@@ -2262,7 +2262,7 @@ export type ListedNonPresentedPlansDto = {
             day: number;
         };
         outdated: boolean;
-        hasRemovedAgendas: boolean;
+        hasRemovedOrdresDuJour: boolean;
         status: 'DRAFT' | 'VALIDATED';
         canPresent: boolean;
         createdAt: string;
@@ -4561,7 +4561,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'AGENDA_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
             label: string;
         };
         target: {
@@ -4574,7 +4574,7 @@ export type ListedActionLogsDto = {
                 sessionId: string;
                 nominationFileId: string;
             } | {
-                type: 'AGENDA';
+                type: 'ORDRE_DU_JOUR';
                 sessionId: string;
                 documentId: string;
             } | {
@@ -4605,7 +4605,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'AGENDA_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -6321,7 +6321,7 @@ export type IsSessionReadyForDocGenerationResponses = {
 
 export type IsSessionReadyForDocGenerationResponse = IsSessionReadyForDocGenerationResponses[keyof IsSessionReadyForDocGenerationResponses];
 
-export type FindAgendaNominationFilesData = {
+export type FindOrdreDuJourNominationFilesData = {
     body?: never;
     path: {
         sessionId: string;
@@ -6330,222 +6330,222 @@ export type FindAgendaNominationFilesData = {
     url: '/api/docs/v1/sessions/{sessionId}/files';
 };
 
-export type FindAgendaNominationFilesResponses = {
-    200: FoundAgendaNominationFiles;
+export type FindOrdreDuJourNominationFilesResponses = {
+    200: FoundOrdreDuJourNominationFiles;
 };
 
-export type FindAgendaNominationFilesResponse = FindAgendaNominationFilesResponses[keyof FindAgendaNominationFilesResponses];
+export type FindOrdreDuJourNominationFilesResponse = FindOrdreDuJourNominationFilesResponses[keyof FindOrdreDuJourNominationFilesResponses];
 
-export type CreateAgendaData = {
-    body: CreateOrUpdateAgendaDto;
+export type CreateOrdreDuJourData = {
+    body: CreateOrUpdateOrdreDuJourDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/sessions/{sessionId}/agendas';
+    url: '/api/docs/v1/sessions/{sessionId}/ordres-du-jour';
 };
 
-export type CreateAgendaResponses = {
-    201: CreatedAgendaDto;
+export type CreateOrdreDuJourResponses = {
+    201: CreatedOrdreDuJourDto;
 };
 
-export type CreateAgendaResponse = CreateAgendaResponses[keyof CreateAgendaResponses];
+export type CreateOrdreDuJourResponse = CreateOrdreDuJourResponses[keyof CreateOrdreDuJourResponses];
 
-export type UpdateAgendaMetadataData = {
-    body: UpdateAgendaMetadataDto;
+export type UpdateOrdreDuJourMetadataData = {
+    body: UpdateOrdreDuJourMetadataDto;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/metadata';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/metadata';
 };
 
-export type UpdateAgendaMetadataResponses = {
+export type UpdateOrdreDuJourMetadataResponses = {
     204: void;
 };
 
-export type UpdateAgendaMetadataResponse = UpdateAgendaMetadataResponses[keyof UpdateAgendaMetadataResponses];
+export type UpdateOrdreDuJourMetadataResponse = UpdateOrdreDuJourMetadataResponses[keyof UpdateOrdreDuJourMetadataResponses];
 
-export type DetailsAgendaFilesData = {
+export type DetailsOrdreDuJourFilesData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/files';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/files';
 };
 
-export type DetailsAgendaFilesResponses = {
-    200: DetailedAgendaFilesDto;
+export type DetailsOrdreDuJourFilesResponses = {
+    200: DetailedOrdreDuJourFilesDto;
 };
 
-export type DetailsAgendaFilesResponse = DetailsAgendaFilesResponses[keyof DetailsAgendaFilesResponses];
+export type DetailsOrdreDuJourFilesResponse = DetailsOrdreDuJourFilesResponses[keyof DetailsOrdreDuJourFilesResponses];
 
-export type UpdateAgendaFilesData = {
-    body: UpdateAgendaFilesDto;
+export type UpdateOrdreDuJourFilesData = {
+    body: UpdateOrdreDuJourFilesDto;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/files';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/files';
 };
 
-export type UpdateAgendaFilesResponses = {
+export type UpdateOrdreDuJourFilesResponses = {
     204: void;
 };
 
-export type UpdateAgendaFilesResponse = UpdateAgendaFilesResponses[keyof UpdateAgendaFilesResponses];
+export type UpdateOrdreDuJourFilesResponse = UpdateOrdreDuJourFilesResponses[keyof UpdateOrdreDuJourFilesResponses];
 
-export type DetailsSessionAgendaData = {
+export type DetailsSessionOrdreDuJourData = {
     body?: never;
     path: {
         sessionId: string;
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/sessions/{sessionId}/agendas/{agendaId}';
+    url: '/api/docs/v1/sessions/{sessionId}/ordres-du-jour/{ordreDuJourId}';
 };
 
-export type DetailsSessionAgendaResponses = {
-    200: DetailedSessionAgenda;
+export type DetailsSessionOrdreDuJourResponses = {
+    200: DetailedSessionOrdreDuJour;
 };
 
-export type DetailsSessionAgendaResponse = DetailsSessionAgendaResponses[keyof DetailsSessionAgendaResponses];
+export type DetailsSessionOrdreDuJourResponse = DetailsSessionOrdreDuJourResponses[keyof DetailsSessionOrdreDuJourResponses];
 
-export type GenerateAgendaHtmlData = {
+export type GenerateOrdreDuJourHtmlData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}.html';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}.html';
 };
 
-export type GenerateAgendaHtmlResponses = {
+export type GenerateOrdreDuJourHtmlResponses = {
     200: unknown;
 };
 
-export type GenerateAgendaPdfData = {
+export type GenerateOrdreDuJourPdfData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}.pdf';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}.pdf';
 };
 
-export type GenerateAgendaPdfResponses = {
+export type GenerateOrdreDuJourPdfResponses = {
     200: Blob | File;
 };
 
-export type GenerateAgendaPdfResponse = GenerateAgendaPdfResponses[keyof GenerateAgendaPdfResponses];
+export type GenerateOrdreDuJourPdfResponse = GenerateOrdreDuJourPdfResponses[keyof GenerateOrdreDuJourPdfResponses];
 
-export type DeleteAgendaData = {
+export type DeleteOrdreDuJourData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}';
 };
 
-export type DeleteAgendaResponses = {
+export type DeleteOrdreDuJourResponses = {
     204: void;
 };
 
-export type DeleteAgendaResponse = DeleteAgendaResponses[keyof DeleteAgendaResponses];
+export type DeleteOrdreDuJourResponse = DeleteOrdreDuJourResponses[keyof DeleteOrdreDuJourResponses];
 
-export type DetailsAgendaMetadataData = {
+export type DetailsOrdreDuJourMetadataData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}';
 };
 
-export type DetailsAgendaMetadataResponses = {
-    200: DetailedAgendaMetadata;
+export type DetailsOrdreDuJourMetadataResponses = {
+    200: DetailedOrdreDuJourMetadata;
 };
 
-export type DetailsAgendaMetadataResponse = DetailsAgendaMetadataResponses[keyof DetailsAgendaMetadataResponses];
+export type DetailsOrdreDuJourMetadataResponse = DetailsOrdreDuJourMetadataResponses[keyof DetailsOrdreDuJourMetadataResponses];
 
-export type DetailsAgendaDocumentBlocksData = {
+export type DetailsOrdreDuJourDocumentBlocksData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/blocks';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks';
 };
 
-export type DetailsAgendaDocumentBlocksResponses = {
-    200: DetailedAgendaDocumentBlocksDto;
+export type DetailsOrdreDuJourDocumentBlocksResponses = {
+    200: DetailedOrdreDuJourDocumentBlocksDto;
 };
 
-export type DetailsAgendaDocumentBlocksResponse = DetailsAgendaDocumentBlocksResponses[keyof DetailsAgendaDocumentBlocksResponses];
+export type DetailsOrdreDuJourDocumentBlocksResponse = DetailsOrdreDuJourDocumentBlocksResponses[keyof DetailsOrdreDuJourDocumentBlocksResponses];
 
-export type ResetAgendaFileBlockData = {
+export type ResetOrdreDuJourFileBlockData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/files/{nominationFileId}';
 };
 
-export type ResetAgendaFileBlockResponses = {
+export type ResetOrdreDuJourFileBlockResponses = {
     204: void;
 };
 
-export type ResetAgendaFileBlockResponse = ResetAgendaFileBlockResponses[keyof ResetAgendaFileBlockResponses];
+export type ResetOrdreDuJourFileBlockResponse = ResetOrdreDuJourFileBlockResponses[keyof ResetOrdreDuJourFileBlockResponses];
 
-export type EditAgendaFileBlockData = {
-    body: EditAgendaFileBlockDto;
+export type EditOrdreDuJourFileBlockData = {
+    body: EditOrdreDuJourFileBlockDto;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/files/{nominationFileId}';
 };
 
-export type EditAgendaFileBlockResponses = {
+export type EditOrdreDuJourFileBlockResponses = {
     204: void;
 };
 
-export type EditAgendaFileBlockResponse = EditAgendaFileBlockResponses[keyof EditAgendaFileBlockResponses];
+export type EditOrdreDuJourFileBlockResponse = EditOrdreDuJourFileBlockResponses[keyof EditOrdreDuJourFileBlockResponses];
 
-export type ValidateAgendaData = {
+export type ValidateOrdreDuJourData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/validation';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/validation';
 };
 
-export type ValidateAgendaResponses = {
+export type ValidateOrdreDuJourResponses = {
     204: void;
 };
 
-export type ValidateAgendaResponse = ValidateAgendaResponses[keyof ValidateAgendaResponses];
+export type ValidateOrdreDuJourResponse = ValidateOrdreDuJourResponses[keyof ValidateOrdreDuJourResponses];
 
-export type DiscardAgendaDraftData = {
+export type DiscardOrdreDuJourDraftData = {
     body?: never;
     path: {
-        agendaId: string;
+        ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/agendas/{agendaId}/draft';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/draft';
 };
 
-export type DiscardAgendaDraftResponses = {
+export type DiscardOrdreDuJourDraftResponses = {
     204: void;
 };
 
-export type DiscardAgendaDraftResponse = DiscardAgendaDraftResponses[keyof DiscardAgendaDraftResponses];
+export type DiscardOrdreDuJourDraftResponse = DiscardOrdreDuJourDraftResponses[keyof DiscardOrdreDuJourDraftResponses];
 
 export type DetailsSessionOfficialReportData = {
     body?: never;
@@ -6578,7 +6578,7 @@ export type CreateOfficialReportResponses = {
 
 export type CreateOfficialReportResponse = CreateOfficialReportResponses[keyof CreateOfficialReportResponses];
 
-export type ListAgendasForNewOfficialReportData = {
+export type ListOrdresDuJourForNewOfficialReportData = {
     body?: never;
     path: {
         sessionId: string;
@@ -6586,14 +6586,14 @@ export type ListAgendasForNewOfficialReportData = {
     query?: {
         ignoreOfficialReportId?: string;
     };
-    url: '/api/docs/v1/sessions/{sessionId}/new-official-reports/agendas';
+    url: '/api/docs/v1/sessions/{sessionId}/new-official-reports/ordres-du-jour';
 };
 
-export type ListAgendasForNewOfficialReportResponses = {
-    200: FoundAgendasDto;
+export type ListOrdresDuJourForNewOfficialReportResponses = {
+    200: FoundOrdresDuJourDto;
 };
 
-export type ListAgendasForNewOfficialReportResponse = ListAgendasForNewOfficialReportResponses[keyof ListAgendasForNewOfficialReportResponses];
+export type ListOrdresDuJourForNewOfficialReportResponse = ListOrdresDuJourForNewOfficialReportResponses[keyof ListOrdresDuJourForNewOfficialReportResponses];
 
 export type GenerateOfficialReportHtmlData = {
     body?: never;
@@ -6901,20 +6901,20 @@ export type ResetOfficialReportFileNoteResponses = {
 
 export type ResetOfficialReportFileNoteResponse = ResetOfficialReportFileNoteResponses[keyof ResetOfficialReportFileNoteResponses];
 
-export type ListPresentationPlanAgendasData = {
+export type ListPresentationPlanOrdresDuJourData = {
     body?: never;
     path?: never;
     query?: {
         ignore?: string;
     };
-    url: '/api/docs/v1/presentation-plans/agendas';
+    url: '/api/docs/v1/presentation-plans/ordres-du-jour';
 };
 
-export type ListPresentationPlanAgendasResponses = {
-    200: FoundAgendasDto;
+export type ListPresentationPlanOrdresDuJourResponses = {
+    200: FoundOrdresDuJourDto;
 };
 
-export type ListPresentationPlanAgendasResponse = ListPresentationPlanAgendasResponses[keyof ListPresentationPlanAgendasResponses];
+export type ListPresentationPlanOrdresDuJourResponse = ListPresentationPlanOrdresDuJourResponses[keyof ListPresentationPlanOrdresDuJourResponses];
 
 export type GeneratePresentationPlanHtmlData = {
     body?: never;
@@ -9083,7 +9083,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'AGENDA_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

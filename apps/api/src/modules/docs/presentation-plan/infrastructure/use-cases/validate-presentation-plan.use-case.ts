@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { lockAgendasRawQuery } from '../../../../../generated/prisma/sql';
+import { lockOrdresDuJourRawQuery } from '../../../../../generated/prisma/sql';
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
@@ -26,7 +26,7 @@ export class ValidatePresentationPlanUseCase {
   async handle(command: { id: string; validatorId: string }): Promise<void> {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
-        agendas: { select: { agendaId: true } },
+        ordresDuJour: { select: { ordreDuJourId: true } },
         pdfId: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
       where: { id: command.id },
@@ -34,10 +34,10 @@ export class ValidatePresentationPlanUseCase {
     if (!plan) throw new NotFoundException();
     if (!canValidateDocument({ isValidated: presentationPlanStatusOf(plan) === 'VALIDATED' })) return;
 
-    const agendaIds = plan.agendas.map(({ agendaId }) => agendaId);
+    const ordreDuJourIds = plan.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId);
     const { html, pdf } = await this.findPresentationPlanDocumentPdfQuery.render({ id: command.id });
 
-    const attached = await this.settle({ ...command, agendaIds, html, pdfId: pdf.id }).catch(
+    const attached = await this.settle({ ...command, ordreDuJourIds, html, pdfId: pdf.id }).catch(
       (error: unknown) => {
         this.files.delete([pdf]);
         throw error;
@@ -46,28 +46,31 @@ export class ValidatePresentationPlanUseCase {
     if (!attached) this.files.delete([pdf]);
   }
 
-  /** two notices validated at once with a shared agenda would each take it from the other */
+  /** two notices validated at once with a shared ordre du jour would each take it from the other */
   @Transactional()
   private async settle(command: {
-    agendaIds: string[];
+    ordreDuJourIds: string[];
     html: string;
     id: string;
     pdfId: string;
     validatorId: string;
   }): Promise<boolean> {
-    await this.db.tx.$queryRawTyped(lockAgendasRawQuery(command.agendaIds));
+    await this.db.tx.$queryRawTyped(lockOrdresDuJourRawQuery(command.ordreDuJourIds));
 
-    // another validation may have taken an agenda meanwhile, even from a text edited by hand that still reads it
+    // another validation may have taken an ordre du jour meanwhile, even from a text edited by hand that still reads it
     const stored = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
-        agendas: { select: { agendaId: true } },
+        ordresDuJour: { select: { ordreDuJourId: true } },
         html: true,
         pdfId: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
       where: { id: command.id },
     });
-    const agendaIds = new Set(stored?.agendas.map(({ agendaId }) => agendaId));
-    if (stored?.html !== command.html || agendaIds.symmetricDifference(new Set(command.agendaIds)).size > 0) {
+    const ordreDuJourIds = new Set(stored?.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId));
+    if (
+      stored?.html !== command.html ||
+      ordreDuJourIds.symmetricDifference(new Set(command.ordreDuJourIds)).size > 0
+    ) {
       throw new JusticePresentationPlanChangedWhileValidated();
     }
 
@@ -78,18 +81,18 @@ export class ValidatePresentationPlanUseCase {
       data: { pdfId: command.pdfId, validatedAt: this.clock.now(), validatedBy: command.validatorId },
       where: { id: command.id },
     });
-    await this.db.tx.justicePresentationPlanRemovedAgenda.deleteMany({ where: { planId: command.id } });
+    await this.db.tx.justicePresentationPlanRemovedOrdreDuJour.deleteMany({ where: { planId: command.id } });
 
-    const drafts = await this.db.tx.justicePresentationPlanToAgenda.findMany({
+    const drafts = await this.db.tx.justicePresentationPlanToOrdreDuJour.findMany({
       distinct: ['planId'],
-      select: { planId: true } satisfies Prisma.JusticePresentationPlanToAgendaSelect,
-      where: { agendaId: { in: command.agendaIds }, planId: { not: command.id } },
+      select: { planId: true } satisfies Prisma.JusticePresentationPlanToOrdreDuJourSelect,
+      where: { ordreDuJourId: { in: command.ordreDuJourIds }, planId: { not: command.id } },
     });
 
     for (const { planId } of drafts) {
       const draft = await this.justicePresentationPlanRepository.find({ id: planId });
-      draft.removeAgendas({
-        agendaIds: command.agendaIds,
+      draft.removeOrdresDuJour({
+        ordreDuJourIds: command.ordreDuJourIds,
         removerId: command.validatorId,
         takenByPlanId: command.id,
       });

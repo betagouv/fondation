@@ -72,7 +72,7 @@ describe('PresentationPlanLayout', () => {
     mocks.planMetadata.mockResolvedValue({
       data: {
         absentMemberIds: [],
-        agendas: [{ comment: null, id: 'agenda-1' }],
+        ordresDuJour: [{ comment: null, id: 'ordreDuJour-1' }],
         chairmanId: 'chairman-1',
         date: { day: 12, month: 3, year: 2026 },
         formation: 'SIEGE',

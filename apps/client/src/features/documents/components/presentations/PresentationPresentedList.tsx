@@ -14,7 +14,7 @@ import { toInitials } from '@/utils/user.utils';
 import {
   useListPresentedPlansQuery,
   useOpenJusticePresentationPlanPdfDocumentMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 export function PresentationPresentedList() {
   const { formatMessage } = useIntl();

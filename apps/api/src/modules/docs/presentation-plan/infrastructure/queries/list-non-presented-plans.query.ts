@@ -20,8 +20,8 @@ export class ListNonPresentedPlansQuery {
   async handle(): Promise<ListedNonPresentedPlansDto> {
     const plans = await this.db.tx.justicePresentationPlan.findMany({
       select: {
-        agendas: {
-          select: { agenda: { select: { formation: true } } },
+        ordresDuJour: {
+          select: { ordreDuJour: { select: { formation: true } } },
           take: 1,
         },
         author: { select: { firstName: true, id: true, lastName: true } },
@@ -34,7 +34,7 @@ export class ListNonPresentedPlansQuery {
         isPresented: true,
         outdated: true,
         pdfId: true,
-        removedAgendas: { select: { agendaId: true }, take: 1 },
+        removedOrdresDuJour: { select: { ordreDuJourId: true }, take: 1 },
         time: true,
         updatedAt: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
@@ -43,9 +43,9 @@ export class ListNonPresentedPlansQuery {
 
     return {
       items: plans.flatMap((plan) => {
-        if (!plan.agendas[0]?.agenda?.formation) return [];
+        if (!plan.ordresDuJour[0]?.ordreDuJour?.formation) return [];
 
-        const { formation } = plan.agendas[0].agenda;
+        const { formation } = plan.ordresDuJour[0].ordreDuJour;
         const status = presentationPlanStatusOf(plan);
         return [
           {
@@ -53,7 +53,7 @@ export class ListNonPresentedPlansQuery {
             time: dateToTimeOnly(plan.time),
             date: DateOnly.fromUtcDate(plan.date).toJson(),
             outdated: plan.outdated,
-            hasRemovedAgendas: plan.removedAgendas.length > 0,
+            hasRemovedOrdresDuJour: plan.removedOrdresDuJour.length > 0,
             createdAt: plan.createdAt.toISOString(),
             createdBy: writerOf(plan.author),
             updatedAt: plan.updatedAt?.toISOString() ?? null,
@@ -80,7 +80,7 @@ export class ListedNonPresentedPlansDto extends createZodDto(
         time: timeOnlySchema,
         date: dateOnlyJsonSchema,
         outdated: z.boolean(),
-        hasRemovedAgendas: z.boolean(),
+        hasRemovedOrdresDuJour: z.boolean(),
         status: presentationPlanStatusSchema,
         canPresent: z.boolean(),
         createdAt: z.iso.datetime(),

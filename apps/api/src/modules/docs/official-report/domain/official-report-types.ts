@@ -2,9 +2,9 @@ import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
 import { NamedMember } from '../../shared/domain/named-member';
 
-import { OfficialReportAgenda } from './official-report-agenda';
 import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
 import { OfficialReportSecretary } from './official-report-secretary';
 import { OfficialReportSessionMeeting } from './official-report-session-meeting';
 
@@ -20,7 +20,7 @@ export type UpdateOfficialReportCommand = {
   officialReport: {
     hasRenunciation: boolean;
     justiceDepartmentContactId: bigint;
-    agenda: OfficialReportAgenda;
+    ordreDuJour: OfficialReportOrdreDuJour;
     sessionMeeting: OfficialReportSessionMeeting;
     chairman: OfficialReportChairman;
     secretary: OfficialReportSecretary;
@@ -35,7 +35,7 @@ export type UpdateOfficialReportCommand = {
 };
 
 export type InvalidateOfficialReportCommand = { id: string } & (
-  | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'AgendaDateUpdated' }>
+  | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'OrdreDuJourDateUpdated' }>
   | {
       type: 'NominationFilesOutcomeUpdated';
       payload: {
@@ -46,7 +46,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       };
     }
   | {
-      type: 'AgendaNominationFilesUpdated';
+      type: 'OrdreDuJourNominationFilesUpdated';
       payload: {
         files: readonly {
           nominationFileId: string;
@@ -82,7 +82,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       };
     }
   | {
-      type: 'AgendaFileBlockEdited';
+      type: 'OrdreDuJourFileBlockEdited';
       payload: { nominationFileId: string };
     }
 );

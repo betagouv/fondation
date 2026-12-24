@@ -1,7 +1,5 @@
 import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
-import agendaCss from './__fixtures__/agenda.css?raw';
-import agendaMain from './__fixtures__/agenda.main.html?raw';
 import callForApplicationsCourtOfCassationProfiledMain from './__fixtures__/call-for-applications-court-of-cassation-profiled.main.html?raw';
 import callForApplicationsCourtOfCassationMain from './__fixtures__/call-for-applications-court-of-cassation.main.html?raw';
 import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
@@ -12,6 +10,8 @@ import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
 import officialReportCss from './__fixtures__/official-report.css?raw';
 import officialReportMain from './__fixtures__/official-report.main.html?raw';
+import ordreDuJourCss from './__fixtures__/ordre-du-jour.css?raw';
+import ordreDuJourMain from './__fixtures__/ordre-du-jour.main.html?raw';
 import presentationNoticeCss from './__fixtures__/presentation-notice.css?raw';
 import presentationNoticeMain from './__fixtures__/presentation-notice.main.html?raw';
 
@@ -31,8 +31,8 @@ function document(props: { css: string; main: string }): string {
   `;
 }
 
-export function agendaDocument(): string {
-  return document({ css: agendaCss, main: agendaMain });
+export function ordreDuJourDocument(): string {
+  return document({ css: ordreDuJourCss, main: ordreDuJourMain });
 }
 
 const CALL_FOR_APPLICATIONS_MAINS = {

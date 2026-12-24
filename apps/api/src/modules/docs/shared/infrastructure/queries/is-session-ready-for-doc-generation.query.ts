@@ -10,25 +10,25 @@ import { initials } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import type { PublicationStatus } from '../../../../shared/publication-status.enum';
-import { agendaProgressOf } from '../../domain/agenda-progress';
-import { AGENDA_CONTENT_VERSIONS, agendaContentOf } from '../agenda-content';
+import { ordreDuJourProgressOf } from '../../domain/ordre-du-jour-progress';
 import { ActedNominationFilesFinder } from '../finders/acted-nomination-files.finder';
-import { AgendaFinder } from '../finders/agenda.finder';
+import { OrdreDuJourFinder } from '../finders/ordre-du-jour.finder';
+import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
-const AGENDA_BLOCKERS = ['ARCHIVED', 'NO_AFFECTATION', 'ALL_FILES_REPORTED'] as const;
+const ORDRE_DU_JOUR_BLOCKERS = ['ARCHIVED', 'NO_AFFECTATION', 'ALL_FILES_REPORTED'] as const;
 
-const AGENDA_WARNINGS = ['NEVER_PUBLISHED', 'UNPUBLISHED_CHANGES'] as const;
+const ORDRE_DU_JOUR_WARNINGS = ['NEVER_PUBLISHED', 'UNPUBLISHED_CHANGES'] as const;
 
 const OFFICIAL_REPORT_BLOCKERS = [
-  'NO_AGENDA',
-  'ALL_AGENDAS_REPORTED',
+  'NO_ORDRE_DU_JOUR',
+  'ALL_ORDRES_DU_JOUR_REPORTED',
   'NEVER_PUBLISHED',
-  'INCOMPLETE_AGENDA',
+  'INCOMPLETE_ORDRE_DU_JOUR',
 ] as const;
 
 type OfficialReportBlocker = {
-  agendas: {
-    agendaId: string;
+  ordresDuJour: {
+    ordreDuJourId: string;
     chairmanInitials: string;
     filesCount: number;
     filesWithoutOutcome: number;
@@ -43,7 +43,7 @@ type OfficialReportBlocker = {
 export class IsSessionReadyForDocGenerationQuery {
   constructor(
     private readonly db: Db,
-    private readonly agendas: AgendaFinder,
+    private readonly ordresDuJour: OrdreDuJourFinder,
     private readonly actedNominationFiles: ActedNominationFilesFinder,
 
     @Inject(forwardRef(() => TransparenceService))
@@ -55,10 +55,10 @@ export class IsSessionReadyForDocGenerationQuery {
     const session = await this.transparences.internalGetSession({ sessionId: query.sessionId });
     if (session.isArchived) {
       return {
-        agendaBlocker: 'ARCHIVED',
-        canCreateAgenda: false,
+        ordreDuJourBlocker: 'ARCHIVED',
+        canCreateOrdreDuJour: false,
         canCreateOfficialReport: false,
-        agendaWarning: null,
+        ordreDuJourWarning: null,
         isReady: false,
         officialReportBlocker: null,
       };
@@ -89,29 +89,29 @@ export class IsSessionReadyForDocGenerationQuery {
         versionId: lastVersion.id,
       })) > 0;
 
-    const agendaBlocker = agendaBlockerOf({
+    const ordreDuJourBlocker = ordreDuJourBlockerOf({
       hasAnyReporter,
       hasAnyUnactedFile,
     });
 
     const canCreateOfficialReport =
       !publishedVersion.isNone() &&
-      (await this.agendas.hasAnyReportableInOfficialReport({
+      (await this.ordresDuJour.hasAnyReportableInOfficialReport({
         affectationVersionId: publishedVersion.id,
         sessionId: query.sessionId,
       }));
 
     return {
-      agendaBlocker,
-      canCreateAgenda: agendaBlocker === null,
+      ordreDuJourBlocker,
+      canCreateOrdreDuJour: ordreDuJourBlocker === null,
       canCreateOfficialReport,
-      agendaWarning: agendaWarningOf(
+      ordreDuJourWarning: ordreDuJourWarningOf(
         await this.transparences.internalFindAffectationsPublicationStatus({
           draftVersionId: lastVersion.map((version) => (version.status === 'BROUILLON' ? version.id : null)),
           publishedVersionId: publishedVersion.optionalId ?? null,
         }),
       ),
-      isReady: agendaBlocker === null || canCreateOfficialReport,
+      isReady: ordreDuJourBlocker === null || canCreateOfficialReport,
       officialReportBlocker: canCreateOfficialReport
         ? null
         : publishedVersion.isNone()
@@ -123,18 +123,18 @@ export class IsSessionReadyForDocGenerationQuery {
     };
   }
 
-  // TODO: see AgendaFinder.findOfficialReportReadiness
+  // TODO: see OrdreDuJourFinder.findOfficialReportReadiness
   private async officialReportBlocker(query: {
     affectationVersionId: string;
     sessionId: string;
   }): Promise<OfficialReportBlocker> {
-    const found = await this.db.tx.agenda.findMany({
+    const found = await this.db.tx.ordreDuJour.findMany({
       where: { sessionId: query.sessionId },
       select: {
         id: true,
         officialReportId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             chairmanFirstName: true,
             chairmanLastName: true,
@@ -143,96 +143,102 @@ export class IsSessionReadyForDocGenerationQuery {
             status: true,
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const agendas = found
-      .flatMap(({ versions, ...agenda }) => {
-        const published = agendaContentOf(versions);
-        return published ? [{ ...agenda, published }] : [];
+    const ordresDuJour = found
+      .flatMap(({ versions, ...ordreDuJour }) => {
+        const published = ordreDuJourContentOf(versions);
+        return published ? [{ ...ordreDuJour, published }] : [];
       })
       .sort((a, b) => a.published.sessionMeetingDate.getTime() - b.published.sessionMeetingDate.getTime());
 
-    if (agendas.length === 0) return blocker('NO_AGENDA');
+    if (ordresDuJour.length === 0) return blocker('NO_ORDRE_DU_JOUR');
 
-    const unreportedAgendas = agendas.filter(({ officialReportId }) => !isDefined(officialReportId));
-    if (unreportedAgendas.length === 0) return blocker('ALL_AGENDAS_REPORTED');
+    const unreportedOrdresDuJour = ordresDuJour.filter(
+      ({ officialReportId }) => !isDefined(officialReportId),
+    );
+    if (unreportedOrdresDuJour.length === 0) return blocker('ALL_ORDRES_DU_JOUR_REPORTED');
 
     const progress = await this.transparences.internalFindNominationFilesProgress({
       affectationVersionId: query.affectationVersionId,
       nominationFileIds: [
         ...new Set(
-          unreportedAgendas.flatMap(({ published }) =>
+          unreportedOrdresDuJour.flatMap(({ published }) =>
             published.nominationFiles.map(({ nominationFileId }) => nominationFileId).filter(isDefined),
           ),
         ),
       ],
     });
 
-    const incompleteAgendas = unreportedAgendas.flatMap((agenda) => {
+    const incompleteOrdresDuJour = unreportedOrdresDuJour.flatMap((ordreDuJour) => {
       const { filesCount, filesWithoutOutcome, filesWithoutReporter, filesWithUnpublishedReporter } =
-        agendaProgressOf(
-          agenda.published.nominationFiles.map(({ nominationFileId }) =>
+        ordreDuJourProgressOf(
+          ordreDuJour.published.nominationFiles.map(({ nominationFileId }) =>
             nominationFileId ? (progress.get(nominationFileId) ?? null) : null,
           ),
         );
 
       const incomplete = {
-        agendaId: agenda.id,
+        ordreDuJourId: ordreDuJour.id,
         chairmanInitials: initials({
-          firstName: agenda.published.chairmanFirstName,
-          lastName: agenda.published.chairmanLastName,
+          firstName: ordreDuJour.published.chairmanFirstName,
+          lastName: ordreDuJour.published.chairmanLastName,
         }),
         filesCount,
         filesWithoutOutcome,
         filesWithoutReporter,
         filesWithUnpublishedReporter,
-        meetingDate: DateOnly.fromUtcDate(agenda.published.sessionMeetingDate).toJson(),
+        meetingDate: DateOnly.fromUtcDate(ordreDuJour.published.sessionMeetingDate).toJson(),
       };
 
       return missingCount(incomplete) > 0 ? [incomplete] : [];
     });
 
-    return { agendas: incompleteAgendas, reason: 'INCOMPLETE_AGENDA' };
+    return { ordresDuJour: incompleteOrdresDuJour, reason: 'INCOMPLETE_ORDRE_DU_JOUR' };
   }
 }
 
-function missingCount(agenda: OfficialReportBlocker['agendas'][number]): number {
-  return agenda.filesWithoutOutcome + agenda.filesWithoutReporter + agenda.filesWithUnpublishedReporter;
+function missingCount(ordreDuJour: OfficialReportBlocker['ordresDuJour'][number]): number {
+  return (
+    ordreDuJour.filesWithoutOutcome +
+    ordreDuJour.filesWithoutReporter +
+    ordreDuJour.filesWithUnpublishedReporter
+  );
 }
 
 function blocker(reason: OfficialReportBlocker['reason']): OfficialReportBlocker {
-  return { agendas: [], reason };
+  return { ordresDuJour: [], reason };
 }
 
-function agendaBlockerOf(session: {
+function ordreDuJourBlockerOf(session: {
   hasAnyReporter: boolean;
   hasAnyUnactedFile: boolean;
-}): (typeof AGENDA_BLOCKERS)[number] | null {
+}): (typeof ORDRE_DU_JOUR_BLOCKERS)[number] | null {
   if (!session.hasAnyReporter) return 'NO_AFFECTATION';
   if (!session.hasAnyUnactedFile) return 'ALL_FILES_REPORTED';
 
   return null;
 }
 
-function agendaWarningOf(status: PublicationStatus): (typeof AGENDA_WARNINGS)[number] | null {
+function ordreDuJourWarningOf(status: PublicationStatus): (typeof ORDRE_DU_JOUR_WARNINGS)[number] | null {
   return status === 'NEVER_PUBLISHED' || status === 'UNPUBLISHED_CHANGES' ? status : null;
 }
 
 export class DocGenerationSessionReadinessDto extends createZodDto(
   z.object({
     isReady: z.boolean(),
-    canCreateAgenda: z.boolean(),
+    canCreateOrdreDuJour: z.boolean(),
     canCreateOfficialReport: z.boolean(),
-    agendaBlocker: z.enum(AGENDA_BLOCKERS).nullable(),
-    /** the agenda does not wait for a publication, yet it prints the published reporters only */
-    agendaWarning: z.enum(AGENDA_WARNINGS).nullable(),
+    ordreDuJourBlocker: z.enum(ORDRE_DU_JOUR_BLOCKERS).nullable(),
+    /** the ordre du jour does not wait for a publication, yet it prints the published reporters only */
+    ordreDuJourWarning: z.enum(ORDRE_DU_JOUR_WARNINGS).nullable(),
     officialReportBlocker: z
       .object({
         reason: z.enum(OFFICIAL_REPORT_BLOCKERS),
-        agendas: z.array(
+        ordresDuJour: z.array(
           z.object({
-            agendaId: z.string(),
+            ordreDuJourId: z.string(),
             chairmanInitials: z.string(),
             filesCount: z.number().int(),
             meetingDate: dateOnlyJsonSchema,

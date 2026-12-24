@@ -6,18 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { OfficialReportContext } from '@/features/documents/context/OfficialReportContext';
 import type { OfficialReportContextType } from '@/features/documents/context/OfficialReportContext.types';
-import type { FoundAgendasDto } from '@api/types';
+import type { FoundOrdresDuJourDto } from '@api/types';
 
 import { OfficialReportForm } from './OfficialReportForm';
 
-type PresentationPlan = FoundAgendasDto['items'][number]['presentationPlan'];
+type PresentationPlan = FoundOrdresDuJourDto['items'][number]['presentationPlan'];
 
 const mocks = vi.hoisted(() => ({
-  agendas: { data: undefined as FoundAgendasDto | undefined, isFetchedAfterMount: false },
+  ordresDuJour: { data: undefined as FoundOrdresDuJourDto | undefined, isFetchedAfterMount: false },
 }));
 
-vi.mock('@queries/agenda.queries', () => ({
-  useListAgendasForNewOfficialReportQuery: () => mocks.agendas,
+vi.mock('@queries/ordre-du-jour.queries', () => ({
+  useListOrdresDuJourForNewOfficialReportQuery: () => mocks.ordresDuJour,
   useListSecretariesGeneralQuery: () => ({ data: { items: [] }, isFetching: false }),
 }));
 vi.mock('@/features/documents/components/AbsentMemberSelector', () => ({ AbsentMemberSelector: () => null }));
@@ -26,7 +26,7 @@ vi.mock('@/features/documents/components/JusticeContactSelector', () => ({
   JusticeContactSelector: () => null,
 }));
 
-function agendaList(presentationPlan: PresentationPlan): FoundAgendasDto {
+function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourDto {
   return {
     items: [
       {
@@ -36,7 +36,7 @@ function agendaList(presentationPlan: PresentationPlan): FoundAgendasDto {
         date: { day: 1, month: 3, year: 2026 },
         draftPresentationPlans: [],
         formation: 'PARQUET',
-        id: 'agenda-1',
+        id: 'ordreDuJour-1',
         officialReportId: null,
         presentationPlan,
         session: {
@@ -55,7 +55,7 @@ function agendaList(presentationPlan: PresentationPlan): FoundAgendasDto {
 }
 
 const EXISTING_REPORT: OfficialReportContextType['report'] = {
-  agendaId: 'agenda-1',
+  ordreDuJourId: 'ordreDuJour-1',
   chairmanId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   hasRenunciation: true,
   justiceContactId: '12',
@@ -70,14 +70,14 @@ function OfficialReportFormTree(
   props: Pick<
     Partial<OfficialReportContextType>,
     'changedSinceValidation' | 'officialReportId' | 'report'
-  > & { requestedAgendaId?: string | null } = {},
+  > & { requestedOrdreDuJourId?: string | null } = {},
 ) {
-  const { requestedAgendaId = 'agenda-1' } = props;
+  const { requestedOrdreDuJourId = 'ordreDuJour-1' } = props;
   return (
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter
         initialEntries={[
-          { pathname: '/', state: requestedAgendaId ? { agendaId: requestedAgendaId } : null },
+          { pathname: '/', state: requestedOrdreDuJourId ? { ordreDuJourId: requestedOrdreDuJourId } : null },
         ]}
       >
         <OfficialReportContext
@@ -100,13 +100,13 @@ function OfficialReportFormTree(
 }
 
 describe('OfficialReportForm', () => {
-  it('should fill the date and times of the restitution when the agenda list in cache predates it', async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: false };
+  it('should fill the date and times of the restitution when the ordre du jour list in cache predates it', async () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: false };
     const { rerender } = render(<OfficialReportFormTree />);
     expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toHaveValue('');
 
-    mocks.agendas = {
-      data: agendaList({
+    mocks.ordresDuJour = {
+      data: ordreDuJourList({
         absentMembers: [],
         date: { day: 13, month: 3, year: 2026 },
         endTime: { hours: 12, minutes: 15, seconds: 0 },
@@ -125,18 +125,18 @@ describe('OfficialReportForm', () => {
     expect(screen.getByLabelText(/Date de la séance/)).toHaveValue('2026-03-13');
   });
 
-  it("should keep the agenda chosen from the documentation table's button", async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
+  it("should keep the ordre du jour chosen from the documentation table's button", async () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
     render(<OfficialReportFormTree />);
 
-    const agenda = screen.getByRole('combobox', { name: /Ordre du jour/ });
-    await waitFor(() => expect(agenda).toHaveValue('agenda-1'));
-    expect(agenda).toBeDisabled();
-    expect(agenda).toHaveAccessibleName(/Choisi depuis le tableau de la documentation/);
+    const ordreDuJour = screen.getByRole('combobox', { name: /Ordre du jour/ });
+    await waitFor(() => expect(ordreDuJour).toHaveValue('ordreDuJour-1'));
+    expect(ordreDuJour).toBeDisabled();
+    expect(ordreDuJour).toHaveAccessibleName(/Choisi depuis le tableau de la documentation/);
   });
 
-  it('should not flag the fields the chosen agenda leaves empty', async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
+  it('should not flag the fields the chosen ordre du jour leaves empty', async () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
     render(<OfficialReportFormTree />);
 
     await waitFor(() => expect(screen.getByLabelText(/Date de la séance/)).toHaveValue('2026-03-12'));
@@ -144,31 +144,33 @@ describe('OfficialReportForm', () => {
     expect(screen.queryByText('Veuillez sélectionner un secrétaire')).not.toBeInTheDocument();
   });
 
-  it('should not claim a choice while the agenda list is still the cached one', () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: false };
+  it('should not claim a choice while the ordre du jour list is still the cached one', () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: false };
     render(<OfficialReportFormTree />);
 
-    const agenda = screen.getByRole('combobox', { name: /Ordre du jour/ });
-    expect(agenda).toBeDisabled();
-    expect(agenda).not.toHaveAccessibleName(/Choisi depuis le tableau/);
+    const ordreDuJour = screen.getByRole('combobox', { name: /Ordre du jour/ });
+    expect(ordreDuJour).toBeDisabled();
+    expect(ordreDuJour).not.toHaveAccessibleName(/Choisi depuis le tableau/);
   });
 
-  it('should let the agenda be chosen when the fresh list no longer offers the requested one', () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
-    render(<OfficialReportFormTree requestedAgendaId="agenda-with-a-report" />);
+  it('should let the ordre du jour be chosen when the fresh list no longer offers the requested one', () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
+    render(<OfficialReportFormTree requestedOrdreDuJourId="ordre-du-jour-with-a-report" />);
 
     expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toBeEnabled();
   });
 
-  it('should ask for another agenda when the refreshed list no longer offers the chosen one', async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
+  it('should ask for another ordre du jour when the refreshed list no longer offers the chosen one', async () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
     const { rerender } = render(<OfficialReportFormTree />);
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toHaveValue('agenda-1'),
+      expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toHaveValue('ordreDuJour-1'),
     );
 
-    mocks.agendas = {
-      data: { items: agendaList(null).items.map((agenda) => ({ ...agenda, id: 'agenda-2' })) },
+    mocks.ordresDuJour = {
+      data: {
+        items: ordreDuJourList(null).items.map((ordreDuJour) => ({ ...ordreDuJour, id: 'ordreDuJour-2' })),
+      },
       isFetchedAfterMount: true,
     };
     rerender(<OfficialReportFormTree />);
@@ -177,15 +179,15 @@ describe('OfficialReportForm', () => {
     expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toBeEnabled();
   });
 
-  it('should let the agenda be chosen when the form opens from the menu', () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
-    render(<OfficialReportFormTree requestedAgendaId={null} />);
+  it('should let the ordre du jour be chosen when the form opens from the menu', () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
+    render(<OfficialReportFormTree requestedOrdreDuJourId={null} />);
 
     expect(screen.getByRole('combobox', { name: /Ordre du jour/ })).toBeEnabled();
   });
 
   it('should not offer to update a report until a field moves', async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
     render(<OfficialReportFormTree officialReportId="report-1" report={EXISTING_REPORT} />);
 
     const update = screen.getByRole('button', { name: 'Mettre à jour' });
@@ -195,11 +197,11 @@ describe('OfficialReportForm', () => {
     expect(update).toBeEnabled();
   });
 
-  it('should let a report that fell behind its agenda be saved as it is', async () => {
-    mocks.agendas = { data: agendaList(null), isFetchedAfterMount: true };
+  it('should let a report that fell behind its ordre du jour be saved as it is', async () => {
+    mocks.ordresDuJour = { data: ordreDuJourList(null), isFetchedAfterMount: true };
     render(
       <OfficialReportFormTree
-        changedSinceValidation={['AGENDA_PROPOSITIONS']}
+        changedSinceValidation={['ORDRE_DU_JOUR_PROPOSITIONS']}
         officialReportId="report-1"
         report={EXISTING_REPORT}
       />,

@@ -49,15 +49,15 @@ type OfficialReportRenderContextNominationFile = {
 };
 
 export type OfficialReportRenderContext = {
-  agenda: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
-  /** the sentence the agenda carries for a file: what the report's block is offered when they part ways */
-  agendaProposals: ReadonlyMap<
+  ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
+  /** the sentence the ordre du jour carries for a file: what the report's block is offered when they part ways */
+  ordreDuJourProposals: ReadonlyMap<
     string,
     { at: Date | null; by: { id: string; name: string } | null; html: string }
   >;
   chairman: OfficialReportChairman;
-  /** the agenda each proposition comes from, where its sentence is written */
-  fileAgendas: ReadonlyMap<string, string>;
+  /** the ordre du jour each proposition comes from, where its sentence is written */
+  fileOrdresDuJour: ReadonlyMap<string, string>;
   files: readonly OfficialReportRenderContextNominationFile[];
   hasRenouncement: boolean;
   justiceDepartmentContact: string;
@@ -72,7 +72,7 @@ export type OfficialReportRenderContext = {
       {
         editedAt: Date | null;
         editedBy: { id: string; name: string } | null;
-        fromAgenda: boolean;
+        fromOrdreDuJour: boolean;
         html: string | null;
         isOutdated: boolean;
       }
@@ -94,7 +94,7 @@ function header(ctx: OfficialReportRenderContext): SafeHtml {
     </h1>
     <p class="formation">
       ${
-        ctx.agenda.formation === 'SIEGE'
+        ctx.ordreDuJour.formation === 'SIEGE'
           ? `Formation compétente à l'égard des magistrats du siège`
           : `Formation compétente à l'égard des magistrats du parquet`
       }
@@ -138,7 +138,7 @@ function displayChairmanTitle(ctx: OfficialReportRenderContext): string | null {
   const role = chairmanRole(ctx.chairman);
   if (!role) return null;
 
-  const formation = ctx.agenda.formation === 'PARQUET' ? 'PARQUET' : 'SIEGE';
+  const formation = ctx.ordreDuJour.formation === 'PARQUET' ? 'PARQUET' : 'SIEGE';
   return lowerFirst(adminUserRoleLabel(`${role}_${formation}`, ctx.chairman.gender));
 }
 
@@ -187,13 +187,13 @@ function displayIntroduction(
   const { hours, minutes } = ctx.sessionMeeting.start;
   const sessionMeetingTime = [hours, minutes].map((x) => x.toString().padStart(2, '0')).join(':');
   const opinions =
-    ctx.agenda.propositionCount === 1
+    ctx.ordreDuJour.propositionCount === 1
       ? html`de l'avis émis par le Conseil sur la proposition figurant`
       : html`des avis émis par le Conseil sur les propositions figurant`;
   const opening = html`<p>
     À ${sessionMeetingTime}, ${fullname(ctx.chairman)}${presidentTitle ? `, ${presidentTitle}` : ''}, déclare
     la séance ouverte. ${ctx.chairman.gender === 'MALE' ? 'Il' : 'Elle'} fait part ${opinions} à l'ordre du
-    jour arrêté le ${date(ctx.agenda.date, 'do MMMM yyyy')} sur la circulaire de transparence du
+    jour arrêté le ${date(ctx.ordreDuJour.date, 'do MMMM yyyy')} sur la circulaire de transparence du
     ${date(ctx.session.date, 'do MMMM yyyy')}&nbsp;:
   </p>`;
 
@@ -243,7 +243,7 @@ function displaySectionTitle(
       : ctx.root.userDefinedBlocks.outcomes[ctx.outcome]?.title?.html) ??
     docNominationFileOutcomeSectionTitle({
       count: ctx.count,
-      formation: ctx.root.agenda.formation,
+      formation: ctx.root.ordreDuJour.formation,
       outcome: ctx.outcome,
     })
   );
@@ -271,7 +271,7 @@ function displaySectionIntro(
     case 'NON_VALIDATED': {
       const outcome = docNominationFileOutcomeSectionTitle({
         count: 1,
-        formation: ctx.root.agenda.formation,
+        formation: ctx.root.ordreDuJour.formation,
         outcome: ctx.outcome,
       }).toLowerCase();
       return html`<p>Le Conseil a émis un ${outcome} sur ${propositions}</p>`;
@@ -504,19 +504,21 @@ export function* officialReportBlocks(ctx: OfficialReportRenderContext): Iterabl
       const fileContent = displayFileContent({ file, root: ctx }).toString();
       const editedFile = Boolean(userDefinedFile?.html) && !readsTheSame(fileContent, templateFile);
 
-      const agendaProposal = file.nominationFileId
-        ? ctx.agendaProposals.get(file.nominationFileId)
+      const ordreDuJourProposal = file.nominationFileId
+        ? ctx.ordreDuJourProposals.get(file.nominationFileId)
         : undefined;
 
       yield {
-        agendaEditedAt: agendaProposal?.at?.toISOString() ?? null,
-        agendaEditedBy: agendaProposal?.by ?? null,
-        agendaHtml: agendaProposal?.html ?? null,
-        agendaId: file.nominationFileId ? (ctx.fileAgendas.get(file.nominationFileId) ?? null) : null,
+        ordreDuJourEditedAt: ordreDuJourProposal?.at?.toISOString() ?? null,
+        ordreDuJourEditedBy: ordreDuJourProposal?.by ?? null,
+        ordreDuJourHtml: ordreDuJourProposal?.html ?? null,
+        ordreDuJourId: file.nominationFileId
+          ? (ctx.fileOrdresDuJour.get(file.nominationFileId) ?? null)
+          : null,
         edited: editedFile,
         editedAt: editedFile ? (userDefinedFile?.editedAt?.toISOString() ?? null) : null,
         editedBy: editedFile ? (userDefinedFile?.editedBy ?? null) : null,
-        fromAgenda: editedFile && Boolean(userDefinedFile?.fromAgenda),
+        fromOrdreDuJour: editedFile && Boolean(userDefinedFile?.fromOrdreDuJour),
         generatedHtml: templateFile,
         html: fileContent,
         kind: 'file',

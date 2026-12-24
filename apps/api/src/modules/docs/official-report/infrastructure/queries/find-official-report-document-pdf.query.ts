@@ -45,7 +45,7 @@ export class FindOfficialReportDocumentPdfQuery {
         chairmanFirstName: true,
         chairmanLastName: true,
         officialReport: {
-          select: { agenda: { select: { formation: true, sessionId: true, sessionName: true } } },
+          select: { ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } } },
         },
         pdf: { select: { id: true, name: true } },
         status: true,
@@ -69,20 +69,20 @@ export class FindOfficialReportDocumentPdfQuery {
     const html = await this.findOfficialReportDocumentQuery.handle(query);
     const buffer = await this.pdfRenderer.render(html);
 
-    const { agenda } = officialReport.officialReport;
-    if (!agenda) throw new NotFoundException();
+    const { ordreDuJour } = officialReport.officialReport;
+    if (!ordreDuJour) throw new NotFoundException();
 
     const name = docFileName({
       type: 'OFFICIAL_REPORT',
-      formation: agenda.formation,
+      formation: ordreDuJour.formation,
       date: DateOnly.fromUtcDate(officialReport.sessionMeetingDate),
-      sessionName: agenda.sessionName,
+      sessionName: ordreDuJour.sessionName,
       typeDeSaisine: 'TRANSPARENCE_GDS',
       chairman: printedChairmanName(officialReport),
     });
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces
-    const path = `sessions/${agenda.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
+    const path = `sessions/${ordreDuJour.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
 
     const [pdfFileId] = await this.files.create([{ buffer, name, path, mimeType: FILE_MIME_TYPES.pdf }]);
 

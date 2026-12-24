@@ -19,9 +19,9 @@ export class InvalidatePresentationPlanUseCase {
 
   async handle(invalidation: DocInvalidation): Promise<void> {
     switch (invalidation.type) {
-      case 'AgendaNominationFilesUpdated':
-      case 'AgendaValidated':
-        return this.checkContentOf(await this.planIdsOfAgenda(invalidation.payload.agendaId));
+      case 'OrdreDuJourNominationFilesUpdated':
+      case 'OrdreDuJourValidated':
+        return this.checkContentOf(await this.planIdsOfOrdreDuJour(invalidation.payload.ordreDuJourId));
 
       case 'NominationFilesOutcomeUpdated':
         return this.checkContentOf(
@@ -30,8 +30,8 @@ export class InvalidatePresentationPlanUseCase {
           ),
         );
 
-      case 'AgendaDateUpdated':
-      case 'AgendaFileBlockEdited':
+      case 'OrdreDuJourDateUpdated':
+      case 'OrdreDuJourFileBlockEdited':
       case 'MemberRenamed':
       case 'NominationFilesRecusalsUpdated':
       case 'SessionAffectationVersionPublished':
@@ -43,10 +43,10 @@ export class InvalidatePresentationPlanUseCase {
     }
   }
 
-  private async planIdsOfAgenda(agendaId: string): Promise<string[]> {
-    const links = await this.db.tx.justicePresentationPlanToAgenda.findMany({
-      where: { agendaId },
-      select: { planId: true } satisfies Prisma.JusticePresentationPlanToAgendaSelect,
+  private async planIdsOfOrdreDuJour(ordreDuJourId: string): Promise<string[]> {
+    const links = await this.db.tx.justicePresentationPlanToOrdreDuJour.findMany({
+      where: { ordreDuJourId },
+      select: { planId: true } satisfies Prisma.JusticePresentationPlanToOrdreDuJourSelect,
     });
 
     return links.map(({ planId }) => planId);
@@ -65,8 +65,8 @@ export class InvalidatePresentationPlanUseCase {
   private async checkContentOf(planIds: readonly string[]): Promise<void> {
     for (const planId of planIds) {
       const plan = await this.justicePresentationPlanRepository.find({ id: planId });
-      const { items } = await this.docsNominationFilesFinder.findByAgendaIds({
-        agendaIds: new Set(plan.agendaIds),
+      const { items } = await this.docsNominationFilesFinder.findByOrdreDuJourIds({
+        ordreDuJourIds: new Set(plan.ordreDuJourIds),
       });
 
       plan.checkContent({

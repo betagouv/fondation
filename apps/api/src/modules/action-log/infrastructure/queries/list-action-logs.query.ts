@@ -83,7 +83,7 @@ export class ListActionLogsQuery {
       targets.flatMap((target) => (types.includes(target.type) ? [targetIdOf(target)] : []));
     const sessions = await this.transparence.internalFindSessionLabels({
       sessionIds: targets.flatMap((target) =>
-        target.type === 'SESSION' || target.type === 'AGENDA' || target.type === 'OFFICIAL_REPORT'
+        target.type === 'SESSION' || target.type === 'ORDRE_DU_JOUR' || target.type === 'OFFICIAL_REPORT'
           ? [target.sessionId]
           : [],
       ),
@@ -94,7 +94,7 @@ export class ListActionLogsQuery {
       ),
     });
     const documents = await this.docs.internalFindDocumentLabels({
-      agendaIds: idsOf(['AGENDA']),
+      ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
       officialReportIds: idsOf(['OFFICIAL_REPORT']),
       presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
     });
@@ -154,7 +154,7 @@ function targetOf(line: {
     assertIsDefined(line.nominationFileId, `the action on ${line.targetId} has no nomination file`);
 
   switch (line.targetType) {
-    case 'AGENDA':
+    case 'ORDRE_DU_JOUR':
     case 'OFFICIAL_REPORT':
       return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
     case 'CALL_FOR_APPLICATIONS':

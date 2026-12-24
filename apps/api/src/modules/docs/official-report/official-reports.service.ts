@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { forwardRef, Inject, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
-import { lockAgendasRawQuery, lockOfficialReportsRawQuery } from '../../../generated/prisma/sql';
+import { lockOrdresDuJourRawQuery, lockOfficialReportsRawQuery } from '../../../generated/prisma/sql';
 import { DateOnly, DateOnlyJson } from '../../../utils/date-only';
 import { isDefined } from '../../../utils/is-defined';
 import { Clock } from '../../framework/clock';
@@ -11,8 +11,11 @@ import { MembersService } from '../../members';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import { SimpleAuthService } from '../../simple-auth';
 import { DocNominationFileOutcomeEnum } from '../shared/domain/doc-nomination-file-outcome';
-import { AgendaFinder, FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
 import { DocsNominationFilesFinder } from '../shared/infrastructure/finders/docs-nomination-files.finder';
+import {
+  OrdreDuJourFinder,
+  FoundOrdresDuJourDto,
+} from '../shared/infrastructure/finders/ordre-du-jour.finder';
 import { namedMembersOf } from '../shared/infrastructure/named-members';
 
 import { OfficialReport } from './domain/official-report';
@@ -46,7 +49,7 @@ export class OfficialReportsService {
   constructor(
     private readonly officialReportRepository: OfficialReportRepository,
 
-    private readonly agendaFinder: AgendaFinder,
+    private readonly ordreDuJourFinder: OrdreDuJourFinder,
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
 
     private readonly detailsOfficialReportDocumentQuery: DetailsOfficialReportDocumentQuery,
@@ -73,11 +76,11 @@ export class OfficialReportsService {
     return this.detailsSessionOfficialReportQuery.handle(query);
   }
 
-  listAgendasForNewOfficialReport(query: {
+  listOrdresDuJourForNewOfficialReport(query: {
     sessionId: string;
     ignoreOfficialReportId?: string;
-  }): Promise<FoundAgendasDto> {
-    return this.agendaFinder.findReportableInOfficialReport(query);
+  }): Promise<FoundOrdresDuJourDto> {
+    return this.ordreDuJourFinder.findReportableInOfficialReport(query);
   }
 
   @Transactional()
@@ -90,7 +93,7 @@ export class OfficialReportsService {
     justiceDepartmentContactId: string;
     chairmanId: string;
     secretaryId: string;
-    agendaId: string;
+    ordreDuJourId: string;
     sessionId: string;
     absentMemberIds: readonly string[];
   }): Promise<CreatedOfficialReportDto> {
@@ -102,12 +105,12 @@ export class OfficialReportsService {
     });
 
     const {
-      items: [agenda],
-    } = await this.agendaFinder.findReportableInOfficialReport({
-      ids: new Set([command.agendaId]),
+      items: [ordreDuJour],
+    } = await this.ordreDuJourFinder.findReportableInOfficialReport({
+      ids: new Set([command.ordreDuJourId]),
       sessionId: command.sessionId,
     });
-    if (!agenda) throw new NotFoundException();
+    if (!ordreDuJour) throw new NotFoundException();
 
     const chairman = await this.members.internalGetMember({ id: command.chairmanId });
     const members = await this.members.internalFindMembersByFormation({ formation: session.formation });
@@ -118,11 +121,11 @@ export class OfficialReportsService {
         hasRenunciation: command.hasRenunciation,
         justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
 
-        agenda: {
-          date: DateOnly.fromJson(agenda.date),
-          formation: agenda.formation,
-          id: agenda.id,
-          session: { date: DateOnly.fromJson(agenda.session.date), id: agenda.session.id },
+        ordreDuJour: {
+          date: DateOnly.fromJson(ordreDuJour.date),
+          formation: ordreDuJour.formation,
+          id: ordreDuJour.id,
+          session: { date: DateOnly.fromJson(ordreDuJour.session.date), id: ordreDuJour.session.id },
         },
 
         sessionMeeting: OfficialReportSessionMeeting.from({
@@ -132,14 +135,14 @@ export class OfficialReportsService {
         }),
 
         // oxlint-disable-next-line typescript/no-misused-spread
-        chairman: OfficialReportChairman.from({ ...chairman, expectedFormation: agenda.formation }),
+        chairman: OfficialReportChairman.from({ ...chairman, expectedFormation: ordreDuJour.formation }),
         // oxlint-disable-next-line typescript/no-misused-spread
         secretary: OfficialReportSecretary.from({ ...secretary, id: secretary.userId }),
         members: OfficialReportMembersList.from(
           members.map((member) =>
             OfficialReportMember.from({
               ...member, // oxlint-disable-line typescript/no-misused-spread
-              expectedFormation: agenda.formation,
+              expectedFormation: ordreDuJour.formation,
               isAbsent: command.absentMemberIds.includes(member.id),
             }),
           ),
@@ -180,16 +183,16 @@ export class OfficialReportsService {
     });
 
     const {
-      items: [agenda],
-    } = await this.agendaFinder.findReportableInOfficialReport({
-      ids: new Set([report.snapshot.meta.agenda.id]),
+      items: [ordreDuJour],
+    } = await this.ordreDuJourFinder.findReportableInOfficialReport({
+      ids: new Set([report.snapshot.meta.ordreDuJour.id]),
       ignoreOfficialReportId: command.id,
-      sessionId: report.snapshot.meta.agenda.session.id,
+      sessionId: report.snapshot.meta.ordreDuJour.session.id,
     });
-    if (!agenda) throw new NotFoundException();
+    if (!ordreDuJour) throw new NotFoundException();
 
-    const { items: agendaFiles } = await this.docsNominationFilesFinder.findByAgendaIds({
-      agendaIds: new Set([agenda.id]),
+    const { items: ordreDuJourFiles } = await this.docsNominationFilesFinder.findByOrdreDuJourIds({
+      ordreDuJourIds: new Set([ordreDuJour.id]),
       ignoreOfficialReportId: report.id,
     });
 
@@ -197,11 +200,11 @@ export class OfficialReportsService {
       authorId: command.authorId,
       officialReport: {
         hasRenunciation: command.hasRenunciation,
-        agenda: {
-          date: DateOnly.fromJson(agenda.date),
-          formation: agenda.formation,
-          id: agenda.id,
-          session: { date: DateOnly.fromJson(agenda.session.date), id: agenda.session.id },
+        ordreDuJour: {
+          date: DateOnly.fromJson(ordreDuJour.date),
+          formation: ordreDuJour.formation,
+          id: ordreDuJour.id,
+          session: { date: DateOnly.fromJson(ordreDuJour.session.date), id: ordreDuJour.session.id },
         },
         justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
         sessionMeeting: OfficialReportSessionMeeting.from({
@@ -222,7 +225,7 @@ export class OfficialReportsService {
             }),
           ),
         ),
-        files: agendaFiles.flatMap((file) =>
+        files: ordreDuJourFiles.flatMap((file) =>
           file.outcome !== null
             ? [
                 {
@@ -260,12 +263,12 @@ export class OfficialReportsService {
 
   @Transactional()
   async deleteOfficialReport(command: { id: string }): Promise<void> {
-    // the deletion unlinks the agenda before the report goes: the agenda is locked first, as everywhere else
-    const agendas = await this.db.tx.agenda.findMany({
+    // the deletion unlinks the ordre du jour before the report goes: the ordre du jour is locked first, as everywhere else
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       where: { officialReportId: command.id },
-      select: { id: true } satisfies Prisma.AgendaSelect,
+      select: { id: true } satisfies Prisma.OrdreDuJourSelect,
     });
-    await this.db.tx.$queryRawTyped(lockAgendasRawQuery(agendas.map(({ id }) => id)));
+    await this.db.tx.$queryRawTyped(lockOrdresDuJourRawQuery(ordresDuJour.map(({ id }) => id)));
 
     await this.withOfficialReport({ actorId: null, id: command.id }, (report) => report.delete());
   }

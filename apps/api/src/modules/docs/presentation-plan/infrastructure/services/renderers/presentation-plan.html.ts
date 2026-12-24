@@ -91,8 +91,8 @@ function header(ctx: {
   `;
 }
 
-export type AgendaNominationFile = {
-  agendaId: string | null;
+export type OrdreDuJourNominationFile = {
+  ordreDuJourId: string | null;
   number: number;
   name: string;
   targetedGrade: string;
@@ -108,7 +108,7 @@ function displayOutcome(ctx: {
   return docNominationFileOutcomeLabel(ctx);
 }
 
-function nominationFileParagraph(file: AgendaNominationFile): SafeHtml {
+function nominationFileParagraph(file: OrdreDuJourNominationFile): SafeHtml {
   const position = `${requiresElision(file.targetedPosition) ? `d'` : 'de '}${file.targetedPosition}`;
   return html`
     <li>
@@ -120,7 +120,7 @@ function nominationFileParagraph(file: AgendaNominationFile): SafeHtml {
 
 function suspendedPagraphs(ctx: {
   previousCount: number;
-  nominationFiles: readonly AgendaNominationFile[];
+  nominationFiles: readonly OrdreDuJourNominationFile[];
 }): SafeHtml | null {
   const files = ctx.nominationFiles
     .filter(({ outcome }) => outcome === 'SUSPENDED')
@@ -147,7 +147,7 @@ function suspendedPagraphs(ctx: {
 
 function nonValidatedParagraph(ctx: {
   formation: FormationEnum;
-  nominationFiles: readonly AgendaNominationFile[];
+  nominationFiles: readonly OrdreDuJourNominationFile[];
 }): SafeHtml | null {
   const files = ctx.nominationFiles
     .filter(({ outcome }) => outcome === 'NON_VALIDATED')
@@ -189,7 +189,7 @@ function pluralCount<T>(items: Iterable<T>, predicate: (value: T) => boolean): 0
 function chairmanBlock(ctx: {
   formation: FormationEnum;
   chairman: { firstName: string; lastName: string };
-  nominationFiles: readonly AgendaNominationFile[];
+  nominationFiles: readonly OrdreDuJourNominationFile[];
 }): SafeHtml {
   const nonValidated = nonValidatedParagraph(ctx);
 
@@ -239,13 +239,13 @@ function presentationPlanSessionSection(ctx: {
   id: string;
   name: string;
   formation: FormationEnum;
-  agendas: readonly {
+  ordresDuJour: readonly {
     comments: readonly string[];
     chairman: { firstName: string; lastName: string };
-    nominationFiles: readonly AgendaNominationFile[];
+    nominationFiles: readonly OrdreDuJourNominationFile[];
   }[];
 }): SafeHtml {
-  const allComments = ctx.agendas.flatMap(({ comments }) =>
+  const allComments = ctx.ordresDuJour.flatMap(({ comments }) =>
     comments.flatMap((x) => {
       const trimmed = x.trim();
       return trimmed ? [trimmed] : [];
@@ -267,7 +267,7 @@ function presentationPlanSessionSection(ctx: {
   return html`
     <h3>${ctx.name}</h3>
     ${SafeHtml.join(
-      ctx.agendas.map(({ chairman, nominationFiles }) =>
+      ctx.ordresDuJour.map(({ chairman, nominationFiles }) =>
         chairmanBlock({ formation: ctx.formation, chairman, nominationFiles }),
       ),
       '\n',
@@ -290,10 +290,10 @@ function content(ctx: {
     name: string;
     typeDeSaisine: TypeDeSaisineEnum;
     formation: FormationEnum;
-    agendas: readonly {
+    ordresDuJour: readonly {
       comments: readonly string[];
       chairman: { firstName: string; lastName: string };
-      nominationFiles: readonly AgendaNominationFile[];
+      nominationFiles: readonly OrdreDuJourNominationFile[];
     }[];
   }[];
 }): SafeHtml {

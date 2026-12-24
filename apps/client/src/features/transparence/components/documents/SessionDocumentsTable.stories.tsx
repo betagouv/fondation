@@ -11,7 +11,7 @@ import { DocActionDetails } from './DocActionDetails';
 import { NewOfficialReportButton } from './NewOfficialReportButton';
 import {
   groupSessionDocuments,
-  type AgendaDocument,
+  type OrdreDuJourDocument,
   type OfficialReportDocument,
 } from './session-document-groups';
 import { SessionDocumentActions } from './SessionDocumentActions';
@@ -27,9 +27,9 @@ function fileName(type: 'ODJ' | 'PV', date: PlainDateOnly, initials = 'PP') {
   return `${type} - ${pad(date.day)}-${pad(date.month)}-${date.year} - ${initials}.pdf`;
 }
 
-function anAgenda(
-  props: Pick<AgendaDocument, 'id' | 'meetingDate'> & Partial<AgendaDocument>,
-): AgendaDocument {
+function anOrdreDuJour(
+  props: Pick<OrdreDuJourDocument, 'id' | 'meetingDate'> & Partial<OrdreDuJourDocument>,
+): OrdreDuJourDocument {
   const officialReportId = props.officialReportId ?? null;
 
   return {
@@ -41,11 +41,11 @@ function anAgenda(
     officialReportId,
     officialReportReadiness: officialReportId ? null : { status: 'READY' },
     outdated: false,
-    // an agenda never validated has nothing to present yet
+    // an ordre du jour never validated has nothing to present yet
     presentation: props.status === 'DRAFT' ? null : { status: 'TO_PRESENT' },
     presentationPlans: [],
     status: 'VALIDATED',
-    type: 'agenda',
+    type: 'ordreDuJour',
     validatedAt: '2026-08-21T14:30:00.000Z',
     validatedBy: LUCAS,
     ...props,
@@ -86,12 +86,12 @@ const PRESENTED = {
     planId: 'plan-24-09',
     status: 'PRESENTED',
   },
-} satisfies Partial<AgendaDocument>;
+} satisfies Partial<OrdreDuJourDocument>;
 
 const DOCS: SessionDocument[] = [
-  anAgenda({ id: 'agenda-30-09', meetingDate: { day: 30, month: 9, year: 2026 } }),
-  anAgenda({
-    id: 'agenda-29-09',
+  anOrdreDuJour({ id: 'ordreDuJour-30-09', meetingDate: { day: 30, month: 9, year: 2026 } }),
+  anOrdreDuJour({
+    id: 'ordreDuJour-29-09',
     meetingDate: { day: 29, month: 9, year: 2026 },
     officialReportReadiness: {
       filesWithoutOutcome: 2,
@@ -100,34 +100,34 @@ const DOCS: SessionDocument[] = [
       status: 'INCOMPLETE',
     },
   }),
-  anAgenda({
-    id: 'agenda-28-09',
+  anOrdreDuJour({
+    id: 'ordreDuJour-28-09',
     meetingDate: { day: 28, month: 9, year: 2026 },
     officialReportReadiness: { status: 'NEVER_PUBLISHED' },
   }),
-  anAgenda({
+  anOrdreDuJour({
     ...PRESENTED,
-    id: 'agenda-pp',
+    id: 'ordre-du-jour-pp',
     meetingDate: { day: 23, month: 9, year: 2026 },
     officialReportId: 'pv-23-09',
   }),
-  anAgenda({
-    id: 'agenda-rmbl',
+  anOrdreDuJour({
+    id: 'ordre-du-jour-rmbl',
     meetingDate: { day: 23, month: 9, year: 2026 },
     name: fileName('ODJ', { day: 23, month: 9, year: 2026 }, 'RMBL'),
   }),
   anOfficialReport({ id: 'pv-23-09', meetingDate: { day: 23, month: 9, year: 2026 } }),
-  anAgenda({
+  anOrdreDuJour({
     draftChangesBy: 'PERSON',
     draftUpdate: { at: '2026-09-22T17:40:00.000Z', by: CAMILLE, causes: [], origin: 'PERSON' },
-    id: 'agenda-16-09',
+    id: 'ordreDuJour-16-09',
     meetingDate: { day: 16, month: 9, year: 2026 },
     officialReportId: 'pv-16-09',
   }),
   anOfficialReport({ id: 'pv-16-09', meetingDate: { day: 16, month: 9, year: 2026 }, outdated: true }),
-  anAgenda({ ...DRAFT, id: 'agenda-09-09', meetingDate: { day: 9, month: 9, year: 2026 } }),
-  anAgenda({
-    id: 'agenda-02-09',
+  anOrdreDuJour({ ...DRAFT, id: 'ordreDuJour-09-09', meetingDate: { day: 9, month: 9, year: 2026 } }),
+  anOrdreDuJour({
+    id: 'ordreDuJour-02-09',
     meetingDate: { day: 2, month: 9, year: 2026 },
     officialReportId: 'pv-02-09',
     outdated: true,
@@ -142,28 +142,31 @@ const CHANGES_IN_PROGRESS = {
 
 function aMeeting(index: number): SessionDocument[] {
   const meetingDate = { day: 25 - index, month: 9, year: 2026 };
-  const agenda = { id: `agenda-${index}`, meetingDate };
+  const ordreDuJour = { id: `ordreDuJour-${index}`, meetingDate };
   const officialReport = { id: `pv-${index}`, meetingDate };
-  const reported = { ...agenda, officialReportId: officialReport.id };
+  const reported = { ...ordreDuJour, officialReportId: officialReport.id };
 
   switch (index % 8) {
     case 0:
-      return [anAgenda(agenda)];
+      return [anOrdreDuJour(ordreDuJour)];
     case 1:
-      return [anAgenda({ ...reported, ...PRESENTED }), anOfficialReport(officialReport)];
+      return [anOrdreDuJour({ ...reported, ...PRESENTED }), anOfficialReport(officialReport)];
     case 2:
       return [
-        anAgenda({ ...reported, ...CHANGES_IN_PROGRESS }),
+        anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
         anOfficialReport({ ...officialReport, outdated: true }),
       ];
     case 3:
-      return [anAgenda({ ...agenda, ...DRAFT })];
+      return [anOrdreDuJour({ ...ordreDuJour, ...DRAFT })];
     case 4:
-      return [anAgenda({ ...reported, outdated: true }), anOfficialReport({ ...officialReport, ...DRAFT })];
+      return [
+        anOrdreDuJour({ ...reported, outdated: true }),
+        anOfficialReport({ ...officialReport, ...DRAFT }),
+      ];
     case 5:
       return [
-        anAgenda({
-          ...agenda,
+        anOrdreDuJour({
+          ...ordreDuJour,
           officialReportReadiness: {
             filesWithoutOutcome: 3,
             filesWithoutReporter: 0,
@@ -174,21 +177,21 @@ function aMeeting(index: number): SessionDocument[] {
       ];
     case 6:
       return [
-        anAgenda(reported),
+        anOrdreDuJour(reported),
         anOfficialReport({
           ...officialReport,
           draftChangesBy: 'SYSTEM',
           draftUpdate: {
             at: '2026-09-23T08:00:00.000Z',
             by: null,
-            causes: ['AGENDA_TEXT', 'REPORTERS'],
+            causes: ['ORDRE_DU_JOUR_TEXT', 'REPORTERS'],
             origin: 'SYSTEM',
           },
         }),
       ];
     default:
       return [
-        anAgenda({ ...reported, ...CHANGES_IN_PROGRESS }),
+        anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
         anOfficialReport({ ...officialReport, ...CHANGES_IN_PROGRESS }),
       ];
   }
@@ -215,8 +218,10 @@ function SessionDocumentsTableStory(props: { documents: Documents; isArchived: b
               )
             }
             groups={groupSessionDocuments(DOCUMENTS[props.documents])}
-            newOfficialReport={(agenda) =>
-              props.isArchived ? null : <NewOfficialReportButton agenda={agenda} sessionId={SESSION_ID} />
+            newOfficialReport={(ordreDuJour) =>
+              props.isArchived ? null : (
+                <NewOfficialReportButton ordreDuJour={ordreDuJour} sessionId={SESSION_ID} />
+              )
             }
             renderName={(doc) => (
               <DocActionDetails disabled={false} doc={doc} sessionId={SESSION_ID} setIsActing={setIsActing} />

@@ -12,7 +12,7 @@ import { PageStory } from '@/shared/storybook/PageStory';
 import { seedStorySession, STORY_SESSION_ID } from '@/shared/storybook/story-session';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { DetailedOfficialReportDocumentDto, DetailedOfficialReportMetadataDto } from '@api/types';
-import { officialReportKeys } from '@queries/agenda.queries';
+import { officialReportKeys } from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportEditPage } from './OfficialReportEditPage';
 import { OfficialReportPreviewPage } from './OfficialReportPreviewPage';
@@ -36,7 +36,7 @@ function OfficialReportPreviewPageStory(props: {
     ...lifecycle,
     absentMembers: [],
     recordedMembers: [],
-    agendaId: 'agenda-1',
+    ordreDuJourId: 'ordreDuJour-1',
     chairmanId: null,
     // the API only tells what the validated version did not follow
     changedSinceValidation:

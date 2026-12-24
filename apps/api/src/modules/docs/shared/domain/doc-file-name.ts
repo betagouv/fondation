@@ -6,14 +6,14 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { TypeDeSaisineEnum, TypeDeSaisineEnumLabels } from '../../../shared/type-de-saisine.enum';
 
 export function docFileName(file: {
-  type: 'AGENDA' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
+  type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
   typeDeSaisine: TypeDeSaisineEnum;
   chairman: { firstName: string; lastName: string };
   sessionName: string | null;
   formation: 'SIEGE' | 'PARQUET' | FormationEnum | null;
   date: DateOnly;
 }): string {
-  const docType = file.type === 'AGENDA' ? 'ODJ' : file.type === 'OFFICIAL_REPORT' ? 'PV' : 'NDR';
+  const docType = file.type === 'ORDRE_DU_JOUR' ? 'ODJ' : file.type === 'OFFICIAL_REPORT' ? 'PV' : 'NDR';
 
   const date = format(file.date.toLocalStartOfDay(), 'dd-MM-yyyy');
   const formationLabel = file.formation ? (file.formation === 'SIEGE' ? 'Siège' : 'Parquet') : null;

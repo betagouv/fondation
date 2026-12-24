@@ -1,5 +1,5 @@
 -- @param $1:officialReportIds
--- a transaction locks its agendas first, then its official reports: the other order could deadlock
+-- a transaction locks its ordres du jour first, then its official reports: the other order could deadlock
 
 SELECT o.id
 FROM docs.official_report AS o

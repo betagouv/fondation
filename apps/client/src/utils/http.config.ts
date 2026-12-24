@@ -10,10 +10,10 @@ export function getBaseUrl() {
 }
 
 export const LONG_RUNNING_ROUTES = [
-  '/api/docs/v1/agendas/{agendaId}.pdf',
+  '/api/docs/v1/ordres-du-jour/{ordreDuJourId}.pdf',
   '/api/docs/v1/official-reports/{officialReportId}.pdf',
   '/api/docs/v1/presentation-plans/{planId}/url',
-  '/api/docs/v1/sessions/{sessionId}/agendas/{agendaId}',
+  '/api/docs/v1/sessions/{sessionId}/ordres-du-jour/{ordreDuJourId}',
   '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}',
   '/api/observations/v1/export.xlsx',
   '/api/sessions/v2/{sessionId}/files.xlsx',

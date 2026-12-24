@@ -1,16 +1,16 @@
 import { transparenceFileStatus } from './session-transparence-file-status';
 
-const AGENDA_DATE = new Date('2026-06-01T09:00:00.000Z');
+const ORDRE_DU_JOUR_DATE = new Date('2026-06-01T09:00:00.000Z');
 const OFFICIAL_REPORT_DATE = new Date('2026-06-08T09:00:00.000Z');
-const LATER_AGENDA_DATE = new Date('2026-07-01T09:00:00.000Z');
+const LATER_ORDRE_DU_JOUR_DATE = new Date('2026-07-01T09:00:00.000Z');
 const LATER_OFFICIAL_REPORT_DATE = new Date('2026-07-08T09:00:00.000Z');
 
 function makeDoc(props: {
-  agendaDate?: Date;
+  ordreDuJourDate?: Date;
   officialReport?: { isValidated: boolean; sessionMeetingDate?: Date };
 }) {
   return {
-    agenda: { sessionMeetingDate: props.agendaDate ?? AGENDA_DATE },
+    ordreDuJour: { sessionMeetingDate: props.ordreDuJourDate ?? ORDRE_DU_JOUR_DATE },
     officialReport: props.officialReport
       ? {
           isValidated: props.officialReport.isValidated,
@@ -25,9 +25,9 @@ describe('transparenceFileStatus', () => {
     expect(transparenceFileStatus({ docs: [] })).toEqual({ dates: [], value: 'TO_REPORT' });
   });
 
-  it('is planned once listed in an agenda, dated after that agenda', () => {
+  it('is planned once listed in an ordre du jour, dated after that ordre du jour', () => {
     expect(transparenceFileStatus({ docs: [makeDoc({})] })).toEqual({
-      dates: [AGENDA_DATE],
+      dates: [ORDRE_DU_JOUR_DATE],
       value: 'DSJ_PLANNED',
     });
   });
@@ -35,7 +35,7 @@ describe('transparenceFileStatus', () => {
   it('stays planned while the official report is generated but not validated', () => {
     const docs = [makeDoc({ officialReport: { isValidated: false } })];
 
-    expect(transparenceFileStatus({ docs })).toEqual({ dates: [AGENDA_DATE], value: 'DSJ_PLANNED' });
+    expect(transparenceFileStatus({ docs })).toEqual({ dates: [ORDRE_DU_JOUR_DATE], value: 'DSJ_PLANNED' });
   });
 
   it('is reported once the official report is validated, dated after that report', () => {
@@ -47,20 +47,23 @@ describe('transparenceFileStatus', () => {
     });
   });
 
-  it('is planned again when a later agenda lists a reported file', () => {
+  it('is planned again when a later ordre du jour lists a reported file', () => {
     const docs = [
       makeDoc({ officialReport: { isValidated: true } }),
-      makeDoc({ agendaDate: LATER_AGENDA_DATE }),
+      makeDoc({ ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE }),
     ];
 
-    expect(transparenceFileStatus({ docs })).toEqual({ dates: [LATER_AGENDA_DATE], value: 'DSJ_PLANNED' });
+    expect(transparenceFileStatus({ docs })).toEqual({
+      dates: [LATER_ORDRE_DU_JOUR_DATE],
+      value: 'DSJ_PLANNED',
+    });
   });
 
-  it('is reported again once the later agenda has its official report validated', () => {
+  it('is reported again once the later ordre du jour has its official report validated', () => {
     const docs = [
       makeDoc({ officialReport: { isValidated: true } }),
       makeDoc({
-        agendaDate: LATER_AGENDA_DATE,
+        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
         officialReport: { isValidated: true, sessionMeetingDate: LATER_OFFICIAL_REPORT_DATE },
       }),
     ];
@@ -71,11 +74,11 @@ describe('transparenceFileStatus', () => {
     });
   });
 
-  it('ignores an earlier agenda left without official report', () => {
+  it('ignores an earlier ordre du jour left without official report', () => {
     const docs = [
       makeDoc({}),
       makeDoc({
-        agendaDate: LATER_AGENDA_DATE,
+        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
         officialReport: { isValidated: true, sessionMeetingDate: LATER_OFFICIAL_REPORT_DATE },
       }),
     ];
@@ -86,9 +89,9 @@ describe('transparenceFileStatus', () => {
     });
   });
 
-  it('keeps one date per meeting when two agendas share it', () => {
+  it('keeps one date per meeting when two ordres du jour share it', () => {
     const docs = [makeDoc({}), makeDoc({})];
 
-    expect(transparenceFileStatus({ docs })).toEqual({ dates: [AGENDA_DATE], value: 'DSJ_PLANNED' });
+    expect(transparenceFileStatus({ docs })).toEqual({ dates: [ORDRE_DU_JOUR_DATE], value: 'DSJ_PLANNED' });
   });
 });

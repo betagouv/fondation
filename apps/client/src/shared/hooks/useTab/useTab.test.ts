@@ -51,8 +51,8 @@ describe('useTab.openDeferred', () => {
     expect(tabDocument.body.textContent).toBe('Préparation...');
     expect(tabDocument.documentElement.style.colorScheme).toBe('light dark');
 
-    deferred.settle('https://files/agenda.pdf');
-    expect(handle.location.replace).toHaveBeenCalledWith('https://files/agenda.pdf');
+    deferred.settle('https://files/ordre-du-jour.pdf');
+    expect(handle.location.replace).toHaveBeenCalledWith('https://files/ordre-du-jour.pdf');
   });
 
   it('opens a bare blank tab when no pending message is given', () => {

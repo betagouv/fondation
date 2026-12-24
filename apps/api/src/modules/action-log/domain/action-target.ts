@@ -1,5 +1,5 @@
-/** An agenda or an official report: its routes name the document, not its session */
-export type SessionDocumentTarget = { type: 'AGENDA' | 'OFFICIAL_REPORT'; documentId: string };
+/** An ordre du jour or an official report: its routes name the document, not its session */
+export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT'; documentId: string };
 
 /** A report: its routes name it, not its nomination file nor its session */
 export type ReportTarget = { type: 'REPORT'; reportId: string };
@@ -22,7 +22,7 @@ export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'REPORT' 
 
 export function isWithoutSession(target: RoutedTarget): target is ReportTarget | SessionDocumentTarget {
   return (
-    (target.type === 'AGENDA' || target.type === 'OFFICIAL_REPORT' || target.type === 'REPORT') &&
+    (target.type === 'ORDRE_DU_JOUR' || target.type === 'OFFICIAL_REPORT' || target.type === 'REPORT') &&
     !('sessionId' in target)
   );
 }
@@ -35,7 +35,7 @@ export function targetIdOf(target: ActionTarget): string {
       return target.reportId;
     case 'USER':
       return target.userId;
-    case 'AGENDA':
+    case 'ORDRE_DU_JOUR':
     case 'OFFICIAL_REPORT':
     case 'PRESENTATION_PLAN':
       return target.documentId;
@@ -89,7 +89,7 @@ export type FoundOwners = {
 };
 
 const GONE_DOCUMENTS = {
-  AGENDA: 'Ordre du jour supprimé',
+  ORDRE_DU_JOUR: 'Ordre du jour supprimé',
   OFFICIAL_REPORT: 'Procès-verbal supprimé',
   PRESENTATION_PLAN: 'Notice de restitution supprimée',
 } as const;
@@ -124,7 +124,7 @@ export function describeTarget(
     case 'USER':
       // accounts are deactivated, never deleted
       return { label: `Compte de ${account ?? 'personne inconnue'}`, page: account ? target : null };
-    case 'AGENDA':
+    case 'ORDRE_DU_JOUR':
     case 'OFFICIAL_REPORT': {
       const session = describeOwner({ sessionId: target.sessionId, type: 'SESSION' }, owner);
       return {

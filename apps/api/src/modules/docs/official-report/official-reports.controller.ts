@@ -25,7 +25,7 @@ import {
   DOC_NOMINATION_FILE_OUTCOMES,
   DocNominationFileOutcomeEnum,
 } from '../shared/domain/doc-nomination-file-outcome';
-import { FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
+import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
   CreatedOfficialReportDto,
@@ -36,7 +36,7 @@ import {
   EditOfficialReportFileNoteDto,
   EditOfficialReportSectionIntroBlockDto,
   EditOfficialReportSectionTitleDto,
-  ListAgendasForNewOfficialReportQueryDto,
+  ListOrdresDuJourForNewOfficialReportQueryDto,
   UpdateOfficialReportDto,
 } from './infrastructure/official-reports.dto';
 import { OfficialReportsFilter } from './infrastructure/official-reports.filter';
@@ -86,22 +86,22 @@ export class OfficialReportsController {
       justiceDepartmentContactId: body.justiceDepartmentContactId,
       chairmanId: body.chairmanId,
       secretaryId: body.secretaryId,
-      agendaId: body.agendaId,
+      ordreDuJourId: body.ordreDuJourId,
       absentMemberIds: body.absentMemberIds,
     });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Get('/sessions/:sessionId/new-official-reports/agendas')
+  @Get('/sessions/:sessionId/new-official-reports/ordres-du-jour')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: FoundAgendasDto,
+    type: FoundOrdresDuJourDto,
   })
-  listAgendasForNewOfficialReport(
+  listOrdresDuJourForNewOfficialReport(
     @Param('sessionId') sessionId: string,
-    @Query() query: ListAgendasForNewOfficialReportQueryDto,
-  ): Promise<FoundAgendasDto> {
-    return this.officialReports.listAgendasForNewOfficialReport({
+    @Query() query: ListOrdresDuJourForNewOfficialReportQueryDto,
+  ): Promise<FoundOrdresDuJourDto> {
+    return this.officialReports.listOrdresDuJourForNewOfficialReport({
       sessionId,
       ignoreOfficialReportId: query.ignoreOfficialReportId,
     });

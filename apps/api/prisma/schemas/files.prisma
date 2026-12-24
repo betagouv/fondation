@@ -9,7 +9,7 @@ model File {
   /// @deprecated
   storageProvider PrismaStorageProviderEnum @default(SCALEWAY) @map("storage_provider") @ignore
 
-  agendaPdf                           AgendaVersion[]                      @relation("agenda_pdf_file")
+  ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")
   attachedToApplications              ApplicationAttachment[]
   attachedToCallsForApplications      CallForApplicationsAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]

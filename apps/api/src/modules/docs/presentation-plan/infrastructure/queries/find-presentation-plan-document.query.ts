@@ -9,7 +9,7 @@ import { Db } from '../../../../framework/database';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { agendaContentOf } from '../../../shared/infrastructure/agenda-content';
+import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import {
   PresentationPlanRenderContext,
   PresentationPlanRenderer,
@@ -46,7 +46,7 @@ export class FindPresentationPlanDocumentQuery {
 
         nominationFiles: {
           select: {
-            agendaId: true,
+            ordreDuJourId: true,
             number: true,
             name: true,
             targetedGrade: true,
@@ -58,11 +58,11 @@ export class FindPresentationPlanDocumentQuery {
           },
         },
 
-        agendas: {
+        ordresDuJour: {
           select: {
-            agendaId: true,
+            ordreDuJourId: true,
             comment: true,
-            agenda: {
+            ordreDuJour: {
               select: {
                 formation: true,
                 sessionId: true,
@@ -90,34 +90,34 @@ export class FindPresentationPlanDocumentQuery {
     if (!plan) throw new NotFoundException();
 
     const sessions: PresentationPlanRenderContext['sessions'] = Map.groupBy(
-      plan.agendas,
-      ({ agenda }) => agenda.sessionId,
+      plan.ordresDuJour,
+      ({ ordreDuJour }) => ordreDuJour.sessionId,
     )
       .values()
-      .map((sessionAgendas) => {
-        const { agenda } = assertIsDefined(
-          sessionAgendas.find(({ agenda }) => isDefined(agenda)),
-          `unknown agenda`,
+      .map((sessionOrdresDuJour) => {
+        const { ordreDuJour } = assertIsDefined(
+          sessionOrdresDuJour.find(({ ordreDuJour }) => isDefined(ordreDuJour)),
+          `unknown ordre du jour`,
         );
-        const { sessionId, sessionName, formation } = agenda;
+        const { sessionId, sessionName, formation } = ordreDuJour;
 
-        const agendas = Map.groupBy(sessionAgendas, ({ agenda }) => {
-          const { chairmanFirstName, chairmanId, chairmanLastName } = chairmanOf(agenda);
+        const ordresDuJour = Map.groupBy(sessionOrdresDuJour, ({ ordreDuJour }) => {
+          const { chairmanFirstName, chairmanId, chairmanLastName } = chairmanOf(ordreDuJour);
           return chairmanId || `${chairmanFirstName}|${chairmanLastName}`;
         })
           .values()
           .map((group) => {
-            const agendaIds = new Set(group.map((a) => a.agendaId));
+            const ordreDuJourIds = new Set(group.map((a) => a.ordreDuJourId));
             const nominationFiles = plan.nominationFiles.filter(
               (f): f is typeof f & { targetedPosition: string; outcome: DocNominationFileOutcomeEnum } =>
-                agendaIds.has(f.agendaId) && isDefined(f.targetedPosition) && isDefined(f.outcome),
+                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPosition) && isDefined(f.outcome),
             );
 
-            const { agenda: firstAgenda } = assertIsDefined(
-              group.find(({ agenda }) => isDefined(agenda)),
-              `unknown agenda`,
+            const { ordreDuJour: firstOrdreDuJour } = assertIsDefined(
+              group.find(({ ordreDuJour }) => isDefined(ordreDuJour)),
+              `unknown ordre du jour`,
             );
-            const { chairmanFirstName, chairmanLastName } = chairmanOf(firstAgenda);
+            const { chairmanFirstName, chairmanLastName } = chairmanOf(firstOrdreDuJour);
 
             return {
               nominationFiles,
@@ -128,7 +128,7 @@ export class FindPresentationPlanDocumentQuery {
           .toArray();
 
         return {
-          agendas,
+          ordresDuJour,
           id: sessionId,
           name: sessionName,
           // TODO: change when other are available
@@ -158,7 +158,7 @@ export class FindPresentationPlanDocumentQuery {
   }
 }
 
-function chairmanOf(agenda: {
+function chairmanOf(ordreDuJour: {
   versions: {
     chairmanFirstName: string;
     chairmanId: string | null;
@@ -166,5 +166,5 @@ function chairmanOf(agenda: {
     status: 'DRAFT' | 'VALIDATED';
   }[];
 }) {
-  return assertIsDefined(agendaContentOf(agenda.versions), 'unknown agenda version');
+  return assertIsDefined(ordreDuJourContentOf(ordreDuJour.versions), 'unknown ordre du jour version');
 }

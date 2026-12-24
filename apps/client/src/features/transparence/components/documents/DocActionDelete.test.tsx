@@ -9,7 +9,7 @@ import { DocActionDelete } from './DocActionDelete';
 import type { OfficialReportDocument } from './session-document-groups';
 import { SessionDocumentsTableContext, type SessionDocument } from './SessionDocumentsTable';
 
-const deleteAgenda = vi.fn();
+const deleteOrdreDuJour = vi.fn();
 const deleteOfficialReport = vi.fn();
 const waitForConfirmation = vi.fn();
 
@@ -17,20 +17,20 @@ vi.mock('@/shared/context/confirm-modal', () => ({
   useConfirmModal: () => ({ waitForConfirmation }),
 }));
 
-vi.mock('@queries/agenda.queries', () => ({
-  useDeleteAgenda: () => ({ mutate: deleteAgenda, isPending: false }),
+vi.mock('@queries/ordre-du-jour.queries', () => ({
+  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
   useDeleteOfficialReportMutation: () => ({
     mutate: deleteOfficialReport,
     isPending: false,
   }),
 }));
 
-const AGENDA: SessionDocument = {
+const ORDRE_DU_JOUR: SessionDocument = {
   createdAt: '2028-03-10T09:00:00.000Z',
   createdBy: null,
   draftChangesBy: null,
   draftUpdate: null,
-  id: 'agenda-1',
+  id: 'ordreDuJour-1',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'Ordre du jour du 12 mars 2028',
   officialReportId: null,
@@ -39,7 +39,7 @@ const AGENDA: SessionDocument = {
   presentation: { status: 'TO_PRESENT' },
   presentationPlans: [],
   status: 'VALIDATED',
-  type: 'agenda',
+  type: 'ordreDuJour',
   validatedAt: '2028-03-10T11:00:00.000Z',
   validatedBy: null,
 };
@@ -59,7 +59,7 @@ const OFFICIAL_REPORT: OfficialReportDocument = {
   validatedBy: null,
 };
 
-type PresentationPlan = Extract<SessionDocument, { type: 'agenda' }>['presentationPlans'][number];
+type PresentationPlan = Extract<SessionDocument, { type: 'ordreDuJour' }>['presentationPlans'][number];
 
 function aPresentationPlan(
   props: Pick<PresentationPlan, 'status'> & Partial<PresentationPlan>,
@@ -69,7 +69,7 @@ function aPresentationPlan(
     date: { day: 30, month: 9, year: 2026 },
     id: 'plan-1',
     isPresented: false,
-    otherAgendasCount: 0,
+    otherOrdresDuJourCount: 0,
     time: { hours: 8, minutes: 46, seconds: 0 },
     ...props,
   };
@@ -94,17 +94,17 @@ async function clickDelete(doc: SessionDocument, officialReport?: OfficialReport
 
 describe('DocActionDelete', () => {
   beforeEach(() => {
-    deleteAgenda.mockReset();
+    deleteOrdreDuJour.mockReset();
     deleteOfficialReport.mockReset();
     waitForConfirmation.mockReset().mockResolvedValue({ isConfirmed: true });
   });
 
   it('should ask to confirm before deleting', async () => {
-    await clickDelete(AGENDA);
+    await clickDelete(ORDRE_DU_JOUR);
 
     expect(waitForConfirmation).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: `Confirmer la suppression de "${AGENDA.name}"`,
+        title: `Confirmer la suppression de "${ORDRE_DU_JOUR.name}"`,
       }),
     );
   });
@@ -112,16 +112,16 @@ describe('DocActionDelete', () => {
   it('should keep the document when the deletion is not confirmed', async () => {
     waitForConfirmation.mockResolvedValue({ isConfirmed: false });
 
-    await clickDelete(AGENDA);
+    await clickDelete(ORDRE_DU_JOUR);
 
-    expect(deleteAgenda).not.toHaveBeenCalled();
+    expect(deleteOrdreDuJour).not.toHaveBeenCalled();
     expect(deleteOfficialReport).not.toHaveBeenCalled();
   });
 
-  it('should delete an agenda', async () => {
-    await clickDelete(AGENDA);
+  it('should delete an ordre du jour', async () => {
+    await clickDelete(ORDRE_DU_JOUR);
 
-    expect(deleteAgenda).toHaveBeenCalledWith({ agendaId: AGENDA.id }, expect.anything());
+    expect(deleteOrdreDuJour).toHaveBeenCalledWith({ ordreDuJourId: ORDRE_DU_JOUR.id }, expect.anything());
     expect(deleteOfficialReport).not.toHaveBeenCalled();
   });
 
@@ -132,7 +132,7 @@ describe('DocActionDelete', () => {
       { officialReportId: OFFICIAL_REPORT.id },
       expect.anything(),
     );
-    expect(deleteAgenda).not.toHaveBeenCalled();
+    expect(deleteOrdreDuJour).not.toHaveBeenCalled();
   });
 
   async function confirmationContent() {
@@ -147,7 +147,7 @@ describe('DocActionDelete', () => {
   it('should say the linked official report is validated', async () => {
     const officialReport = { ...OFFICIAL_REPORT, status: 'VALIDATED' as const };
     await clickDelete(
-      { ...AGENDA, officialReportId: officialReport.id, officialReportReadiness: null },
+      { ...ORDRE_DU_JOUR, officialReportId: officialReport.id, officialReportReadiness: null },
       officialReport,
     );
     await confirmationContent();
@@ -155,9 +155,9 @@ describe('DocActionDelete', () => {
     expect(screen.getByText('Le PV lié est validé et sera supprimé.')).toBeInTheDocument();
   });
 
-  it('should name the notice that goes away with the agenda', async () => {
+  it('should name the notice that goes away with the ordre du jour', async () => {
     await clickDelete({
-      ...AGENDA,
+      ...ORDRE_DU_JOUR,
       presentationPlans: [aPresentationPlan({ isPresented: true, status: 'VALIDATED' })],
     });
     await confirmationContent();
@@ -167,10 +167,10 @@ describe('DocActionDelete', () => {
     ).toBeInTheDocument();
   });
 
-  it('should say the other agendas of the notice can go in another one', async () => {
+  it('should say the other ordres du jour of the notice can go in another one', async () => {
     await clickDelete({
-      ...AGENDA,
-      presentationPlans: [aPresentationPlan({ otherAgendasCount: 2, status: 'DRAFT' })],
+      ...ORDRE_DU_JOUR,
+      presentationPlans: [aPresentationPlan({ otherOrdresDuJourCount: 2, status: 'DRAFT' })],
     });
     await confirmationContent();
 
@@ -180,8 +180,12 @@ describe('DocActionDelete', () => {
       ),
     ).toBeInTheDocument();
   });
-  it('should warn that the linked official report goes with the agenda', async () => {
-    await clickDelete({ ...AGENDA, officialReportId: 'official-report-1', officialReportReadiness: null });
+  it('should warn that the linked official report goes with the ordre du jour', async () => {
+    await clickDelete({
+      ...ORDRE_DU_JOUR,
+      officialReportId: 'official-report-1',
+      officialReportReadiness: null,
+    });
 
     const { content } = waitForConfirmation.mock.calls[0][0];
     render(

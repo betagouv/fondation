@@ -13,7 +13,7 @@ type Trace = { at: string; by: Writer };
 type Presentation = { by: Writer; date: PlainDateOnly; endTime: PlainTimeOnly | null };
 
 export function DocumentValidatedBanner(props: {
-  kind: 'agenda' | 'callForApplications' | 'notice' | 'officialReport';
+  kind: 'ordreDuJour' | 'callForApplications' | 'notice' | 'officialReport';
   presentation?: Presentation | null;
   validation: Trace | null;
 }) {

@@ -43,9 +43,9 @@ export class ListPresentedPlansQuery {
         presenter: { select: { id: true, firstName: true, lastName: true } },
         chairmanLastName: true,
         chairmanFirstName: true,
-        agendas: {
+        ordresDuJour: {
           take: 1,
-          select: { agenda: { select: { formation: true } } },
+          select: { ordreDuJour: { select: { formation: true } } },
         },
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
@@ -65,7 +65,9 @@ export class ListPresentedPlansQuery {
         updatedAt: item.updatedAt?.toISOString() ?? null,
         updatedBy: writerOf(item.editor),
         presentedBy: writerOf(item.presenter),
-        formation: prismaFormationEnumToFormationEnum(assertIsDefined(item.agendas[0]).agenda.formation),
+        formation: prismaFormationEnumToFormationEnum(
+          assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
+        ),
         chairman: { firstName: item.chairmanFirstName, lastName: item.chairmanLastName },
       })),
     });

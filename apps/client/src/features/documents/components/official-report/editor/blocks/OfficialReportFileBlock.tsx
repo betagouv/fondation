@@ -39,14 +39,14 @@ export const OfficialReportFileBlock = {
       {
         type: this.name,
         attrs: {
-          agendaEditedAt: block.agendaEditedAt,
-          agendaEditedBy: block.agendaEditedBy,
-          agendaHtml: block.agendaHtml,
-          agendaId: block.agendaId,
+          ordreDuJourEditedAt: block.ordreDuJourEditedAt,
+          ordreDuJourEditedBy: block.ordreDuJourEditedBy,
+          ordreDuJourHtml: block.ordreDuJourHtml,
+          ordreDuJourId: block.ordreDuJourId,
           edited: block.edited,
           editedAt: block.editedAt,
           editedBy: block.editedBy,
-          fromAgenda: block.fromAgenda,
+          fromOrdreDuJour: block.fromOrdreDuJour,
           generatedHtml: block.generatedHtml,
           isPending: false,
           name: block.name,
@@ -63,13 +63,13 @@ export const OfficialReportFileBlock = {
 
 function FileBlockView(props: ReactNodeViewProps) {
   const {
-    agendaEditedAt,
-    agendaEditedBy,
-    agendaId,
+    ordreDuJourEditedAt,
+    ordreDuJourEditedBy,
+    ordreDuJourId,
     edited,
     editedAt,
     editedBy,
-    fromAgenda,
+    fromOrdreDuJour,
     name,
     nominationFileId,
     note,
@@ -89,11 +89,11 @@ function FileBlockView(props: ReactNodeViewProps) {
       <div className={clsx('doc-block__read-only', { 'doc-block--edited': edited })} contentEditable={false}>
         {edited && (
           <DocBlockEditedBadge
-            agendaEditedAt={agendaEditedAt}
-            agendaEditedBy={agendaEditedBy}
+            ordreDuJourEditedAt={ordreDuJourEditedAt}
+            ordreDuJourEditedBy={ordreDuJourEditedBy}
             editedAt={editedAt}
             editedBy={editedBy}
-            fromAgenda={fromAgenda}
+            fromOrdreDuJour={fromOrdreDuJour}
             place="officialReport"
           />
         )}
@@ -102,14 +102,14 @@ function FileBlockView(props: ReactNodeViewProps) {
       </div>
 
       {/* the correction belongs to the proposition, not to the note under it */}
-      {agendaId && sessionId && (
+      {ordreDuJourId && sessionId && (
         <div className="flex justify-end" contentEditable={false}>
           <Button
             iconId="fr-icon-edit-line"
             iconPosition="right"
             linkProps={{
               state: { officialReportPath: pathname },
-              to: generatePath(ROUTE_PATHS.SG.GDS.AGENDA_EDIT, { agendaId, sessionId }),
+              to: generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_EDIT, { ordreDuJourId, sessionId }),
             }}
             priority="tertiary no outline"
             size="small"
@@ -152,14 +152,14 @@ export const OfficialReportFileBlockNode = Node.create({
   selectable: false,
   draggable: false,
   addAttributes: () => ({
-    agendaEditedAt: { default: null, rendered: false },
-    agendaEditedBy: { default: null, rendered: false },
-    agendaHtml: { default: null, rendered: false },
-    agendaId: { default: null, rendered: false },
+    ordreDuJourEditedAt: { default: null, rendered: false },
+    ordreDuJourEditedBy: { default: null, rendered: false },
+    ordreDuJourHtml: { default: null, rendered: false },
+    ordreDuJourId: { default: null, rendered: false },
     edited: { default: false, rendered: false },
     editedAt: { default: null, rendered: false },
     editedBy: { default: null, rendered: false },
-    fromAgenda: { default: false, rendered: false },
+    fromOrdreDuJour: { default: false, rendered: false },
     generatedHtml: { default: null, rendered: false },
     isPending: { default: false, rendered: false },
     name: { default: '', rendered: false },

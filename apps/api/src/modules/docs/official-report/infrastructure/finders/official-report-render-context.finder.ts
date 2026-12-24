@@ -14,8 +14,8 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.mapper';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { agendaContentOf } from '../../../shared/infrastructure/agenda-content';
 import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
+import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import { OfficialReportChairman } from '../../domain/official-report-chairman';
 import { OfficialReportMember } from '../../domain/official-report-member';
 import { OfficialReportMembersList } from '../../domain/official-report-member-list';
@@ -82,7 +82,7 @@ export class OfficialReportRenderContextFinder {
             grade: true,
             htmlEdited: true,
             htmlEditedAt: true,
-            htmlFromAgenda: true,
+            htmlFromOrdreDuJour: true,
             htmlOutdated: true,
             id: true,
             name: true,
@@ -103,7 +103,7 @@ export class OfficialReportRenderContextFinder {
         },
         officialReport: {
           select: {
-            agenda: {
+            ordreDuJour: {
               select: {
                 formation: true,
                 id: true,
@@ -142,31 +142,31 @@ export class OfficialReportRenderContextFinder {
 
     if (!report) throw new NotFoundException();
 
-    const agendaFiles = await this.db.tx.agendaNominationFile.findMany({
+    const ordreDuJourFiles = await this.db.tx.ordreDuJourNominationFile.findMany({
       distinct: ['nominationFileId'],
       select: {
         nominationFileId: true,
-        version: { select: { agendaId: true } },
-      } satisfies Prisma.AgendaNominationFileSelect,
+        version: { select: { ordreDuJourId: true } },
+      } satisfies Prisma.OrdreDuJourNominationFileSelect,
       where: {
         nominationFileId: { not: null },
-        version: { agenda: { officialReportId: query.officialReportId } },
+        version: { ordreDuJour: { officialReportId: query.officialReportId } },
       },
     });
-    const fileAgendas = new Map(
-      agendaFiles.flatMap(({ nominationFileId, version }) =>
-        nominationFileId ? [[nominationFileId, version.agendaId] as const] : [],
+    const fileOrdresDuJour = new Map(
+      ordreDuJourFiles.flatMap(({ nominationFileId, version }) =>
+        nominationFileId ? [[nominationFileId, version.ordreDuJourId] as const] : [],
       ),
     );
 
-    const { agenda } = report.officialReport;
-    // the report speaks of the agenda as it was validated, and of its draft only while the agenda
+    const { ordreDuJour } = report.officialReport;
+    // the report speaks of the ordre du jour as it was validated, and of its draft only while the ordre du jour
     // has never been validated, which is the one case where nothing else exists to speak of
-    const agendaContent = agendaContentOf(agenda?.versions ?? []);
-    if (!agenda || !agendaContent) throw new NotFoundException();
+    const ordreDuJourContent = ordreDuJourContentOf(ordreDuJour?.versions ?? []);
+    if (!ordreDuJour || !ordreDuJourContent) throw new NotFoundException();
 
-    const agendaProposals = new Map(
-      agendaContent.nominationFiles.flatMap((file) =>
+    const ordreDuJourProposals = new Map(
+      ordreDuJourContent.nominationFiles.flatMap((file) =>
         file.nominationFileId && file.htmlEdited
           ? [
               [
@@ -178,15 +178,15 @@ export class OfficialReportRenderContextFinder {
       ),
     );
 
-    const formation = prismaFormationEnumToFormationEnum(agenda.formation);
+    const formation = prismaFormationEnumToFormationEnum(ordreDuJour.formation);
 
     // a validated report never changes: it reads as the validation recorded it
     const isValidated = report.status === 'VALIDATED';
     // a draft, or a version whose render recorded nothing, reads today's values
     const printed = recordedPrint(report) ?? {
-      agendaDate: DateOnly.fromUtcDate(agendaContent.date),
-      propositionCount: agendaContent._count.nominationFiles,
-      sessionDate: (await this.sessions.internalGetSession({ sessionId: agenda.sessionId })).date,
+      ordreDuJourDate: DateOnly.fromUtcDate(ordreDuJourContent.date),
+      propositionCount: ordreDuJourContent._count.nominationFiles,
+      sessionDate: (await this.sessions.internalGetSession({ sessionId: ordreDuJour.sessionId })).date,
     };
     const { chairman, secretary } = isValidated
       ? recordedSignatories(report)
@@ -245,7 +245,7 @@ export class OfficialReportRenderContextFinder {
       },
     );
 
-    // a block the report never rewrote still goes stale when the agenda writes its own sentence,
+    // a block the report never rewrote still goes stale when the ordre du jour writes its own sentence,
     // so the flag travels even with no text of its own
     const userDefinedFiles = Object.fromEntries(
       report.nominationFiles
@@ -257,7 +257,7 @@ export class OfficialReportRenderContextFinder {
               {
                 editedAt: f.htmlEditedAt,
                 editedBy: writerOf(f.editor),
-                fromAgenda: f.htmlFromAgenda,
+                fromOrdreDuJour: f.htmlFromOrdreDuJour,
                 html: f.htmlEdited,
                 isOutdated: f.htmlOutdated,
               },
@@ -272,15 +272,15 @@ export class OfficialReportRenderContextFinder {
     });
 
     return {
-      agenda: {
-        date: printed.agendaDate,
+      ordreDuJour: {
+        date: printed.ordreDuJourDate,
         formation,
-        id: agenda.id,
+        id: ordreDuJour.id,
         propositionCount: printed.propositionCount,
       },
-      agendaProposals,
+      ordreDuJourProposals,
       chairman,
-      fileAgendas,
+      fileOrdresDuJour,
       files: report.nominationFiles.map((f) => ({
         currentGrade: f.grade,
         currentPosition: f.position,
@@ -300,7 +300,7 @@ export class OfficialReportRenderContextFinder {
       justiceDepartmentContact: report.justiceDepartmentContactName,
       members: membersList,
       secretary,
-      session: { date: printed.sessionDate, id: agenda.sessionId },
+      session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,
       userDefinedBlocks: {
         conclusion: userDefinedConclusion,
