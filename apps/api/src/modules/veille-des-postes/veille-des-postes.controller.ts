@@ -225,7 +225,7 @@ export class VeilleDesPostesController {
 
   /** @warning this is a mutation: it signs a URL */
   @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedPositionVacancyAttachmentDto })
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
