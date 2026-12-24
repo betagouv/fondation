@@ -7,7 +7,6 @@ import {
   HttpStatus,
   Param,
   ParseEnumPipe,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Put,
@@ -26,6 +25,7 @@ import {
 } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { FILE_EXTENSIONS, type Multipart, RenameAttachmentDto, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
+import { ParseInt32Pipe } from '../framework/pipes';
 import {
   COURT_OF_CASSATION_POSITIONS,
   type CourtOfCassationPosition,
@@ -137,7 +137,7 @@ export class VeilleDesPostesController {
   async declarePositionVacancy(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
     @Body() { files, form }: Multipart<typeof DeclarePositionVacancyDto>,
   ): Promise<void> {
     await this.veilleDesPostes.declarePositionVacancy({
@@ -222,7 +222,7 @@ export class VeilleDesPostesController {
   findPositionVacancy(
     @AuthedUser() reader: VeilleReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
   ): Promise<FoundPositionVacancyDto> {
     return this.veilleDesPostes.findPositionVacancy({ magistratId, positionId, reader });
   }
@@ -234,7 +234,7 @@ export class VeilleDesPostesController {
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
   ): Promise<OpenedPositionVacancyAttachmentDto> {
     return this.veilleDesPostes.openPositionVacancyAttachment({ fileId, magistratId, positionId });
   }
@@ -245,7 +245,7 @@ export class VeilleDesPostesController {
   async removePositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
   ): Promise<void> {
     await this.veilleDesPostes.removePositionVacancyAttachment({ fileId, magistratId, positionId });
   }
@@ -257,7 +257,7 @@ export class VeilleDesPostesController {
   async renamePositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
     await this.veilleDesPostes.renamePositionVacancyAttachment({ fileId, magistratId, name, positionId });
@@ -268,7 +268,7 @@ export class VeilleDesPostesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async withdrawPositionVacancy(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Param('positionId', ParseIntPipe) positionId: number,
+    @Param('positionId', ParseInt32Pipe) positionId: number,
   ): Promise<void> {
     await this.veilleDesPostes.withdrawPositionVacancy({ magistratId, positionId });
   }
