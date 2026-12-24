@@ -81,7 +81,9 @@ function PositionVacancyAttachment({
       },
       title: formatMessage({ defaultMessage: 'Supprimer le fichier ?' }),
     });
-    if (isConfirmed) remove.mutate(path);
+    if (!isConfirmed) return;
+
+    remove.mutate(path, { onError: (error) => notifyFailure('delete', attachment.name, error) });
   };
 
   return (

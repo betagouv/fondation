@@ -357,6 +357,18 @@ describe('PositionVacancySidePanel', () => {
     expect(await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" })).toBeInTheDocument();
   });
 
+  it('tells that an attachment could not be deleted', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    vi.spyOn($api.veilleDesPostes, 'removePositionVacancyAttachment').mockRejectedValue(failureWith(500));
+    await user.click(await screen.findByRole('button', { name: 'Supprimer arrete.pdf' }));
+    const confirmation = await screen.findByRole('dialog', { name: 'Supprimer le fichier ?' });
+    await user.click(within(confirmation).getByRole('button', { name: 'Supprimer' }));
+
+    expect(await screen.findByText('La suppression de "arrete.pdf" a échoué')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Supprimer arrete.pdf' })).toBeEnabled();
+  });
+
   it('blocks leaving a position still held while a save failed', async () => {
     const user = userEvent.setup();
     renderPanel();
