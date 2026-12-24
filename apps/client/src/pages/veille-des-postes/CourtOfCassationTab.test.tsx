@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
@@ -74,13 +74,13 @@ describe('CourtOfCassationTab', () => {
     vi.unstubAllEnvs();
   });
 
-  function holders() {
+  function holders(items: ListedCourtOfCassationHoldersDto['items'] = []) {
     vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
       data: {
         alerts: [],
         currentPageIndex: 1,
         deadlines: [],
-        items: [],
+        items,
         positions: [
           {
             count: 1,
@@ -174,6 +174,33 @@ describe('CourtOfCassationTab', () => {
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
+  });
+
+  it('highlights only the magistrat opened among those who share their position', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockReturnValue(new Promise(() => {}) as never);
+    vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockReturnValue(new Promise(() => {}) as never);
+    holders(
+      ['CARON Hélène', 'PETIT Paul'].map((name) => ({
+        alerts: [],
+        installationDate: null,
+        magistrat: { commentPreview: null, id: name, name, positionId: 7, title: 'Conseiller' },
+        service: { id: 'ORDINARY', label: 'Service ordinaire' },
+        status: { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé', reason: null },
+      })),
+    );
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Modifier le statut/ }))[1]!);
+
+    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
+    expect(
+      ['CARON Hélène', 'PETIT Paul'].map((name) =>
+        screen
+          .getByRole('link', { name })
+          .closest('[role="row"], tr')!
+          .classList.contains('bg-(--background-alt-blue-france)'),
+      ),
+    ).toEqual([false, true]);
   });
 
   it('keeps the tab merged into the header of the table while the calls for applications are not in production', async () => {
