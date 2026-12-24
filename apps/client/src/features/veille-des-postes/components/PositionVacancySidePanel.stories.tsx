@@ -66,7 +66,7 @@ const VACANT: EditedPosition = {
 };
 
 const POSITIONS = { DECLARED, FORMER_HOLDER, HELD: EDITED, VACANT };
-const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
+const ANSWERS = ['FOUND', 'NOT_FOUND_ONCE_RESET', 'NOT_FOUND', 'FAILED'] as const;
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
 const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/postes/:positionId/vacance';
@@ -129,13 +129,20 @@ const meta = {
       http.get(COURT_COMMENT_PATH, () => answerOf(args.answer)),
       ...positionVacancyHandlers(ROWS),
     );
+    if (args.answer === 'NOT_FOUND_ONCE_RESET')
+      msw.use(
+        http.delete(VACANCY_PATH, () => {
+          msw.use(http.get(VACANCY_PATH, () => answerOf('NOT_FOUND')));
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
   },
   component: PositionVacancySidePanelStory,
   parameters: {
     docs: {
       description: {
         component:
-          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Un ancien titulaire garde la vacance déclarée avant son départ avec la mention "N\'occupe plus le poste" : la réinitialiser montre la juridiction vacante. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Lire le commentaire". Il y lit le motif et la date d\'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.',
+          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Un ancien titulaire garde la vacance déclarée avant son départ avec la mention "N\'occupe plus le poste" : avec la réponse "NOT_FOUND_ONCE_RESET", la réinitialiser montre la juridiction vacante. Une autre réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Lire le commentaire". Il y lit le motif et la date d\'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.',
       },
     },
     layout: 'fullscreen',

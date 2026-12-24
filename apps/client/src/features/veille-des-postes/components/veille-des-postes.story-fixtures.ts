@@ -307,13 +307,11 @@ export function positionVacancyHandlers(
       return [[vacancyKeyOf({ magistratId, positionId }), vacancy] as const];
     }),
   );
-  const found = (key: string): FoundPositionVacancyDto | null => {
+  const found = (key: string): FoundPositionVacancyDto => {
     const row = rows.find(
       ({ magistrat }) =>
         magistrat && vacancyKeyOf({ magistratId: magistrat.id, positionId: magistrat.positionId }) === key,
     );
-    const vacancy = vacancies.get(key) ?? null;
-    if (!vacancy && row?.status === STORY_FORMER_HOLDER.status) return null;
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
@@ -323,7 +321,7 @@ export function positionVacancyHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy: options.asSecretariat ? vacancy : null,
+      vacancy: options.asSecretariat ? (vacancies.get(key) ?? null) : null,
     };
   };
 
@@ -352,10 +350,7 @@ export function positionVacancyHandlers(
         return new HttpResponse(null, { status: 204 });
       }),
     ]),
-    http.get(VACANCY_PATH, ({ params }) => {
-      const vacancy = found(vacancyKeyOf(params));
-      return vacancy ? HttpResponse.json(vacancy) : new HttpResponse(null, { status: 404 });
-    }),
+    http.get(VACANCY_PATH, ({ params }) => HttpResponse.json(found(vacancyKeyOf(params)))),
     http.put(VACANCY_PATH, async ({ params, request }) => {
       const body = await request.formData();
       const form = JSON.parse(await (body.get('form') as Blob).text()) as {
