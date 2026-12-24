@@ -317,6 +317,50 @@ test.describe('Veille des postes E2E', () => {
     await expect.poll(() => sql`select id from files_context.files where name = ${fileName}`).toHaveLength(0);
   });
 
+  test('should remove the vacancy of a magistrat who left the Cour de cassation, with its attachment', async ({
+    agent,
+    expect,
+    lolfi,
+    sql,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const counsellor = {
+      function: seed.functions.C,
+      grade: 'G3sup' as const,
+      jurisdiction: seed.jurisdictions['CC  PARIS'],
+    };
+    const elsewhere = { ...counsellor, grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'] };
+    const magistrat = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ZOE',
+      id: crypto.randomInt(1e6, 1e7),
+      lastName,
+      targetPosition: elsewhere,
+    };
+    await lolfi.ingest([{ candidates: [{ ...magistrat, position: counsellor }], createdAt: '22/04/2026' }]);
+    const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({
+      query: { search: lastName },
+      throwOnError: true,
+    });
+    const path = vacancyPathOf(holders.items[0]!);
+    const fileName = `${lastName}.pdf`;
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: {
+        files: [makeFile({ name: fileName, type: 'application/pdf' })],
+        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }),
+      },
+      path,
+      throwOnError: true,
+    });
+
+    await lolfi.ingest([{ candidates: [{ ...magistrat, position: elsewhere }], createdAt: '22/04/2026' }]);
+
+    const gone = await agent.veilleDesPostes.findPositionVacancy({ path });
+    expect(gone.response?.status).toBe(404);
+    // the API no longer reaches the attachment, stored or not
+    await expect.poll(() => sql`select id from files_context.files where name = ${fileName}`).toHaveLength(0);
+  });
+
   test('should edit the vacancy of a first president who left, open its attachment, then reset it', async ({
     agent,
     expect,
@@ -437,8 +481,11 @@ test.describe('Veille des postes E2E', () => {
       { candidates: [{ ...president, position: perpignan, targetPosition: rodez }], createdAt: '22/04/2026' },
     ]);
     const former = vacancyPathOf((await listed())[0]!);
+    // a date to come: only the departure from Perpignan makes it vacant
     await agent.veilleDesPostes.declarePositionVacancy({
-      body: { form: vacancyForm({ reason: 'TRANSFER', startDate: '2026-01-05' }) },
+      body: {
+        form: vacancyForm({ reason: 'TRANSFER', startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })) }),
+      },
       path: former,
       throwOnError: true,
     });
@@ -447,6 +494,8 @@ test.describe('Veille des postes E2E', () => {
       { candidates: [{ ...president, position: rodez, targetPosition: rodez }], createdAt: '22/04/2026' },
     ]);
 
+    const { data: left } = await agent.veilleDesPostes.findPositionVacancy({ path: former, throwOnError: true });
+    expect(left).toMatchObject({ alerts: [], status: { id: 'VACANT', reason: { id: 'TRANSFER' } } });
     const rows = await listed();
     expect(rows).toEqual([
       expect.objectContaining({
