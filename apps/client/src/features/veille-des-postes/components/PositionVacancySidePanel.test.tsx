@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { type UserEvent, userEvent } from '@testing-library/user-event';
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -52,6 +53,21 @@ const COMMENT_GOES = 'Le commentaire sur ce magistrat sera aussi supprimé.';
 const NAME_GOES =
   "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.";
 
+function Panel({ edited }: { edited: EditedPosition }) {
+  const [isLeaveBlocked, setLeaveBlocked] = useState(false);
+
+  return (
+    <PositionVacancySidePanel
+      edited={edited}
+      isLeaveBlocked={isLeaveBlocked}
+      onClose={() => {}}
+      onLeaveBlockedChange={setLeaveBlocked}
+      onNext={undefined}
+      onPrevious={undefined}
+    />
+  );
+}
+
 function renderPanel(
   page: string,
   edited = EDITED,
@@ -101,14 +117,7 @@ function renderPanel(
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
-              <PositionVacancySidePanel
-                edited={{ ...position, status: { ...status, detail: null } }}
-                isLeaveBlocked={false}
-                onClose={vi.fn()}
-                onLeaveBlockedChange={vi.fn()}
-                onNext={undefined}
-                onPrevious={undefined}
-              />
+              <Panel edited={{ ...position, status: { ...status, detail: null } }} />
             </MemoryRouter>
           </ConfirmModalProvider>
         </ToastProvider>
@@ -292,5 +301,32 @@ describe('PositionVacancySidePanel', () => {
 
     expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled();
+  });
+
+  it('lets the panel close once a waiting attachment can no longer be saved, a successor having taken the position', async () => {
+    const user = userEvent.setup();
+    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    vi.spyOn($api.veilleDesPostes, 'declarePositionVacancy').mockImplementation((async () =>
+      httpAssert(new Response(null, { status: 404 }))) as never);
+    const detail = await screen.findByRole('textbox', { name: 'Précisez le motif' });
+    await user.clear(detail);
+    await user.click(screen.getByRole('button', { name: 'Ajouter des justificatifs' }));
+    const modal = await screen.findByRole('dialog', { name: 'Ajouter des justificatifs' });
+    await user.upload(
+      modal.querySelector<HTMLInputElement>('input[type="file"]')!,
+      new File(['a'], 'décret.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(within(modal).getByRole('button', { name: 'Ajouter' }));
+    expect(await screen.findByRole('button', { name: 'Retirer décret.pdf' })).toBeInTheDocument();
+    answerNotFound();
+    await readAgain();
+
+    await user.type(detail, 'Disponibilité');
+    await user.tab();
+
+    expect(await screen.findByText("Le statut n'a pas pu être enregistré")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Fermer' })).toBeEnabled());
+    expect(screen.getByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
   });
 });

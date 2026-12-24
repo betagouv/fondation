@@ -338,6 +338,7 @@ function PositionVacancyContent({
       {/* without the form the panel could be left, and what is typed lost */}
       {data && canEdit && (!isGone || isFormIncomplete) && (
         <PositionVacancyForm
+          isGone={isGone}
           key={`${position.magistratId} ${position.positionId} ${resets}`}
           onIncompleteChange={onFormIncompleteChange}
           position={position}

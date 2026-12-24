@@ -56,6 +56,8 @@ function declarationOf(vacancy: PositionVacancy | null): Declaration {
  * missing. The saves go one after the other and send each file once
  */
 export function PositionVacancyForm(props: {
+  /** the API no longer finds the position of the magistrat */
+  isGone: boolean;
   /** true while leaving would lose what is not saved */
   onIncompleteChange: (incomplete: boolean) => void;
   position: VacancyPosition;
@@ -80,8 +82,10 @@ export function PositionVacancyForm(props: {
   const sending = useRef<Promise<void> | null>(null);
   const isQueued = useRef(false);
 
-  // leaving would lose what is not saved: a message naming what is missing, files waiting or a failed save
-  const isIncomplete = hasFailed || shownMissingField !== null || waitingFiles.length > 0;
+  // leaving would lose what is not saved: a message naming what is missing, files waiting or a failed save. Nothing
+  // holds it back once a save failed on a position that is gone: every other try would fail too
+  const isUnsaveable = props.isGone && hasFailed;
+  const isIncomplete = !isUnsaveable && (hasFailed || shownMissingField !== null || waitingFiles.length > 0);
   const { onIncompleteChange } = props;
   useEffect(() => {
     onIncompleteChange(isIncomplete);
