@@ -38,7 +38,7 @@ export type EditedPosition = {
   | {
       courtLabel: string | null;
       /** the title tells the position and its court in a sentence: "Présidente du tribunal judiciaire de Grasse" */
-      magistrat: { id: string; name: string; title: string };
+      magistrat: { id: string; name: string; positionId: number; title: string };
     }
   | { courtLabel: string; magistrat: null }
 );
@@ -176,7 +176,8 @@ function PositionVacancyContent({
   const dateAndTime = useDateAndTime();
   const { user } = useUser();
   const { canEdit } = useVeilleDesPostesSpace();
-  const { data, error, isFetching, refetch } = usePositionVacancyQuery(magistrat.id);
+  const position = { magistratId: magistrat.id, positionId: magistrat.positionId };
+  const { data, error, isFetching, refetch } = usePositionVacancyQuery(position);
 
   const [isFormIncomplete, setFormIncomplete] = useState(false);
   const [isCommentDirty, setCommentDirty] = useState(false);
@@ -237,7 +238,7 @@ function PositionVacancyContent({
           <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
             <FormattedMessage defaultMessage="Statut du poste" />
           </h3>
-          {canEdit && data?.vacancy && <WithdrawPositionVacancyButton magistratId={magistrat.id} />}
+          {canEdit && data?.vacancy && <WithdrawPositionVacancyButton position={position} />}
         </div>
         <div className="flex flex-col items-start gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -268,9 +269,9 @@ function PositionVacancyContent({
       )}
       {data && canEdit && (
         <PositionVacancyForm
-          key={`${magistrat.id} ${resets}`}
-          magistratId={magistrat.id}
+          key={`${position.magistratId} ${position.positionId} ${resets}`}
           onIncompleteChange={setFormIncomplete}
+          position={position}
           rules={data}
           vacancy={data.vacancy}
         />

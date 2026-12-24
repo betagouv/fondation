@@ -12,6 +12,7 @@ import type { FoundPositionVacancyDto } from '@api/types';
 import {
   type PositionVacancy,
   useDeclarePositionVacancyMutation,
+  type VacancyPosition,
   type VacancyReason,
 } from '@queries/veille-des-postes.queries';
 
@@ -55,9 +56,9 @@ function declarationOf(vacancy: PositionVacancy | null): Declaration {
  * missing. The saves go one after the other and send each file once
  */
 export function PositionVacancyForm(props: {
-  magistratId: string;
   /** true while leaving would lose what is not saved */
   onIncompleteChange: (incomplete: boolean) => void;
+  position: VacancyPosition;
   rules: Rules;
   vacancy: PositionVacancy | null;
 }) {
@@ -102,7 +103,7 @@ export function PositionVacancyForm(props: {
     if (isSameDeclaration(sent, saved.current, props.rules) && files.length === 0) return;
 
     try {
-      await declare.mutateAsync({ ...sent, files, magistratId: props.magistratId, reason: sent.reason });
+      await declare.mutateAsync({ ...sent, ...props.position, files, reason: sent.reason });
       setHasFailed(false);
     } catch {
       isQueued.current = false;
@@ -273,7 +274,7 @@ export function PositionVacancyForm(props: {
           <PositionVacancyAttachments
             attachments={props.vacancy.attachments}
             labelledBy="position-vacancy-attachments-title"
-            magistratId={props.magistratId}
+            position={props.position}
           />
         )}
         {waitingFiles.length > 0 && (

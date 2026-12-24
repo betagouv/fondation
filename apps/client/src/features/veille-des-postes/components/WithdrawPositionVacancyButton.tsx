@@ -3,9 +3,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useToasts } from '@/shared/ui/toast';
-import { useWithdrawPositionVacancyMutation } from '@queries/veille-des-postes.queries';
+import { useWithdrawPositionVacancyMutation, type VacancyPosition } from '@queries/veille-des-postes.queries';
 
-export function WithdrawPositionVacancyButton(props: { magistratId: string }) {
+export function WithdrawPositionVacancyButton(props: { position: VacancyPosition }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
@@ -25,15 +25,12 @@ export function WithdrawPositionVacancyButton(props: { magistratId: string }) {
     });
     if (!isConfirmed) return;
 
-    withdraw.mutate(
-      { magistratId: props.magistratId },
-      {
-        onError: () =>
-          toasts.error({
-            title: formatMessage({ defaultMessage: "Le statut n'a pas pu être réinitialisé" }),
-          }),
-      },
-    );
+    withdraw.mutate(props.position, {
+      onError: () =>
+        toasts.error({
+          title: formatMessage({ defaultMessage: "Le statut n'a pas pu être réinitialisé" }),
+        }),
+    });
   };
 
   return (

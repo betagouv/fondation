@@ -2901,6 +2901,7 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
         magistrat: {
             id: string;
             name: string;
+            positionId: number;
             title: string;
         } | null;
         status: {
@@ -2958,6 +2959,7 @@ export type ListedCourtOfCassationHoldersDto = {
             } | null;
             id: string;
             name: string;
+            positionId: number;
             title: string;
         };
         service: {
@@ -3040,6 +3042,7 @@ export type ListedJudicialCourtPresidentsDto = {
         magistrat: {
             id: string;
             name: string;
+            positionId: number;
             title: string;
         } | null;
         ressort: {
@@ -7843,9 +7846,10 @@ export type WithdrawPositionVacancyData = {
     body?: never;
     path: {
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance';
 };
 
 export type WithdrawPositionVacancyResponses = {
@@ -7858,9 +7862,10 @@ export type FindPositionVacancyData = {
     body?: never;
     path: {
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance';
 };
 
 export type FindPositionVacancyResponses = {
@@ -7873,9 +7878,10 @@ export type DeclarePositionVacancyData = {
     body: DeclarePositionVacancyDto;
     path: {
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance';
 };
 
 export type DeclarePositionVacancyResponses = {
@@ -8001,9 +8007,10 @@ export type RemovePositionVacancyAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type RemovePositionVacancyAttachmentResponses = {
@@ -8017,9 +8024,10 @@ export type OpenPositionVacancyAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type OpenPositionVacancyAttachmentResponses = {
@@ -8033,9 +8041,10 @@ export type RenamePositionVacancyAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        positionId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type RenamePositionVacancyAttachmentResponses = {

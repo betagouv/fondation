@@ -13,11 +13,12 @@ const EDITED: EditedPosition = {
   ...storyHolderOf(2, { held: true, movesAfterSevenYears: true }),
   commented: { courtId: 'CA  AMIENS' },
   courtLabel: "Cour d'appel d'Amiens",
-  id: 'magistrat-2',
+  id: 'CA  AMIENS',
   installationDate: { day: 1, month: 9, year: 2021 },
   magistrat: {
     id: 'magistrat-2',
     name: 'CARON Hélène',
+    positionId: 2,
     title: "Première présidente de la cour d'appel d'Amiens",
   },
 };
@@ -27,11 +28,12 @@ const DECLARED: EditedPosition = {
   ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
   commented: { courtId: 'CA  DOUAI' },
   courtLabel: "Cour d'appel de Douai",
-  id: 'magistrat-7',
+  id: 'CA  DOUAI',
   installationDate: { day: 4, month: 1, year: 2022 },
   magistrat: {
     id: 'magistrat-7',
     name: 'MARTIN Paul',
+    positionId: 7,
     title: "Premier président de la cour d'appel de Douai",
   },
 };
@@ -49,7 +51,7 @@ const POSITIONS = { DECLARED, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
-const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
+const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/postes/:positionId/vacance';
 
 /** an answer other than found replaces the one of the story: undefined lets the story answer */
 function answerOf(answer: (typeof ANSWERS)[number]) {

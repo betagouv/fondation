@@ -22,10 +22,11 @@ function editedPositionOf(row: Row): EditedPosition {
     alerts: [],
     commented: { courtId: row.court },
     courtLabel: row.court,
-    id: row.magistrat?.id ?? row.court,
+    id: row.court,
     installationDate: null,
     magistrat: row.magistrat && {
       ...row.magistrat,
+      positionId: 1,
       title: `Premier président de la cour d'appel ${row.court}`,
     },
     status: row.magistrat

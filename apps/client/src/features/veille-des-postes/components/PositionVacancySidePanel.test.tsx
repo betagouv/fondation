@@ -27,7 +27,7 @@ const EDITED: EditedPosition = {
   courtLabel: null,
   id: 'magistrat',
   installationDate: null,
-  magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },
+  magistrat: { id: 'magistrat', name: 'CARON Hélène', positionId: 1, title: 'Première présidente' },
   status: VACANT,
 };
 

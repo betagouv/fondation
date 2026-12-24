@@ -94,7 +94,8 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
         magistrat: {
           id: `magistrat-${index}`,
           name: `${LAST_NAMES[index % LAST_NAMES.length]} ${FIRST_NAMES[index % FIRST_NAMES.length]}`,
-          title: `Premier président de la ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+          positionId: index,
+          title: `Premier président de la${label.charAt(0).toLowerCase()}${label.slice(1)}`,
         },
       },
 );

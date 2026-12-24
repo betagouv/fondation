@@ -75,6 +75,7 @@ export class VeilleDesPostesService {
     authorId: string;
     files: readonly { id: string }[];
     magistratId: string;
+    positionId: number;
     reason: VacancyReason;
     reasonDetail: string | null;
     startDate: DateOnly;
@@ -97,6 +98,7 @@ export class VeilleDesPostesService {
 
   findPositionVacancy(query: {
     magistratId: string;
+    positionId: number;
     reader: VeilleReader;
   }): Promise<FoundPositionVacancyDto> {
     return this.findPositionVacancyQuery.handle(query);
@@ -155,12 +157,17 @@ export class VeilleDesPostesService {
   openPositionVacancyAttachment(query: {
     fileId: string;
     magistratId: string;
+    positionId: number;
   }): Promise<OpenedPositionVacancyAttachmentDto> {
     return this.openPositionVacancyAttachmentQuery.handle(query);
   }
 
   @Transactional()
-  async removePositionVacancyAttachment(command: { fileId: string; magistratId: string }): Promise<void> {
+  async removePositionVacancyAttachment(command: {
+    fileId: string;
+    magistratId: string;
+    positionId: number;
+  }): Promise<void> {
     const vacancy = await this.vacancies.find(command);
     vacancy.removeAttachment(command.fileId);
     await this.vacancies.persist(vacancy);
@@ -171,6 +178,7 @@ export class VeilleDesPostesService {
     fileId: string;
     magistratId: string;
     name: string;
+    positionId: number;
   }): Promise<void> {
     const vacancy = await this.vacancies.find(command);
     vacancy.renameAttachment(command.fileId, command.name);
@@ -178,7 +186,7 @@ export class VeilleDesPostesService {
   }
 
   @Transactional()
-  async withdrawPositionVacancy(command: { magistratId: string }): Promise<void> {
+  async withdrawPositionVacancy(command: { magistratId: string; positionId: number }): Promise<void> {
     const vacancy = await this.vacancies.find(command);
     vacancy.withdraw();
     await this.vacancies.persist(vacancy);

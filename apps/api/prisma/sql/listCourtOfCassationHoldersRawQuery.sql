@@ -26,6 +26,7 @@ SELECT
   m.last_name AS "lastName",
   m.married_name AS "marriedName",
   p.function_id AS "functionId",
+  p.id AS "positionId",
   rp.rank,
   NULLIF(pv.reason, NULL) AS "vacancyReason",
   pv.reason_detail AS "vacancyReasonDetail",

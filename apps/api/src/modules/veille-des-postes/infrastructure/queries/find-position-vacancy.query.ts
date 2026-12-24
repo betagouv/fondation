@@ -28,13 +28,15 @@ export class FindPositionVacancyQuery {
   @Transactional()
   async handle({
     magistratId,
+    positionId,
     reader,
   }: {
     magistratId: string;
+    positionId: number;
     reader: VeilleReader;
   }): Promise<FoundPositionVacancyDto> {
     const withDetails = readsVacancyDetails(reader);
-    const held = await this.heldPositions.byHolder({ magistratId });
+    const held = await this.heldPositions.byHolder({ magistratId, positionId });
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: {
         attachments: {
@@ -57,7 +59,7 @@ export class FindPositionVacancyQuery {
         startDate: true,
         updatedAt: true,
       } satisfies Prisma.PositionVacancySelect,
-      where: { primaryKey: { magistratId, positionId: held.positionId } },
+      where: { primaryKey: { magistratId, positionId } },
     });
     const proposals = await this.proposals.byHolders({ magistratIds: [magistratId] });
     const today = DateOnly.fromInstantInParis(this.clock.now());

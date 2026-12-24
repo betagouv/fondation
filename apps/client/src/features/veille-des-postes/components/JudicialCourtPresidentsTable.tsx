@@ -71,9 +71,9 @@ function editedPositionOf(row: JudicialCourtPresident): EditedPosition {
   };
 }
 
-/** a magistrat holds one position only, and a court without one is listed once */
+/** a court is listed once whoever heads it */
 function rowIdOf(president: JudicialCourtPresident): string {
-  return president.magistrat?.id ?? president.court.id;
+  return president.court.id;
 }
 
 function useJudicialCourtPresidentsColumns(props: {
@@ -170,6 +170,7 @@ function useJudicialCourtPresidentsColumns(props: {
               magistrat={magistrat}
               onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
           );
         },

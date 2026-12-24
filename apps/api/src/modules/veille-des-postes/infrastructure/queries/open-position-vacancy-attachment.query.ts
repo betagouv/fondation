@@ -17,11 +17,19 @@ export class OpenPositionVacancyAttachmentQuery {
   ) {}
 
   @Transactional()
-  async handle(query: { fileId: string; magistratId: string }): Promise<OpenedPositionVacancyAttachmentDto> {
-    const { positionId } = await this.heldPositions.byHolder(query);
+  async handle({
+    fileId,
+    magistratId,
+    positionId,
+  }: {
+    fileId: string;
+    magistratId: string;
+    positionId: number;
+  }): Promise<OpenedPositionVacancyAttachmentDto> {
+    await this.heldPositions.byHolder({ magistratId, positionId });
     const attachment = await this.db.tx.positionVacancyAttachment.findUnique({
       select: { file: { select: { id: true, name: true } } } satisfies Prisma.PositionVacancyAttachmentSelect,
-      where: { primaryKey: { fileId: query.fileId, magistratId: query.magistratId, positionId } },
+      where: { primaryKey: { fileId, magistratId, positionId } },
     });
     if (!attachment) throw new NotFoundException();
 

@@ -27,11 +27,22 @@ export class HeldPositionFinder {
     private readonly db: Db,
   ) {}
 
-  /**
-   * the position LOLFI gives the magistrat today carries the vacancies declared on them: not found unless a
-   * table of the veille lists it
-   */
-  async byHolder({ magistratId }: { magistratId: string }): Promise<HeldPosition> {
+  /** the position a vacancy is declared on: not found once LOLFI moved the magistrat to another one */
+  async byHolder({
+    magistratId,
+    positionId,
+  }: {
+    magistratId: string;
+    positionId: number;
+  }): Promise<HeldPosition> {
+    const held = await this.currentOf({ magistratId });
+    if (held.positionId !== positionId) throw new NotFoundException();
+
+    return held;
+  }
+
+  /** the position LOLFI gives the magistrat today: not found unless a table of the veille lists it */
+  async currentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition> {
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: {
         birthDate: true,

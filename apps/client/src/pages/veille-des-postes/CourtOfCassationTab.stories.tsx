@@ -87,6 +87,7 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
       commentPreview: storyCommentPreviewOf(index),
       id: `${rank}-${index}`,
       name: `${LAST_NAMES[(index + rank * 5) % LAST_NAMES.length]} ${FIRST_NAMES[(index * 3 + rank) % FIRST_NAMES.length]}`,
+      positionId: rank,
       title: HOLDER_TITLES[rank]!,
     },
     positionId: POSITIONS[rank]!.id,

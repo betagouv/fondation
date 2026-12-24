@@ -82,7 +82,7 @@ export class ListCourtOfCassationHoldersQuery {
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
-      const positionId = courtOfCassationPositionOfRank(holder.rank!);
+      const position = courtOfCassationPositionOfRank(holder.rank!);
       const service = holderServiceOf(holder.functionId);
       const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
@@ -101,7 +101,7 @@ export class ListCourtOfCassationHoldersQuery {
           installationDate,
           proposal: proposals.get(holder.id) ?? null,
         },
-        alertRulesOf(positionId),
+        alertRulesOf(position),
         today,
       );
       return {
@@ -111,13 +111,14 @@ export class ListCourtOfCassationHoldersQuery {
           commentPreview: commentPreviewOf(holder.comment),
           id: holder.id,
           name: magistratFullName(holder),
+          positionId: holder.positionId,
           title: courtOfCassationHolderTitle({
             civility: civilityOf(holder.civility),
-            position: positionId,
+            position,
             service: service.id,
           }),
         },
-        positionId,
+        position,
         service,
         status: positionStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
         vacancyStartDate,
@@ -127,7 +128,7 @@ export class ListCourtOfCassationHoldersQuery {
     const { counts, matching } = facetedRows(
       rows,
       { alert: query.alerts, deadline: query.deadlines, position: query.positions, status: query.statuses },
-      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.positionId] }),
+      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.position] }),
     );
     const sorted =
       query.sorting.sortBy === 'status'
@@ -172,6 +173,7 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
       commentPreview: commentPreviewSchema.nullable(),
       id: z.string(),
       name: z.string(),
+      positionId: z.number().int(),
       title: z.string(),
     }),
     service: z.object({ id: z.enum(HOLDER_SERVICES), label: z.string() }),

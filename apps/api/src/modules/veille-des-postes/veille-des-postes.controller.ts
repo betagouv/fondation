@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseEnumPipe,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Put,
@@ -124,7 +125,7 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Put('/titulaires/:magistratId/vacance')
+  @Put('/titulaires/:magistratId/postes/:positionId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) =>
@@ -136,12 +137,14 @@ export class VeilleDesPostesController {
   async declarePositionVacancy(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
     @Body() { files, form }: Multipart<typeof DeclarePositionVacancyDto>,
   ): Promise<void> {
     await this.veilleDesPostes.declarePositionVacancy({
       authorId,
       files: files ?? [],
       magistratId,
+      positionId,
       reason: form.reason,
       reasonDetail: form.reasonDetail ?? null,
       startDate: DateOnly.fromString(form.startDate, 'yyyy-MM-dd'),
@@ -213,54 +216,61 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.findPositionComment({ magistratId, reader });
   }
 
-  @Get('/titulaires/:magistratId/vacance')
+  @Get('/titulaires/:magistratId/postes/:positionId/vacance')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionVacancyDto })
   findPositionVacancy(
     @AuthedUser() reader: VeilleReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
   ): Promise<FoundPositionVacancyDto> {
-    return this.veilleDesPostes.findPositionVacancy({ magistratId, reader });
+    return this.veilleDesPostes.findPositionVacancy({ magistratId, positionId, reader });
   }
 
   /** @warning this is a mutation: it signs a URL */
-  @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Get('/titulaires/:magistratId/postes/:positionId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedPositionVacancyAttachmentDto })
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
   ): Promise<OpenedPositionVacancyAttachmentDto> {
-    return this.veilleDesPostes.openPositionVacancyAttachment({ fileId, magistratId });
+    return this.veilleDesPostes.openPositionVacancyAttachment({ fileId, magistratId, positionId });
   }
 
-  @Delete('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Delete('/titulaires/:magistratId/postes/:positionId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removePositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
   ): Promise<void> {
-    await this.veilleDesPostes.removePositionVacancyAttachment({ fileId, magistratId });
+    await this.veilleDesPostes.removePositionVacancyAttachment({ fileId, magistratId, positionId });
   }
 
-  @Patch('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Patch('/titulaires/:magistratId/postes/:positionId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async renamePositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.renamePositionVacancyAttachment({ fileId, magistratId, name });
+    await this.veilleDesPostes.renamePositionVacancyAttachment({ fileId, magistratId, name, positionId });
   }
 
-  @Delete('/titulaires/:magistratId/vacance')
+  @Delete('/titulaires/:magistratId/postes/:positionId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async withdrawPositionVacancy(@Param('magistratId', ParseUUIDPipe) magistratId: string): Promise<void> {
-    await this.veilleDesPostes.withdrawPositionVacancy({ magistratId });
+  async withdrawPositionVacancy(
+    @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('positionId', ParseIntPipe) positionId: number,
+  ): Promise<void> {
+    await this.veilleDesPostes.withdrawPositionVacancy({ magistratId, positionId });
   }
 
   @Put('/juridictions/:courtId/commentaire')

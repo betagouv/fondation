@@ -131,6 +131,15 @@ export const test = base
     'magistratId',
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
+  /** the position LOLFI gives a magistrat today for those a table may not list, such as one of several presidents */
+  .extend('heldPositionOf', ({ sql }) => async (magistratId: string) => {
+    const [magistrat] = await sql<{ positionId: number }[]>`
+      select current_position_id::int as "positionId"
+      from data_administration_context.magistrat
+      where id = ${magistratId}
+    `;
+    return { magistratId, positionId: magistrat!.positionId };
+  })
   /** the CSM website sends an application: what the test leaves out is that of a plain deposit */
   .extend('sendApplication', async ({ apiClients }) => {
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });

@@ -13,8 +13,9 @@ export function MagistratLink(props: {
   /** LOLFI keeps them as holder of a vacant position until it names a new one */
   isFormerHolder?: boolean;
   magistrat: { id: string; name: string };
-  onClick: (event: MouseEvent, magistratId: string) => void;
+  onClick: (event: MouseEvent, rowId: string) => void;
   onCommentOpened: () => void;
+  rowId: string;
 }) {
   const { formatMessage } = useIntl();
   const { id, name } = props.magistrat;
@@ -27,7 +28,7 @@ export function MagistratLink(props: {
       <div className="leading-6">
         <Link
           className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone"
-          onClick={(event) => props.onClick(event, id)}
+          onClick={(event) => props.onClick(event, props.rowId)}
           to={getMagistratDetailsPath({ context: magistratContext, magistratId: id })}
         >
           {name}

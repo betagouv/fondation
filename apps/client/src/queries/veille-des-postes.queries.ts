@@ -116,6 +116,8 @@ export const COURT_POOL_PAGE_SIZE = 20;
 
 export type CommentedPosition = { courtId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
+/** a vacancy is declared on a magistrat and one position: a court has a position per grade */
+export type VacancyPosition = { magistratId: string; positionId: number };
 export type VacancyReason = FoundPositionVacancyDto['reasons'][number]['id'];
 
 const veilleDesPostesKeys = {
@@ -128,7 +130,8 @@ const veilleDesPostesKeys = {
   judicialCourtPresidents: (props: JudicialCourtPresidentsList) =>
     ['veilleDesPostes', 'judicialCourtPresidents', props] as const,
   positionComment: (position: CommentedPosition) => ['veilleDesPostes', 'positionComment', position] as const,
-  positionVacancy: (magistratId: string) => ['veilleDesPostes', 'positionVacancy', magistratId] as const,
+  positionVacancy: ({ magistratId, positionId }: VacancyPosition) =>
+    ['veilleDesPostes', 'positionVacancy', magistratId, positionId] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
@@ -284,10 +287,6 @@ export function useJudicialCourtPresidentsQuery(props: JudicialCourtPresidentsLi
   });
 }
 
-function vacancyPanelOf({ magistratId }: { magistratId: string }) {
-  return veilleDesPostesKeys.positionVacancy(magistratId);
-}
-
 /** the mutation waits for the part of the panel it changed: the tables follow in the background as they are long to reload */
 function useInvalidatingVeilleDesPostes<Variables>(panelKeyOf: (variables: Variables) => readonly unknown[]) {
   const queryClient = useQueryClient();
@@ -302,16 +301,17 @@ function useInvalidatingVeilleDesPostes<Variables>(panelKeyOf: (variables: Varia
 }
 
 export function useDeclarePositionVacancyMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
     mutationFn: async ({
       files,
       magistratId,
+      positionId,
       ...form
-    }: DeclarePositionVacancyDto['form'] & { files: File[]; magistratId: string }) => {
+    }: DeclarePositionVacancyDto['form'] & VacancyPosition & { files: File[] }) => {
       await $api.veilleDesPostes.declarePositionVacancy({
         body: { files, form: multipartJson(form satisfies DeclarePositionVacancyDto['form']) },
-        path: { magistratId },
+        path: { magistratId, positionId },
         throwOnError: true,
       });
     },
@@ -321,23 +321,20 @@ export function useDeclarePositionVacancyMutation() {
 
 export function useOpenPositionVacancyAttachmentMutation() {
   return useMutation({
-    mutationFn: async (path: { fileId: string; magistratId: string }): Promise<string> => {
+    mutationFn: async (path: VacancyPosition & { fileId: string }): Promise<string> => {
       const { data } = await $api.veilleDesPostes.openPositionVacancyAttachment({ path, throwOnError: true });
       return data.url;
     },
   });
 }
 
-function positionVacancyQuery(magistratId: string) {
+function positionVacancyQuery(position: VacancyPosition) {
   return {
     queryFn: async () => {
-      const { data } = await $api.veilleDesPostes.findPositionVacancy({
-        path: { magistratId },
-        throwOnError: true,
-      });
+      const { data } = await $api.veilleDesPostes.findPositionVacancy({ path: position, throwOnError: true });
       return data;
     },
-    queryKey: veilleDesPostesKeys.positionVacancy(magistratId),
+    queryKey: veilleDesPostesKeys.positionVacancy(position),
   };
 }
 
@@ -358,26 +355,26 @@ export function usePositionCommentQuery(position: CommentedPosition) {
   return useQuery(positionCommentQuery(position));
 }
 
-export function usePositionVacancyQuery(magistratId: string) {
-  return useQuery(positionVacancyQuery(magistratId));
+export function usePositionVacancyQuery(position: VacancyPosition) {
+  return useQuery(positionVacancyQuery(position));
 }
 
 /** the positions the side panel can move to: read ahead to show them at once */
 export function usePrefetchedPositionPanels(
-  positions: readonly { commented: CommentedPosition; magistratId: string | null }[],
+  positions: readonly { commented: CommentedPosition; vacancy: VacancyPosition | null }[],
 ) {
   useQueries({
-    queries: positions.flatMap(({ commented, magistratId }) => [
+    queries: positions.flatMap(({ commented, vacancy }) => [
       positionCommentQuery(commented),
-      ...(magistratId ? [positionVacancyQuery(magistratId)] : []),
+      ...(vacancy ? [positionVacancyQuery(vacancy)] : []),
     ]),
   });
 }
 
 export function useRemovePositionVacancyAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
-    mutationFn: async (path: { fileId: string; magistratId: string }) => {
+    mutationFn: async (path: VacancyPosition & { fileId: string }) => {
       await $api.veilleDesPostes.removePositionVacancyAttachment({ path, throwOnError: true });
     },
     onSettled,
@@ -385,9 +382,9 @@ export function useRemovePositionVacancyAttachmentMutation() {
 }
 
 export function useRenamePositionVacancyAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
-    mutationFn: async ({ name, ...path }: { fileId: string; magistratId: string; name: string }) => {
+    mutationFn: async ({ name, ...path }: VacancyPosition & { fileId: string; name: string }) => {
       await $api.veilleDesPostes.renamePositionVacancyAttachment({
         body: { name },
         path,
@@ -399,9 +396,9 @@ export function useRenamePositionVacancyAttachmentMutation() {
 }
 
 export function useWithdrawPositionVacancyMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
-    mutationFn: async (path: { magistratId: string }) => {
+    mutationFn: async (path: VacancyPosition) => {
       await $api.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
     },
     onSettled,

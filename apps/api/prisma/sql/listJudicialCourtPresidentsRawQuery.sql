@@ -24,8 +24,8 @@ WITH holder AS (
   ORDER BY p.jurisdiction_id, m.nomination_date DESC NULLS LAST, m.installation_date DESC NULLS LAST, m.id
 )
 
--- TypedSQL ignores the LEFT JOINs: the cast types the id as nullable, the names are null whenever it is, and
--- NULLIF types the comment, the reason and the date of the vacancy as nullable
+-- TypedSQL ignores the LEFT JOINs: the cast types the id as nullable, the names and the position are null
+-- whenever it is, and NULLIF types the comment, the reason and the date of the vacancy as nullable
 SELECT
   j.codejur AS "courtId",
   j.libelle AS "courtLabel",
@@ -53,6 +53,7 @@ SELECT
   h.installation_date AS "installationDate",
   h.last_name AS "lastName",
   h.married_name AS "marriedName",
+  h.position_id AS "positionId",
   NULLIF(pv.reason, NULL) AS "vacancyReason",
   pv.reason_detail AS "vacancyReasonDetail",
   NULLIF(pv.start_date, NULL) AS "vacancyStartDate"

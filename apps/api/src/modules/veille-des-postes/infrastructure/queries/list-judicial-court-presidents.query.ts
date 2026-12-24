@@ -101,6 +101,7 @@ export class ListJudicialCourtPresidentsQuery {
           ? {
               id: court.id,
               name: magistratFullName(court),
+              positionId: court.positionId,
               title: judicialCourtPresidentTitle({
                 civility: civilityOf(court.civility),
                 courtLabel: court.courtLabel ?? court.courtId,
@@ -177,6 +178,7 @@ export class ListedJudicialCourtPresidentsDto extends createPaginatedZodDto(
       .object({
         id: z.string(),
         name: z.string(),
+        positionId: z.number().int(),
         title: z.string(),
       })
       .nullable(),

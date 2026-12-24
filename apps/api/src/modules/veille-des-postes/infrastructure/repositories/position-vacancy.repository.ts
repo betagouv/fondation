@@ -53,10 +53,16 @@ export class PositionVacancyRepository {
     return lapsed.length;
   }
 
-  /** the vacancy of the position the magistrat holds today (declared or not) */
+  /** the vacancy of a position its magistrat holds today (declared or not) */
   @Transactional(Propagation.Mandatory)
-  async find({ magistratId }: { magistratId: string }): Promise<PositionVacancy> {
-    const { positionId } = await this.heldPositions.byHolder({ magistratId });
+  async find({
+    magistratId,
+    positionId,
+  }: {
+    magistratId: string;
+    positionId: number;
+  }): Promise<PositionVacancy> {
+    await this.heldPositions.byHolder({ magistratId, positionId });
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: { attachments: { select: { fileId: true } } } satisfies Prisma.PositionVacancySelect,
       where: { primaryKey: { magistratId, positionId } },

@@ -1372,17 +1372,17 @@ export class veilleDesPostes {
     }
     
     public static withdrawPositionVacancy<ThrowOnError extends boolean = false>(options: Options<WithdrawPositionVacancyData, ThrowOnError>): RequestResult<WithdrawPositionVacancyResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<WithdrawPositionVacancyResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance', ...options });
+        return (options.client ?? client).delete<WithdrawPositionVacancyResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance', ...options });
     }
     
     public static findPositionVacancy<ThrowOnError extends boolean = false>(options: Options<FindPositionVacancyData, ThrowOnError>): RequestResult<FindPositionVacancyResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindPositionVacancyResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance', ...options });
+        return (options.client ?? client).get<FindPositionVacancyResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance', ...options });
     }
     
     public static declarePositionVacancy<ThrowOnError extends boolean = false>(options: Options<DeclarePositionVacancyData, ThrowOnError>): RequestResult<DeclarePositionVacancyResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<DeclarePositionVacancyResponses, unknown, ThrowOnError>({
             ...formDataBodySerializer,
-            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance',
+            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance',
             ...options,
             headers: {
                 'Content-Type': null,
@@ -1430,16 +1430,16 @@ export class veilleDesPostes {
     }
     
     public static removePositionVacancyAttachment<ThrowOnError extends boolean = false>(options: Options<RemovePositionVacancyAttachmentData, ThrowOnError>): RequestResult<RemovePositionVacancyAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RemovePositionVacancyAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}', ...options });
+        return (options.client ?? client).delete<RemovePositionVacancyAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}', ...options });
     }
     
     public static openPositionVacancyAttachment<ThrowOnError extends boolean = false>(options: Options<OpenPositionVacancyAttachmentData, ThrowOnError>): RequestResult<OpenPositionVacancyAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<OpenPositionVacancyAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}', ...options });
+        return (options.client ?? client).get<OpenPositionVacancyAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}', ...options });
     }
     
     public static renamePositionVacancyAttachment<ThrowOnError extends boolean = false>(options: Options<RenamePositionVacancyAttachmentData, ThrowOnError>): RequestResult<RenamePositionVacancyAttachmentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).patch<RenamePositionVacancyAttachmentResponses, unknown, ThrowOnError>({
-            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}',
+            url: '/api/veille-des-postes/v1/titulaires/{magistratId}/postes/{positionId}/vacance/pieces-jointes/{fileId}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

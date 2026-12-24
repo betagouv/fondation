@@ -222,12 +222,16 @@ export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
 const HOLDER_COMMENT_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/commentaire';
-const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
+const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/postes/:positionId/vacance';
 const ATTACHMENT_PATH = `${VACANCY_PATH}/pieces-jointes/:fileId`;
 
 function reasonOf(id: VacancyReason): PositionVacancy['reason'] {
   const { label } = REASONS.find((reason) => reason.id === id)!;
   return { id, label };
+}
+
+function vacancyKeyOf(params: Record<string, unknown>): string {
+  return `${String(params.magistratId)} ${String(params.positionId)}`;
 }
 
 /** a member gets the reason of a vacancy without its detail */
@@ -243,7 +247,7 @@ export function positionVacancyHandlers(
   rows: readonly (StoryRow & {
     commentPreview?: CommentPreview | null;
     court?: { id: string };
-    magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
+    magistrat: { commentPreview?: CommentPreview | null; id: string; positionId: number } | null;
   })[],
   /** the API gives a member neither the authors nor the dates of the changes nor the vacancy beyond its status */
   options = { asSecretariat: true },
@@ -283,11 +287,15 @@ export function positionVacancyHandlers(
         updatedAt: '2026-11-10T09:30:00.000Z',
         updatedBy: writer,
       };
-      return [[row.magistrat.id, vacancy] as const];
+      const { id: magistratId, positionId } = row.magistrat;
+      return [[vacancyKeyOf({ magistratId, positionId }), vacancy] as const];
     }),
   );
-  const found = (magistratId: string): FoundPositionVacancyDto => {
-    const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
+  const found = (key: string): FoundPositionVacancyDto => {
+    const row = rows.find(
+      ({ magistrat }) =>
+        magistrat && vacancyKeyOf({ magistratId: magistrat.id, positionId: magistrat.positionId }) === key,
+    );
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
@@ -297,7 +305,7 @@ export function positionVacancyHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy: options.asSecretariat ? (vacancies.get(magistratId) ?? null) : null,
+      vacancy: options.asSecretariat ? (vacancies.get(key) ?? null) : null,
     };
   };
 
@@ -326,7 +334,7 @@ export function positionVacancyHandlers(
         return new HttpResponse(null, { status: 204 });
       }),
     ]),
-    http.get(VACANCY_PATH, ({ params }) => HttpResponse.json(found(String(params.magistratId)))),
+    http.get(VACANCY_PATH, ({ params }) => HttpResponse.json(found(vacancyKeyOf(params)))),
     http.put(VACANCY_PATH, async ({ params, request }) => {
       const body = await request.formData();
       const form = JSON.parse(await (body.get('form') as Blob).text()) as {
@@ -335,7 +343,7 @@ export function positionVacancyHandlers(
         startDate: string;
       };
       const [year, month, day] = form.startDate.split('-').map(Number);
-      const magistratId = String(params.magistratId);
+      const key = vacancyKeyOf(params);
       const added = body.getAll('files').map((file) => ({
         addedAt: new Date().toISOString(),
         addedBy: writer,
@@ -343,8 +351,8 @@ export function positionVacancyHandlers(
         name: (file as File).name,
         size: (file as File).size,
       }));
-      vacancies.set(magistratId, {
-        attachments: [...added, ...(vacancies.get(magistratId)?.attachments ?? [])],
+      vacancies.set(key, {
+        attachments: [...added, ...(vacancies.get(key)?.attachments ?? [])],
         reason: reasonOf(form.reason),
         reasonDetail: REASONS.find(({ id }) => id === form.reason)!.detailRequired
           ? (form.reasonDetail ?? null)
@@ -356,7 +364,7 @@ export function positionVacancyHandlers(
       return new HttpResponse(null, { status: 204 });
     }),
     http.delete(VACANCY_PATH, ({ params }) => {
-      vacancies.delete(String(params.magistratId));
+      vacancies.delete(vacancyKeyOf(params));
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(ATTACHMENT_PATH, ({ params }) =>
@@ -364,7 +372,7 @@ export function positionVacancyHandlers(
     ),
     http.patch(ATTACHMENT_PATH, async ({ params, request }) => {
       const { name } = (await request.json()) as { name: string };
-      const vacancy = vacancies.get(String(params.magistratId));
+      const vacancy = vacancies.get(vacancyKeyOf(params));
       if (vacancy) {
         vacancy.attachments = vacancy.attachments.map((attachment) =>
           attachment.id === params.fileId
@@ -375,7 +383,7 @@ export function positionVacancyHandlers(
       return new HttpResponse(null, { status: 204 });
     }),
     http.delete(ATTACHMENT_PATH, ({ params }) => {
-      const vacancy = vacancies.get(String(params.magistratId));
+      const vacancy = vacancies.get(vacancyKeyOf(params));
       if (vacancy) vacancy.attachments = vacancy.attachments.filter(({ id }) => id !== params.fileId);
       return new HttpResponse(null, { status: 204 });
     }),

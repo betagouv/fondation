@@ -64,13 +64,13 @@ describe('CommentedPositionFinder', () => {
   });
 
   it('gives a holder of the Cour de cassation a comment of their own', async () => {
-    heldPositions.byHolder.mockResolvedValue({ ...HELD, courtId: 'CC  PARIS', watched: 'COUNSELLOR' });
+    heldPositions.currentOf.mockResolvedValue({ ...HELD, courtId: 'CC  PARIS', watched: 'COUNSELLOR' });
 
     await expect(ofHolder('magistrat')).resolves.toEqual({ magistratId: 'magistrat', positionId: 7 });
   });
 
   it('gives the head of a court the comment of their court', async () => {
-    heldPositions.byHolder.mockResolvedValue(HELD);
+    heldPositions.currentOf.mockResolvedValue(HELD);
 
     await expect(ofHolder('magistrat')).resolves.toEqual({ courtId: 'TJ  GRASSE' });
   });

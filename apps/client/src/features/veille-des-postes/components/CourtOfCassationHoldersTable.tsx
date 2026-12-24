@@ -53,12 +53,17 @@ const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
 const h = createColumnHelper<CourtOfCassationHolder>();
 
+/** several magistrats share a position of the Cour de cassation */
+function rowIdOf({ magistrat }: CourtOfCassationHolder): string {
+  return `${magistrat.id} ${magistrat.positionId}`;
+}
+
 function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
   return {
     alerts: row.alerts,
     commented: { magistratId: row.magistrat.id },
     courtLabel: null,
-    id: row.magistrat.id,
+    id: rowIdOf(row),
     installationDate: row.installationDate,
     magistrat: row.magistrat,
     status: row.status,
@@ -66,12 +71,13 @@ function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
 }
 
 function useCourtOfCassationHoldersColumns(props: {
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
   onPositionOpened: (row: CourtOfCassationHolder) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionOpened, statusAndAlertCounts } = props;
+  const { onPositionOpened, onRowLinkClick, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -82,8 +88,9 @@ function useCourtOfCassationHoldersColumns(props: {
               commentPreview={getValue().commentPreview}
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
-              onClick={onMagistratOpened}
+              onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
             {row.original.service.id === 'EXTRAORDINARY' && (
               <span className="text-xs leading-6">{row.original.service.label}</span>
@@ -121,7 +128,7 @@ function useCourtOfCassationHoldersColumns(props: {
         sortDescFirst: false,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPositionOpened, statusAndAlertCounts],
+    [formatMessage, onPositionOpened, onRowLinkClick, statusAndAlertCounts],
   );
 }
 
@@ -222,14 +229,14 @@ export function CourtOfCassationHoldersTable(props: {
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useCourtOfCassationHoldersColumns({
-      onMagistratOpened: remember,
       onPositionOpened: editing.open,
+      onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.magistrat.id,
+    getRowId: rowIdOf,
     manualFiltering: true,
     manualSorting: true,
     onColumnFiltersChange,
