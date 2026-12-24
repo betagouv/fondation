@@ -72,10 +72,14 @@ export function PresentationMetadataStep(props: { className?: string }) {
   });
 
   useEffect(() => {
-    const selectedSecretaireDeSeance = getValues('secretaireDeSeanceId');
-    if (selectedSecretaireDeSeance || !secretairesDeSeanceData?.items.length) return;
+    if (getValues('secretaireDeSeanceId')) return;
 
-    setValues((form) => ({ ...form, secretaireDeSeanceId: secretairesDeSeanceData.items[0].id }), {
+    const secretaireDeSeance = secretairesDeSeanceData?.items.find(
+      (m) => m.fonctionAuCsm === 'SECRETAIRE_GENERAL',
+    );
+    if (!secretaireDeSeance) return;
+
+    setValues((form) => ({ ...form, secretaireDeSeanceId: secretaireDeSeance.id }), {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
