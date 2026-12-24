@@ -11,7 +11,7 @@ WITH head_position AS (
   FROM data_administration_context."position" AS p
     INNER JOIN data_administration_context.jurisdictions AS j ON j.codejur = p.jurisdiction_id
     INNER JOIN UNNEST($1::TEXT[], $2::TEXT[]) AS head(jurisdiction_type_id, function_id)
-      ON head.jurisdiction_type_id = p.jurisdiction_type_id AND head.function_id = p.function_id
+      ON head.jurisdiction_type_id = j.type_jur AND head.function_id = p.function_id
   WHERE j.date_suppression IS NULL OR j.date_suppression > CURRENT_DATE
 ),
 
@@ -28,6 +28,7 @@ active_head AS (
 SELECT
   pv.magistrat_id AS "magistratId",
   pv.position_id AS "positionId",
+  pv.start_date AS "startDate",
   p.jurisdiction_id AS "courtId",
   m.current_position_id AS "currentPositionId",
   m.status,
@@ -41,4 +42,7 @@ FROM nominations_context.position_vacancy AS pv
 WHERE (
   ($3::UUID IS NULL OR pv.magistrat_id = $3::UUID)
   AND ($4::INT IS NULL OR pv.position_id = $4::INT)
-);
+)
+
+-- the domain keeps the first of two vacancies starting the same day: always the same one
+ORDER BY pv.magistrat_id, pv.position_id;

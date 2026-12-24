@@ -5,6 +5,7 @@ import type {
   PositionVacancyAttachmentDelegate,
   PositionVacancyDelegate,
 } from '../../../../generated/prisma/models';
+import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 import type { Files } from '../../../framework/files';
@@ -30,6 +31,7 @@ describe('PositionVacancyRepository', () => {
       magistrat: { currentPositionId: '8', status: 'ACTIVE' },
       magistratId: 'replaced',
       positionId: 7,
+      startDate: new DateOnly(2027, 3, 1),
     };
     declaredVacancies.all.mockResolvedValue([
       ofPresident,

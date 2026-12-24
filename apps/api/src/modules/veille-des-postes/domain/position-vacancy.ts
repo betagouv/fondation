@@ -54,6 +54,7 @@ export type DeclaredVacancy = {
   magistrat: LolfiMagistrat;
   magistratId: string;
   positionId: number;
+  startDate: DateOnly;
 };
 
 export function hasLeftPosition(position: { positionId: number }, magistrat: LolfiMagistrat): boolean {
@@ -72,6 +73,23 @@ export function hasLapsed(vacancy: DeclaredVacancy): boolean {
 
   const { activeHeadIds, headsOpenCourt, magistratId } = vacancy;
   return !headsOpenCourt || (activeHeadIds.length > 0 && !activeHeadIds.includes(magistratId));
+}
+
+/**
+ * the vacancies the tables can show, which have one row per court: the latest of each head in post or, on a court
+ * without one, the latest its former heads left
+ */
+export function courtVacanciesOf(vacancies: readonly DeclaredVacancy[]): DeclaredVacancy[] {
+  const latest = new Map<string, DeclaredVacancy>();
+  for (const vacancy of vacancies) {
+    const { activeHeadIds, courtId, headsOpenCourt, magistratId, startDate } = vacancy;
+    if (!headsOpenCourt || hasLapsed(vacancy)) continue;
+
+    const key = activeHeadIds.length > 0 ? `${courtId} ${magistratId}` : courtId;
+    const other = latest.get(key);
+    if (!other || startDate.isAfter(other.startDate)) latest.set(key, vacancy);
+  }
+  return [...latest.values()];
 }
 
 export class MissingReasonDetail extends Error {}

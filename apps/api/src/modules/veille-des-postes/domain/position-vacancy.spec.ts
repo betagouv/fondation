@@ -1,6 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
+  courtVacanciesOf,
   hasLapsed,
   hasLeftPosition,
   MissingReasonDetail,
@@ -22,27 +23,27 @@ function vacancy(attachmentIds: readonly string[] | null) {
   return PositionVacancy.from({ attachmentIds, magistratId: 'magistrat', positionId: 7 });
 }
 
-describe('hasLapsed', () => {
-  const held = { currentPositionId: '7', status: 'ACTIVE' };
-  const moved = { currentPositionId: '8', status: 'ACTIVE' };
-  const inactive = { currentPositionId: '7', status: 'INACTIVE' };
-  const ofPresident = {
-    activeHeadIds: ['president'],
-    courtId: 'TJ  AGEN',
-    headsOpenCourt: true,
-    magistrat: held,
-    magistratId: 'president',
-    positionId: 7,
-  };
-  const ofCounsellor = {
-    activeHeadIds: [],
-    courtId: 'CC  PARIS',
-    headsOpenCourt: false,
-    magistrat: held,
-    magistratId: 'counsellor',
-    positionId: 7,
-  };
+const held = { currentPositionId: '7', status: 'ACTIVE' };
+const moved = { currentPositionId: '8', status: 'ACTIVE' };
+const inactive = { currentPositionId: '7', status: 'INACTIVE' };
+const ofPresident = {
+  activeHeadIds: ['president'],
+  courtId: 'TJ  AGEN',
+  headsOpenCourt: true,
+  magistrat: held,
+  magistratId: 'president',
+  positionId: 7,
+  startDate: new DateOnly(2027, 3, 1),
+};
+const ofCounsellor = {
+  ...ofPresident,
+  activeHeadIds: [],
+  courtId: 'CC  PARIS',
+  headsOpenCourt: false,
+  magistratId: 'counsellor',
+};
 
+describe('hasLapsed', () => {
   it.each([
     ['the president in post', ofPresident],
     [
@@ -71,6 +72,41 @@ describe('hasLapsed', () => {
     ['a counsellor of the Cour de cassation moved', { ...ofCounsellor, magistrat: moved }],
   ])('lets go the vacancy of %s', (_, vacancy) => {
     expect(hasLapsed(vacancy)).toBe(true);
+  });
+});
+
+describe('courtVacanciesOf', () => {
+  const later = new DateOnly(2027, 9, 1);
+
+  it('leaves out the lapsed vacancies and those of the Cour de cassation', () => {
+    const lapsed = { ...ofPresident, activeHeadIds: ['successor'], magistrat: moved };
+
+    expect(courtVacanciesOf([lapsed, ofCounsellor])).toEqual([]);
+  });
+
+  it('keeps the one of each president in post of the same court', () => {
+    const ofPresidents = ['president', 'second'].map((magistratId) => ({
+      ...ofPresident,
+      activeHeadIds: ['president', 'second'],
+      magistratId,
+    }));
+
+    expect(courtVacanciesOf(ofPresidents)).toEqual(ofPresidents);
+  });
+
+  it('keeps the latest one that the former presidents of a court left', () => {
+    const ofFormer = { ...ofPresident, activeHeadIds: [], magistrat: moved };
+    const ofLatest = { ...ofFormer, magistratId: 'second', startDate: later };
+    const elsewhere = { ...ofFormer, courtId: 'TJ  AUCH' };
+
+    expect(courtVacanciesOf([ofFormer, ofLatest, elsewhere])).toEqual([ofLatest, elsewhere]);
+    expect(courtVacanciesOf([ofLatest, ofFormer])).toEqual([ofLatest]);
+  });
+
+  it('keeps the latest one of a president on two positions of their court', () => {
+    const ofLatest = { ...ofPresident, positionId: 8, startDate: later };
+
+    expect(courtVacanciesOf([ofPresident, ofLatest])).toEqual([ofLatest]);
   });
 });
 

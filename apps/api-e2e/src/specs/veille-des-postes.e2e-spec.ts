@@ -478,6 +478,77 @@ test.describe('Veille des postes E2E', () => {
     expect(await reasonsByCourt()).toEqual([['TJ  RODEZ', 'RETIREMENT']]);
   });
 
+  test('should show the vacancy of the latest nominated of two presidents, then the latest they left', async ({
+    agent,
+    expect,
+    lolfi,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const albi = {
+      function: seed.functions.P,
+      grade: 'G3' as const,
+      jurisdiction: seed.jurisdictions['TJ  ALBI'],
+    };
+    const counsellor = { ...albi, function: seed.functions.C, jurisdiction: seed.jurisdictions['CA  LYON'] };
+    const aline = {
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName: 'ALINE',
+      id: crypto.randomInt(1e6, 1e7),
+      lastName,
+      nominationDate: '01/09/2020',
+      targetPosition: counsellor,
+    };
+    const bruno = { ...aline, firstName: 'BRUNO', id: crypto.randomInt(1e6, 1e7), nominationDate: '01/09/2024' };
+    const listed = async () => {
+      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+        query: { search: 'Albi' },
+        throwOnError: true,
+      });
+      return data.items;
+    };
+    const shown = async () =>
+      (await listed()).map(({ magistrat, status }) => [magistrat?.name, status.reason?.id ?? null]);
+    const declare = async (reason: DeclarePositionVacancyDto['form']['reason'], startDate: string) => {
+      const path = vacancyPathOf((await listed())[0]!);
+      await agent.veilleDesPostes.declarePositionVacancy({
+        body: { form: vacancyForm({ reason, startDate }) },
+        path,
+        throwOnError: true,
+      });
+      return path;
+    };
+    await lolfi.ingest([{ candidates: [{ ...aline, position: albi }], createdAt: '22/04/2026' }]);
+    const ofAline = await declare('RETIREMENT', '2026-03-05');
+    await lolfi.ingest([
+      {
+        candidates: [
+          { ...aline, position: albi },
+          { ...bruno, position: albi },
+        ],
+        createdAt: '22/04/2026',
+      },
+    ]);
+
+    // both are in post: the vacancy of Aline is kept without showing on the row of Bruno
+    expect(await shown()).toEqual([[`${lastName} Bruno`, null]]);
+    await declare('TRANSFER', '2026-01-05');
+    expect(await shown()).toEqual([[`${lastName} Bruno`, 'TRANSFER']]);
+
+    await lolfi.ingest([
+      {
+        candidates: [
+          { ...aline, position: counsellor },
+          { ...bruno, position: counsellor },
+        ],
+        createdAt: '22/04/2026',
+      },
+    ]);
+
+    expect(await shown()).toEqual([[`${lastName} Aline`, 'RETIREMENT']]);
+    await agent.veilleDesPostes.withdrawPositionVacancy({ path: ofAline, throwOnError: true });
+    expect(await shown()).toEqual([[`${lastName} Bruno`, 'TRANSFER']]);
+  });
+
   test('should keep the vacancy of a president LOLFI puts on another position of their court', async ({
     agent,
     expect,

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { findDeclaredVacanciesRawQuery } from '../../../../generated/prisma/sql';
+import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
 import type { DeclaredVacancy } from '../../domain/position-vacancy';
 import { COURT_HEADS } from '../../domain/watched-position';
@@ -36,6 +37,7 @@ export class DeclaredVacancyFinder {
       magistrat: { currentPositionId, status },
       magistratId: vacancy.magistratId,
       positionId: vacancy.positionId,
+      startDate: DateOnly.fromUtcDate(vacancy.startDate),
     }));
   }
 }
