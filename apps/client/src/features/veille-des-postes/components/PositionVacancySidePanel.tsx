@@ -139,6 +139,7 @@ function EditedPositionContent({
       {edited.magistrat ? (
         <PositionVacancyContent
           edited={edited}
+          isCommentDirty={isCommentDirty}
           magistrat={edited.magistrat}
           onFormIncompleteChange={setFormIncomplete}
           onHolderGone={onHolderGone}
@@ -208,6 +209,7 @@ function PositionHeading(props: { isFormerHolder?: boolean; name: string; title?
 
 function PositionVacancyContent({
   edited,
+  isCommentDirty,
   magistrat,
   onFormIncompleteChange,
   onHolderGone,
@@ -215,6 +217,7 @@ function PositionVacancyContent({
   withdrawn,
 }: {
   edited: EditedPosition;
+  isCommentDirty: boolean;
   magistrat: NonNullable<EditedPosition['magistrat']>;
   onFormIncompleteChange: (isIncomplete: boolean) => void;
   onHolderGone: (() => void) | undefined;
@@ -298,6 +301,7 @@ function PositionVacancyContent({
             <WithdrawPositionVacancyButton
               commented={edited.commented}
               holderStatus={data.holderStatus}
+              isCommentDirty={isCommentDirty}
               // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
               key={`${position.magistratId} ${position.positionId}`}
               onWithdrawn={() => onWithdrawn(data.vacancy!)}

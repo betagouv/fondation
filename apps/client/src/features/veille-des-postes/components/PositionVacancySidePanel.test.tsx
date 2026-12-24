@@ -282,6 +282,21 @@ describe('PositionVacancySidePanel', () => {
     );
   });
 
+  it('announces that the comment goes for a former holder of the Cour de cassation when it could not be read', async () => {
+    renderPanel({ comment: new Error('500'), holderStatus: 'FORMER' });
+    await screen.findByText("Le commentaire n'a pas pu être chargé");
+
+    expect(await askToWithdraw(userEvent.setup())).toHaveTextContent(COMMENT_GOES);
+  });
+
+  it('announces that a comment typed but not validated goes for a former holder of the Cour de cassation', async () => {
+    const user = userEvent.setup();
+    renderPanel({ holderStatus: 'FORMER' });
+    await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Pot de départ');
+
+    expect(await askToWithdraw(user)).toHaveTextContent(COMMENT_GOES);
+  });
+
   it('shows the court as vacant once the vacancy of its former holder is withdrawn', async () => {
     const user = userEvent.setup();
     renderPanel({ rows: [FORMER_HOLDER] });

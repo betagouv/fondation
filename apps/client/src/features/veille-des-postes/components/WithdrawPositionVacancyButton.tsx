@@ -34,10 +34,10 @@ function useFocusPanelOnRemoval(button: RefObject<HTMLButtonElement | null>) {
   }, [button]);
 }
 
-/** also shown while the comment is not known: losing it cannot be undone */
-function LostCommentWarning(props: { commented: CommentedPosition }) {
+/** also shown while the comment is not known or validated: losing it cannot be undone */
+function LostCommentWarning(props: { commented: CommentedPosition; isCommentDirty: boolean }) {
   const { data } = usePositionCommentQuery(props.commented);
-  if (data?.comment === null) return null;
+  if (data?.comment === null && !props.isCommentDirty) return null;
 
   return (
     <p>
@@ -49,6 +49,7 @@ function LostCommentWarning(props: { commented: CommentedPosition }) {
 export function WithdrawPositionVacancyButton(props: {
   commented: CommentedPosition;
   holderStatus: FoundPositionVacancyDto['holderStatus'];
+  isCommentDirty: boolean;
   /** before the vacancy is read again, even if the button is gone by then */
   onWithdrawn: () => void;
   position: VacancyPosition;
@@ -87,7 +88,9 @@ export function WithdrawPositionVacancyButton(props: {
               <FormattedMessage defaultMessage="Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée." />
             </p>
           )}
-          {isRowGoing && <LostCommentWarning commented={props.commented} />}
+          {isRowGoing && (
+            <LostCommentWarning commented={props.commented} isCommentDirty={props.isCommentDirty} />
+          )}
         </>
       ),
       i18n: {
