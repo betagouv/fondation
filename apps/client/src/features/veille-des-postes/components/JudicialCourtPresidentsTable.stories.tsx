@@ -124,7 +124,7 @@ const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], re
           id: `magistrat-${index}`,
           name: `${LAST_NAMES[index % LAST_NAMES.length]} ${FIRST_NAMES[index % FIRST_NAMES.length]}`,
           positionId: index,
-          title: `Président du${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+          title: `Président du ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
         },
         ressort,
       },
