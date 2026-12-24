@@ -598,6 +598,23 @@ test.describe('Veille des postes E2E', () => {
     expect(vacancyPathOf(rows[0]!)).toEqual(path);
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
     expect(found).toMatchObject({ status, vacancy: { reason: { id: 'TRANSFER' } } });
+
+    await agent.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
+
+    // the side panel still designates the former position
+    const inPost = expect.objectContaining({ id: 'MAY_BECOME_VACANT', reason: null });
+    const { data: reset } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
+    expect(reset).toMatchObject({ status: inPost, vacancy: null });
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }) },
+      path,
+      throwOnError: true,
+    });
+    expect(await listed()).toEqual([
+      expect.objectContaining({
+        status: expect.objectContaining({ id: 'VACANT', reason: { id: 'RETIREMENT', label: 'Retraite' } }),
+      }),
+    ]);
   });
 
   test('should find a court of appeal by its ressort and its first president', async ({ agent, expect, sessions }) => {
