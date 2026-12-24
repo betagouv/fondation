@@ -80,7 +80,7 @@ export class InvalidateOrdresDuJourUseCase {
       select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
       where: {
         OR: [
-          { chairmanId: invalidation.payload.userId },
+          { presidentDeSeanceId: invalidation.payload.userId },
           { nominationFiles: { some: { reporters: { array_contains: member } } } },
         ],
       },
@@ -113,12 +113,12 @@ export class InvalidateOrdresDuJourUseCase {
       });
     }
 
-    await this.followRenamedChairman(invalidation.payload);
+    await this.followRenamedPresidentDeSeance(invalidation.payload);
   }
 
-  /** a new recusal title sends the same invalidation: only the drafts signed with another name are loaded */
-  private async followRenamedChairman(member: { userId: string }): Promise<void> {
-    const chairman = await this.db.tx.user.findUniqueOrThrow({
+  /** a new titre de déport sends the same invalidation: only the drafts signed with another name are loaded */
+  private async followRenamedPresidentDeSeance(member: { userId: string }): Promise<void> {
+    const presidentDeSeance = await this.db.tx.user.findUniqueOrThrow({
       select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
       where: { id: member.userId },
     });
@@ -127,17 +127,17 @@ export class InvalidateOrdresDuJourUseCase {
       select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
       where: {
         OR: [
-          { chairmanFirstName: { not: chairman.firstName } },
-          { chairmanLastName: { not: chairman.lastName } },
+          { presidentDeSeanceFirstName: { not: presidentDeSeance.firstName } },
+          { presidentDeSeanceLastName: { not: presidentDeSeance.lastName } },
         ],
-        chairmanId: chairman.id,
+        presidentDeSeanceId: presidentDeSeance.id,
         status: 'DRAFT',
       },
     });
 
     for (const { ordreDuJourId } of drafts) {
       const ordreDuJour = await this.ordreDuJourRepository.find({ actorId: null, ordreDuJourId });
-      ordreDuJour.followChairmanName(chairman);
+      ordreDuJour.followPresidentDeSeanceName(presidentDeSeance);
       await this.ordreDuJourRepository.persist(ordreDuJour);
     }
   }

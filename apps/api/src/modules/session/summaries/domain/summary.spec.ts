@@ -86,7 +86,7 @@ describe('Summary', () => {
         fileId: 'f-1',
         isNominationFileLocked: false,
         name: 'Avis',
-        user: { id: 'author', role: 'ADJOINT_SECRETAIRE_GENERAL' },
+        user: { id: 'author', role: 'SECRETARIAT_GENERAL' },
       });
 
       expect(summary.messages).toEqual([new RenamedSummaryFile(summary.id, 'f-1', 'Avis')]);
@@ -94,7 +94,7 @@ describe('Summary', () => {
 
     it('should keep the attachments to its author once someone wrote it', () => {
       const summary = writtenBy('author');
-      const user = { id: 'colleague', role: 'ADJOINT_SECRETAIRE_GENERAL' } as const;
+      const user = { id: 'colleague', role: 'SECRETARIAT_GENERAL' } as const;
       const isNominationFileLocked = false;
 
       expect(() => summary.attachFiles({ fileIds: ['f-2'], user })).toThrow(OnlyAuthorCanWriteSummary);
@@ -111,7 +111,7 @@ describe('Summary', () => {
 
     it('should keep the attachments of a figé dossier as they are, while still adding some', () => {
       const summary = writtenBy('author');
-      const user = { id: 'author', role: 'ADJOINT_SECRETAIRE_GENERAL' } as const;
+      const user = { id: 'author', role: 'SECRETARIAT_GENERAL' } as const;
       const isNominationFileLocked = true;
 
       expect(() => summary.detachFiles({ fileIds: ['f-1'], isNominationFileLocked, user })).toThrow(
@@ -128,15 +128,15 @@ describe('Summary', () => {
 
   describe('reading order', () => {
     const readers = [
-      { firstName: 'Anne', lastName: 'Abel', title: null },
-      { firstName: 'Xavier', lastName: 'Serrier', title: 'FIRST_SECRETARY' },
-      { firstName: 'Rémy', lastName: 'Heitz', title: 'PRESIDENT_PARQUET' },
-      { firstName: 'Christophe', lastName: 'Soulard', title: 'PRESIDENT_SIEGE' },
-      { firstName: 'Éric', lastName: 'Émile', title: null },
-      { firstName: 'Pascal', lastName: 'Chauvin', title: 'DEPUTY_PRESIDENT_SIEGE' },
+      { firstName: 'Anne', lastName: 'Abel', fonctionAuCsm: null },
+      { firstName: 'Xavier', lastName: 'Serrier', fonctionAuCsm: 'SECRETAIRE_GENERAL' },
+      { firstName: 'Rémy', lastName: 'Heitz', fonctionAuCsm: 'PRESIDENT_PARQUET' },
+      { firstName: 'Christophe', lastName: 'Soulard', fonctionAuCsm: 'PRESIDENT_SIEGE' },
+      { firstName: 'Éric', lastName: 'Émile', fonctionAuCsm: null },
+      { firstName: 'Pascal', lastName: 'Chauvin', fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE' },
     ] as const;
 
-    it('should put the president of the formation first, then the secretary general, then the others by name', () => {
+    it('should put the president of the formation first, then the secrétaire général, then the others by name', () => {
       expect(Summary.inReadingOrder(readers, 'SIEGE').map(({ lastName }) => lastName)).toEqual([
         'Soulard',
         'Serrier',

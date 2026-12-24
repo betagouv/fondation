@@ -35,7 +35,7 @@ const adminKeys = {
   all: () => ['admin'] as const,
   allUsers: () => ['admin', 'users'] as const,
   roles: (gender: CreateUserDto['gender'] | undefined) => ['admin', 'roles', gender] as const,
-  titleHolders: () => ['admin', 'title-holders'] as const,
+  fonctionAuCsmHolders: () => ['admin', 'fonction-au-csm-holders'] as const,
   user: (userId: string | undefined) => ['admin', 'user', userId] as const,
   users: (params: { filters: AdminUsersFilters; sorting: AdminUsersSorting }) =>
     ['admin', 'users', params] as const,
@@ -103,12 +103,12 @@ export function useAdminUserRolesQuery(
   });
 }
 
-export function useTitleHoldersQuery(options: { enabled: boolean }) {
+export function useFonctionAuCsmHoldersQuery(options: { enabled: boolean }) {
   return useQuery({
     enabled: options.enabled,
     queryFn: () =>
-      $api.administration.listTitleHolders({ throwOnError: true }).then(({ data }) => data.items),
-    queryKey: adminKeys.titleHolders(),
+      $api.administration.listFonctionAuCsmHolders({ throwOnError: true }).then(({ data }) => data.items),
+    queryKey: adminKeys.fonctionAuCsmHolders(),
   });
 }
 
@@ -123,12 +123,12 @@ export function useCreateUserMutation() {
   });
 }
 
-/** every account, as a role given may take a title back from another one */
+/** every account, as a role given may take an exclusive fonction au CSM back from another one */
 function invalidateUserAccess(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: adminKeys.all() });
   queryClient.invalidateQueries({ queryKey: docsKeys.members() });
   queryClient.invalidateQueries({ queryKey: memberKeys.allListedMembers() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretaries() });
+  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
 }
 
 function updateUser(queryClient: QueryClient, userId: string, patch: Partial<DetailedAdminUserDto>) {
@@ -181,21 +181,21 @@ export function useUpdateUserRoleMutation(userId: string) {
   });
 }
 
-export function useUpdateUserDisplayTitleMutation(userId: string) {
+export function useUpdateUserTitreMutation(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (displayTitle: string | null) =>
-      $api.administration.updateDisplayTitle({ body: { displayTitle }, path: { userId } }),
-    onSuccess: (_, displayTitle) => updateUser(queryClient, userId, { displayTitle }),
+    mutationFn: (titre: string | null) =>
+      $api.administration.updateTitre({ body: { titre }, path: { userId } }),
+    onSuccess: (_, titre) => updateUser(queryClient, userId, { titre }),
   });
 }
 
-export function useUpdateUserRecusalTitleMutation(userId: string) {
+export function useUpdateUserTitreDeDeportMutation(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (recusalTitle: string | null) =>
-      $api.administration.updateRecusalTitle({ body: { recusalTitle }, path: { userId } }),
-    onSuccess: (_, recusalTitle) => updateUser(queryClient, userId, { recusalTitle }),
+    mutationFn: (titreDeDeport: string | null) =>
+      $api.administration.updateTitreDeDeport({ body: { titreDeDeport }, path: { userId } }),
+    onSuccess: (_, titreDeDeport) => updateUser(queryClient, userId, { titreDeDeport }),
   });
 }
 
@@ -250,7 +250,7 @@ export function useUnmarkTechnicalAccount(userId: string) {
 function invalidateTechnicalAccount(queryClient: QueryClient, userId: string) {
   queryClient.invalidateQueries({ queryKey: adminKeys.user(userId) });
   queryClient.invalidateQueries({ queryKey: adminKeys.allUsers() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretaries() });
+  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
 }
 
 export function useDeactivateUserMutation(userId: string) {

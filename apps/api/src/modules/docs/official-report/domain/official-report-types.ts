@@ -2,10 +2,10 @@ import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
 import { NamedMember } from '../../shared/domain/named-member';
 
-import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMembersList } from './official-report-member-list';
 import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
-import { OfficialReportSecretary } from './official-report-secretary';
+import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from './official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from './official-report-session-meeting';
 
 export const OFFICIAL_REPORT_NOTE_STATUSES = ['GENERATED', 'EDITED', 'REMOVED'] as const;
@@ -22,8 +22,8 @@ export type UpdateOfficialReportCommand = {
     justiceDepartmentContactId: bigint;
     ordreDuJour: OfficialReportOrdreDuJour;
     sessionMeeting: OfficialReportSessionMeeting;
-    chairman: OfficialReportChairman;
-    secretary: OfficialReportSecretary;
+    presidentDeSeance: OfficialReportPresidentDeSeance;
+    secretaireDeSeance: OfficialReportSecretaireDeSeance;
     members: OfficialReportMembersList;
     files: readonly {
       nominationFileId: string;
@@ -71,7 +71,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
           recusedMembers: readonly NamedMember[];
           reporters: readonly NamedMember[];
         }[];
-        change: 'NAME' | 'RECUSAL_TITLE';
+        change: 'NAME' | 'TITRE_DE_DEPORT';
         userId: string;
       };
     }

@@ -11,8 +11,8 @@ export type PresentationPlanContextType = {
     step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
     formation: FormationEnum | null;
     ordresDuJour: Record<string, string | null>;
-    chairmanId: string | null;
-    secretaryId: string | null;
+    presidentDeSeanceId: string | null;
+    secretaireDeSeanceId: string | null;
     justiceContactId: string | null;
     date: { day: number; month: number; year: number } | null;
     time: { hours: number; minutes: number } | null;
@@ -25,8 +25,8 @@ export type PresentationPlanContextType = {
   initPlanCreation(options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }): void;
   isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
-    chairmanId: string;
-    secretaryId: string;
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
     justiceContactId: string;
     date: { day: number; month: number; year: number };
     time: { hours: number; minutes: number };

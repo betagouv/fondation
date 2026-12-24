@@ -474,8 +474,11 @@ test.describe('Veille des postes E2E', () => {
       { outcome: { comment: null, value: 'VALIDATED' }, reporters: [member['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
-    const chairmanId = await siegeChairman({ admin, registerUser });
-    await docs.officialReport(await docs.ordreDuJour(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
+    const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
+    await docs.officialReport(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
+      presidentDeSeanceId,
+      status: 'VALIDATED',
+    });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },
@@ -510,9 +513,9 @@ test.describe('Veille des postes E2E', () => {
       { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, reporters: [member['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
-    const chairmanId = await siegeChairman({ admin, registerUser });
-    const ordreDuJour = await docs.ordreDuJour(session, { chairmanId, files: [session.files[0]!] });
-    await docs.officialReport(ordreDuJour, { chairmanId, status: 'VALIDATED' });
+    const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
+    const ordreDuJour = await docs.ordreDuJour(session, { presidentDeSeanceId, files: [session.files[0]!] });
+    await docs.officialReport(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },
@@ -896,8 +899,11 @@ test.describe('Veille des postes E2E', () => {
       { outcome: { comment: null, value: 'VALIDATED' }, reporters: [member['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
-    const chairmanId = await siegeChairman({ admin, registerUser });
-    await docs.officialReport(await docs.ordreDuJour(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
+    const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
+    await docs.officialReport(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
+      presidentDeSeanceId,
+      status: 'VALIDATED',
+    });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },
@@ -1785,17 +1791,17 @@ test.describe('Veille des postes E2E', () => {
 });
 
 /** the presidents of the judicial courts are named by the formation of the siège */
-async function siegeChairman(fixtures: {
+async function siegePresidentDeSeance(fixtures: {
   admin: TestStepsAdmin;
   registerUser: (role: 'MEMBRE_DU_SIEGE') => Promise<{ id: string }>;
 }): Promise<string> {
-  const chairman = await fixtures.registerUser('MEMBRE_DU_SIEGE');
+  const presidentDeSeance = await fixtures.registerUser('MEMBRE_DU_SIEGE');
   await fixtures.admin.administration.updateRole({
     body: { role: 'PRESIDENT_SIEGE' },
-    path: { userId: chairman.id },
+    path: { userId: presidentDeSeance.id },
     throwOnError: true,
   });
-  return chairman.id;
+  return presidentDeSeance.id;
 }
 
 /** the form travels as a JSON part of the multipart body: the generated client types it as the object it holds */

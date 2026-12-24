@@ -39,8 +39,8 @@ export class FindOrdreDuJourDocumentPdfQuery {
 
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
-        chairmanFirstName: true,
-        chairmanLastName: true,
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
         ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } },
         pdf: { select: { id: true, name: true } },
         sessionMeetingDate: true,
@@ -67,7 +67,10 @@ export class FindOrdreDuJourDocumentPdfQuery {
     const buffer = await this.pdfRenderer.render(html);
 
     const name = docFileName({
-      chairman: { firstName: version.chairmanFirstName, lastName: version.chairmanLastName },
+      presidentDeSeance: {
+        firstName: version.presidentDeSeanceFirstName,
+        lastName: version.presidentDeSeanceLastName,
+      },
       date: DateOnly.fromUtcDate(version.sessionMeetingDate),
       formation: ordreDuJour.formation,
       sessionName: ordreDuJour.sessionName,

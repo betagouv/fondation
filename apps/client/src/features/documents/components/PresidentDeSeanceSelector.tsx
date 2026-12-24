@@ -9,8 +9,8 @@ import { memberFullName } from '@/utils/user.utils';
 import type { FoundDocsMembersDto } from '@api/types';
 import { useDocsMembersQuery } from '@queries/ordre-du-jour.queries';
 
-export function ChairmanSelector(
-  props: UseControllerProps<{ chairmanId: string }, 'chairmanId'> & {
+export function PresidentDeSeanceSelector(
+  props: UseControllerProps<{ presidentDeSeanceId: string }, 'presidentDeSeanceId'> & {
     formation: FormationEnum | undefined;
     includeIds?: readonly string[];
   },
@@ -23,13 +23,13 @@ export function ChairmanSelector(
     includeIds: props.includeIds,
   });
 
-  const [chairmen, nonChairmen] = React.useMemo(
+  const [presidentsDeSeance, nonPresidentsDeSeance] = React.useMemo(
     () =>
       (membersData?.items ?? [])
         .toSorted((a, b) => a.lastName.localeCompare(b.lastName))
         .reduce(
           ([left, right], m) => {
-            if (m.duty === 'PRESIDENT' || m.duty === 'DEPUTY_PRESIDENT') {
+            if (m.fonctionAuCsm) {
               left.push(m);
             } else {
               right.push(m);
@@ -50,13 +50,15 @@ export function ChairmanSelector(
   );
 
   React.useEffect(() => {
-    if (chairmen.length > 0 && !fieldState.isDirty && !field.value) {
-      const president = chairmen.find((c) =>
-        props.formation === 'PARQUET' ? c.title === 'PRESIDENT_PARQUET' : c.title === 'PRESIDENT_SIEGE',
+    if (presidentsDeSeance.length > 0 && !fieldState.isDirty && !field.value) {
+      const president = presidentsDeSeance.find((c) =>
+        props.formation === 'PARQUET'
+          ? c.fonctionAuCsm === 'PRESIDENT_PARQUET'
+          : c.fonctionAuCsm === 'PRESIDENT_SIEGE',
       );
       if (president) field.onChange(president.id);
     }
-  }, [props.formation, chairmen, field, fieldState]);
+  }, [props.formation, presidentsDeSeance, field, fieldState]);
 
   return (
     <>
@@ -77,9 +79,9 @@ export function ChairmanSelector(
         <option value="" disabled>
           <FormattedMessage defaultMessage="Sélectionner un président" />
         </option>
-        {chairmen.length > 0 && (
+        {presidentsDeSeance.length > 0 && (
           <optgroup label={formatMessage({ defaultMessage: 'Président ou suppléant' })}>
-            {chairmen.map((c) => (
+            {presidentsDeSeance.map((c) => (
               <option key={c.id} value={c.id}>
                 {memberFullName(c)}
               </option>
@@ -87,9 +89,9 @@ export function ChairmanSelector(
           </optgroup>
         )}
 
-        {nonChairmen.length > 0 && (
+        {nonPresidentsDeSeance.length > 0 && (
           <optgroup label={formatMessage({ defaultMessage: `Membres` })}>
-            {nonChairmen.map((m) => (
+            {nonPresidentsDeSeance.map((m) => (
               <option key={m.id} value={m.id}>
                 {memberFullName(m)}
               </option>

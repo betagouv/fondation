@@ -23,8 +23,7 @@ export class DetailsUserQuery {
     const user = await this.db.tx.user.findUnique({
       select: {
         deactivatedAt: true,
-        displayTitle: true,
-        duty: true,
+        titre: true,
         email: true,
         firstName: true,
         gender: true,
@@ -32,7 +31,7 @@ export class DetailsUserQuery {
         isAdmin: true,
         isTechnical: true,
         lastName: true,
-        recusalTitle: true,
+        titreDeDeport: true,
         role: true,
         statusChanges: {
           orderBy: { changedAt: 'desc' },
@@ -42,14 +41,14 @@ export class DetailsUserQuery {
             status: true,
           },
         },
-        title: true,
+        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: { id: query.userId },
     });
     if (!user) throw new NotFoundException();
 
     const identityRole = prismaRoleEnumToRoleEnum(user.role);
-    const role = AdminUserRole.from({ duty: user.duty, role: identityRole, title: user.title });
+    const role = AdminUserRole.from({ fonctionAuCsm: user.fonctionAuCsm, role: identityRole });
     const gender = prismaGenderEnumToGenderEnum(user.gender);
     const status = userStatusOf(user);
     const admin = User.from({
@@ -73,7 +72,7 @@ export class DetailsUserQuery {
       canReactivate: admin.canReactivate(),
       canResetPassword: admin.canResetPassword(),
       deactivatedAt: user.deactivatedAt?.toISOString() ?? null,
-      displayTitle: user.displayTitle ?? null,
+      titre: user.titre ?? null,
       email: user.email,
       firstName: user.firstName,
       gender,
@@ -81,7 +80,7 @@ export class DetailsUserQuery {
       isAdmin: user.isAdmin,
       isTechnical: user.isTechnical,
       lastName: user.lastName,
-      recusalTitle: user.recusalTitle,
+      titreDeDeport: user.titreDeDeport,
       role: servedAdminUserRole(role, gender),
       status,
       statusChanges: user.statusChanges.map(({ author, changedAt, status }) => ({
@@ -101,8 +100,8 @@ export class DetailedAdminUserDto extends createZodDto(
     email: z.string(),
     role: ServedAdminUserRoleSchema,
     gender: z.enum(GenderEnum),
-    displayTitle: z.string().nullable(),
-    recusalTitle: z.string().nullable(),
+    titre: z.string().nullable(),
+    titreDeDeport: z.string().nullable(),
     isAdmin: z.boolean(),
     isTechnical: z.boolean(),
     status: z.enum(USER_STATUSES),

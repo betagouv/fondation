@@ -8,7 +8,7 @@ export class CreateOrUpdateOrdreDuJourDto extends createZodDto(
   z.object({
     sessionMeetingDate: dateOnlyJsonSchema,
     date: dateOnlyJsonSchema,
-    chairmanId: z.string(),
+    presidentDeSeanceId: z.string(),
     nominationFileIds: z.array(z.string()).nonempty(),
   }),
 ) {}
@@ -17,7 +17,7 @@ export class UpdateOrdreDuJourMetadataDto extends createZodDto(
   z.object({
     sessionMeetingDate: dateOnlyJsonSchema,
     date: dateOnlyJsonSchema,
-    chairmanId: z.string(),
+    presidentDeSeanceId: z.string(),
   }),
 ) {}
 

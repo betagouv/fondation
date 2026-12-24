@@ -26,7 +26,7 @@ type Call = FoundCallForApplicationsDto['call'];
 const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
-    id: 'DEPUTY_PRESIDENT_SIEGE',
+    id: 'PRESIDENT_SUPPLEANT_SIEGE',
     label: 'Président suppléant de la formation du siège : Paul MARTIN',
   },
 ];

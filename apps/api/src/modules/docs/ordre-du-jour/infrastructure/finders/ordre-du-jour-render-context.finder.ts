@@ -8,7 +8,7 @@ import { writerOf } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
-import { USER_TITLES } from '../../../../shared/user-title.enum';
+import { USER_FONCTIONS_AU_CSM } from '../../../../shared/user-fonction-au-csm.enum';
 import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
 import type { OrdreDuJourRenderContext } from '../services/renderers/ordre-du-jour.renderer';
 
@@ -27,10 +27,10 @@ export class OrdreDuJourRenderContextFinder {
 
     const ordreDuJour = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
-        chairmanFirstName: true,
-        chairmanGender: true,
-        chairmanLastName: true,
-        chairmanTitle: true,
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceGender: true,
+        presidentDeSeanceLastName: true,
+        presidentDeSeanceFonctionAuCsm: true,
         date: true,
         nominationFiles: {
           orderBy: { number: 'asc' },
@@ -76,11 +76,15 @@ export class OrdreDuJourRenderContextFinder {
     );
 
     return {
-      chairman: {
-        firstName: ordreDuJour.chairmanFirstName,
-        gender: prismaGenderEnumToGenderEnum(ordreDuJour.chairmanGender),
-        lastName: ordreDuJour.chairmanLastName,
-        title: z.enum(USER_TITLES).nullable().catch(null).parse(ordreDuJour.chairmanTitle),
+      presidentDeSeance: {
+        firstName: ordreDuJour.presidentDeSeanceFirstName,
+        gender: prismaGenderEnumToGenderEnum(ordreDuJour.presidentDeSeanceGender),
+        lastName: ordreDuJour.presidentDeSeanceLastName,
+        fonctionAuCsm: z
+          .enum(USER_FONCTIONS_AU_CSM)
+          .nullable()
+          .catch(null)
+          .parse(ordreDuJour.presidentDeSeanceFonctionAuCsm),
       },
       date: DateOnly.fromUtcDate(ordreDuJour.date),
       formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),

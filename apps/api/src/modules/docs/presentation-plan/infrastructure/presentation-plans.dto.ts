@@ -10,8 +10,8 @@ export class CreateOrUpdateJusticePresentationPlanDto extends createZodDto(
   z.object({
     date: dateOnlyJsonSchema,
     time: timeOnlySchema,
-    chairmanId: z.string(),
-    secretaryId: z.string(),
+    presidentDeSeanceId: z.string(),
+    secretaireDeSeanceId: z.string(),
     justiceContactId: z.string(),
     absentMembers: z.array(z.string()),
     hasRenunciation: z.boolean(),

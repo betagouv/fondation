@@ -14,7 +14,7 @@ const baseCtx = {
   formation: 'SIEGE',
   hasRenunciation: true,
   justiceContactName: 'MME Marie CURIE, représentante de la DSJ',
-  secretary: {
+  secretaireDeSeance: {
     firstName: 'ada',
     lastName: 'lovelace',
   },
@@ -28,7 +28,7 @@ const baseCtx = {
       typeDeSaisine: 'TRANSPARENCE_GDS',
       ordresDuJour: [
         {
-          chairman: {
+          presidentDeSeance: {
             firstName: 'irène',
             lastName: 'joliot-curie',
           },

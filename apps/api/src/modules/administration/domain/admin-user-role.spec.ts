@@ -1,152 +1,141 @@
 import { ADMIN_USER_ROLES_ENUM } from '../../shared/admin-user-role.enum';
 import { RoleEnum } from '../../shared/role.enum';
-import { USER_DUTIES } from '../../shared/user-duty.enum';
-import { USER_TITLES } from '../../shared/user-title.enum';
+import { USER_FONCTIONS_AU_CSM } from '../../shared/user-fonction-au-csm.enum';
 
+import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRole } from './admin-user-role';
-import { AdminUserTitle } from './admin-user-title';
+
+const FONCTIONS_AU_CSM = [...USER_FONCTIONS_AU_CSM, null];
 
 describe('AdminUserRole', () => {
   it('handle all possible combinations without throwing', () => {
     const snapshot = Object.values(RoleEnum).flatMap((role) =>
-      USER_TITLES.flatMap((title) =>
-        USER_DUTIES.map((duty) => {
-          const x = AdminUserRole.from({ role, title, duty });
-          const result = {
-            asString: x.toString(),
-            role: x.role,
-            title: x.title,
-            duty: x.duty,
-          };
+      FONCTIONS_AU_CSM.map((fonctionAuCsm) => {
+        const x = AdminUserRole.from({ fonctionAuCsm, role });
+        const result = {
+          asString: x.toString(),
+          role: x.role,
+          fonctionAuCsm: x.fonctionAuCsm,
+        };
 
-          return {
-            role,
-            title,
-            duty,
-            result,
-          };
-        }),
-      ),
+        return {
+          role,
+          fonctionAuCsm,
+          result,
+        };
+      }),
     );
 
     expect(snapshot).toMatchSnapshot();
   });
 
   it.each`
-    role                                   | title                         | duty                  | expected
-    ${RoleEnum.ADJOINT_SECRETAIRE_GENERAL} | ${'FIRST_SECRETARY'}          | ${'SECRETARY'}        | ${'FIRST_SECRETARY'}
-    ${RoleEnum.ADJOINT_SECRETAIRE_GENERAL} | ${null}                       | ${'SECRETARY'}        | ${'SECRETARY'}
-    ${RoleEnum.ADJOINT_SECRETAIRE_GENERAL} | ${null}                       | ${'OFFICER'}          | ${'OFFICER'}
-    ${RoleEnum.ADJOINT_SECRETAIRE_GENERAL} | ${null}                       | ${null}               | ${'OFFICER'}
-    ${RoleEnum.MEMBRE_DU_SIEGE}            | ${'PRESIDENT_SIEGE'}          | ${'PRESIDENT'}        | ${'PRESIDENT_SIEGE'}
-    ${RoleEnum.MEMBRE_DU_SIEGE}            | ${'DEPUTY_PRESIDENT_SIEGE'}   | ${'DEPUTY_PRESIDENT'} | ${'DEPUTY_PRESIDENT_SIEGE'}
-    ${RoleEnum.MEMBRE_DU_SIEGE}            | ${null}                       | ${null}               | ${'MEMBRE_SIEGE'}
-    ${RoleEnum.MEMBRE_DU_PARQUET}          | ${'PRESIDENT_PARQUET'}        | ${'PRESIDENT'}        | ${'PRESIDENT_PARQUET'}
-    ${RoleEnum.MEMBRE_DU_PARQUET}          | ${'DEPUTY_PRESIDENT_PARQUET'} | ${'DEPUTY_PRESIDENT'} | ${'DEPUTY_PRESIDENT_PARQUET'}
-    ${RoleEnum.MEMBRE_DU_PARQUET}          | ${null}                       | ${null}               | ${'MEMBRE_PARQUET'}
-    ${RoleEnum.MEMBRE_COMMUN}              | ${null}                       | ${null}               | ${'MEMBRE_COMMUN'}
-  `('role=$role, title=$title, duty=$duty -> $expected', ({ role, title, duty, expected }) => {
-    const adminUserRole = AdminUserRole.from({ role, title, duty });
+    role                            | fonctionAuCsm                    | expected
+    ${RoleEnum.SECRETARIAT_GENERAL} | ${'SECRETAIRE_GENERAL'}          | ${'SECRETAIRE_GENERAL'}
+    ${RoleEnum.SECRETARIAT_GENERAL} | ${'SECRETAIRE_GENERAL_ADJOINT'}  | ${'SECRETAIRE_GENERAL_ADJOINT'}
+    ${RoleEnum.SECRETARIAT_GENERAL} | ${'AGENT_DU_POLE_NOMINATION'}    | ${'AGENT_DU_POLE_NOMINATION'}
+    ${RoleEnum.SECRETARIAT_GENERAL} | ${null}                          | ${'AGENT_DU_POLE_NOMINATION'}
+    ${RoleEnum.MEMBRE_DU_SIEGE}     | ${'PRESIDENT_SIEGE'}             | ${'PRESIDENT_SIEGE'}
+    ${RoleEnum.MEMBRE_DU_SIEGE}     | ${'PRESIDENT_SUPPLEANT_SIEGE'}   | ${'PRESIDENT_SUPPLEANT_SIEGE'}
+    ${RoleEnum.MEMBRE_DU_SIEGE}     | ${null}                          | ${'MEMBRE_SIEGE'}
+    ${RoleEnum.MEMBRE_DU_PARQUET}   | ${'PRESIDENT_PARQUET'}           | ${'PRESIDENT_PARQUET'}
+    ${RoleEnum.MEMBRE_DU_PARQUET}   | ${'PRESIDENT_SUPPLEANT_PARQUET'} | ${'PRESIDENT_SUPPLEANT_PARQUET'}
+    ${RoleEnum.MEMBRE_DU_PARQUET}   | ${null}                          | ${'MEMBRE_PARQUET'}
+    ${RoleEnum.MEMBRE_COMMUN}       | ${null}                          | ${'MEMBRE_COMMUN'}
+  `('role=$role, fonctionAuCsm=$fonctionAuCsm -> $expected', ({ role, fonctionAuCsm, expected }) => {
+    const adminUserRole = AdminUserRole.from({ fonctionAuCsm, role });
     expect(adminUserRole.toString()).toBe(expected);
   });
 
-  it('should always retitle in the same way', () => {
+  it('should always change the fonction au CSM in the same way', () => {
     const snapshot = Object.values(RoleEnum).flatMap((role) =>
-      USER_TITLES.flatMap((title) =>
-        USER_DUTIES.flatMap((duty) => {
-          return ADMIN_USER_ROLES_ENUM.map((nextTitle) => {
-            const y = AdminUserRole.from({ role, title, duty });
-            const x = y.reTitle(AdminUserTitle.from(nextTitle));
+      FONCTIONS_AU_CSM.flatMap((fonctionAuCsm) => {
+        return ADMIN_USER_ROLES_ENUM.map((nextRole) => {
+          const y = AdminUserRole.from({ fonctionAuCsm, role });
+          const x = y.withFonctionAuCsm(AdminUserFonctionAuCsm.from(nextRole));
 
-            const result = x
-              ? {
-                  asString: x.toString(),
-                  role: x.role,
-                  title: x.title,
-                  duty: x.duty,
-                }
-              : null;
+          const result = x
+            ? {
+                asString: x.toString(),
+                role: x.role,
+                fonctionAuCsm: x.fonctionAuCsm,
+              }
+            : null;
 
-            return {
-              role,
-              title,
-              duty,
-              nextTitle,
-              result,
-            };
-          });
-        }),
-      ),
+          return {
+            role,
+            fonctionAuCsm,
+            nextRole,
+            result,
+          };
+        });
+      }),
     );
 
     expect(snapshot).toMatchSnapshot();
   });
 
-  it('should re-title the COMMUN PRESIDENT_SIEGE to MEMBRE_COMMUN', () => {
-    const reTitled = AdminUserRole.from({
+  it('should change the COMMUN PRESIDENT_SIEGE into MEMBRE_COMMUN', () => {
+    const changed = AdminUserRole.from({
       role: 'MEMBRE_COMMUN',
-      title: 'PRESIDENT_SIEGE',
-      duty: 'PRESIDENT',
-    }).reTitle(AdminUserTitle.from('MEMBRE_COMMUN'));
+      fonctionAuCsm: 'PRESIDENT_SIEGE',
+    }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('MEMBRE_COMMUN'));
 
-    expect(reTitled).not.toBeNull();
-    expect(reTitled?.role).toBe('MEMBRE_COMMUN');
-    expect(reTitled?.duty).toBeNull();
-    expect(reTitled?.title).toBeNull();
+    expect(changed).not.toBeNull();
+    expect(changed?.role).toBe('MEMBRE_COMMUN');
+    expect(changed?.fonctionAuCsm).toBeNull();
   });
 
-  it('should re-title the secretariat FIRST_SECRETARY to SECRETARY', () => {
-    const reTitled = AdminUserRole.from({
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
-      title: 'FIRST_SECRETARY',
-      duty: 'SECRETARY',
-    }).reTitle(AdminUserTitle.from('SECRETARY'));
+  it('should change the secretariat SECRETAIRE_GENERAL into SECRETAIRE_GENERAL_ADJOINT', () => {
+    const changed = AdminUserRole.from({
+      role: 'SECRETARIAT_GENERAL',
+      fonctionAuCsm: 'SECRETAIRE_GENERAL',
+    }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'));
 
-    expect(reTitled).not.toBeNull();
-    expect(reTitled?.role).toBe('ADJOINT_SECRETAIRE_GENERAL');
-    expect(reTitled?.duty).toBe('SECRETARY');
-    expect(reTitled?.title).toBeNull();
+    expect(changed).not.toBeNull();
+    expect(changed?.role).toBe('SECRETARIAT_GENERAL');
+    expect(changed?.fonctionAuCsm).toBe('SECRETAIRE_GENERAL_ADJOINT');
   });
 
-  it('should re-title the secretariat FIRST_SECRETARY to MEMBRE SIEGE', () => {
-    const reTitled = AdminUserRole.from({
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
-      title: 'FIRST_SECRETARY',
-      duty: 'SECRETARY',
-    }).reTitle(AdminUserTitle.from('MEMBRE_SIEGE'));
+  it('should change the secretariat SECRETAIRE_GENERAL into MEMBRE SIEGE', () => {
+    const changed = AdminUserRole.from({
+      role: 'SECRETARIAT_GENERAL',
+      fonctionAuCsm: 'SECRETAIRE_GENERAL',
+    }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('MEMBRE_SIEGE'));
 
-    expect(reTitled).not.toBeNull();
-    expect(reTitled?.role).toBe('MEMBRE_DU_SIEGE');
-    expect(reTitled?.duty).toBeNull();
-    expect(reTitled?.title).toBeNull();
+    expect(changed).not.toBeNull();
+    expect(changed?.role).toBe('MEMBRE_DU_SIEGE');
+    expect(changed?.fonctionAuCsm).toBeNull();
   });
 
-  it('should NOT re-title the secretariat SECRETARY to SECRETARY', () => {
-    const reTitled = AdminUserRole.from({
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
-      title: null,
-      duty: 'SECRETARY',
-    }).reTitle(AdminUserTitle.from('SECRETARY'));
+  it('should NOT change the secretariat SECRETAIRE_GENERAL_ADJOINT into SECRETAIRE_GENERAL_ADJOINT', () => {
+    const changed = AdminUserRole.from({
+      role: 'SECRETARIAT_GENERAL',
+      fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT',
+    }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'));
 
-    expect(reTitled).toBeNull();
+    expect(changed).toBeNull();
   });
 
   it.each`
-    role                                   | title                         | duty                  | expected
-    ${RoleEnum.MEMBRE_DU_SIEGE}            | ${'PRESIDENT_SIEGE'}          | ${'PRESIDENT'}        | ${'MEMBRE_SIEGE'}
-    ${RoleEnum.MEMBRE_DU_PARQUET}          | ${'DEPUTY_PRESIDENT_PARQUET'} | ${'DEPUTY_PRESIDENT'} | ${'MEMBRE_PARQUET'}
-    ${RoleEnum.MEMBRE_COMMUN}              | ${'PRESIDENT_SIEGE'}          | ${'PRESIDENT'}        | ${'MEMBRE_COMMUN'}
-    ${RoleEnum.ADJOINT_SECRETAIRE_GENERAL} | ${'FIRST_SECRETARY'}          | ${'SECRETARY'}        | ${'SECRETARY'}
-  `('should leave a $role holding $title as $expected once untitled', ({ role, title, duty, expected }) => {
-    expect(AdminUserRole.from({ role, title, duty }).untitled().toString()).toBe(expected);
-  });
+    role                            | fonctionAuCsm                    | expected
+    ${RoleEnum.MEMBRE_DU_SIEGE}     | ${'PRESIDENT_SIEGE'}             | ${'MEMBRE_SIEGE'}
+    ${RoleEnum.MEMBRE_DU_PARQUET}   | ${'PRESIDENT_SUPPLEANT_PARQUET'} | ${'MEMBRE_PARQUET'}
+    ${RoleEnum.MEMBRE_COMMUN}       | ${'PRESIDENT_SIEGE'}             | ${'MEMBRE_COMMUN'}
+    ${RoleEnum.SECRETARIAT_GENERAL} | ${'SECRETAIRE_GENERAL'}          | ${'SECRETAIRE_GENERAL_ADJOINT'}
+  `(
+    'should leave a $role holding $fonctionAuCsm as $expected once their fonction au CSM is taken back',
+    ({ role, fonctionAuCsm, expected }) => {
+      expect(AdminUserRole.from({ fonctionAuCsm, role }).fonctionAuCsmTakenBack().toString()).toBe(expected);
+    },
+  );
 
   it.each`
-    role                          | expected
-    ${'PRESIDENT_SIEGE'}          | ${'MEMBRE_DU_SIEGE'}
-    ${'DEPUTY_PRESIDENT_PARQUET'} | ${'MEMBRE_DU_PARQUET'}
-    ${'MEMBRE_COMMUN'}            | ${'MEMBRE_COMMUN'}
-    ${'FIRST_SECRETARY'}          | ${'ADJOINT_SECRETAIRE_GENERAL'}
+    role                             | expected
+    ${'PRESIDENT_SIEGE'}             | ${'MEMBRE_DU_SIEGE'}
+    ${'PRESIDENT_SUPPLEANT_PARQUET'} | ${'MEMBRE_DU_PARQUET'}
+    ${'MEMBRE_COMMUN'}               | ${'MEMBRE_COMMUN'}
+    ${'SECRETAIRE_GENERAL'}          | ${'SECRETARIAT_GENERAL'}
   `('should register a $role as $expected', ({ role, expected }) => {
     expect(AdminUserRole.ofNewAccount(role).role).toBe(expected);
   });

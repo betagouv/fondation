@@ -29,7 +29,11 @@ export const STORY_USERS = {
     canManageApiClients: false,
     canManageTechnicalAccounts: false,
     civility: 'Madame BERNARD',
-    displayedRole: { group: 'SECRETARIAT', id: 'SECRETARY', label: 'Secrétaire générale adjointe' },
+    displayedRole: {
+      group: 'SECRETARIAT',
+      id: 'SECRETAIRE_GENERAL_ADJOINT',
+      label: 'Secrétaire générale adjointe',
+    },
     email: 'sophie.bernard@justice.fr',
     firstName: 'Sophie',
     formation: null,
@@ -40,7 +44,7 @@ export const STORY_USERS = {
     isImpersonated: false,
     lastName: 'Bernard',
     passwordChange: 'ALLOWED',
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
+    role: 'SECRETARIAT_GENERAL',
   },
 } satisfies Record<StoryView, SessionUser>;
 

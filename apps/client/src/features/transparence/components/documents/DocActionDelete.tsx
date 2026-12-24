@@ -48,7 +48,7 @@ function deletionConsequences(query: {
                 defaultMessage="NDR {date}, {time, time, short} - {initials}"
                 values={{
                   date: formatDateOnly(plan.date),
-                  initials: toInitials(plan.chairman),
+                  initials: toInitials(plan.presidentDeSeance),
                   time: timeOnlyToDate(plan.time),
                 }}
               />

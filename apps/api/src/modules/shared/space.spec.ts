@@ -7,8 +7,8 @@ describe('canReadSpace', () => {
   });
 
   it('lets the secretariat read both', () => {
-    expect(canReadSpace('MEMBRE', { role: 'ADJOINT_SECRETAIRE_GENERAL' })).toBe(true);
-    expect(canReadSpace('SECRETARIAT_GENERAL', { role: 'ADJOINT_SECRETAIRE_GENERAL' })).toBe(true);
+    expect(canReadSpace('MEMBRE', { role: 'SECRETARIAT_GENERAL' })).toBe(true);
+    expect(canReadSpace('SECRETARIAT_GENERAL', { role: 'SECRETARIAT_GENERAL' })).toBe(true);
   });
 });
 
@@ -18,7 +18,7 @@ describe('spaceOf', () => {
   });
 
   it('gives the secretariat its own space, which it can read', () => {
-    const reader = { role: 'ADJOINT_SECRETAIRE_GENERAL' as const };
+    const reader = { role: 'SECRETARIAT_GENERAL' as const };
 
     expect(spaceOf(reader)).toBe('SECRETARIAT_GENERAL');
     expect(canReadSpace(spaceOf(reader), reader)).toBe(true);

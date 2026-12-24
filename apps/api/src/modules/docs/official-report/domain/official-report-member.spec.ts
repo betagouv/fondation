@@ -2,17 +2,16 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { RoleEnum } from '../../../shared/role.enum';
 
 import {
-  InvalidMemberDuty,
+  InvalidMemberFonction,
   InvalidMemberFormation,
   InvalidMemberRole,
-  InvalidMemberTitle,
   OfficialReportMember,
 } from './official-report-member';
 import { makeMember } from './official-report-test-utils';
 
 describe('OfficialReportMember', () => {
-  it('should prevent creating a member from an ADJOINT_SECRETAIRE_GENERAL', () => {
-    expect(() => OfficialReportMember.from(makeMember({ role: 'ADJOINT_SECRETAIRE_GENERAL' }))).toThrow(
+  it('should prevent creating a member from an SECRETARIAT_GENERAL', () => {
+    expect(() => OfficialReportMember.from(makeMember({ role: 'SECRETARIAT_GENERAL' }))).toThrow(
       InvalidMemberRole,
     );
   });
@@ -45,18 +44,22 @@ describe('OfficialReportMember', () => {
     },
   );
 
-  it('should prevent creating a member with a duty "OFFICER"', () => {
-    expect(() => OfficialReportMember.from(makeMember({ duty: 'OFFICER' }))).toThrow(InvalidMemberDuty);
+  it.each`
+    fonctionAuCsm
+    ${'SECRETAIRE_GENERAL'}
+    ${'SECRETAIRE_GENERAL_ADJOINT'}
+    ${'AGENT_DU_POLE_NOMINATION'}
+  `('should prevent creating a member with the fonction au CSM $fonctionAuCsm', ({ fonctionAuCsm }) => {
+    expect(() => OfficialReportMember.from(makeMember({ fonctionAuCsm }))).toThrow(InvalidMemberFonction);
   });
 
-  it('should prevent creating a member with a duty "SECRETARY"', () => {
-    expect(() => OfficialReportMember.from(makeMember({ duty: 'SECRETARY' }))).toThrow(InvalidMemberDuty);
-  });
-
-  it('should prevent creating a member with a title "FIRST_SECRETARY"', () => {
-    expect(() => OfficialReportMember.from(makeMember({ title: 'FIRST_SECRETARY' }))).toThrow(
-      InvalidMemberTitle,
-    );
+  it.each`
+    fonctionAuCsm
+    ${'PRESIDENT_SIEGE'}
+    ${'PRESIDENT_SUPPLEANT_PARQUET'}
+    ${null}
+  `('should allow creating a member with the fonction au CSM $fonctionAuCsm', ({ fonctionAuCsm }) => {
+    expect(() => OfficialReportMember.from(makeMember({ fonctionAuCsm }))).not.toThrow(InvalidMemberFonction);
   });
 
   describe('#equals', () => {

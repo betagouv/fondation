@@ -16,22 +16,24 @@ export type OrdreDuJourSnapshotFile = {
   reporters: readonly NamedMember[];
 };
 
-export type OrdreDuJourChairmanName = { firstName: string; id: string; lastName: string };
+export type OrdreDuJourPresidentDeSeanceName = { firstName: string; id: string; lastName: string };
 
-/** the chairman as the ordre du jour signs: `id` is null once their account is deleted */
-export type OrdreDuJourSnapshotChairman = Omit<OrdreDuJourChairmanName, 'id'> & { id: string | null };
+/** the président de séance as the ordre du jour signs: `id` is null once their account is deleted */
+export type OrdreDuJourSnapshotPresidentDeSeance = Omit<OrdreDuJourPresidentDeSeanceName, 'id'> & {
+  id: string | null;
+};
 
 export class OrdreDuJourSnapshot {
   private constructor(
     private readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     private readonly date: DateOnly,
     private readonly sessionMeetingDate: DateOnly,
-    private readonly chairman: OrdreDuJourSnapshotChairman,
+    private readonly presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance,
     private readonly nominationFiles: Map<string, OrdreDuJourSnapshotFile>,
   ) {}
 
   static from(plain: {
-    chairman: OrdreDuJourSnapshotChairman;
+    presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance;
     date: DateOnly;
     nominationFiles: readonly OrdreDuJourSnapshotFile[];
     ordreDuJourId: Id<'OrdreDuJourId'>;
@@ -41,28 +43,29 @@ export class OrdreDuJourSnapshot {
       plain.ordreDuJourId,
       plain.date,
       plain.sessionMeetingDate,
-      plain.chairman,
+      plain.presidentDeSeance,
       new Map(plain.nominationFiles.map((f) => [f.nominationFileId, f])),
     );
   }
 
-  isChairmanRenamed(today: OrdreDuJourChairmanName): boolean {
+  isPresidentDeSeanceRenamed(today: OrdreDuJourPresidentDeSeanceName): boolean {
     return (
-      this.chairman.id === today.id &&
-      (this.chairman.firstName !== today.firstName || this.chairman.lastName !== today.lastName)
+      this.presidentDeSeance.id === today.id &&
+      (this.presidentDeSeance.firstName !== today.firstName ||
+        this.presidentDeSeance.lastName !== today.lastName)
     );
   }
 
   diffMetadata(next: {
-    chairmanId: string;
+    presidentDeSeanceId: string;
     date: DateOnly;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const dateChanged = !this.date.equals(next.date);
     const sessionMeetingDateChanged = !this.sessionMeetingDate.equals(next.sessionMeetingDate);
-    const chairmanChanged = this.chairman.id !== next.chairmanId;
+    const presidentDeSeanceChanged = this.presidentDeSeance.id !== next.presidentDeSeanceId;
 
-    const hasAny = dateChanged || sessionMeetingDateChanged || chairmanChanged;
+    const hasAny = dateChanged || sessionMeetingDateChanged || presidentDeSeanceChanged;
     if (!hasAny) return { hasAny: false };
 
     const officialReportInvalidations: DocInvalidation[] = dateChanged
@@ -141,7 +144,7 @@ export type OrdreDuJourMetadataDiff =
   | { hasAny: false }
   | {
       hasAny: true;
-      metadata: { chairmanId: string; date: DateOnly; sessionMeetingDate: DateOnly };
+      metadata: { presidentDeSeanceId: string; date: DateOnly; sessionMeetingDate: DateOnly };
       officialReportInvalidations: readonly DocInvalidation[];
     };
 

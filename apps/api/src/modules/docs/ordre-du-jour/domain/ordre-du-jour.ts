@@ -2,7 +2,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Id, makeId } from '../../../../utils/id';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import { GenderEnum } from '../../../shared/gender.enum';
-import { UserTitleEnum } from '../../../shared/user-title.enum';
+import { UserFonctionAuCsmEnum } from '../../../shared/user-fonction-au-csm.enum';
 import { type DocSystemUpdateCause } from '../../shared/domain/doc-system-update-cause';
 import { canDiscardDraft, canValidateDocument } from '../../shared/domain/document.policies';
 import { type DraftChanges } from '../../shared/domain/draft-changes-by';
@@ -10,20 +10,20 @@ import { type CurrentNames, type NamedMember, NO_CURRENT_NAMES } from '../../sha
 
 import { OrdreDuJourNominationFile } from './ordre-du-jour-nomination-file';
 import {
-  type OrdreDuJourChairmanName,
+  type OrdreDuJourPresidentDeSeanceName,
   OrdreDuJourFilesDiff,
   OrdreDuJourFilesReportersDiff,
   OrdreDuJourMetadataDiff,
   OrdreDuJourSnapshot,
 } from './ordre-du-jour-snapshot';
 
-export type OrdreDuJourChairman = {
-  displayTitle: string | null;
+export type OrdreDuJourPresidentDeSeance = {
+  titre: string | null;
   firstName: string;
   gender: GenderEnum;
   id: string;
   lastName: string;
-  title: UserTitleEnum | null;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
 };
 
 export class OrdreDuJourCreated {
@@ -31,13 +31,13 @@ export class OrdreDuJourCreated {
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     readonly sessionId: Id<'SessionId'>,
     readonly authorId: Id<'AuthorId'>,
-    readonly chairman: {
-      displayTitle: string | null;
+    readonly presidentDeSeance: {
+      titre: string | null;
       firstName: string;
       gender: GenderEnum;
-      id: Id<'ChairmanId'>;
+      id: Id<'PresidentDeSeanceId'>;
       lastName: string;
-      title: UserTitleEnum | null;
+      fonctionAuCsm: UserFonctionAuCsmEnum | null;
     },
     readonly date: Date,
     readonly sessionMeetingDate: Date,
@@ -113,8 +113,8 @@ export class OrdreDuJourFilesReportersUpdated {
   ) {}
 }
 
-/** the signature reads the chairman's name of today: the document is rendered again */
-export class OrdreDuJourChairmanRenamed {
+/** the signature reads the name of today of the président de séance: the document is rendered again */
+export class OrdreDuJourPresidentDeSeanceRenamed {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     readonly firstName: string,
@@ -152,7 +152,7 @@ export type OrdreDuJourEvent =
   | OrdreDuJourFileBlockEdited
   | OrdreDuJourFileBlockReset
   | OrdreDuJourFilesReportersUpdated
-  | OrdreDuJourChairmanRenamed;
+  | OrdreDuJourPresidentDeSeanceRenamed;
 
 export class EmptyOrdreDuJour extends Error {}
 
@@ -199,7 +199,7 @@ export class OrdreDuJour {
     isValidated: boolean,
     private readonly snapshot?: OrdreDuJourSnapshot,
     private readonly currentNames: CurrentNames = NO_CURRENT_NAMES,
-    private readonly currentChairman: OrdreDuJourChairmanName | null = null,
+    private readonly currentPresidentDeSeance: OrdreDuJourPresidentDeSeanceName | null = null,
   ) {
     this.#actorId = actorId;
     this.#isDocumentStored = isDocumentStored;
@@ -214,10 +214,10 @@ export class OrdreDuJour {
     /** whoever is acting on the ordre du jour: the draft a change opens is theirs, not the previous author's */
     actorId?: string | null;
     /**
-     * how its chairman is named today, for a draft opened on the validated ordre du jour to sign with it.
-     * TODO: see FON-805, for the official report to follow its chairman's name the same way
+     * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
+     * TODO: see FON-805, for the official report to follow the name of its président de séance the same way
      */
-    currentChairman?: OrdreDuJourChairmanName | null;
+    currentPresidentDeSeance?: OrdreDuJourPresidentDeSeanceName | null;
     /** how its reporters are printed today: a draft opened on the validated ordre du jour starts from these names */
     currentNames?: CurrentNames;
     id: Id<'OrdreDuJourId'>;
@@ -236,7 +236,7 @@ export class OrdreDuJour {
       props.isValidated ?? false,
       props.snapshot,
       props.currentNames,
-      props.currentChairman,
+      props.currentPresidentDeSeance,
     );
   }
 
@@ -275,7 +275,7 @@ export class OrdreDuJour {
 
   updateMetadata(command: {
     authorId: string;
-    chairmanId: string;
+    presidentDeSeanceId: string;
     date: DateOnly;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
@@ -340,12 +340,13 @@ export class OrdreDuJour {
     this.pushReportersUpdated(diff);
   }
 
-  /** a validated ordre du jour keeps the name it was sent with: only a draft signs with the chairman's new name */
-  followChairmanName(chairman: OrdreDuJourChairmanName): void {
-    if (this.#isValidated || !assertIsDefined(this.snapshot).isChairmanRenamed(chairman)) return;
+  /** a validated ordre du jour keeps the name it was sent with: only a draft signs with the new name of the président de séance */
+  followPresidentDeSeanceName(presidentDeSeance: OrdreDuJourPresidentDeSeanceName): void {
+    if (this.#isValidated || !assertIsDefined(this.snapshot).isPresidentDeSeanceRenamed(presidentDeSeance))
+      return;
 
     this.openDraft('DESIGNATION');
-    this.pushChairmanRenamed(chairman);
+    this.pushPresidentDeSeanceRenamed(presidentDeSeance);
   }
 
   /** a draft opened on the validated ordre du jour names its members as they are today, a change nobody made */
@@ -353,12 +354,19 @@ export class OrdreDuJour {
     const diff = this.snapshot?.diffNames(this.currentNames);
     if (diff?.hasAny) this.pushReportersUpdated(diff);
 
-    const chairman = this.currentChairman;
-    if (chairman && this.snapshot?.isChairmanRenamed(chairman)) this.pushChairmanRenamed(chairman);
+    const presidentDeSeance = this.currentPresidentDeSeance;
+    if (presidentDeSeance && this.snapshot?.isPresidentDeSeanceRenamed(presidentDeSeance))
+      this.pushPresidentDeSeanceRenamed(presidentDeSeance);
   }
 
-  private pushChairmanRenamed(chairman: OrdreDuJourChairmanName): void {
-    this.#messages.push(new OrdreDuJourChairmanRenamed(this.id, chairman.firstName, chairman.lastName));
+  private pushPresidentDeSeanceRenamed(presidentDeSeance: OrdreDuJourPresidentDeSeanceName): void {
+    this.#messages.push(
+      new OrdreDuJourPresidentDeSeanceRenamed(
+        this.id,
+        presidentDeSeance.firstName,
+        presidentDeSeance.lastName,
+      ),
+    );
   }
 
   private pushReportersUpdated(diff: Extract<OrdreDuJourFilesReportersDiff, { hasAny: true }>): void {
@@ -411,13 +419,13 @@ export class OrdreDuJour {
   static create(props: {
     actedNominationFileIds: ReadonlySet<string>;
     authorId: string;
-    chairman: {
-      displayTitle: string | null;
+    presidentDeSeance: {
+      titre: string | null;
       firstName: string;
       gender: GenderEnum;
       id: string;
       lastName: string;
-      title: UserTitleEnum | null;
+      fonctionAuCsm: UserFonctionAuCsmEnum | null;
     };
     date: DateOnly;
     /** the requested files: nominationFiles holds only those of the session */
@@ -450,7 +458,7 @@ export class OrdreDuJour {
         ordreDuJour.id,
         makeId('SessionId', props.sessionId),
         makeId('AuthorId', props.authorId),
-        { ...props.chairman, id: makeId('ChairmanId', props.chairman.id) },
+        { ...props.presidentDeSeance, id: makeId('PresidentDeSeanceId', props.presidentDeSeance.id) },
         props.date.toDate(),
         props.sessionMeetingDate.toDate(),
         props.nominationFiles,

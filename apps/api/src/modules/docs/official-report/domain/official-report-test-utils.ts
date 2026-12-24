@@ -5,35 +5,33 @@ import { faker } from '@faker-js/faker/locale/fr';
 import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
 import { GenderEnum } from '../../../shared/gender.enum';
-import { USER_DUTIES } from '../../../shared/user-duty.enum';
-import { USER_TITLES } from '../../../shared/user-title.enum';
+import { PRESIDENCES, SECRETAIRE_GENERAL_FONCTIONS } from '../../../shared/user-fonction-au-csm.enum';
 
-import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMember } from './official-report-member';
 import { OfficialReportMembersList } from './official-report-member-list';
 import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
-import { OfficialReportSecretary } from './official-report-secretary';
+import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from './official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from './official-report-session-meeting';
 import type { PlainOfficialReportSnapshot } from './snapshot/official-report-snapshot';
 import { OfficialReportSnapshotFile } from './snapshot/official-report-snapshot-file';
 
 export const JOHN_DOE = { id: 'member-doe', name: 'M. John DOE' };
 
-export function makeSecretary(
-  props: Partial<Parameters<(typeof OfficialReportSecretary)['from']>[0]> = {},
-): Parameters<(typeof OfficialReportSecretary)['from']>[0] {
+export function makeSecretaireDeSeance(
+  props: Partial<Parameters<(typeof OfficialReportSecretaireDeSeance)['from']>[0]> = {},
+): Parameters<(typeof OfficialReportSecretaireDeSeance)['from']>[0] {
   return {
     id: crypto.randomUUID(),
     firstName: faker.person.firstName(),
     lastName: faker.person.lastName(),
     gender: faker.helpers.enumValue(GenderEnum),
-    displayTitle: null,
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
-    duty: 'SECRETARY',
-    title: faker.helpers.arrayElement(['FIRST_SECRETARY', null]),
+    titre: null,
+    role: 'SECRETARIAT_GENERAL',
+    fonctionAuCsm: faker.helpers.arrayElement(SECRETAIRE_GENERAL_FONCTIONS),
 
     ...props,
-  } satisfies Parameters<(typeof OfficialReportSecretary)['from']>[0];
+  } satisfies Parameters<(typeof OfficialReportSecretaireDeSeance)['from']>[0];
 }
 
 export function makeMember(
@@ -46,22 +44,18 @@ export function makeMember(
     gender: faker.helpers.enumValue(GenderEnum),
     sort: crypto.randomInt(1, 10_000),
     role: 'MEMBRE_COMMUN',
-    displayTitle: null,
+    titre: null,
     isAbsent: false,
     expectedFormation: 'PARQUET',
-    title: faker.helpers.arrayElement([...USER_TITLES.filter((x) => x !== 'FIRST_SECRETARY'), null]),
-    duty: faker.helpers.arrayElement([
-      ...USER_DUTIES.filter((x) => x !== 'OFFICER' && x !== 'SECRETARY'),
-      null,
-    ]),
+    fonctionAuCsm: faker.helpers.arrayElement([...PRESIDENCES, null]),
 
     ...props,
   } satisfies Parameters<(typeof OfficialReportMember)['from']>[0];
 }
 
-export function makeChairman(
-  props: Partial<Parameters<(typeof OfficialReportChairman)['from']>[0]> = {},
-): Parameters<(typeof OfficialReportChairman)['from']>[0] {
+export function makePresidentDeSeance(
+  props: Partial<Parameters<(typeof OfficialReportPresidentDeSeance)['from']>[0]> = {},
+): Parameters<(typeof OfficialReportPresidentDeSeance)['from']>[0] {
   return {
     id: crypto.randomUUID(),
     firstName: faker.person.firstName(),
@@ -69,16 +63,12 @@ export function makeChairman(
     gender: faker.helpers.enumValue(GenderEnum),
     sort: crypto.randomInt(1, 10_000),
     role: 'MEMBRE_COMMUN',
-    displayTitle: null,
+    titre: null,
     expectedFormation: 'PARQUET',
-    title: faker.helpers.arrayElement([...USER_TITLES.filter((x) => x !== 'FIRST_SECRETARY'), null]),
-    duty: faker.helpers.arrayElement([
-      ...USER_DUTIES.filter((x) => x !== 'OFFICER' && x !== 'SECRETARY'),
-      null,
-    ]),
+    fonctionAuCsm: faker.helpers.arrayElement([...PRESIDENCES, null]),
 
     ...props,
-  } satisfies Parameters<(typeof OfficialReportChairman)['from']>[0];
+  } satisfies Parameters<(typeof OfficialReportPresidentDeSeance)['from']>[0];
 }
 
 export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): PlainOfficialReportSnapshot {
@@ -93,8 +83,8 @@ export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): 
         session: { id: 'session-1', date: new DateOnly(2026, 2, 20) },
       },
     }),
-    secretary: OfficialReportSecretary.from(makeSecretary()),
-    chairman: OfficialReportChairman.from(makeChairman()),
+    secretaireDeSeance: OfficialReportSecretaireDeSeance.from(makeSecretaireDeSeance()),
+    presidentDeSeance: OfficialReportPresidentDeSeance.from(makePresidentDeSeance()),
     sessionMeeting: OfficialReportSessionMeeting.from({
       date: DateOnly.fromJson({ day: 10, month: 4, year: 2026 }),
       endTime: { hours: 18, minutes: 10, seconds: 0 },

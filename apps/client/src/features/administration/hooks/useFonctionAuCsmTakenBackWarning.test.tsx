@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useTitleHoldersQuery } from '@/queries/administration.queries';
+import { useFonctionAuCsmHoldersQuery } from '@/queries/administration.queries';
 import * as $api from '@api/sdk';
 
-import { useTitleTakenBackWarning } from './useTitleTakenBackWarning';
+import { useFonctionAuCsmTakenBackWarning } from './useFonctionAuCsmTakenBackWarning';
 
 function wrapper(props: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -20,9 +20,9 @@ function wrapper(props: { children: ReactNode }) {
   );
 }
 
-describe('useTitleTakenBackWarning', () => {
+describe('useFonctionAuCsmTakenBackWarning', () => {
   beforeEach(() => {
-    vi.spyOn($api.administration, 'listTitleHolders').mockResolvedValue({
+    vi.spyOn($api.administration, 'listFonctionAuCsmHolders').mockResolvedValue({
       data: {
         items: [
           {
@@ -35,13 +35,16 @@ describe('useTitleTakenBackWarning', () => {
           },
         ],
       },
-    } as unknown as Awaited<ReturnType<typeof $api.administration.listTitleHolders>>);
+    } as unknown as Awaited<ReturnType<typeof $api.administration.listFonctionAuCsmHolders>>);
   });
 
-  it('names the holder of the title and the role they keep', async () => {
-    const { result } = renderHook(() => useTitleTakenBackWarning('PRESIDENT_SIEGE', { enabled: true }), {
-      wrapper,
-    });
+  it('names the holder of the fonction au CSM and the role they keep', async () => {
+    const { result } = renderHook(
+      () => useFonctionAuCsmTakenBackWarning('PRESIDENT_SIEGE', { enabled: true }),
+      {
+        wrapper,
+      },
+    );
 
     await waitFor(() =>
       expect(result.current).toBe(
@@ -53,13 +56,13 @@ describe('useTitleTakenBackWarning', () => {
   it('stays silent when the role is given back to its holder', async () => {
     const { result } = renderHook(
       () => ({
-        titleHolders: useTitleHoldersQuery({ enabled: true }),
-        warning: useTitleTakenBackWarning('PRESIDENT_SIEGE', { enabled: true, userId: 'holder' }),
+        fonctionAuCsmHolders: useFonctionAuCsmHoldersQuery({ enabled: true }),
+        warning: useFonctionAuCsmTakenBackWarning('PRESIDENT_SIEGE', { enabled: true, userId: 'holder' }),
       }),
       { wrapper },
     );
 
-    await waitFor(() => expect(result.current.titleHolders.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.fonctionAuCsmHolders.isSuccess).toBe(true));
     expect(result.current.warning).toBeUndefined();
   });
 });

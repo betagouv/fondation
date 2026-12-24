@@ -5,7 +5,7 @@ import { makeId } from '../../../../utils/id';
 
 import {
   OrdreDuJourSnapshot,
-  type OrdreDuJourSnapshotChairman,
+  type OrdreDuJourSnapshotPresidentDeSeance,
   type OrdreDuJourSnapshotFile,
 } from './ordre-du-jour-snapshot';
 
@@ -16,10 +16,10 @@ const BERGER = { firstName: 'Michel', id: 'user-berger', lastName: 'BERGER' };
 
 function makeSnapshot(
   nominationFiles: readonly OrdreDuJourSnapshotFile[],
-  chairman: OrdreDuJourSnapshotChairman = BERGER,
+  presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance = BERGER,
 ): OrdreDuJourSnapshot {
   return OrdreDuJourSnapshot.from({
-    chairman,
+    presidentDeSeance,
     date: DateOnly.fromJson({ year: 2026, month: 8, day: 1 }),
     nominationFiles,
     ordreDuJourId: makeId('OrdreDuJourId'),
@@ -94,16 +94,16 @@ describe('OrdreDuJourSnapshot', () => {
     expect(otherName.updated[0]?.whoChanged).toBe(true);
   });
 
-  it('should tell its chairman bears another name today', () => {
+  it('should tell its président de séance bears another name today', () => {
     const snapshot = makeSnapshot([]);
 
-    expect(snapshot.isChairmanRenamed({ ...BERGER, lastName: 'BERGER-GALL' })).toBe(true);
-    expect(snapshot.isChairmanRenamed(BERGER)).toBe(false);
+    expect(snapshot.isPresidentDeSeanceRenamed({ ...BERGER, lastName: 'BERGER-GALL' })).toBe(true);
+    expect(snapshot.isPresidentDeSeanceRenamed(BERGER)).toBe(false);
   });
 
-  it('should not take a member of the same name for a chairman whose account was deleted', () => {
+  it('should not take a member of the same name for a président de séance whose account was deleted', () => {
     const snapshot = makeSnapshot([], { ...BERGER, id: null });
 
-    expect(snapshot.isChairmanRenamed({ ...BERGER, lastName: 'BERGER-GALL' })).toBe(false);
+    expect(snapshot.isPresidentDeSeanceRenamed({ ...BERGER, lastName: 'BERGER-GALL' })).toBe(false);
   });
 });

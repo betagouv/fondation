@@ -50,7 +50,7 @@ export class ObservationController {
   constructor(private readonly observations: ObservationService) {}
 
   @Post()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
       `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
@@ -143,7 +143,7 @@ export class ObservationController {
   }
 
   @Delete('/:observationId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('OBSERVATION_DELETED', observationOfRoute)
   async deleteObservation(
@@ -162,7 +162,7 @@ export class ObservationController {
   }
 
   @Patch('/:observationId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
       `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
@@ -194,7 +194,7 @@ export class ObservationController {
   }
 
   @Patch('/:observationId/files/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('OBSERVATION_UPDATED', observationOfRoute)
@@ -265,7 +265,7 @@ export class ObservationController {
   }
 
   @Put('/:observationId/audition/schedule')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AUDITION_DATE_DEFINED', observationOfRoute)
@@ -288,7 +288,7 @@ export class ObservationController {
   }
 
   @Put('/:observationId/follow-up')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   // qualifying an observation changes it in the eyes of the secretariat, like renaming one of its files

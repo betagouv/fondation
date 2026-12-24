@@ -7,7 +7,7 @@ import { contentDisposition, FILE_MIME_TYPES, Files } from '../../../../framewor
 import { PdfRenderer } from '../../../../framework/pdf';
 import { docFileName } from '../../../shared/domain/doc-file-name';
 import { OfficialReportVersionFinder } from '../finders/official-report-version.finder';
-import { printedChairmanName } from '../recorded-signatories';
+import { printedPresidentDeSeanceName } from '../recorded-signatories';
 
 import { FindOfficialReportDocumentQuery } from './find-official-report-document.query';
 
@@ -41,9 +41,9 @@ export class FindOfficialReportDocumentPdfQuery {
       where: { id: versionId },
       select: {
         sessionMeetingDate: true,
-        chairman: { select: { firstName: true, lastName: true } },
-        chairmanFirstName: true,
-        chairmanLastName: true,
+        presidentDeSeance: { select: { firstName: true, lastName: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
         officialReport: {
           select: { ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } } },
         },
@@ -78,7 +78,7 @@ export class FindOfficialReportDocumentPdfQuery {
       date: DateOnly.fromUtcDate(officialReport.sessionMeetingDate),
       sessionName: ordreDuJour.sessionName,
       typeDeSaisine: 'TRANSPARENCE_GDS',
-      chairman: printedChairmanName(officialReport),
+      presidentDeSeance: printedPresidentDeSeanceName(officialReport),
     });
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces

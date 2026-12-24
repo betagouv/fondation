@@ -2,7 +2,7 @@ import { DateOnly } from '../../../../../../utils/date-only';
 import { requiresElision } from '../../../../../../utils/french-words';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import { GenderEnum } from '../../../../../shared/gender.enum';
-import { UserTitleEnum } from '../../../../../shared/user-title.enum';
+import { UserFonctionAuCsmEnum } from '../../../../../shared/user-fonction-au-csm.enum';
 import {
   commonDocumentCss,
   documentLayout,
@@ -30,11 +30,11 @@ type OrdreDuJourRenderContextNominationFile = {
 };
 
 export type OrdreDuJourRenderContext = {
-  chairman: {
+  presidentDeSeance: {
     firstName: string;
     gender: GenderEnum;
     lastName: string;
-    title: UserTitleEnum | null;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
   };
   date: DateOnly;
   formation: FormationEnum;
@@ -111,7 +111,7 @@ function ordreDuJourContent(ctx: OrdreDuJourRenderContext): SafeHtml {
 function ordreDuJourFooter(ctx: OrdreDuJourRenderContext): SafeHtml {
   return html`
     <p class="redaction-place">Fait à Paris, le ${date(ctx.date, 'do MMMM yyyy')}</p>
-    <p class="signature">${titled(ctx.chairman)}</p>
+    <p class="signature">${titled(ctx.presidentDeSeance)}</p>
   `;
 }
 

@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
-import { Prisma, PrismaUserDutyEnum, PrismaUserTitleEnum } from '../../../../generated/prisma/client';
+import { Prisma, PrismaUserFonctionAuCsmEnum } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { formationToMemberRole } from '../../../shared/formation-to-member-role';
 import { FormationEnum } from '../../../shared/formation.enum';
@@ -25,15 +25,14 @@ export class InternalFindMembersByFormationQuery {
     const roles = formationToMemberRole(query.formation);
     const users = await this.db.tx.user.findMany({
       select: {
-        displayTitle: true,
-        duty: true,
+        titre: true,
         firstName: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
         sort: true,
-        title: true,
+        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: {
         // the members a document recorded stay offered for it, even deactivated since
@@ -43,15 +42,14 @@ export class InternalFindMembersByFormationQuery {
     });
 
     return users.filter(isMember).map((u) => ({
-      displayTitle: u.displayTitle ?? null,
-      duty: u.duty ?? null,
+      titre: u.titre ?? null,
       firstName: u.firstName,
       gender: prismaGenderEnumToGenderEnum(u.gender),
       id: u.id,
       lastName: u.lastName,
       role: prismaRoleEnumToRoleEnum(u.role),
       sort: u.sort,
-      title: u.title ?? null,
+      fonctionAuCsm: u.fonctionAuCsm ?? null,
     }));
   }
 }
@@ -63,9 +61,8 @@ export class InternalMemberListDto extends createZodDto(
     lastName: z.string(),
     gender: z.enum(GenderEnum),
     role: z.enum(RoleEnum),
-    title: z.enum(PrismaUserTitleEnum).nullable(),
-    displayTitle: z.string().nullable(),
-    duty: z.enum(PrismaUserDutyEnum).nullable(),
+    fonctionAuCsm: z.enum(PrismaUserFonctionAuCsmEnum).nullable(),
+    titre: z.string().nullable(),
     sort: z.number(),
   }),
 ) {}

@@ -9,8 +9,8 @@ export type OfficialReport = {
   sessionMeetingEndingTime: PlainTimeOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  chairmanId: string;
-  secretaryId: string;
+  presidentDeSeanceId: string;
+  secretaireDeSeanceId: string;
   memberIds: string[];
   ordreDuJourId: string;
 };

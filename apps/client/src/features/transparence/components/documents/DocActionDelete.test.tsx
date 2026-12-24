@@ -65,7 +65,7 @@ function aPresentationPlan(
   props: Pick<PresentationPlan, 'status'> & Partial<PresentationPlan>,
 ): PresentationPlan {
   return {
-    chairman: { firstName: 'Paul', lastName: 'Pasteur' },
+    presidentDeSeance: { firstName: 'Paul', lastName: 'Pasteur' },
     date: { day: 30, month: 9, year: 2026 },
     id: 'plan-1',
     isPresented: false,

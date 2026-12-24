@@ -20,9 +20,9 @@ import {
 } from './infrastructure/dto/administration.dto';
 import { DetailedAdminUserDto, DetailsUserQuery } from './infrastructure/queries/details-user.query';
 import {
-  ListTitleHoldersQuery,
-  ListedTitleHoldersDto,
-} from './infrastructure/queries/list-title-holders.query';
+  ListFonctionAuCsmHoldersQuery,
+  ListedFonctionAuCsmHoldersDto,
+} from './infrastructure/queries/list-fonction-au-csm-holders.query';
 import { ListUsersQuery, PaginatedAdminUserListItemDto } from './infrastructure/queries/list-users.query';
 import { UserRepository } from './infrastructure/repositories/user.repository';
 
@@ -34,7 +34,7 @@ export class AdministrationService {
     private readonly userRepository: UserRepository,
     private readonly listUsersQuery: ListUsersQuery,
     private readonly detailsUserQuery: DetailsUserQuery,
-    private readonly listTitleHoldersQuery: ListTitleHoldersQuery,
+    private readonly listFonctionAuCsmHoldersQuery: ListFonctionAuCsmHoldersQuery,
     private readonly docs: DocsService,
   ) {}
 
@@ -57,8 +57,8 @@ export class AdministrationService {
     return listedAdminUserRoles(query.gender);
   }
 
-  listTitleHolders(): Promise<ListedTitleHoldersDto> {
-    return this.listTitleHoldersQuery.handle();
+  listFonctionAuCsmHolders(): Promise<ListedFonctionAuCsmHoldersDto> {
+    return this.listFonctionAuCsmHoldersQuery.handle();
   }
 
   async createUser(command: {
@@ -95,7 +95,7 @@ export class AdministrationService {
       ...command,
       hashedPassword: await this.auth.internalHashPassword(command.password),
       registrarId: null,
-      role: AdminUserRole.from({ duty: null, role: command.role, title: null }),
+      role: AdminUserRole.from({ fonctionAuCsm: null, role: command.role }),
     });
   }
 
@@ -165,31 +165,31 @@ export class AdministrationService {
     await this.userRepository.persist(user);
   }
 
-  async updateDisplayTitle(command: { userId: string; displayTitle: string | null }): Promise<void> {
+  async updateTitre(command: { userId: string; titre: string | null }): Promise<void> {
     const user = await this.userRepository.findById(command.userId);
-    user.updateDisplayTitle(command.displayTitle);
+    user.updateTitre(command.titre);
     await this.userRepository.persist(user);
   }
 
   @Transactional()
-  async updateRecusalTitle(command: { recusalTitle: string | null; userId: string }): Promise<void> {
+  async updateTitreDeDeport(command: { titreDeDeport: string | null; userId: string }): Promise<void> {
     const user = await this.userRepository.findById(command.userId);
-    user.updateRecusalTitle(command.recusalTitle);
+    user.updateTitreDeDeport(command.titreDeDeport);
     await this.userRepository.persist(user);
-    await this.docs.internalFollowRenamedMember({ change: 'RECUSAL_TITLE', userId: command.userId });
+    await this.docs.internalFollowRenamedMember({ change: 'TITRE_DE_DEPORT', userId: command.userId });
   }
 
   /** the members' page reaches the members only */
   @Transactional()
-  async updateMemberRecusalTitle(command: { recusalTitle: string | null; userId: string }): Promise<void> {
+  async updateMemberTitreDeDeport(command: { titreDeDeport: string | null; userId: string }): Promise<void> {
     const user = await this.userRepository.findById(command.userId);
     if (!user.isMember()) throw new NotFoundException();
 
-    await this.updateRecusalTitle(command);
+    await this.updateTitreDeDeport(command);
   }
 
-  async batchUpdateDisplayTitles(
-    entries: readonly { lastName: string; displayTitle: string | null }[],
+  async batchUpdateTitres(
+    entries: readonly { lastName: string; titre: string | null }[],
   ): Promise<{ notFound: string[]; updatedCount: number }> {
     const lastNames = entries.map(({ lastName }) => lastName);
     const usersByLastName = await this.userRepository.findManyByLastName(lastNames);
@@ -197,14 +197,14 @@ export class AdministrationService {
     const toUpdate: User[] = [];
     const notFound: string[] = [];
 
-    for (const { lastName, displayTitle } of entries) {
+    for (const { lastName, titre } of entries) {
       const user = usersByLastName.get(lastName.toUpperCase());
       if (!user) {
         notFound.push(lastName);
         continue;
       }
 
-      user.updateDisplayTitle(displayTitle);
+      user.updateTitre(titre);
       toUpdate.push(user);
     }
 

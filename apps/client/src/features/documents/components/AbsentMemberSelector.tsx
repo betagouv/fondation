@@ -8,14 +8,14 @@ import { memberFullName } from '@/utils/user.utils';
 import { useDocsMembersQuery } from '@queries/ordre-du-jour.queries';
 
 export function AbsentMemberSelector(
-  props: UseControllerProps<{ memberIds: string[]; chairmanId: string }, 'memberIds'> & {
+  props: UseControllerProps<{ memberIds: string[]; presidentDeSeanceId: string }, 'memberIds'> & {
     formation: FormationEnum | null;
     includeIds?: readonly string[];
   },
 ) {
   const { formatMessage } = useIntl();
 
-  const chairmanId = useWatch({ control: props.control, name: 'chairmanId' });
+  const presidentDeSeanceId = useWatch({ control: props.control, name: 'presidentDeSeanceId' });
   const { field, fieldState } = useController(props);
 
   const { data: membersData, isPending: membersPending } = useDocsMembersQuery({
@@ -29,11 +29,11 @@ export function AbsentMemberSelector(
 
   React.useEffect(() => {
     const selectedIds = new Set(field.value);
-    if (selectedIds.has(chairmanId)) {
-      selectedIds.delete(chairmanId);
+    if (selectedIds.has(presidentDeSeanceId)) {
+      selectedIds.delete(presidentDeSeanceId);
       field.onChange([...selectedIds]);
     }
-  }, [chairmanId, field]);
+  }, [presidentDeSeanceId, field]);
 
   return (
     <MemberTagSelect
@@ -47,7 +47,7 @@ export function AbsentMemberSelector(
         .filter((member) => !field.value.includes(member.id))
         .sort((a, b) => a.lastName.localeCompare(b.lastName))
         .map((member) => ({
-          disabled: chairmanId === member.id,
+          disabled: presidentDeSeanceId === member.id,
           id: member.id,
           label: memberFullName(member),
         }))}

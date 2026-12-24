@@ -35,7 +35,7 @@ type DocStatus = 'DRAFT' | 'VALIDATED';
 
 export type CreatedOrdreDuJour = { id: string; sessionId: string };
 
-/** brings the documents of a session to a status, signed by the same chairman, secretary and justice contact */
+/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and justice contact */
 export async function makeDocsFixture({
   admin,
   agent,
@@ -44,22 +44,22 @@ export async function makeDocsFixture({
 }: {
   admin: TestStepsAdmin;
   agent: TestStepsAgent;
-  registerUser: (role: 'ADJOINT_SECRETAIRE_GENERAL' | 'MEMBRE_DU_PARQUET') => Promise<{ id: string }>;
+  registerUser: (role: 'SECRETARIAT_GENERAL' | 'MEMBRE_DU_PARQUET') => Promise<{ id: string }>;
   sessions: {
     createOne(session: LolfiArchiveContent['sessions'][number], stage?: SessionStage): Promise<CreatedSession>;
   };
 }) {
-  const chairman = await registerUser('MEMBRE_DU_PARQUET');
+  const presidentDeSeance = await registerUser('MEMBRE_DU_PARQUET');
   await admin.administration.updateRole({
     body: { role: 'PRESIDENT_PARQUET' },
-    path: { userId: chairman.id },
+    path: { userId: presidentDeSeance.id },
     throwOnError: true,
   });
 
-  const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
+  const secretaireDeSeance = await registerUser('SECRETARIAT_GENERAL');
   await admin.administration.updateRole({
-    body: { role: 'FIRST_SECRETARY' },
-    path: { userId: secretary.id },
+    body: { role: 'SECRETAIRE_GENERAL' },
+    path: { userId: secretaireDeSeance.id },
     throwOnError: true,
   });
 
@@ -90,7 +90,7 @@ export async function makeDocsFixture({
   ): Promise<CreatedOrdreDuJour> {
     const { data } = await agent.docs.createOrdreDuJour({
       body: {
-        chairmanId: chairman.id,
+        presidentDeSeanceId: presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: listed.map(({ id }) => id),
         sessionMeetingDate: MEETING_DATE,
@@ -115,11 +115,11 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        chairmanId: chairman.id,
+        presidentDeSeanceId: presidentDeSeance.id,
         hasRenunciation: true,
         justiceDepartmentContactId: justiceContact.id,
         ordreDuJourId,
-        secretaryId: secretary.id,
+        secretaireDeSeanceId: secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
         sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -151,12 +151,12 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        chairmanId: chairman.id,
+        presidentDeSeanceId: presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: justiceContact.id,
         ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
-        secretaryId: secretary.id,
+        secretaireDeSeanceId: secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
       },
@@ -181,12 +181,12 @@ export async function makeDocsFixture({
   }
 
   return {
-    chairman: { id: chairman.id },
+    presidentDeSeance: { id: presidentDeSeance.id },
     justiceContact,
     notice,
     officialReport,
     ordreDuJour,
-    secretary: { id: secretary.id },
+    secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };
 }

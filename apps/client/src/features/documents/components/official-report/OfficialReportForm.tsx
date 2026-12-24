@@ -10,8 +10,8 @@ import { useLocation } from 'react-router';
 import z from 'zod';
 
 import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
-import { ChairmanSelector } from '@/features/documents/components/ChairmanSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { useOfficialReport } from '@/features/documents/context/OfficialReportContext';
 import { FormationEnumMessages } from '@/shared/enums/formation.enum';
 import { RequiredLabel } from '@/shared/ui/required-label';
@@ -23,7 +23,7 @@ import { formTimeOnlyCodec, timeOnlyToDate, timeOnlyToString } from '@/utils/tim
 import { memberFullName, toInitials } from '@/utils/user.utils';
 import {
   useListOrdresDuJourForNewOfficialReportQuery,
-  useListSecretariesGeneralQuery,
+  useListSecretairesDeSeanceQuery,
 } from '@queries/ordre-du-jour.queries';
 
 const OfficialReportMetadataSchema = z
@@ -33,8 +33,8 @@ const OfficialReportMetadataSchema = z
     sessionMeetingEndingTime: formTimeOnlyCodec,
     hasRenunciation: z.boolean(),
     justiceContactId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
-    chairmanId: z.uuid('Veuillez sélectionner un président'),
-    secretaryId: z.uuid('Veuillez sélectionner un secrétaire'),
+    presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+    secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
     memberIds: z.array(z.uuid()),
     ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
   })
@@ -90,7 +90,8 @@ export function OfficialReportForm() {
   const requestedOrdreDuJourId: string | null =
     typeof state?.ordreDuJourId === 'string' ? state.ordreDuJourId : null;
 
-  const { data: secretariesData, isFetching: isFetchingSecretaries } = useListSecretariesGeneralQuery();
+  const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
+    useListSecretairesDeSeanceQuery();
 
   const { data: ordresDuJour, isFetchedAfterMount: areOrdresDuJourFresh } =
     useListOrdresDuJourForNewOfficialReportQuery({
@@ -98,7 +99,7 @@ export function OfficialReportForm() {
       ignoreOfficialReportId: officialReportId ?? undefined,
     });
 
-  const secretaries = useMemo(() => secretariesData?.items ?? [], [secretariesData]);
+  const secretairesDeSeance = useMemo(() => secretairesDeSeanceData?.items ?? [], [secretairesDeSeanceData]);
   const isRequestedOrdreDuJourListed =
     ordresDuJour?.items.some(({ id }) => id === requestedOrdreDuJourId) ?? false;
   // the table's button names the ordre du jour: it stays chosen unless the fresh list no longer offers it
@@ -118,8 +119,8 @@ export function OfficialReportForm() {
         : '',
       hasRenunciation: metadata?.hasRenunciation ?? true,
       justiceContactId: metadata?.justiceContactId ?? '',
-      chairmanId: metadata?.chairmanId ?? '',
-      secretaryId: metadata?.secretaryId ?? '',
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
       memberIds: metadata?.memberIds ?? ([] as string[]),
       ordreDuJourId: metadata?.ordreDuJourId ?? '',
     }),
@@ -141,13 +142,18 @@ export function OfficialReportForm() {
   });
 
   useEffect(() => {
-    if (!secretaries.length || dirtyFields.secretaryId || metadata?.secretaryId) return;
+    if (!secretairesDeSeance.length || dirtyFields.secretaireDeSeanceId || metadata?.secretaireDeSeanceId)
+      return;
 
-    const secretary = secretaries.find((m) => m.title === 'FIRST_SECRETARY');
-    if (secretary) {
-      setValue('secretaryId', secretary.id, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+    const secretaireDeSeance = secretairesDeSeance.find((m) => m.fonctionAuCsm === 'SECRETAIRE_GENERAL');
+    if (secretaireDeSeance) {
+      setValue('secretaireDeSeanceId', secretaireDeSeance.id, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
     }
-  }, [secretaries, metadata, dirtyFields, setValue]);
+  }, [secretairesDeSeance, metadata, dirtyFields, setValue]);
 
   useEffect(() => {
     const unsubscribe = subscribe({
@@ -169,11 +175,13 @@ export function OfficialReportForm() {
         // only the fields the ordre du jour fills: validating the others flags them before the user gets to them
         setValues(
           {
-            ...(ordreDuJour.chairman.id ? { chairmanId: ordreDuJour.chairman.id } : {}),
+            ...(ordreDuJour.presidentDeSeance.id
+              ? { presidentDeSeanceId: ordreDuJour.presidentDeSeance.id }
+              : {}),
             ...(plan && !plan.hasRenunciation ? { hasRenunciation: false } : {}),
             ...(plan?.justiceContactId ? { justiceContactId: plan.justiceContactId } : {}),
             ...(plan?.absentMembers ? { memberIds: [...plan.absentMembers] } : {}),
-            ...(plan?.secretaryId ? { secretaryId: plan.secretaryId } : {}),
+            ...(plan?.secretaireDeSeanceId ? { secretaireDeSeanceId: plan.secretaireDeSeanceId } : {}),
             sessionMeetingDate: dateOnlyToIso(plan?.date ?? ordreDuJour.sessionMeetingDate),
             ...(endTime ? { sessionMeetingEndingTime: endTime } : {}),
             ...(startTime ? { sessionMeetingStartingTime: startTime } : {}),
@@ -256,7 +264,7 @@ export function OfficialReportForm() {
                   defaultMessage={`ODJ {date} - {name} - {initials} - {formation}`}
                   values={{
                     date: formatDateOnly(ordreDuJour.sessionMeetingDate),
-                    initials: toInitials(ordreDuJour.chairman),
+                    initials: toInitials(ordreDuJour.presidentDeSeance),
                     name: normalizeSessionName(ordreDuJour.session),
                     formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
                   }}
@@ -319,12 +327,12 @@ export function OfficialReportForm() {
         )}
       />
 
-      <ChairmanSelector
+      <PresidentDeSeanceSelector
         formation={session.formation}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
         includeIds={recordedMemberIds}
-        name="chairmanId"
+        name="presidentDeSeanceId"
       />
 
       <AbsentMemberSelector
@@ -337,10 +345,10 @@ export function OfficialReportForm() {
 
       <Controller
         control={control}
-        name="secretaryId"
+        name="secretaireDeSeanceId"
         render={({ field }) => (
           <Select
-            disabled={field.disabled || isFetchingSecretaries}
+            disabled={field.disabled || isFetchingSecretairesDeSeance}
             label={
               <RequiredLabel>
                 <FormattedMessage defaultMessage={'Secrétaire général'} />
@@ -350,14 +358,14 @@ export function OfficialReportForm() {
               value: field.value,
               onChange: (e) => field.onChange(e.target.value),
             }}
-            state={errors.secretaryId ? 'error' : undefined}
-            stateRelatedMessage={errors.secretaryId?.message}
+            state={errors.secretaireDeSeanceId ? 'error' : undefined}
+            stateRelatedMessage={errors.secretaireDeSeanceId?.message}
           >
             <option value="" disabled>
               <FormattedMessage defaultMessage={'Sélectionner le secrétaire général'} />
             </option>
 
-            {secretaries.map((s) => (
+            {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
                 {memberFullName(s)}
               </option>

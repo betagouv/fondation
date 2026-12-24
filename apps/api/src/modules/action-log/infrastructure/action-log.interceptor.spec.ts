@@ -38,10 +38,10 @@ class SessionController {
 
 const AT = new Date('2026-11-30T09:00:00Z');
 
-const SECRETARY = {
+const SECRETARIAT_GENERAL = {
   id: 'sophie',
   isAdmin: false,
-  role: 'ADJOINT_SECRETAIRE_GENERAL',
+  role: 'SECRETARIAT_GENERAL',
   sessionId: 'auth-session-1',
   type: 'human',
 } as const;
@@ -64,7 +64,10 @@ function contextOf(
 
 const handler: CallHandler = { handle: () => of('body') };
 
-const IMPERSONATED = { ...SECRETARY, impersonation: { id: 'impersonation-1', impersonatorId: 'jean' } };
+const IMPERSONATED = {
+  ...SECRETARIAT_GENERAL,
+  impersonation: { id: 'impersonation-1', impersonatorId: 'jean' },
+};
 
 function interceptorOf(
   repository: ActionLogRepository,
@@ -84,7 +87,7 @@ describe('ActionLogInterceptor', () => {
 
     await firstValueFrom(
       interceptorOf(repository).intercept(
-        contextOf(SECRETARY, { handler: SessionController.prototype.detailSession, params: {} }),
+        contextOf(SECRETARIAT_GENERAL, { handler: SessionController.prototype.detailSession, params: {} }),
         handler,
       ),
     );
@@ -153,7 +156,7 @@ describe('ActionLogInterceptor', () => {
 
       await firstValueFrom(
         interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARY, updateReport),
+          contextOf(SECRETARIAT_GENERAL, updateReport),
           handler,
         ),
       );
@@ -177,7 +180,7 @@ describe('ActionLogInterceptor', () => {
 
       const response = firstValueFrom(
         interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARY, updateReport),
+          contextOf(SECRETARIAT_GENERAL, updateReport),
           handler,
         ),
       );
@@ -196,7 +199,7 @@ describe('ActionLogInterceptor', () => {
 
     await firstValueFrom(
       interceptorOf(repository, docs).intercept(
-        contextOf(SECRETARY, {
+        contextOf(SECRETARIAT_GENERAL, {
           handler: SessionController.prototype.validateOrdreDuJour,
           params: { ordreDuJourId: 'ordreDuJour-1' },
         }),
@@ -219,7 +222,7 @@ describe('ActionLogInterceptor', () => {
 
     const response = firstValueFrom(
       interceptorOf(repository, docs).intercept(
-        contextOf(SECRETARY, {
+        contextOf(SECRETARIAT_GENERAL, {
           handler: SessionController.prototype.validateOrdreDuJour,
           params: { ordreDuJourId: 'ordreDuJour-1' },
         }),
@@ -253,7 +256,10 @@ describe('ActionLogInterceptor', () => {
       };
 
       await firstValueFrom(
-        interceptorOf(repository, docs).intercept(contextOf(SECRETARY, deleteOrdreDuJour), deleting),
+        interceptorOf(repository, docs).intercept(
+          contextOf(SECRETARIAT_GENERAL, deleteOrdreDuJour),
+          deleting,
+        ),
       );
 
       expect(repository.record).toHaveBeenCalledExactlyOnceWith([
@@ -272,7 +278,7 @@ describe('ActionLogInterceptor', () => {
 
       const response = firstValueFrom(
         interceptorOf(mock<ActionLogRepository>(), docs).intercept(
-          contextOf(SECRETARY, deleteOrdreDuJour),
+          contextOf(SECRETARIAT_GENERAL, deleteOrdreDuJour),
           failing,
         ),
       );
@@ -287,7 +293,7 @@ describe('ActionLogInterceptor', () => {
     repository.record.mockRejectedValue(new Error('database down'));
 
     await expect(
-      firstValueFrom(interceptorOf(repository).intercept(contextOf(SECRETARY), handler)),
+      firstValueFrom(interceptorOf(repository).intercept(contextOf(SECRETARIAT_GENERAL), handler)),
     ).resolves.toBe('body');
   });
 });

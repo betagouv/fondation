@@ -39,7 +39,7 @@ test.describe('OrdreDuJour', () => {
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
       body: {
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [plannedFile!.id],
         sessionMeetingDate: { day: 10, month: 2, year: 2026 },
@@ -139,7 +139,7 @@ test.describe('OrdreDuJour', () => {
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
       body: {
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [file!.id],
         sessionMeetingDate: { day: 10, month: 2, year: 2026 },
@@ -300,7 +300,7 @@ test.describe('OrdreDuJour', () => {
     expect(byId.get(generatedBlock!.nominationFileId)?.html).toContain('Jeanne RENOMMÉE');
   });
 
-  test('should sign a draft with the new name an admin gives its chairman', async ({
+  test('should sign a draft with the new name an admin gives its président de séance', async ({
     admin,
     agent,
     docs,
@@ -312,7 +312,7 @@ test.describe('OrdreDuJour', () => {
 
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: docs.chairman.id },
+      path: { userId: docs.presidentDeSeance.id },
       throwOnError: true,
     });
 
@@ -329,7 +329,7 @@ test.describe('OrdreDuJour', () => {
     const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: docs.chairman.id },
+      path: { userId: docs.presidentDeSeance.id },
       throwOnError: true,
     });
 
@@ -347,7 +347,7 @@ test.describe('OrdreDuJour', () => {
     expect(draft.data).toContain('RENOMMÉ');
   });
 
-  test('should discard a draft the application only changed to follow the new name of its chairman', async ({
+  test('should discard a draft the application only changed to follow the new name of its président de séance', async ({
     admin,
     agent,
     docs,
@@ -362,7 +362,7 @@ test.describe('OrdreDuJour', () => {
     });
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: docs.chairman.id },
+      path: { userId: docs.presidentDeSeance.id },
       throwOnError: true,
     });
 
@@ -521,7 +521,11 @@ test.describe('OrdreDuJour', () => {
 
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
     const edited = await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 2, month: 2, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 2, month: 2, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId },
     });
     expect(edited.response?.status).toBe(204);
@@ -570,10 +574,14 @@ test.describe('OrdreDuJour', () => {
     logIn,
   }) => {
     const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session());
-    const otherAgent = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const otherAgent = await logIn('SECRETARIAT_GENERAL');
 
     await otherAgent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 2, month: 2, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 2, month: 2, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId },
     });
 
@@ -629,7 +637,11 @@ test.describe('OrdreDuJour', () => {
     await docs.notice([ordreDuJour], { status: 'PRESENTED' });
 
     await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 2, month: 2, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 2, month: 2, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId: ordreDuJour.id },
     });
 
@@ -645,7 +657,7 @@ test.describe('OrdreDuJour', () => {
 
     const created = await agent.docs.createOrdreDuJour({
       body: {
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [session.files[0]!.id, otherFile!.id],
         sessionMeetingDate: MEETING_DATE,

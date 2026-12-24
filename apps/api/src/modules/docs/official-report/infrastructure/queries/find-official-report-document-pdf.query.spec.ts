@@ -38,8 +38,8 @@ describe('FindOfficialReportDocumentPdfQuery', () => {
     );
 
     tx.officialReportVersion.findUnique.mockResolvedValue({
-      chairmanFirstName: 'Jeanne',
-      chairmanLastName: 'Martin',
+      presidentDeSeanceFirstName: 'Jeanne',
+      presidentDeSeanceLastName: 'Martin',
       officialReport: {
         ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
       },

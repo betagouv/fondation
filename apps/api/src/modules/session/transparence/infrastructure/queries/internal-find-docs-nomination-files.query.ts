@@ -117,7 +117,7 @@ const SqlNominationFilesSchema = z
           gender: z.enum(GenderEnum),
           id: z.uuid(),
           lastName: z.string().trim().nonempty(),
-          recusalTitle: z.string().nullable(),
+          titreDeDeport: z.string().nullable(),
           sort: z.number().int(),
         }),
       ),

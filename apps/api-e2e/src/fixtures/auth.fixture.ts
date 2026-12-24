@@ -42,7 +42,7 @@ export async function registerUser<Role extends RoleEnum>(options: {
     isTechnical,
     lastName: inputUser.lastName ?? faker.person.lastName(),
     password: inputUser.password ?? strongPassword(),
-    role: isAdmin ? 'ADJOINT_SECRETAIRE_GENERAL' : (inputUser.role as Exclude<RoleEnum, 'ADMIN' | 'TEAM_MEMBER'>),
+    role: isAdmin ? 'SECRETARIAT_GENERAL' : (inputUser.role as Exclude<RoleEnum, 'ADMIN' | 'TEAM_MEMBER'>),
   } satisfies RegisterUserDto;
 
   const client = options.client;

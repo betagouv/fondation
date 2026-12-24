@@ -196,8 +196,8 @@ export class OrdreDuJourFinder {
           select: {
             plan: {
               select: {
-                chairmanFirstName: true,
-                chairmanLastName: true,
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
                 date: true,
                 endTime: true,
                 hasRenunciation: true,
@@ -205,7 +205,7 @@ export class OrdreDuJourFinder {
                 justiceDepartmentContactId: true,
                 members: { select: { isAbsent: true, memberId: true } },
                 pdfId: true,
-                secretaryId: true,
+                secretaireDeSeanceId: true,
                 time: true,
               },
             },
@@ -218,9 +218,9 @@ export class OrdreDuJourFinder {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
-            chairmanFirstName: true,
-            chairmanId: true,
-            chairmanLastName: true,
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceId: true,
+            presidentDeSeanceLastName: true,
             createdAt: true,
             date: true,
             sessionMeetingDate: true,
@@ -262,12 +262,12 @@ export class OrdreDuJourFinder {
       items: items.map((item) => ({
         id: item.id,
         /** @deprecated */
-        chairmanId: item.published.chairmanId,
+        presidentDeSeanceId: item.published.presidentDeSeanceId,
 
-        chairman: {
-          id: item.published.chairmanId,
-          lastName: item.published.chairmanLastName,
-          firstName: item.published.chairmanFirstName,
+        presidentDeSeance: {
+          id: item.published.presidentDeSeanceId,
+          lastName: item.published.presidentDeSeanceLastName,
+          firstName: item.published.presidentDeSeanceFirstName,
         },
 
         date: DateOnly.fromUtcDate(item.published.date).toJson(),
@@ -289,7 +289,10 @@ export class OrdreDuJourFinder {
           id: plan.id,
           date: DateOnly.fromUtcDate(plan.date).toJson(),
           startTime: dateToTimeOnly(plan.time),
-          chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
+          presidentDeSeance: {
+            firstName: plan.presidentDeSeanceFirstName,
+            lastName: plan.presidentDeSeanceLastName,
+          },
         })),
         presentationPlan: item.validatedPlan
           ? {
@@ -297,7 +300,7 @@ export class OrdreDuJourFinder {
               date: DateOnly.fromUtcDate(item.validatedPlan.date).toJson(),
               startTime: dateToTimeOnly(item.validatedPlan.time),
               endTime: item.validatedPlan.endTime ? dateToTimeOnly(item.validatedPlan.endTime) : null,
-              secretaryId: item.validatedPlan.secretaryId,
+              secretaireDeSeanceId: item.validatedPlan.secretaireDeSeanceId,
               justiceContactId: item.validatedPlan.justiceDepartmentContactId?.toString() ?? null,
               absentMembers: item.validatedPlan.members.flatMap((m) => (m.isAbsent ? [m.memberId] : [])),
               hasRenunciation: item.validatedPlan.hasRenunciation,
@@ -316,7 +319,11 @@ export class FoundOrdresDuJourDto extends createZodDto(
         date: dateOnlyJsonSchema,
         sessionMeetingDate: dateOnlyJsonSchema,
         formation: z.enum(FormationEnum),
-        chairman: z.object({ id: z.string().nullable(), firstName: z.string(), lastName: z.string() }),
+        presidentDeSeance: z.object({
+          id: z.string().nullable(),
+          firstName: z.string(),
+          lastName: z.string(),
+        }),
         createdAt: z.iso.datetime(),
         createdBy: writerSchema,
         validatedAt: z.iso.datetime().nullable(),
@@ -335,7 +342,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
             id: z.string(),
             date: dateOnlyJsonSchema,
             startTime: timeOnlySchema,
-            chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+            presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
           }),
         ),
         /** the validated notice, the only one that holds the ordre du jour for good */
@@ -346,7 +353,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
             startTime: timeOnlySchema,
             endTime: timeOnlySchema.nullable(),
             hasRenunciation: z.boolean(),
-            secretaryId: z.string().nullable(),
+            secretaireDeSeanceId: z.string().nullable(),
             justiceContactId: z.string().nullable(),
             absentMembers: z.array(z.string()),
           })

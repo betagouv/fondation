@@ -2,10 +2,10 @@ import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../../../utils/date-only';
 import { makeId } from '../../../../../../utils/id';
-import { OfficialReportChairman } from '../../../domain/official-report-chairman';
 import { OfficialReportMember } from '../../../domain/official-report-member';
 import { OfficialReportMembersList } from '../../../domain/official-report-member-list';
-import { OfficialReportSecretary } from '../../../domain/official-report-secretary';
+import { OfficialReportPresidentDeSeance } from '../../../domain/official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../../../domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../../../domain/official-report-session-meeting';
 
 import {
@@ -34,25 +34,23 @@ describe('officialReportTemplate', () => {
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     }),
 
-    secretary: OfficialReportSecretary.from({
+    secretaireDeSeance: OfficialReportSecretaireDeSeance.from({
       id: 's1',
-      duty: 'SECRETARY',
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
+      role: 'SECRETARIAT_GENERAL',
       gender: 'FEMALE',
-      displayTitle: null,
-      title: 'FIRST_SECRETARY',
+      titre: null,
+      fonctionAuCsm: 'SECRETAIRE_GENERAL',
       firstName: 'ada',
       lastName: 'lovelace',
     }),
-    chairman: OfficialReportChairman.from({
+    presidentDeSeance: OfficialReportPresidentDeSeance.from({
       id: 'm1',
       firstName: 'irène',
       lastName: 'joliot-curie',
-      displayTitle: 'co-fondatrice du réseau Action PTT',
+      titre: 'co-fondatrice du réseau Action PTT',
       gender: 'FEMALE',
-      title: 'PRESIDENT_SIEGE',
+      fonctionAuCsm: 'PRESIDENT_SIEGE',
       sort: 0,
-      duty: 'PRESIDENT',
       expectedFormation: 'SIEGE',
       role: 'MEMBRE_DU_SIEGE',
     }),
@@ -62,11 +60,10 @@ describe('officialReportTemplate', () => {
         sort: 1,
         firstName: 'marguerite',
         lastName: 'perey',
-        displayTitle: 'conservatrice du musée du Jeu de Paume',
+        titre: 'conservatrice du musée du Jeu de Paume',
         gender: 'FEMALE',
         isAbsent: false,
-        duty: null,
-        title: null,
+        fonctionAuCsm: null,
         expectedFormation: 'SIEGE',
         role: 'MEMBRE_DU_SIEGE',
       }),
@@ -75,11 +72,10 @@ describe('officialReportTemplate', () => {
         sort: 2,
         firstName: 'sophie',
         lastName: 'germain',
-        displayTitle: null,
+        titre: null,
         gender: 'FEMALE',
         isAbsent: false,
-        duty: null,
-        title: null,
+        fonctionAuCsm: null,
         expectedFormation: 'SIEGE',
         role: 'MEMBRE_DU_SIEGE',
       }),
@@ -202,18 +198,18 @@ describe('officialReportTemplate', () => {
     expect($('main').text()).toContain(`de l'avis émis par le Conseil sur la proposition figurant`);
   });
 
-  it('names the chairman with their civility in the introduction', () => {
-    const c = baseContext.chairman;
-    const chairman = new OfficialReportChairman(
+  it('names the président de séance with their civility in the introduction', () => {
+    const c = baseContext.presidentDeSeance;
+    const presidentDeSeance = new OfficialReportPresidentDeSeance(
       c.id,
       'rémi',
       'boureau',
       'MALE',
       'Président de chambre honoraire',
-      c.title,
+      c.fonctionAuCsm,
     );
 
-    const $ = load(officialReportTemplate.render({ ...baseContext, chairman }));
+    const $ = load(officialReportTemplate.render({ ...baseContext, presidentDeSeance }));
 
     expect($('main p:contains("Sous la présidence")').text()).toBe(
       'Sous la présidence de M.\u00A0Rémi\u00A0BOUREAU, président de chambre honoraire, président de la formation, en présence de\u00A0:',
@@ -221,20 +217,20 @@ describe('officialReportTemplate', () => {
   });
 
   it('should include non president members in end-time', () => {
-    const c = baseContext.chairman;
-    const chairman = new OfficialReportChairman(
+    const c = baseContext.presidentDeSeance;
+    const presidentDeSeance = new OfficialReportPresidentDeSeance(
       c.id,
       c.firstName,
       c.lastName,
       c.gender,
-      null, // displayTitle
+      null, // titre
       null, // title
     );
 
     const $ = load(
       officialReportTemplate.render({
         ...baseContext,
-        chairman,
+        presidentDeSeance,
       }),
     );
 

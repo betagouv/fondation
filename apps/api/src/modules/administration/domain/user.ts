@@ -2,12 +2,12 @@ import { makeId } from '../../../utils/id';
 import { ADMIN_USER_ROLES_ENUM, AdminUserRoleEnum } from '../../shared/admin-user-role.enum';
 import { GenderEnum } from '../../shared/gender.enum';
 import { isSecretariat } from '../../shared/role.enum';
+import { ExclusiveFonctionAuCsm, isExclusiveFonctionAuCsm } from '../../shared/user-fonction-au-csm.enum';
 import { UserStatus } from '../../shared/user-status.enum';
-import { UserTitleEnum } from '../../shared/user-title.enum';
 
+import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRole } from './admin-user-role';
-import { AdminUserTitle } from './admin-user-title';
-import { adminUserRoleEnumToIdentityRoles, adminUserRoleEnumToTitle } from './user-enum';
+import { adminUserRoleEnumToFonctionAuCsm, adminUserRoleEnumToIdentityRoles } from './user-enum';
 
 export class UserRegistered {
   readonly email: string;
@@ -78,25 +78,25 @@ export class UserRoleUpdated {
   ) {}
 }
 
-export class UserDisplayTitleUpdated {
+export class UserTitreUpdated {
   constructor(
     readonly userId: string,
-    readonly displayTitle: string | null,
+    readonly titre: string | null,
   ) {}
 }
 
-export class UserRecusalTitleUpdated {
+export class UserTitreDeDeportUpdated {
   constructor(
     readonly userId: string,
-    readonly recusalTitle: string | null,
+    readonly titreDeDeport: string | null,
   ) {}
 }
 
-export class UsersUntitled {
+export class FonctionAuCsmTakenBack {
   constructor(
     readonly userId: string,
-    readonly sourceTitle: UserTitleEnum,
-    readonly targetRole: AdminUserTitle,
+    readonly fonctionAuCsm: ExclusiveFonctionAuCsm,
+    readonly targetRole: AdminUserFonctionAuCsm,
   ) {}
 }
 
@@ -147,9 +147,9 @@ export type UserEvent =
   | UserNameUpdated
   | UserPasswordUpdated
   | UserRoleUpdated
-  | UsersUntitled
-  | UserDisplayTitleUpdated
-  | UserRecusalTitleUpdated
+  | FonctionAuCsmTakenBack
+  | UserTitreUpdated
+  | UserTitreDeDeportUpdated
   | UserPromotedToAdmin
   | UserDemotedFromAdmin
   | UserTechnicalAccountUpdated
@@ -164,10 +164,11 @@ export class CantDeactivateOwnAccount extends Error {}
 export class CantResetPasswordOfDeactivatedAccount extends Error {}
 export class EmailAlreadyTaken extends Error {}
 
-/** a title belongs to one person of the CSM, which a technical account would take from them */
+/** an exclusive fonction au CSM belongs to one person of the CSM, which a technical account would take from them */
 function suitsTechnicalAccount(role: AdminUserRoleEnum): boolean {
   return (
-    adminUserRoleEnumToIdentityRoles(role).every(isSecretariat) && adminUserRoleEnumToTitle(role) === null
+    adminUserRoleEnumToIdentityRoles(role).every(isSecretariat) &&
+    !isExclusiveFonctionAuCsm(adminUserRoleEnumToFonctionAuCsm(role))
   );
 }
 
@@ -196,7 +197,7 @@ export class User {
     return new User(props.id, props.isAdmin, props.isTechnical, props.role, props.status);
   }
 
-  /** a new account takes its whole role at once, the title of its role taken back from its holder */
+  /** a new account takes its whole role at once, the exclusive fonction au CSM of its role taken back from its holder */
   static register(props: {
     email: string;
     firstName: string;
@@ -219,8 +220,9 @@ export class User {
       throw new CantManageTechnicalAccounts();
     }
 
-    const target = AdminUserTitle.from(props.role.toString());
-    if (target.title) user.#messages.push(new UsersUntitled(user.id, target.title, target.unTitle()));
+    const target = AdminUserFonctionAuCsm.from(props.role.toString());
+    const exclusive = target.exclusiveFonctionAuCsm;
+    if (exclusive) user.#messages.push(new FonctionAuCsmTakenBack(user.id, exclusive, target.takenBack()));
 
     user.#messages.push(
       new UserRegistered({
@@ -315,26 +317,27 @@ export class User {
       throw this.isTechnical ? new CantGiveTechnicalAccountThisRole() : new CantGiveAdminAMemberRole();
     }
 
-    const target = AdminUserTitle.from(nextRole);
+    const target = AdminUserFonctionAuCsm.from(nextRole);
 
-    const roleUpdateRequireOtherUsersUnTitling = target.title !== null && target.title !== this.role.title;
+    const exclusive = target.exclusiveFonctionAuCsm;
+    const takesFonctionAuCsmBack = exclusive !== null && exclusive !== this.role.fonctionAuCsm;
 
-    if (roleUpdateRequireOtherUsersUnTitling) {
-      this.#messages.push(new UsersUntitled(this.id, target.title, target.unTitle()));
+    if (takesFonctionAuCsmBack) {
+      this.#messages.push(new FonctionAuCsmTakenBack(this.id, exclusive, target.takenBack()));
     }
 
-    const targetRole = this.role.reTitle(target);
+    const targetRole = this.role.withFonctionAuCsm(target);
     if (targetRole) {
       this.#messages.push(new UserRoleUpdated(this.id, targetRole));
     }
   }
 
-  updateDisplayTitle(displayTitle: string | null): void {
-    this.#messages.push(new UserDisplayTitleUpdated(this.id, displayTitle));
+  updateTitre(titre: string | null): void {
+    this.#messages.push(new UserTitreUpdated(this.id, titre));
   }
 
-  updateRecusalTitle(recusalTitle: string | null): void {
-    this.#messages.push(new UserRecusalTitleUpdated(this.id, recusalTitle));
+  updateTitreDeDeport(titreDeDeport: string | null): void {
+    this.#messages.push(new UserTitreDeDeportUpdated(this.id, titreDeDeport));
   }
 
   promoteAdmin(command: { actorId: string; now: Date }): void {

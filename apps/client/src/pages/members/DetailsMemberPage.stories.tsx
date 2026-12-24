@@ -9,7 +9,7 @@ import type { DetailedMemberDto, SearchMagistratsResponseDto } from '@api/types'
 import { DetailsMemberPage } from './DetailsMemberPage';
 
 const MEMBER: DetailedMemberDto = {
-  displayTitle: 'Mme la conseillère',
+  titre: 'Mme la conseillère',
   email: 'helene.garnier@csm.justice.fr',
   excludedJurisdictions: [
     { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
@@ -39,7 +39,7 @@ const MEMBER: DetailedMemberDto = {
   gender: 'FEMALE',
   id: 'member-2',
   lastName: 'Garnier',
-  recusalTitle: 'la Première présidente',
+  titreDeDeport: 'la Première présidente',
   stats: [
     { count: 4, targetedGrade: 'I', year: 2026 },
     { count: 7, targetedGrade: 'HH', year: 2026 },

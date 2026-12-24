@@ -11,7 +11,7 @@ import { ListedJurisdictions } from './infrastructure/queries/search-jurisdictio
 export class JurisdictionsController {
   constructor(private readonly jurisdictions: JurisdictionsService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get()
   @ZodResponse({ type: ListedJurisdictions, status: HttpStatus.OK })
   @UsePipes(ZodValidationPipe)

@@ -63,18 +63,18 @@ const LIFECYCLES = {
   },
 } satisfies Record<string, Lifecycle>;
 
-const CHAIRMAN = { firstName: 'Paul', lastName: 'LEROY' };
+const PRESIDENT_DE_SEANCE = { firstName: 'Paul', lastName: 'LEROY' };
 
 const REMOVED_ORDRE_DU_JOUR: DetailedPresentationPlanMetadataDto['removedOrdresDuJour'][number] = {
   ordreDuJour: {
-    chairman: CHAIRMAN,
+    presidentDeSeance: PRESIDENT_DE_SEANCE,
     id: 'ordreDuJour-2',
     sessionMeetingDate: { day: 10, month: 3, year: 2026 },
   },
   removedAt: '2026-09-24T10:30:00.000Z',
   removedBy: STORY_AUTHORS.sg,
   takenBy: {
-    chairman: CHAIRMAN,
+    presidentDeSeance: PRESIDENT_DE_SEANCE,
     date: { day: 30, month: 9, year: 2026 },
     id: 'plan-2',
     time: { hours: 10, minutes: 0, seconds: 0 },
@@ -94,7 +94,7 @@ function PresentationPreviewPageStory(props: {
   const metadata: DetailedPresentationPlanMetadataDto = {
     ...LIFECYCLES[props.lifecycle],
     absentMemberIds: [],
-    chairmanId: null,
+    presidentDeSeanceId: null,
     date: { day: 23, month: 9, year: 2026 },
     formation: 'SIEGE',
     hasRenunciation: false,
@@ -106,7 +106,7 @@ function PresentationPreviewPageStory(props: {
     recordedMemberIds: [],
     removedOrdresDuJour:
       props.ordreDuJourRemoved && props.lifecycle === 'draft' ? [REMOVED_ORDRE_DU_JOUR] : [],
-    secretaryId: null,
+    secretaireDeSeanceId: null,
     time: { hours: 10, minutes: 0, seconds: 0 },
   };
   storyMetadata = metadata;

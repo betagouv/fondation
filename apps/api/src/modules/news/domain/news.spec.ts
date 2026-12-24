@@ -11,7 +11,7 @@ describe('screenshotFor', () => {
 
   it('serves a member screenshot to the secretariat, whose <img> cannot say it impersonates the member', () => {
     expect(
-      screenshotFor({ isPublished: true, news: forMembers, reader: { role: 'ADJOINT_SECRETAIRE_GENERAL' } }),
+      screenshotFor({ isPublished: true, news: forMembers, reader: { role: 'SECRETARIAT_GENERAL' } }),
     ).toEqual(screenshot);
   });
 

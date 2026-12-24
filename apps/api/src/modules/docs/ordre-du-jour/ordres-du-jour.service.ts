@@ -66,14 +66,14 @@ export class OrdresDuJourService {
   @Transactional()
   async createOrdreDuJour(command: {
     authorId: string;
-    chairmanId: string;
+    presidentDeSeanceId: string;
     date: DateOnlyJson;
     nominationFileIds: readonly string[];
     sessionId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<CreatedOrdreDuJourDto> {
-    const chairman = await this.members.internalGetMember({
-      id: command.chairmanId,
+    const presidentDeSeance = await this.members.internalGetMember({
+      id: command.presidentDeSeanceId,
     });
 
     const sessionNominationFileIds = await this.sessions.internalFindSessionNominationFileIds({
@@ -92,7 +92,7 @@ export class OrdresDuJourService {
     const ordreDuJour = OrdreDuJour.create({
       actedNominationFileIds,
       authorId: command.authorId,
-      chairman,
+      presidentDeSeance,
       date: DateOnly.fromJson(command.date),
       nominationFileIds: new Set(command.nominationFileIds),
       nominationFiles: nominationFiles.map((f) => ({
@@ -119,7 +119,7 @@ export class OrdresDuJourService {
   @Transactional()
   async updateOrdreDuJourMetadata(command: {
     authorId: string;
-    chairmanId: string;
+    presidentDeSeanceId: string;
     date: DateOnlyJson;
     ordreDuJourId: string;
     sessionMeetingDate: DateOnlyJson;
@@ -132,7 +132,7 @@ export class OrdresDuJourService {
     });
     const diff = ordreDuJour.updateMetadata({
       authorId: command.authorId,
-      chairmanId: command.chairmanId,
+      presidentDeSeanceId: command.presidentDeSeanceId,
       date: DateOnly.fromJson(command.date),
       sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
     });

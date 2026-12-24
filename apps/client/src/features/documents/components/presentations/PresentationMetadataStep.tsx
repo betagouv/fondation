@@ -11,8 +11,8 @@ import { useNavigate } from 'react-router';
 import z from 'zod';
 
 import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
-import { ChairmanSelector } from '@/features/documents/components/ChairmanSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
@@ -21,14 +21,14 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { memberFullName } from '@/utils/user.utils';
 import {
   useDetailsOrdreDuJourMetadataQuery,
-  useListSecretariesGeneralQuery,
+  useListSecretairesDeSeanceQuery,
 } from '@queries/ordre-du-jour.queries';
 
 const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
   time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
-  chairmanId: z.uuid('Veuillez sélectionner un président'),
-  secretaryId: z.uuid('Veuillez sélectionner un secrétaire'),
+  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+  secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
   justiceContactId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
   memberIds: z.array(z.string()),
   hasRenunciation: z.boolean(),
@@ -38,12 +38,13 @@ export function PresentationMetadataStep(props: { className?: string }) {
   const { isDisabled, recordedMemberIds, setMetadata, state } = usePresentationPlan();
   const navigate = useNavigate();
 
-  const { data: secretariesData, isFetching: isFetchingSecretaries } = useListSecretariesGeneralQuery();
+  const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
+    useListSecretairesDeSeanceQuery();
   const { data: ordreDuJour } = useDetailsOrdreDuJourMetadataQuery({
     ordreDuJourId: Object.keys(state.ordresDuJour)[0],
   });
 
-  const secretaries = secretariesData?.items ?? [];
+  const secretairesDeSeance = secretairesDeSeanceData?.items ?? [];
 
   const defaultDate = dateOnlyToIso(state.date) ?? format(new Date(), 'yyyy-MM-dd');
   const defaultTime = state.time
@@ -62,8 +63,8 @@ export function PresentationMetadataStep(props: { className?: string }) {
     defaultValues: {
       date: defaultDate,
       time: defaultTime,
-      chairmanId: state.chairmanId ?? '',
-      secretaryId: state.secretaryId ?? '',
+      presidentDeSeanceId: state.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
       justiceContactId: state.justiceContactId ?? '',
       memberIds: state.absentMemberIds,
       hasRenunciation: state.hasRenunciation,
@@ -71,15 +72,15 @@ export function PresentationMetadataStep(props: { className?: string }) {
   });
 
   useEffect(() => {
-    const selectedSecretary = getValues('secretaryId');
-    if (selectedSecretary || !secretariesData?.items.length) return;
+    const selectedSecretaireDeSeance = getValues('secretaireDeSeanceId');
+    if (selectedSecretaireDeSeance || !secretairesDeSeanceData?.items.length) return;
 
-    setValues((form) => ({ ...form, secretaryId: secretariesData.items[0].id }), {
+    setValues((form) => ({ ...form, secretaireDeSeanceId: secretairesDeSeanceData.items[0].id }), {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
     });
-  }, [secretariesData, getValues, setValues]);
+  }, [secretairesDeSeanceData, getValues, setValues]);
 
   useEffect(() => {
     if (!Object.keys(state.ordresDuJour).length) {
@@ -89,16 +90,17 @@ export function PresentationMetadataStep(props: { className?: string }) {
 
   useEffect(() => {
     const shouldDefineDate = !dirtyFields.date && ordreDuJour?.sessionMeetingDate;
-    const shouldDefineChairman = !dirtyFields.chairmanId && ordreDuJour?.chairmanId;
+    const shouldDefinePresidentDeSeance =
+      !dirtyFields.presidentDeSeanceId && ordreDuJour?.presidentDeSeanceId;
 
-    if (!shouldDefineChairman && !shouldDefineDate) {
+    if (!shouldDefinePresidentDeSeance && !shouldDefineDate) {
       return;
     }
 
     setValues(
       (form) => ({
         ...form,
-        chairmanId: ordreDuJour?.chairmanId ?? form.chairmanId,
+        presidentDeSeanceId: ordreDuJour?.presidentDeSeanceId ?? form.presidentDeSeanceId,
         date: ordreDuJour?.sessionMeetingDate ? dateOnlyToIso(ordreDuJour.sessionMeetingDate) : form.date,
       }),
       { shouldDirty: true, shouldTouch: true, shouldValidate: true },
@@ -110,8 +112,8 @@ export function PresentationMetadataStep(props: { className?: string }) {
     const [hours, minutes] = values.time.split(':').map(Number) as [number, number];
 
     setMetadata({
-      chairmanId: values.chairmanId,
-      secretaryId: values.secretaryId,
+      presidentDeSeanceId: values.presidentDeSeanceId,
+      secretaireDeSeanceId: values.secretaireDeSeanceId,
       justiceContactId: values.justiceContactId,
       date: { year, month, day },
       time: { hours, minutes },
@@ -149,32 +151,32 @@ export function PresentationMetadataStep(props: { className?: string }) {
         )}
       />
 
-      <ChairmanSelector
+      <PresidentDeSeanceSelector
         formation={state.formation ?? undefined}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
         includeIds={recordedMemberIds}
-        name="chairmanId"
+        name="presidentDeSeanceId"
       />
 
       <Controller
-        name="secretaryId"
+        name="secretaireDeSeanceId"
         control={control}
         render={({ field }) => (
           <Select
-            disabled={isDisabled || isFetchingSecretaries}
+            disabled={isDisabled || isFetchingSecretairesDeSeance}
             label={<RequiredLabel>Secrétaire Général</RequiredLabel>}
             nativeSelectProps={{
               value: field.value,
               onChange: (e) => field.onChange(e.target.value),
             }}
-            state={errors.secretaryId ? 'error' : 'default'}
-            stateRelatedMessage={errors.secretaryId?.message}
+            state={errors.secretaireDeSeanceId ? 'error' : 'default'}
+            stateRelatedMessage={errors.secretaireDeSeanceId?.message}
           >
             <option value="" disabled>
               Sélectionner le secrétaire général
             </option>
-            {secretaries.map((s) => (
+            {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
                 {memberFullName(s)}
               </option>

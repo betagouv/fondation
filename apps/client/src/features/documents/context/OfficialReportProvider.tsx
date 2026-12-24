@@ -44,8 +44,8 @@ export function OfficialReportProvider(props: PropsWithChildren) {
       sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
       hasRenunciation: officialReportMetadata.hasRenunciation,
       justiceContactId: officialReportMetadata.justiceDepartmentContactId ?? '',
-      chairmanId: officialReportMetadata.chairmanId ?? '',
-      secretaryId: officialReportMetadata.secretaryId ?? '',
+      presidentDeSeanceId: officialReportMetadata.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: officialReportMetadata.secretaireDeSeanceId ?? '',
       memberIds: officialReportMetadata.absentMembers,
     }));
   }, [officialReportMetadata]);
@@ -54,7 +54,9 @@ export function OfficialReportProvider(props: PropsWithChildren) {
     () =>
       officialReportMetadata
         ? [
-            ...(officialReportMetadata.chairmanId ? [officialReportMetadata.chairmanId] : []),
+            ...(officialReportMetadata.presidentDeSeanceId
+              ? [officialReportMetadata.presidentDeSeanceId]
+              : []),
             ...officialReportMetadata.recordedMembers,
           ]
         : [],
@@ -65,7 +67,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
     () =>
       sessionFetching ||
       officialReportMetadataFetching ||
-      (metadataFetched && state?.chairmanId !== officialReportMetadata?.chairmanId),
+      (metadataFetched && state?.presidentDeSeanceId !== officialReportMetadata?.presidentDeSeanceId),
     [sessionFetching, officialReportMetadataFetching, state, metadataFetched, officialReportMetadata],
   );
 
@@ -89,8 +91,8 @@ export function OfficialReportProvider(props: PropsWithChildren) {
         sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
         hasRenunciation: metadata.hasRenunciation,
         justiceDepartmentContactId: metadata.justiceContactId,
-        chairmanId: metadata.chairmanId,
-        secretaryId: metadata.secretaryId,
+        presidentDeSeanceId: metadata.presidentDeSeanceId,
+        secretaireDeSeanceId: metadata.secretaireDeSeanceId,
         ordreDuJourId: metadata.ordreDuJourId,
         members: metadata.memberIds,
       };

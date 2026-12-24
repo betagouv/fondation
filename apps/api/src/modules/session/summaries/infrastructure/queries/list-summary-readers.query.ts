@@ -46,13 +46,12 @@ export class ListSummaryReadersQuery {
 
     const users = await this.db.tx.user.findMany({
       select: {
-        duty: true,
         firstName: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
-        title: true,
+        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: {
         id: { not: query.userId },
@@ -62,7 +61,7 @@ export class ListSummaryReadersQuery {
             deactivatedAt: null,
             isTechnical: false,
             role: {
-              in: [...formationToMemberRole(formation), 'ADJOINT_SECRETAIRE_GENERAL' as const].map(
+              in: [...formationToMemberRole(formation), 'SECRETARIAT_GENERAL' as const].map(
                 roleEnumToPrismaRoleEnum,
               ),
             },
@@ -74,9 +73,9 @@ export class ListSummaryReadersQuery {
 
     return {
       items: Summary.inReadingOrder(users, formation).map(
-        ({ duty, firstName, gender, id, lastName, role, title }) => ({
+        ({ firstName, fonctionAuCsm, gender, id, lastName, role }) => ({
           displayedRole: labeledAdminUserRole(
-            AdminUserRole.from({ duty, role: prismaRoleEnumToRoleEnum(role), title }).toString(),
+            AdminUserRole.from({ fonctionAuCsm, role: prismaRoleEnumToRoleEnum(role) }).toString(),
             prismaGenderEnumToGenderEnum(gender),
           ),
           firstName,

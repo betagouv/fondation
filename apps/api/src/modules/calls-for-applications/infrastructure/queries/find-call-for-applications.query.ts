@@ -58,9 +58,9 @@ export class FindCallForApplicationsQuery {
               firstName: true,
               gender: true,
               lastName: true,
-              title: true,
+              fonctionAuCsm: true,
             } satisfies Prisma.UserSelect,
-            where: { title: { in: [...signatories] } },
+            where: { fonctionAuCsm: { in: [...signatories] } },
           });
     const today = DateOnly.fromInstantInParis(this.clock.now());
     const activeApplicationCounts = activeApplicationCountsBy(

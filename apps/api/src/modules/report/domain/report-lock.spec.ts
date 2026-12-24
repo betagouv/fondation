@@ -26,8 +26,6 @@ describe('reportAttachmentsVisibility', () => {
   });
 
   it('leaves them closed to the secretariat', () => {
-    expect(
-      reportAttachmentsVisibility({ impersonation: undefined, role: 'ADJOINT_SECRETAIRE_GENERAL' }),
-    ).toBeNull();
+    expect(reportAttachmentsVisibility({ impersonation: undefined, role: 'SECRETARIAT_GENERAL' })).toBeNull();
   });
 });

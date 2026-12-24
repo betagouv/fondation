@@ -3,7 +3,7 @@ import { DateOnly } from '../../../../../../utils/date-only';
 import { lowerFirst } from '../../../../../../utils/french-words';
 import { fullname } from '../../../../../../utils/user.util';
 import { GenderEnum } from '../../../../../shared/gender.enum';
-import { UserTitleEnum } from '../../../../../shared/user-title.enum';
+import { isPresidence, UserFonctionAuCsmEnum } from '../../../../../shared/user-fonction-au-csm.enum';
 
 import { SafeHtml } from './safe-html';
 
@@ -11,11 +11,11 @@ export function titled(props: {
   firstName: string;
   gender: GenderEnum;
   lastName: string;
-  title: UserTitleEnum | null;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
 }): string {
-  if (!props.title || props.title === 'FIRST_SECRETARY') return fullname(props);
+  if (!isPresidence(props.fonctionAuCsm)) return fullname(props);
 
-  if (props.title === 'PRESIDENT_PARQUET' || props.title === 'PRESIDENT_SIEGE') {
+  if (props.fonctionAuCsm === 'PRESIDENT_PARQUET' || props.fonctionAuCsm === 'PRESIDENT_SIEGE') {
     return props.gender === GenderEnum.MALE
       ? `Le président, ${fullname(props)}`
       : `La présidente, ${fullname(props)}`;
@@ -26,13 +26,13 @@ export function titled(props: {
     : `La présidente suppléante, ${fullname(props)}`;
 }
 
-export function displayTitled(props: {
-  displayTitle: string | null;
+export function nameWithTitre(props: {
+  titre: string | null;
   firstName: string;
   gender: GenderEnum;
   lastName: string;
 }): string {
-  const title = props.displayTitle?.trim() || null;
+  const title = props.titre?.trim() || null;
   const civility = props.gender === GenderEnum.MALE ? 'M.' : 'Mme';
   const output = `${civility}\u00A0${fullname(props)}`;
 

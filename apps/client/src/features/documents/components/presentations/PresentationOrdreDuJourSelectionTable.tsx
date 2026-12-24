@@ -41,7 +41,7 @@ export function PresentationOrdreDuJourSelectionTable(props: { items: readonly O
               { defaultMessage: 'NDR {date}, {time, time, short} - {initials}' },
               {
                 date: formatDateOnly(plan.date),
-                initials: toInitials(plan.chairman),
+                initials: toInitials(plan.presidentDeSeance),
                 time: timeOnlyToDate(plan.startTime),
               },
             ),
@@ -50,7 +50,7 @@ export function PresentationOrdreDuJourSelectionTable(props: { items: readonly O
             { defaultMessage: 'ODJ - {date} - {initials}' },
             {
               date: formatDateOnly(item.sessionMeetingDate),
-              initials: toInitials(item.chairman),
+              initials: toInitials(item.presidentDeSeance),
             },
           ),
         })),

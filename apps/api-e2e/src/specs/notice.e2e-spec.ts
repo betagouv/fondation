@@ -80,12 +80,12 @@ test.describe('Notice', () => {
     const rewritten = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: ordreDuJourId }],
-        secretaryId: docs.secretary.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
       path: { planId },
@@ -180,12 +180,12 @@ test.describe('Notice', () => {
     const updated = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
-        secretaryId: docs.secretary.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
       path: { planId },
@@ -200,11 +200,11 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
     const { id: planId } = await docs.notice([ordreDuJour], { ...metadata, status: 'VALIDATED' });
@@ -222,19 +222,24 @@ test.describe('Notice', () => {
     });
   });
 
-  test('should save a notice whose chairman was deactivated since', async ({ admin, agent, docs, expect }) => {
+  test('should save a notice whose président de séance was deactivated since', async ({
+    admin,
+    agent,
+    docs,
+    expect,
+  }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
     const { id: planId } = await docs.notice([ordreDuJour], metadata);
-    await admin.administration.deactivate({ path: { userId: docs.chairman.id }, throwOnError: true });
+    await admin.administration.deactivate({ path: { userId: docs.presidentDeSeance.id }, throwOnError: true });
 
     const saved = await agent.docs.updateJusticePresentationPlan({
       body: { ...metadata, ordresDuJour: [{ comment: 'hors délai', id: ordreDuJour.id }] },
@@ -254,11 +259,11 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
     const { id: planId } = await docs.notice([ordreDuJour], {
@@ -360,12 +365,12 @@ test.describe('Notice', () => {
     const taken = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
-        secretaryId: docs.secretary.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
     });

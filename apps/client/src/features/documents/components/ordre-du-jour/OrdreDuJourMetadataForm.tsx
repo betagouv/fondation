@@ -9,7 +9,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { FormattedMessage } from 'react-intl';
 import z from 'zod';
 
-import { ChairmanSelector } from '@/features/documents/components/ChairmanSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import type { OrdreDuJourMetadata } from '@/features/documents/context/OrdreDuJourContext.types';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { IconClassName } from '@/shared/ui/icons';
@@ -17,13 +17,13 @@ import { RequiredLabel } from '@/shared/ui/required-label';
 import { dateOnlyCodec, dateOnlyToIso, type PlainDateOnly } from '@/utils/date-only.util';
 
 type OrdreDuJourMetadataFormValues = {
-  chairmanId?: string | null;
+  presidentDeSeanceId?: string | null;
   date?: PlainDateOnly | null;
   sessionMeetingDate?: PlainDateOnly | null;
 };
 
 const OrdreDuJourMetadataSchema = z.object({
-  chairmanId: z.uuid('Veuillez sélectionner un président'),
+  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
   date: dateOnlyCodec,
   sessionMeetingDate: dateOnlyCodec,
 });
@@ -42,10 +42,13 @@ export function OrdreDuJourMetadataForm(props: {
 }) {
   const formId = useId();
   const { defaultValues: metadata } = props;
-  const recordedChairmanIds = useMemo(() => (metadata?.chairmanId ? [metadata.chairmanId] : []), [metadata]);
+  const recordedPresidentDeSeanceIds = useMemo(
+    () => (metadata?.presidentDeSeanceId ? [metadata.presidentDeSeanceId] : []),
+    [metadata],
+  );
   const defaultValues = useMemo(
     () => ({
-      chairmanId: metadata?.chairmanId ?? '',
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
       date: dateOnlyToIso(metadata?.date) ?? format(new Date(), 'yyyy-MM-dd'),
       sessionMeetingDate: metadata?.sessionMeetingDate ? dateOnlyToIso(metadata.sessionMeetingDate) : '',
     }),
@@ -133,12 +136,12 @@ export function OrdreDuJourMetadataForm(props: {
           )}
         />
 
-        <ChairmanSelector
+        <PresidentDeSeanceSelector
           // oxlint-disable-next-line typescript/no-explicit-any
           control={control as any}
           formation={props.formation}
-          includeIds={recordedChairmanIds}
-          name="chairmanId"
+          includeIds={recordedPresidentDeSeanceIds}
+          name="presidentDeSeanceId"
         />
 
         {!props.actionsSlot && (

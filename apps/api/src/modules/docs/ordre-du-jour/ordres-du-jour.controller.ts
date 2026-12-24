@@ -44,7 +44,7 @@ const ORDRE_DU_JOUR_OF_ROUTE = documentOfRoute('ORDRE_DU_JOUR', 'ordreDuJourId')
 export class OrdresDuJourController {
   constructor(private readonly ordresDuJour: OrdresDuJourService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/sessions/:sessionId/ordres-du-jour')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedOrdreDuJourDto })
@@ -56,7 +56,7 @@ export class OrdresDuJourController {
   ): Promise<CreatedOrdreDuJourDto> {
     return this.ordresDuJour.createOrdreDuJour({
       authorId: authUser.id,
-      chairmanId: body.chairmanId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
       date: body.date,
       nominationFileIds: body.nominationFileIds,
       sessionId,
@@ -64,7 +64,7 @@ export class OrdresDuJourController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/ordres-du-jour/:ordreDuJourId/metadata')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -76,14 +76,14 @@ export class OrdresDuJourController {
   ): Promise<void> {
     return this.ordresDuJour.updateOrdreDuJourMetadata({
       authorId: authUser.id,
-      chairmanId: body.chairmanId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
       date: body.date,
       ordreDuJourId,
       sessionMeetingDate: body.sessionMeetingDate,
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/ordres-du-jour/:ordreDuJourId/files')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -100,7 +100,7 @@ export class OrdresDuJourController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/ordres-du-jour/:ordreDuJourId')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedSessionOrdreDuJour })
   detailsSessionOrdreDuJour(
@@ -110,7 +110,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.detailsSessionOrdreDuJour({ ordreDuJourId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId.html')
   @ApiProduces('text/html')
   @ApiOkResponse({ content: { 'text/html': {} } })
@@ -119,14 +119,14 @@ export class OrdresDuJourController {
     return this.ordresDuJour.getOrCreateOrdreDuJourDocument({ id: ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId.pdf')
   @ApiOkResponse({ content: { [FILE_MIME_TYPES.pdf]: {} } })
   generateOrdreDuJourPdf(@Param('ordreDuJourId') ordreDuJourId: string): Promise<StreamableFile> {
     return this.ordresDuJour.getOrCreateOrdreDuJourDocumentPdf({ id: ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourMetadata })
   detailsOrdreDuJourMetadata(
@@ -135,7 +135,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.detailsOrdreDuJourMetadata({ ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId/files')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourFilesDto })
   detailsOrdreDuJourFiles(
@@ -144,7 +144,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.detailsOrdreDuJourFiles({ ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId/blocks')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourDocumentBlocksDto })
   detailsOrdreDuJourDocumentBlocks(
@@ -153,7 +153,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.detailsOrdreDuJourDocumentBlocks({ ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -174,7 +174,7 @@ export class OrdresDuJourController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ format: 'int64', name: 'nominationFileId', type: 'string' })
@@ -187,7 +187,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.resetOrdreDuJourFileBlock({ authorId: authUser.id, fileId, ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/ordres-du-jour/:ordreDuJourId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_VALIDATED', ORDRE_DU_JOUR_OF_ROUTE)
@@ -198,7 +198,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.validateOrdreDuJour({ authorId: authUser.id, ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/ordres-du-jour/:ordreDuJourId/draft')
   @HttpCode(HttpStatus.NO_CONTENT)
   // going back to the validated content is the last change of the content
@@ -207,7 +207,7 @@ export class OrdresDuJourController {
     return this.ordresDuJour.discardOrdreDuJourDraft({ ordreDuJourId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/ordres-du-jour/:ordreDuJourId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_DELETED', ORDRE_DU_JOUR_OF_ROUTE, { removesTarget: true })

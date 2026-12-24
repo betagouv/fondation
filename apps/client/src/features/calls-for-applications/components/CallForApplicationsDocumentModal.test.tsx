@@ -31,7 +31,7 @@ const PROFILED_COUNSELLOR = {
 const SIGNATORIES = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
-    id: 'DEPUTY_PRESIDENT_SIEGE',
+    id: 'PRESIDENT_SUPPLEANT_SIEGE',
     label: 'Président suppléant de la formation du siège : Paul MARTIN',
   },
 ] as const;
@@ -141,7 +141,7 @@ describe('CallForApplicationsDocumentModal', () => {
     await user.click(save);
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ signatory: 'DEPUTY_PRESIDENT_SIEGE' }) }),
+      expect.objectContaining({ body: expect.objectContaining({ signatory: 'PRESIDENT_SUPPLEANT_SIEGE' }) }),
     );
   });
 

@@ -5,8 +5,13 @@ import { TimeOnly } from '../../../../utils/time-only';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
-import { UserDutyEnum } from '../../../shared/user-duty.enum';
-import { UserTitleEnum } from '../../../shared/user-title.enum';
+import {
+  isPresidence,
+  isSecretaireGeneralOrAdjoint,
+  Presidence,
+  SecretaireGeneralFonction,
+  UserFonctionAuCsmEnum,
+} from '../../../shared/user-fonction-au-csm.enum';
 
 import { JusticePresentationPlanContent } from './justice-presentation-plan-content';
 import {
@@ -73,8 +78,8 @@ export type JusticePresentationPlanMessage =
   | JusticePresentationPlanContentChecked
   | JusticePresentationPlanOrdreDuJourRemoved;
 
-export class UnknownPresentationPlanSecretary extends Error {}
-export class UnknownPresentationPlanChairman extends Error {}
+export class UnknownPresentationPlanSecretaireDeSeance extends Error {}
+export class UnknownPresentationPlanPresidentDeSeance extends Error {}
 export class OrdreDuJourIsNotCompatibleWithPresentationPlan extends Error {}
 export class EmptyOrdreDuJourList extends Error {}
 export class JusticePresentationPlanEndTimeShouldBeBeforeStartTime extends Error {}
@@ -91,8 +96,8 @@ export class JusticePresentationPlan {
   get recordedMemberIds(): string[] {
     if (!this.settings) return [];
 
-    const { chairmanId, members } = this.settings;
-    return [...(chairmanId ? [chairmanId] : []), ...members.map(({ id }) => id)];
+    const { presidentDeSeanceId, members } = this.settings;
+    return [...(presidentDeSeanceId ? [presidentDeSeanceId] : []), ...members.map(({ id }) => id)];
   }
 
   get messages(): readonly JusticePresentationPlanMessage[] {
@@ -166,13 +171,13 @@ export class JusticePresentationPlan {
 
   private settingsOf(state: JusticePresentationPlanState): PlainJusticePresentationPlanSettings {
     return {
-      chairmanId: state.chairman.id,
+      presidentDeSeanceId: state.presidentDeSeance.id,
       date: state.date,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId,
       members: state.members,
       ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
-      secretaryId: state.secretary.id,
+      secretaireDeSeanceId: state.secretaireDeSeance.id,
       time: state.time,
     };
   }
@@ -232,40 +237,43 @@ export class JusticePresentationPlan {
   private buildState(
     props: CreateJusticePresentationPlanCommand | UpdateJusticePresentationPlanCommand,
   ): JusticePresentationPlanState {
-    const { ordresDuJour, chairman, members, secretary, ...state } = props;
-    this.assertsChairman(chairman);
-    this.assertsSecretary(secretary);
+    const { ordresDuJour, presidentDeSeance, members, secretaireDeSeance, ...state } = props;
+    this.assertsPresidentDeSeance(presidentDeSeance);
+    this.assertsSecretaireDeSeance(secretaireDeSeance);
     this.assertsOrdresDuJour(ordresDuJour);
-    const membersList = this.assertsMemberList(members, chairman);
+    const membersList = this.assertsMemberList(members, presidentDeSeance);
 
     return {
-      chairman,
+      presidentDeSeance,
       members: membersList,
       ordresDuJour: ordresDuJour.map((ordreDuJour) => ({
         ...ordreDuJour,
         comment: ordreDuJour.comment?.trim() || null,
       })),
-      secretary,
+      secretaireDeSeance,
       ...state,
     };
   }
 
-  private assertsChairman(user: PlanUser): asserts user is Chairman {
+  private assertsPresidentDeSeance(user: PlanUser): asserts user is PresidentDeSeance {
+    if (user.fonctionAuCsm !== null && !isPresidence(user.fonctionAuCsm)) {
+      throw new UnknownPresentationPlanPresidentDeSeance();
+    }
+
     if (user.role === 'MEMBRE_COMMUN') return;
 
     if (this.formation === 'PARQUET' && user.role !== 'MEMBRE_DU_PARQUET') {
-      throw new UnknownPresentationPlanChairman();
+      throw new UnknownPresentationPlanPresidentDeSeance();
     }
 
     if (this.formation === 'SIEGE' && user.role !== 'MEMBRE_DU_SIEGE') {
-      throw new UnknownPresentationPlanChairman();
+      throw new UnknownPresentationPlanPresidentDeSeance();
     }
   }
 
-  private assertsSecretary(user: PlanUser): asserts user is Secretary {
-    if (user.duty !== 'SECRETARY' || (user.title !== 'FIRST_SECRETARY' && user.title !== null)) {
-      throw new UnknownPresentationPlanSecretary();
-    }
+  private assertsSecretaireDeSeance(user: PlanUser): asserts user is SecretaireDeSeance {
+    if (!isSecretaireGeneralOrAdjoint(user.fonctionAuCsm))
+      throw new UnknownPresentationPlanSecretaireDeSeance();
   }
 
   private assertsOrdresDuJour(
@@ -289,9 +297,9 @@ export class JusticePresentationPlan {
 
   private assertsMemberList(
     members: readonly { id: string; isAbsent: boolean }[],
-    chairman: { id: string },
+    presidentDeSeance: { id: string },
   ): { id: string; isAbsent: boolean }[] {
-    const allMembers = members.filter((m) => m.id !== chairman.id);
+    const allMembers = members.filter((m) => m.id !== presidentDeSeance.id);
 
     const presentMembers = allMembers.filter((m) => !m.isAbsent);
     if (presentMembers.length < 1) throw new EmptyPresentationPlanMemberList();
@@ -317,24 +325,17 @@ type PlanUser = {
   lastName: string;
   role: RoleEnum;
   gender: GenderEnum;
-  title: UserTitleEnum | null;
-  duty: UserDutyEnum | null;
-  displayTitle: string | null;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
+  titre: string | null;
 };
 
-type Secretary = Omit<PlanUser, 'duty' | 'title'> & {
-  duty: 'SECRETARY';
-  title: 'FIRST_SECRETARY' | null;
-};
+type SecretaireDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: SecretaireGeneralFonction };
 
-type Chairman = Omit<PlanUser, 'duty' | 'title'> & {
-  duty: 'PRESIDENT' | 'DEPUTY_PRESIDENT';
-  title: 'PRESIDENT_PARQUET' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_PARQUET';
-};
+type PresidentDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: Presidence | null };
 
 export type JusticePresentationPlanState = {
-  chairman: Chairman;
-  secretary: Secretary;
+  presidentDeSeance: PresidentDeSeance;
+  secretaireDeSeance: SecretaireDeSeance;
   justiceContactId: string;
   date: DateOnly;
   time: TimeOnly;
@@ -349,8 +350,8 @@ export type JusticePresentationPlanState = {
 };
 
 export type CreateJusticePresentationPlanCommand = {
-  chairman: PlanUser;
-  secretary: PlanUser;
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
   justiceContactId: string;
   date: DateOnly;
   time: TimeOnly;
@@ -368,8 +369,8 @@ export type CreateJusticePresentationPlanCommand = {
 
 export type UpdateJusticePresentationPlanCommand = {
   authorId: string;
-  chairman: PlanUser;
-  secretary: PlanUser;
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
   justiceContactId: string;
   date: DateOnly;
   time: TimeOnly;

@@ -3,38 +3,36 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
-import { assertIsDefined } from '../../../../utils/is-defined';
 import { fullname } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../shared/mappers/role-enum.mapper';
+import { EXCLUSIVE_FONCTIONS_AU_CSM } from '../../../shared/user-fonction-au-csm.enum';
 import { AdminUserRole } from '../../domain/admin-user-role';
 import { labeledAdminUserRole, LabeledAdminUserRoleSchema } from '../dto/administration.dto';
 
 @Injectable()
-export class ListTitleHoldersQuery {
+export class ListFonctionAuCsmHoldersQuery {
   constructor(private readonly db: Db) {}
 
-  async handle(): Promise<ListedTitleHoldersDto> {
+  async handle(): Promise<ListedFonctionAuCsmHoldersDto> {
     const holders = await this.db.tx.user.findMany({
       select: {
-        duty: true,
         firstName: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
-        title: true,
+        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
-      where: { title: { not: null } },
+      where: { fonctionAuCsm: { in: [...EXCLUSIVE_FONCTIONS_AU_CSM] } },
     });
 
     return {
       items: holders.map((holder) => {
         const role = AdminUserRole.from({
-          duty: holder.duty,
+          fonctionAuCsm: holder.fonctionAuCsm,
           role: prismaRoleEnumToRoleEnum(holder.role),
-          title: assertIsDefined(holder.title),
         });
 
         const gender = prismaGenderEnumToGenderEnum(holder.gender);
@@ -43,7 +41,7 @@ export class ListTitleHoldersQuery {
           holder: {
             id: holder.id,
             name: fullname(holder),
-            nextRole: labeledAdminUserRole(role.untitled().toString(), gender),
+            nextRole: labeledAdminUserRole(role.fonctionAuCsmTakenBack().toString(), gender),
           },
           role: labeledAdminUserRole(role.toString(), gender),
         };
@@ -52,7 +50,7 @@ export class ListTitleHoldersQuery {
   }
 }
 
-export class ListedTitleHoldersDto extends createZodDto(
+export class ListedFonctionAuCsmHoldersDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({

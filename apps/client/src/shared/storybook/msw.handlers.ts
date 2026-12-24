@@ -27,8 +27,8 @@ const STORY_USER: DetailedUserResponseDto = {
   canManageApiClients: false,
   canManageTechnicalAccounts: false,
   displayedRole: { group: 'MEMBER', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
-  displayTitle: null,
-  duty: null,
+  fonctionAuCsm: null,
+  titre: null,
   email: 'nadia.lemoine@justice.fr',
   firstName: 'Nadia',
   formation: null,
@@ -39,17 +39,20 @@ const STORY_USER: DetailedUserResponseDto = {
   lastName: 'Lemoine',
   passwordChange: 'ALLOWED',
   role: 'MEMBRE_COMMUN',
-  title: null,
   userId: 'user-1',
 };
 
 const STORY_SG_USER: DetailedUserResponseDto = {
   ...STORY_USER,
-  displayedRole: { group: 'SECRETARIAT', id: 'SECRETARY', label: 'Secrétaire générale adjointe' },
+  displayedRole: {
+    group: 'SECRETARIAT',
+    id: 'SECRETAIRE_GENERAL_ADJOINT',
+    label: 'Secrétaire générale adjointe',
+  },
   email: 'claire.mercier@justice.fr',
   firstName: 'Claire',
   lastName: 'Mercier',
-  role: 'ADJOINT_SECRETAIRE_GENERAL',
+  role: 'SECRETARIAT_GENERAL',
   userId: 'user-sg',
 };
 
@@ -64,7 +67,12 @@ export const sgAuthHandlers = [
 /** answers the introspection a mutation invalidates with the user the story seeded, unchanged */
 export function introspectionHandler(user: SessionUser) {
   const { civility: _civility, id, ...rest } = user;
-  const dto: DetailedUserResponseDto = { ...rest, displayTitle: null, duty: null, title: null, userId: id };
+  const dto: DetailedUserResponseDto = {
+    ...rest,
+    fonctionAuCsm: null,
+    titre: null,
+    userId: id,
+  };
   return http.get('*/api/auth/v2/introspect', () => HttpResponse.json<DetailedUserResponseDto>(dto));
 }
 

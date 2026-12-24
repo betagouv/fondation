@@ -29,7 +29,7 @@ const OFFICIAL_REPORT_BLOCKERS = [
 type OfficialReportBlocker = {
   ordresDuJour: {
     ordreDuJourId: string;
-    chairmanInitials: string;
+    presidentDeSeanceInitials: string;
     filesCount: number;
     filesWithoutOutcome: number;
     filesWithoutReporter: number;
@@ -136,8 +136,8 @@ export class IsSessionReadyForDocGenerationQuery {
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            chairmanFirstName: true,
-            chairmanLastName: true,
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceLastName: true,
             nominationFiles: { select: { nominationFileId: true } },
             sessionMeetingDate: true,
             status: true,
@@ -181,9 +181,9 @@ export class IsSessionReadyForDocGenerationQuery {
 
       const incomplete = {
         ordreDuJourId: ordreDuJour.id,
-        chairmanInitials: initials({
-          firstName: ordreDuJour.published.chairmanFirstName,
-          lastName: ordreDuJour.published.chairmanLastName,
+        presidentDeSeanceInitials: initials({
+          firstName: ordreDuJour.published.presidentDeSeanceFirstName,
+          lastName: ordreDuJour.published.presidentDeSeanceLastName,
         }),
         filesCount,
         filesWithoutOutcome,
@@ -239,7 +239,7 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
         ordresDuJour: z.array(
           z.object({
             ordreDuJourId: z.string(),
-            chairmanInitials: z.string(),
+            presidentDeSeanceInitials: z.string(),
             filesCount: z.number().int(),
             meetingDate: dateOnlyJsonSchema,
             filesWithoutOutcome: z.number().int(),

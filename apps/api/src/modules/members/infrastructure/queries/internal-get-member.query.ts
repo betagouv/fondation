@@ -4,7 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
-import { PrismaUserDutyEnum, PrismaUserTitleEnum } from '../../../../generated/prisma/enums';
+import { PrismaUserFonctionAuCsmEnum } from '../../../../generated/prisma/enums';
 import { Db } from '../../../framework/database';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enum.mapper';
@@ -27,9 +27,8 @@ export class InternalGetMemberQuery {
         lastName: true,
         gender: true,
         role: true,
-        displayTitle: true,
-        title: true,
-        duty: true,
+        titre: true,
+        fonctionAuCsm: true,
         sort: true,
       } satisfies Prisma.UserSelect,
     });
@@ -40,7 +39,6 @@ export class InternalGetMemberQuery {
       ...member,
       role: prismaRoleEnumToRoleEnum(member.role),
       gender: prismaGenderEnumToGenderEnum(member.gender),
-      duty: member.duty ?? null,
     };
   }
 }
@@ -52,9 +50,8 @@ export class InternalMemberDto extends createZodDto(
     lastName: z.string(),
     gender: z.enum(GenderEnum),
     role: z.enum(RoleEnum),
-    displayTitle: z.string().nullable(),
-    title: z.enum(PrismaUserTitleEnum).nullable(),
-    duty: z.enum(PrismaUserDutyEnum).nullable(),
+    titre: z.string().nullable(),
+    fonctionAuCsm: z.enum(PrismaUserFonctionAuCsmEnum).nullable(),
     sort: z.number(),
   }),
 ) {}

@@ -21,7 +21,7 @@ export class GenerateOrdreDuJourPage {
     return this.app.page.getByText(/propositions? sélectionnées?|Aucune proposition sélectionnée/);
   }
 
-  get chairmanSelect(): Locator {
+  get presidentDeSeanceSelect(): Locator {
     return this.app.page.getByLabel('Président de séance');
   }
 
@@ -29,7 +29,11 @@ export class GenerateOrdreDuJourPage {
     return this.app.page.getByRole('row', { name: selector.name }).getByRole('checkbox').click();
   }
 
-  async fillMetadata(options: { chairman: string; date?: Date; sessionMeetingDate: Date }): Promise<void> {
+  async fillMetadata(options: {
+    presidentDeSeance: string;
+    date?: Date;
+    sessionMeetingDate: Date;
+  }): Promise<void> {
     await this.app.page
       .getByLabel('Date de la séance de restitution')
       .fill(options.sessionMeetingDate.toISOString().split('T')[0]!);
@@ -40,7 +44,7 @@ export class GenerateOrdreDuJourPage {
         .fill(options.date.toISOString().split('T')[0]!);
     }
 
-    await this.chairmanSelect.selectOption(options.chairman);
+    await this.presidentDeSeanceSelect.selectOption(options.presidentDeSeance);
 
     await this.app.page.getByRole('button', { name: 'Continuer' }).click();
     await this.app.page.getByRole('heading', { name: 'Sélectionnez les propositions' }).waitFor();

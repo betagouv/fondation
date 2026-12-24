@@ -1,8 +1,7 @@
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { isSecretariat, RoleEnum } from '../../../shared/role.enum';
-import { UserDutyEnum } from '../../../shared/user-duty.enum';
-import { UserTitleEnum } from '../../../shared/user-title.enum';
+import { isPresidence, UserFonctionAuCsmEnum } from '../../../shared/user-fonction-au-csm.enum';
 
 export class OfficialReportMember {
   constructor(
@@ -11,7 +10,7 @@ export class OfficialReportMember {
     readonly lastName: string,
     readonly gender: GenderEnum,
     readonly sort: number,
-    readonly displayTitle: string | null,
+    readonly titre: string | null,
     readonly isAbsent: boolean,
   ) {}
 
@@ -26,7 +25,7 @@ export class OfficialReportMember {
     lastName: string;
     memberId: string;
     sort: number;
-    title: string | null;
+    titre: string | null;
   }): OfficialReportMember {
     return new OfficialReportMember(
       member.memberId,
@@ -34,14 +33,14 @@ export class OfficialReportMember {
       member.lastName,
       member.gender,
       member.sort,
-      member.title,
+      member.titre,
       member.isAbsent,
     );
   }
 
   static from(props: {
-    displayTitle: string | null;
-    duty: UserDutyEnum | null;
+    titre: string | null;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     expectedFormation: FormationEnum;
     firstName: string;
     gender: GenderEnum;
@@ -50,7 +49,6 @@ export class OfficialReportMember {
     lastName: string;
     role: RoleEnum;
     sort: number;
-    title: UserTitleEnum | null;
   }): OfficialReportMember {
     if (isSecretariat(props.role)) {
       throw new InvalidMemberRole();
@@ -63,12 +61,8 @@ export class OfficialReportMember {
       throw new InvalidMemberFormation();
     }
 
-    if (props.duty === 'OFFICER' || props.duty === 'SECRETARY') {
-      throw new InvalidMemberDuty();
-    }
-
-    if (props.title === 'FIRST_SECRETARY') {
-      throw new InvalidMemberTitle();
+    if (props.fonctionAuCsm !== null && !isPresidence(props.fonctionAuCsm)) {
+      throw new InvalidMemberFonction();
     }
 
     return new OfficialReportMember(
@@ -77,7 +71,7 @@ export class OfficialReportMember {
       props.lastName,
       props.gender,
       props.sort,
-      props.displayTitle,
+      props.titre,
       props.isAbsent,
     );
   }
@@ -85,5 +79,4 @@ export class OfficialReportMember {
 
 export class InvalidMemberRole extends Error {}
 export class InvalidMemberFormation extends Error {}
-export class InvalidMemberDuty extends Error {}
-export class InvalidMemberTitle extends Error {}
+export class InvalidMemberFonction extends Error {}

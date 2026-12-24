@@ -7,7 +7,7 @@ export const RoleEnum = {
   MEMBRE_DU_SIEGE: 'MEMBRE_DU_SIEGE',
   MEMBRE_DU_PARQUET: 'MEMBRE_DU_PARQUET',
   MEMBRE_COMMUN: 'MEMBRE_COMMUN',
-  ADJOINT_SECRETAIRE_GENERAL: 'ADJOINT_SECRETAIRE_GENERAL',
+  SECRETARIAT_GENERAL: 'SECRETARIAT_GENERAL',
 } as const;
 export type RoleEnum = (typeof RoleEnum)[keyof typeof RoleEnum];
 
@@ -19,20 +19,20 @@ export const MEMBER_ROLES = [
 
 /** the CSM proposes no magistrat of the parquet: its members read nothing of this pouvoir de proposition */
 export const CSM_READER_ROLES = [
-  'ADJOINT_SECRETAIRE_GENERAL',
+  'SECRETARIAT_GENERAL',
   'MEMBRE_COMMUN',
   'MEMBRE_DU_SIEGE',
 ] as const satisfies RoleEnum[];
 
 export function isSecretariat(role: RoleEnum): boolean {
-  return role === 'ADJOINT_SECRETAIRE_GENERAL';
+  return role === 'SECRETARIAT_GENERAL';
 }
 
 /** @return undefined means no restriction on the formation */
 export function roleToFormation(role: RoleEnum): FormationEnum | undefined {
   switch (role) {
     case 'MEMBRE_COMMUN':
-    case 'ADJOINT_SECRETAIRE_GENERAL':
+    case 'SECRETARIAT_GENERAL':
       return undefined;
     case 'MEMBRE_DU_PARQUET':
       return 'PARQUET';

@@ -5,14 +5,14 @@ import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 
 import { IconButton } from '@/shared/ui/icon-button';
 
-const TITLES = {
-  displayTitle: {
+const TITRES = {
+  titre: {
     edit: defineMessage({ defaultMessage: 'Éditer le titre affiché' }),
     error: defineMessage({ defaultMessage: 'Erreur à la mise à jour du titre affiché' }),
-    hint: defineMessage({ defaultMessage: 'ex: M. le Président, Mme la ministre' }),
+    hint: defineMessage({ defaultMessage: 'ex : président de chambre honoraire' }),
     label: defineMessage({ defaultMessage: 'Titre affiché' }),
   },
-  recusalTitle: {
+  titreDeDeport: {
     edit: defineMessage({ defaultMessage: 'Éditer le titre déport' }),
     error: defineMessage({ defaultMessage: 'Erreur à la mise à jour du titre déport' }),
     hint: defineMessage({
@@ -23,33 +23,33 @@ const TITLES = {
   },
 };
 
-export function UserTitleField(props: {
-  kind: keyof typeof TITLES;
+export function TitreField(props: {
+  kind: keyof typeof TITRES;
   saved: string | null;
   update: {
     error: unknown;
     isPending: boolean;
-    mutate: (title: string | null, options: { onSuccess: () => void }) => void;
+    mutate: (titre: string | null, options: { onSuccess: () => void }) => void;
   };
 }) {
   const { formatMessage } = useIntl();
-  const field = TITLES[props.kind];
+  const field = TITRES[props.kind];
   const { error, isPending, mutate } = props.update;
   const [isEditing, setEditing] = useState(false);
-  const [title, setTitle] = useState(props.saved ?? '');
+  const [titre, setTitre] = useState(props.saved ?? '');
 
   const handleEdit = () => {
-    setTitle(props.saved ?? '');
+    setTitre(props.saved ?? '');
     setEditing(true);
   };
 
-  const newTitle = title.trim() || null;
-  const isUnchanged = newTitle === props.saved;
+  const newTitre = titre.trim() || null;
+  const isUnchanged = newTitre === props.saved;
 
   const handleSave = (e: SyntheticEvent) => {
     e.preventDefault();
     if (isUnchanged) setEditing(false);
-    else mutate(newTitle, { onSuccess: () => setEditing(false) });
+    else mutate(newTitre, { onSuccess: () => setEditing(false) });
   };
 
   return (
@@ -98,9 +98,9 @@ export function UserTitleField(props: {
             nativeInputProps={{
               autoComplete: 'off',
               autoFocus: true,
-              onChange: (e) => setTitle(e.target.value),
+              onChange: (e) => setTitre(e.target.value),
               placeholder: formatMessage({ defaultMessage: 'Saisissez un titre...' }),
-              value: title,
+              value: titre,
             }}
             state={error ? 'error' : undefined}
             stateRelatedMessage={error ? formatMessage(field.error) : undefined}

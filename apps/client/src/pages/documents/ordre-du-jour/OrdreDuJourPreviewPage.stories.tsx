@@ -32,7 +32,7 @@ function OrdreDuJourPreviewPageStory(props: {
   const blocks = ordreDuJourBlocks({ outdated: props.outdated, rewritten: true });
   const metadata: DetailedOrdreDuJourMetadata = {
     ...DOCUMENT_LIFECYCLES[props.lifecycle],
-    chairmanId: null,
+    presidentDeSeanceId: null,
     date: { day: 3, month: 3, year: 2026 },
     id: ORDRE_DU_JOUR_ID,
     isManuallyEdited: blocks.some((block) => block.edited),

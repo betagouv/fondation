@@ -69,7 +69,7 @@ function OfficialReportBlockerHint(props: {
       {
         count: ordreDuJour.filesCount,
         date: formatDateOnly(ordreDuJour.meetingDate),
-        initials: ordreDuJour.chairmanInitials,
+        initials: ordreDuJour.presidentDeSeanceInitials,
       },
     );
   }

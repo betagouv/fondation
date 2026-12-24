@@ -37,7 +37,7 @@ function OfficialReportPreviewPageStory(props: {
     absentMembers: [],
     recordedMembers: [],
     ordreDuJourId: 'ordreDuJour-1',
-    chairmanId: null,
+    presidentDeSeanceId: null,
     // the API only tells what the validated version did not follow
     changedSinceValidation:
       props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'REPORTERS'] : [],
@@ -47,7 +47,7 @@ function OfficialReportPreviewPageStory(props: {
     justiceDepartmentContactId: null,
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.kind === 'file' && block.outdated).length,
-    secretaryId: null,
+    secretaireDeSeanceId: null,
     session: { id: STORY_SESSION_ID },
     sessionMeetingDate: { day: 3, month: 3, year: 2026 },
     sessionMeetingEndingTime: { hours: 12, minutes: 0, seconds: 0 },

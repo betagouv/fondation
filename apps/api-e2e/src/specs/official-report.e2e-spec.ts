@@ -593,7 +593,7 @@ test.describe('Official report', () => {
     expect(file.data?.recusedMembers).toEqual(data!.recusedMembers);
   });
 
-  test('should mention a recused member under the recusal title an admin gave them', async ({
+  test('should mention a recused member under the titre de déport an admin gave them', async ({
     admin,
     agent,
     docs,
@@ -606,8 +606,8 @@ test.describe('Official report', () => {
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
-    await admin.administration.updateRecusalTitle({
-      body: { recusalTitle: 'le Bâtonnier' },
+    await admin.administration.updateTitreDeDeport({
+      body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
       throwOnError: true,
     });
@@ -625,7 +625,7 @@ test.describe('Official report', () => {
     );
   });
 
-  test('should mention a recused member under the recusal title the secretariat gave them', async ({
+  test('should mention a recused member under the titre de déport the secretariat gave them', async ({
     agent,
     docs,
     expect,
@@ -637,8 +637,8 @@ test.describe('Official report', () => {
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
-    await agent.members.updateRecusalTitle({
-      body: { recusalTitle: 'le Bâtonnier' },
+    await agent.members.updateTitreDeDeport({
+      body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
       throwOnError: true,
     });
@@ -747,18 +747,18 @@ test.describe('Official report', () => {
     expect(block?.kind === 'file' && block.html).not.toContain('RENOMMÉ');
   });
 
-  test.describe('when its chairman, its secretary and a member present are renamed', () => {
-    // the docs fixture shares its chairman and secretary between the tests: each one gives its own names,
+  test.describe('when its président de séance, its secrétaire de séance and a member present are renamed', () => {
+    // the docs fixture shares its président de séance and secrétaire de séance between the tests: each one gives its own names,
     // with an accent and a hyphen that the fonts a page embeds in base64 never spell
     const renameEveryone = async (
       admin: TestStepsAdmin,
-      docs: { chairman: { id: string }; secretary: { id: string } },
+      docs: { presidentDeSeance: { id: string }; secretaireDeSeance: { id: string } },
       present: { id: string },
-      names: { chairman: { firstName: string; lastName: string }; tag: string },
+      names: { presidentDeSeance: { firstName: string; lastName: string }; tag: string },
     ) => {
       for (const [userId, body] of [
-        [docs.chairman.id, names.chairman],
-        [docs.secretary.id, { lastName: `Secrétaire-${names.tag}` }],
+        [docs.presidentDeSeance.id, names.presidentDeSeance],
+        [docs.secretaireDeSeance.id, { lastName: `Secrétaire-${names.tag}` }],
         [present.id, { lastName: `Présent-${names.tag}` }],
       ] as const) {
         await admin.administration.updateName({ body, path: { userId }, throwOnError: true });
@@ -782,7 +782,7 @@ test.describe('Official report', () => {
       await html();
 
       await renameEveryone(admin, docs, present, {
-        chairman: { firstName: 'Zélie', lastName: 'Zébulon-Brouillon' },
+        presidentDeSeance: { firstName: 'Zélie', lastName: 'Zébulon-Brouillon' },
         tag: 'Brouillon',
       });
 
@@ -814,7 +814,7 @@ test.describe('Official report', () => {
       const validatedName = await listedName();
 
       await renameEveryone(admin, docs, present, {
-        chairman: { firstName: 'Yvette', lastName: 'Yser-Validée' },
+        presidentDeSeance: { firstName: 'Yvette', lastName: 'Yser-Validée' },
         tag: 'Validée',
       });
 
@@ -848,7 +848,11 @@ test.describe('Official report', () => {
     const validated = await intro();
 
     await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 3, month: 3, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 3, month: 3, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -882,7 +886,11 @@ test.describe('Official report', () => {
     });
 
     await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 3, month: 3, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 3, month: 3, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -912,7 +920,11 @@ test.describe('Official report', () => {
     const { id: officialReportId } = await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
 
     await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 3, month: 3, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 3, month: 3, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -999,7 +1011,7 @@ test.describe('Official report', () => {
     expect(block?.kind === 'file' && block.html).toContain('Jeanne RENOMMÉE');
   });
 
-  test('should follow in a draft the recusal title the secretariat gives a member already recused', async ({
+  test('should follow in a draft the titre de déport the secretariat gives a member already recused', async ({
     agent,
     docs,
     expect,
@@ -1017,8 +1029,8 @@ test.describe('Official report', () => {
       throwOnError: true,
     });
     const [recused] = data.recusedMembers;
-    await agent.members.updateRecusalTitle({
-      body: { recusalTitle: 'le Bâtonnier' },
+    await agent.members.updateTitreDeDeport({
+      body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
       throwOnError: true,
     });
@@ -1079,11 +1091,11 @@ test.describe('Official report', () => {
     const second = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        chairmanId: docs.chairman.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         hasRenunciation: true,
         justiceDepartmentContactId: docs.justiceContact.id,
         ordreDuJourId: ordreDuJour.id,
-        secretaryId: docs.secretary.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
         sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1137,10 +1149,10 @@ test.describe('Official report', () => {
     const ordreDuJour = await docs.ordreDuJour(session);
     const metadata = {
       absentMemberIds: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
       sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1159,7 +1171,11 @@ test.describe('Official report', () => {
     await agent.docs.updateOfficialReport({ body: metadata, path: { officialReportId } });
     await agent.docs.validateOfficialReport({ path: { officialReportId } });
     await agent.docs.updateOrdreDuJourMetadata({
-      body: { chairmanId: docs.chairman.id, date: { day: 3, month: 2, year: 2026 }, sessionMeetingDate: MEETING_DATE },
+      body: {
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        date: { day: 3, month: 2, year: 2026 },
+        sessionMeetingDate: MEETING_DATE,
+      },
       path: { ordreDuJourId: ordreDuJour.id },
     });
 
@@ -1188,10 +1204,10 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
       sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1227,10 +1243,10 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
       sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1269,10 +1285,10 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
       sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1307,10 +1323,10 @@ test.describe('Official report', () => {
     });
     const metadata = {
       absentMemberIds: [],
-      chairmanId: docs.chairman.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
       sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -1352,5 +1368,29 @@ test.describe('Official report', () => {
 
     expect(underItsSession.response?.status).toBe(200);
     expect(underAnotherSession.response?.status).toBe(404);
+  });
+
+  test('should offer the SG and the SGA as secrétaire de séance', async ({ admin, agent, expect, registerUser }) => {
+    const secretaireGeneral = await registerUser('SECRETARIAT_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETAIRE_GENERAL' },
+      path: { userId: secretaireGeneral.id },
+      throwOnError: true,
+    });
+    const adjoint = await registerUser('SECRETARIAT_GENERAL');
+    await admin.administration.updateRole({
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
+      path: { userId: adjoint.id },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.docs.listSecretairesDeSeance({ throwOnError: true });
+
+    expect(data.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ fonctionAuCsm: 'SECRETAIRE_GENERAL', id: secretaireGeneral.id }),
+        expect.objectContaining({ fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT', id: adjoint.id }),
+      ]),
+    );
   });
 });

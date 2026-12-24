@@ -350,8 +350,8 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | ----------------------------------------------------- | ------------------------------------------------ | ------ | ------------------- | -------------- | ------- |
 | Lister les membres                                    | `GET /members/v1`                                | —      | ✓ si comptes actifs | ✓              | —       |
 | Voir un membre                                        | `GET /members/v1/:userId`                        | —      | ✓                   | ✓              | —       |
-| Modifier le titre affiché d'un membre                 | `PUT /members/v1/:userId/display-title`          | —      | ✓                   | ✓              | —       |
-| Modifier le titre déport d'un membre                  | `PUT /members/v1/:userId/recusal-title`          | —      | ✓                   | ✓              | —       |
+| Modifier le titre affiché d'un membre                 | `PUT /members/v1/:userId/titre`                  | —      | ✓                   | ✓              | —       |
+| Modifier le titre déport d'un membre                  | `PUT /members/v1/:userId/titre-de-deport`        | —      | ✓                   | ✓              | —       |
 | Exclure des juridictions de l'affectation d'un membre | `PUT /members/v1/:userId/excluded-jurisdictions` | —      | ✓                   | ✓              | —       |
 | Exclure des magistrats de l'affectation d'un membre   | `PUT /members/v1/:userId/excluded-magistrats`    | —      | ✓                   | ✓              | —       |
 | Rechercher une juridiction                            | `GET /jurisdictions/v1`                          | —      | ✓                   | ✓              | —       |
@@ -418,7 +418,7 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et dat
 | Savoir si une session est prête pour les documents | `GET /docs/v1/sessions/:sessionId/readiness` | —      | ✓                   | ✓              | —       |
 | Lister les dossiers d'une session pour un document | `GET /docs/v1/sessions/:sessionId/files`     | —      | ✓                   | ✓              | —       |
 | Lister les membres pour un document                | `GET /docs/v1/members`                       | —      | ✓                   | ✓              | —       |
-| Lister les secrétaires généraux                    | `GET /docs/v1/secretaries-general`           | —      | ✓                   | ✓              | —       |
+| Lister les secrétaires de séance                   | `GET /docs/v1/secretaires-de-seance`         | —      | ✓                   | ✓              | —       |
 | Rechercher un contact de la Chancellerie           | `GET /docs/v1/justice-contacts`              | —      | ✓                   | ✓              | —       |
 | Ajouter un contact de la Chancellerie              | `POST /docs/v1/justice-contacts`             | —      | ✓                   | ✓              | —       |
 
@@ -513,13 +513,13 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et dat
 | Créer un compte                   | `POST /administration/v1/users`                                   | —      | —                   | ✓                     | Création d'un compte              |
 | Voir un utilisateur               | `GET /administration/v1/users/:userId`                            | —      | —                   | ✓                     | —                                 |
 | Voir les rôles proposés           | `GET /administration/v1/roles`                                    | —      | —                   | ✓                     | —                                 |
-| Voir les titulaires des fonctions | `GET /administration/v1/title-holders`                            | —      | —                   | ✓                     | —                                 |
+| Voir les titulaires des fonctions | `GET /administration/v1/fonction-au-csm-holders`                  | —      | —                   | ✓                     | —                                 |
 | Modifier l'e-mail                 | `PUT /administration/v1/users/:userId/email`                      | —      | —                   | ✓                     | Modification de l'adresse e-mail  |
 | Modifier le nom ou le prénom      | `PUT /administration/v1/users/:userId/name`                       | —      | —                   | ✓                     | —                                 |
 | Modifier le mot de passe          | `PUT /administration/v1/users/:userId/password`                   | —      | —                   | ✓                     | Modification du mot de passe      |
 | Modifier le rôle                  | `PUT /administration/v1/users/:userId/role`                       | —      | —                   | ✓                     | Changement de rôle                |
-| Modifier le titre affiché         | `PUT /administration/v1/users/:userId/display-title`              | —      | —                   | ✓                     | —                                 |
-| Modifier le titre déport          | `PUT /administration/v1/users/:userId/recusal-title`              | —      | —                   | ✓                     | —                                 |
+| Modifier le titre affiché         | `PUT /administration/v1/users/:userId/titre`                      | —      | —                   | ✓                     | —                                 |
+| Modifier le titre déport          | `PUT /administration/v1/users/:userId/titre-de-deport`            | —      | —                   | ✓                     | —                                 |
 | Donner le droit d'administrateur  | `PUT /administration/v1/users/:userId/promotion`                  | —      | —                   | ✓                     | Octroi du droit d'administrateur  |
 | Retirer le droit d'administrateur | `DELETE /administration/v1/users/:userId/promotion`               | —      | —                   | ✓                     | Retrait du droit d'administrateur |
 | Marquer un compte technique       | `PUT /administration/v1/users/:userId/technical-account`          | —      | —                   | ✓                     | —                                 |

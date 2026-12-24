@@ -21,7 +21,7 @@ export class FollowedUpObservationsController {
   constructor(private readonly observations: ObservationService) {}
 
   @Get()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedFollowedUpObservationsDto })
   listFollowedUpObservations(
@@ -44,7 +44,7 @@ export class FollowedUpObservationsController {
   }
 
   @Get('/export.xlsx')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   listFollowedUpObservationsAsExcel(
     @Query(ZodValidationPipe) query: ListFollowedUpObservationsAsExcelQueryDto,
@@ -64,7 +64,7 @@ export class FollowedUpObservationsController {
   }
 
   @Get('/session-years')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedFollowedUpObservationSessionYearsDto })
   listFollowedUpObservationSessionYears(
     @Query(ZodValidationPipe) query: ListFollowedUpObservationSessionYearsQueryDto,

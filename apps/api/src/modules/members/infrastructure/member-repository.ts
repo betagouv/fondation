@@ -10,7 +10,7 @@ import { MEMBER_ROLES } from '../../shared/role.enum';
 import {
   ExcludedMemberJurisdictions,
   Member,
-  MemberDisplayTitleUpdated,
+  MemberTitreUpdated,
   MemberMagistratsExcluded,
 } from '../domain/member';
 
@@ -60,8 +60,7 @@ export class MemberRepository {
     for (const message of member.messages) {
       if (message instanceof ExcludedMemberJurisdictions)
         await this.persistExcludedMemberJurisdictions(message);
-      else if (message instanceof MemberDisplayTitleUpdated)
-        await this.persistMemberDisplayTitleUpdated(message);
+      else if (message instanceof MemberTitreUpdated) await this.persistMemberTitreUpdated(message);
       else if (message instanceof MemberMagistratsExcluded)
         await this.persistMemberMagistratsExcluded(message);
       else assertNever(message);
@@ -104,10 +103,10 @@ export class MemberRepository {
     });
   }
 
-  private persistMemberDisplayTitleUpdated(message: MemberDisplayTitleUpdated) {
+  private persistMemberTitreUpdated(message: MemberTitreUpdated) {
     return this.db.tx.user.update({
       where: { id: message.userId },
-      data: { displayTitle: message.displayTitle },
+      data: { titre: message.titre },
     });
   }
 }

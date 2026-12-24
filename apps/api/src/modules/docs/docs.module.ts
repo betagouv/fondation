@@ -53,7 +53,7 @@ import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/r
 import { FindJusticeContactsQuery } from './shared/infrastructure/queries/find-justice-contacts.query';
 import { FindSessionDocsQuery } from './shared/infrastructure/queries/find-session-docs.query';
 import { IsSessionReadyForDocGenerationQuery } from './shared/infrastructure/queries/is-session-ready-for-doc-generation.query';
-import { ListSecretariesGeneralQuery } from './shared/infrastructure/queries/list-secretaries-general.query';
+import { ListSecretairesDeSeanceQuery } from './shared/infrastructure/queries/list-secretaires-de-seance.query';
 import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalidate-docs.use-case';
 
 @Module({
@@ -101,7 +101,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     JusticePresentationPlanRepository,
     ListNonPresentedPlansQuery,
     ListPresentedPlansQuery,
-    ListSecretariesGeneralQuery,
+    ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,
     OfficialReportRenderContextFinder,

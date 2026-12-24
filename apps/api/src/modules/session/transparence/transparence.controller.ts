@@ -95,7 +95,7 @@ import { TransparenceService } from './infrastructure/transparence.service';
 export class SessionController {
   constructor(private readonly sessions: TransparenceService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/garde-des-sceaux')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
@@ -113,14 +113,14 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/new/count')
   @ZodResponse({ status: HttpStatus.OK, type: CountUsersNewSessionsDto })
   countUsersNewSessions(): Promise<CountUsersNewSessionsDto> {
     return this.sessions.countUsersNewSessions();
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('SESSION_VALIDATED')
@@ -131,7 +131,7 @@ export class SessionController {
     await this.sessions.validateSession({ sessionId, userId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/archive')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('SESSION_ARCHIVED')
@@ -142,7 +142,7 @@ export class SessionController {
     return this.sessions.archiveSession({ sessionId, userId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/comment')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedSessionCommentDto })
   detailSessionComment(
@@ -151,7 +151,7 @@ export class SessionController {
     return this.sessions.detailComment({ sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -192,7 +192,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/lodam/:sessionId/observers')
   @UseMultipartBody({ schema: UpdateNominationSessionFilesObserversDto })
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -207,7 +207,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/files/reporters')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -231,7 +231,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/priorities')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -242,14 +242,14 @@ export class SessionController {
     await this.sessions.updateNominationFilesPriorities({ items: body.items, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   @Get('/:sessionId/files.xlsx')
   listNominationFilesAsExcel(@Param('sessionId', ParseUUIDPipe) sessionId: string): Promise<StreamableFile> {
     return this.sessions.listNominationFilesAsExcel({ sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   @Get('/:sessionId/auditions.xlsx')
   listSessionAuditionsAsExcel(
@@ -259,7 +259,7 @@ export class SessionController {
     return this.sessions.listSessionAuditionsAsExcel({ role: user.role, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/auditions/publications')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AUDITIONS_PUBLISHED')
@@ -274,7 +274,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/auditions/publications/last')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedAuditionsPublicationDto })
   detailLastSessionAuditionsPublication(
@@ -313,7 +313,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   @Get('/:sessionId/files/missing-evaluations.xlsx')
   listMissingEvaluationsAsExcel(
@@ -351,14 +351,14 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/files/reporters/versions/history')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedAffectationHistoryDto })
   detailAffectationHistory(@Param('sessionId') sessionId: string): Promise<DetailedAffectationHistoryDto> {
     return this.sessions.detailAffectationHistory({ sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/files/reporters/versions/last/unaffected-count')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: CountedUnaffectedFilesDto })
@@ -372,7 +372,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/files/status-counts')
   @ZodResponse({ status: HttpStatus.OK, type: NominationFilesStatusCountDto })
   countNominationFilesByStatus(
@@ -394,7 +394,7 @@ export class SessionController {
     return this.sessions.listCurrentlyAffectedReporters({ role: user.role, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/files/reporters/versions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AFFECTATIONS_PUBLISHED')
@@ -408,7 +408,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/:sessionId/auto-affectation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -426,7 +426,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/:sessionId/files/:nominationFileId/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -446,7 +446,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/missing-evaluation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -462,7 +462,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/:sessionId/files/:nominationFileId/missing-evaluation/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -478,7 +478,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/recused-members')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: RecusedMembersDto })
@@ -491,7 +491,7 @@ export class SessionController {
     return this.sessions.recuseMembers({ authorId, memberIds: body.memberIds, nominationFileId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/recused-members')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -503,7 +503,7 @@ export class SessionController {
     await this.sessions.recuseNominationFilesMembers({ authorId, recusals: body.items, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:sessionId/files/:nominationFileId/audition/history')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedNominationFileAuditionHistoryDto })
   detailNominationFileAuditionHistory(
@@ -513,7 +513,7 @@ export class SessionController {
     return this.sessions.detailNominationFileAuditionHistory({ nominationFileId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/audition/request')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -534,7 +534,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/audition/schedule')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -559,7 +559,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -576,7 +576,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -594,7 +594,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/:sessionId/file/:nominationFileId/alert')
   @HttpCode(HttpStatus.NO_CONTENT)
   async hideNominationFileAlert(
@@ -604,7 +604,7 @@ export class SessionController {
     await this.sessions.hideAlert({ nominationFileId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/multiattachments')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
@@ -622,7 +622,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/:sessionId/attachments/:fileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeSessionAttachment(@Param('sessionId') sessionId: string, @Param('fileId') fileId: string) {
@@ -632,7 +632,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/:sessionId/attachments/:fileId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -672,7 +672,7 @@ export class SessionController {
     return this.sessions.detailAttachment({ fileId, role: user.role, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId/files/:nominationFileId/attachments')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
@@ -693,7 +693,7 @@ export class SessionController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/:sessionId/files/:nominationFileId/attachments/:fileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeNominationFileAttachment(
@@ -704,7 +704,7 @@ export class SessionController {
     await this.sessions.removeNominationFileAttachment({ fileId, nominationFileId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/:sessionId/files/:nominationFileId/attachments/:fileId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -773,7 +773,7 @@ export class SessionController {
     return this.sessions.details({ role: user.role, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:sessionId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -812,7 +812,7 @@ export class SessionController {
   }
 
   @Delete('/:sessionId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('SESSION_DELETED')
   deleteNominationSession(

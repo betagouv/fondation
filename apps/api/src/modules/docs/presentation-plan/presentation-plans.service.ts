@@ -82,8 +82,8 @@ export class PresentationPlansService {
     date: DateOnlyJson;
     time: TimeOnly;
     authorId: string;
-    chairmanId: string;
-    secretaryId: string;
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
     justiceContactId: string;
     hasRenunciation: boolean;
     ordresDuJour: { id: string; comment: string | null }[];
@@ -105,9 +105,9 @@ export class PresentationPlansService {
       formation,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
@@ -117,21 +117,21 @@ export class PresentationPlansService {
       isAbsent: absentMembersSet.has(member.id),
     }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     const plan = JusticePresentationPlan.create({
       authorId: command.authorId,
-      chairman,
+      presidentDeSeance,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 
@@ -146,8 +146,8 @@ export class PresentationPlansService {
     date: DateOnlyJson;
     time: TimeOnly;
     authorId: string;
-    chairmanId: string;
-    secretaryId: string;
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
     justiceContactId: string;
     hasRenunciation: boolean;
     ordresDuJour: { id: string; comment: string | null }[];
@@ -175,31 +175,31 @@ export class PresentationPlansService {
       includeIds: plan.recordedMemberIds,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
 
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
     const absentMembersSet = new Set(command.absentMembers);
     const planMembers = allMembers.map((m) => ({ id: m.id, isAbsent: absentMembersSet.has(m.id) }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     plan.update({
       authorId: command.authorId,
-      chairman,
+      presidentDeSeance,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 

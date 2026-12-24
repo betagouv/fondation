@@ -10,7 +10,7 @@ const SECRETARIAT: Respondent = {
   id: 'user-2',
   isAdmin: false,
   isImpersonated: false,
-  role: 'ADJOINT_SECRETAIRE_GENERAL',
+  role: 'SECRETARIAT_GENERAL',
 };
 
 const ADMIN: Respondent = { ...SECRETARIAT, isAdmin: true };
@@ -43,7 +43,7 @@ const SECRETARIAT_ANSWERS: SurveyAnswers = {
 
 describe('Survey', () => {
   it.each([
-    { questionnaire: 'SECRETARIAT', role: 'ADJOINT_SECRETAIRE_GENERAL' },
+    { questionnaire: 'SECRETARIAT', role: 'SECRETARIAT_GENERAL' },
     { questionnaire: 'MEMBER', role: 'MEMBRE_COMMUN' },
     { questionnaire: 'MEMBER', role: 'MEMBRE_DU_PARQUET' },
     { questionnaire: 'MEMBER', role: 'MEMBRE_DU_SIEGE' },

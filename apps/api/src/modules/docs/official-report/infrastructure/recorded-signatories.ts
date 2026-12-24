@@ -1,57 +1,63 @@
 import { Prisma, PrismaDocVersionStatusEnum } from '../../../../generated/prisma/client';
 import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enum.mapper';
-import { OfficialReportChairman } from '../domain/official-report-chairman';
-import { OfficialReportSecretary } from '../domain/official-report-secretary';
+import { OfficialReportPresidentDeSeance } from '../domain/official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../domain/official-report-secretaire-de-seance';
 
 export const RECORDED_SIGNATORIES = {
-  chairmanDisplayTitle: true,
-  chairmanFirstName: true,
-  chairmanGender: true,
-  chairmanId: true,
-  chairmanLastName: true,
-  chairmanTitle: true,
-  secretaryDisplayTitle: true,
-  secretaryFirstName: true,
-  secretaryGender: true,
-  secretaryId: true,
-  secretaryLastName: true,
-  secretaryTitle: true,
+  presidentDeSeanceTitre: true,
+  presidentDeSeanceFirstName: true,
+  presidentDeSeanceGender: true,
+  presidentDeSeanceId: true,
+  presidentDeSeanceLastName: true,
+  presidentDeSeanceFonctionAuCsm: true,
+  secretaireDeSeanceTitre: true,
+  secretaireDeSeanceFirstName: true,
+  secretaireDeSeanceGender: true,
+  secretaireDeSeanceId: true,
+  secretaireDeSeanceLastName: true,
+  secretaireDeSeanceFonctionAuCsm: true,
 } as const satisfies Prisma.OfficialReportVersionSelect;
 
 /**
- * the name the document prints its chairman under: their account's for a draft, the one recorded by the
+ * the name the document prints its président de séance under: their account's for a draft, the one recorded by the
  * validation for a validated report. The copy also stands in for a deleted account.
  */
-export function printedChairmanName(version: {
-  chairman: { firstName: string; lastName: string } | null;
-  chairmanFirstName: string;
-  chairmanLastName: string;
+export function printedPresidentDeSeanceName(version: {
+  presidentDeSeance: { firstName: string; lastName: string } | null;
+  presidentDeSeanceFirstName: string;
+  presidentDeSeanceLastName: string;
   status: PrismaDocVersionStatusEnum;
 }): { firstName: string; lastName: string } {
-  const recorded = { firstName: version.chairmanFirstName, lastName: version.chairmanLastName };
-  return version.status === 'VALIDATED' ? recorded : (version.chairman ?? recorded);
+  const recorded = {
+    firstName: version.presidentDeSeanceFirstName,
+    lastName: version.presidentDeSeanceLastName,
+  };
+  return version.status === 'VALIDATED' ? recorded : (version.presidentDeSeance ?? recorded);
 }
 
-/** the chairman and the secretary as the version copied them */
+/** the président de séance and the secrétaire de séance as the version copied them */
 export function recordedSignatories(
   version: Prisma.OfficialReportVersionGetPayload<{ select: typeof RECORDED_SIGNATORIES }>,
-): { chairman: OfficialReportChairman; secretary: OfficialReportSecretary } {
+): {
+  presidentDeSeance: OfficialReportPresidentDeSeance;
+  secretaireDeSeance: OfficialReportSecretaireDeSeance;
+} {
   return {
-    chairman: OfficialReportChairman.recorded({
-      displayTitle: version.chairmanDisplayTitle,
-      firstName: version.chairmanFirstName,
-      gender: prismaGenderEnumToGenderEnum(version.chairmanGender),
-      id: version.chairmanId,
-      lastName: version.chairmanLastName,
-      title: version.chairmanTitle,
+    presidentDeSeance: OfficialReportPresidentDeSeance.recorded({
+      titre: version.presidentDeSeanceTitre,
+      firstName: version.presidentDeSeanceFirstName,
+      gender: prismaGenderEnumToGenderEnum(version.presidentDeSeanceGender),
+      id: version.presidentDeSeanceId,
+      lastName: version.presidentDeSeanceLastName,
+      fonctionAuCsm: version.presidentDeSeanceFonctionAuCsm,
     }),
-    secretary: OfficialReportSecretary.recorded({
-      displayTitle: version.secretaryDisplayTitle,
-      firstName: version.secretaryFirstName,
-      gender: prismaGenderEnumToGenderEnum(version.secretaryGender),
-      id: version.secretaryId,
-      lastName: version.secretaryLastName,
-      title: version.secretaryTitle,
+    secretaireDeSeance: OfficialReportSecretaireDeSeance.recorded({
+      titre: version.secretaireDeSeanceTitre,
+      firstName: version.secretaireDeSeanceFirstName,
+      gender: prismaGenderEnumToGenderEnum(version.secretaireDeSeanceGender),
+      id: version.secretaireDeSeanceId,
+      lastName: version.secretaireDeSeanceLastName,
+      fonctionAuCsm: version.secretaireDeSeanceFonctionAuCsm,
     }),
   };
 }

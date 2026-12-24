@@ -7,11 +7,11 @@ import { ordreDuJourBlocks, OrdreDuJourRenderContext, ordreDuJourTemplate } from
 
 describe('ordreDuJourTemplate', () => {
   const baseContext = {
-    chairman: {
+    presidentDeSeance: {
       firstName: `barbara`,
       gender: GenderEnum.FEMALE,
       lastName: 'mcclintock',
-      title: 'PRESIDENT_SIEGE',
+      fonctionAuCsm: 'PRESIDENT_SIEGE',
     },
     date: new DateOnly(2026, 7, 1),
     formation: 'SIEGE',

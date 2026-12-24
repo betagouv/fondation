@@ -41,8 +41,8 @@ export class ListPresentedPlansQuery {
         author: { select: { id: true, firstName: true, lastName: true } },
         editor: { select: { id: true, firstName: true, lastName: true } },
         presenter: { select: { id: true, firstName: true, lastName: true } },
-        chairmanLastName: true,
-        chairmanFirstName: true,
+        presidentDeSeanceLastName: true,
+        presidentDeSeanceFirstName: true,
         ordresDuJour: {
           take: 1,
           select: { ordreDuJour: { select: { formation: true } } },
@@ -68,7 +68,10 @@ export class ListPresentedPlansQuery {
         formation: prismaFormationEnumToFormationEnum(
           assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
         ),
-        chairman: { firstName: item.chairmanFirstName, lastName: item.chairmanLastName },
+        presidentDeSeance: {
+          firstName: item.presidentDeSeanceFirstName,
+          lastName: item.presidentDeSeanceLastName,
+        },
       })),
     });
   }
@@ -89,6 +92,6 @@ export class ListedPresentedPlansDto extends createPaginatedZodDto(
     updatedBy: writerSchema,
     presentedBy: writerSchema,
     formation: z.enum(FormationEnum),
-    chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+    presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
   }),
 ) {}

@@ -1,6 +1,6 @@
 import { canReadSummary, canWriteSummary, summaryVisibility } from './summary.policies';
 
-const secretariat = { id: 'sg-1', impersonation: undefined, role: 'ADJOINT_SECRETAIRE_GENERAL' } as const;
+const secretariat = { id: 'sg-1', impersonation: undefined, role: 'SECRETARIAT_GENERAL' } as const;
 const reader = { id: 'member-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
 const impersonatedReader = { ...reader, impersonation: { impersonatorId: 'admin-1' } };
 const member = { id: 'member-2', impersonation: undefined, role: 'MEMBRE_DU_PARQUET' } as const;
@@ -27,7 +27,7 @@ describe('canReadSummary', () => {
 
     it('lets its author read it', () => {
       expect(
-        canReadSummary(summary, { id: 'sg-2', impersonation: undefined, role: 'ADJOINT_SECRETAIRE_GENERAL' }),
+        canReadSummary(summary, { id: 'sg-2', impersonation: undefined, role: 'SECRETARIAT_GENERAL' }),
       ).toBe(true);
     });
 

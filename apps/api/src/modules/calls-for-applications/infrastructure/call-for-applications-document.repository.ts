@@ -45,14 +45,14 @@ export class CallForApplicationsDocumentRepository {
     private readonly profiledPosts: ProfiledPosts,
   ) {}
 
-  /** the session does not carry the duty that tells the SG and the SGA apart */
+  /** the session does not carry the fonction au CSM that tells the SG and the SGA apart */
   @Transactional(Propagation.Mandatory)
   async actorOf(actor: { id: string; isAdmin: boolean }): Promise<DocumentActor> {
     const user = await this.db.tx.user.findUnique({
-      select: { duty: true } satisfies Prisma.UserSelect,
+      select: { fonctionAuCsm: true } satisfies Prisma.UserSelect,
       where: { id: actor.id },
     });
-    return { ...actor, duty: user?.duty ?? null };
+    return { ...actor, fonctionAuCsm: user?.fonctionAuCsm ?? null };
   }
 
   /** a change of the call waits for the end of the transaction */

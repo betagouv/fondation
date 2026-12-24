@@ -2,10 +2,10 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { DateOnly } from '../../../../../utils/date-only';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
 import { type CurrentNames, NamedMember, namesOf } from '../../../shared/domain/named-member';
-import { OfficialReportChairman } from '../official-report-chairman';
 import { OfficialReportMembersList } from '../official-report-member-list';
 import { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
-import { OfficialReportSecretary } from '../official-report-secretary';
+import { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../official-report-session-meeting';
 import {
   InvalidateOfficialReportCommand,
@@ -220,7 +220,7 @@ export type OfficialReportPrintedDates = { ordreDuJour: DateOnly; session: DateO
 
 export type PlainOfficialReportSnapshotManuallyEditedParts = { conclusion: boolean; intro: boolean };
 export type PlainOfficialReportSnapshot = {
-  chairman: OfficialReportChairman;
+  presidentDeSeance: OfficialReportPresidentDeSeance;
   files: ReadonlyMap<string, OfficialReportSnapshotFile>;
   hasRenunciation: boolean;
   justiceDepartmentContactId: bigint | null;
@@ -228,6 +228,6 @@ export type PlainOfficialReportSnapshot = {
   members: OfficialReportMembersList;
   ordreDuJour: OfficialReportOrdreDuJour;
   printedDates?: OfficialReportPrintedDates | null;
-  secretary: OfficialReportSecretary;
+  secretaireDeSeance: OfficialReportSecretaireDeSeance;
   sessionMeeting: OfficialReportSessionMeeting;
 };

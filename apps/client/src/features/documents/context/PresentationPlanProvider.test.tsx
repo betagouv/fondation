@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   metadata: {
     absentMemberIds: [],
     ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
-    chairmanId: 'chairman-1',
+    presidentDeSeanceId: 'presidentDeSeance-1',
     date: { day: 10, month: 2, year: 2026 },
     formation: 'SIEGE',
     hasRenunciation: true,
@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
     recordedMemberIds: [],
     justiceDepartmentContactId: '12',
     outdated: false,
-    secretaryId: 'secretary-1',
+    secretaireDeSeanceId: 'secretaireDeSeance-1',
     status: 'DRAFT' as 'DRAFT' | 'VALIDATED',
     time: { hours: 9, minutes: 30 },
   },

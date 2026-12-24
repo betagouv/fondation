@@ -260,8 +260,8 @@ export class OfficialReport {
   }
 
   get recordedMemberIds(): string[] {
-    const { chairman, members } = this.snapshot.meta;
-    return [...(chairman.id ? [chairman.id] : []), ...members.map(({ id }) => id)];
+    const { presidentDeSeance, members } = this.snapshot.meta;
+    return [...(presidentDeSeance.id ? [presidentDeSeance.id] : []), ...members.map(({ id }) => id)];
   }
 
   get formation(): FormationEnum {
@@ -380,7 +380,7 @@ export class OfficialReport {
     }
 
     const diff = this.snapshot.invalidate(command);
-    // the draft prints its chairman, secretary and members present under their name of today
+    // the draft prints its président de séance, secrétaire de séance and members present under their name of today
     const reprinted =
       command.type === 'MemberRenamed' &&
       command.payload.change === 'NAME' &&

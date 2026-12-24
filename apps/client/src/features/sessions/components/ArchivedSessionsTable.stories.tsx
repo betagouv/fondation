@@ -50,7 +50,7 @@ const ARCHIVED_SESSIONS = [
 ];
 
 const ROLES = [
-  'ADJOINT_SECRETAIRE_GENERAL',
+  'SECRETARIAT_GENERAL',
   'MEMBRE_COMMUN',
   'MEMBRE_DU_SIEGE',
   'MEMBRE_DU_PARQUET',
@@ -58,7 +58,7 @@ const ROLES = [
 type Role = (typeof ROLES)[number];
 
 const FORMATIONS = {
-  ADJOINT_SECRETAIRE_GENERAL: undefined,
+  SECRETARIAT_GENERAL: undefined,
   MEMBRE_COMMUN: undefined,
   MEMBRE_DU_PARQUET: 'PARQUET',
   MEMBRE_DU_SIEGE: 'SIEGE',
@@ -94,7 +94,7 @@ function ArchivedSessionsStory(props: { role: Role }) {
     <StoryQueryClient key={props.role}>
       <div className="fr-container fr-pt-8v fr-pb-16v">
         <ArchivedSessionsTable
-          space={props.role === 'ADJOINT_SECRETAIRE_GENERAL' ? 'SG' : 'TRANSPARENCES'}
+          space={props.role === 'SECRETARIAT_GENERAL' ? 'SG' : 'TRANSPARENCES'}
           withFormationFilter={!memberFormation}
         />
       </div>
@@ -103,7 +103,7 @@ function ArchivedSessionsStory(props: { role: Role }) {
 }
 
 const meta = {
-  args: { role: 'ADJOINT_SECRETAIRE_GENERAL' },
+  args: { role: 'SECRETARIAT_GENERAL' },
   argTypes: { role: { control: 'inline-radio', options: ROLES } },
   beforeEach: ({ msw }) => {
     msw.use(archivedSessionsHandler);
