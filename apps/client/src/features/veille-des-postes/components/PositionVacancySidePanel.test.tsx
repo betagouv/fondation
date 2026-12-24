@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
+import { act, render, screen, within } from '@testing-library/react';
+import { type UserEvent, userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -80,14 +80,15 @@ function renderPanel(page: string, edited = EDITED) {
     } satisfies FoundPositionVacancyDto,
   } as never);
 
-  render(
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const panelOf = (position: EditedPosition) => (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider client={client}>
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
               <PositionVacancySidePanel
-                edited={{ ...edited, status: { ...status, detail: null } }}
+                edited={{ ...position, status: { ...status, detail: null } }}
                 isLeaveBlocked={false}
                 onClose={vi.fn()}
                 onLeaveBlockedChange={vi.fn()}
@@ -98,8 +99,29 @@ function renderPanel(page: string, edited = EDITED) {
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>
-    </IntlProvider>,
+    </IntlProvider>
   );
+  const { rerender } = render(panelOf(edited));
+
+  return {
+    /** as when the tab gets the focus back */
+    readAgain: () => act(() => client.invalidateQueries()),
+    show: (position: EditedPosition) => rerender(panelOf(position)),
+  };
+}
+
+/** a successor took the position, or its vacancy was withdrawn */
+function answerNotFound() {
+  vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockImplementation((async () =>
+    httpAssert(new Response(null, { status: 404 }))) as never);
+}
+
+async function withdrawVacancy(user: UserEvent) {
+  vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () =>
+    answerNotFound()) as never);
+  await user.click(await screen.findByRole('button', { name: 'Réinitialiser le statut' }));
+  const confirmation = await screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
+  await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
 }
 
 const EDITING_BUTTONS = [
@@ -148,20 +170,59 @@ describe('PositionVacancySidePanel', () => {
     const user = userEvent.setup();
     renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
     const comment = await screen.findByRole('heading', { name: 'Commentaire' });
-    vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () => {
-      vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockImplementation((async () =>
-        httpAssert(new Response(null, { status: 404 }))) as never);
-    }) as never);
+    let hasAlerted = false;
+    const observer = new MutationObserver(() => {
+      hasAlerted ||= screen.queryByText("Ce magistrat n'occupe plus ce poste") !== null;
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
 
-    await user.click(await screen.findByRole('button', { name: 'Réinitialiser le statut' }));
-    const confirmation = await screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
-    await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
+    await withdrawVacancy(user);
 
     expect(await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" })).toBeInTheDocument();
     expect(screen.getByText('Vacant')).toBeInTheDocument();
     expect(screen.queryByText('Autre motif')).not.toBeInTheDocument();
-    expect(screen.queryByText("Ce magistrat n'occupe plus ce poste")).not.toBeInTheDocument();
+    observer.disconnect();
+    expect(hasAlerted).toBe(false);
     // the same block rather than a new one: it keeps a comment being typed
     expect(screen.getByRole('heading', { name: 'Commentaire' })).toBe(comment);
+  });
+
+  it('shows the court as vacant again when the panel comes back to it', async () => {
+    const user = userEvent.setup();
+    const { show } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    await withdrawVacancy(user);
+    await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" });
+
+    show({ ...EDITED, magistrat: { ...EDITED.magistrat!, id: 'next', name: 'PETIT Paul' } });
+    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
+    show(FORMER_HOLDER);
+
+    expect(await screen.findByRole('heading', { name: "Cour d'appel d'Amiens" })).toBeInTheDocument();
+  });
+
+  it('tells that a former holder no longer holds the position once a successor took it', async () => {
+    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    await screen.findByRole('button', { name: 'Réinitialiser le statut' });
+
+    answerNotFound();
+    await readAgain();
+
+    expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'CARON Hélène' })).toBeInTheDocument();
+    for (const name of ['Autre', 'Ajouter des justificatifs', 'Réinitialiser le statut'])
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+  });
+
+  it('keeps what is being typed once a successor took the position', async () => {
+    const user = userEvent.setup();
+    const { readAgain } = renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+    await user.clear(await screen.findByRole('textbox', { name: 'Précisez le motif' }));
+    await user.tab();
+
+    answerNotFound();
+    await readAgain();
+
+    expect(await screen.findByText("Ce magistrat n'occupe plus ce poste")).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Précisez le motif' })).toBeInTheDocument();
   });
 });

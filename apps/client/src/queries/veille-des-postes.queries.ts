@@ -395,13 +395,15 @@ export function useRenamePositionVacancyAttachmentMutation() {
   });
 }
 
-export function useWithdrawPositionVacancyMutation() {
+/** onSuccess: called before the vacancy is read again, unlike the one given to mutate */
+export function useWithdrawPositionVacancyMutation({ onSuccess }: { onSuccess: () => void }) {
   const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.positionVacancy);
   return useMutation({
     mutationFn: async (path: VacancyPosition) => {
       await $api.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
     },
     onSettled,
+    onSuccess,
   });
 }
 

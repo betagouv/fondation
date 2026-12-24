@@ -15,6 +15,7 @@ import {
   type CommentedPosition,
   type HolderAlert,
   type HolderStatus,
+  type PositionVacancy,
   usePositionCommentQuery,
   usePositionVacancyQuery,
 } from '@queries/veille-des-postes.queries';
@@ -55,6 +56,8 @@ export function PositionVacancySidePanel(props: {
   onPrevious: (() => void) | undefined;
 }) {
   const { canEdit } = useVeilleDesPostesSpace();
+  // kept here rather than with the button, gone by then: it outlives a move to another row and back
+  const [withdrawn, setWithdrawn] = useState<PositionVacancy | null>(null);
 
   return (
     <SidePanel
@@ -92,7 +95,12 @@ export function PositionVacancySidePanel(props: {
       open={!!props.edited}
     >
       {props.edited && (
-        <EditedPositionContent edited={props.edited} onLeaveBlockedChange={props.onLeaveBlockedChange} />
+        <EditedPositionContent
+          edited={props.edited}
+          onLeaveBlockedChange={props.onLeaveBlockedChange}
+          onWithdrawn={setWithdrawn}
+          withdrawn={withdrawn}
+        />
       )}
     </SidePanel>
   );
@@ -101,9 +109,13 @@ export function PositionVacancySidePanel(props: {
 function EditedPositionContent({
   edited,
   onLeaveBlockedChange,
+  onWithdrawn,
+  withdrawn,
 }: {
   edited: EditedPosition;
   onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
+  onWithdrawn: (vacancy: PositionVacancy) => void;
+  withdrawn: PositionVacancy | null;
 }) {
   const [isFormIncomplete, setFormIncomplete] = useState(false);
   const [isCommentDirty, setCommentDirty] = useState(false);
@@ -122,8 +134,11 @@ function EditedPositionContent({
       {edited.magistrat ? (
         <PositionVacancyContent
           edited={edited}
+          isFormIncomplete={isFormIncomplete}
           magistrat={edited.magistrat}
           onFormIncompleteChange={setFormIncomplete}
+          onWithdrawn={onWithdrawn}
+          withdrawn={withdrawn}
         />
       ) : (
         <VacantCourtContent
@@ -188,12 +203,19 @@ function PositionHeading(props: { isFormerHolder?: boolean; name: string; title?
 
 function PositionVacancyContent({
   edited,
+  isFormIncomplete,
   magistrat,
   onFormIncompleteChange,
+  onWithdrawn,
+  withdrawn,
 }: {
   edited: EditedPosition;
+  isFormIncomplete: boolean;
   magistrat: NonNullable<EditedPosition['magistrat']>;
   onFormIncompleteChange: (isIncomplete: boolean) => void;
+  onWithdrawn: (vacancy: PositionVacancy) => void;
+  /** the vacancy withdrawn last from the panel */
+  withdrawn: PositionVacancy | null;
 }) {
   const { formatMessage } = useIntl();
   const dateAndTime = useDateAndTime();
@@ -217,9 +239,11 @@ function PositionVacancyContent({
   const alerts = data?.alerts ?? edited.alerts;
   const isFormerHolder = status.id === 'VACANT';
 
-  // the API no longer knows a former holder without their vacancy while tanstack keeps the last one read:
-  // the court is vacant before the table says so
-  if (isFormerHolder && data?.vacancy && isNotFound(error) && edited.courtLabel !== null) {
+  // tanstack keeps the last vacancy read once the API no longer finds it
+  const isGone = isNotFound(error);
+  const isWithdrawn = isGone && !!withdrawn && data?.vacancy === withdrawn;
+  // the court is vacant before the table says so. Without a withdrawal from here a successor took the position
+  if (isFormerHolder && isWithdrawn && edited.courtLabel !== null) {
     return <VacantCourtContent commented={edited.commented} courtLabel={edited.courtLabel} status={status} />;
   }
 
@@ -259,7 +283,14 @@ function PositionVacancyContent({
           <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
             <FormattedMessage defaultMessage="Statut du poste" />
           </h3>
-          {canEdit && data?.vacancy && <WithdrawPositionVacancyButton position={position} />}
+          {canEdit && data?.vacancy && !isGone && (
+            <WithdrawPositionVacancyButton
+              // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
+              key={`${position.magistratId} ${position.positionId}`}
+              onWithdrawn={() => onWithdrawn(data.vacancy!)}
+              position={position}
+            />
+          )}
         </div>
         <div className="flex flex-col items-start gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -285,10 +316,11 @@ function PositionVacancyContent({
         ))}
       </section>
 
-      {!data && error && (
+      {error && (!data || isGone) && (
         <PositionVacancyLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
       )}
-      {data && canEdit && (
+      {/* without the form the panel could be left, and what is typed lost */}
+      {data && canEdit && (!isGone || isFormIncomplete) && (
         <PositionVacancyForm
           key={`${position.magistratId} ${position.positionId} ${resets}`}
           onIncompleteChange={onFormIncompleteChange}
@@ -301,7 +333,10 @@ function PositionVacancyContent({
   );
 }
 
-/** a 404: LOLFI moved the magistrat since the table loaded or their position left the veille */
+/**
+ * a 404: since the table loaded a successor took the court, the vacancy of its former head was reset elsewhere
+ * or the position left the veille. At the Cour de cassation, the departure of the magistrat is enough
+ */
 function PositionVacancyLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
   if (isNotFound(props.error)) {
     return (
