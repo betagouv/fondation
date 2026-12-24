@@ -31,7 +31,9 @@ export function PositionCommentSection(props: {
 
   const [isDirty, setIsDirty] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const warnsUnsaved = isDirty && !isFocused && !write.isPending;
+  // what is typed for a position that is gone can no longer be saved: nothing asks for it
+  const isUnsaved = isDirty && !isGone;
+  const warnsUnsaved = isUnsaved && !isFocused && !write.isPending;
 
   // a click on "Valider" takes the focus away from the field before it saves. Safari gives it to nothing
   const isPressing = useRef(false);
@@ -39,10 +41,10 @@ export function PositionCommentSection(props: {
   const { onDirtyChange } = props;
 
   useEffect(() => {
-    onDirtyChange(isDirty && !isGone);
+    onDirtyChange(isUnsaved);
 
     return () => onDirtyChange(false);
-  }, [isDirty, isGone, onDirtyChange]);
+  }, [isUnsaved, onDirtyChange]);
 
   // the editor reads its text once: it starts over on the trimmed version of the API after each save. It also
   // takes another agent's version unless a change is being typed
@@ -52,7 +54,8 @@ export function PositionCommentSection(props: {
 
   if (!isDirty && savedVersion !== editorVersion) setEditorVersion(savedVersion);
 
-  if (isGone) return null;
+  // once read it stays: what is typed remains readable and the focus in the panel
+  if (isGone && !data) return null;
   if (!canEdit && (data ? data.comment === null : !error)) return null;
 
   return (
