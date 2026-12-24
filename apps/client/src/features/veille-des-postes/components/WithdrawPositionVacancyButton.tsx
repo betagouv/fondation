@@ -6,7 +6,11 @@ import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { onceModalsClosed } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
 import type { FoundPositionVacancyDto } from '@api/types';
-import { useWithdrawPositionVacancyMutation, type VacancyPosition } from '@queries/veille-des-postes.queries';
+import {
+  type CommentedPosition,
+  useWithdrawPositionVacancyMutation,
+  type VacancyPosition,
+} from '@queries/veille-des-postes.queries';
 
 import { POSITION_VACANCY_SIDE_PANEL_ID } from './PositionVacancySidePanel';
 
@@ -30,6 +34,7 @@ function useFocusPanelOnRemoval(button: RefObject<HTMLButtonElement | null>) {
 }
 
 export function WithdrawPositionVacancyButton(props: {
+  commented: CommentedPosition;
   holderStatus: FoundPositionVacancyDto['holderStatus'];
   /** before the vacancy is read again, even if the button is gone by then */
   onWithdrawn: () => void;
@@ -58,6 +63,12 @@ export function WithdrawPositionVacancyButton(props: {
           {props.holderStatus === 'FORMER' && (
             <p>
               <FormattedMessage defaultMessage="Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée." />
+            </p>
+          )}
+          {/* the comment of a court stays with its court */}
+          {props.holderStatus === 'FORMER' && 'magistratId' in props.commented && (
+            <p>
+              <FormattedMessage defaultMessage="Le commentaire sur ce magistrat sera aussi supprimé." />
             </p>
           )}
         </>

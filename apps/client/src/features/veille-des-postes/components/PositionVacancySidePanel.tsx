@@ -49,6 +49,8 @@ export function PositionVacancySidePanel(props: {
   /** the form tells what it lacks to be saved: the panel neither closes nor moves */
   isLeaveBlocked: boolean;
   onClose: () => void;
+  /** a former holder of the Cour de cassation leaves the table with their vacancy, unlike a court that keeps its row */
+  onHolderGone?: () => void;
   onLeaveBlockedChange: (blocked: boolean) => void;
   /** undefined on the last row loaded */
   onNext: (() => void) | undefined;
@@ -97,6 +99,7 @@ export function PositionVacancySidePanel(props: {
       {props.edited && (
         <EditedPositionContent
           edited={props.edited}
+          onHolderGone={props.onHolderGone}
           onLeaveBlockedChange={props.onLeaveBlockedChange}
           onWithdrawn={setWithdrawn}
           withdrawn={withdrawn}
@@ -108,11 +111,13 @@ export function PositionVacancySidePanel(props: {
 
 function EditedPositionContent({
   edited,
+  onHolderGone,
   onLeaveBlockedChange,
   onWithdrawn,
   withdrawn,
 }: {
   edited: EditedPosition;
+  onHolderGone: (() => void) | undefined;
   onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
   onWithdrawn: (vacancy: PositionVacancy) => void;
   withdrawn: PositionVacancy | null;
@@ -137,6 +142,7 @@ function EditedPositionContent({
           isFormIncomplete={isFormIncomplete}
           magistrat={edited.magistrat}
           onFormIncompleteChange={setFormIncomplete}
+          onHolderGone={onHolderGone}
           onWithdrawn={onWithdrawn}
           withdrawn={withdrawn}
         />
@@ -206,6 +212,7 @@ function PositionVacancyContent({
   isFormIncomplete,
   magistrat,
   onFormIncompleteChange,
+  onHolderGone,
   onWithdrawn,
   withdrawn,
 }: {
@@ -213,6 +220,7 @@ function PositionVacancyContent({
   isFormIncomplete: boolean;
   magistrat: NonNullable<EditedPosition['magistrat']>;
   onFormIncompleteChange: (isIncomplete: boolean) => void;
+  onHolderGone: (() => void) | undefined;
   onWithdrawn: (vacancy: PositionVacancy) => void;
   /** the vacancy withdrawn last from the panel */
   withdrawn: PositionVacancy | null;
@@ -241,9 +249,15 @@ function PositionVacancyContent({
 
   // tanstack keeps the last vacancy read once the API no longer finds it
   const isGone = isNotFound(error);
-  const isWithdrawn = isGone && !!withdrawn && data?.vacancy === withdrawn;
+  const isWithdrawn = !!withdrawn && data?.vacancy === withdrawn;
+
+  const isHolderGone = isWithdrawn && data.holderStatus === 'FORMER' && edited.courtLabel === null;
+  useEffect(() => {
+    if (isHolderGone) onHolderGone?.();
+  }, [isHolderGone, onHolderGone]);
+
   // the court is vacant before the table says so. Without a withdrawal from here a successor took the position
-  if (isFormerHolder && isWithdrawn && edited.courtLabel !== null) {
+  if (isFormerHolder && isGone && isWithdrawn && edited.courtLabel !== null) {
     return <VacantCourtContent commented={edited.commented} courtLabel={edited.courtLabel} status={status} />;
   }
 
@@ -285,6 +299,7 @@ function PositionVacancyContent({
           </h3>
           {canEdit && data?.vacancy && !isGone && (
             <WithdrawPositionVacancyButton
+              commented={edited.commented}
               holderStatus={data.holderStatus}
               // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
               key={`${position.magistratId} ${position.positionId}`}
@@ -335,8 +350,8 @@ function PositionVacancyContent({
 }
 
 /**
- * a 404: since the table loaded a successor took the court, the vacancy of its former head was reset elsewhere
- * or the position left the veille. At the Cour de cassation, the departure of the magistrat is enough
+ * a 404: since the table loaded the magistrat left the position without a vacancy declared on them, or it was reset
+ * elsewhere or ended by a successor. The position may also have left the veille
  */
 function PositionVacancyLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
   if (isNotFound(props.error)) {

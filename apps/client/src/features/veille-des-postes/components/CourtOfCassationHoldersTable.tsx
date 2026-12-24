@@ -1,6 +1,6 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
@@ -21,6 +21,7 @@ import {
   useDataTableSearch,
   useDataTableUrlState,
 } from '@/shared/ui/data-table';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
@@ -225,6 +226,15 @@ export function CourtOfCassationHoldersTable(props: {
     onEndReached: fetchMore,
     totalCount: holders?.totalCount ?? 0,
   });
+  const { discard } = editing;
+  const tableRef = useRef<HTMLDivElement>(null);
+  // their row and its button leave with them: the tab above the table takes the focus, without scrolling back to it
+  const closeOnHolderGone = useCallback(() => {
+    discard();
+    onceModalsClosed(() =>
+      tableRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true }),
+    );
+  }, [discard]);
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
@@ -270,6 +280,7 @@ export function CourtOfCassationHoldersTable(props: {
         )}
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
+        ref={tableRef}
       >
         {props.positionHeader(
           // only the current tab beside the side panel, like the tabs of the page
@@ -302,6 +313,7 @@ export function CourtOfCassationHoldersTable(props: {
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}
+        onHolderGone={closeOnHolderGone}
         onLeaveBlockedChange={editing.setLeaveBlocked}
         onNext={editing.next}
         onPrevious={editing.previous}

@@ -43,6 +43,10 @@ const FORMER_HOLDER: EditedPosition = {
   id: 'CA  AMIENS',
 };
 
+const COMMENT_GOES = 'Le commentaire sur ce magistrat sera aussi supprimé.';
+const NAME_GOES =
+  "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.";
+
 function renderPanel(
   page: string,
   edited = EDITED,
@@ -175,20 +179,24 @@ describe('PositionVacancySidePanel', () => {
     expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
   });
 
-  it.each([
-    ['warns that the name of a former holder goes with their vacancy', FORMER_HOLDER, 1],
-    ['leaves the warning about a former holder out for a magistrat still in post', EDITED, 0],
-  ])('%s', async (_, edited, count) => {
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited);
+  it.each<[string, EditedPosition, FoundPositionVacancyDto['holderStatus'], string[]]>([
+    ['nothing more for a magistrat still in post', EDITED, 'CURRENT', []],
+    ['that the name of the former head of a court goes', FORMER_HOLDER, 'FORMER', [NAME_GOES]],
+    [
+      'that the name and the comment of a former holder of the Cour de cassation go',
+      EDITED,
+      'FORMER',
+      [NAME_GOES, COMMENT_GOES],
+    ],
+  ])('warns before a reset %s', async (_, edited, holderStatus, warnings) => {
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited, holderStatus);
 
     const confirmation = await askToWithdraw(userEvent.setup());
 
     expect(confirmation).toHaveTextContent('Le motif, la date et les justificatifs seront supprimés.');
-    expect(
-      within(confirmation).queryAllByText(
-        "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.",
-      ),
-    ).toHaveLength(count);
+    expect([NAME_GOES, COMMENT_GOES].filter((warning) => within(confirmation).queryByText(warning))).toEqual(
+      warnings,
+    );
   });
 
   it('shows the court as vacant once the vacancy of its former holder is withdrawn', async () => {

@@ -56,6 +56,11 @@ export function useEditedPosition<Row>(
 
   return {
     close: useCallback(() => leave(null), [leave]),
+    /** closes even on something being typed: the position it was meant for is gone */
+    discard: useCallback(() => {
+      setLeaveBlocked(false);
+      setEdited(null);
+    }, []),
     edited: shown,
     isLeaveBlocked,
     next: navigation.next,
