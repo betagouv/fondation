@@ -80,16 +80,6 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
           sessionMeetingDate: metadata.sessionMeetingDate,
         },
         {
-          onSuccess: (result) => {
-            if (result?.id) {
-              navigate(
-                generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_PREVIEW, {
-                  sessionId,
-                  ordreDuJourId: result.id,
-                }),
-              );
-            }
-          },
           onError: async (error) => {
             const defaultError = formatMessage({ defaultMessage: `Impossible de créer l'ordre du jour` });
             if (error instanceof HttpException) {
@@ -97,6 +87,16 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
               setState((s) => ({ ...s, error: body?.validationError || defaultError }));
             } else {
               setState((s) => ({ ...s, error: defaultError }));
+            }
+          },
+          onSuccess: (result) => {
+            if (result?.id) {
+              navigate(
+                generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_PREVIEW, {
+                  ordreDuJourId: result.id,
+                  sessionId,
+                }),
+              );
             }
           },
         },
@@ -116,7 +116,10 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
   return (
     <OrdreDuJourContext
       value={{
+        cancel,
         error: state.error,
+        goToFiles,
+        goToMetadata,
         isSubmitting: createOrdreDuJour.isPending,
         metadata: state.metadata,
         session: {
@@ -126,9 +129,6 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
           outcomes: session?.outcomes ?? [],
         },
         step: steps[state.stepIndex],
-        cancel,
-        goToFiles,
-        goToMetadata,
         submit,
       }}
     >

@@ -27,7 +27,7 @@ describe('ValidatePresentationPlanUseCase', () => {
   let useCase: ValidatePresentationPlanUseCase;
 
   const rendered = { id: 'rendered-id', path: ['docs', 'rendered-id.pdf'] };
-  const stored = { ordresDuJour: [{ ordreDuJourId: 'ordre-du-jour-id' }], html: '<p>Notice</p>' };
+  const stored = { html: '<p>Notice</p>', ordresDuJour: [{ ordreDuJourId: 'ordre-du-jour-id' }] };
 
   beforeEach(async () => {
     prisma = {

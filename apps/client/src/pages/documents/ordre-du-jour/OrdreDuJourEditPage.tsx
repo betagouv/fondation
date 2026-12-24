@@ -244,12 +244,12 @@ export function OrdreDuJourEditPage() {
         <i className="ri-loader-4-line m-auto animate-spin text-[2rem]" />
       ) : (
         <OrdreDuJourDocumentEditor
-          ordreDuJourId={ordreDuJourId}
           blocks={document.blocks}
           handleRef={editorRef}
           key={editorKey}
           onDirtyChange={setDirty}
           onPendingRevalidationChange={setPendingRevalidations}
+          ordreDuJourId={ordreDuJourId}
           sessionId={sessionId!}
           withPreview={!officialReportPath}
         />

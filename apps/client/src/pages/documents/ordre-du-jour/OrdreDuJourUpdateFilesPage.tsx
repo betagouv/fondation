@@ -15,7 +15,7 @@ import {
 
 export function OrdreDuJourUpdateFilesPage() {
   const { formatMessage } = useIntl();
-  const { sessionId = '', ordreDuJourId = '' } = useParams<{ sessionId: string; ordreDuJourId: string }>();
+  const { sessionId = '', ordreDuJourId = '' } = useParams<{ ordreDuJourId: string; sessionId: string }>();
   const navigate = useNavigate();
 
   const [error, setError] = useState<string | null>(null);

@@ -46,9 +46,6 @@ export class JusticePresentationPlanRepository {
     const found = await this.db.tx.justicePresentationPlan.findUnique({
       where: { id: query.id },
       select: {
-        ordresDuJour: {
-          select: { ordreDuJour: { select: { formation: true } }, ordreDuJourId: true, comment: true },
-        },
         chairmanId: true,
         date: true,
         hasRenunciation: true,
@@ -67,6 +64,9 @@ export class JusticePresentationPlanRepository {
             targetedPosition: true,
           },
         },
+        ordresDuJour: {
+          select: { comment: true, ordreDuJour: { select: { formation: true } }, ordreDuJourId: true },
+        },
         outdated: true,
         pdfId: true,
         secretaryId: true,
@@ -76,7 +76,6 @@ export class JusticePresentationPlanRepository {
 
     if (!found || found.ordresDuJour.length === 0) throw new NotFoundException();
     return JusticePresentationPlan.from({
-      ordreDuJourIds: found.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId),
       content: JusticePresentationPlanContent.from(
         found.nominationFiles.flatMap(({ nominationFileId, ...file }) =>
           isDefined(nominationFileId) ? [{ ...file, nominationFileId }] : [],
@@ -88,17 +87,18 @@ export class JusticePresentationPlanRepository {
       id: found.id,
       isPresented: found.isPresented,
       isValidated: presentationPlanStatusOf(found) === 'VALIDATED',
+      ordreDuJourIds: found.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId),
       outdated: found.outdated,
       settings: JusticePresentationPlanSettings.from({
-        ordresDuJour: found.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
-          comment: comment || null,
-          id: ordreDuJourId,
-        })),
         chairmanId: found.chairmanId,
         date: DateOnly.fromUtcDate(found.date),
         hasRenunciation: found.hasRenunciation,
         justiceContactId: String(found.justiceDepartmentContactId),
         members: found.members.map(({ isAbsent, memberId }) => ({ id: memberId, isAbsent })),
+        ordresDuJour: found.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
+          comment: comment || null,
+          id: ordreDuJourId,
+        })),
         secretaryId: found.secretaryId,
         time: dateToTimeOnly(found.time),
       }),
@@ -250,8 +250,8 @@ export class JusticePresentationPlanRepository {
         ordresDuJour: {
           createMany: {
             data: message.state.ordresDuJour.map(({ comment, id }) => ({
-              ordreDuJourId: id,
               comment: comment || undefined,
+              ordreDuJourId: id,
             })),
           },
         },
@@ -270,8 +270,8 @@ export class JusticePresentationPlanRepository {
         ordresDuJour: {
           createMany: {
             data: message.state.ordresDuJour.map(({ comment, id }) => ({
-              ordreDuJourId: id,
               comment: comment || undefined,
+              ordreDuJourId: id,
             })),
           },
         },

@@ -98,8 +98,8 @@ describe('OrdreDuJourEditionBlock', () => {
 
       expect(editFile).toHaveBeenCalledWith(
         expect.objectContaining({
-          path: { ordreDuJourId: 'ordreDuJour-1', nominationFileId: '42' },
           body: { html: '<strong>Contenu</strong>', outdated: true },
+          path: { nominationFileId: '42', ordreDuJourId: 'ordreDuJour-1' },
         }),
       );
     });
@@ -123,7 +123,7 @@ describe('OrdreDuJourEditionBlock', () => {
 
       expect(resetFile).toHaveBeenCalledWith(
         expect.objectContaining({
-          path: { ordreDuJourId: 'ordreDuJour-1', nominationFileId: '42' },
+          path: { nominationFileId: '42', ordreDuJourId: 'ordreDuJour-1' },
         }),
       );
     });

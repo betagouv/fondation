@@ -15,8 +15,8 @@ export class LoggedDocumentsFinder {
   /** The session of each ordre du jour and official report found */
   @Transactional()
   async sessions(query: {
-    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
+    ordreDuJourIds: readonly string[];
   }): Promise<Map<string, string>> {
     assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds]);
 
@@ -42,8 +42,8 @@ export class LoggedDocumentsFinder {
   /** The label of each document found, by its id */
   @Transactional()
   async labels(query: {
-    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     presentationPlanIds: readonly string[];
   }): Promise<Map<string, string>> {
     assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds, ...query.presentationPlanIds]);
@@ -68,7 +68,7 @@ export class LoggedDocumentsFinder {
     });
 
     const ofSessionDocument =
-      (type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT') =>
+      (type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR') =>
       ({ id, versions: [last] }: { id: string; versions: { sessionMeetingDate: Date }[] }) =>
         last
           ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.sessionMeetingDate), type })] as const]

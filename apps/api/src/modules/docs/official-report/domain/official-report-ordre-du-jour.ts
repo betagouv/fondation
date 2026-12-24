@@ -7,18 +7,18 @@ export class OfficialReportOrdreDuJour {
     readonly id: string,
     readonly date: DateOnly,
     readonly formation: FormationEnum,
-    readonly session: { id: string; date: DateOnly },
+    readonly session: { date: DateOnly; id: string },
   ) {}
 
   static from(props: {
-    ordreDuJour: {
-      id: string;
-      formation: FormationEnum;
-      date: DateOnly;
-      officialReportId: string | null;
-      session: { id: string; date: DateOnly };
-    };
     ignoreOfficialReportId: Id<'OfficialReportId'>;
+    ordreDuJour: {
+      date: DateOnly;
+      formation: FormationEnum;
+      id: string;
+      officialReportId: string | null;
+      session: { date: DateOnly; id: string };
+    };
   }): OfficialReportOrdreDuJour {
     if (
       props.ordreDuJour.officialReportId !== null &&

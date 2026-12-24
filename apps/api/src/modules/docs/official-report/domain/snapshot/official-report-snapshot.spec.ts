@@ -276,8 +276,8 @@ describe('OfficialReportSnapshot', () => {
         id: 'or-1',
         type: 'OrdreDuJourDateUpdated',
         payload: {
-          ordreDuJourId: 'ordreDuJour-1',
           currentDate: { year: 2027, month: 1, day: 1 },
+          ordreDuJourId: 'ordreDuJour-1',
           previousDate: { year: 2027, month: 1, day: 2 },
         },
       });

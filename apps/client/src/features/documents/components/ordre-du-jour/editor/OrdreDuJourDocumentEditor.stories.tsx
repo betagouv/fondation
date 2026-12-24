@@ -18,9 +18,9 @@ function OrdreDuJourDocumentEditorStory(props: BlocksState) {
       <ToastProvider>
         <div className="fr-py-6v mx-auto w-full max-w-7xl">
           <OrdreDuJourDocumentEditor
-            ordreDuJourId="ordreDuJour-1"
             blocks={ordreDuJourBlocks(props)}
             key={`${props.outdated}-${props.rewritten}`}
+            ordreDuJourId="ordreDuJour-1"
             sessionId="session-1"
           />
         </div>

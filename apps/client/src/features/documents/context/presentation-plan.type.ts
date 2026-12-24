@@ -22,7 +22,7 @@ export type PresentationPlanContextType = {
 
   goToMetadata(): void;
   createPlan(options: { ordresDuJour: Record<string, string | null> }): Promise<void>;
-  initPlanCreation(options: { ordreDuJourIds: string[]; formation: 'PARQUET' | 'SIEGE' }): void;
+  initPlanCreation(options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }): void;
   isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
     chairmanId: string;

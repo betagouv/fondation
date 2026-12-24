@@ -6,9 +6,9 @@ describe('ordreDuJourProgressOf', () => {
   it('should report an ordre du jour whose files are all decided and affected', () => {
     expect(ordreDuJourProgressOf([decided, decided])).toEqual({
       filesCount: 2,
+      filesWithUnpublishedReporter: 0,
       filesWithoutOutcome: 0,
       filesWithoutReporter: 0,
-      filesWithUnpublishedReporter: 0,
       isReportable: true,
     });
   });
@@ -26,15 +26,15 @@ describe('ordreDuJourProgressOf', () => {
         { hasAnyReporter: false, hasOutcome: true, isAffected: false },
         { hasAnyReporter: true, hasOutcome: true, isAffected: false },
       ]),
-    ).toMatchObject({ filesWithoutReporter: 1, filesWithUnpublishedReporter: 1, isReportable: false });
+    ).toMatchObject({ filesWithUnpublishedReporter: 1, filesWithoutReporter: 1, isReportable: false });
   });
 
   it('should not report an ordre du jour holding a file taken off its session', () => {
     expect(ordreDuJourProgressOf([decided, null])).toEqual({
       filesCount: 1,
+      filesWithUnpublishedReporter: 0,
       filesWithoutOutcome: 0,
       filesWithoutReporter: 0,
-      filesWithUnpublishedReporter: 0,
       isReportable: false,
     });
   });

@@ -68,11 +68,11 @@ function OrdreDuJourPreviewPageStory(props: {
 }
 
 const meta = {
-  args: { lifecycle: 'neverValidated', mode: 'preview', outdated: false },
   argTypes: {
     lifecycle: { control: 'inline-radio', options: Object.keys(DOCUMENT_LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },
   },
+  args: { lifecycle: 'neverValidated', mode: 'preview', outdated: false },
   // the edit page waits for blocks fetched after it mounts: they cannot come from the seeded cache
   beforeEach: ({ msw }) => {
     msw.use(

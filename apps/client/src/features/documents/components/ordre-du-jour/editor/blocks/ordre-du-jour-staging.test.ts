@@ -36,12 +36,12 @@ function editorHolding(blocks: readonly OrdreDuJourBlock[]): Editor {
   const doc = PMNode.fromJSON(schema, {
     content: blocks.map((block) => ({
       attrs: {
-        ordreDuJourId: 'ordreDuJour-1',
         edited: block.edited,
         editedAt: block.editedAt,
         fileId: block.id,
         generatedHtml: block.generatedHtml,
         isPending: false,
+        ordreDuJourId: 'ordreDuJour-1',
         outdated: block.outdated,
       },
       content: block.html ? [{ text: block.html, type: 'text' }] : [],
@@ -54,7 +54,7 @@ function editorHolding(blocks: readonly OrdreDuJourBlock[]): Editor {
 }
 
 function modelOn(blocks: readonly OrdreDuJourBlock[]) {
-  const model = new OrdreDuJourBlocksModel({ ordreDuJourId: 'ordreDuJour-1', blocks });
+  const model = new OrdreDuJourBlocksModel({ blocks, ordreDuJourId: 'ordreDuJour-1' });
   model.withEditor(editorHolding(blocks));
 
   return model;

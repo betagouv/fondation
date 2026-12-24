@@ -49,12 +49,6 @@ type OfficialReportRenderContextNominationFile = {
 };
 
 export type OfficialReportRenderContext = {
-  ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
-  /** the sentence the ordre du jour carries for a file: what the report's block is offered when they part ways */
-  ordreDuJourProposals: ReadonlyMap<
-    string,
-    { at: Date | null; by: { id: string; name: string } | null; html: string }
-  >;
   chairman: OfficialReportChairman;
   /** the ordre du jour each proposition comes from, where its sentence is written */
   fileOrdresDuJour: ReadonlyMap<string, string>;
@@ -62,6 +56,12 @@ export type OfficialReportRenderContext = {
   hasRenouncement: boolean;
   justiceDepartmentContact: string;
   members: OfficialReportMembersList;
+  ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
+  /** the sentence the ordre du jour carries for a file: what the report's block is offered when they part ways */
+  ordreDuJourProposals: ReadonlyMap<
+    string,
+    { at: Date | null; by: { id: string; name: string } | null; html: string }
+  >;
   secretary: OfficialReportSecretary;
   session: { date: DateOnly; id: string };
   sessionMeeting: OfficialReportSessionMeeting;

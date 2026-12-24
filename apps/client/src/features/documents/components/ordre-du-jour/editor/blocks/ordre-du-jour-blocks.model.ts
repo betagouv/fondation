@@ -26,9 +26,9 @@ export class OrdreDuJourBlocksModel {
   private state: Map<BlockKey, OrdreDuJourEditionBlock> | undefined;
 
   constructor(props: {
-    ordreDuJourId: string;
     blocks: readonly OrdreDuJourBlock[];
     onDirtyChange?: (isDirty: boolean) => void;
+    ordreDuJourId: string;
   }) {
     this.blocks = props.blocks;
     this.ordreDuJourId = props.ordreDuJourId;
@@ -326,14 +326,14 @@ export class OrdreDuJourEditionBlockPersistor {
 
   reset({ block }: OrdreDuJourEditionBlock): Promise<unknown> {
     return $api.docs.resetOrdreDuJourFileBlock({
-      path: { ordreDuJourId: this.ordreDuJourId, nominationFileId: block.fileId },
+      path: { nominationFileId: block.fileId, ordreDuJourId: this.ordreDuJourId },
     });
   }
 
   persist({ block }: OrdreDuJourEditionBlock): Promise<unknown> {
     return $api.docs.editOrdreDuJourFileBlock({
-      path: { ordreDuJourId: this.ordreDuJourId, nominationFileId: block.fileId },
       body: { html: block.html, outdated: block.outdated },
+      path: { nominationFileId: block.fileId, ordreDuJourId: this.ordreDuJourId },
     });
   }
 }

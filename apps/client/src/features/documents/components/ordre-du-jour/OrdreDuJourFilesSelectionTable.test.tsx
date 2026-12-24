@@ -28,8 +28,8 @@ function makeOrdreDuJourFile(id: string, overrides: Partial<OrdreDuJourFile> = {
 }
 
 function mockQueries(ordreDuJour: {
-  items: OrdreDuJourFile[];
   ineligible: FoundOrdreDuJourNominationFiles['ineligible'];
+  items: OrdreDuJourFile[];
 }) {
   vi.spyOn($api.docs, 'findOrdreDuJourNominationFiles').mockResolvedValue({
     data: ordreDuJour,
@@ -38,7 +38,7 @@ function mockQueries(ordreDuJour: {
   vi.spyOn($api.sessions, 'listNominationFiles').mockResolvedValue({
     data: {
       items: ordreDuJour.items.map(({ id }) =>
-        makeSessionNominationFile({ id, content: { nomMagistrat: `Magistrat ${id}` } }),
+        makeSessionNominationFile({ content: { nomMagistrat: `Magistrat ${id}` }, id }),
       ),
       totalCount: ordreDuJour.items.length,
     },
@@ -109,8 +109,8 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should select nothing when no file is already part of an ordre du jour', async () => {
     mockQueries({
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
       ineligible: [],
+      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 
     renderTable();
@@ -120,8 +120,8 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should preselect the files of the ordre du jour but never one that cannot join it', async () => {
     mockQueries({
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
       ineligible: [{ id: 'dossier-2', reason: 'REPORTED' }],
+      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 
     renderTable({ defaultSelectedFileIds: ['dossier-1', 'dossier-2'] });
@@ -131,8 +131,8 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should leave the files that cannot join an ordre du jour out of a global selection', async () => {
     mockQueries({
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
       ineligible: [{ id: 'dossier-2', reason: 'REPORTED' }],
+      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 
     renderTable();
@@ -143,8 +143,8 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should select every eligible file at once', async () => {
     mockQueries({
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
       ineligible: [],
+      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 
     renderTable();
@@ -167,7 +167,7 @@ describe('OrdreDuJourFilesSelectionTable', () => {
   });
 
   it('should submit the selected files', async () => {
-    mockQueries({ items: [makeOrdreDuJourFile('dossier-1')], ineligible: [] });
+    mockQueries({ ineligible: [], items: [makeOrdreDuJourFile('dossier-1')] });
 
     const { onSubmit } = renderTable();
 

@@ -8,8 +8,8 @@ export type NominationSessionFileStatus = {
 };
 
 type LinkedDoc = {
-  ordreDuJour: { sessionMeetingDate: Date };
   officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
+  ordreDuJour: { sessionMeetingDate: Date };
 };
 
 /**

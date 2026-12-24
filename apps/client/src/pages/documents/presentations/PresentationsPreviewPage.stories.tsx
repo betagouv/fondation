@@ -85,16 +85,15 @@ const REMOVED_ORDRE_DU_JOUR: DetailedPresentationPlanMetadataDto['removedOrdresD
 let storyMetadata: DetailedPresentationPlanMetadataDto | null = null;
 
 function PresentationPreviewPageStory(props: {
-  ordreDuJourRemoved: boolean;
   lifecycle: keyof typeof LIFECYCLES;
   manuallyEdited: boolean;
   mode: (typeof MODES)[number];
+  ordreDuJourRemoved: boolean;
   outdated: boolean;
 }) {
   const metadata: DetailedPresentationPlanMetadataDto = {
     ...LIFECYCLES[props.lifecycle],
     absentMemberIds: [],
-    ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     chairmanId: null,
     date: { day: 23, month: 9, year: 2026 },
     formation: 'SIEGE',
@@ -102,6 +101,7 @@ function PresentationPreviewPageStory(props: {
     id: PLAN_ID,
     isManuallyEdited: props.manuallyEdited,
     justiceDepartmentContactId: null,
+    ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     outdated: props.outdated,
     recordedMemberIds: [],
     removedOrdresDuJour:
@@ -133,10 +133,10 @@ function PresentationPreviewPageStory(props: {
 
 const meta = {
   args: {
-    ordreDuJourRemoved: false,
     lifecycle: 'draft',
     manuallyEdited: false,
     mode: 'preview',
+    ordreDuJourRemoved: false,
     outdated: false,
   },
   argTypes: {

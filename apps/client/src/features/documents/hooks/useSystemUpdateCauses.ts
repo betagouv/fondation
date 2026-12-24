@@ -8,15 +8,15 @@ export type SystemUpdateCause = NonNullable<
 
 // each reads after "suite", so that several of them join into one sentence
 const SYSTEM_UPDATE_CAUSES = defineMessages<SystemUpdateCause>({
+  DESIGNATION: {
+    defaultMessage:
+      "au changement du nom ou du titre d'un membre déporté, ou du nom d'un rapporteur, d'un membre présent, du président de séance ou du secrétaire",
+  },
   ORDRE_DU_JOUR_DATE: { defaultMessage: "au changement de date de l'ordre du jour" },
   ORDRE_DU_JOUR_PROPOSITIONS: {
     defaultMessage: "à l'ajout ou au retrait de propositions dans l'ordre du jour",
   },
   ORDRE_DU_JOUR_TEXT: { defaultMessage: "à la modification du texte d'une proposition dans l'ordre du jour" },
-  DESIGNATION: {
-    defaultMessage:
-      "au changement du nom ou du titre d'un membre déporté, ou du nom d'un rapporteur, d'un membre présent, du président de séance ou du secrétaire",
-  },
   OUTCOME: { defaultMessage: "au changement d'issue d'une proposition" },
   RECUSAL: { defaultMessage: "au changement des membres déportés d'une proposition" },
   REPORTERS: { defaultMessage: 'au changement de rapporteurs' },

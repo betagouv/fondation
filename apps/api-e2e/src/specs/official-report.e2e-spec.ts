@@ -112,17 +112,17 @@ test.describe('Official report', () => {
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
 
       return {
-        ordreDuJourBlocker: readiness.data!.ordreDuJourBlocker,
         isArchivable: detailed.data!.isArchivable,
         lockedReasons: files.data!.items.map(({ content }) => content.lockedReason),
+        ordreDuJourBlocker: readiness.data!.ordreDuJourBlocker,
         status: sessions.data!.items.find(({ id }) => id === sessionId)?.status,
       };
     };
 
     expect(await ruleAcrossEndpoints()).toEqual({
-      ordreDuJourBlocker: null,
       isArchivable: false,
       lockedReasons: [null, null],
+      ordreDuJourBlocker: null,
       status: 'READY',
     });
 
@@ -130,9 +130,9 @@ test.describe('Official report', () => {
     const officialReport = await docs.officialReport(ordreDuJour);
 
     expect(await ruleAcrossEndpoints()).toEqual({
-      ordreDuJourBlocker: null,
       isArchivable: false,
       lockedReasons: [null, null],
+      ordreDuJourBlocker: null,
       status: 'READY',
     });
 
@@ -141,9 +141,9 @@ test.describe('Official report', () => {
 
     // the files stay open to another ordre du jour until a notice presents them
     expect(await ruleAcrossEndpoints()).toEqual({
-      ordreDuJourBlocker: null,
       isArchivable: true,
       lockedReasons: ['REPORTED', 'REPORTED'],
+      ordreDuJourBlocker: null,
       status: 'REPORTED',
     });
 
@@ -410,7 +410,7 @@ test.describe('Official report', () => {
     const html = `<strong>MME HANNAH ARENDT</strong>, réécrite à la main dans l'ordre du jour.`;
     const editedBlock = await agent.docs.editOrdreDuJourFileBlock({
       body: { html, outdated: false },
-      path: { ordreDuJourId, nominationFileId: firstBlock!.id },
+      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
     });
     expect(editedBlock.response?.status).toBe(204);
 
@@ -430,7 +430,7 @@ test.describe('Official report', () => {
     const later = `<strong>MME HANNAH ARENDT</strong>, corrigée dans l'ordre du jour après coup.`;
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: later, outdated: false },
-      path: { ordreDuJourId, nominationFileId: firstBlock!.id },
+      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
     });
 
     const whileOrdreDuJourDrafts = await agent.docs.detailsOfficialReportDocument({ path: { officialReportId } });
@@ -471,7 +471,7 @@ test.describe('Official report', () => {
     const later = `<strong>MME HANNAH ARENDT</strong>, réécrite après la validation du procès-verbal.`;
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: later, outdated: false },
-      path: { ordreDuJourId, nominationFileId: firstBlock!.id },
+      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
     });
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
 
@@ -501,7 +501,7 @@ test.describe('Official report', () => {
     const later = `<strong>MME HANNAH ARENDT</strong>, réécrite après la validation du procès-verbal.`;
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: later, outdated: false },
-      path: { ordreDuJourId, nominationFileId: firstBlock!.id },
+      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
     });
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
 
@@ -1079,10 +1079,10 @@ test.describe('Official report', () => {
     const second = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        ordreDuJourId: ordreDuJour.id,
         chairmanId: docs.chairman.id,
         hasRenunciation: true,
         justiceDepartmentContactId: docs.justiceContact.id,
+        ordreDuJourId: ordreDuJour.id,
         secretaryId: docs.secretary.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },

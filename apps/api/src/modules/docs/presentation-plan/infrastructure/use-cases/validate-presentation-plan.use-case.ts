@@ -37,7 +37,7 @@ export class ValidatePresentationPlanUseCase {
     const ordreDuJourIds = plan.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId);
     const { html, pdf } = await this.findPresentationPlanDocumentPdfQuery.render({ id: command.id });
 
-    const attached = await this.settle({ ...command, ordreDuJourIds, html, pdfId: pdf.id }).catch(
+    const attached = await this.settle({ ...command, html, ordreDuJourIds, pdfId: pdf.id }).catch(
       (error: unknown) => {
         this.files.delete([pdf]);
         throw error;
@@ -49,9 +49,9 @@ export class ValidatePresentationPlanUseCase {
   /** two notices validated at once with a shared ordre du jour would each take it from the other */
   @Transactional()
   private async settle(command: {
-    ordreDuJourIds: string[];
     html: string;
     id: string;
+    ordreDuJourIds: string[];
     pdfId: string;
     validatorId: string;
   }): Promise<boolean> {
@@ -60,8 +60,8 @@ export class ValidatePresentationPlanUseCase {
     // another validation may have taken an ordre du jour meanwhile, even from a text edited by hand that still reads it
     const stored = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
-        ordresDuJour: { select: { ordreDuJourId: true } },
         html: true,
+        ordresDuJour: { select: { ordreDuJourId: true } },
         pdfId: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
       where: { id: command.id },

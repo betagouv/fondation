@@ -12,11 +12,11 @@ describe('OfficialReportOrdreDuJour', () => {
       OfficialReportOrdreDuJour.from({
         ignoreOfficialReportId: makeId('OfficialReportId', 'or-2'),
         ordreDuJour: {
-          id: 'ordreDuJour-1',
-          formation: 'SIEGE',
-          officialReportId: 'or-1',
           date: new DateOnly(2026, 3, 1),
-          session: { id: 'session-1', date: new DateOnly(2026, 2, 20) },
+          formation: 'SIEGE',
+          id: 'ordreDuJour-1',
+          officialReportId: 'or-1',
+          session: { date: new DateOnly(2026, 2, 20), id: 'session-1' },
         },
       });
     }).toThrow(new OfficialReportOrdreDuJourAlreadyReported('ordreDuJour-1'));
@@ -26,11 +26,11 @@ describe('OfficialReportOrdreDuJour', () => {
     const ordreDuJour = OfficialReportOrdreDuJour.from({
       ignoreOfficialReportId: makeId('OfficialReportId', 'or-1'),
       ordreDuJour: {
-        id: 'ordreDuJour-1',
-        formation: 'SIEGE',
-        officialReportId: 'or-1',
         date: new DateOnly(2026, 3, 1),
-        session: { id: 'session-1', date: new DateOnly(2026, 2, 20) },
+        formation: 'SIEGE',
+        id: 'ordreDuJour-1',
+        officialReportId: 'or-1',
+        session: { date: new DateOnly(2026, 2, 20), id: 'session-1' },
       },
     });
 

@@ -6,7 +6,7 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { TypeDeSaisineEnum, TypeDeSaisineEnumLabels } from '../../../shared/type-de-saisine.enum';
 
 export function docFileName(file: {
-  type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
+  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN';
   typeDeSaisine: TypeDeSaisineEnum;
   chairman: { firstName: string; lastName: string };
   sessionName: string | null;

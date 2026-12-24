@@ -39,10 +39,6 @@ export const OfficialReportFileBlock = {
       {
         type: this.name,
         attrs: {
-          ordreDuJourEditedAt: block.ordreDuJourEditedAt,
-          ordreDuJourEditedBy: block.ordreDuJourEditedBy,
-          ordreDuJourHtml: block.ordreDuJourHtml,
-          ordreDuJourId: block.ordreDuJourId,
           edited: block.edited,
           editedAt: block.editedAt,
           editedBy: block.editedBy,
@@ -53,6 +49,10 @@ export const OfficialReportFileBlock = {
           nominationFileId: block.nominationFileId,
           note: block.note,
           officialReportId,
+          ordreDuJourEditedAt: block.ordreDuJourEditedAt,
+          ordreDuJourEditedBy: block.ordreDuJourEditedBy,
+          ordreDuJourHtml: block.ordreDuJourHtml,
+          ordreDuJourId: block.ordreDuJourId,
           outdated: block.outdated,
         },
         content: generateJSON(block.html, extensions).content,
@@ -89,11 +89,11 @@ function FileBlockView(props: ReactNodeViewProps) {
       <div className={clsx('doc-block__read-only', { 'doc-block--edited': edited })} contentEditable={false}>
         {edited && (
           <DocBlockEditedBadge
-            ordreDuJourEditedAt={ordreDuJourEditedAt}
-            ordreDuJourEditedBy={ordreDuJourEditedBy}
             editedAt={editedAt}
             editedBy={editedBy}
             fromOrdreDuJour={fromOrdreDuJour}
+            ordreDuJourEditedAt={ordreDuJourEditedAt}
+            ordreDuJourEditedBy={ordreDuJourEditedBy}
             place="officialReport"
           />
         )}
@@ -152,10 +152,6 @@ export const OfficialReportFileBlockNode = Node.create({
   selectable: false,
   draggable: false,
   addAttributes: () => ({
-    ordreDuJourEditedAt: { default: null, rendered: false },
-    ordreDuJourEditedBy: { default: null, rendered: false },
-    ordreDuJourHtml: { default: null, rendered: false },
-    ordreDuJourId: { default: null, rendered: false },
     edited: { default: false, rendered: false },
     editedAt: { default: null, rendered: false },
     editedBy: { default: null, rendered: false },
@@ -166,6 +162,10 @@ export const OfficialReportFileBlockNode = Node.create({
     nominationFileId: { default: null },
     note: { default: null, rendered: false },
     officialReportId: { default: null, rendered: false },
+    ordreDuJourEditedAt: { default: null, rendered: false },
+    ordreDuJourEditedBy: { default: null, rendered: false },
+    ordreDuJourHtml: { default: null, rendered: false },
+    ordreDuJourId: { default: null, rendered: false },
     outdated: { default: false },
   }),
   parseHTML: () => [{ tag: 'fon-block-file' }],

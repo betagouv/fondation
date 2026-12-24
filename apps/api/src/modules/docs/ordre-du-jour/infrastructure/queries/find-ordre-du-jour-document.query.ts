@@ -15,13 +15,13 @@ export class FindOrdreDuJourDocumentQuery {
   ) {}
 
   @Transactional()
-  async handle(query: { id: string; forceNew?: boolean }): Promise<string> {
+  async handle(query: { forceNew?: boolean; id: string }): Promise<string> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
 
     if (!query.forceNew) {
       const version = await this.db.tx.ordreDuJourVersion.findUnique({
-        where: { id: versionId },
         select: { html: true } satisfies Prisma.OrdreDuJourVersionSelect,
+        where: { id: versionId },
       });
 
       if (!version) throw new NotFoundException();
@@ -30,8 +30,8 @@ export class FindOrdreDuJourDocumentQuery {
 
     const html = await this.ordreDuJourRenderer.html({ ordreDuJourId: query.id });
     await this.db.tx.ordreDuJourVersion.update({
-      where: { id: versionId },
       data: { html },
+      where: { id: versionId },
     });
 
     return html;

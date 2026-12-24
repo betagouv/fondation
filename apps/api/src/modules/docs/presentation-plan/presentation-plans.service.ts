@@ -123,13 +123,13 @@ export class PresentationPlansService {
     });
 
     const plan = JusticePresentationPlan.create({
-      ordresDuJour,
       authorId: command.authorId,
       chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
+      ordresDuJour,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretary: { ...secretary, id: secretary.userId },
       time: command.time,
@@ -191,13 +191,13 @@ export class PresentationPlansService {
     });
 
     plan.update({
-      ordresDuJour,
       authorId: command.authorId,
       chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
+      ordresDuJour,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretary: { ...secretary, id: secretary.userId },
       time: command.time,

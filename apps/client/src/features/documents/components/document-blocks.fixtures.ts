@@ -77,11 +77,11 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
 }
 
 const ORDRE_DU_JOUR_SOURCE = {
+  fromOrdreDuJour: false,
   ordreDuJourEditedAt: null,
   ordreDuJourEditedBy: null,
   ordreDuJourHtml: null,
   ordreDuJourId: 'ordreDuJour-1',
-  fromOrdreDuJour: false,
 } as const;
 
 type OfficialReportNoteOutdatedBy = NonNullable<
@@ -162,10 +162,6 @@ export function officialReportBlocks(
     // rewritten in the ordre du jour: the report follows its sentence
     {
       ...(state.rewritten ? EDITION : NO_EDITION),
-      ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
-      ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
-      ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
-      ordreDuJourId: 'ordreDuJour-1',
       edited: state.rewritten,
       fromOrdreDuJour: state.rewritten,
       generatedHtml: `${GERMAIN}.`,
@@ -174,6 +170,10 @@ export function officialReportBlocks(
       name: 'MME Sophie GERMAIN',
       nominationFileId: 'file-2',
       note: recusalNote(state),
+      ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
+      ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
+      ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
+      ordreDuJourId: 'ordreDuJour-1',
       outdated: false,
       weight: 4,
     },

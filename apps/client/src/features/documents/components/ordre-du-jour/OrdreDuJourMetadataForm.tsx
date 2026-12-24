@@ -23,9 +23,9 @@ type OrdreDuJourMetadataFormValues = {
 };
 
 const OrdreDuJourMetadataSchema = z.object({
+  chairmanId: z.uuid('Veuillez sélectionner un président'),
   date: dateOnlyCodec,
   sessionMeetingDate: dateOnlyCodec,
-  chairmanId: z.uuid('Veuillez sélectionner un président'),
 });
 
 export function OrdreDuJourMetadataForm(props: {
@@ -57,9 +57,9 @@ export function OrdreDuJourMetadataForm(props: {
     handleSubmit,
     formState: { errors, isValid },
   } = useForm({
+    defaultValues: defaultValues,
     mode: 'all',
     resolver: zodResolver(OrdreDuJourMetadataSchema),
-    defaultValues: defaultValues,
   });
 
   const submitIconId = props.isSubmitting ? 'ri-loader-4-line' : props.submitIconId;

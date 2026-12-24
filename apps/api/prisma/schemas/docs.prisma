@@ -32,10 +32,10 @@ enum PrismaDocVersionStatusEnum {
 }
 
 enum PrismaDocSystemUpdateCauseEnum {
+  DESIGNATION
   ORDRE_DU_JOUR_DATE
   ORDRE_DU_JOUR_PROPOSITIONS
   ORDRE_DU_JOUR_TEXT
-  DESIGNATION
   OUTCOME
   RECUSAL
   REPORTERS

@@ -8,7 +8,7 @@ export type DocInvalidation =
     }
   | {
       type: 'OrdreDuJourDateUpdated';
-      payload: { ordreDuJourId: string; currentDate: DateOnlyJson; previousDate: DateOnlyJson };
+      payload: { currentDate: DateOnlyJson; ordreDuJourId: string; previousDate: DateOnlyJson };
     }
   | {
       type: 'OrdreDuJourNominationFilesUpdated';
@@ -21,7 +21,7 @@ export type DocInvalidation =
   | {
       /** the ordre du jour's own sentence for a file was rewritten, or given back to the template */
       type: 'OrdreDuJourFileBlockEdited';
-      payload: { ordreDuJourId: string; nominationFileId: string };
+      payload: { nominationFileId: string; ordreDuJourId: string };
     }
   | {
       /** how a member is printed changed: their name, or the title they get once recused */

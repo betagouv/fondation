@@ -11,9 +11,9 @@ import {
 
 export type OrdreDuJourSnapshotFile = {
   id: bigint;
+  isManuallyEdited: boolean;
   nominationFileId: string;
   reporters: readonly NamedMember[];
-  isManuallyEdited: boolean;
 };
 
 export type OrdreDuJourChairmanName = { firstName: string; id: string; lastName: string };
@@ -31,11 +31,11 @@ export class OrdreDuJourSnapshot {
   ) {}
 
   static from(plain: {
-    date: DateOnly;
-    ordreDuJourId: Id<'OrdreDuJourId'>;
     chairman: OrdreDuJourSnapshotChairman;
-    sessionMeetingDate: DateOnly;
+    date: DateOnly;
     nominationFiles: readonly OrdreDuJourSnapshotFile[];
+    ordreDuJourId: Id<'OrdreDuJourId'>;
+    sessionMeetingDate: DateOnly;
   }): OrdreDuJourSnapshot {
     return new OrdreDuJourSnapshot(
       plain.ordreDuJourId,
@@ -54,8 +54,8 @@ export class OrdreDuJourSnapshot {
   }
 
   diffMetadata(next: {
-    date: DateOnly;
     chairmanId: string;
+    date: DateOnly;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const dateChanged = !this.date.equals(next.date);
@@ -68,12 +68,12 @@ export class OrdreDuJourSnapshot {
     const officialReportInvalidations: DocInvalidation[] = dateChanged
       ? [
           {
-            type: 'OrdreDuJourDateUpdated',
             payload: {
-              ordreDuJourId: this.ordreDuJourId,
               currentDate: next.date.toJson(),
+              ordreDuJourId: this.ordreDuJourId,
               previousDate: this.date.toJson(),
             },
+            type: 'OrdreDuJourDateUpdated',
           },
         ]
       : [];
@@ -103,10 +103,10 @@ export class OrdreDuJourSnapshot {
     if (!hasAny) return { hasAny: false };
 
     const officialReportInvalidations: DocInvalidation[] = [
-      { type: 'OrdreDuJourNominationFilesUpdated', payload: { ordreDuJourId: this.ordreDuJourId } },
+      { payload: { ordreDuJourId: this.ordreDuJourId }, type: 'OrdreDuJourNominationFilesUpdated' },
     ];
 
-    return { hasAny, added, removed, officialReportInvalidations };
+    return { added, hasAny, officialReportInvalidations, removed };
   }
 
   /** the files whose reporters bear another name today */
@@ -148,10 +148,10 @@ export type OrdreDuJourMetadataDiff =
 export type OrdreDuJourFilesDiff =
   | { hasAny: false }
   | {
-      hasAny: true;
       added: readonly string[];
-      removed: readonly string[];
+      hasAny: true;
       officialReportInvalidations: readonly DocInvalidation[];
+      removed: readonly string[];
     };
 
 export type OrdreDuJourFilesReportersDiff =

@@ -36,18 +36,18 @@ export function OrdreDuJourBreadCrumb() {
 
   return (
     <Breadcrumb
-      id="docs-breadcrumb"
       ariaLabel={formatMessage({ defaultMessage: `Fil d'Ariane du secrétariat général` })}
       breadcrumb={{
         currentPageLabel: label,
         segments: [
           ...sessionRootOf(session),
           {
-            to: generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId }),
             label: session?.name ?? formatMessage({ defaultMessage: 'Session' }),
+            to: generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId }),
           },
         ],
       }}
+      id="docs-breadcrumb"
     />
   );
 }

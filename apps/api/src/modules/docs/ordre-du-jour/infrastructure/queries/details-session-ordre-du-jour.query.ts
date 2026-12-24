@@ -15,18 +15,18 @@ export class DetailsSessionOrdreDuJourQuery {
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
   ) {}
 
-  async handle(query: { sessionId: string; ordreDuJourId: string }): Promise<DetailedSessionOrdreDuJour> {
+  async handle(query: { ordreDuJourId: string; sessionId: string }): Promise<DetailedSessionOrdreDuJour> {
     const publishedVersionId = await this.ordreDuJourVersionFinder.published({
       ordreDuJourId: query.ordreDuJourId,
     });
     if (!publishedVersionId) throw new NotFoundException();
 
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
-      where: { id: publishedVersionId, ordreDuJour: { sessionId: query.sessionId } },
       select: {
-        pdf: { select: { id: true } },
         ordreDuJour: { select: { id: true } },
+        pdf: { select: { id: true } },
       } satisfies Prisma.OrdreDuJourVersionSelect,
+      where: { id: publishedVersionId, ordreDuJour: { sessionId: query.sessionId } },
     });
 
     if (!version?.pdf) throw new NotFoundException();

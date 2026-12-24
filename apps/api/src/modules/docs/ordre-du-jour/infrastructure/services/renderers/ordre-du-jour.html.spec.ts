@@ -9,26 +9,26 @@ describe('ordreDuJourTemplate', () => {
   const baseContext = {
     chairman: {
       firstName: `barbara`,
-      lastName: 'mcclintock',
       gender: GenderEnum.FEMALE,
+      lastName: 'mcclintock',
       title: 'PRESIDENT_SIEGE',
     },
     date: new DateOnly(2026, 7, 1),
-    sessionMeetingDate: new DateOnly(2026, 7, 1),
     formation: 'SIEGE',
     nominationFiles: [
       {
-        id: 1n,
-        nominationFileId: 'nf-1',
-        number: 1,
-        name: `MME Émilie du CHÂTELET`,
         currentGrade: 'G3',
         currentPosition: "présidente à la cour d'appel de Lyon",
-        targetedPosition: "présidente à la cour d'appel de Grenoble",
-        targetedGrade: 'G3',
+        id: 1n,
+        name: `MME Émilie du CHÂTELET`,
+        nominationFileId: 'nf-1',
+        number: 1,
         reporters: ['MME Rosalind FRANKLIN'],
+        targetedGrade: 'G3',
+        targetedPosition: "présidente à la cour d'appel de Grenoble",
       },
     ],
+    sessionMeetingDate: new DateOnly(2026, 7, 1),
     userDefinedBlocks: { files: new Map() },
   } satisfies OrdreDuJourRenderContext;
 
@@ -94,10 +94,10 @@ describe('ordreDuJourTemplate', () => {
             [
               1n,
               {
-                html: `<span>custom html</span>`,
-                isOutdated: true,
                 editedAt: new Date('2026-03-12T10:00:00.000Z'),
                 editedBy: null,
+                html: `<span>custom html</span>`,
+                isOutdated: true,
               },
             ],
           ]),
@@ -137,11 +137,11 @@ describe('ordreDuJourTemplate', () => {
             [
               1n,
               {
+                editedAt: new Date('2026-03-12T10:00:00.000Z'),
+                editedBy: null,
                 // the editor gives the text back wrapped and spaced its own way
                 html: `<p>${proposed!.html}</p>`,
                 isOutdated: false,
-                editedAt: new Date('2026-03-12T10:00:00.000Z'),
-                editedBy: null,
               },
             ],
           ]),

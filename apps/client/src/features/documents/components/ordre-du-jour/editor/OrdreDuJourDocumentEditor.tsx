@@ -19,11 +19,11 @@ export type OrdreDuJourDocumentEditorHandle = {
 };
 
 export function OrdreDuJourDocumentEditor(props: {
-  ordreDuJourId: string;
   blocks: readonly OrdreDuJourBlock[];
   handleRef?: RefObject<OrdreDuJourDocumentEditorHandle | null>;
   onDirtyChange?: (isDirty: boolean) => void;
   onPendingRevalidationChange?: (pending: { others: number; propositions: number }) => void;
+  ordreDuJourId: string;
   sessionId: string;
   withPreview?: boolean;
 }) {
@@ -44,9 +44,9 @@ export function OrdreDuJourDocumentEditor(props: {
   const [model] = useState(
     () =>
       new OrdreDuJourBlocksModel({
-        ordreDuJourId: props.ordreDuJourId,
         blocks: props.blocks,
         onDirtyChange: trackDirty,
+        ordreDuJourId: props.ordreDuJourId,
       }),
   );
   const { editor, flushUpdates } = useOrdreDuJourEditor(model);

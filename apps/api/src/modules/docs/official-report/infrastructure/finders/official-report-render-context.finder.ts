@@ -272,13 +272,6 @@ export class OfficialReportRenderContextFinder {
     });
 
     return {
-      ordreDuJour: {
-        date: printed.ordreDuJourDate,
-        formation,
-        id: ordreDuJour.id,
-        propositionCount: printed.propositionCount,
-      },
-      ordreDuJourProposals,
       chairman,
       fileOrdresDuJour,
       files: report.nominationFiles.map((f) => ({
@@ -299,6 +292,13 @@ export class OfficialReportRenderContextFinder {
       hasRenouncement: report.hasRenunciation,
       justiceDepartmentContact: report.justiceDepartmentContactName,
       members: membersList,
+      ordreDuJour: {
+        date: printed.ordreDuJourDate,
+        formation,
+        id: ordreDuJour.id,
+        propositionCount: printed.propositionCount,
+      },
+      ordreDuJourProposals,
       secretary,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,

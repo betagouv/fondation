@@ -5,7 +5,7 @@ import type { DateOnly } from '../../../../utils/date-only';
 /** How the action log names a document of a session, with the date of its meeting, or a notice, with its date */
 export function documentLabel(document: {
   date: DateOnly;
-  type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
+  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN';
 }): string {
   const date = format(document.date.toLocalStartOfDay(), 'dd/MM/yyyy');
   switch (document.type) {

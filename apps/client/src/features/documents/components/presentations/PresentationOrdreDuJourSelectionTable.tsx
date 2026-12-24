@@ -112,8 +112,8 @@ export function PresentationOrdreDuJourSelectionTable(props: { items: readonly O
 
     setIsNavigating(true);
     initPlanCreation({
-      ordreDuJourIds: selectedItems.map(({ id }) => id),
       formation: pickedFormation,
+      ordreDuJourIds: selectedItems.map(({ id }) => id),
     });
   }, [initPlanCreation, isNavigating, pickedFormation, selectedItems]);
 

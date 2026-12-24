@@ -36,13 +36,6 @@ export class DetailsPresentationPlanMetadataQuery {
   async handle(query: { id: string }): Promise<DetailedPresentationPlanMetadataDto> {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
-        ordresDuJour: {
-          select: {
-            ordreDuJour: { select: { formation: true } },
-            ordreDuJourId: true,
-            comment: true,
-          },
-        },
         author: { select: { firstName: true, id: true, lastName: true } },
         chairmanId: true,
         createdAt: true,
@@ -55,6 +48,13 @@ export class DetailsPresentationPlanMetadataQuery {
         isPresented: true,
         justiceDepartmentContactId: true,
         members: { select: { isAbsent: true, memberId: true } },
+        ordresDuJour: {
+          select: {
+            comment: true,
+            ordreDuJour: { select: { formation: true } },
+            ordreDuJourId: true,
+          },
+        },
         outdated: true,
         pdfId: true,
         presenter: { select: { firstName: true, id: true, lastName: true } },

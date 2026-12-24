@@ -63,7 +63,6 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
   const { meta } = report.snapshot;
 
   return {
-    ordreDuJour: meta.ordreDuJour,
     chairman: meta.chairman,
     files: [
       {
@@ -76,6 +75,7 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
     hasRenunciation: meta.hasRenunciation,
     justiceDepartmentContactId: meta.justiceDepartmentContactId,
     members: meta.members,
+    ordreDuJour: meta.ordreDuJour,
     secretary: meta.secretary,
     sessionMeeting: meta.sessionMeeting,
   };
@@ -567,8 +567,8 @@ describe('OfficialReport', () => {
         report.invalidate({
           id: report.id,
           payload: {
-            ordreDuJourId: 'ordreDuJour-1',
             currentDate: { day: 1, month: 3, year: 2026 },
+            ordreDuJourId: 'ordreDuJour-1',
             previousDate: { day: 2, month: 3, year: 2026 },
           },
           type: 'OrdreDuJourDateUpdated',

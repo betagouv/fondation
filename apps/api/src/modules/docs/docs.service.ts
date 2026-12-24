@@ -130,16 +130,16 @@ export class DocsService {
 
   /** @internal the session of each ordre du jour and official report found, by its id */
   internalFindDocumentSessions(query: {
-    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
+    ordreDuJourIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.sessions(query);
   }
 
   /** @internal the label of each document found, by its id */
   internalFindDocumentLabels(query: {
-    ordreDuJourIds: readonly string[];
     officialReportIds: readonly string[];
+    ordreDuJourIds: readonly string[];
     presentationPlanIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.labels(query);

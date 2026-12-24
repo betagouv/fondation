@@ -7,8 +7,8 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 
 export type NominationFileLinkedDoc = {
-  ordreDuJour: { sessionMeetingDate: Date };
   officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
+  ordreDuJour: { sessionMeetingDate: Date };
 };
 
 @Injectable()
@@ -71,13 +71,13 @@ export class NominationFilesLinkedDocsFinder {
             : null;
 
           return {
-            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
             officialReport: inclusion
               ? {
                   isValidated: isDefined(inclusion.version.validatedAt),
                   sessionMeetingDate: inclusion.version.sessionMeetingDate,
                 }
               : null,
+            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
           };
         });
 

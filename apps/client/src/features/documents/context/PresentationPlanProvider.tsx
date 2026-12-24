@@ -81,7 +81,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   }, []);
 
   const initPlanCreation = useCallback(
-    (options: { ordreDuJourIds: string[]; formation: 'PARQUET' | 'SIEGE' }) => {
+    (options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }) => {
       setState((s) => ({
         ...s,
         step: 'METADATA',
@@ -123,11 +123,11 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       create(
         {
           absentMembers: [...options.absentMemberIds],
-          ordresDuJour: Object.entries(state.ordresDuJour).map(([id, comment]) => ({ comment, id })),
           chairmanId: options.chairmanId,
           date: options.date,
           hasRenunciation: options.hasRenunciation,
           justiceContactId: options.justiceContactId,
+          ordresDuJour: Object.entries(state.ordresDuJour).map(([id, comment]) => ({ comment, id })),
           secretaryId: options.secretaryId,
           time: options.time,
         },

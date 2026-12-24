@@ -17,8 +17,8 @@ export class DetailsOrdreDuJourFilesQuery {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.ordreDuJourId });
 
     const items = await this.db.tx.ordreDuJourNominationFile.findMany({
-      where: { versionId, nominationFileId: { not: null } },
       select: { nominationFileId: true } satisfies Prisma.OrdreDuJourNominationFileSelect,
+      where: { nominationFileId: { not: null }, versionId },
     });
 
     return { items: items.flatMap(({ nominationFileId }) => (nominationFileId ? [nominationFileId] : [])) };

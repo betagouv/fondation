@@ -225,10 +225,10 @@ type BlockKey =
   | `file:${string}`;
 
 type EditionState = {
-  ordreDuJourHtml: string | null;
   edited: boolean;
   generatedHtml: string | null;
   key: BlockKey;
+  ordreDuJourHtml: string | null;
 };
 
 export type OfficialReportEditionBlockState =

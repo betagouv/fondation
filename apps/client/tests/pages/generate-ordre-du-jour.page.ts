@@ -7,7 +7,7 @@ export class GenerateOrdreDuJourPage {
 
   async goto(): Promise<this> {
     await this.app.page.getByRole('button', { name: 'Générer la documentation' }).click();
-    await this.app.page.getByRole('menuitem', { name: 'Ordre du jour', exact: true }).click();
+    await this.app.page.getByRole('menuitem', { exact: true, name: 'Ordre du jour' }).click();
     await this.app.page.getByRole('heading', { name: "Définir les données de l'ordre du jour" }).waitFor();
 
     return this;

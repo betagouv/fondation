@@ -55,11 +55,11 @@ function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourD
 }
 
 const EXISTING_REPORT: OfficialReportContextType['report'] = {
-  ordreDuJourId: 'ordreDuJour-1',
   chairmanId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   hasRenunciation: true,
   justiceContactId: '12',
   memberIds: [],
+  ordreDuJourId: 'ordreDuJour-1',
   secretaryId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   sessionMeetingDate: { day: 12, month: 3, year: 2026 },
   sessionMeetingEndingTime: { hours: 12, minutes: 15, seconds: 0 },

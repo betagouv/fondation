@@ -49,13 +49,11 @@ model User {
   actionLogs                                   ActionLog[]                                 @relation("action_log_user")
   actionLogsAsImpersonator                     ActionLog[]                                 @relation("action_log_impersonator")
   adminRightChanges                            AdminRightChange[]                          @relation("admin_right_change_user")
-  ordresDuJourAuthor                           OrdreDuJour[]                               @relation("ordre_du_jour_author")
   apiClientChanges                             ApiClientChange[]                           @relation("api_client_change_author")
   archiverOfSessions                           Session[]                                   @relation("session_archive_author")
   authImpersonations                           AuthImpersonation[]
   authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
   authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
-  authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
   authorOfCallForApplicationsChanges           CallForApplicationsChange[]
   authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]
   authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
@@ -71,25 +69,26 @@ model User {
   authorOfObservantAuditionVersions            ObservantAuditionVersion[]                  @relation("observant_audition_version_author")
   authorOfOfficialReports                      OfficialReport[]                            @relation("official_reports_author")
   authorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_author")
+  authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
   authorOfRecusalChanges                       RecusedMemberChange[]                       @relation("recused_member_change_author")
   authorOfSessionCommentVersions               SessionCommentVersion[]                     @relation("session_comment_version_author")
   authorOfSummaries                            Summary[]
   authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
   authorOfUserStatusChanges                    UserStatusChange[]                          @relation("user_status_change_author")
-  chairmanOfOrdreDuJourVersions                OrdreDuJourVersion[]
   chairmanOfJusticePresentationPlans           JusticePresentationPlan[]                   @relation("justice_presentation_chairman")
   chairmanOfOfficialReports                    OfficialReportVersion[]                     @relation("official_report_version_chairman")
+  chairmanOfOrdreDuJourVersions                OrdreDuJourVersion[]
   commentAccess                                CommentAccess[]                             @ignore
   createdObservations                          Observation[]                               @relation("user_to_observation")
   creatorOfFiles                               File[]                                      @relation("file_creator")
   deletorOfSessions                            Session[]                                   @relation("session_deletion_author")
-  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
-  editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
   editorOfHelpPages                            HelpPage[]
   editorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_editor")
   editorOfOfficialReportBlocks                 OfficialReportNominationFile[]              @relation("official_report_block_editor")
   editorOfOfficialReportNotes                  OfficialReportNominationFile[]              @relation("official_report_note_editor")
   editorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_editor")
+  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
+  editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
   excludedJurisdictionIds                      ExcludedJurisdiction[]
   excludedMagistrats                           ExcludedMagistrat[]
   attachedMagistratEmails                      AttachedMagistratEmail[]
@@ -103,6 +102,7 @@ model User {
   memos                                        MemberMemo[]
   newsReading                                  NewsReading?
   observationMemberComments                    ObservationMemberComment[]
+  ordresDuJourAuthor                           OrdreDuJour[]                               @relation("ordre_du_jour_author")
   presenterOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_presenter")
   publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")
   publisherOfAuditionPublications              AuditionPublication[]                       @relation("audition_publication_publisher")
@@ -119,9 +119,9 @@ model User {
   surveys                                      Survey[]
   technicalAccountChanges                      TechnicalAccountChange[]                    @relation("technical_account_change_user")
   validatedSessions                            Session[]
-  validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
   validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
   validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
+  validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
 
   @@map("users")
   @@schema("identity_and_access_context")

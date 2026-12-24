@@ -28,11 +28,11 @@ export const officialReportReadinessSchema = z.discriminatedUnion('status', [
   z.object({ status: z.enum(['READY']) }),
   z.object({ status: z.enum(['NEVER_PUBLISHED']) }),
   z.object({
-    status: z.enum(['INCOMPLETE']),
+    filesWithUnpublishedReporter: z.number().int(),
     /** all at zero when the report rule fails on something these counts do not see */
     filesWithoutOutcome: z.number().int(),
     filesWithoutReporter: z.number().int(),
-    filesWithUnpublishedReporter: z.number().int(),
+    status: z.enum(['INCOMPLETE']),
   }),
 ]);
 
@@ -87,9 +87,9 @@ export class OrdreDuJourFinder {
         ordreDuJour.isReportable
           ? { status: 'READY' }
           : {
+              filesWithUnpublishedReporter: ordreDuJour.filesWithUnpublishedReporter,
               filesWithoutOutcome: ordreDuJour.filesWithoutOutcome,
               filesWithoutReporter: ordreDuJour.filesWithoutReporter,
-              filesWithUnpublishedReporter: ordreDuJour.filesWithUnpublishedReporter,
               status: 'INCOMPLETE',
             },
       ]),
@@ -136,10 +136,10 @@ export class OrdreDuJourFinder {
         },
       } satisfies Prisma.OrdreDuJourSelect,
       where: {
-        id: { in: query.ids ? [...query.ids] : undefined },
         OR: query.ignoreOfficialReportId
           ? [{ officialReportId: null }, { officialReportId: query.ignoreOfficialReportId }]
           : [{ officialReportId: null }],
+        id: { in: query.ids ? [...query.ids] : undefined },
         sessionId: query.sessionId,
       },
     });
@@ -189,7 +189,6 @@ export class OrdreDuJourFinder {
     }
 
     const found = await this.db.tx.ordreDuJour.findMany({
-      where,
       select: {
         formation: true,
         id: true,
@@ -231,6 +230,7 @@ export class OrdreDuJourFinder {
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where,
     });
 
     const items = found
@@ -260,49 +260,49 @@ export class OrdreDuJourFinder {
 
     return {
       items: items.map((item) => ({
-        id: item.id,
+        chairman: {
+          firstName: item.published.chairmanFirstName,
+          id: item.published.chairmanId,
+          lastName: item.published.chairmanLastName,
+        },
         /** @deprecated */
         chairmanId: item.published.chairmanId,
 
-        chairman: {
-          id: item.published.chairmanId,
-          lastName: item.published.chairmanLastName,
-          firstName: item.published.chairmanFirstName,
-        },
+        createdAt: item.published.createdAt.toISOString(),
 
+        createdBy: writerOf(item.published.author),
         date: DateOnly.fromUtcDate(item.published.date).toJson(),
+        draftPresentationPlans: item.draftPlans.map((plan) => ({
+          chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
+          date: DateOnly.fromUtcDate(plan.date).toJson(),
+          id: plan.id,
+          startTime: dateToTimeOnly(plan.time),
+        })),
+        formation: prismaFormationEnumToFormationEnum(item.formation),
+        id: item.id,
+        officialReportId: item.officialReportId,
+        presentationPlan: item.validatedPlan
+          ? {
+              absentMembers: item.validatedPlan.members.flatMap((m) => (m.isAbsent ? [m.memberId] : [])),
+              date: DateOnly.fromUtcDate(item.validatedPlan.date).toJson(),
+              endTime: item.validatedPlan.endTime ? dateToTimeOnly(item.validatedPlan.endTime) : null,
+              hasRenunciation: item.validatedPlan.hasRenunciation,
+              id: item.validatedPlan.id,
+              justiceContactId: item.validatedPlan.justiceDepartmentContactId?.toString() ?? null,
+              secretaryId: item.validatedPlan.secretaryId,
+              startTime: dateToTimeOnly(item.validatedPlan.time),
+            }
+          : null,
         session: {
+          comment: comments.get(item.sessionId) ?? null,
+          date: sessions.get(item.sessionId)!.date.toJson(),
           id: item.sessionId,
           name: item.sessionName,
           typeDeSaisine: sessions.get(item.sessionId)!.typeDeSaisine,
-          date: sessions.get(item.sessionId)!.date.toJson(),
-          comment: comments.get(item.sessionId) ?? null,
         },
-        formation: prismaFormationEnumToFormationEnum(item.formation),
         sessionMeetingDate: DateOnly.fromUtcDate(item.published.sessionMeetingDate).toJson(),
-        createdAt: item.published.createdAt.toISOString(),
-        createdBy: writerOf(item.published.author),
         validatedAt: item.published.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(item.published.validator),
-        officialReportId: item.officialReportId,
-        draftPresentationPlans: item.draftPlans.map((plan) => ({
-          id: plan.id,
-          date: DateOnly.fromUtcDate(plan.date).toJson(),
-          startTime: dateToTimeOnly(plan.time),
-          chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
-        })),
-        presentationPlan: item.validatedPlan
-          ? {
-              id: item.validatedPlan.id,
-              date: DateOnly.fromUtcDate(item.validatedPlan.date).toJson(),
-              startTime: dateToTimeOnly(item.validatedPlan.time),
-              endTime: item.validatedPlan.endTime ? dateToTimeOnly(item.validatedPlan.endTime) : null,
-              secretaryId: item.validatedPlan.secretaryId,
-              justiceContactId: item.validatedPlan.justiceDepartmentContactId?.toString() ?? null,
-              absentMembers: item.validatedPlan.members.flatMap((m) => (m.isAbsent ? [m.memberId] : [])),
-              hasRenunciation: item.validatedPlan.hasRenunciation,
-            }
-          : null,
       })),
     };
   }
@@ -312,45 +312,45 @@ export class FoundOrdresDuJourDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
-        date: dateOnlyJsonSchema,
-        sessionMeetingDate: dateOnlyJsonSchema,
-        formation: z.enum(FormationEnum),
-        chairman: z.object({ id: z.string().nullable(), firstName: z.string(), lastName: z.string() }),
+        chairman: z.object({ firstName: z.string(), id: z.string().nullable(), lastName: z.string() }),
         createdAt: z.iso.datetime(),
         createdBy: writerSchema,
-        validatedAt: z.iso.datetime().nullable(),
-        validatedBy: writerSchema,
-        officialReportId: z.string().nullable(),
-        session: z.object({
-          id: z.string(),
-          name: z.string(),
-          typeDeSaisine: z.enum(TypeDeSaisineEnum),
-          date: dateOnlyJsonSchema,
-          /** the default comment of its session in a notice */
-          comment: z.string().nullable(),
-        }),
+        date: dateOnlyJsonSchema,
         draftPresentationPlans: z.array(
           z.object({
-            id: z.string(),
-            date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
             chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+            date: dateOnlyJsonSchema,
+            id: z.string(),
+            startTime: timeOnlySchema,
           }),
         ),
+        formation: z.enum(FormationEnum),
+        id: z.string(),
+        officialReportId: z.string().nullable(),
         /** the validated notice, the only one that holds the ordre du jour for good */
         presentationPlan: z
           .object({
-            id: z.string(),
+            absentMembers: z.array(z.string()),
             date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
             endTime: timeOnlySchema.nullable(),
             hasRenunciation: z.boolean(),
-            secretaryId: z.string().nullable(),
+            id: z.string(),
             justiceContactId: z.string().nullable(),
-            absentMembers: z.array(z.string()),
+            secretaryId: z.string().nullable(),
+            startTime: timeOnlySchema,
           })
           .nullable(),
+        session: z.object({
+          /** the default comment of its session in a notice */
+          comment: z.string().nullable(),
+          date: dateOnlyJsonSchema,
+          id: z.string(),
+          name: z.string(),
+          typeDeSaisine: z.enum(TypeDeSaisineEnum),
+        }),
+        sessionMeetingDate: dateOnlyJsonSchema,
+        validatedAt: z.iso.datetime().nullable(),
+        validatedBy: writerSchema,
       }),
     ),
   }),

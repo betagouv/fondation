@@ -18,36 +18,36 @@ import { Template } from '../../../../shared/infrastructure/services/renderers/t
 import { OrdreDuJourBlockFile } from '../../../domain/ordre-du-jour-doc-block';
 
 type OrdreDuJourRenderContextNominationFile = {
+  currentGrade: string;
+  currentPosition: string | null;
   id: bigint;
+  name: string;
   nominationFileId: string | null;
   number: number;
-  name: string;
-  currentPosition: string | null;
-  currentGrade: string;
-  targetedPosition: string | null;
-  targetedGrade: string;
   reporters: readonly string[];
+  targetedGrade: string;
+  targetedPosition: string | null;
 };
 
 export type OrdreDuJourRenderContext = {
-  date: DateOnly;
-  sessionMeetingDate: DateOnly;
-  formation: FormationEnum;
   chairman: {
     firstName: string;
+    gender: GenderEnum;
     lastName: string;
     title: UserTitleEnum | null;
-    gender: GenderEnum;
   };
+  date: DateOnly;
+  formation: FormationEnum;
   nominationFiles: readonly OrdreDuJourRenderContextNominationFile[];
+  sessionMeetingDate: DateOnly;
   userDefinedBlocks: {
     files: Map<
       bigint,
       {
-        html: string;
-        isOutdated: boolean;
         editedAt: Date | null;
         editedBy: { id: string; name: string } | null;
+        html: string;
+        isOutdated: boolean;
       }
     >;
   };
@@ -72,9 +72,9 @@ function ordreDuJourHeader(ctx: OrdreDuJourRenderContext): SafeHtml {
 }
 
 function displayFileContent(ctx: {
-  root: OrdreDuJourRenderContext;
   file: OrdreDuJourRenderContextNominationFile;
   ignoreUserDefinedContent?: true;
+  root: OrdreDuJourRenderContext;
 }): SafeHtml {
   const userDefinedContent = ctx.root.userDefinedBlocks.files.get(ctx.file.id)?.html;
   if (!ctx.ignoreUserDefinedContent && userDefinedContent) return new SafeHtml(userDefinedContent);
@@ -92,17 +92,17 @@ function displayFileContent(ctx: {
 }
 
 function ordreDuJourNominationParagraph(ctx: {
-  root: OrdreDuJourRenderContext;
   file: OrdreDuJourRenderContextNominationFile;
   index: number;
+  root: OrdreDuJourRenderContext;
 }): SafeHtml {
-  return html`<p data-file="${ctx.index}">${displayFileContent({ root: ctx.root, file: ctx.file })}</p>`;
+  return html`<p data-file="${ctx.index}">${displayFileContent({ file: ctx.file, root: ctx.root })}</p>`;
 }
 
 function ordreDuJourContent(ctx: OrdreDuJourRenderContext): SafeHtml {
   return html` ${SafeHtml.join(
     ctx.nominationFiles.map((file, index) =>
-      ordreDuJourNominationParagraph({ root: ctx, file, index: index + 1 }),
+      ordreDuJourNominationParagraph({ file, index: index + 1, root: ctx }),
     ),
     '\n',
   )}`;
@@ -181,10 +181,10 @@ function ordreDuJourCss(): string {
 }
 
 export const ordreDuJourTemplate: Template<OrdreDuJourRenderContext> = documentLayout({
-  css: ordreDuJourCss,
-  header: ordreDuJourHeader,
   content: ordreDuJourContent,
+  css: ordreDuJourCss,
   footer: ordreDuJourFooter,
+  header: ordreDuJourHeader,
 } as any) as any;
 
 export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<OrdreDuJourBlockFile> {
@@ -193,22 +193,22 @@ export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<Ordr
 
     // every block carries the text the document proposes, so the editor can mark what the reader
     // changes as they type, before anything is saved. An untouched block reads the same both ways.
-    const generatedHtml = displayFileContent({ root: ctx, file, ignoreUserDefinedContent: true }).toString();
-    const html = userDefined?.html ? displayFileContent({ root: ctx, file }).toString() : generatedHtml;
+    const generatedHtml = displayFileContent({ file, ignoreUserDefinedContent: true, root: ctx }).toString();
+    const html = userDefined?.html ? displayFileContent({ file, root: ctx }).toString() : generatedHtml;
     const edited = Boolean(userDefined?.html) && !readsTheSame(html, generatedHtml);
 
     yield {
-      kind: 'file',
-      weight: file.number,
-      id: file.id,
-      nominationFileId: file.nominationFileId,
-      html,
       edited,
       editedAt: edited ? (userDefined?.editedAt ?? null) : null,
       editedBy: edited ? (userDefined?.editedBy ?? null) : null,
-      outdated: Boolean(userDefined?.isOutdated),
       generatedHtml,
+      html,
+      id: file.id,
+      kind: 'file',
+      nominationFileId: file.nominationFileId,
+      outdated: Boolean(userDefined?.isOutdated),
       reporters: file.reporters,
+      weight: file.number,
     };
   }
 }

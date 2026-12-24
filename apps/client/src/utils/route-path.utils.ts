@@ -58,15 +58,6 @@ export const ROUTE_PATHS = {
     },
     DASHBOARD: '/secretariat-general',
     GDS: {
-      ORDRE_DU_JOUR_EDIT:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition',
-      ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
-      ORDRE_DU_JOUR_PREVIEW:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation',
-      ORDRE_DU_JOUR_UPDATE_FILES:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
-      ORDRE_DU_JOUR_UPDATE_METADATA:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
       ARCHIVED_SESSIONS: '/secretariat-general/gds/archives/sessions',
       FOLLOWED_UP_OBSERVATIONS: '/secretariat-general/gds/suivi-des-observations',
       FOLLOWED_UP_OBSERVATIONS_PARQUET: '/secretariat-general/gds/suivi-des-observations/parquet',
@@ -80,9 +71,18 @@ export const ROUTE_PATHS = {
       OFFICIAL_REPORT_PREVIEW:
         '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId/validation',
       OFFICIAL_REPORT_UPDATE: '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId',
-      PRESENTATIONS_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
+      ORDRE_DU_JOUR_EDIT:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition',
+      ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
+      ORDRE_DU_JOUR_PREVIEW:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation',
+      ORDRE_DU_JOUR_UPDATE_FILES:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
+      ORDRE_DU_JOUR_UPDATE_METADATA:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
       PRESENTATIONS_EDIT: '/secretariat-general/gds/restitutions/:planId/validation/edition',
       PRESENTATIONS_NEW: '/secretariat-general/gds/restitutions/nouvelle-notice',
+      PRESENTATIONS_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
       PRESENTATIONS_PAST: '/secretariat-general/gds/restitutions/restituees',
       PRESENTATIONS_PREVIEW: '/secretariat-general/gds/restitutions/:planId/validation',
       PRESENTATIONS_READY: '/secretariat-general/gds/restitutions/a-restituer',

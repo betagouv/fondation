@@ -46,19 +46,19 @@ export class InvalidateOrdresDuJourUseCase {
 
     // a draft discarded meanwhile hands back the files of its validated version: they are read after the lock
     const sessionOrdresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { sessionId },
       select: { id: true } satisfies Prisma.OrdreDuJourSelect,
+      where: { sessionId },
     });
     await this.db.tx.$queryRawTyped(lockOrdresDuJourRawQuery(sessionOrdresDuJour.map(({ id }) => id)));
 
     const ordresDuJour = await this.db.tx.ordreDuJourVersion.findMany({
-      where: { ordreDuJour: { sessionId } },
       distinct: ['ordreDuJourId'],
       orderBy: { version: 'desc' },
       select: {
-        ordreDuJourId: true,
         nominationFiles: { select: { nominationFileId: true } },
+        ordreDuJourId: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
+      where: { ordreDuJour: { sessionId } },
     });
 
     await this.updateReporters({ ordresDuJour, sessionId });
@@ -76,28 +76,28 @@ export class InvalidateOrdresDuJourUseCase {
     // a draft opened meanwhile copies the old name from its validated version: every ordre du jour naming the
     // member is locked, in one sorted batch, before its drafts are read
     const namingOrdresDuJour = await this.db.tx.ordreDuJourVersion.findMany({
+      distinct: ['ordreDuJourId'],
+      select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
       where: {
         OR: [
           { chairmanId: invalidation.payload.userId },
           { nominationFiles: { some: { reporters: { array_contains: member } } } },
         ],
       },
-      distinct: ['ordreDuJourId'],
-      select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
     });
     await this.db.tx.$queryRawTyped(
       lockOrdresDuJourRawQuery(namingOrdresDuJour.map(({ ordreDuJourId }) => ordreDuJourId)),
     );
 
     const files = await this.db.tx.ordreDuJourNominationFile.findMany({
-      where: {
-        reporters: { array_contains: member },
-        version: { status: 'DRAFT' },
-      },
       select: {
         nominationFileId: true,
         version: { select: { ordreDuJour: { select: { sessionId: true } }, ordreDuJourId: true } },
       } satisfies Prisma.OrdreDuJourNominationFileSelect,
+      where: {
+        reporters: { array_contains: member },
+        version: { status: 'DRAFT' },
+      },
     });
 
     const filesPerSession = Map.groupBy(files, ({ version }) => version.ordreDuJour.sessionId);
@@ -106,8 +106,8 @@ export class InvalidateOrdresDuJourUseCase {
 
       await this.updateReporters({
         ordresDuJour: [...filesPerOrdreDuJour].map(([ordreDuJourId, nominationFiles]) => ({
-          ordreDuJourId,
           nominationFiles,
+          ordreDuJourId,
         })),
         sessionId,
       });
@@ -119,20 +119,20 @@ export class InvalidateOrdresDuJourUseCase {
   /** a new recusal title sends the same invalidation: only the drafts signed with another name are loaded */
   private async followRenamedChairman(member: { userId: string }): Promise<void> {
     const chairman = await this.db.tx.user.findUniqueOrThrow({
-      where: { id: member.userId },
       select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
+      where: { id: member.userId },
     });
 
     const drafts = await this.db.tx.ordreDuJourVersion.findMany({
+      select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
       where: {
-        chairmanId: chairman.id,
-        status: 'DRAFT',
         OR: [
           { chairmanFirstName: { not: chairman.firstName } },
           { chairmanLastName: { not: chairman.lastName } },
         ],
+        chairmanId: chairman.id,
+        status: 'DRAFT',
       },
-      select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
     });
 
     for (const { ordreDuJourId } of drafts) {
@@ -144,8 +144,8 @@ export class InvalidateOrdresDuJourUseCase {
 
   private async updateReporters(command: {
     ordresDuJour: readonly {
-      ordreDuJourId: string;
       nominationFiles: readonly { nominationFileId: string | null }[];
+      ordreDuJourId: string;
     }[];
     sessionId: string;
   }): Promise<void> {

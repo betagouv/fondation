@@ -111,6 +111,7 @@ export class OfficialReportRepository {
         },
         officialReport: {
           select: {
+            id: true,
             ordreDuJour: {
               select: {
                 formation: true,
@@ -124,7 +125,6 @@ export class OfficialReportRepository {
                 },
               },
             },
-            id: true,
           },
         },
         pdfId: true,
@@ -154,6 +154,7 @@ export class OfficialReportRepository {
     const { date } = await this.sessions.internalGetSession({ sessionId: rawOrdreDuJour.sessionId });
 
     const ordreDuJour = OfficialReportOrdreDuJour.from({
+      ignoreOfficialReportId: officialReportId,
       ordreDuJour: {
         date: DateOnly.fromUtcDate(ordreDuJourDate),
         formation: prismaFormationEnumToFormationEnum(rawOrdreDuJour.formation),
@@ -161,7 +162,6 @@ export class OfficialReportRepository {
         officialReportId: rawOrdreDuJour.officialReportId,
         session: { date, id: rawOrdreDuJour.sessionId },
       },
-      ignoreOfficialReportId: officialReportId,
     });
 
     const members = OfficialReportMembersList.from(
@@ -189,7 +189,6 @@ export class OfficialReportRepository {
     const printed = published && recordedPrint(published);
 
     const snapshot = OfficialReportSnapshot.from({
-      ordreDuJour,
       chairman,
       files,
       hasRenunciation: officialReport.hasRenunciation,
@@ -199,6 +198,7 @@ export class OfficialReportRepository {
         intro: isDefined(officialReport.introHtml?.trim() || undefined),
       },
       members,
+      ordreDuJour,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
       secretary,
       sessionMeeting,
@@ -357,9 +357,9 @@ export class OfficialReportRepository {
 
     await this.db.tx.officialReport.create({
       data: {
-        ordreDuJour: { connect: { id: message.snapshot.meta.ordreDuJour.id } },
         authorId: message.authorId,
         id: message.id,
+        ordreDuJour: { connect: { id: message.snapshot.meta.ordreDuJour.id } },
         versions: {
           create: {
             ...this.versionContent({ justiceContact, snapshot: message.snapshot.meta }),
@@ -425,6 +425,7 @@ export class OfficialReportRepository {
       const { sessionId } = rawOrdreDuJour;
       const versionId = await this.officialReportVersionFinder.latest(message);
       const files = await this.resolveNominationFiles({
+        ids: filesToCreate,
         // a file joining the report late takes the ordre du jour block as it stands, like the others did
         ordreDuJourEditions: new Map(
           ordreDuJourContentOf(rawOrdreDuJour.versions)?.nominationFiles.flatMap((file) =>
@@ -438,7 +439,6 @@ export class OfficialReportRepository {
               : [],
           ) ?? [],
         ),
-        ids: filesToCreate,
         sessionId,
       });
 
@@ -569,17 +569,17 @@ export class OfficialReportRepository {
     );
 
     return this.resolveNominationFiles({
-      ordreDuJourEditions,
       ids: published.nominationFiles.flatMap((file) =>
         file.nominationFileId ? [file.nominationFileId] : [],
       ),
+      ordreDuJourEditions,
       sessionId: ordreDuJour.sessionId,
     });
   }
 
   private async resolveNominationFiles(query: {
-    ordreDuJourEditions?: ReadonlyMap<string, { at: Date | null; by: string | null; html: string }>;
     ids: readonly string[];
+    ordreDuJourEditions?: ReadonlyMap<string, { at: Date | null; by: string | null; html: string }>;
     sessionId: string;
   }) {
     const { items } = await this.nominationFilesFinder.find({

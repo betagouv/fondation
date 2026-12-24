@@ -9,7 +9,6 @@ model File {
   /// @deprecated
   storageProvider PrismaStorageProviderEnum @default(SCALEWAY) @map("storage_provider") @ignore
 
-  ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")
   attachedToApplications              ApplicationAttachment[]
   attachedToCallsForApplications      CallForApplicationsAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]
@@ -27,6 +26,7 @@ model File {
   ingestionJobFile                    IngestionJobFile[]
   justicePresentationPdf              JusticePresentationPlan[]            @relation("justice_presentation_pdf")
   officialReportPdf                   OfficialReportVersion[]              @relation("official_report_pdf_file")
+  ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")
 
   @@map("files")
   @@schema("files_context")

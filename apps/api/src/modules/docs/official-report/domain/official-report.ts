@@ -210,12 +210,12 @@ export type OfficialReportEvent =
   | OfficialReportDraftDiscarded;
 
 const INVALIDATION_CAUSES = {
-  OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
-  OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
   MemberRenamed: 'DESIGNATION',
   NominationFilesOutcomeUpdated: 'OUTCOME',
   NominationFilesRecusalsUpdated: 'RECUSAL',
   NominationFilesReportersUpdated: 'REPORTERS',
+  OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
+  OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
   SessionDateUpdated: 'SESSION_DATE',
 } as const satisfies Record<
   Exclude<InvalidateOfficialReportCommand['type'], 'OrdreDuJourFileBlockEdited'>,

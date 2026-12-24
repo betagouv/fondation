@@ -115,10 +115,10 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        ordreDuJourId,
         chairmanId: chairman.id,
         hasRenunciation: true,
         justiceDepartmentContactId: justiceContact.id,
+        ordreDuJourId,
         secretaryId: secretary.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -151,11 +151,11 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
         chairmanId: chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: justiceContact.id,
+        ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
         secretaryId: secretary.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
@@ -181,11 +181,11 @@ export async function makeDocsFixture({
   }
 
   return {
-    ordreDuJour,
     chairman: { id: chairman.id },
     justiceContact,
     notice,
     officialReport,
+    ordreDuJour,
     secretary: { id: secretary.id },
     session,
   };

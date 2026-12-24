@@ -38,9 +38,9 @@ describe('FindOrdreDuJourDocumentPdfQuery', () => {
     );
 
     tx.ordreDuJourVersion.findUnique.mockResolvedValue({
-      ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
       chairmanFirstName: 'Jeanne',
       chairmanLastName: 'Martin',
+      ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
       pdf: null,
       sessionMeetingDate: new Date('2026-02-10'),
     } as never);

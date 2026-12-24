@@ -44,7 +44,7 @@ function officialReportDoc(paragraphs: readonly string[], ordreDuJourHtml?: stri
       {
         content: [
           {
-            attrs: { ordreDuJourHtml: ordreDuJourHtml ?? null, generatedHtml: `<p>${PROPOSED}</p>` },
+            attrs: { generatedHtml: `<p>${PROPOSED}</p>`, ordreDuJourHtml: ordreDuJourHtml ?? null },
             content: paragraphs.map((text) => ({
               content: [{ text, type: 'text' }],
               type: 'paragraph',

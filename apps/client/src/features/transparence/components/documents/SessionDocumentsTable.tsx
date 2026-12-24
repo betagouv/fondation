@@ -33,10 +33,10 @@ import {
 export type { SessionDocument } from './session-document-groups';
 
 type SessionMeeting = {
-  ordreDuJour: OrdreDuJourDocument | undefined;
   id: string;
   meetingDate: PlainDateOnly;
   officialReport: OfficialReportDocument | undefined;
+  ordreDuJour: OrdreDuJourDocument | undefined;
   state: SessionDocumentGroupState | null;
 };
 
@@ -58,11 +58,11 @@ function toSessionMeeting(group: SessionDocumentGroup): SessionMeeting {
   const [first] = group;
 
   return {
-    ordreDuJour,
     id: first.id,
     // the report takes its meeting date from its ordre du jour, but can be moved away from it by hand
     meetingDate: (ordreDuJour ?? first).meetingDate,
     officialReport,
+    ordreDuJour,
     state: sessionDocumentGroupState(group),
   };
 }

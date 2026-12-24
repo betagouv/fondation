@@ -26,34 +26,34 @@ export class OrdreDuJourRenderContextFinder {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.ordreDuJourId });
 
     const ordreDuJour = await this.db.tx.ordreDuJourVersion.findUnique({
-      where: { id: versionId },
       select: {
-        date: true,
-        ordreDuJour: { select: { formation: true } },
-        sessionMeetingDate: true,
         chairmanFirstName: true,
-        chairmanLastName: true,
         chairmanGender: true,
+        chairmanLastName: true,
         chairmanTitle: true,
+        date: true,
         nominationFiles: {
           orderBy: { number: 'asc' },
           select: {
-            id: true,
-            nominationFileId: true,
+            editor: { select: { firstName: true, id: true, lastName: true } },
             grade: true,
+            htmlEdited: true,
+            htmlEditedAt: true,
+            htmlOutdated: true,
+            id: true,
             name: true,
+            nominationFileId: true,
             number: true,
             position: true,
             reporters: true,
             targetedGrade: true,
             targetedPosition: true,
-            htmlEdited: true,
-            htmlOutdated: true,
-            htmlEditedAt: true,
-            editor: { select: { id: true, firstName: true, lastName: true } },
           },
         },
+        ordreDuJour: { select: { formation: true } },
+        sessionMeetingDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
+      where: { id: versionId },
     });
 
     if (!ordreDuJour) throw new NotFoundException();
@@ -66,36 +66,36 @@ export class OrdreDuJourRenderContextFinder {
             [
               f.id,
               {
-                html: f.htmlEdited,
-                isOutdated: f.htmlOutdated,
                 editedAt: f.htmlEditedAt,
                 editedBy: writerOf(f.editor),
+                html: f.htmlEdited,
+                isOutdated: f.htmlOutdated,
               },
             ] as const,
         ),
     );
 
     return {
-      date: DateOnly.fromUtcDate(ordreDuJour.date),
-      formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
-      sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
       chairman: {
         firstName: ordreDuJour.chairmanFirstName,
+        gender: prismaGenderEnumToGenderEnum(ordreDuJour.chairmanGender),
         lastName: ordreDuJour.chairmanLastName,
         title: z.enum(USER_TITLES).nullable().catch(null).parse(ordreDuJour.chairmanTitle),
-        gender: prismaGenderEnumToGenderEnum(ordreDuJour.chairmanGender),
       },
+      date: DateOnly.fromUtcDate(ordreDuJour.date),
+      formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
       nominationFiles: ordreDuJour.nominationFiles.map((f) => ({
-        id: f.id,
-        nominationFileId: f.nominationFileId,
-        number: f.number,
-        name: f.name,
         currentGrade: f.grade,
         currentPosition: f.position,
-        targetedPosition: f.targetedPosition,
-        targetedGrade: f.targetedGrade,
+        id: f.id,
+        name: f.name,
+        nominationFileId: f.nominationFileId,
+        number: f.number,
         reporters: parseNamedMembers(f.reporters).map(({ name }) => name),
+        targetedGrade: f.targetedGrade,
+        targetedPosition: f.targetedPosition,
       })),
+      sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
       userDefinedBlocks: { files: userDefinedFiles },
     };
   }

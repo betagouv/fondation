@@ -10,12 +10,12 @@ const openOfficialReport = vi.fn();
 const error = vi.fn();
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
-  useDetailsSessionOrdreDuJourMutation: () => ({
-    mutateAsync: openOrdreDuJour,
-    isPending: false,
-  }),
   useDetailsSessionOfficialReportsMutation: () => ({
     mutateAsync: openOfficialReport,
+    isPending: false,
+  }),
+  useDetailsSessionOrdreDuJourMutation: () => ({
+    mutateAsync: openOrdreDuJour,
     isPending: false,
   }),
 }));

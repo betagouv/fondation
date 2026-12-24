@@ -39,9 +39,9 @@ export class FindOfficialReportDocumentQuery {
     // for the screen of the validated report to tell the same
     await this.db.tx.officialReportVersion.update({
       data: {
+        html,
         ordreDuJourDate: renderContext.ordreDuJour.date.toDate(),
         ordreDuJourPropositionCount: renderContext.ordreDuJour.propositionCount,
-        html,
         sessionDate: renderContext.session.date.toDate(),
       },
       where: { id: versionId },

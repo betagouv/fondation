@@ -17,15 +17,15 @@ export function SessionDocumentActions(props: {
       {doc.type === 'ordreDuJour' ? (
         <>
           <DocActionOrdreDuJourMetadata
-            ordreDuJourId={doc.id}
             disabled={disabled}
             name={doc.name}
+            ordreDuJourId={doc.id}
             sessionId={sessionId}
           />
           <DocActionOrdreDuJourFiles
-            ordreDuJourId={doc.id}
             disabled={disabled}
             name={doc.name}
+            ordreDuJourId={doc.id}
             sessionId={sessionId}
           />
         </>

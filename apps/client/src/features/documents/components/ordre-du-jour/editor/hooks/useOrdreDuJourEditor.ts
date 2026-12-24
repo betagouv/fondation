@@ -42,5 +42,5 @@ function modelToDoc({ ordreDuJourId, blocks }: OrdreDuJourBlocksModel): JSONCont
     OrdreDuJourFileBlock.map(ordreDuJourId, block, ordreDuJourInlineExtensions),
   );
 
-  return { type: 'doc', content };
+  return { content, type: 'doc' };
 }

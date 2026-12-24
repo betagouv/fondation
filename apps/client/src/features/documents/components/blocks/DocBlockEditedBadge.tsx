@@ -10,14 +10,14 @@ import { useUser } from '@queries/auth.queries';
 
 type Writer = { id: string; name: string } | null;
 
-export type DocBlockPlace = 'ordreDuJour' | 'officialReport';
+export type DocBlockPlace = 'officialReport' | 'ordreDuJour';
 
 export function DocBlockEditedBadge(props: {
-  ordreDuJourEditedAt?: string | null;
-  ordreDuJourEditedBy?: Writer;
   editedAt?: string | null;
   editedBy?: Writer;
   fromOrdreDuJour?: boolean;
+  ordreDuJourEditedAt?: string | null;
+  ordreDuJourEditedBy?: Writer;
   place: DocBlockPlace;
 }) {
   const { ordreDuJourEditedAt, ordreDuJourEditedBy, editedAt, editedBy, fromOrdreDuJour, place } = props;

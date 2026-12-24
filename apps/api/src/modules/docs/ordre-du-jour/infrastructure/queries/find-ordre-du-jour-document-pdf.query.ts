@@ -26,26 +26,26 @@ export class FindOrdreDuJourDocumentPdfQuery {
   async ensure(query: { id: string }): Promise<void> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
-      where: { id: versionId },
       select: { pdfFileId: true } satisfies Prisma.OrdreDuJourVersionSelect,
+      where: { id: versionId },
     });
 
     if (version?.pdfFileId) return;
-    await this.handle({ id: query.id, forceNew: true });
+    await this.handle({ forceNew: true, id: query.id });
   }
 
-  async handle(query: { id: string; forceNew?: boolean }): Promise<StreamableFile> {
+  async handle(query: { forceNew?: boolean; id: string }): Promise<StreamableFile> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
 
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
-      where: { id: versionId },
       select: {
-        sessionMeetingDate: true,
         chairmanFirstName: true,
         chairmanLastName: true,
+        ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } },
         pdf: { select: { id: true, name: true } },
-        ordreDuJour: { select: { sessionId: true, sessionName: true, formation: true } },
+        sessionMeetingDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
+      where: { id: versionId },
     });
 
     if (!version) throw new NotFoundException();
@@ -56,8 +56,8 @@ export class FindOrdreDuJourDocumentPdfQuery {
       const file$ = await this.files.getFile({ fileId: version.pdf.id });
       if (file$) {
         return new StreamableFile(file$, {
-          type: FILE_MIME_TYPES.pdf,
           disposition: contentDisposition({ name: version.pdf.name }),
+          type: FILE_MIME_TYPES.pdf,
         });
       }
       // the storage lost it: rendered again from the HTML the version froze
@@ -67,19 +67,19 @@ export class FindOrdreDuJourDocumentPdfQuery {
     const buffer = await this.pdfRenderer.render(html);
 
     const name = docFileName({
-      type: 'ORDRE_DU_JOUR',
-      formation: ordreDuJour.formation,
-      date: DateOnly.fromUtcDate(version.sessionMeetingDate),
-      sessionName: ordreDuJour.sessionName,
-      typeDeSaisine: 'TRANSPARENCE_GDS',
       chairman: { firstName: version.chairmanFirstName, lastName: version.chairmanLastName },
+      date: DateOnly.fromUtcDate(version.sessionMeetingDate),
+      formation: ordreDuJour.formation,
+      sessionName: ordreDuJour.sessionName,
+      type: 'ORDRE_DU_JOUR',
+      typeDeSaisine: 'TRANSPARENCE_GDS',
     });
 
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces
     const path = `sessions/${ordreDuJour.sessionId}/ordres-du-jour/${query.id}/${versionId}.pdf`;
 
-    const [pdfFileId] = await this.files.create([{ buffer, name, path, mimeType: FILE_MIME_TYPES.pdf }]);
+    const [pdfFileId] = await this.files.create([{ buffer, mimeType: FILE_MIME_TYPES.pdf, name, path }]);
 
     if (pdfFileId) {
       // a validation sent twice renders twice: the PDF the other one attached meanwhile stays

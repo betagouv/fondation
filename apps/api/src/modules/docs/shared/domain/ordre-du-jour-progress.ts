@@ -8,9 +8,9 @@ export type OrdreDuJourFileProgress = {
 
 export type OrdreDuJourProgress = {
   filesCount: number;
+  filesWithUnpublishedReporter: number;
   filesWithoutOutcome: number;
   filesWithoutReporter: number;
-  filesWithUnpublishedReporter: number;
   isReportable: boolean;
 };
 
@@ -23,9 +23,9 @@ export function ordreDuJourProgressOf(
 
   return {
     filesCount: listed.length,
+    filesWithUnpublishedReporter: unaffected.filter(({ hasAnyReporter }) => hasAnyReporter).length,
     filesWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
     filesWithoutReporter: unaffected.filter(({ hasAnyReporter }) => !hasAnyReporter).length,
-    filesWithUnpublishedReporter: unaffected.filter(({ hasAnyReporter }) => hasAnyReporter).length,
     isReportable:
       listed.length === files.length &&
       listed.every(({ hasOutcome, isAffected }) => hasOutcome && isAffected),

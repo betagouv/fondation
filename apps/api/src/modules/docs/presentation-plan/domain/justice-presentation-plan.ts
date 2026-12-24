@@ -112,12 +112,12 @@ export class JusticePresentationPlan {
   ) {}
 
   static from(props: {
-    ordreDuJourIds: readonly string[];
     content: JusticePresentationPlanContent;
     formation: FormationEnum;
     id: string;
     isPresented: boolean;
     isValidated: boolean;
+    ordreDuJourIds: readonly string[];
     outdated: boolean;
     settings: JusticePresentationPlanSettings;
     startTime: TimeOnly;
@@ -166,12 +166,12 @@ export class JusticePresentationPlan {
 
   private settingsOf(state: JusticePresentationPlanState): PlainJusticePresentationPlanSettings {
     return {
-      ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
       chairmanId: state.chairman.id,
       date: state.date,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId,
       members: state.members,
+      ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
       secretaryId: state.secretary.id,
       time: state.time,
     };
@@ -239,12 +239,12 @@ export class JusticePresentationPlan {
     const membersList = this.assertsMemberList(members, chairman);
 
     return {
+      chairman,
+      members: membersList,
       ordresDuJour: ordresDuJour.map((ordreDuJour) => ({
         ...ordreDuJour,
         comment: ordreDuJour.comment?.trim() || null,
       })),
-      chairman,
-      members: membersList,
       secretary,
       ...state,
     };

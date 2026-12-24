@@ -20,10 +20,6 @@ export class ListNonPresentedPlansQuery {
   async handle(): Promise<ListedNonPresentedPlansDto> {
     const plans = await this.db.tx.justicePresentationPlan.findMany({
       select: {
-        ordresDuJour: {
-          select: { ordreDuJour: { select: { formation: true } } },
-          take: 1,
-        },
         author: { select: { firstName: true, id: true, lastName: true } },
         chairmanFirstName: true,
         chairmanLastName: true,
@@ -32,6 +28,10 @@ export class ListNonPresentedPlansQuery {
         editor: { select: { firstName: true, id: true, lastName: true } },
         id: true,
         isPresented: true,
+        ordresDuJour: {
+          select: { ordreDuJour: { select: { formation: true } } },
+          take: 1,
+        },
         outdated: true,
         pdfId: true,
         removedOrdresDuJour: { select: { ordreDuJourId: true }, take: 1 },

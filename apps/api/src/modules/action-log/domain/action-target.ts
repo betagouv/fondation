@@ -1,5 +1,5 @@
 /** An ordre du jour or an official report: its routes name the document, not its session */
-export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT'; documentId: string };
+export type SessionDocumentTarget = { type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR'; documentId: string };
 
 /** A report: its routes name it, not its nomination file nor its session */
 export type ReportTarget = { type: 'REPORT'; reportId: string };
@@ -89,8 +89,8 @@ export type FoundOwners = {
 };
 
 const GONE_DOCUMENTS = {
-  ORDRE_DU_JOUR: 'Ordre du jour supprimé',
   OFFICIAL_REPORT: 'Procès-verbal supprimé',
+  ORDRE_DU_JOUR: 'Ordre du jour supprimé',
   PRESENTATION_PLAN: 'Notice de restitution supprimée',
 } as const;
 

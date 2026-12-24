@@ -6,9 +6,9 @@ import { ACTION_ICONS } from '@/shared/ui/icons';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 export function DocActionOrdreDuJourMetadata(props: {
-  ordreDuJourId: string;
   disabled: boolean;
   name: string;
+  ordreDuJourId: string;
   sessionId: string;
 }) {
   const { formatMessage } = useIntl();

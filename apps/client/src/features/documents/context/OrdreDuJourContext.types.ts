@@ -14,7 +14,10 @@ export type OrdreDuJourMetadata = {
 };
 
 export type OrdreDuJourContextType = {
+  cancel(): void;
   error: string | null;
+  goToFiles(metadata: OrdreDuJourMetadata): void;
+  goToMetadata(): void;
   isSubmitting: boolean;
   metadata: OrdreDuJourMetadata | null;
   session: {
@@ -24,8 +27,5 @@ export type OrdreDuJourContextType = {
     outcomes: readonly SessionOutcome[];
   };
   step: OrdreDuJourStep;
-  cancel(): void;
-  goToFiles(metadata: OrdreDuJourMetadata): void;
-  goToMetadata(): void;
   submit(nominationFileIds: readonly string[]): unknown;
 };

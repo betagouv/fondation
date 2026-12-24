@@ -84,7 +84,6 @@ describe('OrdreDuJour', () => {
       officialReportId: null,
       sessionId: makeId('SessionId'),
       snapshot: OrdreDuJourSnapshot.from({
-        ordreDuJourId: id,
         chairman: props.chairman,
         date: props.date,
         nominationFiles: [
@@ -95,6 +94,7 @@ describe('OrdreDuJour', () => {
             reporters: props.nominationFiles[0].reporters,
           },
         ],
+        ordreDuJourId: id,
         sessionMeetingDate: props.sessionMeetingDate,
         ...snapshot,
       }),
@@ -259,8 +259,8 @@ describe('OrdreDuJour', () => {
       officialReportInvalidations: [
         {
           payload: {
-            ordreDuJourId: ordreDuJour.id,
             currentDate: date.toJson(),
+            ordreDuJourId: ordreDuJour.id,
             previousDate: props.date.toJson(),
           },
           type: 'OrdreDuJourDateUpdated',

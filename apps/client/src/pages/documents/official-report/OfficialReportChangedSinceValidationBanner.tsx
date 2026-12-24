@@ -4,6 +4,10 @@ import type { SystemUpdateCause } from '@/features/documents/hooks/useSystemUpda
 import { AlertBanner } from '@/shared/ui/alert-banner';
 
 const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
+  DESIGNATION: {
+    defaultMessage:
+      "La désignation d'un membre déporté ou d'un rapporteur a changé. Si celle du PV est erronée, éditez-le.",
+  },
   ORDRE_DU_JOUR_DATE: {
     defaultMessage: "La date de l'ordre du jour a changé. Si celle du PV est erronée, éditez-le.",
   },
@@ -12,10 +16,6 @@ const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
   },
   ORDRE_DU_JOUR_TEXT: {
     defaultMessage: "Le texte d'une proposition a été modifié dans l'ordre du jour.",
-  },
-  DESIGNATION: {
-    defaultMessage:
-      "La désignation d'un membre déporté ou d'un rapporteur a changé. Si celle du PV est erronée, éditez-le.",
   },
   OUTCOME: {
     defaultMessage:

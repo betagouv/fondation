@@ -94,8 +94,8 @@ export class ListActionLogsQuery {
       ),
     });
     const documents = await this.docs.internalFindDocumentLabels({
-      ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
       officialReportIds: idsOf(['OFFICIAL_REPORT']),
+      ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
       presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
     });
     const observants = await this.observations.internalFindObservantNames({

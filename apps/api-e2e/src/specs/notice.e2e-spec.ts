@@ -80,11 +80,11 @@ test.describe('Notice', () => {
     const rewritten = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        ordresDuJour: [{ comment: null, id: ordreDuJourId }],
         chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
+        ordresDuJour: [{ comment: null, id: ordreDuJourId }],
         secretaryId: docs.secretary.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
@@ -180,11 +180,11 @@ test.describe('Notice', () => {
     const updated = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
         chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
+        ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
         secretaryId: docs.secretary.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
@@ -360,11 +360,11 @@ test.describe('Notice', () => {
     const taken = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
         chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
+        ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
         secretaryId: docs.secretary.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },

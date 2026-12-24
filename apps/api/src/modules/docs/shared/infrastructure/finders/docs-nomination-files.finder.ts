@@ -100,8 +100,8 @@ export class DocsNominationFilesFinder {
 
   @Transactional()
   async findByOrdreDuJourIds(query: {
-    ordreDuJourIds: Set<string>;
     ignoreOfficialReportId?: string;
+    ordreDuJourIds: Set<string>;
   }): Promise<FoundDocsNominationFiles> {
     const ordreDuJourList = await this.db.tx.ordreDuJour.findMany({
       where: { id: { in: [...query.ordreDuJourIds] } },

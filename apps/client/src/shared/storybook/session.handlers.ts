@@ -20,12 +20,12 @@ type OrdreDuJourIneligibleFile = FoundOrdreDuJourNominationFiles['ineligible'][n
 
 export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
-  ordreDuJourEligibleFileIds?: readonly string[];
-  ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
   files: readonly SessionNominationFile[];
   isOrdreDuJourEligibilityUnavailable?: boolean;
   memberReports?: ListedMemberSessionReportsDto['items'];
   members?: readonly ListedMember[];
+  ordreDuJourEligibleFileIds?: readonly string[];
+  ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
 };
 
 const DEFAULT_PAGE_SIZE = 100;
@@ -227,12 +227,12 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
 
     http.get('*/api/docs/v1/sessions/:sessionId/readiness', ({ params }) =>
       HttpResponse.json<DocGenerationSessionReadinessDto>({
-        ordreDuJourBlocker: null,
-        ordreDuJourWarning: null,
-        canCreateOrdreDuJour: datasetOf(params.sessionId).files.length > 0,
         canCreateOfficialReport: false,
+        canCreateOrdreDuJour: datasetOf(params.sessionId).files.length > 0,
         isReady: datasetOf(params.sessionId).files.length > 0,
         officialReportBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
+        ordreDuJourBlocker: null,
+        ordreDuJourWarning: null,
       }),
     ),
 

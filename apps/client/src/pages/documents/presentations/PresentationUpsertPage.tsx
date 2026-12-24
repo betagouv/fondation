@@ -12,8 +12,8 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useJusticePresentationPlanMetadataQuery } from '@queries/ordre-du-jour.queries';
 
 const STEP_TITLES = {
-  ORDRE_DU_JOUR_COMMENTS: defineMessage({ defaultMessage: 'Commentaires sur les ordres du jour' }),
   METADATA: defineMessage({ defaultMessage: 'Données de la notice' }),
+  ORDRE_DU_JOUR_COMMENTS: defineMessage({ defaultMessage: 'Commentaires sur les ordres du jour' }),
 };
 
 export function PresentationUpsertPage() {

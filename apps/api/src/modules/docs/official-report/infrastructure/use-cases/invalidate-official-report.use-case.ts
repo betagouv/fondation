@@ -180,7 +180,7 @@ export class InvalidateOfficialReportUseCase {
       select: {
         nominationFileId: true,
         version: {
-          select: { officialReport: { select: { ordreDuJour: { select: { sessionId: true } }, id: true } } },
+          select: { officialReport: { select: { id: true, ordreDuJour: { select: { sessionId: true } } } } },
         },
       } satisfies Prisma.OfficialReportNominationFileSelect,
     });
@@ -366,8 +366,8 @@ export class InvalidateOfficialReportUseCase {
         type: 'OrdreDuJourDateUpdated',
         id: ordreDuJour.officialReportId,
         payload: {
-          ordreDuJourId: ordreDuJour.id,
           currentDate: query.invalidation.payload.currentDate,
+          ordreDuJourId: ordreDuJour.id,
           previousDate: query.invalidation.payload.previousDate,
         },
       },

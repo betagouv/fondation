@@ -26,7 +26,7 @@ export function DocumentDraftBanner(props: {
   children?: ReactNode;
   draft?: DraftTrace | null;
   hasValidatedVersion: boolean;
-  kind: 'ordreDuJour' | 'callForApplications' | 'notice' | 'officialReport';
+  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
   /** when the version the draft would replace was validated, null before that trace was kept */
   validatedAt?: string | null;
 }) {
@@ -78,7 +78,7 @@ export function DocumentDraftBanner(props: {
 function DocumentDraftHistory(props: {
   draft: DraftTrace;
   hasValidatedVersion: boolean;
-  kind: 'ordreDuJour' | 'callForApplications' | 'notice' | 'officialReport';
+  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
 }) {
   const dateAndTime = useDateAndTime();
   const who = useWho();

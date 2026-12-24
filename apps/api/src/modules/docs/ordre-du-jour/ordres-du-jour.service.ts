@@ -118,10 +118,10 @@ export class OrdresDuJourService {
 
   @Transactional()
   async updateOrdreDuJourMetadata(command: {
-    ordreDuJourId: string;
     authorId: string;
     chairmanId: string;
     date: DateOnlyJson;
+    ordreDuJourId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
@@ -144,9 +144,9 @@ export class OrdresDuJourService {
 
   @Transactional()
   async updateOrdreDuJourFiles(command: {
-    ordreDuJourId: string;
     authorId: string;
     nominationFileIds: readonly string[];
+    ordreDuJourId: string;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
@@ -207,7 +207,7 @@ export class OrdresDuJourService {
     return this.detailsOrdreDuJourMetadataQuery.handle(query);
   }
 
-  async validateOrdreDuJour(command: { ordreDuJourId: string; authorId: string }): Promise<void> {
+  async validateOrdreDuJour(command: { authorId: string; ordreDuJourId: string }): Promise<void> {
     // rendering and uploading the PDF stay out of the transaction: they would hold a connection for seconds
     await this.findOrdreDuJourDocumentPdfQuery.ensure({ id: command.ordreDuJourId });
 
@@ -232,8 +232,8 @@ export class OrdresDuJourService {
           ? [
               {
                 payload: {
-                  ordreDuJourId: command.ordreDuJourId,
                   currentDate: currentDate.toJson(),
+                  ordreDuJourId: command.ordreDuJourId,
                   previousDate: previousDate.toJson(),
                 },
                 type: 'OrdreDuJourDateUpdated' as const,
@@ -269,10 +269,10 @@ export class OrdresDuJourService {
 
   @Transactional()
   async editOrdreDuJourFileBlock(command: {
-    ordreDuJourId: string;
     authorId: string;
     fileId: bigint;
     html: string;
+    ordreDuJourId: string;
     outdated: boolean;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
@@ -294,9 +294,9 @@ export class OrdresDuJourService {
 
   @Transactional()
   async resetOrdreDuJourFileBlock(command: {
-    ordreDuJourId: string;
     authorId: string;
     fileId: bigint;
+    ordreDuJourId: string;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
@@ -337,7 +337,7 @@ export class OrdresDuJourService {
 
     await this.invalidateDocsUseCase.handle(
       [...changed].map((nominationFileId) => ({
-        payload: { ordreDuJourId, nominationFileId },
+        payload: { nominationFileId, ordreDuJourId },
         type: 'OrdreDuJourFileBlockEdited',
       })),
     );

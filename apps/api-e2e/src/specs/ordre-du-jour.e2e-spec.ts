@@ -132,9 +132,9 @@ test.describe('OrdreDuJour', () => {
 
     const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
     expect(readiness.data).toMatchObject({
+      canCreateOrdreDuJour: true,
       ordreDuJourBlocker: null,
       ordreDuJourWarning: 'NEVER_PUBLISHED',
-      canCreateOrdreDuJour: true,
     });
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
@@ -203,7 +203,7 @@ test.describe('OrdreDuJour', () => {
     });
 
     const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
-    expect(readiness.data).toMatchObject({ ordreDuJourBlocker: 'NO_AFFECTATION', canCreateOrdreDuJour: false });
+    expect(readiness.data).toMatchObject({ canCreateOrdreDuJour: false, ordreDuJourBlocker: 'NO_AFFECTATION' });
   });
 
   test('should follow in a draft the new name an admin gives a reporter, without flagging a block written by hand', async ({
@@ -218,7 +218,7 @@ test.describe('OrdreDuJour', () => {
     const [writtenBlock, generatedBlock] = before.data!.blocks;
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: writtenBlock!.id },
+      path: { nominationFileId: writtenBlock!.id, ordreDuJourId },
       throwOnError: true,
     });
 
@@ -259,7 +259,7 @@ test.describe('OrdreDuJour', () => {
 
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: writtenBlock!.id },
+      path: { nominationFileId: writtenBlock!.id, ordreDuJourId },
       throwOnError: true,
     });
 
@@ -290,7 +290,7 @@ test.describe('OrdreDuJour', () => {
 
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: writtenBlock!.id },
+      path: { nominationFileId: writtenBlock!.id, ordreDuJourId },
       throwOnError: true,
     });
 
@@ -339,7 +339,7 @@ test.describe('OrdreDuJour', () => {
     const { data } = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: data!.blocks[0]!.id },
+      path: { nominationFileId: data!.blocks[0]!.id, ordreDuJourId },
       throwOnError: true,
     });
 
@@ -357,7 +357,7 @@ test.describe('OrdreDuJour', () => {
     const { data } = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: data!.blocks[0]!.id },
+      path: { nominationFileId: data!.blocks[0]!.id, ordreDuJourId },
       throwOnError: true,
     });
     await admin.administration.updateName({
@@ -390,7 +390,7 @@ test.describe('OrdreDuJour', () => {
     // brand new, and it has to land there all the same
     const edited = await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une phrase écrite à la main</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: block.id },
+      path: { nominationFileId: block.id, ordreDuJourId },
     });
     expect(edited.response?.status).toBe(204);
 
@@ -418,7 +418,7 @@ test.describe('OrdreDuJour', () => {
     // both versions would have the drop delete the object just written, and the file would 404
     const reEdited = await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une seconde écriture</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: afterDiscard.data!.blocks[0]!.id },
+      path: { nominationFileId: afterDiscard.data!.blocks[0]!.id, ordreDuJourId },
     });
     expect(reEdited.response?.status).toBe(204);
 
@@ -432,7 +432,7 @@ test.describe('OrdreDuJour', () => {
     const [writtenBlock, otherBlock] = validatedBlocks.data!.blocks;
     await agent.docs.editOrdreDuJourFileBlock({
       body: { html: '<p>Une autre proposition</p>', outdated: false },
-      path: { ordreDuJourId, nominationFileId: otherBlock!.id },
+      path: { nominationFileId: otherBlock!.id, ordreDuJourId },
     });
 
     const forked = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });

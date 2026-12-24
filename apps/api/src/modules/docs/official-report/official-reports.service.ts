@@ -192,8 +192,8 @@ export class OfficialReportsService {
     if (!ordreDuJour) throw new NotFoundException();
 
     const { items: ordreDuJourFiles } = await this.docsNominationFilesFinder.findByOrdreDuJourIds({
-      ordreDuJourIds: new Set([ordreDuJour.id]),
       ignoreOfficialReportId: report.id,
+      ordreDuJourIds: new Set([ordreDuJour.id]),
     });
 
     report.update({

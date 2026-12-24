@@ -47,7 +47,7 @@ export class OrdresDuJourController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Post('/sessions/:sessionId/ordres-du-jour')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ type: CreatedOrdreDuJourDto, status: HttpStatus.CREATED })
+  @ZodResponse({ status: HttpStatus.CREATED, type: CreatedOrdreDuJourDto })
   @LogAction('DOCUMENT_CREATED', createdDocument('ORDRE_DU_JOUR'))
   createOrdreDuJour(
     @AuthedUser() authUser: { id: string },
@@ -55,11 +55,11 @@ export class OrdresDuJourController {
     @Body() body: CreateOrUpdateOrdreDuJourDto,
   ): Promise<CreatedOrdreDuJourDto> {
     return this.ordresDuJour.createOrdreDuJour({
-      sessionId,
-      date: body.date,
       authorId: authUser.id,
       chairmanId: body.chairmanId,
+      date: body.date,
       nominationFileIds: body.nominationFileIds,
+      sessionId,
       sessionMeetingDate: body.sessionMeetingDate,
     });
   }
@@ -75,10 +75,10 @@ export class OrdresDuJourController {
     @Body() body: UpdateOrdreDuJourMetadataDto,
   ): Promise<void> {
     return this.ordresDuJour.updateOrdreDuJourMetadata({
-      ordreDuJourId,
-      date: body.date,
       authorId: authUser.id,
       chairmanId: body.chairmanId,
+      date: body.date,
+      ordreDuJourId,
       sessionMeetingDate: body.sessionMeetingDate,
     });
   }
@@ -94,20 +94,20 @@ export class OrdresDuJourController {
     @Body() body: UpdateOrdreDuJourFilesDto,
   ): Promise<void> {
     return this.ordresDuJour.updateOrdreDuJourFiles({
-      ordreDuJourId,
       authorId: authUser.id,
       nominationFileIds: body.nominationFileIds,
+      ordreDuJourId,
     });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Get('/sessions/:sessionId/ordres-du-jour/:ordreDuJourId')
-  @ZodResponse({ type: DetailedSessionOrdreDuJour, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedSessionOrdreDuJour })
   detailsSessionOrdreDuJour(
     @Param('sessionId') sessionId: string,
     @Param('ordreDuJourId') ordreDuJourId: string,
   ): Promise<DetailedSessionOrdreDuJour> {
-    return this.ordresDuJour.detailsSessionOrdreDuJour({ sessionId, ordreDuJourId });
+    return this.ordresDuJour.detailsSessionOrdreDuJour({ ordreDuJourId, sessionId });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
@@ -157,7 +157,7 @@ export class OrdresDuJourController {
   @Patch('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'nominationFileId', type: 'string', format: 'int64' })
+  @ApiParam({ format: 'int64', name: 'nominationFileId', type: 'string' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
   editOrdreDuJourFileBlock(
     @AuthedUser() authUser: { id: string },
@@ -166,10 +166,10 @@ export class OrdresDuJourController {
     @Body() { html, outdated }: EditOrdreDuJourFileBlockDto,
   ): Promise<void> {
     return this.ordresDuJour.editOrdreDuJourFileBlock({
-      ordreDuJourId,
       authorId: authUser.id,
       fileId,
       html,
+      ordreDuJourId,
       outdated,
     });
   }
@@ -177,14 +177,14 @@ export class OrdresDuJourController {
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
   @Delete('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'nominationFileId', type: 'string', format: 'int64' })
+  @ApiParam({ format: 'int64', name: 'nominationFileId', type: 'string' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
   resetOrdreDuJourFileBlock(
     @AuthedUser() authUser: { id: string },
     @Param('ordreDuJourId') ordreDuJourId: string,
     @Param('nominationFileId', ParseBigIntPipe) fileId: bigint,
   ): Promise<void> {
-    return this.ordresDuJour.resetOrdreDuJourFileBlock({ ordreDuJourId, authorId: authUser.id, fileId });
+    return this.ordresDuJour.resetOrdreDuJourFileBlock({ authorId: authUser.id, fileId, ordreDuJourId });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')
@@ -195,7 +195,7 @@ export class OrdresDuJourController {
     @AuthedUser() authUser: { id: string },
     @Param('ordreDuJourId') ordreDuJourId: string,
   ): Promise<void> {
-    return this.ordresDuJour.validateOrdreDuJour({ ordreDuJourId, authorId: authUser.id });
+    return this.ordresDuJour.validateOrdreDuJour({ authorId: authUser.id, ordreDuJourId });
   }
 
   @HasRole('ADJOINT_SECRETAIRE_GENERAL')

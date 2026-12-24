@@ -118,7 +118,7 @@ export class ActionLogInterceptor implements NestInterceptor {
     const withoutSession = targets.filter(isWithoutSession);
     if (withoutSession.length === 0) return targets as ActionTarget[];
 
-    const idsOf = (type: 'ORDRE_DU_JOUR' | 'OFFICIAL_REPORT' | 'REPORT') =>
+    const idsOf = (type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'REPORT') =>
       withoutSession.flatMap((target) =>
         target.type !== type ? [] : target.type === 'REPORT' ? [target.reportId] : [target.documentId],
       );
@@ -127,7 +127,7 @@ export class ActionLogInterceptor implements NestInterceptor {
     const reportIds = idsOf('REPORT');
     const sessions =
       ordreDuJourIds.length + officialReportIds.length > 0
-        ? await this.docs.internalFindDocumentSessions({ ordreDuJourIds, officialReportIds })
+        ? await this.docs.internalFindDocumentSessions({ officialReportIds, ordreDuJourIds })
         : new Map<string, string>();
     const reports =
       reportIds.length > 0 ? await this.reports.internalFindReportOwners({ reportIds }) : new Map();

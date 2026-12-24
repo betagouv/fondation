@@ -47,7 +47,7 @@ export class DetailsOfficialReportQuery {
         isManuallyEdited: true,
         justiceDepartmentContactId: true,
         members: { select: { isAbsent: true, memberId: true } },
-        officialReport: { select: { ordreDuJour: { select: { id: true, sessionId: true } }, id: true } },
+        officialReport: { select: { id: true, ordreDuJour: { select: { id: true, sessionId: true } } } },
         outdated: true,
         secretaryId: true,
         sessionMeetingDate: true,

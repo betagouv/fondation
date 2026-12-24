@@ -39,11 +39,11 @@ function RemovedOrdreDuJourMessage(props: { removed: RemovedOrdreDuJour }) {
 
   const values = {
     ...dateAndTime(removedAt),
-    ordreDuJourDate: formatDateOnly(ordreDuJour.sessionMeetingDate),
-    ordreDuJourInitials: toInitials(ordreDuJour.chairman),
     noticeDate: formatDateOnly(takenBy.date),
     noticeInitials: toInitials(takenBy.chairman),
     noticeTime: timeOnlyToDate(takenBy.time),
+    ordreDuJourDate: formatDateOnly(ordreDuJour.sessionMeetingDate),
+    ordreDuJourInitials: toInitials(ordreDuJour.chairman),
   };
 
   if (!removedBy) {

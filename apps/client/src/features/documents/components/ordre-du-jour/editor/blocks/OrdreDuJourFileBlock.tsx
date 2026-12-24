@@ -20,8 +20,6 @@ import { OrdreDuJourReportersChangedNotice } from './OrdreDuJourReportersChanged
 type JsonOrdreDuJourFileBlock = Extract<OrdreDuJourBlock, { kind: 'file' }>;
 export const OrdreDuJourFileBlock = {
   block: 'file' satisfies OrdreDuJourBlock['kind'],
-  name: 'ordreDuJourFileBlock',
-
   handles(block: OrdreDuJourBlock): block is JsonOrdreDuJourFileBlock {
     return block.kind === this.block;
   },
@@ -30,13 +28,13 @@ export const OrdreDuJourFileBlock = {
     return [
       {
         attrs: {
-          ordreDuJourId,
           edited: block.edited,
           editedAt: block.editedAt,
           editedBy: block.editedBy,
           fileId: block.id,
           generatedHtml: block.generatedHtml ?? null,
           isPending: false,
+          ordreDuJourId,
           outdated: block.outdated,
           reporters: block.reporters,
         },
@@ -45,6 +43,8 @@ export const OrdreDuJourFileBlock = {
       },
     ];
   },
+
+  name: 'ordreDuJourFileBlock',
 };
 
 /** The block only stores inline content; parse the `<p>` wrapper away to keep the inline nodes. */
@@ -77,31 +77,31 @@ function FileBlockView(props: ReactNodeViewProps) {
 }
 
 export const OrdreDuJourFileBlockNode = Node.create({
-  name: OrdreDuJourFileBlock.name,
-  group: 'block',
-  content: 'inline*',
-  marks: 'bold italic',
-  isolating: true,
-  selectable: false,
-  priority: 200,
-
   addAttributes: () => ({
-    ordreDuJourId: { default: null, rendered: false },
     edited: { default: false, rendered: false },
     editedAt: { default: null, rendered: false },
     editedBy: { default: null, rendered: false },
     fileId: { default: null },
     generatedHtml: { default: null, rendered: false },
     isPending: { default: false, rendered: false },
+    ordreDuJourId: { default: null, rendered: false },
     outdated: { default: false },
     reporters: { default: [], rendered: false },
   }),
+  addNodeView: () => ReactNodeViewRenderer(FileBlockView, { selectedOnTextSelection: true }),
+  content: 'inline*',
+  group: 'block',
+  isolating: true,
+  marks: 'bold italic',
+  name: OrdreDuJourFileBlock.name,
 
   parseHTML: () => [{ tag: 'p[data-block-type="file"]' }],
+
+  priority: 200,
 
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
     ['p', mergeAttributes(HTMLAttributes, { 'data-block-type': 'file' }), 0],
 
-  addNodeView: () => ReactNodeViewRenderer(FileBlockView, { selectedOnTextSelection: true }),
+  selectable: false,
 });

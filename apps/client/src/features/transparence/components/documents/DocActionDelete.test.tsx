@@ -18,11 +18,11 @@ vi.mock('@/shared/context/confirm-modal', () => ({
 }));
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
-  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
   useDeleteOfficialReportMutation: () => ({
     mutate: deleteOfficialReport,
     isPending: false,
   }),
+  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
 }));
 
 const ORDRE_DU_JOUR: SessionDocument = {

@@ -6,17 +6,17 @@ const LATER_ORDRE_DU_JOUR_DATE = new Date('2026-07-01T09:00:00.000Z');
 const LATER_OFFICIAL_REPORT_DATE = new Date('2026-07-08T09:00:00.000Z');
 
 function makeDoc(props: {
-  ordreDuJourDate?: Date;
   officialReport?: { isValidated: boolean; sessionMeetingDate?: Date };
+  ordreDuJourDate?: Date;
 }) {
   return {
-    ordreDuJour: { sessionMeetingDate: props.ordreDuJourDate ?? ORDRE_DU_JOUR_DATE },
     officialReport: props.officialReport
       ? {
           isValidated: props.officialReport.isValidated,
           sessionMeetingDate: props.officialReport.sessionMeetingDate ?? OFFICIAL_REPORT_DATE,
         }
       : null,
+    ordreDuJour: { sessionMeetingDate: props.ordreDuJourDate ?? ORDRE_DU_JOUR_DATE },
   };
 }
 
@@ -63,8 +63,8 @@ describe('transparenceFileStatus', () => {
     const docs = [
       makeDoc({ officialReport: { isValidated: true } }),
       makeDoc({
-        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
         officialReport: { isValidated: true, sessionMeetingDate: LATER_OFFICIAL_REPORT_DATE },
+        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
       }),
     ];
 
@@ -78,8 +78,8 @@ describe('transparenceFileStatus', () => {
     const docs = [
       makeDoc({}),
       makeDoc({
-        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
         officialReport: { isValidated: true, sessionMeetingDate: LATER_OFFICIAL_REPORT_DATE },
+        ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
       }),
     ];
 

@@ -17,11 +17,11 @@ const reportedFileIds = sessionFiles
 
 const sessions: Record<string, SessionDataset> = {
   draft: {
+    files: sessionFiles,
+    members: sessionMembers,
     ordreDuJourEligibleFileIds: sessionFiles
       .filter(({ id }) => !reportedFileIds.includes(id))
       .map(({ id }) => id),
-    files: sessionFiles,
-    members: sessionMembers,
   },
   'eligibility-unavailable': {
     files: sessionFiles,
@@ -29,12 +29,12 @@ const sessions: Record<string, SessionDataset> = {
     members: sessionMembers,
   },
   'every-ineligibility': {
+    files: sessionFiles,
+    members: sessionMembers,
     ordreDuJourIneligibleFiles: [
       { id: 'dossier-2', reason: 'REPORTED' },
       { id: 'dossier-4', reason: 'UNIDENTIFIED' },
     ],
-    files: sessionFiles,
-    members: sessionMembers,
   },
 };
 
@@ -66,11 +66,11 @@ function OrdreDuJourFilesSelectionTableStory(props: { formation: FormationEnum; 
 }
 
 const meta = {
-  args: { formation: FormationEnum.SIEGE, sessionId: 'draft' },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
   },
+  args: { formation: FormationEnum.SIEGE, sessionId: 'draft' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...makeSessionHandlers(sessions));
   },
