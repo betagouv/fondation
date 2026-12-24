@@ -2,12 +2,12 @@ import { Id, makeId } from '../../../../utils/id';
 import type { FormationEnum } from '../../../shared/formation.enum';
 import { canWriteSummary } from '../../../shared/policies/summary.policies';
 import type { RoleEnum } from '../../../shared/role.enum';
-import type { UserTitleEnum } from '../../../shared/user-title.enum';
+import type { UserFonctionAuCsmEnum } from '../../../shared/user-fonction-au-csm.enum';
 
 const PRESIDENT_OF = {
   PARQUET: 'PRESIDENT_PARQUET',
   SIEGE: 'PRESIDENT_SIEGE',
-} as const satisfies Record<FormationEnum, UserTitleEnum>;
+} as const satisfies Record<FormationEnum, UserFonctionAuCsmEnum>;
 
 export class SummaryCreated {
   constructor(
@@ -104,12 +104,11 @@ export class Summary {
   }
 
   /** asked by the CSM on 2026-10-30, not to scroll for the two readers of nearly every summary */
-  static inReadingOrder<T extends { firstName: string; lastName: string; title: UserTitleEnum | null }>(
-    readers: readonly T[],
-    formation: FormationEnum,
-  ): T[] {
-    const rank = ({ title }: T) =>
-      title === PRESIDENT_OF[formation] ? 0 : title === 'FIRST_SECRETARY' ? 1 : 2;
+  static inReadingOrder<
+    T extends { firstName: string; fonctionAuCsm: UserFonctionAuCsmEnum | null; lastName: string },
+  >(readers: readonly T[], formation: FormationEnum): T[] {
+    const rank = ({ fonctionAuCsm }: T) =>
+      fonctionAuCsm === PRESIDENT_OF[formation] ? 0 : fonctionAuCsm === 'SECRETAIRE_GENERAL' ? 1 : 2;
     const byName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 
     return readers.toSorted(

@@ -3,9 +3,9 @@ import { Outlet, useParams } from 'react-router';
 import { PresentationPlanNotFound } from '@/features/documents/components/presentations/PresentationPlanNotFound';
 import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
 import { isNotFound } from '@/utils/http-exception';
-import { useJusticePresentationPlanMetadataQuery } from '@queries/agenda.queries';
+import { useJusticePresentationPlanMetadataQuery } from '@queries/ordre-du-jour.queries';
 
-// a notice spans the agendas of several sessions: its address carries none, so only the notice is checked
+// a notice spans the ordres du jour of several sessions: its address carries none, so only the notice is checked
 export function PresentationPlanLayout() {
   const { planId } = useParams();
   const { state } = usePresentationPlan();

@@ -6,7 +6,7 @@ import Select from '@codegouvfr/react-dsfr/Select';
 import { useId, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useTitleTakenBackWarning } from '../hooks/useTitleTakenBackWarning';
+import { useFonctionAuCsmTakenBackWarning } from '../hooks/useFonctionAuCsmTakenBackWarning';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { generatePassword } from '@/utils/password.utils';
@@ -40,7 +40,7 @@ export function AdminUserCreationModal(props: {
     password: generatePassword(),
   }));
   const formId = useId();
-  const titleTakenBack = useTitleTakenBackWarning(user.role, { enabled: props.open });
+  const fonctionAuCsmTakenBack = useFonctionAuCsmTakenBackWarning(user.role, { enabled: props.open });
   const { data: roleGroups } = useAdminUserRolesQuery(user.gender, { enabled: props.open });
   const completeUser = toCompleteUser(user);
 
@@ -156,8 +156,8 @@ export function AdminUserCreationModal(props: {
             required: true,
             value: user.role ?? '',
           }}
-          state={titleTakenBack ? 'info' : 'default'}
-          stateRelatedMessage={titleTakenBack}
+          state={fonctionAuCsmTakenBack ? 'info' : 'default'}
+          stateRelatedMessage={fonctionAuCsmTakenBack}
         >
           <option disabled hidden value="">
             {formatMessage({ defaultMessage: 'Sélectionner un rôle' })}

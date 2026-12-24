@@ -8,29 +8,29 @@ export type PresentationPlanContextType = {
   hasFailed: boolean;
   recordedMemberIds: readonly string[];
   state: {
-    step: 'METADATA' | 'AGENDA_COMMENTS';
-    formation: FormationEnum | null;
-    agendas: Record<string, string | null>;
-    chairmanId: string | null;
-    secretaryId: string | null;
-    justiceContactId: string | null;
-    date: { day: number; month: number; year: number } | null;
-    time: { hours: number; minutes: number } | null;
     absentMemberIds: string[];
+    date: { day: number; month: number; year: number } | null;
+    formation: FormationEnum | null;
     hasRenunciation: boolean;
+    justiceContactId: string | null;
+    ordresDuJour: Record<string, string | null>;
+    presidentDeSeanceId: string | null;
+    secretaireDeSeanceId: string | null;
+    step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
+    time: { hours: number; minutes: number } | null;
   };
 
   goToMetadata(): void;
-  createPlan(options: { agendas: Record<string, string | null> }): Promise<void>;
-  initPlanCreation(options: { agendaIds: string[]; formation: 'PARQUET' | 'SIEGE' }): void;
-  isUnchanged(options: { agendas: Record<string, string | null> }): boolean;
+  createPlan(options: { ordresDuJour: Record<string, string | null> }): Promise<void>;
+  initPlanCreation(options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }): void;
+  isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
-    chairmanId: string;
-    secretaryId: string;
-    justiceContactId: string;
-    date: { day: number; month: number; year: number };
-    time: { hours: number; minutes: number };
     absentMemberIds: readonly string[];
+    date: { day: number; month: number; year: number };
     hasRenunciation: boolean;
+    justiceContactId: string;
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
+    time: { hours: number; minutes: number };
   }): void;
 };

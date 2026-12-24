@@ -210,21 +210,21 @@ export type OfficialReportEvent =
   | OfficialReportDraftDiscarded;
 
 const INVALIDATION_CAUSES = {
-  AgendaDateUpdated: 'AGENDA_DATE',
-  AgendaNominationFilesUpdated: 'AGENDA_PROPOSITIONS',
   MemberRenamed: 'DESIGNATION',
   NominationFilesOutcomeUpdated: 'OUTCOME',
   NominationFilesRecusalsUpdated: 'RECUSAL',
   NominationFilesReportersUpdated: 'REPORTERS',
+  OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
+  OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
   SessionDateUpdated: 'SESSION_DATE',
 } as const satisfies Record<
-  Exclude<InvalidateOfficialReportCommand['type'], 'AgendaFileBlockEdited'>,
+  Exclude<InvalidateOfficialReportCommand['type'], 'OrdreDuJourFileBlockEdited'>,
   DocSystemUpdateCause
 >;
 
 /**
  * false when only the names behind a text written by hand, or behind a removed mention, changed: the page reads the same.
- * TODO: see changesDocument in Agenda, which tells a renaming apart the same way
+ * TODO: see changesDocument in OrdreDuJour, which tells a renaming apart the same way
  */
 function changesDocument(diff: OfficialReportSnapshotDiff): boolean {
   return (
@@ -260,12 +260,12 @@ export class OfficialReport {
   }
 
   get recordedMemberIds(): string[] {
-    const { chairman, members } = this.snapshot.meta;
-    return [...(chairman.id ? [chairman.id] : []), ...members.map(({ id }) => id)];
+    const { presidentDeSeance, members } = this.snapshot.meta;
+    return [...(presidentDeSeance.id ? [presidentDeSeance.id] : []), ...members.map(({ id }) => id)];
   }
 
   get formation(): FormationEnum {
-    return this.snapshot.meta.agenda.formation;
+    return this.snapshot.meta.ordreDuJour.formation;
   }
 
   private constructor(
@@ -362,7 +362,7 @@ export class OfficialReport {
     // a date is told only while it differs from the one the validated version prints: coming back to it
     // settles the change, a draft open on that version or not
     if (
-      (command.type === 'AgendaDateUpdated' || command.type === 'SessionDateUpdated') &&
+      (command.type === 'OrdreDuJourDateUpdated' || command.type === 'SessionDateUpdated') &&
       this.snapshot.printsDateOf(command.type)
     ) {
       this.#messages.push(new OfficialReportSkippedUpdateSettled(this.id, INVALIDATION_CAUSES[command.type]));
@@ -370,17 +370,17 @@ export class OfficialReport {
 
     if (this.state.isValidated) return this.skipUpdate(command);
 
-    // the report follows the agenda's sentence on its own: the reader was never asked to choose
-    if (command.type === 'AgendaFileBlockEdited') {
+    // the report follows the ordre du jour's sentence on its own: the reader was never asked to choose
+    if (command.type === 'OrdreDuJourFileBlockEdited') {
       if (!this.snapshot.holdsFile(command.payload.nominationFileId)) return;
 
-      this.openDraft('AGENDA_TEXT');
+      this.openDraft('ORDRE_DU_JOUR_TEXT');
       this.#messages.push(new OfficialReportFileReset(this.id, command.payload.nominationFileId));
       return;
     }
 
     const diff = this.snapshot.invalidate(command);
-    // the draft prints its chairman, secretary and members present under their name of today
+    // the draft prints its président de séance, secrétaire de séance and members present under their name of today
     const reprinted =
       command.type === 'MemberRenamed' &&
       command.payload.change === 'NAME' &&
@@ -395,9 +395,9 @@ export class OfficialReport {
 
   /** a validated report tells its meeting as it was held: the application only says what changed since */
   private skipUpdate(command: InvalidateOfficialReportCommand): void {
-    if (command.type === 'AgendaFileBlockEdited') {
+    if (command.type === 'OrdreDuJourFileBlockEdited') {
       if (this.snapshot.holdsFile(command.payload.nominationFileId)) {
-        this.#messages.push(new OfficialReportUpdateSkipped(this.id, 'AGENDA_TEXT'));
+        this.#messages.push(new OfficialReportUpdateSkipped(this.id, 'ORDRE_DU_JOUR_TEXT'));
       }
       return;
     }

@@ -9,8 +9,8 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
-  AgendaIsNotCompatibleWithPresentationPlan,
-  EmptyAgendaList,
+  OrdreDuJourIsNotCompatibleWithPresentationPlan,
+  EmptyOrdreDuJourList,
   EmptyPresentationPlanMemberList,
   JusticePresentationPlanAlreadyPresented,
   JusticePresentationPlanAlreadyValidated,
@@ -18,9 +18,9 @@ import {
   JusticePresentationPlanEndTimeShouldBeBeforeStartTime,
   JusticePresentationPlanNotPresented,
   JusticePresentationPlanNotValidated,
-  PresentationPlanAgendaAlreadyReported,
-  UnknownPresentationPlanChairman,
-  UnknownPresentationPlanSecretary,
+  PresentationPlanOrdreDuJourAlreadyReported,
+  UnknownPresentationPlanPresidentDeSeance,
+  UnknownPresentationPlanSecretaireDeSeance,
 } from '../domain/justice-presentation-plan';
 
 @Injectable()
@@ -29,19 +29,19 @@ export class PresentationPlansFilter implements NestInterceptor {
     return next.handle().pipe(
       catchError((err) =>
         throwError(() => {
-          if (err instanceof UnknownPresentationPlanChairman) {
+          if (err instanceof UnknownPresentationPlanPresidentDeSeance) {
             return new BadRequestException({
               validationError: `Le président n'est pas un membre`,
             });
           }
 
-          if (err instanceof UnknownPresentationPlanSecretary) {
+          if (err instanceof UnknownPresentationPlanSecretaireDeSeance) {
             return new BadRequestException({
               validationError: `Le secrétaire n'existe pas`,
             });
           }
 
-          if (err instanceof EmptyAgendaList) {
+          if (err instanceof EmptyOrdreDuJourList) {
             return new BadRequestException({
               validationError: `Au moins un ordre du jour doit être sélectionné`,
             });
@@ -53,7 +53,7 @@ export class PresentationPlansFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof AgendaIsNotCompatibleWithPresentationPlan) {
+          if (err instanceof OrdreDuJourIsNotCompatibleWithPresentationPlan) {
             return new BadRequestException({
               validationError: `Tous les ordre du jour doivent concerner la même formation`,
             });
@@ -83,7 +83,7 @@ export class PresentationPlansFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof PresentationPlanAgendaAlreadyReported) {
+          if (err instanceof PresentationPlanOrdreDuJourAlreadyReported) {
             return new BadRequestException({
               validationError: `Un des ordre du jour sélectionnés fait déjà partie d'une notice de restitution`,
             });

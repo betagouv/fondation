@@ -11,7 +11,7 @@ import type { DetailedNominationSessionDto } from '@api/types';
 
 import { MemberSessionTabsBar, SessionTabsBar } from './SessionTabs';
 
-vi.mock('@queries/agenda.queries', async (importOriginal) => ({
+vi.mock('@queries/ordre-du-jour.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useFindSessionDocsQuery: () => ({ data: { items: [{ id: 'doc-1' }, { id: 'doc-2' }] } }),
 }));

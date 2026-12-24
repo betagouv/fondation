@@ -2,7 +2,7 @@ import type { LolfiArchiveContent } from 'lolfi';
 
 import type {
   CreateOfficialReportDto,
-  CreateOrUpdateAgendaDto,
+  CreateOrUpdateOrdreDuJourDto,
   CreateOrUpdateJusticePresentationPlanDto,
 } from '../generated/api/types.ts';
 import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
@@ -33,9 +33,9 @@ const SESSION: LolfiArchiveContent['sessions'][number] = {
 
 type DocStatus = 'DRAFT' | 'VALIDATED';
 
-export type CreatedAgenda = { id: string; sessionId: string };
+export type CreatedOrdreDuJour = { id: string; sessionId: string };
 
-/** brings the documents of a session to a status, signed by the same chairman, secretary and justice contact */
+/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and justice contact */
 export async function makeDocsFixture({
   admin,
   agent,
@@ -44,22 +44,22 @@ export async function makeDocsFixture({
 }: {
   admin: TestStepsAdmin;
   agent: TestStepsAgent;
-  registerUser: (role: 'ADJOINT_SECRETAIRE_GENERAL' | 'MEMBRE_DU_PARQUET') => Promise<{ id: string }>;
+  registerUser: (role: 'SECRETARIAT_GENERAL' | 'MEMBRE_DU_PARQUET') => Promise<{ id: string }>;
   sessions: {
     createOne(session: LolfiArchiveContent['sessions'][number], stage?: SessionStage): Promise<CreatedSession>;
   };
 }) {
-  const chairman = await registerUser('MEMBRE_DU_PARQUET');
+  const presidentDeSeance = await registerUser('MEMBRE_DU_PARQUET');
   await admin.administration.updateRole({
     body: { role: 'PRESIDENT_PARQUET' },
-    path: { userId: chairman.id },
+    path: { userId: presidentDeSeance.id },
     throwOnError: true,
   });
 
-  const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
+  const secretaireDeSeance = await registerUser('SECRETARIAT_GENERAL');
   await admin.administration.updateRole({
-    body: { role: 'FIRST_SECRETARY' },
-    path: { userId: secretary.id },
+    body: { role: 'SECRETAIRE_GENERAL' },
+    path: { userId: secretaireDeSeance.id },
     throwOnError: true,
   });
 
@@ -77,45 +77,49 @@ export async function makeDocsFixture({
     return created;
   }
 
-  async function agenda(
+  async function ordreDuJour(
     { files, id: sessionId }: CreatedSession,
     {
       files: listed = files,
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateAgendaDto, 'nominationFileIds'>> & {
+    }: Partial<Omit<CreateOrUpdateOrdreDuJourDto, 'nominationFileIds'>> & {
       files?: readonly { id: string }[];
       status?: DocStatus;
     } = {},
-  ): Promise<CreatedAgenda> {
-    const { data } = await agent.docs.createAgenda({
+  ): Promise<CreatedOrdreDuJour> {
+    const { data } = await agent.docs.createOrdreDuJour({
       body: {
-        chairmanId: chairman.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: listed.map(({ id }) => id),
+        presidentDeSeanceId: presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         ...body,
       },
       path: { sessionId },
       throwOnError: true,
     });
-    if (status === 'VALIDATED') await agent.docs.validateAgenda({ path: { agendaId: data.id }, throwOnError: true });
+    if (status === 'VALIDATED')
+      await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: data.id }, throwOnError: true });
 
     return { id: data.id, sessionId };
   }
 
   async function officialReport(
-    { id: agendaId, sessionId }: CreatedAgenda,
-    { status = 'DRAFT', ...body }: Partial<Omit<CreateOfficialReportDto, 'agendaId'>> & { status?: DocStatus } = {},
+    { id: ordreDuJourId, sessionId }: CreatedOrdreDuJour,
+    {
+      status = 'DRAFT',
+      ...body
+    }: Partial<Omit<CreateOfficialReportDto, 'ordreDuJourId'>> & { status?: DocStatus } = {},
   ): Promise<{ id: string }> {
     const { data } = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        agendaId,
-        chairmanId: chairman.id,
         hasRenunciation: true,
         justiceDepartmentContactId: justiceContact.id,
-        secretaryId: secretary.id,
+        ordreDuJourId,
+        presidentDeSeanceId: presidentDeSeance.id,
+        secretaireDeSeanceId: secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
         sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
@@ -132,11 +136,13 @@ export async function makeDocsFixture({
   }
 
   async function notice(
-    agendas: readonly [{ id: string }, ...{ id: string }[]],
+    ordresDuJour: readonly [{ id: string }, ...{ id: string }[]],
     {
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateJusticePresentationPlanDto, 'agendas'>> & { status?: DocStatus | 'PRESENTED' } = {},
+    }: Partial<Omit<CreateOrUpdateJusticePresentationPlanDto, 'ordresDuJour'>> & {
+      status?: DocStatus | 'PRESENTED';
+    } = {},
   ): Promise<{ id: string }> {
     // the notice refuses a formation whose only present member presides it
     presentMember ??= registerUser('MEMBRE_DU_PARQUET');
@@ -145,12 +151,12 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        agendas: agendas.map(({ id }) => ({ comment: null, id })),
-        chairmanId: chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: justiceContact.id,
-        secretaryId: secretary.id,
+        ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
+        presidentDeSeanceId: presidentDeSeance.id,
+        secretaireDeSeanceId: secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
       },
@@ -175,12 +181,12 @@ export async function makeDocsFixture({
   }
 
   return {
-    agenda,
-    chairman: { id: chairman.id },
     justiceContact,
     notice,
     officialReport,
-    secretary: { id: secretary.id },
+    ordreDuJour,
+    presidentDeSeance: { id: presidentDeSeance.id },
+    secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };
 }

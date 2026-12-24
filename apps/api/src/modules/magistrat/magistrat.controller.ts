@@ -105,7 +105,7 @@ export class MagistratController {
   }
 
   @Get('/:magistratId/emails')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedMagistratEmailsDto })
   listMagistratEmails(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
@@ -124,7 +124,7 @@ export class MagistratController {
   }
 
   @Get('/:magistratId/phone-numbers')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({
     type: ListedMagistratPhoneNumbersDto,
     status: HttpStatus.OK,
@@ -136,7 +136,7 @@ export class MagistratController {
   }
 
   @Post('/:magistratId/phone-numbers')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async addMagistratPhoneNumber(
@@ -148,7 +148,7 @@ export class MagistratController {
   }
 
   @Patch('/:magistratId/phone-numbers/:phoneNumberId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateMagistratPhoneNumber(
@@ -161,7 +161,7 @@ export class MagistratController {
   }
 
   @Delete('/:magistratId/phone-numbers/:phoneNumberId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteMagistratPhoneNumber(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,

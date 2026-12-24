@@ -19,7 +19,7 @@ import {
   useDiscardOfficialReportDraftMutation,
   useOfficialReportHtmlQuery,
   useValidateOfficialReportMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportChangedSinceValidationBanner } from './OfficialReportChangedSinceValidationBanner';
 

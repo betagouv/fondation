@@ -18,9 +18,9 @@ import type {
   UpdateMissingEvaluationDto,
 } from '@api/types';
 
-import { docsKeys } from './agenda.queries';
 import { auditionKeys } from './auditions.queries';
 import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
+import { docsKeys } from './ordre-du-jour.queries';
 import { summaryKeys } from './summary.queries';
 
 export type ListMembersOptions = {
@@ -139,12 +139,12 @@ export const useDetailedMember = (options: { userId: string | undefined }) =>
     queryKey: memberKeys.detailsMember({ userId: options.userId }),
   });
 
-export const useUpdateDisplayTitleMutation = (options: { userId: string }) => {
+export const useUpdateTitreMutation = (options: { userId: string }) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (displayTitle: string | null) =>
-      $api.members.updateDisplayTitle({
-        body: { displayTitle },
+    mutationFn: (titre: string | null) =>
+      $api.members.updateTitre({
+        body: { titre },
         path: { userId: options.userId },
       }),
 
@@ -156,12 +156,12 @@ export const useUpdateDisplayTitleMutation = (options: { userId: string }) => {
   });
 };
 
-export const useUpdateRecusalTitleMutation = (options: { userId: string }) => {
+export const useUpdateTitreDeDeportMutation = (options: { userId: string }) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (recusalTitle: string | null) =>
-      $api.members.updateRecusalTitle({
-        body: { recusalTitle },
+    mutationFn: (titreDeDeport: string | null) =>
+      $api.members.updateTitreDeDeport({
+        body: { titreDeDeport },
         path: { userId: options.userId },
       }),
 

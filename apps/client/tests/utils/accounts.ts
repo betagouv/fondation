@@ -12,12 +12,12 @@ import type { RegisteredUser } from '../fixtures/auth.fixture';
  * since only one user can hold each.
  */
 export const accounts = {
-  admin: { firstName: 'alice', isAdmin: true, lastName: 'admin', role: 'ADJOINT_SECRETAIRE_GENERAL' },
+  admin: { firstName: 'alice', isAdmin: true, lastName: 'admin', role: 'SECRETARIAT_GENERAL' },
   parquetMember: { firstName: 'pauline', lastName: 'parquet', role: 'MEMBRE_DU_PARQUET' },
   secretariatGeneral: {
     firstName: 'solange',
     lastName: 'secretariat',
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
+    role: 'SECRETARIAT_GENERAL',
   },
   siegeMember: { firstName: 'sabine', lastName: 'siege', role: 'MEMBRE_DU_SIEGE' },
 } as const satisfies Record<string, Partial<RegisterUserDto>>;

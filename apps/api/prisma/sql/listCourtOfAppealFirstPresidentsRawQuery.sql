@@ -34,11 +34,6 @@ SELECT
   j.libelle AS "courtLabel",
   j.type_jur AS "courtTypeId",
   h.id::TEXT AS id,
-  (
-    SELECT COUNT(*)::INT
-    FROM nominations_context.position_vacancy_attachment AS pva
-    WHERE pva.magistrat_id = pv.magistrat_id AND pva.position_id = pv.position_id
-  ) AS "attachmentCount",
   h.birth_date AS "birthDate",
   h.civilite AS civility,
   NULLIF(cc.comment, NULL) AS comment,

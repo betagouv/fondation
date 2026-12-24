@@ -8,7 +8,7 @@ import {
   OfficialReportEditionBlockPersistor,
 } from './official-report-blocks.model';
 
-const UNTOUCHED = { agendaHtml: null, edited: false, generatedHtml: null };
+const UNTOUCHED = { edited: false, generatedHtml: null, ordreDuJourHtml: null };
 
 describe('OfficialReportEditionBlock', () => {
   describe('#equals', () => {

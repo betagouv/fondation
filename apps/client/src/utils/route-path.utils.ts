@@ -58,14 +58,6 @@ export const ROUTE_PATHS = {
     },
     DASHBOARD: '/secretariat-general',
     GDS: {
-      AGENDA_EDIT:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/validation/edition',
-      AGENDA_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
-      AGENDA_PREVIEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/validation',
-      AGENDA_UPDATE_FILES:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/dossiers',
-      AGENDA_UPDATE_METADATA:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/metadonnees',
       ARCHIVED_SESSIONS: '/secretariat-general/gds/archives/sessions',
       FOLLOWED_UP_OBSERVATIONS: '/secretariat-general/gds/suivi-des-observations',
       FOLLOWED_UP_OBSERVATIONS_PARQUET: '/secretariat-general/gds/suivi-des-observations/parquet',
@@ -79,9 +71,18 @@ export const ROUTE_PATHS = {
       OFFICIAL_REPORT_PREVIEW:
         '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId/validation',
       OFFICIAL_REPORT_UPDATE: '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId',
-      PRESENTATIONS_AGENDAS: '/secretariat-general/gds/restitutions/ordres-du-jour',
+      ORDRE_DU_JOUR_EDIT:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition',
+      ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
+      ORDRE_DU_JOUR_PREVIEW:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation',
+      ORDRE_DU_JOUR_UPDATE_FILES:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
+      ORDRE_DU_JOUR_UPDATE_METADATA:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
       PRESENTATIONS_EDIT: '/secretariat-general/gds/restitutions/:planId/validation/edition',
       PRESENTATIONS_NEW: '/secretariat-general/gds/restitutions/nouvelle-notice',
+      PRESENTATIONS_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
       PRESENTATIONS_PAST: '/secretariat-general/gds/restitutions/restituees',
       PRESENTATIONS_PREVIEW: '/secretariat-general/gds/restitutions/:planId/validation',
       PRESENTATIONS_READY: '/secretariat-general/gds/restitutions/a-restituer',
@@ -156,8 +157,8 @@ type RoutePath = typeof ROUTE_PATHS;
 
 export type FondationPath<Node = RoutePath> = Node extends string ? Node : FondationPath<Node[keyof Node]>;
 
-export const getNewAgendaPath = (sessionId: string): string =>
-  generatePath(ROUTE_PATHS.SG.GDS.AGENDA_NEW, { sessionId });
+export const getNewOrdreDuJourPath = (sessionId: string): string =>
+  generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_NEW, { sessionId });
 
 export const getSessionPath = (props: { context: 'sg' | 'membre'; sessionId: string }) =>
   generatePath(SESSION_SPACES[props.context === 'sg' ? 'SG' : 'TRANSPARENCES'].session, {

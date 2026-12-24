@@ -10,8 +10,8 @@ export function prismaRoleEnumToRoleEnum(value: PrismaRoleEnum): RoleEnum {
       return 'MEMBRE_DU_PARQUET';
     case PrismaRoleEnum.MEMBRE_COMMUN:
       return 'MEMBRE_COMMUN';
-    case PrismaRoleEnum.ADJOINT_SECRETAIRE_GENERAL:
-      return 'ADJOINT_SECRETAIRE_GENERAL';
+    case PrismaRoleEnum.SECRETARIAT_GENERAL:
+      return 'SECRETARIAT_GENERAL';
     default:
       return assertNever(value);
   }
@@ -25,8 +25,8 @@ export function roleEnumToPrismaRoleEnum(value: RoleEnum): PrismaRoleEnum {
       return PrismaRoleEnum.MEMBRE_DU_PARQUET;
     case 'MEMBRE_COMMUN':
       return PrismaRoleEnum.MEMBRE_COMMUN;
-    case 'ADJOINT_SECRETAIRE_GENERAL':
-      return PrismaRoleEnum.ADJOINT_SECRETAIRE_GENERAL;
+    case 'SECRETARIAT_GENERAL':
+      return PrismaRoleEnum.SECRETARIAT_GENERAL;
     default:
       return assertNever(value);
   }

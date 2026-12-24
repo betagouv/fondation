@@ -11,6 +11,7 @@ import type { ListedCourtOfAppealFirstPresidentsDto } from '@api/types';
 import { CourtOfAppealFirstPresidentsTable } from './CourtOfAppealFirstPresidentsTable';
 import {
   positionVacancyHandlers,
+  storyStatusFor,
   storyCommentPreviewOf,
   storyCounts,
   storyHolderOf,
@@ -98,25 +99,28 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
       },
 );
 
-const courtsHandler = http.get('*/api/veille-des-postes/v1/cours-d-appel', ({ request }) => {
-  const params = new URL(request.url).searchParams;
-  const search = params.get('search')?.toLowerCase();
-  const page = Number(params.get('page') ?? 1);
-  const limit = Number(params.get('limit') ?? 20);
+const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
+  http.get('*/api/veille-des-postes/v1/cours-d-appel', ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    const search = params.get('search')?.toLowerCase();
+    const page = Number(params.get('page') ?? 1);
+    const limit = Number(params.get('limit') ?? 20);
 
-  const searched = COURTS_OF_APPEAL.filter(
-    (court) => !search || `${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
-  );
-  const counts = storyCounts(searched);
+    const searched = COURTS_OF_APPEAL.filter(
+      (court) => !search || `${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
+    );
+    const counts = storyCounts(searched);
 
-  return HttpResponse.json<ListedCourtOfAppealFirstPresidentsDto>({
-    ...counts,
-    currentPageIndex: page,
-    items: searched.slice((page - 1) * limit, page * limit),
-    nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
-    totalCount: searched.length,
+    return HttpResponse.json<ListedCourtOfAppealFirstPresidentsDto>({
+      ...counts,
+      currentPageIndex: page,
+      items: searched
+        .slice((page - 1) * limit, page * limit)
+        .map((court) => ({ ...court, status: storyStatusFor(court.status, reader) })),
+      nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
+      totalCount: searched.length,
+    });
   });
-});
 
 function CourtOfAppealFirstPresidentsStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
@@ -153,7 +157,7 @@ function CourtOfAppealFirstPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandler, ...positionVacancyHandlers(COURTS_OF_APPEAL));
+    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURTS_OF_APPEAL));
   },
   component: CourtOfAppealFirstPresidentsStory,
   parameters: {
@@ -175,7 +179,10 @@ export const Playground: StoryObj<typeof meta> = {};
 
 export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
-    msw.use(...positionVacancyHandlers(COURTS_OF_APPEAL, { withAuthorship: false }));
+    msw.use(
+      courtsHandlerFor({ asSecretariat: false }),
+      ...positionVacancyHandlers(COURTS_OF_APPEAL, { asSecretariat: false }),
+    );
   },
   parameters: {
     router: {

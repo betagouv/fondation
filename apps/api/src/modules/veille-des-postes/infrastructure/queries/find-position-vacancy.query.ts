@@ -11,7 +11,7 @@ import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
 import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/position-vacancy';
-import { readsAuthorship, type VeilleReader } from '../../domain/veille-reader';
+import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPositionFinder } from '../finders/held-position.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import { alertJson, holderAlertSchema, positionStatusSchema, vacancyReasonSchema } from '../holder-alerts';
@@ -33,7 +33,7 @@ export class FindPositionVacancyQuery {
     magistratId: string;
     reader: VeilleReader;
   }): Promise<FoundPositionVacancyDto> {
-    const withAuthorship = readsAuthorship(reader);
+    const withDetails = readsVacancyDetails(reader);
     const held = await this.heldPositions.byHolder({ magistratId });
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: {
@@ -84,26 +84,29 @@ export class FindPositionVacancyQuery {
           held: true,
           vacancy: vacancy && {
             reason: vacancy.reason,
-            reasonDetail: vacancy.reasonDetail,
+            reasonDetail: withDetails ? vacancy.reasonDetail : null,
             startDate: DateOnly.fromUtcDate(vacancy.startDate),
           },
         },
         today,
       ),
-      vacancy: vacancy && {
-        attachments: vacancy.attachments.map(({ file }) => ({
-          addedAt: withAuthorship ? file.createdAt.toISOString() : null,
-          addedBy: withAuthorship ? writerOf(file.createdBy) : null,
-          id: file.id,
-          name: file.name,
-          size: file.sizeInBytes,
-        })),
-        reason: vacancyReasonOf(vacancy.reason),
-        reasonDetail: vacancy.reasonDetail,
-        startDate: DateOnly.fromUtcDate(vacancy.startDate).toJson(),
-        updatedAt: withAuthorship ? vacancy.updatedAt.toISOString() : null,
-        updatedBy: withAuthorship ? writerOf(vacancy.author) : null,
-      },
+      vacancy:
+        vacancy && withDetails
+          ? {
+              attachments: vacancy.attachments.map(({ file }) => ({
+                addedAt: file.createdAt.toISOString(),
+                addedBy: writerOf(file.createdBy),
+                id: file.id,
+                name: file.name,
+                size: file.sizeInBytes,
+              })),
+              reason: vacancyReasonOf(vacancy.reason),
+              reasonDetail: vacancy.reasonDetail,
+              startDate: DateOnly.fromUtcDate(vacancy.startDate).toJson(),
+              updatedAt: vacancy.updatedAt.toISOString(),
+              updatedBy: writerOf(vacancy.author),
+            }
+          : null,
     };
   }
 }
@@ -115,13 +118,12 @@ export class FoundPositionVacancyDto extends createZodDto(
     reasons: z.array(vacancyReasonSchema.extend({ detailRequired: z.boolean() })),
     startDateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     status: positionStatusSchema,
-    /** null while the status is the one computed from LOLFI */
+    /** null while the status comes from LOLFI or for a member since the status already gives the reason and the date */
     vacancy: z
       .object({
         attachments: z.array(
           z.object({
-            /** null for a member like the other authors and dates of the changes */
-            addedAt: z.iso.datetime().nullable(),
+            addedAt: z.iso.datetime(),
             addedBy: writerSchema,
             id: z.string(),
             name: z.string(),
@@ -131,7 +133,7 @@ export class FoundPositionVacancyDto extends createZodDto(
         reason: vacancyReasonSchema,
         reasonDetail: z.string().nullable(),
         startDate: dateOnlyJsonSchema,
-        updatedAt: z.iso.datetime().nullable(),
+        updatedAt: z.iso.datetime(),
         updatedBy: writerSchema,
       })
       .nullable(),

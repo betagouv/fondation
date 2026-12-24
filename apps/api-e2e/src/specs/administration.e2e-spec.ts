@@ -67,7 +67,7 @@ test.describe('Administration', () => {
         firstName: 'Joséphine',
         gender: 'FEMALE',
         lastName: 'Pibault',
-        role: 'OFFICER',
+        role: 'AGENT_DU_POLE_NOMINATION',
       },
       throwOnError: true,
     });
@@ -75,15 +75,15 @@ test.describe('Administration', () => {
     const anonymous = makeStepsFixtures({ baseUrl });
     const { response } = await anonymous.auth.login({ body: credentials });
     expect(response?.status).toBe(204);
-    const { data: officers } = await admin.administration.listUsers({
-      query: { roles: ['OFFICER'], search: credentials.email },
+    const { data: agents } = await admin.administration.listUsers({
+      query: { roles: ['AGENT_DU_POLE_NOMINATION'], search: credentials.email },
       throwOnError: true,
     });
-    expect(officers.items).toEqual([
+    expect(agents.items).toEqual([
       expect.objectContaining({
         id: created.id,
         isAdmin: false,
-        role: { group: 'SECRETARIAT', id: 'OFFICER', label: 'Agente du pôle nomination' },
+        role: { group: 'SECRETARIAT', id: 'AGENT_DU_POLE_NOMINATION', label: 'Agente du pôle nomination' },
         status: 'ACTIVE',
       }),
     ]);
@@ -108,7 +108,7 @@ test.describe('Administration', () => {
         isTechnical: true,
         lastName: 'Support',
         password: strongPassword(),
-        role: 'OFFICER',
+        role: 'AGENT_DU_POLE_NOMINATION',
       },
       throwOnError: true,
     });
@@ -169,7 +169,7 @@ test.describe('Administration', () => {
     await admin.administration.promoteToAdmin({ path, throwOnError: true });
 
     const promoted = await agent.auth.introspectSession();
-    expect(promoted.data).toMatchObject({ isAdmin: true, role: 'ADJOINT_SECRETAIRE_GENERAL' });
+    expect(promoted.data).toMatchObject({ isAdmin: true, role: 'SECRETARIAT_GENERAL' });
     const listed = await admin.administration.listUsers({ query: { search: me.lastName } });
     expect(listed.data!.items).toContainEqual(expect.objectContaining({ id: path.userId, isAdmin: true }));
     const detailed = await admin.administration.detailsUser({ path });
@@ -178,7 +178,7 @@ test.describe('Administration', () => {
     await admin.administration.demoteFromAdmin({ path, throwOnError: true });
 
     const demoted = await agent.auth.introspectSession();
-    expect(demoted.data).toMatchObject({ isAdmin: false, role: 'ADJOINT_SECRETAIRE_GENERAL' });
+    expect(demoted.data).toMatchObject({ isAdmin: false, role: 'SECRETARIAT_GENERAL' });
     const changes = await sql`
       select change, changed_by as "changedBy" from identity_and_access_context.admin_right_changes
       where user_id = ${path.userId} order by changed_at`;
@@ -264,21 +264,21 @@ test.describe('Administration', () => {
     expect(updated.response?.status).toBe(204);
   });
 
-  test('should name who holds a title, with the role they keep once it is given to someone else', async ({
+  test('should name who holds an exclusive fonction au CSM, with the role they keep once it is given to someone else', async ({
     admin,
     expect,
     registerUser,
   }) => {
     const holder = await registerUser('MEMBRE_DU_PARQUET');
     await admin.administration.updateRole({
-      body: { role: 'DEPUTY_PRESIDENT_PARQUET' },
+      body: { role: 'PRESIDENT_SUPPLEANT_PARQUET' },
       path: { userId: holder.id },
       throwOnError: true,
     });
 
-    const { data } = await admin.administration.listTitleHolders({ throwOnError: true });
+    const { data } = await admin.administration.listFonctionAuCsmHolders({ throwOnError: true });
 
-    expect(data.items.find(({ role }) => role.id === 'DEPUTY_PRESIDENT_PARQUET')?.holder).toMatchObject({
+    expect(data.items.find(({ role }) => role.id === 'PRESIDENT_SUPPLEANT_PARQUET')?.holder).toMatchObject({
       id: holder.id,
       nextRole: { id: 'MEMBRE_PARQUET', label: 'Membre du parquet' },
     });

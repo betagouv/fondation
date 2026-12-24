@@ -11,34 +11,40 @@ import { useNavigate } from 'react-router';
 import z from 'zod';
 
 import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
-import { ChairmanSelector } from '@/features/documents/components/ChairmanSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
 import { dateOnlyToIso } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { memberFullName } from '@/utils/user.utils';
-import { useDetailsAgendaMetadataQuery, useListSecretariesGeneralQuery } from '@queries/agenda.queries';
+import {
+  useDetailsOrdreDuJourMetadataQuery,
+  useListSecretairesDeSeanceQuery,
+} from '@queries/ordre-du-jour.queries';
 
 const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
-  time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
-  chairmanId: z.uuid('Veuillez sélectionner un président'),
-  secretaryId: z.uuid('Veuillez sélectionner un secrétaire'),
+  hasRenunciation: z.boolean(),
   justiceContactId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
   memberIds: z.array(z.string()),
-  hasRenunciation: z.boolean(),
+  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+  secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+  time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
 });
 
 export function PresentationMetadataStep(props: { className?: string }) {
   const { isDisabled, recordedMemberIds, setMetadata, state } = usePresentationPlan();
   const navigate = useNavigate();
 
-  const { data: secretariesData, isFetching: isFetchingSecretaries } = useListSecretariesGeneralQuery();
-  const { data: agenda } = useDetailsAgendaMetadataQuery({ agendaId: Object.keys(state.agendas)[0] });
+  const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
+    useListSecretairesDeSeanceQuery();
+  const { data: ordreDuJour } = useDetailsOrdreDuJourMetadataQuery({
+    ordreDuJourId: Object.keys(state.ordresDuJour)[0],
+  });
 
-  const secretaries = secretariesData?.items ?? [];
+  const secretairesDeSeance = secretairesDeSeanceData?.items ?? [];
 
   const defaultDate = dateOnlyToIso(state.date) ?? format(new Date(), 'yyyy-MM-dd');
   const defaultTime = state.time
@@ -56,62 +62,67 @@ export function PresentationMetadataStep(props: { className?: string }) {
     resolver: zodResolver(MetadataSchema),
     defaultValues: {
       date: defaultDate,
-      time: defaultTime,
-      chairmanId: state.chairmanId ?? '',
-      secretaryId: state.secretaryId ?? '',
+      hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId ?? '',
       memberIds: state.absentMemberIds,
-      hasRenunciation: state.hasRenunciation,
+      presidentDeSeanceId: state.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
+      time: defaultTime,
     },
   });
 
   useEffect(() => {
-    const selectedSecretary = getValues('secretaryId');
-    if (selectedSecretary || !secretariesData?.items.length) return;
+    if (getValues('secretaireDeSeanceId')) return;
 
-    setValues((form) => ({ ...form, secretaryId: secretariesData.items[0].id }), {
+    const secretaireDeSeance = secretairesDeSeanceData?.items.find(
+      (m) => m.fonctionAuCsm === 'SECRETAIRE_GENERAL',
+    );
+    if (!secretaireDeSeance) return;
+
+    setValues((form) => ({ ...form, secretaireDeSeanceId: secretaireDeSeance.id }), {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
     });
-  }, [secretariesData, getValues, setValues]);
+  }, [secretairesDeSeanceData, getValues, setValues]);
 
   useEffect(() => {
-    if (!Object.keys(state.agendas).length) {
+    if (!Object.keys(state.ordresDuJour).length) {
       navigate(ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY);
     }
-  }, [state.agendas, navigate]);
+  }, [state.ordresDuJour, navigate]);
 
   useEffect(() => {
-    const shouldDefineDate = !dirtyFields.date && agenda?.sessionMeetingDate;
-    const shouldDefineChairman = !dirtyFields.chairmanId && agenda?.chairmanId;
+    const shouldDefineDate = !dirtyFields.date && ordreDuJour?.sessionMeetingDate;
+    const shouldDefinePresidentDeSeance =
+      !dirtyFields.presidentDeSeanceId && ordreDuJour?.presidentDeSeanceId;
 
-    if (!shouldDefineChairman && !shouldDefineDate) {
+    if (!shouldDefinePresidentDeSeance && !shouldDefineDate) {
       return;
     }
 
     setValues(
       (form) => ({
         ...form,
-        chairmanId: agenda?.chairmanId ?? form.chairmanId,
-        date: agenda?.sessionMeetingDate ? dateOnlyToIso(agenda.sessionMeetingDate) : form.date,
+        date: ordreDuJour?.sessionMeetingDate ? dateOnlyToIso(ordreDuJour.sessionMeetingDate) : form.date,
+        presidentDeSeanceId: ordreDuJour?.presidentDeSeanceId ?? form.presidentDeSeanceId,
       }),
       { shouldDirty: true, shouldTouch: true, shouldValidate: true },
     );
-  }, [dirtyFields, agenda, setValues]);
+  }, [dirtyFields, ordreDuJour, setValues]);
 
   const onSubmit = handleSubmit((values) => {
     const [year, month, day] = values.date.split('-').map(Number) as [number, number, number];
     const [hours, minutes] = values.time.split(':').map(Number) as [number, number];
 
     setMetadata({
-      chairmanId: values.chairmanId,
-      secretaryId: values.secretaryId,
-      justiceContactId: values.justiceContactId,
-      date: { year, month, day },
-      time: { hours, minutes },
       absentMemberIds: values.memberIds,
+      date: { year, month, day },
       hasRenunciation: values.hasRenunciation,
+      justiceContactId: values.justiceContactId,
+      presidentDeSeanceId: values.presidentDeSeanceId,
+      secretaireDeSeanceId: values.secretaireDeSeanceId,
+      time: { hours, minutes },
     });
   });
 
@@ -144,32 +155,32 @@ export function PresentationMetadataStep(props: { className?: string }) {
         )}
       />
 
-      <ChairmanSelector
-        formation={state.formation ?? undefined}
+      <PresidentDeSeanceSelector
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
+        formation={state.formation ?? undefined}
         includeIds={recordedMemberIds}
-        name="chairmanId"
+        name="presidentDeSeanceId"
       />
 
       <Controller
-        name="secretaryId"
         control={control}
+        name="secretaireDeSeanceId"
         render={({ field }) => (
           <Select
-            disabled={isDisabled || isFetchingSecretaries}
-            label={<RequiredLabel>Secrétaire Général</RequiredLabel>}
+            disabled={isDisabled || isFetchingSecretairesDeSeance}
+            label={<RequiredLabel>Secrétaire de séance</RequiredLabel>}
             nativeSelectProps={{
               value: field.value,
               onChange: (e) => field.onChange(e.target.value),
             }}
-            state={errors.secretaryId ? 'error' : 'default'}
-            stateRelatedMessage={errors.secretaryId?.message}
+            state={errors.secretaireDeSeanceId ? 'error' : 'default'}
+            stateRelatedMessage={errors.secretaireDeSeanceId?.message}
           >
             <option value="" disabled>
               Sélectionner le secrétaire général
             </option>
-            {secretaries.map((s) => (
+            {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
                 {memberFullName(s)}
               </option>

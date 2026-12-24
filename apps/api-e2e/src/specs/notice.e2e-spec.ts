@@ -4,26 +4,26 @@ import { MEETING_DATE } from '../fixtures/docs.fixture.ts';
 const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
 
 test.describe('Notice', () => {
-  test('should delete a validated agenda and its notice, with the pdfs they hold', async ({
+  test('should delete a validated ordre du jour and its notice, with the pdfs they hold', async ({
     agent,
     docs,
     expect,
     member,
   }) => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
-    const agenda = await docs.agenda(session, { status: 'VALIDATED' });
-    const plan = await docs.notice([agenda], { status: 'VALIDATED' });
+    const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
+    const plan = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
     const deletedPlan = await agent.docs.deleteJusticePresentationPlan({ path: { planId: plan.id } });
     expect(deletedPlan.response?.status).toBe(204);
 
-    const deletedAgenda = await agent.docs.deleteAgenda({ path: { agendaId: agenda.id } });
-    expect(deletedAgenda.response?.status).toBe(204);
+    const deletedOrdreDuJour = await agent.docs.deleteOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
+    expect(deletedOrdreDuJour.response?.status).toBe(204);
   });
 
   test('should drop the notice pdf that no longer says what the notice says', async ({ agent, docs, expect }) => {
-    const agenda = await docs.agenda(await docs.session());
-    const { id: planId } = await docs.notice([agenda], { status: 'VALIDATED' });
+    const ordreDuJour = await docs.ordreDuJour(await docs.session());
+    const { id: planId } = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
     const before = await agent.docs.detailsJusticePresentationPlanPdfDocument({ path: { planId } });
     expect(before.response?.status).toBe(200);
@@ -45,34 +45,34 @@ test.describe('Notice', () => {
     expect(after.data!.url).not.toBe(before.data!.url);
   });
 
-  test('should tell a notice that its agenda no longer says what it copied', async ({
+  test('should tell a notice that its ordre du jour no longer says what it copied', async ({
     agent,
     docs,
     expect,
     member,
   }) => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
-    const agenda = await docs.agenda(session, { status: 'VALIDATED' });
-    const agendaId = agenda.id;
+    const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
+    const ordreDuJourId = ordreDuJour.id;
 
-    const { id: planId } = await docs.notice([agenda]);
+    const { id: planId } = await docs.notice([ordreDuJour]);
     await agent.docs.generatePresentationPlanHtml({ path: { planId } });
 
     const atWriting = await agent.docs.detailsPresentationPlanMetadata({ path: { planId } });
     expect(atWriting.data!.outdated).toBe(false);
 
     const [keptFile] = session.files;
-    const dropped = await agent.docs.updateAgendaFiles({
+    const dropped = await agent.docs.updateOrdreDuJourFiles({
       body: { nominationFileIds: [keptFile!.id] },
-      path: { agendaId },
+      path: { ordreDuJourId },
     });
     expect(dropped.response?.status).toBe(204);
 
-    // the draft is not yet the agenda the notice answers to, so nothing has changed for it
+    // the draft is not yet the ordre du jour the notice answers to, so nothing has changed for it
     const atDraft = await agent.docs.detailsPresentationPlanMetadata({ path: { planId } });
     expect(atDraft.data!.outdated).toBe(false);
 
-    await agent.docs.validateAgenda({ path: { agendaId } });
+    await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
 
     const atValidation = await agent.docs.detailsPresentationPlanMetadata({ path: { planId } });
     expect(atValidation.data!.outdated).toBe(true);
@@ -80,12 +80,12 @@ test.describe('Notice', () => {
     const rewritten = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        agendas: [{ comment: null, id: agendaId }],
-        chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
-        secretaryId: docs.secretary.id,
+        ordresDuJour: [{ comment: null, id: ordreDuJourId }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
       path: { planId },
@@ -97,8 +97,8 @@ test.describe('Notice', () => {
   });
 
   test('should refuse to restitute a notice nobody validated', async ({ agent, docs, expect }) => {
-    const agenda = await docs.agenda(await docs.session());
-    const { id: planId } = await docs.notice([agenda]);
+    const ordreDuJour = await docs.ordreDuJour(await docs.session());
+    const { id: planId } = await docs.notice([ordreDuJour]);
 
     const created = await agent.docs.listNonPresentedPlans();
     expect(created.data!.items.find(({ id }) => id === planId)).toMatchObject({ canPresent: false, status: 'DRAFT' });
@@ -180,12 +180,12 @@ test.describe('Notice', () => {
     const updated = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        agendas: [{ comment: null, id: agenda.id }],
-        chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
-        secretaryId: docs.secretary.id,
+        ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
       path: { planId },
@@ -197,20 +197,20 @@ test.describe('Notice', () => {
   });
 
   test('should keep a validated notice as it is when it is saved unchanged', async ({ agent, docs, expect }) => {
-    const agenda = await docs.agenda(await docs.session());
+    const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
-    const { id: planId } = await docs.notice([agenda], { ...metadata, status: 'VALIDATED' });
+    const { id: planId } = await docs.notice([ordreDuJour], { ...metadata, status: 'VALIDATED' });
 
     const saved = await agent.docs.updateJusticePresentationPlan({
-      body: { ...metadata, agendas: [{ comment: null, id: agenda.id }] },
+      body: { ...metadata, ordresDuJour: [{ comment: null, id: ordreDuJour.id }] },
       path: { planId },
     });
     expect(saved.response?.status).toBe(204);
@@ -222,22 +222,27 @@ test.describe('Notice', () => {
     });
   });
 
-  test('should save a notice whose chairman was deactivated since', async ({ admin, agent, docs, expect }) => {
-    const agenda = await docs.agenda(await docs.session());
+  test('should save a notice whose président de séance was deactivated since', async ({
+    admin,
+    agent,
+    docs,
+    expect,
+  }) => {
+    const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
-    const { id: planId } = await docs.notice([agenda], metadata);
-    await admin.administration.deactivate({ path: { userId: docs.chairman.id }, throwOnError: true });
+    const { id: planId } = await docs.notice([ordreDuJour], metadata);
+    await admin.administration.deactivate({ path: { userId: docs.presidentDeSeance.id }, throwOnError: true });
 
     const saved = await agent.docs.updateJusticePresentationPlan({
-      body: { ...metadata, agendas: [{ comment: 'hors délai', id: agenda.id }] },
+      body: { ...metadata, ordresDuJour: [{ comment: 'hors délai', id: ordreDuJour.id }] },
       path: { planId },
     });
     expect(saved.response?.status).toBe(204);
@@ -251,17 +256,17 @@ test.describe('Notice', () => {
     registerUser,
   }) => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
-    const agenda = await docs.agenda(await docs.session());
+    const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      chairmanId: docs.chairman.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
-      secretaryId: docs.secretary.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
+      secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
-    const { id: planId } = await docs.notice([agenda], {
+    const { id: planId } = await docs.notice([ordreDuJour], {
       ...metadata,
       absentMembers: [leaving.id],
       status: 'VALIDATED',
@@ -269,7 +274,7 @@ test.describe('Notice', () => {
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
 
     const saved = await agent.docs.updateJusticePresentationPlan({
-      body: { ...metadata, absentMembers: [leaving.id], agendas: [{ comment: null, id: agenda.id }] },
+      body: { ...metadata, absentMembers: [leaving.id], ordresDuJour: [{ comment: null, id: ordreDuJour.id }] },
       path: { planId },
     });
     expect(saved.response?.status).toBe(204);
@@ -289,20 +294,20 @@ test.describe('Notice', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const sessionId = session.id;
-    const agenda = await docs.agenda(session, { status: 'VALIDATED' });
-    await docs.officialReport(agenda, { status: 'VALIDATED' });
-    const { id: planId } = await docs.notice([agenda], { status: 'PRESENTED' });
+    const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
+    await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
+    const { id: planId } = await docs.notice([ordreDuJour], { status: 'PRESENTED' });
 
-    const agendaBlocker = async () => {
+    const ordreDuJourBlocker = async () => {
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
-      return readiness.data!.agendaBlocker;
+      return readiness.data!.ordreDuJourBlocker;
     };
-    expect(await agendaBlocker()).toBe('ALL_FILES_REPORTED');
+    expect(await ordreDuJourBlocker()).toBe('ALL_FILES_REPORTED');
 
     const unpresented = await agent.docs.unPresentPlan({ path: { planId } });
     expect(unpresented.response?.status).toBe(204);
 
-    expect(await agendaBlocker()).not.toBe('ALL_FILES_REPORTED');
+    expect(await ordreDuJourBlocker()).not.toBe('ALL_FILES_REPORTED');
     const listed = await agent.docs.listNonPresentedPlans();
     expect(listed.data!.items.find(({ id }) => id === planId)?.status).toBe('VALIDATED');
     const metadata = await agent.docs.detailsPresentationPlanMetadata({ path: { planId } });
@@ -319,82 +324,83 @@ test.describe('Notice', () => {
     ]);
   });
 
-  test('should let the notice validated first take the agendas it shares with the drafts', async ({
+  test('should let the notice validated first take the ordres du jour it shares with the drafts', async ({
     agent,
     docs,
     expect,
   }) => {
     const session = await docs.session();
     const [firstFile, secondFile] = session.files;
-    const firstAgenda = await docs.agenda(session, { files: [firstFile!] });
-    const secondAgenda = await docs.agenda(session, { files: [secondFile!] });
+    const firstOrdreDuJour = await docs.ordreDuJour(session, { files: [firstFile!] });
+    const secondOrdreDuJour = await docs.ordreDuJour(session, { files: [secondFile!] });
 
     const validate = async (planId: string) => {
       await agent.docs.generatePresentationPlanHtml({ path: { planId } });
       await agent.docs.validatePresentationPlan({ path: { planId } });
     };
 
-    const { id: sharingPlanId } = await docs.notice([firstAgenda, secondAgenda]);
-    const { id: firstPlanId } = await docs.notice([firstAgenda]);
-    const { id: secondPlanId } = await docs.notice([secondAgenda]);
+    const { id: sharingPlanId } = await docs.notice([firstOrdreDuJour, secondOrdreDuJour]);
+    const { id: firstPlanId } = await docs.notice([firstOrdreDuJour]);
+    const { id: secondPlanId } = await docs.notice([secondOrdreDuJour]);
 
     await validate(firstPlanId);
 
-    const awaiting = await agent.docs.listPresentationPlanAgendas();
+    const awaiting = await agent.docs.listPresentationPlanOrdresDuJour();
     const awaitingIds = awaiting.data!.items.map(({ id }) => id);
-    expect(awaitingIds).not.toContain(firstAgenda.id);
-    expect(awaitingIds).toContain(secondAgenda.id);
+    expect(awaitingIds).not.toContain(firstOrdreDuJour.id);
+    expect(awaitingIds).toContain(secondOrdreDuJour.id);
 
     const sharing = await agent.docs.detailsPresentationPlanMetadata({ path: { planId: sharingPlanId } });
-    expect(sharing.data!.agendas.map(({ id }) => id)).toEqual([secondAgenda.id]);
-    expect(sharing.data!.removedAgendas).toEqual([
+    expect(sharing.data!.ordresDuJour.map(({ id }) => id)).toEqual([secondOrdreDuJour.id]);
+    expect(sharing.data!.removedOrdresDuJour).toEqual([
       expect.objectContaining({ takenBy: expect.objectContaining({ id: firstPlanId }) }),
     ]);
 
     const listed = await agent.docs.listNonPresentedPlans();
-    const hasRemovedAgendas = (planId: string) => listed.data!.items.find(({ id }) => id === planId)?.hasRemovedAgendas;
-    expect(hasRemovedAgendas(sharingPlanId)).toBe(true);
-    expect(hasRemovedAgendas(firstPlanId)).toBe(false);
+    const hasRemovedOrdresDuJour = (planId: string) =>
+      listed.data!.items.find(({ id }) => id === planId)?.hasRemovedOrdresDuJour;
+    expect(hasRemovedOrdresDuJour(sharingPlanId)).toBe(true);
+    expect(hasRemovedOrdresDuJour(firstPlanId)).toBe(false);
 
     const taken = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        agendas: [{ comment: null, id: firstAgenda.id }],
-        chairmanId: docs.chairman.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
-        secretaryId: docs.secretary.id,
+        ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
+        secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
     });
     expect(taken.response?.status).toBe(404);
 
-    // left without any agenda, the draft has nothing more to say
+    // left without any ordre du jour, the draft has nothing more to say
     await validate(secondPlanId);
 
     const emptied = await agent.docs.detailsPresentationPlanMetadata({ path: { planId: sharingPlanId } });
     expect(emptied.response?.status).toBe(404);
   });
 
-  test('should delete every notice of a deleted agenda, whatever other agenda they hold', async ({
+  test('should delete every notice of a deleted ordre du jour, whatever other ordre du jour they hold', async ({
     agent,
     docs,
     expect,
   }) => {
     const session = await docs.session();
-    const [deletedAgenda, keptAgenda] = await Promise.all(
-      session.files.map((file) => docs.agenda(session, { files: [file] })),
+    const [deletedOrdreDuJour, keptOrdreDuJour] = await Promise.all(
+      session.files.map((file) => docs.ordreDuJour(session, { files: [file] })),
     );
-    const { id: planId } = await docs.notice([deletedAgenda!, keptAgenda!]);
+    const { id: planId } = await docs.notice([deletedOrdreDuJour!, keptOrdreDuJour!]);
 
-    const deleted = await agent.docs.deleteAgenda({ path: { agendaId: deletedAgenda!.id } });
+    const deleted = await agent.docs.deleteOrdreDuJour({ path: { ordreDuJourId: deletedOrdreDuJour!.id } });
     expect(deleted.response?.status).toBe(204);
 
     const gone = await agent.docs.detailsPresentationPlanMetadata({ path: { planId } });
     expect(gone.response?.status).toBe(404);
 
-    const awaiting = await agent.docs.listPresentationPlanAgendas();
-    expect(awaiting.data!.items.map(({ id }) => id)).toContain(keptAgenda!.id);
+    const awaiting = await agent.docs.listPresentationPlanOrdresDuJour();
+    expect(awaiting.data!.items.map(({ id }) => id)).toContain(keptOrdreDuJour!.id);
   });
 });

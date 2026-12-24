@@ -12,7 +12,7 @@ import { PageStory } from '@/shared/storybook/PageStory';
 import { seedStorySession, STORY_SESSION_ID } from '@/shared/storybook/story-session';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { DetailedOfficialReportDocumentDto, DetailedOfficialReportMetadataDto } from '@api/types';
-import { officialReportKeys } from '@queries/agenda.queries';
+import { officialReportKeys } from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportEditPage } from './OfficialReportEditPage';
 import { OfficialReportPreviewPage } from './OfficialReportPreviewPage';
@@ -35,9 +35,6 @@ function OfficialReportPreviewPageStory(props: {
   const metadata: DetailedOfficialReportMetadataDto = {
     ...lifecycle,
     absentMembers: [],
-    recordedMembers: [],
-    agendaId: 'agenda-1',
-    chairmanId: null,
     // the API only tells what the validated version did not follow
     changedSinceValidation:
       props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'REPORTERS'] : [],
@@ -45,9 +42,12 @@ function OfficialReportPreviewPageStory(props: {
     id: OFFICIAL_REPORT_ID,
     isManuallyEdited: blocks.some((block) => block.edited),
     justiceDepartmentContactId: null,
+    ordreDuJourId: 'ordreDuJour-1',
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.kind === 'file' && block.outdated).length,
-    secretaryId: null,
+    presidentDeSeanceId: null,
+    recordedMembers: [],
+    secretaireDeSeanceId: null,
     session: { id: STORY_SESSION_ID },
     sessionMeetingDate: { day: 3, month: 3, year: 2026 },
     sessionMeetingEndingTime: { hours: 12, minutes: 0, seconds: 0 },

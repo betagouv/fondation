@@ -26,7 +26,7 @@ type Call = FoundCallForApplicationsDto['call'];
 const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
-    id: 'DEPUTY_PRESIDENT_SIEGE',
+    id: 'PRESIDENT_SUPPLEANT_SIEGE',
     label: 'Président suppléant de la formation du siège : Paul MARTIN',
   },
 ];
@@ -659,7 +659,14 @@ const CALL: FoundApplicationDto['call'] = {
 
 const FOUND_APPLICATIONS = {
   COMPLETE: {
-    magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistrat: {
+      currentPosition: {
+        function: { id: 'PP', label: 'Premier président' },
+        jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+      },
+      grade: 'HH',
+      name: 'GAUTHIER Isabelle (ép. ROBERT)',
+    },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: { day: 2, month: 12, year: 2026 },
@@ -687,7 +694,7 @@ const FOUND_APPLICATIONS = {
     targetPosition: null,
   },
   NOTHING_DECLARED: {
-    magistrat: { name: 'MARTIN Paul' },
+    magistrat: { currentPosition: null, grade: null, name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
     status: { id: 'INACTIVE', label: 'Candidature retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
@@ -704,7 +711,14 @@ const FOUND_APPLICATIONS = {
     targetPosition: null,
   },
   CLOSED: {
-    magistrat: { name: 'LEFEBVRE Antoine' },
+    magistrat: {
+      currentPosition: {
+        function: { id: 'P', label: 'Président' },
+        jurisdiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
+      },
+      grade: 'G1',
+      name: 'LEFEBVRE Antoine',
+    },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
     status: { id: 'CLOSED', label: 'Candidature close' },
     submittedOn: { day: 1, month: 12, year: 2026 },

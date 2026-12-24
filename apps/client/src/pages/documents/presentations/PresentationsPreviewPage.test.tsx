@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   metadata: { data: undefined as unknown, isFetching: false },
 }));
 
-vi.mock('@queries/agenda.queries', () => ({
+vi.mock('@queries/ordre-du-jour.queries', () => ({
   useJusticePresentationPlanHtmlQuery: () => mocks.html,
   useJusticePresentationPlanMetadataQuery: () => mocks.metadata,
   useValidatePresentationPlanMutation: () => ({ isError: false, isPending: false }),
@@ -66,7 +66,7 @@ describe('PresentationPreviewPage', () => {
 
   it('should leave a notice deleted since it was last loaded to the layout', () => {
     mocks.html = { data: undefined, error: failureWith(404), isPending: false };
-    mocks.metadata = { data: { canEdit: true, removedAgendas: [] }, isFetching: true };
+    mocks.metadata = { data: { canEdit: true, removedOrdresDuJour: [] }, isFetching: true };
     renderPage();
 
     expect(screen.queryByRole('heading', { name: 'Erreur inattendue' })).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('PresentationPreviewPage', () => {
 
   it('should show the error page when the notice exists but its text fails to load', () => {
     mocks.html = { data: undefined, error: failureWith(500), isPending: false };
-    mocks.metadata = { data: { canEdit: true, removedAgendas: [] }, isFetching: false };
+    mocks.metadata = { data: { canEdit: true, removedOrdresDuJour: [] }, isFetching: false };
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Erreur inattendue' })).toBeInTheDocument();

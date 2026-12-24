@@ -16,7 +16,7 @@ test.describe('appels à candidatures', () => {
     // Quand je crée un appel de la Cour de cassation sur un conseiller profilé
     await app.page.goto('/secretariat-general/csm/appels-a-candidature/en-cours');
     await app.page.getByRole('button', { name: 'Créer un appel à candidatures' }).click();
-    const modal = app.page.getByRole('dialog');
+    const modal = app.page.getByRole('dialog', { name: 'Créer un appel à candidatures' });
     await modal.getByRole('combobox', { name: /Type d'appel/ }).selectOption({ label: 'Cour de cassation' });
     await modal
       .getByRole('combobox', { exact: true, name: 'Intitulé du poste' })

@@ -1,5 +1,5 @@
+import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRole } from './admin-user-role';
-import { AdminUserTitle } from './admin-user-title';
 import {
   CantDeactivateOwnAccount,
   CantGiveAdminAMemberRole,
@@ -11,14 +11,14 @@ import {
   User,
   UserDeactivated,
   UserDemotedFromAdmin,
-  UserDisplayTitleUpdated,
+  UserTitreUpdated,
   UserEmailUpdated,
   UserPromotedToAdmin,
   UserReactivated,
   UserRegistered,
   UserRoleUpdated,
   UserTechnicalAccountUpdated,
-  UsersUntitled,
+  FonctionAuCsmTakenBack,
 } from './user';
 
 describe('User', () => {
@@ -27,9 +27,8 @@ describe('User', () => {
     isAdmin: false,
     isTechnical: false,
     role: AdminUserRole.from({
-      duty: null,
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
-      title: null,
+      fonctionAuCsm: null,
+      role: 'SECRETARIAT_GENERAL',
     }),
     status: 'ACTIVE' as const,
   };
@@ -48,8 +47,8 @@ describe('User', () => {
     } as const;
     const teamMember = User.from({ ...baseProps, id: 'team-member-1', isAdmin: true, isTechnical: true });
 
-    it('should give a new officer their whole role, duty included', () => {
-      const role = AdminUserRole.ofNewAccount('OFFICER');
+    it('should give a new agent du pôle nomination their whole role with its fonction', () => {
+      const role = AdminUserRole.ofNewAccount('AGENT_DU_POLE_NOMINATION');
 
       const user = User.register({ ...registration, role });
 
@@ -68,13 +67,13 @@ describe('User', () => {
       ]);
     });
 
-    it('should take the title of a new president back from its holder', () => {
+    it('should take the fonction au CSM of a new president back from its holder', () => {
       const role = AdminUserRole.ofNewAccount('PRESIDENT_SIEGE');
 
       const user = User.register({ ...registration, role });
 
       expect(user.messages).toEqual([
-        new UsersUntitled(user.id, 'PRESIDENT_SIEGE', AdminUserTitle.from('MEMBRE_SIEGE')),
+        new FonctionAuCsmTakenBack(user.id, 'PRESIDENT_SIEGE', AdminUserFonctionAuCsm.from('MEMBRE_SIEGE')),
         expect.any(UserRegistered),
         new UserRoleUpdated(user.id, role),
       ]);
@@ -84,7 +83,7 @@ describe('User', () => {
       const user = User.register({
         ...registration,
         isAdmin: true,
-        role: AdminUserRole.ofNewAccount('OFFICER'),
+        role: AdminUserRole.ofNewAccount('AGENT_DU_POLE_NOMINATION'),
       });
 
       expect(user.messages).toContainEqual(
@@ -113,7 +112,7 @@ describe('User', () => {
         ...registration,
         isTechnical: true,
         registrar: teamMember,
-        role: AdminUserRole.ofNewAccount('OFFICER'),
+        role: AdminUserRole.ofNewAccount('AGENT_DU_POLE_NOMINATION'),
       });
 
       expect(user.messages).toContainEqual(
@@ -126,7 +125,7 @@ describe('User', () => {
         ...registration,
         isTechnical: true,
         registrar: null,
-        role: AdminUserRole.ofNewAccount('OFFICER'),
+        role: AdminUserRole.ofNewAccount('AGENT_DU_POLE_NOMINATION'),
       });
 
       expect(user.messages).toContainEqual(
@@ -136,27 +135,31 @@ describe('User', () => {
 
     it('should refuse a technical account to an admin outside the Fondation team', () => {
       expect(() =>
-        User.register({ ...registration, isTechnical: true, role: AdminUserRole.ofNewAccount('OFFICER') }),
+        User.register({
+          ...registration,
+          isTechnical: true,
+          role: AdminUserRole.ofNewAccount('AGENT_DU_POLE_NOMINATION'),
+        }),
       ).toThrow(CantManageTechnicalAccounts);
     });
 
-    it('should refuse a title to a new technical account', () => {
+    it('should refuse an exclusive fonction au CSM to a new technical account', () => {
       expect(() =>
         User.register({
           ...registration,
           isTechnical: true,
           registrar: teamMember,
-          role: AdminUserRole.ofNewAccount('FIRST_SECRETARY'),
+          role: AdminUserRole.ofNewAccount('SECRETAIRE_GENERAL'),
         }),
       ).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
-    it('should keep a technical account in the untitled roles of the general secretariat', () => {
+    it('should keep a technical account in the roles of the general secretariat without an exclusive fonction au CSM', () => {
       const user = User.from({ ...baseProps, isTechnical: true });
 
-      expect(user.assignableRoles()).toEqual(['SECRETARY', 'OFFICER']);
+      expect(user.assignableRoles()).toEqual(['SECRETAIRE_GENERAL_ADJOINT', 'AGENT_DU_POLE_NOMINATION']);
       expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveTechnicalAccountThisRole);
-      expect(() => user.updateRole('FIRST_SECRETARY')).toThrow(CantGiveTechnicalAccountThisRole);
+      expect(() => user.updateRole('SECRETAIRE_GENERAL')).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
     it('should refuse an email another account already has', () => {
@@ -198,13 +201,12 @@ describe('User', () => {
       );
     });
 
-    it('should refuse to mark the holder of a title as a technical account', () => {
+    it('should refuse to mark the holder of an exclusive fonction au CSM as a technical account', () => {
       const user = User.from({
         ...baseProps,
         role: AdminUserRole.from({
-          duty: 'SECRETARY',
-          role: 'ADJOINT_SECRETAIRE_GENERAL',
-          title: 'FIRST_SECRETARY',
+          fonctionAuCsm: 'SECRETAIRE_GENERAL',
+          role: 'SECRETARIAT_GENERAL',
         }),
       });
 
@@ -216,7 +218,7 @@ describe('User', () => {
     it('should refuse to mark a member as a technical account', () => {
       const user = User.from({
         ...baseProps,
-        role: AdminUserRole.from({ duty: null, role: 'MEMBRE_COMMUN', title: null }),
+        role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
       });
 
       expect(() => user.updateTechnicalAccount({ actor: teamMember, isTechnical: true, now })).toThrow(
@@ -250,60 +252,60 @@ describe('User', () => {
     );
   });
 
-  it('should update the display title', () => {
+  it('should update the titre', () => {
     const user = User.from(baseProps);
-    user.updateDisplayTitle('Conseiller référendaire');
-    expect(user.messages).toContainEqual(new UserDisplayTitleUpdated(user.id, 'Conseiller référendaire'));
+    user.updateTitre('Conseiller référendaire');
+    expect(user.messages).toContainEqual(new UserTitreUpdated(user.id, 'Conseiller référendaire'));
   });
 
-  it('should update the title of a non titled user', () => {
+  it('should give the fonction au CSM of secrétaire général to a user without one', () => {
     const user = User.from({
       ...baseProps,
       role: AdminUserRole.from({
-        duty: null,
-        role: 'ADJOINT_SECRETAIRE_GENERAL',
-        title: null,
+        fonctionAuCsm: null,
+        role: 'SECRETARIAT_GENERAL',
       }),
     });
 
-    user.updateRole('FIRST_SECRETARY');
+    user.updateRole('SECRETAIRE_GENERAL');
 
     expect(user.messages).toContainEqual(
-      new UsersUntitled(user.id, 'FIRST_SECRETARY', AdminUserTitle.from('SECRETARY')),
+      new FonctionAuCsmTakenBack(
+        user.id,
+        'SECRETAIRE_GENERAL',
+        AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'),
+      ),
     );
 
     expect(user.messages).toContainEqual(
       new UserRoleUpdated(
         user.id,
         AdminUserRole.from({
-          duty: 'SECRETARY',
-          role: 'ADJOINT_SECRETAIRE_GENERAL',
-          title: 'FIRST_SECRETARY',
+          fonctionAuCsm: 'SECRETAIRE_GENERAL',
+          role: 'SECRETARIAT_GENERAL',
         }),
       ),
     );
   });
 
-  it('should remove the title of a titled user', () => {
+  it('should take a presidence away from its holder without taking it back from anyone', () => {
     const user = User.from({
       ...baseProps,
       role: AdminUserRole.from({
-        duty: 'PRESIDENT',
+        fonctionAuCsm: 'PRESIDENT_PARQUET',
         role: 'MEMBRE_COMMUN',
-        title: 'PRESIDENT_PARQUET',
       }),
     });
 
     user.updateRole('MEMBRE_COMMUN');
 
-    expect(user.messages).not.toContainEqual(expect.any(UsersUntitled));
+    expect(user.messages).not.toContainEqual(expect.any(FonctionAuCsmTakenBack));
     expect(user.messages).toContainEqual(
       new UserRoleUpdated(
         user.id,
         AdminUserRole.from({
-          duty: null,
+          fonctionAuCsm: null,
           role: 'MEMBRE_COMMUN',
-          title: null,
         }),
       ),
     );
@@ -313,7 +315,7 @@ describe('User', () => {
     const now = new Date('2026-10-21T09:00:00Z');
     const admin = { ...baseProps, isAdmin: true };
 
-    it('should promote a deputy general secretary to admin', () => {
+    it('should promote a secrétaire général adjoint to admin', () => {
       const user = User.from(baseProps);
       user.promoteAdmin({ actorId: 'admin-1', now });
 
@@ -323,7 +325,7 @@ describe('User', () => {
     it('should refuse to promote a member to admin', () => {
       const user = User.from({
         ...baseProps,
-        role: AdminUserRole.from({ duty: null, role: 'MEMBRE_COMMUN', title: null }),
+        role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
       });
 
       expect(() => user.promoteAdmin({ actorId: 'admin-1', now })).toThrow(CantPromoteMemberToAdmin);
@@ -347,12 +349,16 @@ describe('User', () => {
       const user = User.from(admin);
 
       expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveAdminAMemberRole);
-      expect(user.assignableRoles()).toEqual(['FIRST_SECRETARY', 'SECRETARY', 'OFFICER']);
+      expect(user.assignableRoles()).toEqual([
+        'SECRETAIRE_GENERAL',
+        'SECRETAIRE_GENERAL_ADJOINT',
+        'AGENT_DU_POLE_NOMINATION',
+      ]);
     });
 
     it('should let an admin change role within the general secretariat', () => {
       const user = User.from(admin);
-      user.updateRole('SECRETARY');
+      user.updateRole('SECRETAIRE_GENERAL_ADJOINT');
 
       expect(user.messages).toContainEqual(expect.any(UserRoleUpdated));
     });

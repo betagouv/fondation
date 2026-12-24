@@ -12,28 +12,28 @@ import {
   FoundDocsMembersDto,
   SearchJusticeContactsQueryDto,
 } from './docs.dto';
-import { FoundAgendaNominationFiles } from './finders/docs-nomination-files.finder';
+import { FoundOrdreDuJourNominationFiles } from './finders/docs-nomination-files.finder';
 import { FoundJusticeContactsDto } from './queries/find-justice-contacts.query';
 import { FoundSessionDocsDto } from './queries/find-session-docs.query';
 import { DocGenerationSessionReadinessDto } from './queries/is-session-ready-for-doc-generation.query';
-import { ListedSecretariesGeneralDto } from './queries/list-secretaries-general.query';
+import { ListedSecretairesDeSeanceDto } from './queries/list-secretaires-de-seance.query';
 
 @ApiTags('Docs')
 @Controller('/api/docs/v1')
 export class DocsController {
   constructor(private readonly docs: DocsService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Get('/secretaries-general')
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/secretaires-de-seance')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: ListedSecretariesGeneralDto,
+    type: ListedSecretairesDeSeanceDto,
   })
-  listSecretariesGeneral(): Promise<ListedSecretariesGeneralDto> {
-    return this.docs.listSecretariesGeneral();
+  listSecretairesDeSeance(): Promise<ListedSecretairesDeSeanceDto> {
+    return this.docs.listSecretairesDeSeance();
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/justice-contacts')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ type: FoundJusticeContactsDto, status: HttpStatus.OK })
@@ -41,7 +41,7 @@ export class DocsController {
     return this.docs.searchJusticeContacts({ search: query.search });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/justice-contacts')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({
@@ -55,7 +55,7 @@ export class DocsController {
     return this.docs.createJusticeContact({ name, authorId: user.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/members')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: FoundDocsMembersDto })
@@ -63,14 +63,14 @@ export class DocsController {
     return this.docs.findDocsMembers(query);
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/docs')
   @ZodResponse({ type: FoundSessionDocsDto, status: HttpStatus.OK })
   findSessionDocs(@Param('sessionId') sessionId: string): Promise<FoundSessionDocsDto> {
     return this.docs.findSessionDocs({ sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/readiness')
   @ZodResponse({
     type: DocGenerationSessionReadinessDto,
@@ -82,10 +82,12 @@ export class DocsController {
     return this.docs.isSessionReadyForDocGeneration({ sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/files')
-  @ZodResponse({ type: FoundAgendaNominationFiles, status: HttpStatus.OK })
-  findAgendaNominationFiles(@Param('sessionId') sessionId: string): Promise<FoundAgendaNominationFiles> {
+  @ZodResponse({ type: FoundOrdreDuJourNominationFiles, status: HttpStatus.OK })
+  findOrdreDuJourNominationFiles(
+    @Param('sessionId') sessionId: string,
+  ): Promise<FoundOrdreDuJourNominationFiles> {
     return this.docs.findDocsNominationFiles({ sessionId });
   }
 }

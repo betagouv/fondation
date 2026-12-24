@@ -20,7 +20,14 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 }));
 
 const COMPLETE: FoundApplicationDto = {
-  magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+  magistrat: {
+    currentPosition: {
+      function: { id: 'PP', label: 'Premier président' },
+      jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+    },
+    grade: 'HH',
+    name: 'GAUTHIER Isabelle (ép. ROBERT)',
+  },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   status: { id: 'ACTIVE', label: 'Candidature active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
@@ -81,6 +88,9 @@ describe('ApplicationSidePanel', () => {
     expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
     expect(find).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
+    );
+    expect(screen.getByText('HH').parentElement).toHaveTextContent(
+      /^HH - Premier président Cour d'appel de Lyon$/,
     );
     expect(screen.getByText('Candidature active')).toBeInTheDocument();
     expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();

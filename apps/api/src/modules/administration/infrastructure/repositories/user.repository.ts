@@ -12,18 +12,18 @@ import {
   User,
   UserDeactivated,
   UserDemotedFromAdmin,
-  UserDisplayTitleUpdated,
+  UserTitreUpdated,
   UserEmailUpdated,
   UserEvent,
   UserNameUpdated,
   UserPasswordUpdated,
   UserPromotedToAdmin,
   UserReactivated,
-  UserRecusalTitleUpdated,
+  UserTitreDeDeportUpdated,
   UserRegistered,
   UserRoleUpdated,
   UserTechnicalAccountUpdated,
-  UsersUntitled,
+  FonctionAuCsmTakenBack,
 } from '../../domain/user';
 
 function isUniqueViolation(err: unknown): boolean {
@@ -38,12 +38,11 @@ export class UserRepository {
     const user = await this.db.tx.user.findUnique({
       select: {
         deactivatedAt: true,
-        duty: true,
+        fonctionAuCsm: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         role: true,
-        title: true,
       } satisfies Prisma.UserSelect,
       where: { id: userId },
     });
@@ -54,9 +53,8 @@ export class UserRepository {
       isAdmin: user.isAdmin,
       isTechnical: user.isTechnical,
       role: AdminUserRole.from({
-        duty: user.duty,
+        fonctionAuCsm: user.fonctionAuCsm,
         role: prismaRoleEnumToRoleEnum(user.role),
-        title: user.title,
       }),
       status: userStatusOf(user),
     });
@@ -84,13 +82,12 @@ export class UserRepository {
     const users = await this.db.tx.user.findMany({
       select: {
         deactivatedAt: true,
-        duty: true,
+        fonctionAuCsm: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
         role: true,
-        title: true,
       } satisfies Prisma.UserSelect,
       where: { lastName: { in: lastNames as string[], mode: 'insensitive' } },
     });
@@ -103,9 +100,8 @@ export class UserRepository {
           isAdmin: user.isAdmin,
           isTechnical: user.isTechnical,
           role: AdminUserRole.from({
-            duty: user.duty,
+            fonctionAuCsm: user.fonctionAuCsm,
             role: prismaRoleEnumToRoleEnum(user.role),
-            title: user.title,
           }),
           status: userStatusOf(user),
         }),
@@ -130,9 +126,9 @@ export class UserRepository {
       else if (message instanceof UserNameUpdated) await this.persistNameUpdated(message);
       else if (message instanceof UserPasswordUpdated) await this.persistPasswordUpdated(message);
       else if (message instanceof UserRoleUpdated) await this.persistRoleUpdated(message);
-      else if (message instanceof UserDisplayTitleUpdated) await this.persistDisplayTitleUpdated(message);
-      else if (message instanceof UserRecusalTitleUpdated) await this.persistRecusalTitleUpdated(message);
-      else if (message instanceof UsersUntitled) await this.persistUsersUntitled(message);
+      else if (message instanceof UserTitreUpdated) await this.persistTitreUpdated(message);
+      else if (message instanceof UserTitreDeDeportUpdated) await this.persistTitreDeDeportUpdated(message);
+      else if (message instanceof FonctionAuCsmTakenBack) await this.persistFonctionAuCsmTakenBack(message);
       else if (message instanceof UserPromotedToAdmin) await this.persistUserPromotedToAdmin(message);
       else if (message instanceof UserDemotedFromAdmin) await this.persistUserDemotedFromAdmin(message);
       else if (message instanceof UserTechnicalAccountUpdated)
@@ -143,7 +139,7 @@ export class UserRepository {
     }
   }
 
-  /** the title is given by the role update that follows, to tell a concurrent request taking the email from one taking the title */
+  /** the fonction au CSM is given by the role update that follows, to tell a concurrent request taking the email from one taking the fonction au CSM */
   private async persistUserRegistered(message: UserRegistered) {
     await this.db.tx.user
       .create({
@@ -215,14 +211,13 @@ export class UserRepository {
     });
   }
 
-  // a concurrent request gave the same title to another account, which a retry takes back
+  // a concurrent request gave the same fonction au CSM to another account, which a retry takes back
   private persistRoleUpdated(message: UserRoleUpdated) {
     return this.db.tx.user
       .update({
         data: {
-          duty: message.role.duty,
+          fonctionAuCsm: message.role.fonctionAuCsm,
           role: roleEnumToPrismaRoleEnum(message.role.role),
-          title: message.role.title,
         },
         where: { id: message.userId },
       })
@@ -232,23 +227,23 @@ export class UserRepository {
       });
   }
 
-  private persistUsersUntitled(message: UsersUntitled) {
+  private persistFonctionAuCsmTakenBack(message: FonctionAuCsmTakenBack) {
     return this.db.tx.user.updateMany({
-      data: { duty: message.targetRole.duty, title: message.targetRole.title },
-      where: { title: message.sourceTitle },
+      data: { fonctionAuCsm: message.targetRole.fonctionAuCsm },
+      where: { fonctionAuCsm: message.fonctionAuCsm },
     });
   }
 
-  private persistDisplayTitleUpdated(message: UserDisplayTitleUpdated) {
+  private persistTitreUpdated(message: UserTitreUpdated) {
     return this.db.tx.user.update({
-      data: { displayTitle: message.displayTitle },
+      data: { titre: message.titre },
       where: { id: message.userId },
     });
   }
 
-  private persistRecusalTitleUpdated(message: UserRecusalTitleUpdated) {
+  private persistTitreDeDeportUpdated(message: UserTitreDeDeportUpdated) {
     return this.db.tx.user.update({
-      data: { recusalTitle: message.recusalTitle },
+      data: { titreDeDeport: message.titreDeDeport },
       where: { id: message.userId },
     });
   }

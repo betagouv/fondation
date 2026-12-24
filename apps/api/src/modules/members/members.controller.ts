@@ -19,7 +19,7 @@ import { ListMembersQueryDto } from './infrastructure/dtos/members.dto';
 import {
   ExcludeJurisdictionsDto,
   ExcludeMagistratsDto,
-  UpdateMemberDisplayTitleDto,
+  UpdateMemberTitreDto,
 } from './infrastructure/member.dto';
 import { MembersService } from './infrastructure/members.service';
 import { DetailedMemberDto } from './infrastructure/queries/details-member.query';
@@ -29,7 +29,7 @@ import { PaginatedMemberListItemDto } from './infrastructure/queries/list-member
 export class MembersController {
   constructor(private readonly members: MembersService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get()
   @ApiPaginated()
   @UsePipes(ZodValidationPipe)
@@ -51,14 +51,14 @@ export class MembersController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/:userId')
   @ZodResponse({ type: DetailedMemberDto, status: HttpStatus.OK })
   detailsMember(@Param('userId', ParseUUIDPipe) userId: string): Promise<DetailedMemberDto> {
     return this.members.detailsMember({ userId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:userId/excluded-jurisdictions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -69,7 +69,7 @@ export class MembersController {
     return this.members.excludeJurisdictions({ userId, jurisdictionIds });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/:userId/excluded-magistrats')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -80,14 +80,11 @@ export class MembersController {
     return this.members.excludeMagistrats({ magistratIds, userId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Put('/:userId/display-title')
+  @HasRole('SECRETARIAT_GENERAL')
+  @Put('/:userId/titre')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  updateDisplayTitle(
-    @Param('userId') userId: string,
-    @Body() { displayTitle }: UpdateMemberDisplayTitleDto,
-  ): Promise<void> {
-    return this.members.updateDisplayTitle({ userId, displayTitle });
+  updateTitre(@Param('userId') userId: string, @Body() { titre }: UpdateMemberTitreDto): Promise<void> {
+    return this.members.updateTitre({ titre, userId });
   }
 }

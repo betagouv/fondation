@@ -198,7 +198,7 @@ test.describe('Summary E2E', () => {
     await agent.summaries.attachSummaryFiles({ body: { files: [pdf('avis.pdf')] }, path, throwOnError: true });
     await agent.summaries.writeSummary({ body: { content: '<p>Synthèse</p>' }, path, throwOnError: true });
 
-    const otherAgent = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const otherAgent = await logIn('SECRETARIAT_GENERAL');
     const readers = await otherAgent.summaries.updateSummaryReadersList({
       body: { readerIds: [agent['@user']!.id, member['@user']!.id] },
       path,
@@ -261,7 +261,7 @@ test.describe('Summary E2E', () => {
     expect(read.response?.status).toBe(404);
   });
 
-  test('should offer as readers the members of the formation and the secretariat but no technical account, the president and the secretary general first', async ({
+  test('should offer as readers the members of the formation and the secretariat but no technical account, the president and the secrétaire général first', async ({
     admin,
     agent,
     expect,
@@ -289,13 +289,13 @@ test.describe('Summary E2E', () => {
       path: { userId: president.id },
       throwOnError: true,
     });
-    const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
+    const secretaireGeneral = await registerUser('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'FIRST_SECRETARY' },
-      path: { userId: secretary.id },
+      body: { role: 'SECRETAIRE_GENERAL' },
+      path: { userId: secretaireGeneral.id },
       throwOnError: true,
     });
-    const officer = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
+    const secretariat = await registerUser('SECRETARIAT_GENERAL');
     const otherFormation = await registerUser('MEMBRE_DU_SIEGE');
     const { data: technical } = await teamMember.administration.createUser({
       body: {
@@ -305,7 +305,7 @@ test.describe('Summary E2E', () => {
         isTechnical: true,
         lastName: 'Support',
         password: strongPassword(),
-        role: 'OFFICER',
+        role: 'AGENT_DU_POLE_NOMINATION',
       },
       throwOnError: true,
     });
@@ -313,9 +313,9 @@ test.describe('Summary E2E', () => {
     const { data } = await agent.summaries.listSummaryReaders({ path, throwOnError: true });
 
     const ids = data.items.map(({ id }) => id);
-    expect(ids.slice(0, 2)).toEqual([president.id, secretary.id]);
+    expect(ids.slice(0, 2)).toEqual([president.id, secretaireGeneral.id]);
     expect(data.items[0]!.displayedRole.id).toBe('PRESIDENT_PARQUET');
-    expect(ids).toContain(officer.id);
+    expect(ids).toContain(secretariat.id);
     expect(ids).not.toContain(otherFormation.id);
     expect(ids).not.toContain(technical.id);
   });

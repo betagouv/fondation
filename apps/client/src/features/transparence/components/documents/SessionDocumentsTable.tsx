@@ -23,7 +23,7 @@ import { useUser } from '@queries/auth.queries';
 import {
   sessionDocumentGroupState,
   sessionDocumentStates,
-  type AgendaDocument,
+  type OrdreDuJourDocument,
   type OfficialReportDocument,
   type SessionDocument,
   type SessionDocumentGroup,
@@ -33,10 +33,10 @@ import {
 export type { SessionDocument } from './session-document-groups';
 
 type SessionMeeting = {
-  agenda: AgendaDocument | undefined;
   id: string;
   meetingDate: PlainDateOnly;
   officialReport: OfficialReportDocument | undefined;
+  ordreDuJour: OrdreDuJourDocument | undefined;
   state: SessionDocumentGroupState | null;
 };
 
@@ -45,7 +45,7 @@ const h = createColumnHelper<SessionMeeting>();
 export const SessionDocumentsTableContext = createContext<{
   actions?: (doc: SessionDocument) => ReactNode;
   currentUserId?: string;
-  newOfficialReport?: (agenda: AgendaDocument) => ReactNode;
+  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
   officialReports?: ReadonlyMap<string, OfficialReportDocument>;
   renderName?: (doc: SessionDocument) => ReactNode;
   returnPath?: string;
@@ -53,16 +53,16 @@ export const SessionDocumentsTableContext = createContext<{
 }>({});
 
 function toSessionMeeting(group: SessionDocumentGroup): SessionMeeting {
-  const agenda = group.find((doc): doc is AgendaDocument => doc.type === 'agenda');
+  const ordreDuJour = group.find((doc): doc is OrdreDuJourDocument => doc.type === 'ordreDuJour');
   const officialReport = group.find((doc): doc is OfficialReportDocument => doc.type === 'officialReport');
   const [first] = group;
 
   return {
-    agenda,
     id: first.id,
-    // the report takes its meeting date from its agenda, but can be moved away from it by hand
-    meetingDate: (agenda ?? first).meetingDate,
+    // the report takes its meeting date from its ordre du jour, but can be moved away from it by hand
+    meetingDate: (ordreDuJour ?? first).meetingDate,
     officialReport,
+    ordreDuJour,
     state: sessionDocumentGroupState(group),
   };
 }
@@ -123,10 +123,10 @@ function DocumentStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function AgendaPresentationStatus(props: { doc: SessionDocument }) {
+function OrdreDuJourPresentationStatus(props: { doc: SessionDocument }) {
   const { doc } = props;
-  // a presented agenda shows only its "Restitué le" trace underneath
-  if (doc.type !== 'agenda' || doc.presentation?.status !== 'TO_PRESENT') return null;
+  // a presented ordre du jour shows only its "Restitué le" trace underneath
+  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'TO_PRESENT') return null;
 
   return (
     <StatusBadge severity="new">
@@ -135,11 +135,11 @@ function AgendaPresentationStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function AgendaPresentationTrace(props: { doc: SessionDocument }) {
+function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
   const authorship = useAuthorship();
   const { returnPath } = useContext(SessionDocumentsTableContext);
   const { doc } = props;
-  if (doc.type !== 'agenda' || doc.presentation?.status !== 'PRESENTED') return null;
+  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'PRESENTED') return null;
 
   const { by, date, endTime, planId } = doc.presentation;
 
@@ -166,7 +166,7 @@ function AgendaPresentationTrace(props: { doc: SessionDocument }) {
 }
 
 function OutdatedDocument(props: { state: SessionDocumentGroupState | undefined }) {
-  if (props.state !== 'outdatedOfficialReport' && props.state !== 'outdatedAgenda') return null;
+  if (props.state !== 'outdatedOfficialReport' && props.state !== 'outdatedOrdreDuJour') return null;
 
   return (
     <Badge as="span" className="rounded-full" severity="warning" small>
@@ -193,7 +193,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0">{renderName?.(doc) ?? doc.name}</div>
           <DocumentStatus doc={doc} />
-          <AgendaPresentationStatus doc={doc} />
+          <OrdreDuJourPresentationStatus doc={doc} />
           <OutdatedDocument state={states?.get(doc.id)} />
         </div>
         {/* the file name carries no time, so two documents of the same day are told apart here */}
@@ -211,7 +211,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
             />
           </Trace>
         )}
-        <AgendaPresentationTrace doc={doc} />
+        <OrdreDuJourPresentationTrace doc={doc} />
         {doc.draftUpdate && (
           <Trace>
             {doc.draftUpdate.origin === 'SYSTEM' ? (
@@ -241,14 +241,14 @@ function MeetingDateCell(props: CellContext<SessionMeeting, PlainDateOnly>) {
   return formatLongDateOnly(props.getValue());
 }
 
-function AgendaCell(props: CellContext<SessionMeeting, unknown>) {
-  const { agenda } = props.row.original;
-  return agenda ? <SessionDocumentItem doc={agenda} /> : null;
+function OrdreDuJourCell(props: CellContext<SessionMeeting, unknown>) {
+  const { ordreDuJour } = props.row.original;
+  return ordreDuJour ? <SessionDocumentItem doc={ordreDuJour} /> : null;
 }
 
 function OfficialReportCell(props: CellContext<SessionMeeting, unknown>) {
   const { newOfficialReport } = useContext(SessionDocumentsTableContext);
-  const { agenda, officialReport, state } = props.row.original;
+  const { ordreDuJour, officialReport, state } = props.row.original;
 
   if (officialReport) return <SessionDocumentItem doc={officialReport} />;
   if (state !== 'awaitingOfficialReport') return null;
@@ -258,7 +258,7 @@ function OfficialReportCell(props: CellContext<SessionMeeting, unknown>) {
       <StatusBadge severity="error">
         <FormattedMessage defaultMessage="pv attendu" />
       </StatusBadge>
-      {agenda && newOfficialReport?.(agenda)}
+      {ordreDuJour && newOfficialReport?.(ordreDuJour)}
     </div>
   );
 }
@@ -266,7 +266,7 @@ function OfficialReportCell(props: CellContext<SessionMeeting, unknown>) {
 export function SessionDocumentsTable(props: {
   actions?: (doc: SessionDocument) => ReactNode;
   groups: readonly SessionDocumentGroup[];
-  newOfficialReport?: (agenda: AgendaDocument) => ReactNode;
+  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
   renderName?: (doc: SessionDocument) => ReactNode;
   scrollsWithPage?: boolean;
 }) {
@@ -279,8 +279,8 @@ export function SessionDocumentsTable(props: {
   const officialReports = useMemo(
     () =>
       new Map(
-        data.flatMap(({ agenda, officialReport }) =>
-          agenda && officialReport ? [[agenda.id, officialReport] as const] : [],
+        data.flatMap(({ ordreDuJour, officialReport }) =>
+          ordreDuJour && officialReport ? [[ordreDuJour.id, officialReport] as const] : [],
         ),
       ),
     [data],
@@ -312,9 +312,9 @@ export function SessionDocumentsTable(props: {
       }),
 
       h.display({
-        cell: AgendaCell,
+        cell: OrdreDuJourCell,
         header: formatMessage({ defaultMessage: 'Ordre du jour' }),
-        id: 'agenda',
+        id: 'ordreDuJour',
         meta: {
           cellClassName: () => 'border-r border-(--border-default-grey) py-0!',
           headerClassName: 'border-r border-(--border-default-grey)',

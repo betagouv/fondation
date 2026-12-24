@@ -21,7 +21,7 @@ import { DropdownFilter } from '@/shared/ui/DropdownFilter';
 import { SearchInput } from '@/shared/ui/search-input';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { matchesSearch } from '@/utils/string.utils';
-import { useFindSessionDocsQuery } from '@queries/agenda.queries';
+import { useFindSessionDocsQuery } from '@queries/ordre-du-jour.queries';
 
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
 
@@ -54,7 +54,7 @@ export function TransparenceDocumentsTab() {
     awaitingOfficialReport: formatMessage({ defaultMessage: 'PV attendu' }),
     outdatedOfficialReport: formatMessage({ defaultMessage: 'PV à vérifier' }),
     upToDate: formatMessage({ defaultMessage: 'PV à jour' }),
-    outdatedAgenda: formatMessage({ defaultMessage: 'ODJ à vérifier' }),
+    outdatedOrdreDuJour: formatMessage({ defaultMessage: 'ODJ à vérifier' }),
   };
 
   const filters = (
@@ -100,7 +100,7 @@ export function TransparenceDocumentsTab() {
         <TotalBadge value={allDocs.length}>
           <FormattedMessage defaultMessage="Total" />
         </TotalBadge>
-        <TotalBadge value={allDocs.filter(({ type }) => type === 'agenda').length}>
+        <TotalBadge value={allDocs.filter(({ type }) => type === 'ordreDuJour').length}>
           <FormattedMessage defaultMessage="ODJ" />
         </TotalBadge>
         <TotalBadge value={allDocs.filter(({ type }) => type === 'officialReport').length}>
@@ -125,8 +125,10 @@ export function TransparenceDocumentsTab() {
           )
         }
         groups={groups}
-        newOfficialReport={(agenda) =>
-          isArchived ? null : <NewOfficialReportButton agenda={agenda} sessionId={transparence.id} />
+        newOfficialReport={(ordreDuJour) =>
+          isArchived ? null : (
+            <NewOfficialReportButton ordreDuJour={ordreDuJour} sessionId={transparence.id} />
+          )
         }
         renderName={(doc) => (
           <DocActionDetails

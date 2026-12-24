@@ -71,7 +71,14 @@ test.describe('Applications E2E', () => {
       closedOn: null,
       comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
-      magistrat: { name: 'ZOLA Emile' },
+      magistrat: {
+        currentPosition: {
+          function: { id: 'PR', label: 'Procureur de la République' },
+          jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+        },
+        grade: 'G3',
+        name: 'ZOLA Emile',
+      },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
       modifiedOn: { day: 5, month: 12, year: 2026 },
       priorProfession: {

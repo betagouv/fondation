@@ -118,10 +118,10 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/secretariat-general/gds/session/:sessionId/commentaire`                                                       | Commentaire de session                                                       | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId`            | Détail d'une observation                                                     | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour`                                                | Nouvel ordre du jour                                                         | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/metadonnees`                          | Ordre du jour : métadonnées                                                  | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/dossiers`                             | Ordre du jour : dossiers                                                     | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/validation`                           | Ordre du jour : aperçu et validation                                         | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:agendaId/validation/edition`                   | Ordre du jour : retouche du document                                         | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees`                     | Ordre du jour : métadonnées                                                  | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers`                        | Ordre du jour : dossiers                                                     | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation`                      | Ordre du jour : aperçu et validation                                         | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition`              | Ordre du jour : retouche du document                                         | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/session/:sessionId/docs/pv`                                                           | Nouveau procès-verbal                                                        | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId`                                         | Procès-verbal : saisie                                                       | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId/validation`                              | Procès-verbal : aperçu et validation                                         | —      | ✓                   | ✓              |
@@ -350,8 +350,8 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | ----------------------------------------------------- | ------------------------------------------------ | ------ | ------------------- | -------------- | ------- |
 | Lister les membres                                    | `GET /members/v1`                                | —      | ✓ si comptes actifs | ✓              | —       |
 | Voir un membre                                        | `GET /members/v1/:userId`                        | —      | ✓                   | ✓              | —       |
-| Modifier le titre affiché d'un membre                 | `PUT /members/v1/:userId/display-title`          | —      | ✓                   | ✓              | —       |
-| Modifier le titre déport d'un membre                  | `PUT /members/v1/:userId/recusal-title`          | —      | ✓                   | ✓              | —       |
+| Modifier le titre affiché d'un membre                 | `PUT /members/v1/:userId/titre`                  | —      | ✓                   | ✓              | —       |
+| Modifier le titre déport d'un membre                  | `PUT /members/v1/:userId/titre-de-deport`        | —      | ✓                   | ✓              | —       |
 | Exclure des juridictions de l'affectation d'un membre | `PUT /members/v1/:userId/excluded-jurisdictions` | —      | ✓                   | ✓              | —       |
 | Exclure des magistrats de l'affectation d'un membre   | `PUT /members/v1/:userId/excluded-magistrats`    | —      | ✓                   | ✓              | —       |
 | Rechercher une juridiction                            | `GET /jurisdictions/v1`                          | —      | ✓                   | ✓              | —       |
@@ -372,11 +372,11 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Voir la vacance déclarée d'un poste                      | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | ✓ si siège ou commun | ✓                   | ✓              | —       |
 | Déclarer la vacance d'un poste                           | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —                    | ✓                   | ✓              | —       |
 | Revenir au statut calculé d'un poste                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —                    | ✓                   | ✓              | —       |
-| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —                    | ✓                   | ✓              | —       |
 | Renommer une pièce jointe de la vacance                  | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —                    | ✓                   | ✓              | —       |
 | Supprimer une pièce jointe de la vacance                 | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —                    | ✓                   | ✓              | —       |
 
-Un Membre lit la veille des postes sans la modifier : commentaires, motif et justificatifs d'une vacance, liste des candidatures en cours. L'API ne lui donne ni l'auteur ni la date de ces ajouts et modifications. Elle lui refuse le détail d'une candidature, qui contient des données personnelles.
+Un Membre lit la veille des postes sans la modifier : commentaires, motif et date d'une vacance, liste des candidatures en cours. L'API ne lui donne ni la précision du motif ni les justificatifs d'une vacance, ni l'auteur ni la date des ajouts et modifications. Elle lui refuse le détail d'une candidature, qui contient des données personnelles.
 
 ### Appels à candidatures
 
@@ -420,34 +420,34 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et jus
 | Savoir si une session est prête pour les documents | `GET /docs/v1/sessions/:sessionId/readiness` | —      | ✓                   | ✓              | —       |
 | Lister les dossiers d'une session pour un document | `GET /docs/v1/sessions/:sessionId/files`     | —      | ✓                   | ✓              | —       |
 | Lister les membres pour un document                | `GET /docs/v1/members`                       | —      | ✓                   | ✓              | —       |
-| Lister les secrétaires généraux                    | `GET /docs/v1/secretaries-general`           | —      | ✓                   | ✓              | —       |
+| Lister les secrétaires de séance                   | `GET /docs/v1/secretaires-de-seance`         | —      | ✓                   | ✓              | —       |
 | Rechercher un contact de la Chancellerie           | `GET /docs/v1/justice-contacts`              | —      | ✓                   | ✓              | —       |
 | Ajouter un contact de la Chancellerie              | `POST /docs/v1/justice-contacts`             | —      | ✓                   | ✓              | —       |
 
 ### Ordres du jour
 
-| Action                             | Endpoint                                                           | Membre | Secrétariat général | Administrateur | Journal                                                  |
-| ---------------------------------- | ------------------------------------------------------------------ | ------ | ------------------- | -------------- | -------------------------------------------------------- |
-| Créer un ordre du jour             | `POST /docs/v1/sessions/:sessionId/agendas`                        | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
-| Voir l'ordre du jour d'une session | `GET /docs/v1/sessions/:sessionId/agendas/:agendaId`               | —      | ✓                   | ✓              | —                                                        |
-| Voir les métadonnées               | `GET /docs/v1/agendas/:agendaId`                                   | —      | ✓                   | ✓              | —                                                        |
-| Modifier les métadonnées           | `PUT /docs/v1/agendas/:agendaId/metadata`                          | —      | ✓                   | ✓              | Modification des métadonnées d'un document de séance     |
-| Voir les dossiers                  | `GET /docs/v1/agendas/:agendaId/files`                             | —      | ✓                   | ✓              | —                                                        |
-| Modifier les dossiers              | `PUT /docs/v1/agendas/:agendaId/files`                             | —      | ✓                   | ✓              | Modification des propositions d'un ordre du jour         |
-| Voir les blocs du document         | `GET /docs/v1/agendas/:agendaId/blocks`                            | —      | ✓                   | ✓              | —                                                        |
-| Retoucher le bloc d'un dossier     | `PATCH /docs/v1/agendas/:agendaId/blocks/files/:nominationFileId`  | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
-| Rétablir le bloc d'un dossier      | `DELETE /docs/v1/agendas/:agendaId/blocks/files/:nominationFileId` | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
-| Abandonner le brouillon            | `DELETE /docs/v1/agendas/:agendaId/draft`                          | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
-| Valider                            | `POST /docs/v1/agendas/:agendaId/validation`                       | —      | ✓                   | ✓              | Validation d'un document de séance                       |
-| Générer le HTML                    | `GET /docs/v1/agendas/:agendaId.html`                              | —      | ✓                   | ✓              | —                                                        |
-| Générer le PDF                     | `GET /docs/v1/agendas/:agendaId.pdf`                               | —      | ✓                   | ✓              | —                                                        |
-| Supprimer                          | `DELETE /docs/v1/agendas/:agendaId`                                | —      | ✓                   | ✓              | Suppression d'un document de séance                      |
+| Action                             | Endpoint                                                                       | Membre | Secrétariat général | Administrateur | Journal                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------ | ------ | ------------------- | -------------- | -------------------------------------------------------- |
+| Créer un ordre du jour             | `POST /docs/v1/sessions/:sessionId/ordres-du-jour`                             | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
+| Voir l'ordre du jour d'une session | `GET /docs/v1/sessions/:sessionId/ordres-du-jour/:ordreDuJourId`               | —      | ✓                   | ✓              | —                                                        |
+| Voir les métadonnées               | `GET /docs/v1/ordres-du-jour/:ordreDuJourId`                                   | —      | ✓                   | ✓              | —                                                        |
+| Modifier les métadonnées           | `PUT /docs/v1/ordres-du-jour/:ordreDuJourId/metadata`                          | —      | ✓                   | ✓              | Modification des métadonnées d'un document de séance     |
+| Voir les dossiers                  | `GET /docs/v1/ordres-du-jour/:ordreDuJourId/files`                             | —      | ✓                   | ✓              | —                                                        |
+| Modifier les dossiers              | `PUT /docs/v1/ordres-du-jour/:ordreDuJourId/files`                             | —      | ✓                   | ✓              | Modification des propositions d'un ordre du jour         |
+| Voir les blocs du document         | `GET /docs/v1/ordres-du-jour/:ordreDuJourId/blocks`                            | —      | ✓                   | ✓              | —                                                        |
+| Retoucher le bloc d'un dossier     | `PATCH /docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId`  | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
+| Rétablir le bloc d'un dossier      | `DELETE /docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId` | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
+| Abandonner le brouillon            | `DELETE /docs/v1/ordres-du-jour/:ordreDuJourId/draft`                          | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
+| Valider                            | `POST /docs/v1/ordres-du-jour/:ordreDuJourId/validation`                       | —      | ✓                   | ✓              | Validation d'un document de séance                       |
+| Générer le HTML                    | `GET /docs/v1/ordres-du-jour/:ordreDuJourId.html`                              | —      | ✓                   | ✓              | —                                                        |
+| Générer le PDF                     | `GET /docs/v1/ordres-du-jour/:ordreDuJourId.pdf`                               | —      | ✓                   | ✓              | —                                                        |
+| Supprimer                          | `DELETE /docs/v1/ordres-du-jour/:ordreDuJourId`                                | —      | ✓                   | ✓              | Suppression d'un document de séance                      |
 
 ### Procès-verbaux
 
 | Action                                                      | Endpoint                                                                                         | Membre | Secrétariat général | Administrateur | Journal                                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ | ------------------- | -------------- | -------------------------------------------------------- |
-| Lister les ordres du jour utilisables pour un procès-verbal | `GET /docs/v1/sessions/:sessionId/new-official-reports/agendas`                                  | —      | ✓                   | ✓              | —                                                        |
+| Lister les ordres du jour utilisables pour un procès-verbal | `GET /docs/v1/sessions/:sessionId/new-official-reports/ordres-du-jour`                           | —      | ✓                   | ✓              | —                                                        |
 | Créer un procès-verbal                                      | `POST /docs/v1/sessions/:sessionId/official-reports`                                             | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
 | Voir le procès-verbal d'une session                         | `GET /docs/v1/sessions/:sessionId/official-reports/:officialReportId`                            | —      | ✓                   | ✓              | —                                                        |
 | Voir un procès-verbal                                       | `GET /docs/v1/official-reports/:officialReportId`                                                | —      | ✓                   | ✓              | —                                                        |
@@ -477,7 +477,7 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et jus
 | ------------------------------------- | --------------------------------------------------------- | ------ | ------------------- | -------------- | -------------------------------------------------------- |
 | Lister les notices à restituer        | `GET /docs/v1/presentation-plans`                         | —      | ✓                   | ✓              | —                                                        |
 | Lister les notices restituées         | `GET /docs/v1/presentation-plans/presented`               | —      | ✓                   | ✓              | —                                                        |
-| Lister les ordres du jour à restituer | `GET /docs/v1/presentation-plans/agendas`                 | —      | ✓                   | ✓              | —                                                        |
+| Lister les ordres du jour à restituer | `GET /docs/v1/presentation-plans/ordres-du-jour`          | —      | ✓                   | ✓              | —                                                        |
 | Créer une notice                      | `POST /docs/v1/presentation-plans`                        | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
 | Voir une notice                       | `GET /docs/v1/presentation-plans/:planId`                 | —      | ✓                   | ✓              | —                                                        |
 | Modifier une notice                   | `PUT /docs/v1/presentation-plans/:planId`                 | —      | ✓                   | ✓              | Modification des métadonnées d'un document de séance     |
@@ -515,13 +515,13 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et jus
 | Créer un compte                   | `POST /administration/v1/users`                                   | —      | —                   | ✓                     | Création d'un compte              |
 | Voir un utilisateur               | `GET /administration/v1/users/:userId`                            | —      | —                   | ✓                     | —                                 |
 | Voir les rôles proposés           | `GET /administration/v1/roles`                                    | —      | —                   | ✓                     | —                                 |
-| Voir les titulaires des fonctions | `GET /administration/v1/title-holders`                            | —      | —                   | ✓                     | —                                 |
+| Voir les titulaires des fonctions | `GET /administration/v1/fonction-au-csm-holders`                  | —      | —                   | ✓                     | —                                 |
 | Modifier l'e-mail                 | `PUT /administration/v1/users/:userId/email`                      | —      | —                   | ✓                     | Modification de l'adresse e-mail  |
 | Modifier le nom ou le prénom      | `PUT /administration/v1/users/:userId/name`                       | —      | —                   | ✓                     | —                                 |
 | Modifier le mot de passe          | `PUT /administration/v1/users/:userId/password`                   | —      | —                   | ✓                     | Modification du mot de passe      |
 | Modifier le rôle                  | `PUT /administration/v1/users/:userId/role`                       | —      | —                   | ✓                     | Changement de rôle                |
-| Modifier le titre affiché         | `PUT /administration/v1/users/:userId/display-title`              | —      | —                   | ✓                     | —                                 |
-| Modifier le titre déport          | `PUT /administration/v1/users/:userId/recusal-title`              | —      | —                   | ✓                     | —                                 |
+| Modifier le titre affiché         | `PUT /administration/v1/users/:userId/titre`                      | —      | —                   | ✓                     | —                                 |
+| Modifier le titre déport          | `PUT /administration/v1/users/:userId/titre-de-deport`            | —      | —                   | ✓                     | —                                 |
 | Donner le droit d'administrateur  | `PUT /administration/v1/users/:userId/promotion`                  | —      | —                   | ✓                     | Octroi du droit d'administrateur  |
 | Retirer le droit d'administrateur | `DELETE /administration/v1/users/:userId/promotion`               | —      | —                   | ✓                     | Retrait du droit d'administrateur |
 | Marquer un compte technique       | `PUT /administration/v1/users/:userId/technical-account`          | —      | —                   | ✓                     | —                                 |

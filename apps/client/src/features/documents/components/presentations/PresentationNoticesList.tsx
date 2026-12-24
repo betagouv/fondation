@@ -24,7 +24,7 @@ import {
   useDeleteJusticePresentationPlanMutation,
   useListNonPresentedPlansQuery,
   useOpenJusticePresentationPlanPdfDocumentMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 export function PresentationNoticesList() {
   return (
@@ -54,15 +54,15 @@ function InnerPresentationNoticesList() {
     canPresent: item.canPresent,
     date: formatDateOnly(item.date),
     formation: item.formation,
-    hasRemovedAgendas: item.hasRemovedAgendas,
+    hasRemovedOrdresDuJour: item.hasRemovedOrdresDuJour,
     id: item.id,
-    initials: toInitials(item.chairman),
+    initials: toInitials(item.presidentDeSeance),
     isDraft: item.status === 'DRAFT',
     name: formatMessage(
       { defaultMessage: 'NDR {date}, {time, time, short} - {initials}' },
       {
         date: formatDateOnly(item.date),
-        initials: toInitials(item.chairman),
+        initials: toInitials(item.presidentDeSeance),
         time: timeOnlyToDate(item.time),
       },
     ),
@@ -158,7 +158,7 @@ function InnerPresentationNoticesList() {
             startTime: _,
             authoring,
             canPresent,
-            hasRemovedAgendas,
+            hasRemovedOrdresDuJour,
             isDraft,
             name,
             outdated,
@@ -222,7 +222,7 @@ function InnerPresentationNoticesList() {
                   </Badge>
                 )}
 
-                {hasRemovedAgendas && (
+                {hasRemovedOrdresDuJour && (
                   <Badge as="span" className="fr-mb-0 h-6 shrink-0 rounded-full" noIcon severity="info" small>
                     <FormattedMessage defaultMessage="ODJ retiré" />
                   </Badge>

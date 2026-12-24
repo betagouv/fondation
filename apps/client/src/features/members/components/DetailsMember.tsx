@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { UserTitleField } from '@/shared/components/user-title-field';
+import { TitreField } from '@/shared/components/titre-field';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsCard, DetailsHeader, DetailsPageLayout } from '@/shared/ui/details';
@@ -11,8 +11,8 @@ import type { DetailedMemberDto } from '@api/types';
 import {
   useExcludedJurisdictionsMutation,
   useExcludedMagistratsMutation,
-  useUpdateDisplayTitleMutation,
-  useUpdateRecusalTitleMutation,
+  useUpdateTitreMutation,
+  useUpdateTitreDeDeportMutation,
 } from '@queries/members.queries';
 
 import { JurisdictionSelector } from './JurisdictionSelector';
@@ -62,8 +62,8 @@ export function DetailsMember(props: { member: DetailedMemberDto }) {
   const { member } = props;
   const { mutateAsync: excludeMemberJurisdictions } = useExcludedJurisdictionsMutation({ userId: member.id });
   const { mutateAsync: excludeMagistrats } = useExcludedMagistratsMutation({ userId: member.id });
-  const updateDisplayTitle = useUpdateDisplayTitleMutation({ userId: member.id });
-  const updateRecusalTitle = useUpdateRecusalTitleMutation({ userId: member.id });
+  const updateTitre = useUpdateTitreMutation({ userId: member.id });
+  const updateTitreDeDeport = useUpdateTitreDeDeportMutation({ userId: member.id });
   const name = `${capitalize(member.firstName)} ${member.lastName.toUpperCase()}`;
 
   return (
@@ -98,8 +98,8 @@ export function DetailsMember(props: { member: DetailedMemberDto }) {
           <FormattedMessage defaultMessage="Titres" />
         </h2>
         <dl className="m-0 flex flex-col gap-6 p-0">
-          <UserTitleField kind="displayTitle" saved={member.displayTitle} update={updateDisplayTitle} />
-          <UserTitleField kind="recusalTitle" saved={member.recusalTitle} update={updateRecusalTitle} />
+          <TitreField kind="titre" saved={member.titre} update={updateTitre} />
+          <TitreField kind="titreDeDeport" saved={member.titreDeDeport} update={updateTitreDeDeport} />
         </dl>
       </DetailsCard>
 

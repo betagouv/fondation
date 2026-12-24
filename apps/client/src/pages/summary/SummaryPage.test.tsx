@@ -40,7 +40,7 @@ async function renderSummary(summary = SUMMARY) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
   });
-  client.setQueryData(authKeys.introspectSession(), { id: 'sg-1', role: 'ADJOINT_SECRETAIRE_GENERAL' });
+  client.setQueryData(authKeys.introspectSession(), { id: 'sg-1', role: 'SECRETARIAT_GENERAL' });
 
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">

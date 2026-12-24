@@ -28,7 +28,7 @@ function renderSection(props: { canManageMagistratEmails: boolean } = { canManag
   client.setQueryData(authKeys.introspectSession(), {
     canManageMagistratEmails: props.canManageMagistratEmails,
     id: 'sg-1',
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
+    role: 'SECRETARIAT_GENERAL',
   });
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">

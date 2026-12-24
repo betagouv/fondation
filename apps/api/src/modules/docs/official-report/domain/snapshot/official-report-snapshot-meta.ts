@@ -1,8 +1,8 @@
 import { assertIsDefined } from '../../../../../utils/is-defined';
-import type { OfficialReportAgenda } from '../official-report-agenda';
-import type { OfficialReportChairman } from '../official-report-chairman';
 import type { OfficialReportMembersList } from '../official-report-member-list';
-import type { OfficialReportSecretary } from '../official-report-secretary';
+import type { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
+import type { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
+import type { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
 import type { OfficialReportSessionMeeting } from '../official-report-session-meeting';
 import type { OfficialReportSnapshotDiff, UpdateOfficialReportCommand } from '../official-report-types';
 
@@ -18,11 +18,11 @@ export class OfficialReportSnapshotMeta {
 
   constructor(
     readonly hasRenunciation: boolean,
-    readonly agenda: OfficialReportAgenda,
+    readonly ordreDuJour: OfficialReportOrdreDuJour,
     private readonly _justiceDepartmentContactId: bigint | null,
     readonly sessionMeeting: OfficialReportSessionMeeting,
-    readonly chairman: OfficialReportChairman,
-    readonly secretary: OfficialReportSecretary,
+    readonly presidentDeSeance: OfficialReportPresidentDeSeance,
+    readonly secretaireDeSeance: OfficialReportSecretaireDeSeance,
     readonly members: OfficialReportMembersList,
     readonly manuallyEditedParts: PlainOfficialReportSnapshotManuallyEditedParts,
   ) {}
@@ -43,17 +43,17 @@ export class OfficialReportSnapshotMeta {
     return (
       this.introEquals(next) &&
       this.conclusionEquals(next) &&
-      this.agenda.id === next.agenda.id &&
-      this.agenda.date.equals(next.agenda.date) &&
-      this.agenda.session.date.equals(next.agenda.session.date)
+      this.ordreDuJour.id === next.ordreDuJour.id &&
+      this.ordreDuJour.date.equals(next.ordreDuJour.date) &&
+      this.ordreDuJour.session.date.equals(next.ordreDuJour.session.date)
     );
   }
 
-  /** whom the page names besides its propositions: the chairman, the secretary and the members present */
+  /** whom the page names besides its propositions: the président de séance, the secrétaire de séance and the members present */
   prints(memberId: string): boolean {
     return (
-      this.chairman.id === memberId ||
-      this.secretary.id === memberId ||
+      this.presidentDeSeance.id === memberId ||
+      this.secretaireDeSeance.id === memberId ||
       this.members.members.get(memberId)?.isAbsent === false
     );
   }
@@ -65,16 +65,16 @@ export class OfficialReportSnapshotMeta {
       this.members.equals(next.members) &&
       this.sessionMeeting.scheduledOn(next.sessionMeeting.date) &&
       this.sessionMeeting.startsAt(next.sessionMeeting.start) &&
-      this.chairman.id === next.chairman.id &&
-      this.secretary.id === next.secretary.id
+      this.presidentDeSeance.id === next.presidentDeSeance.id &&
+      this.secretaireDeSeance.id === next.secretaireDeSeance.id
     );
   }
 
   private conclusionEquals(next: UpdateOfficialReportCommand['officialReport']): boolean {
     return (
       this.sessionMeeting.endsAt(next.sessionMeeting.end) &&
-      this.secretary.id === next.secretary.id &&
-      this.chairman.id === next.chairman.id
+      this.secretaireDeSeance.id === next.secretaireDeSeance.id &&
+      this.presidentDeSeance.id === next.presidentDeSeance.id
     );
   }
 
@@ -89,11 +89,11 @@ export class OfficialReportSnapshotMeta {
   static from(props: Omit<PlainOfficialReportSnapshot, 'files'>) {
     return new OfficialReportSnapshotMeta(
       props.hasRenunciation,
-      props.agenda,
+      props.ordreDuJour,
       props.justiceDepartmentContactId,
       props.sessionMeeting,
-      props.chairman,
-      props.secretary,
+      props.presidentDeSeance,
+      props.secretaireDeSeance,
       props.members,
       props.manuallyEditedPart,
     );

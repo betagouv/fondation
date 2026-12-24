@@ -151,7 +151,7 @@ pnpm --filter api exec node --env-file .env dist/cli user register \
   --firstname Jean \
   --lastname Moulin \
   --gender MALE \
-  --role ADJOINT_SECRETAIRE_GENERAL --admin --technical
+  --role SECRETARIAT_GENERAL --admin --technical
 ```
 
 Le CLI demande ensuite le mot de passe. `--admin` donne le droit administrateur et `--technical` fait du

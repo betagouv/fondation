@@ -68,7 +68,7 @@
   user-select: none;
 }
 
-/* yellow says the agenda wrote it, orange says this document did: the later rule wins the overlap */
+/* yellow says the ordre du jour wrote it, orange says this document did: the later rule wins the overlap */
 .doc-block__changed--own,
 .doc-block__removed--own {
   background: var(--background-contrast-orange-terre-battue);
@@ -93,7 +93,7 @@
 }
 
 /* the banner wears the colour of the hand whose sentence it offers */
-.doc-block__banner--agenda {
+.doc-block__banner--ordre-du-jour {
   background: white;
   border: 1px solid var(--border-default-yellow-tournesol);
 }

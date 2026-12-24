@@ -22,7 +22,7 @@ describe('NominationFileStatusCell', () => {
     expect(screen.getByText('En attente')).toBeInTheDocument();
   });
 
-  it('shows the agenda acronym, spells it out for assistive tech, and dates it', () => {
+  it('shows the ordre du jour acronym, spells it out for assistive tech, and dates it', () => {
     renderCell({ value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] });
 
     expect(screen.getByText('ODJ')).toHaveAttribute('aria-hidden');
@@ -30,7 +30,7 @@ describe('NominationFileStatusCell', () => {
     expect(screen.getByText('01/06/2026')).toBeInTheDocument();
   });
 
-  it('only dates the latest agenda when the file was listed in several', () => {
+  it('only dates the latest ordre du jour when the file was listed in several', () => {
     renderCell({
       value: 'DSJ_PLANNED',
       dates: [

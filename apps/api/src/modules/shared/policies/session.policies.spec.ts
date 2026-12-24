@@ -3,7 +3,7 @@ import { canReadSession } from './session.policies';
 describe('canReadSession', () => {
   const session = { formation: 'SIEGE' } as const;
 
-  it.each(['ADJOINT_SECRETAIRE_GENERAL', 'MEMBRE_COMMUN'] as const)('lets %s read every session', (role) => {
+  it.each(['SECRETARIAT_GENERAL', 'MEMBRE_COMMUN'] as const)('lets %s read every session', (role) => {
     expect(canReadSession(session, { role })).toBe(true);
   });
 

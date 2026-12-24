@@ -20,8 +20,14 @@ import { makeFile } from './utils/files.ts';
 import { attachmentForm } from './utils/nomination-file-attachment.ts';
 import * as seed from './utils/seed.ts';
 
-/** nominationDate as LOLFI writes it: dd/MM/yyyy */
-type MagistratName = { firstName: string; lastName: string; nominationDate?: string };
+/** a magistrat of the CA de Lyon unless the test names another court */
+type KnownMagistrat = {
+  court?: keyof typeof seed.jurisdictions;
+  firstName: string;
+  lastName: string;
+  /** as LOLFI writes it: dd/MM/yyyy */
+  nominationDate?: string;
+};
 
 // the SDK sends a binary body as JSON
 export function sendAttachment(options: {
@@ -67,7 +73,7 @@ export const test = base
   .extend('admin', ({ logIn }): Promise<TestStepsAdmin> => logIn('ADMIN'))
   .extend('teamMember', ({ logIn }): Promise<TestStepsAdmin> => logIn('TEAM_MEMBER'))
   .extend('member', async ({ logIn }): Promise<TestStepsMember> => logIn('MEMBRE_COMMUN'))
-  .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('ADJOINT_SECRETAIRE_GENERAL'))
+  .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('SECRETARIAT_GENERAL'))
 
   .extend('registerUser', ({ baseUrl }) => {
     const client = makeHttpClient(baseUrl);
@@ -93,15 +99,15 @@ export const test = base
   .extend(
     'knownMagistrats',
     ({ lolfi, sql }) =>
-      async <Names extends [MagistratName, ...MagistratName[]]>(
+      async <Names extends [KnownMagistrat, ...KnownMagistrat[]]>(
         ...names: Names
       ): Promise<{ [Index in keyof Names]: { externalId: string; id: string } }> => {
         const firstId = crypto.randomInt(1_000, 900_000 - names.length);
-        const candidates = names.map((name, index) => ({
+        const candidates = names.map(({ court = 'CA  LYON', ...name }, index) => ({
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          position: { grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
+          position: { grade: 'G3' as const, jurisdiction: seed.jurisdictions[court], function: seed.functions.PR },
           targetPosition: {
             grade: 'G3' as const,
             jurisdiction: seed.jurisdictions['CA  GRENOBLE'],

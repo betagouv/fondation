@@ -1626,7 +1626,7 @@ test.describe('Calls for applications E2E', () => {
     expect(data.call.guidelinesAdaptationCheckRequired).toBe(true);
   });
 
-  test('should sign the document of a call of the Cour de cassation by the deputy of the president', async ({
+  test('should sign the document of a call of the Cour de cassation by the président suppléant', async ({
     admin,
     agent,
     expect,
@@ -1639,15 +1639,15 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     // faker may draw a name with an apostrophe that the page escapes
-    const deputy = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
+    const presidentSuppleant = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
     await admin.administration.updateRole({
-      body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
-      path: { userId: deputy.id },
+      body: { role: 'PRESIDENT_SUPPLEANT_SIEGE' },
+      path: { userId: presidentSuppleant.id },
       throwOnError: true,
     });
-    await admin.administration.updateDisplayTitle({
-      body: { displayTitle: 'président de chambre honoraire à la Cour de cassation' },
-      path: { userId: deputy.id },
+    await admin.administration.updateTitre({
+      body: { titre: 'président de chambre honoraire à la Cour de cassation' },
+      path: { userId: presidentSuppleant.id },
       throwOnError: true,
     });
     const { data: created } = await agent.callsForApplications.createCallForApplications({
@@ -1659,8 +1659,8 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(found.signatories).toContainEqual({
-      id: 'DEPUTY_PRESIDENT_SIEGE',
-      label: expect.stringContaining(deputy.lastName.toUpperCase()),
+      id: 'PRESIDENT_SUPPLEANT_SIEGE',
+      label: expect.stringContaining(presidentSuppleant.lastName.toUpperCase()),
     });
 
     await agent.callsForApplications.generateCallForApplicationsDocument({
@@ -1668,7 +1668,7 @@ test.describe('Calls for applications E2E', () => {
         date: '2099-11-20',
         deadline: '2100-01-15',
         publishedOn: '2099-12-01',
-        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
       },
       path: { callId: created.id },
       throwOnError: true,
@@ -1682,8 +1682,8 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
-    expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
+    expect(document.signatory).toBe('PRESIDENT_SUPPLEANT_SIEGE');
+    expect(String(documentHtml)).toContain(`${presidentSuppleant.lastName.toUpperCase()}</h3>`);
     expect(String(documentHtml)).toContain('suppléant la présidente');
   });
 
@@ -1768,17 +1768,17 @@ test.describe('Calls for applications E2E', () => {
     expect(String(documentHtml)).toContain('Madame la procureure générale près la Cour de cassation');
   });
 
-  test('should hand the signature of a generated document over to the deputy of the president', async ({
+  test('should hand the signature of a generated document over to the président suppléant', async ({
     admin,
     agent,
     expect,
     registerUser,
   }) => {
     // faker may draw a name with an apostrophe that the page escapes
-    const deputy = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
+    const presidentSuppleant = await registerUser({ gender: 'MALE', lastName: 'Martin', role: 'MEMBRE_DU_SIEGE' });
     await admin.administration.updateRole({
-      body: { role: 'DEPUTY_PRESIDENT_SIEGE' },
-      path: { userId: deputy.id },
+      body: { role: 'PRESIDENT_SUPPLEANT_SIEGE' },
+      path: { userId: presidentSuppleant.id },
       throwOnError: true,
     });
     const { data: created } = await agent.callsForApplications.createCallForApplications({
@@ -1793,7 +1793,7 @@ test.describe('Calls for applications E2E', () => {
     });
 
     await agent.callsForApplications.updateCallForApplicationsDocument({
-      body: { ...dates, signatory: 'DEPUTY_PRESIDENT_SIEGE' },
+      body: { ...dates, signatory: 'PRESIDENT_SUPPLEANT_SIEGE' },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -1802,12 +1802,12 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(document.signatory).toBe('DEPUTY_PRESIDENT_SIEGE');
+    expect(document.signatory).toBe('PRESIDENT_SUPPLEANT_SIEGE');
     const { data: documentHtml } = await agent.callsForApplications.findCallForApplicationsDocumentHtml({
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(String(documentHtml)).toContain(`${deputy.lastName.toUpperCase()}</h3>`);
+    expect(String(documentHtml)).toContain(`${presidentSuppleant.lastName.toUpperCase()}</h3>`);
   });
 
   test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {
@@ -2154,9 +2154,9 @@ test.describe('Calls for applications E2E', () => {
     expect,
     logIn,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });
@@ -2522,9 +2522,9 @@ test.describe('Calls for applications E2E', () => {
     logIn,
     sql,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });
@@ -2696,9 +2696,9 @@ test.describe('Calls for applications E2E', () => {
     expect,
     logIn,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });
@@ -2753,9 +2753,9 @@ test.describe('Calls for applications E2E', () => {
     expect,
     logIn,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });
@@ -3059,9 +3059,9 @@ test.describe('Calls for applications E2E', () => {
     expect,
     logIn,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });
@@ -3130,9 +3130,9 @@ test.describe('Calls for applications E2E', () => {
     expect,
     logIn,
   }) => {
-    const sga = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const sga = await logIn('SECRETARIAT_GENERAL');
     await admin.administration.updateRole({
-      body: { role: 'SECRETARY' },
+      body: { role: 'SECRETAIRE_GENERAL_ADJOINT' },
       path: { userId: sga['@user']!.id },
       throwOnError: true,
     });

@@ -9,18 +9,21 @@ import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
+import { applicationMagistratGradeAndPositionSchema } from '../application-magistrat';
 import { applicationMagistratStatusSchema, applicationStateSchema } from '../application-status.dto';
 import {
   APPLICATION_TARGET_POSITION_SELECT,
   applicationTargetPositionOf,
   applicationTargetPositionSchema,
 } from '../application-target-position';
+import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
 
 @Injectable()
 export class FindApplicationQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
   ) {}
 
   async handle(query: { applicationId: string; callId: string }): Promise<FoundApplicationDto> {
@@ -32,7 +35,16 @@ export class FindApplicationQuery {
         comment: true,
         contactEmail: true,
         contactPhone: true,
-        magistrat: { select: { firstName: true, lastName: true, marriedName: true, nominationDate: true } },
+        magistrat: {
+          select: {
+            currentPositionId: true,
+            firstName: true,
+            grade: true,
+            lastName: true,
+            marriedName: true,
+            nominationDate: true,
+          },
+        },
         magistratStatus: true,
         priorProfession: true,
         priorProfessionEndedOn: true,
@@ -52,6 +64,8 @@ export class FindApplicationQuery {
       where: { callId: query.callId, id: query.applicationId },
     });
     if (!application) throw new NotFoundException();
+    const { currentPositionId, grade } = application.magistrat;
+    const currentPositions = await this.magistratCurrentPositionFinder.among([currentPositionId]);
     const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
       application,
       DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
@@ -62,7 +76,11 @@ export class FindApplicationQuery {
       application;
 
     return {
-      magistrat: { name: magistratFullName(application.magistrat) },
+      magistrat: {
+        currentPosition: currentPositions.get(currentPositionId ?? '') ?? null,
+        grade,
+        name: magistratFullName(application.magistrat),
+      },
       magistratStatus: magistratStatusOf(application.magistratStatus),
       status,
       submittedOn: DateOnly.fromInstantInParis(application.submittedAt).toJson(),
@@ -94,7 +112,7 @@ export class FindApplicationQuery {
 /** the last version of an application, as the magistrat typed it on the CSM website */
 export class FoundApplicationDto extends createZodDto(
   z.object({
-    magistrat: z.object({ name: z.string() }),
+    magistrat: z.object({ ...applicationMagistratGradeAndPositionSchema.shape, name: z.string() }),
     magistratStatus: applicationMagistratStatusSchema,
     status: applicationStateSchema,
     submittedOn: dateOnlyJsonSchema,

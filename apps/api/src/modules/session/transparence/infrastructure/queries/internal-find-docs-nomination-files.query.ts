@@ -4,7 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { findAgendaNominationFilesRawQuery } from '../../../../../generated/prisma/sql';
+import { findOrdreDuJourNominationFilesRawQuery } from '../../../../../generated/prisma/sql';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { Db } from '../../../../framework/database';
 import {
@@ -30,16 +30,16 @@ export class InternalFindDocsNominationFilesQuery {
   async handle(query: {
     ids?: readonly string[];
     sessionId: string;
-  }): Promise<InternalFoundAgendaNominationFiles> {
+  }): Promise<InternalFoundOrdreDuJourNominationFiles> {
     if (query.ids) assertPgParams(query.ids);
 
-    // the agenda prints the published reporters only: before any publication, it prints none
+    // the ordre du jour prints the published reporters only: before any publication, it prints none
     const maybeVersion = await this.version.lastPublished({
       sessionId: query.sessionId,
     });
 
     const rows = await this.db.tx.$queryRawTyped(
-      findAgendaNominationFilesRawQuery(
+      findOrdreDuJourNominationFilesRawQuery(
         query.sessionId,
         maybeVersion.optionalId ?? null,
         (query.ids as string[] | null) ?? null,
@@ -117,8 +117,8 @@ const SqlNominationFilesSchema = z
           gender: z.enum(GenderEnum),
           id: z.uuid(),
           lastName: z.string().trim().nonempty(),
-          recusalTitle: z.string().nullable(),
           sort: z.number().int(),
+          titreDeDeport: z.string().nullable(),
         }),
       ),
     ),
@@ -196,7 +196,7 @@ const SqlNominationFilesSchema = z
     };
   });
 
-export class InternalFoundAgendaNominationFiles extends createZodDto(
+export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
   z.object({
     items: z.array(
       z.looseObject({

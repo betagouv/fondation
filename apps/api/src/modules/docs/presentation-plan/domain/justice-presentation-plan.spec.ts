@@ -3,11 +3,13 @@ import { DateOnly } from '../../../../utils/date-only';
 import {
   EmptyPresentationPlanMemberList,
   JusticePresentationPlan,
-  JusticePresentationPlanAgendaRemoved,
+  JusticePresentationPlanOrdreDuJourRemoved,
   JusticePresentationPlanAlreadyValidated,
   JusticePresentationPlanDeleted,
   JusticePresentationPlanNotPresented,
   JusticePresentationPlanUpdated,
+  UnknownPresentationPlanPresidentDeSeance,
+  type CreateJusticePresentationPlanCommand,
   type UpdateJusticePresentationPlanCommand,
 } from './justice-presentation-plan';
 import { JusticePresentationPlanContent } from './justice-presentation-plan-content';
@@ -15,122 +17,143 @@ import { JusticePresentationPlanSettings } from './justice-presentation-plan-set
 
 describe('JusticePresentationPlan', () => {
   describe('create', () => {
-    it('should refuse a notice where no member other than the chairman is present', () => {
-      const chairman = {
-        displayTitle: null,
-        duty: 'PRESIDENT',
-        firstName: 'Marie',
-        gender: 'FEMALE',
-        id: 'chairman-1',
-        lastName: 'Curie',
-        role: 'MEMBRE_DU_PARQUET',
-        title: 'PRESIDENT_PARQUET',
-      } as const;
-      const secretary = {
-        displayTitle: null,
-        duty: 'SECRETARY',
+    const presidentDeSeance = {
+      firstName: 'Marie',
+      fonctionAuCsm: 'PRESIDENT_PARQUET',
+      gender: 'FEMALE',
+      id: 'presidentDeSeance-1',
+      lastName: 'Curie',
+      role: 'MEMBRE_DU_PARQUET',
+      titre: null,
+    } as const;
+    const command = {
+      authorId: 'user-1',
+      date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
+      hasRenunciation: false,
+      justiceContactId: 'contact-1',
+      members: [
+        { id: presidentDeSeance.id, isAbsent: false },
+        { id: 'member-1', isAbsent: false },
+      ],
+      ordresDuJour: [
+        {
+          comment: null,
+          formation: 'PARQUET',
+          id: 'ordreDuJour-1',
+          presentationPlan: null,
+          session: { id: 'session-1', name: 'Session' },
+        },
+      ],
+      presidentDeSeance,
+      secretaireDeSeance: {
         firstName: 'Louis',
+        fonctionAuCsm: 'SECRETAIRE_GENERAL',
         gender: 'MALE',
-        id: 'secretary-1',
+        id: 'secretaireDeSeance-1',
         lastName: 'Pasteur',
-        role: 'ADJOINT_SECRETAIRE_GENERAL',
-        title: 'FIRST_SECRETARY',
-      } as const;
+        role: 'SECRETARIAT_GENERAL',
+        titre: null,
+      },
+      time: { hours: 9, minutes: 30, seconds: 0 },
+    } satisfies CreateJusticePresentationPlanCommand;
 
+    it('should refuse a notice where no member other than the président de séance is present', () => {
       expect(() =>
         JusticePresentationPlan.create({
-          agendas: [
-            {
-              comment: null,
-              formation: 'PARQUET',
-              id: 'agenda-1',
-              presentationPlan: null,
-              session: { id: 'session-1', name: 'Session' },
-            },
-          ],
-          authorId: 'user-1',
-          chairman,
-          date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
-          hasRenunciation: false,
-          justiceContactId: 'contact-1',
+          ...command,
           members: [
-            { id: chairman.id, isAbsent: false },
+            { id: presidentDeSeance.id, isAbsent: false },
             { id: 'member-1', isAbsent: true },
           ],
-          secretary,
-          time: { hours: 9, minutes: 30, seconds: 0 },
         }),
       ).toThrow(EmptyPresentationPlanMemberList);
     });
+
+    it('should refuse a président de séance who holds no presidence', () => {
+      expect(() =>
+        JusticePresentationPlan.create({
+          ...command,
+          presidentDeSeance: {
+            ...presidentDeSeance,
+            fonctionAuCsm: 'SECRETAIRE_GENERAL',
+            role: 'MEMBRE_COMMUN',
+          },
+        }),
+      ).toThrow(UnknownPresentationPlanPresidentDeSeance);
+    });
   });
 
-  describe('removeAgendas', () => {
+  describe('removeOrdresDuJour', () => {
     const removal = { removerId: 'user-1', takenByPlanId: 'plan-2' };
 
-    it('should give up the agendas another notice takes', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1', 'agenda-2', 'agenda-3'] });
+    it('should give up the ordres du jour another notice takes', () => {
+      const plan = aDraft({ ordreDuJourIds: ['ordreDuJour-1', 'ordreDuJour-2', 'ordreDuJour-3'] });
 
-      plan.removeAgendas({ ...removal, agendaIds: ['agenda-1', 'agenda-3'] });
+      plan.removeOrdresDuJour({ ...removal, ordreDuJourIds: ['ordreDuJour-1', 'ordreDuJour-3'] });
 
       expect(plan.messages).toEqual([
-        new JusticePresentationPlanAgendaRemoved(plan.id, 'agenda-1', 'plan-2', 'user-1'),
-        new JusticePresentationPlanAgendaRemoved(plan.id, 'agenda-3', 'plan-2', 'user-1'),
+        new JusticePresentationPlanOrdreDuJourRemoved(plan.id, 'ordreDuJour-1', 'plan-2', 'user-1'),
+        new JusticePresentationPlanOrdreDuJourRemoved(plan.id, 'ordreDuJour-3', 'plan-2', 'user-1'),
       ]);
     });
 
-    it('should disappear once it has no agenda left', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1', 'agenda-2'] });
+    it('should disappear once it has no ordre du jour left', () => {
+      const plan = aDraft({ ordreDuJourIds: ['ordreDuJour-1', 'ordreDuJour-2'] });
 
-      plan.removeAgendas({ ...removal, agendaIds: ['agenda-1', 'agenda-2'] });
+      plan.removeOrdresDuJour({ ...removal, ordreDuJourIds: ['ordreDuJour-1', 'ordreDuJour-2'] });
 
       expect(plan.messages).toEqual([new JusticePresentationPlanDeleted(plan.id)]);
     });
 
-    it('should keep the agendas it does not share', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1'] });
+    it('should keep the ordres du jour it does not share', () => {
+      const plan = aDraft({ ordreDuJourIds: ['ordreDuJour-1'] });
 
-      plan.removeAgendas({ ...removal, agendaIds: ['agenda-2'] });
+      plan.removeOrdresDuJour({ ...removal, ordreDuJourIds: ['ordreDuJour-2'] });
 
       expect(plan.messages).toEqual([]);
     });
 
-    it('should not give up the agendas of a validated notice', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1', 'agenda-2'], isValidated: true });
+    it('should not give up the ordres du jour of a validated notice', () => {
+      const plan = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1', 'ordreDuJour-2'] });
 
-      expect(() => plan.removeAgendas({ ...removal, agendaIds: ['agenda-1'] })).toThrow(
+      expect(() => plan.removeOrdresDuJour({ ...removal, ordreDuJourIds: ['ordreDuJour-1'] })).toThrow(
         JusticePresentationPlanAlreadyValidated,
       );
     });
   });
 
   describe('update', () => {
-    const chairman = aUser({ duty: 'PRESIDENT', id: 'chairman-1', title: 'PRESIDENT_SIEGE' });
-    const secretary = aUser({ duty: 'SECRETARY', id: 'secretary-1', role: 'ADJOINT_SECRETAIRE_GENERAL' });
+    const presidentDeSeance = aUser({ fonctionAuCsm: 'PRESIDENT_SIEGE', id: 'presidentDeSeance-1' });
+    const secretaireDeSeance = aUser({
+      fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT',
+      id: 'secretaireDeSeance-1',
+      role: 'SECRETARIAT_GENERAL',
+    });
     const command: UpdateJusticePresentationPlanCommand = {
-      agendas: [
-        {
-          comment: ' hors délai ',
-          formation: 'SIEGE',
-          id: 'agenda-1',
-          presentationPlan: { id: 'plan-1' },
-          session: { id: 'session-1', name: 'T1' },
-        },
-      ],
       authorId: 'user-1',
-      chairman,
       date: new DateOnly(2026, 2, 10),
       hasRenunciation: true,
       justiceContactId: '12',
       members: [
-        { id: 'chairman-1', isAbsent: false },
+        { id: 'presidentDeSeance-1', isAbsent: false },
         { id: 'member-1', isAbsent: false },
         { id: 'member-2', isAbsent: true },
       ],
-      secretary,
+      ordresDuJour: [
+        {
+          comment: ' hors délai ',
+          formation: 'SIEGE',
+          id: 'ordreDuJour-1',
+          presentationPlan: { id: 'plan-1' },
+          session: { id: 'session-1', name: 'T1' },
+        },
+      ],
+      presidentDeSeance,
+      secretaireDeSeance,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
     it('should stay as it is when saved unchanged', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1'], isValidated: true });
+      const plan = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1'] });
 
       plan.update(command);
 
@@ -147,11 +170,14 @@ describe('JusticePresentationPlan', () => {
           ],
         },
       ],
-      ['an agenda comment', { agendas: [{ ...command.agendas[0]!, comment: 'dans les délais' }] }],
+      [
+        'an ordre du jour comment',
+        { ordresDuJour: [{ ...command.ordresDuJour[0]!, comment: 'dans les délais' }] },
+      ],
       ['the date', { date: new DateOnly(2026, 2, 11) }],
       ['the time', { time: { hours: 10, minutes: 30, seconds: 0 } }],
     ])('should be written again when %s changes', (_, change) => {
-      const plan = aDraft({ agendaIds: ['agenda-1'] });
+      const plan = aDraft({ ordreDuJourIds: ['ordreDuJour-1'] });
 
       plan.update({ ...command, ...change });
 
@@ -159,12 +185,12 @@ describe('JusticePresentationPlan', () => {
     });
 
     it('should keep a recorded member who is no longer offered, with the recorded absence', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1'], isValidated: true });
+      const plan = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1'] });
 
       plan.update({
         ...command,
         members: [
-          { id: 'chairman-1', isAbsent: false },
+          { id: 'presidentDeSeance-1', isAbsent: false },
           { id: 'member-1', isAbsent: false },
         ],
       });
@@ -173,7 +199,7 @@ describe('JusticePresentationPlan', () => {
     });
 
     it('should be written again when outdated, even unchanged', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1'], outdated: true });
+      const plan = aDraft({ ordreDuJourIds: ['ordreDuJour-1'], outdated: true });
 
       plan.update(command);
 
@@ -181,9 +207,9 @@ describe('JusticePresentationPlan', () => {
     });
   });
 
-  it('should name the chairman and the members it recorded, for them to stay offered', () => {
-    expect(aDraft({ agendaIds: ['agenda-1'] }).recordedMemberIds).toEqual([
-      'chairman-1',
+  it('should name the président de séance and the members it recorded, for them to stay offered', () => {
+    expect(aDraft({ ordreDuJourIds: ['ordreDuJour-1'] }).recordedMemberIds).toEqual([
+      'presidentDeSeance-1',
       'member-1',
       'member-2',
     ]);
@@ -191,7 +217,7 @@ describe('JusticePresentationPlan', () => {
 
   describe('unPresent', () => {
     it('should refuse to unpresent a notice not presented', () => {
-      const plan = aDraft({ agendaIds: ['agenda-1'], isValidated: true });
+      const plan = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1'] });
 
       expect(() => plan.unPresent()).toThrow(JusticePresentationPlanNotPresented);
     });
@@ -199,8 +225,6 @@ describe('JusticePresentationPlan', () => {
 });
 
 const STORED_SETTINGS = JusticePresentationPlanSettings.from({
-  agendas: [{ comment: 'hors délai', id: 'agenda-1' }],
-  chairmanId: 'chairman-1',
   date: new DateOnly(2026, 2, 10),
   hasRenunciation: true,
   justiceContactId: '12',
@@ -208,18 +232,20 @@ const STORED_SETTINGS = JusticePresentationPlanSettings.from({
     { id: 'member-1', isAbsent: false },
     { id: 'member-2', isAbsent: true },
   ],
-  secretaryId: 'secretary-1',
+  ordresDuJour: [{ comment: 'hors délai', id: 'ordreDuJour-1' }],
+  presidentDeSeanceId: 'presidentDeSeance-1',
+  secretaireDeSeanceId: 'secretaireDeSeance-1',
   time: { hours: 9, minutes: 30, seconds: 0 },
 });
 
-function aDraft(props: { agendaIds: readonly string[]; isValidated?: boolean; outdated?: boolean }) {
+function aDraft(props: { isValidated?: boolean; ordreDuJourIds: readonly string[]; outdated?: boolean }) {
   return JusticePresentationPlan.from({
-    agendaIds: props.agendaIds,
     content: JusticePresentationPlanContent.from([]),
     formation: 'SIEGE',
     id: 'plan-1',
     isPresented: false,
     isValidated: props.isValidated ?? false,
+    ordreDuJourIds: props.ordreDuJourIds,
     outdated: props.outdated ?? false,
     settings: STORED_SETTINGS,
     startTime: { hours: 9, minutes: 0, seconds: 0 },
@@ -227,17 +253,16 @@ function aDraft(props: { agendaIds: readonly string[]; isValidated?: boolean; ou
 }
 
 function aUser(
-  props: Partial<UpdateJusticePresentationPlanCommand['chairman']>,
-): UpdateJusticePresentationPlanCommand['chairman'] {
+  props: Partial<UpdateJusticePresentationPlanCommand['presidentDeSeance']>,
+): UpdateJusticePresentationPlanCommand['presidentDeSeance'] {
   return {
-    displayTitle: null,
-    duty: null,
     firstName: 'Jeanne',
+    fonctionAuCsm: null,
     gender: 'FEMALE',
     id: 'user-1',
     lastName: 'Dupont',
     role: 'MEMBRE_DU_SIEGE',
-    title: null,
+    titre: null,
     ...props,
   };
 }

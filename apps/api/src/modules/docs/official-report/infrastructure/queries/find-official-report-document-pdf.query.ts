@@ -7,7 +7,7 @@ import { contentDisposition, FILE_MIME_TYPES, Files } from '../../../../framewor
 import { PdfRenderer } from '../../../../framework/pdf';
 import { docFileName } from '../../../shared/domain/doc-file-name';
 import { OfficialReportVersionFinder } from '../finders/official-report-version.finder';
-import { printedChairmanName } from '../recorded-signatories';
+import { printedPresidentDeSeanceName } from '../recorded-signatories';
 
 import { FindOfficialReportDocumentQuery } from './find-official-report-document.query';
 
@@ -40,14 +40,14 @@ export class FindOfficialReportDocumentPdfQuery {
     const officialReport = await this.db.tx.officialReportVersion.findUnique({
       where: { id: versionId },
       select: {
-        sessionMeetingDate: true,
-        chairman: { select: { firstName: true, lastName: true } },
-        chairmanFirstName: true,
-        chairmanLastName: true,
         officialReport: {
-          select: { agenda: { select: { formation: true, sessionId: true, sessionName: true } } },
+          select: { ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } } },
         },
         pdf: { select: { id: true, name: true } },
+        presidentDeSeance: { select: { firstName: true, lastName: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
+        sessionMeetingDate: true,
         status: true,
       } satisfies Prisma.OfficialReportVersionSelect,
     });
@@ -69,20 +69,20 @@ export class FindOfficialReportDocumentPdfQuery {
     const html = await this.findOfficialReportDocumentQuery.handle(query);
     const buffer = await this.pdfRenderer.render(html);
 
-    const { agenda } = officialReport.officialReport;
-    if (!agenda) throw new NotFoundException();
+    const { ordreDuJour } = officialReport.officialReport;
+    if (!ordreDuJour) throw new NotFoundException();
 
     const name = docFileName({
-      type: 'OFFICIAL_REPORT',
-      formation: agenda.formation,
       date: DateOnly.fromUtcDate(officialReport.sessionMeetingDate),
-      sessionName: agenda.sessionName,
+      formation: ordreDuJour.formation,
+      presidentDeSeance: printedPresidentDeSeanceName(officialReport),
+      sessionName: ordreDuJour.sessionName,
+      type: 'OFFICIAL_REPORT',
       typeDeSaisine: 'TRANSPARENCE_GDS',
-      chairman: printedChairmanName(officialReport),
     });
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces
-    const path = `sessions/${agenda.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
+    const path = `sessions/${ordreDuJour.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
 
     const [pdfFileId] = await this.files.create([{ buffer, name, path, mimeType: FILE_MIME_TYPES.pdf }]);
 

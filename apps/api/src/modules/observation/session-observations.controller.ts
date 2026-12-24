@@ -44,7 +44,7 @@ export class SessionObservationsController {
   constructor(private readonly observations: ObservationService) {}
 
   @Get()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedSessionObservationsDto })
   listSessionObservations(
@@ -64,7 +64,7 @@ export class SessionObservationsController {
   }
 
   @Get('/count')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: CountedSessionObservationsDto })
   countSessionObservations(
     @AuthedUser() user: { role: RoleEnum },
@@ -74,7 +74,7 @@ export class SessionObservationsController {
   }
 
   @Get('/attachments')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({
     status: HttpStatus.OK,
@@ -92,7 +92,7 @@ export class SessionObservationsController {
   }
 
   @Get('/observed-nomination-files')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedObservedNominationFilesDto })
   listObservedNominationFiles(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -102,7 +102,7 @@ export class SessionObservationsController {
   }
 
   @Post()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     // uploaded once for every proposition: the path names none of them
     destination: ({ request, id, mimetype }) =>
@@ -135,7 +135,7 @@ export class SessionObservationsController {
   }
 
   @Put('/follow-up')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   // like an outcome decided in bulk, the line is about the session, not each observation

@@ -173,7 +173,7 @@ test.describe('Simple Auth E2E', () => {
     expect(after.data).toMatchObject({
       isAdmin: true,
       isImpersonated: false,
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
+      role: 'SECRETARIAT_GENERAL',
       userId: admin.id,
     });
     const revoked = await asImpersonated.auth.introspectSession();
@@ -212,17 +212,27 @@ test.describe('Simple Auth E2E', () => {
   });
 
   test('should describe the logged-in user by the role an admin gave them', async ({ admin, baseUrl, expect }) => {
-    const credentials = { email: `officer+${randomUUID()}@example.fr`, password: strongPassword() };
+    const credentials = { email: `agent+${randomUUID()}@example.fr`, password: strongPassword() };
     await admin.administration.createUser({
-      body: { ...credentials, firstName: 'Joséphine', gender: 'FEMALE', lastName: 'Pibault', role: 'OFFICER' },
+      body: {
+        ...credentials,
+        firstName: 'Joséphine',
+        gender: 'FEMALE',
+        lastName: 'Pibault',
+        role: 'AGENT_DU_POLE_NOMINATION',
+      },
       throwOnError: true,
     });
     const { response } = await makeStepsFixtures({ baseUrl }).auth.login({ body: credentials, throwOnError: true });
-    const officer = makeStepsFixtures({ baseUrl, cookies: [cookieHeader(response)] });
+    const agent = makeStepsFixtures({ baseUrl, cookies: [cookieHeader(response)] });
 
-    const { data } = await officer.auth.introspectSession({ throwOnError: true });
+    const { data } = await agent.auth.introspectSession({ throwOnError: true });
 
-    expect(data.displayedRole).toEqual({ group: 'SECRETARIAT', id: 'OFFICER', label: 'Agente du pôle nomination' });
+    expect(data.displayedRole).toEqual({
+      group: 'SECRETARIAT',
+      id: 'AGENT_DU_POLE_NOMINATION',
+      label: 'Agente du pôle nomination',
+    });
   });
 
   test('should let an admin manage the addresses of the magistrats', async ({ admin, expect }) => {

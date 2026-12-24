@@ -1,6 +1,5 @@
 import { useIntl } from 'react-intl';
 
-import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { FileList, FileListItem } from '@/shared/components/file-list';
 import { useRenameAttachmentModal } from '@/shared/components/rename-attachment';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
@@ -44,7 +43,6 @@ function PositionVacancyAttachment({
 }) {
   const { formatMessage } = useIntl();
   const notifyFailure = useAttachmentFailureToast();
-  const { canEdit } = useVeilleDesPostesSpace();
   const tab = useTab();
   const { waitForConfirmation } = useConfirmModal();
   const createUrl = useOpenPositionVacancyAttachmentMutation();
@@ -95,10 +93,10 @@ function PositionVacancyAttachment({
       addedBy={attachment.addedBy}
       disabled={createUrl.isPending || download.isPending || remove.isPending}
       name={attachment.name}
-      onDelete={canEdit ? onDelete : undefined}
+      onDelete={onDelete}
       onDownload={onDownload}
       onOpen={onOpen}
-      onRename={canEdit ? () => renaming.open(attachment) : undefined}
+      onRename={() => renaming.open(attachment)}
       size={attachment.size}
     >
       {renaming.modal}

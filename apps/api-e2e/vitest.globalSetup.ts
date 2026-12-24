@@ -38,7 +38,7 @@ async function truncate() {
       "files_context"."files",
       "jobs"."ingestion_job",
       "jobs"."lolfi_transparence_anomaly",
-      "docs"."agenda"
+      "docs"."ordre_du_jour"
     cascade;
 
     -- the files of assets/news, published at fixed dates: two news of a same day of Paris, one later, one whose

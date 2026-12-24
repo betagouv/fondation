@@ -3,8 +3,10 @@ import { frenchDate } from '../../../utils/french-date';
 import { fullname } from '../../../utils/user.util';
 import { adminUserRoleLabel } from '../../shared/admin-user-role.enum';
 import type { GenderEnum } from '../../shared/gender.enum';
-import type { UserDutyEnum } from '../../shared/user-duty.enum';
-import type { UserTitleEnum } from '../../shared/user-title.enum';
+import {
+  isSecretaireGeneralOrAdjoint,
+  type UserFonctionAuCsmEnum,
+} from '../../shared/user-fonction-au-csm.enum';
 
 import {
   type CallForApplicationsAction,
@@ -177,8 +179,7 @@ export function documentStatusSinceOf<Change extends JournaledChange>(
   }
 }
 
-/** the SG and the SGA hold the duty of secretary and the agents that of officer */
-export type DocumentActor = { duty: UserDutyEnum | null; id: string; isAdmin: boolean };
+export type DocumentActor = { fonctionAuCsm: UserFonctionAuCsmEnum | null; id: string; isAdmin: boolean };
 
 type Call = {
   deadline: DateOnly | null;
@@ -195,7 +196,7 @@ type Document = {
   date: DateOnly;
   html: string | null;
   recipients: readonly Recipient[];
-  signatory: UserTitleEnum;
+  signatory: UserFonctionAuCsmEnum;
   status: CallForApplicationsDocumentStatus;
 };
 type DocumentState = Pick<Document, 'status'> | null;
@@ -221,11 +222,11 @@ export function canEditDocument(
 }
 
 /**
- * an outdated document stays validatable, as a notice whose agendas changed: its banner tells the SG, who may
+ * an outdated document stays validatable, as a notice whose ordres du jour changed: its banner tells the SG, who may
  * validate the text as it was rewritten or update it first
  */
 export function canValidateDocument(document: DocumentState, actor: Omit<DocumentActor, 'id'>): boolean {
-  return document?.status === 'DRAFT' && (actor.isAdmin || actor.duty === 'SECRETARY');
+  return document?.status === 'DRAFT' && (actor.isAdmin || isSecretaireGeneralOrAdjoint(actor.fonctionAuCsm));
 }
 
 /** the website of the CSM lists its signed version: a change has it signed again */
@@ -238,26 +239,26 @@ export function canDeleteDocument(call: Pick<Call, 'status'>, document: Document
   return call.status === 'UNPUBLISHED' && document?.status === 'DRAFT';
 }
 
-export const CALL_FOR_APPLICATIONS_SIGNATORIES = ['PRESIDENT_SIEGE', 'DEPUTY_PRESIDENT_SIEGE'] as const;
+export const CALL_FOR_APPLICATIONS_SIGNATORIES = ['PRESIDENT_SIEGE', 'PRESIDENT_SUPPLEANT_SIEGE'] as const;
 export type CallForApplicationsSignatory = (typeof CALL_FOR_APPLICATIONS_SIGNATORIES)[number];
 
-/** only a call of the Cour de cassation may be signed by the deputy of the president */
+/** only a call of the Cour de cassation may be signed by the président suppléant */
 export function signatoriesOf(type: CallForApplicationsType): readonly CallForApplicationsSignatory[] {
   return type === 'CCASS' ? CALL_FOR_APPLICATIONS_SIGNATORIES : [];
 }
 
-/** a title without a holder is still offered so that the screen never picks the other one silently */
+/** a fonction au CSM without a holder is still offered so that the screen never picks the other one silently */
 export function signatoryChoicesOf(
   type: CallForApplicationsType,
   holders: readonly {
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     lastName: string;
-    title: UserTitleEnum | null;
   }[],
 ): { id: CallForApplicationsSignatory; label: string }[] {
   return signatoriesOf(type).map((id) => {
-    const holder = holders.find(({ title }) => title === id);
+    const holder = holders.find(({ fonctionAuCsm }) => fonctionAuCsm === id);
     return {
       id,
       label: holder
@@ -270,7 +271,7 @@ export function signatoryChoicesOf(
 /** a call no longer of the Cour de cassation is signed by the president whatever was chosen before */
 export function signatoryOf(
   type: CallForApplicationsType,
-  chosen: UserTitleEnum,
+  chosen: UserFonctionAuCsmEnum,
 ): CallForApplicationsSignatory {
   return signatoriesOf(type).find((signatory) => signatory === chosen) ?? 'PRESIDENT_SIEGE';
 }

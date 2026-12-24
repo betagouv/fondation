@@ -21,11 +21,11 @@ class SessionController {
   @LogAction('SESSION_VALIDATED')
   validateSession(): void {}
 
-  @LogAction('DOCUMENT_VALIDATED', documentOfRoute('AGENDA', 'agendaId'))
-  validateAgenda(): void {}
+  @LogAction('DOCUMENT_VALIDATED', documentOfRoute('ORDRE_DU_JOUR', 'ordreDuJourId'))
+  validateOrdreDuJour(): void {}
 
-  @LogAction('DOCUMENT_DELETED', documentOfRoute('AGENDA', 'agendaId'), { removesTarget: true })
-  deleteAgenda(): void {}
+  @LogAction('DOCUMENT_DELETED', documentOfRoute('ORDRE_DU_JOUR', 'ordreDuJourId'), { removesTarget: true })
+  deleteOrdreDuJour(): void {}
 
   detailSession(): void {}
 
@@ -38,10 +38,10 @@ class SessionController {
 
 const AT = new Date('2026-11-30T09:00:00Z');
 
-const SECRETARY = {
+const SECRETARIAT_GENERAL = {
   id: 'sophie',
   isAdmin: false,
-  role: 'ADJOINT_SECRETAIRE_GENERAL',
+  role: 'SECRETARIAT_GENERAL',
   sessionId: 'auth-session-1',
   type: 'human',
 } as const;
@@ -64,7 +64,10 @@ function contextOf(
 
 const handler: CallHandler = { handle: () => of('body') };
 
-const IMPERSONATED = { ...SECRETARY, impersonation: { id: 'impersonation-1', impersonatorId: 'jean' } };
+const IMPERSONATED = {
+  ...SECRETARIAT_GENERAL,
+  impersonation: { id: 'impersonation-1', impersonatorId: 'jean' },
+};
 
 function interceptorOf(
   repository: ActionLogRepository,
@@ -84,7 +87,7 @@ describe('ActionLogInterceptor', () => {
 
     await firstValueFrom(
       interceptorOf(repository).intercept(
-        contextOf(SECRETARY, { handler: SessionController.prototype.detailSession, params: {} }),
+        contextOf(SECRETARIAT_GENERAL, { handler: SessionController.prototype.detailSession, params: {} }),
         handler,
       ),
     );
@@ -153,7 +156,7 @@ describe('ActionLogInterceptor', () => {
 
       await firstValueFrom(
         interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARY, updateReport),
+          contextOf(SECRETARIAT_GENERAL, updateReport),
           handler,
         ),
       );
@@ -177,7 +180,7 @@ describe('ActionLogInterceptor', () => {
 
       const response = firstValueFrom(
         interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARY, updateReport),
+          contextOf(SECRETARIAT_GENERAL, updateReport),
           handler,
         ),
       );
@@ -188,17 +191,17 @@ describe('ActionLogInterceptor', () => {
     });
   });
 
-  // the routes of an agenda do not name its session, which the filter of the log needs
+  // the routes of an ordre du jour do not name its session, which the filter of the log needs
   it('keeps the session of the document the route names', async () => {
     const repository = mock<ActionLogRepository>();
     const docs = mock<DocsService>();
-    docs.internalFindDocumentSessions.mockResolvedValue(new Map([['agenda-1', 'session-1']]));
+    docs.internalFindDocumentSessions.mockResolvedValue(new Map([['ordreDuJour-1', 'session-1']]));
 
     await firstValueFrom(
       interceptorOf(repository, docs).intercept(
-        contextOf(SECRETARY, {
-          handler: SessionController.prototype.validateAgenda,
-          params: { agendaId: 'agenda-1' },
+        contextOf(SECRETARIAT_GENERAL, {
+          handler: SessionController.prototype.validateOrdreDuJour,
+          params: { ordreDuJourId: 'ordreDuJour-1' },
         }),
         handler,
       ),
@@ -206,7 +209,7 @@ describe('ActionLogInterceptor', () => {
 
     expect(repository.record).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({
-        target: { documentId: 'agenda-1', sessionId: 'session-1', type: 'AGENDA' },
+        target: { documentId: 'ordreDuJour-1', sessionId: 'session-1', type: 'ORDRE_DU_JOUR' },
       }),
     ]);
   });
@@ -219,9 +222,9 @@ describe('ActionLogInterceptor', () => {
 
     const response = firstValueFrom(
       interceptorOf(repository, docs).intercept(
-        contextOf(SECRETARY, {
-          handler: SessionController.prototype.validateAgenda,
-          params: { agendaId: 'agenda-1' },
+        contextOf(SECRETARIAT_GENERAL, {
+          handler: SessionController.prototype.validateOrdreDuJour,
+          params: { ordreDuJourId: 'ordreDuJour-1' },
         }),
         handler,
       ),
@@ -233,9 +236,9 @@ describe('ActionLogInterceptor', () => {
   });
 
   describe('of a route removing its target', () => {
-    const deleteAgenda = {
-      handler: SessionController.prototype.deleteAgenda,
-      params: { agendaId: 'agenda-1' },
+    const deleteOrdreDuJour = {
+      handler: SessionController.prototype.deleteOrdreDuJour,
+      params: { ordreDuJourId: 'ordreDuJour-1' },
     };
 
     it('reads the session of the document before the route deletes it', async () => {
@@ -243,7 +246,7 @@ describe('ActionLogInterceptor', () => {
       const docs = mock<DocsService>();
       let deleted = false;
       docs.internalFindDocumentSessions.mockImplementation(() =>
-        Promise.resolve(new Map(deleted ? [] : [['agenda-1', 'session-1']])),
+        Promise.resolve(new Map(deleted ? [] : [['ordreDuJour-1', 'session-1']])),
       );
       const deleting: CallHandler = {
         handle: () => {
@@ -253,13 +256,16 @@ describe('ActionLogInterceptor', () => {
       };
 
       await firstValueFrom(
-        interceptorOf(repository, docs).intercept(contextOf(SECRETARY, deleteAgenda), deleting),
+        interceptorOf(repository, docs).intercept(
+          contextOf(SECRETARIAT_GENERAL, deleteOrdreDuJour),
+          deleting,
+        ),
       );
 
       expect(repository.record).toHaveBeenCalledExactlyOnceWith([
         expect.objectContaining({
           action: 'DOCUMENT_DELETED',
-          target: { documentId: 'agenda-1', sessionId: 'session-1', type: 'AGENDA' },
+          target: { documentId: 'ordreDuJour-1', sessionId: 'session-1', type: 'ORDRE_DU_JOUR' },
         }),
       ]);
     });
@@ -272,7 +278,7 @@ describe('ActionLogInterceptor', () => {
 
       const response = firstValueFrom(
         interceptorOf(mock<ActionLogRepository>(), docs).intercept(
-          contextOf(SECRETARY, deleteAgenda),
+          contextOf(SECRETARIAT_GENERAL, deleteOrdreDuJour),
           failing,
         ),
       );
@@ -287,7 +293,7 @@ describe('ActionLogInterceptor', () => {
     repository.record.mockRejectedValue(new Error('database down'));
 
     await expect(
-      firstValueFrom(interceptorOf(repository).intercept(contextOf(SECRETARY), handler)),
+      firstValueFrom(interceptorOf(repository).intercept(contextOf(SECRETARIAT_GENERAL), handler)),
     ).resolves.toBe('body');
   });
 });

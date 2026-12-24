@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
   useCreateOfficialReportMutation,
   useDetailsOfficialReportQuery,
   useUpdateOfficialReportMutation,
-} from '@queries/agenda.queries';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportContext } from './OfficialReportContext';
 import type { OfficialReport } from './OfficialReportContext.types';
@@ -38,15 +38,15 @@ export function OfficialReportProvider(props: PropsWithChildren) {
 
     setState((s) => ({
       ...s,
-      agendaId: officialReportMetadata.agendaId,
-      sessionMeetingDate: officialReportMetadata.sessionMeetingDate,
-      sessionMeetingStartingTime: officialReportMetadata.sessionMeetingStartingTime,
-      sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
       hasRenunciation: officialReportMetadata.hasRenunciation,
       justiceContactId: officialReportMetadata.justiceDepartmentContactId ?? '',
-      chairmanId: officialReportMetadata.chairmanId ?? '',
-      secretaryId: officialReportMetadata.secretaryId ?? '',
       memberIds: officialReportMetadata.absentMembers,
+      ordreDuJourId: officialReportMetadata.ordreDuJourId,
+      presidentDeSeanceId: officialReportMetadata.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: officialReportMetadata.secretaireDeSeanceId ?? '',
+      sessionMeetingDate: officialReportMetadata.sessionMeetingDate,
+      sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
+      sessionMeetingStartingTime: officialReportMetadata.sessionMeetingStartingTime,
     }));
   }, [officialReportMetadata]);
 
@@ -54,7 +54,9 @@ export function OfficialReportProvider(props: PropsWithChildren) {
     () =>
       officialReportMetadata
         ? [
-            ...(officialReportMetadata.chairmanId ? [officialReportMetadata.chairmanId] : []),
+            ...(officialReportMetadata.presidentDeSeanceId
+              ? [officialReportMetadata.presidentDeSeanceId]
+              : []),
             ...officialReportMetadata.recordedMembers,
           ]
         : [],
@@ -65,7 +67,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
     () =>
       sessionFetching ||
       officialReportMetadataFetching ||
-      (metadataFetched && state?.chairmanId !== officialReportMetadata?.chairmanId),
+      (metadataFetched && state?.presidentDeSeanceId !== officialReportMetadata?.presidentDeSeanceId),
     [sessionFetching, officialReportMetadataFetching, state, metadataFetched, officialReportMetadata],
   );
 
@@ -84,15 +86,15 @@ export function OfficialReportProvider(props: PropsWithChildren) {
   const submit = useCallback(
     async (metadata: OfficialReport) => {
       const payload = {
-        sessionMeetingDate: metadata.sessionMeetingDate,
-        sessionMeetingTime: metadata.sessionMeetingStartingTime,
-        sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
         hasRenunciation: metadata.hasRenunciation,
         justiceDepartmentContactId: metadata.justiceContactId,
-        chairmanId: metadata.chairmanId,
-        secretaryId: metadata.secretaryId,
-        agendaId: metadata.agendaId,
         members: metadata.memberIds,
+        ordreDuJourId: metadata.ordreDuJourId,
+        presidentDeSeanceId: metadata.presidentDeSeanceId,
+        secretaireDeSeanceId: metadata.secretaireDeSeanceId,
+        sessionMeetingDate: metadata.sessionMeetingDate,
+        sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
+        sessionMeetingTime: metadata.sessionMeetingStartingTime,
       };
 
       function onSuccess(result: { id: string } | undefined) {

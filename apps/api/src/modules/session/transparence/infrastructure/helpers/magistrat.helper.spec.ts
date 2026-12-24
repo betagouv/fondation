@@ -15,15 +15,15 @@ describe('magistrat helpers', () => {
 
   describe('buildRecusedMemberName', () => {
     it.each`
-      recusalTitle         | expected
+      titreDeDeport        | expected
       ${'le Bâtonnier'}    | ${'M. le Bâtonnier FORGET'}
       ${' le Bâtonnier  '} | ${'M. le Bâtonnier FORGET'}
       ${null}              | ${'M. Paul FORGET'}
       ${'  '}              | ${'M. Paul FORGET'}
     `(
-      `should name a member whose recusal title is "$recusalTitle" as $expected`,
-      ({ recusalTitle, expected }) => {
-        const member = { firstName: 'PAUL', gender: GenderEnum.MALE, lastName: 'Forget', recusalTitle };
+      `should name a member whose titre de déport is "$titreDeDeport" as $expected`,
+      ({ titreDeDeport, expected }) => {
+        const member = { firstName: 'PAUL', gender: GenderEnum.MALE, lastName: 'Forget', titreDeDeport };
         expect(buildRecusedMemberName(member)).toBe(expected);
       },
     );

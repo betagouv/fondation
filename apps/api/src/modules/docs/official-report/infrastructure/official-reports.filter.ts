@@ -16,25 +16,22 @@ import {
   OfficialReportFileNotHeld,
   OfficialReportWithoutValidatedVersion,
 } from '../domain/official-report';
-import { OfficialReportAgendaAlreadyReported } from '../domain/official-report-agenda';
 import {
-  InvalidChairmanDuty,
-  InvalidChairmanFormation,
-  InvalidChairmanRole,
-  InvalidChairmanTitle,
-} from '../domain/official-report-chairman';
-import {
-  InvalidMemberDuty,
+  InvalidMemberFonction,
   InvalidMemberFormation,
   InvalidMemberRole,
-  InvalidMemberTitle,
 } from '../domain/official-report-member';
 import { EmptyMembersList } from '../domain/official-report-member-list';
+import { OfficialReportOrdreDuJourAlreadyReported } from '../domain/official-report-ordre-du-jour';
 import {
-  InvalidSecretaryDuty,
-  InvalidSecretaryRole,
-  InvalidSecretaryTitle,
-} from '../domain/official-report-secretary';
+  InvalidPresidentDeSeanceFonction,
+  InvalidPresidentDeSeanceFormation,
+  InvalidPresidentDeSeanceRole,
+} from '../domain/official-report-president-de-seance';
+import {
+  InvalidSecretaireDeSeanceFonction,
+  InvalidSecretaireDeSeanceRole,
+} from '../domain/official-report-secretaire-de-seance';
 import { OfficialReportMeetingSessionEndingTimeBeforeStartingTime } from '../domain/official-report-session-meeting';
 
 @Injectable()
@@ -44,9 +41,8 @@ export class OfficialReportsFilter implements NestInterceptor {
       catchError((err) =>
         throwError(() => {
           if (
-            err instanceof InvalidSecretaryDuty ||
-            err instanceof InvalidSecretaryRole ||
-            err instanceof InvalidSecretaryTitle
+            err instanceof InvalidSecretaireDeSeanceFonction ||
+            err instanceof InvalidSecretaireDeSeanceRole
           ) {
             return new BadRequestException({
               validationError: `Le secrétaire général sélectionné n'existe pas`,
@@ -54,10 +50,9 @@ export class OfficialReportsFilter implements NestInterceptor {
           }
 
           if (
-            err instanceof InvalidChairmanRole ||
-            err instanceof InvalidChairmanFormation ||
-            err instanceof InvalidChairmanDuty ||
-            err instanceof InvalidChairmanTitle
+            err instanceof InvalidPresidentDeSeanceRole ||
+            err instanceof InvalidPresidentDeSeanceFormation ||
+            err instanceof InvalidPresidentDeSeanceFonction
           ) {
             return new BadRequestException({
               validationError: `L'utilisateur sélectionné ne peut pas être président de séance`,
@@ -92,7 +87,7 @@ export class OfficialReportsFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof OfficialReportAgendaAlreadyReported) {
+          if (err instanceof OfficialReportOrdreDuJourAlreadyReported) {
             return new BadRequestException({
               validationError: `L'ordre du jour fait déjà partie d'un procès-verbal`,
             });
@@ -101,8 +96,7 @@ export class OfficialReportsFilter implements NestInterceptor {
           if (
             err instanceof InvalidMemberFormation ||
             err instanceof InvalidMemberRole ||
-            err instanceof InvalidMemberDuty ||
-            err instanceof InvalidMemberTitle
+            err instanceof InvalidMemberFonction
           ) {
             return new BadRequestException({
               validationError: `Certains utilisateurs désignés ne peuvent pas participer à la séance de restitution`,

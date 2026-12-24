@@ -27,7 +27,7 @@ export const DRAFT_TRACE_SELECT = {
   systemUpdatedAt: true,
   systemUpdates: { orderBy: { at: 'asc' }, select: { cause: true } },
   updatedAt: true,
-} as const satisfies Prisma.AgendaVersionSelect & Prisma.OfficialReportVersionSelect;
+} as const satisfies Prisma.OrdreDuJourVersionSelect & Prisma.OfficialReportVersionSelect;
 
 export function draftTrace(version: {
   author: Person;
@@ -56,7 +56,7 @@ export const traceSchema = z.object({ at: z.iso.datetime(), by: writerSchema }).
 export const VALIDATION_TRACE_SELECT = {
   validatedAt: true,
   validator: { select: { firstName: true, id: true, lastName: true } },
-} as const satisfies Prisma.AgendaVersionSelect & Prisma.OfficialReportVersionSelect;
+} as const satisfies Prisma.OrdreDuJourVersionSelect & Prisma.OfficialReportVersionSelect;
 
 export function traceOf(
   at: Date | null | undefined,

@@ -53,7 +53,7 @@ function readable(block: PMNode, blockPos: number): { positionAt: (offset: numbe
 
 /**
  * marks what an edited block no longer shares with the text the document proposes: the words the
- * agenda wrote on yellow, the ones written here on orange, the dropped ones struck through beside
+ * ordre du jour wrote on yellow, the ones written here on orange, the dropped ones struck through beside
  * them. The block holds both texts, so nothing is asked of the server.
  */
 export function changedWordsOf(doc: PMNode, blocks: ReadonlySet<string>): Decoration[] {
@@ -69,7 +69,7 @@ export function changedWordsOf(doc: PMNode, blocks: ReadonlySet<string>): Decora
 
     const { positionAt, text } = readable(node, pos);
     const proposed = plainText(generatedHtml);
-    const agendaHtml = node.attrs.agendaHtml as string | null;
+    const ordreDuJourHtml = node.attrs.ordreDuJourHtml as string | null;
 
     const changed = changedRanges(proposed, text);
     const removed = removedRuns(proposed, text);
@@ -89,8 +89,8 @@ export function changedWordsOf(doc: PMNode, blocks: ReadonlySet<string>): Decora
       );
     }
 
-    if (agendaHtml) {
-      const carried = plainText(agendaHtml);
+    if (ordreDuJourHtml) {
+      const carried = plainText(ordreDuJourHtml);
 
       for (const range of changedRanges(carried, text)) {
         decorations.push(
@@ -105,7 +105,9 @@ export function changedWordsOf(doc: PMNode, blocks: ReadonlySet<string>): Decora
     }
 
     const droppedHere = new Set(
-      agendaHtml ? removedRuns(plainText(agendaHtml), text).map(({ at, text: word }) => `${at}:${word}`) : [],
+      ordreDuJourHtml
+        ? removedRuns(plainText(ordreDuJourHtml), text).map(({ at, text: word }) => `${at}:${word}`)
+        : [],
     );
 
     for (const run of removed) {

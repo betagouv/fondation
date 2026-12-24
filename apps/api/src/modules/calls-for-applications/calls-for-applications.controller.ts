@@ -111,7 +111,7 @@ export class CallsForApplicationsController {
   constructor(private readonly callsForApplications: CallsForApplicationsService) {}
 
   @Post()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedCallForApplicationsDto })
   @LogAction('CALL_FOR_APPLICATIONS_CREATED', createdCall)
@@ -129,7 +129,7 @@ export class CallsForApplicationsController {
 
   /** the calls that name the post and the veille keep it */
   @Post('/profiled-posts/:profiledPostId/withdrawal')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async withdrawProfiledPost(
     @AuthedUserId() authorId: string,
@@ -139,14 +139,14 @@ export class CallsForApplicationsController {
   }
 
   @Delete('/profiled-posts/:profiledPostId/withdrawal')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async restoreProfiledPost(@Param('profiledPostId', ParseUUIDPipe) profiledPostId: string): Promise<void> {
     await this.callsForApplications.restoreProfiledPost({ id: profiledPostId });
   }
 
   @Delete('/:callId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DELETED', callOfRoute)
   async deleteCallForApplications(
@@ -157,14 +157,14 @@ export class CallsForApplicationsController {
   }
 
   @Get('/form')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: FoundCallForApplicationsFormDto })
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {
     return this.callsForApplications.findCallForApplicationsForm();
   }
 
   @Get()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedCallsForApplicationsDto })
@@ -185,7 +185,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: FoundCallForApplicationsDto })
   findCallForApplications(
     @AuthedUser() actor: { isAdmin: boolean },
@@ -196,7 +196,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/applications')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedApplicationsDto })
@@ -214,7 +214,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/applications.xlsx')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   listApplicationsAsExcel(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
@@ -223,7 +223,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/applications/:applicationId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: FoundApplicationDto })
   findApplication(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
@@ -234,7 +234,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/applications/:applicationId/attachment')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces(...ATTACHMENT_MIME_TYPES)
   @ApiResponse({
     content: Object.fromEntries(ATTACHMENT_MIME_TYPES.map((type) => [type, {}])),
@@ -250,7 +250,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/attachments')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedCallForApplicationsAttachmentsDto })
   listCallForApplicationsAttachments(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
@@ -260,7 +260,7 @@ export class CallsForApplicationsController {
   }
 
   @Put('/:callId/attachments')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) => {
       // the pipes run after the upload: the call id is checked here before the file reaches the storage
@@ -290,7 +290,7 @@ export class CallsForApplicationsController {
 
   /** @warning this is a mutation: it signs a URL */
   @Get('/:callId/attachments/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedCallForApplicationsAttachmentDto })
   openCallForApplicationsAttachment(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
@@ -300,7 +300,7 @@ export class CallsForApplicationsController {
   }
 
   @Delete('/:callId/attachments/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED', callOfRoute)
   async removeCallForApplicationsAttachment(
@@ -317,7 +317,7 @@ export class CallsForApplicationsController {
   }
 
   @Delete('/:callId/signed-document/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED', callOfRoute)
   async removeCallForApplicationsSignedDocument(
@@ -334,7 +334,7 @@ export class CallsForApplicationsController {
   }
 
   @Patch('/:callId/attachments/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED', callOfRoute)
@@ -348,7 +348,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/posts')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: ListedCallForApplicationsPostsDto })
   listCallForApplicationsPosts(
     @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
@@ -357,7 +357,7 @@ export class CallsForApplicationsController {
   }
 
   @Put('/:callId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_UPDATED', callOfRoute)
@@ -370,7 +370,7 @@ export class CallsForApplicationsController {
   }
 
   @Post('/:callId/publication')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_PUBLISHED', callOfRoute)
@@ -388,7 +388,7 @@ export class CallsForApplicationsController {
   }
 
   @Post('/:callId/document')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_CREATED', callOfRoute)
@@ -405,7 +405,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/document.html')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces('text/html')
   @ApiResponse({ content: { 'text/html': {} } })
   findCallForApplicationsDocumentHtml(
@@ -415,7 +415,7 @@ export class CallsForApplicationsController {
   }
 
   @Get('/:callId/document')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: FoundCallForApplicationsDocumentDto })
   findCallForApplicationsDocument(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
@@ -425,7 +425,7 @@ export class CallsForApplicationsController {
   }
 
   @Put('/:callId/document')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED', callOfRoute)
@@ -442,7 +442,7 @@ export class CallsForApplicationsController {
   }
 
   @Put('/:callId/document/recipients')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED', callOfRoute)
@@ -460,7 +460,7 @@ export class CallsForApplicationsController {
 
   /** a file since the whole page with its style outgrows a json body */
   @Put('/:callId/document/text')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -497,7 +497,7 @@ export class CallsForApplicationsController {
   }
 
   @Delete('/:callId/document/text')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED', callOfRoute)
   async resetCallForApplicationsDocumentText(
@@ -508,7 +508,7 @@ export class CallsForApplicationsController {
   }
 
   @Post('/:callId/document/validation')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED', callOfRoute)
   async validateCallForApplicationsDocument(
@@ -519,7 +519,7 @@ export class CallsForApplicationsController {
   }
 
   @Delete('/:callId/document')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('CALL_FOR_APPLICATIONS_DOCUMENT_DELETED', callOfRoute)
   async deleteCallForApplicationsDocument(

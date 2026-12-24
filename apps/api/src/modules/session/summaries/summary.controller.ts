@@ -46,7 +46,7 @@ export class SummaryController {
   constructor(private readonly summaries: SummaryService) {}
 
   @Post()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedSummaryDto })
   createSummary(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
@@ -56,7 +56,7 @@ export class SummaryController {
   }
 
   @Post('/attachments')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
@@ -78,7 +78,7 @@ export class SummaryController {
   }
 
   @Delete('/attachments')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async detachSummaryFiles(
     @AuthedUser() user: { id: string; role: RoleEnum },
@@ -95,7 +95,7 @@ export class SummaryController {
   }
 
   @Patch('/attachments/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   async renameSummaryAttachment(
@@ -109,7 +109,7 @@ export class SummaryController {
   }
 
   @Post('/screenshots')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
       `sessions/${request.params.sessionId}/files/${request.params.nominationFileId}/summary/${id}.${FILE_EXTENSIONS[mimetype]}`,
@@ -134,7 +134,7 @@ export class SummaryController {
   }
 
   @Put('/content')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   async writeSummary(
@@ -152,7 +152,7 @@ export class SummaryController {
   }
 
   @Put('/readers')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   async updateSummaryReadersList(
@@ -206,7 +206,7 @@ export class SummaryController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/readers')
   @ZodResponse({ status: HttpStatus.OK, type: ListedSummaryReadersDto })
   listSummaryReaders(

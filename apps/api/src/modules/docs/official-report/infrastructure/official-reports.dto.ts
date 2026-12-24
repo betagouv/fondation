@@ -15,18 +15,18 @@ const updateOfficialReportDtoSchema = z.object({
   sessionMeetingEndingTime: timeOnlySchema,
   hasRenunciation: z.boolean(),
   justiceDepartmentContactId: z.string(),
-  chairmanId: z.uuid(),
-  secretaryId: z.uuid(),
+  presidentDeSeanceId: z.uuid(),
+  secretaireDeSeanceId: z.uuid(),
   absentMemberIds: z.array(z.uuid()),
 });
 
-const createOfficialReportDtoSchema = updateOfficialReportDtoSchema.extend({ agendaId: z.uuid() });
+const createOfficialReportDtoSchema = updateOfficialReportDtoSchema.extend({ ordreDuJourId: z.uuid() });
 
 export class CreateOfficialReportDto extends createZodDto(createOfficialReportDtoSchema) {}
 
 export class UpdateOfficialReportDto extends createZodDto(updateOfficialReportDtoSchema) {}
 
-export class ListAgendasForNewOfficialReportQueryDto extends createZodDto(
+export class ListOrdresDuJourForNewOfficialReportQueryDto extends createZodDto(
   z.object({
     ignoreOfficialReportId: z.string().optional(),
   }),

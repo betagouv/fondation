@@ -5,8 +5,13 @@ import { TimeOnly } from '../../../../utils/time-only';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
-import { UserDutyEnum } from '../../../shared/user-duty.enum';
-import { UserTitleEnum } from '../../../shared/user-title.enum';
+import {
+  isPresidence,
+  isSecretaireGeneralOrAdjoint,
+  Presidence,
+  SecretaireGeneralFonction,
+  UserFonctionAuCsmEnum,
+} from '../../../shared/user-fonction-au-csm.enum';
 
 import { JusticePresentationPlanContent } from './justice-presentation-plan-content';
 import {
@@ -55,10 +60,10 @@ export class JusticePresentationPlanContentChecked {
   ) {}
 }
 
-export class JusticePresentationPlanAgendaRemoved {
+export class JusticePresentationPlanOrdreDuJourRemoved {
   constructor(
     readonly id: Id<'JusticePresentationPlanId'>,
-    readonly agendaId: string,
+    readonly ordreDuJourId: string,
     readonly takenByPlanId: string,
     readonly removerId: string,
   ) {}
@@ -71,14 +76,14 @@ export type JusticePresentationPlanMessage =
   | JusticePresentationPlanPresented
   | JusticePresentationPlanUnPresented
   | JusticePresentationPlanContentChecked
-  | JusticePresentationPlanAgendaRemoved;
+  | JusticePresentationPlanOrdreDuJourRemoved;
 
-export class UnknownPresentationPlanSecretary extends Error {}
-export class UnknownPresentationPlanChairman extends Error {}
-export class AgendaIsNotCompatibleWithPresentationPlan extends Error {}
-export class EmptyAgendaList extends Error {}
+export class UnknownPresentationPlanSecretaireDeSeance extends Error {}
+export class UnknownPresentationPlanPresidentDeSeance extends Error {}
+export class OrdreDuJourIsNotCompatibleWithPresentationPlan extends Error {}
+export class EmptyOrdreDuJourList extends Error {}
 export class JusticePresentationPlanEndTimeShouldBeBeforeStartTime extends Error {}
-export class PresentationPlanAgendaAlreadyReported extends Error {}
+export class PresentationPlanOrdreDuJourAlreadyReported extends Error {}
 export class EmptyPresentationPlanMemberList extends Error {}
 export class JusticePresentationPlanNotValidated extends Error {}
 export class JusticePresentationPlanAlreadyPresented extends Error {}
@@ -91,8 +96,8 @@ export class JusticePresentationPlan {
   get recordedMemberIds(): string[] {
     if (!this.settings) return [];
 
-    const { chairmanId, members } = this.settings;
-    return [...(chairmanId ? [chairmanId] : []), ...members.map(({ id }) => id)];
+    const { presidentDeSeanceId, members } = this.settings;
+    return [...(presidentDeSeanceId ? [presidentDeSeanceId] : []), ...members.map(({ id }) => id)];
   }
 
   get messages(): readonly JusticePresentationPlanMessage[] {
@@ -103,7 +108,7 @@ export class JusticePresentationPlan {
     readonly id: Id<'JusticePresentationPlanId'>,
     readonly formation: FormationEnum,
     readonly startTime: TimeOnly,
-    readonly agendaIds: readonly string[] = [],
+    readonly ordreDuJourIds: readonly string[] = [],
     private readonly isValidated: boolean = false,
     private readonly isPresented: boolean = false,
     private readonly outdated: boolean = false,
@@ -112,12 +117,12 @@ export class JusticePresentationPlan {
   ) {}
 
   static from(props: {
-    agendaIds: readonly string[];
     content: JusticePresentationPlanContent;
     formation: FormationEnum;
     id: string;
     isPresented: boolean;
     isValidated: boolean;
+    ordreDuJourIds: readonly string[];
     outdated: boolean;
     settings: JusticePresentationPlanSettings;
     startTime: TimeOnly;
@@ -126,7 +131,7 @@ export class JusticePresentationPlan {
       makeId('JusticePresentationPlanId', props.id),
       props.formation,
       props.startTime,
-      props.agendaIds,
+      props.ordreDuJourIds,
       props.isValidated,
       props.isPresented,
       props.outdated,
@@ -136,7 +141,7 @@ export class JusticePresentationPlan {
   }
 
   static create(command: CreateJusticePresentationPlanCommand): JusticePresentationPlan {
-    const formation = this.extractFormation(command.agendas);
+    const formation = this.extractFormation(command.ordresDuJour);
     const plan = new JusticePresentationPlan(makeId('JusticePresentationPlanId'), formation, command.time);
 
     plan.#messages.push(
@@ -156,7 +161,7 @@ export class JusticePresentationPlan {
       ...command,
       members: keepingRecorded(command.members, settings.members),
     });
-    // saving is how an outdated notice catches up with its agendas, so it is written again even unchanged
+    // saving is how an outdated notice catches up with its ordres du jour, so it is written again even unchanged
     if (!this.outdated && settings.equals(JusticePresentationPlanSettings.from(this.settingsOf(state)))) {
       return;
     }
@@ -166,13 +171,13 @@ export class JusticePresentationPlan {
 
   private settingsOf(state: JusticePresentationPlanState): PlainJusticePresentationPlanSettings {
     return {
-      agendas: state.agendas.map(({ comment, id }) => ({ comment, id })),
-      chairmanId: state.chairman.id,
       date: state.date,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId,
       members: state.members,
-      secretaryId: state.secretary.id,
+      ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
+      presidentDeSeanceId: state.presidentDeSeance.id,
+      secretaireDeSeanceId: state.secretaireDeSeance.id,
       time: state.time,
     };
   }
@@ -190,17 +195,26 @@ export class JusticePresentationPlan {
     this.#messages.push(new JusticePresentationPlanPresented(this.id, command.endTime, command.presenterId));
   }
 
-  /** another notice validated with these agendas takes them for good, a draft can only give them up */
-  removeAgendas(command: { agendaIds: readonly string[]; takenByPlanId: string; removerId: string }): void {
+  /** another notice validated with these ordres du jour takes them for good, a draft can only give them up */
+  removeOrdresDuJour(command: {
+    ordreDuJourIds: readonly string[];
+    takenByPlanId: string;
+    removerId: string;
+  }): void {
     if (this.isValidated) throw new JusticePresentationPlanAlreadyValidated();
 
-    const removed = this.agendaIds.filter((id) => command.agendaIds.includes(id));
+    const removed = this.ordreDuJourIds.filter((id) => command.ordreDuJourIds.includes(id));
     if (removed.length === 0) return;
-    if (removed.length === this.agendaIds.length) return this.delete();
+    if (removed.length === this.ordreDuJourIds.length) return this.delete();
 
-    for (const agendaId of removed) {
+    for (const ordreDuJourId of removed) {
       this.#messages.push(
-        new JusticePresentationPlanAgendaRemoved(this.id, agendaId, command.takenByPlanId, command.removerId),
+        new JusticePresentationPlanOrdreDuJourRemoved(
+          this.id,
+          ordreDuJourId,
+          command.takenByPlanId,
+          command.removerId,
+        ),
       );
     }
   }
@@ -211,7 +225,7 @@ export class JusticePresentationPlan {
     this.#messages.push(new JusticePresentationPlanUnPresented(this.id));
   }
 
-  /** the notice holds no draft and no version: all it can do is say it no longer matches the agendas */
+  /** the notice holds no draft and no version: all it can do is say it no longer matches the ordres du jour */
   checkContent(command: { current: JusticePresentationPlanContent }): void {
     const content = assertIsDefined(this.content, 'unknown presentation plan content');
     const outdated = content.differsFrom(command.current);
@@ -223,64 +237,69 @@ export class JusticePresentationPlan {
   private buildState(
     props: CreateJusticePresentationPlanCommand | UpdateJusticePresentationPlanCommand,
   ): JusticePresentationPlanState {
-    const { agendas, chairman, members, secretary, ...state } = props;
-    this.assertsChairman(chairman);
-    this.assertsSecretary(secretary);
-    this.assertsAgendas(agendas);
-    const membersList = this.assertsMemberList(members, chairman);
+    const { ordresDuJour, presidentDeSeance, members, secretaireDeSeance, ...state } = props;
+    this.assertsPresidentDeSeance(presidentDeSeance);
+    this.assertsSecretaireDeSeance(secretaireDeSeance);
+    this.assertsOrdresDuJour(ordresDuJour);
+    const membersList = this.assertsMemberList(members, presidentDeSeance);
 
     return {
-      agendas: agendas.map((agenda) => ({
-        ...agenda,
-        comment: agenda.comment?.trim() || null,
-      })),
-      chairman,
       members: membersList,
-      secretary,
+      ordresDuJour: ordresDuJour.map((ordreDuJour) => ({
+        ...ordreDuJour,
+        comment: ordreDuJour.comment?.trim() || null,
+      })),
+      presidentDeSeance,
+      secretaireDeSeance,
       ...state,
     };
   }
 
-  private assertsChairman(user: PlanUser): asserts user is Chairman {
+  private assertsPresidentDeSeance(user: PlanUser): asserts user is PresidentDeSeance {
+    if (user.fonctionAuCsm !== null && !isPresidence(user.fonctionAuCsm)) {
+      throw new UnknownPresentationPlanPresidentDeSeance();
+    }
+
     if (user.role === 'MEMBRE_COMMUN') return;
 
     if (this.formation === 'PARQUET' && user.role !== 'MEMBRE_DU_PARQUET') {
-      throw new UnknownPresentationPlanChairman();
+      throw new UnknownPresentationPlanPresidentDeSeance();
     }
 
     if (this.formation === 'SIEGE' && user.role !== 'MEMBRE_DU_SIEGE') {
-      throw new UnknownPresentationPlanChairman();
+      throw new UnknownPresentationPlanPresidentDeSeance();
     }
   }
 
-  private assertsSecretary(user: PlanUser): asserts user is Secretary {
-    if (user.duty !== 'SECRETARY' || (user.title !== 'FIRST_SECRETARY' && user.title !== null)) {
-      throw new UnknownPresentationPlanSecretary();
-    }
+  private assertsSecretaireDeSeance(user: PlanUser): asserts user is SecretaireDeSeance {
+    if (!isSecretaireGeneralOrAdjoint(user.fonctionAuCsm))
+      throw new UnknownPresentationPlanSecretaireDeSeance();
   }
 
-  private assertsAgendas(
-    agendas: readonly {
+  private assertsOrdresDuJour(
+    ordresDuJour: readonly {
       presentationPlan: { id: string } | null;
       formation: FormationEnum;
     }[],
-  ): asserts agendas {
-    if (agendas.length === 0) throw new EmptyAgendaList();
+  ): asserts ordresDuJour {
+    if (ordresDuJour.length === 0) throw new EmptyOrdreDuJourList();
 
-    if (agendas.some(({ formation }) => formation !== this.formation)) {
-      throw new AgendaIsNotCompatibleWithPresentationPlan();
+    if (ordresDuJour.some(({ formation }) => formation !== this.formation)) {
+      throw new OrdreDuJourIsNotCompatibleWithPresentationPlan();
     }
 
-    if (agendas.some(({ presentationPlan }) => presentationPlan?.id && presentationPlan.id !== this.id)) {
-      throw new PresentationPlanAgendaAlreadyReported();
+    if (
+      ordresDuJour.some(({ presentationPlan }) => presentationPlan?.id && presentationPlan.id !== this.id)
+    ) {
+      throw new PresentationPlanOrdreDuJourAlreadyReported();
     }
   }
 
   private assertsMemberList(
     members: readonly { id: string; isAbsent: boolean }[],
-    chairman: { id: string },
+    presidentDeSeance: { id: string },
   ): { id: string; isAbsent: boolean }[] {
-    const allMembers = members.filter((m) => m.id !== chairman.id);
+    const allMembers = members.filter((m) => m.id !== presidentDeSeance.id);
 
     const presentMembers = allMembers.filter((m) => !m.isAbsent);
     if (presentMembers.length < 1) throw new EmptyPresentationPlanMemberList();
@@ -288,12 +307,12 @@ export class JusticePresentationPlan {
     return allMembers;
   }
 
-  private static extractFormation(agendas: readonly { formation: FormationEnum }[]): FormationEnum {
-    const allFormations = new Set(agendas.map(({ formation }) => formation));
+  private static extractFormation(ordresDuJour: readonly { formation: FormationEnum }[]): FormationEnum {
+    const allFormations = new Set(ordresDuJour.map(({ formation }) => formation));
 
-    if (allFormations.size === 0) throw new EmptyAgendaList();
+    if (allFormations.size === 0) throw new EmptyOrdreDuJourList();
     if (allFormations.size !== 1) {
-      throw new AgendaIsNotCompatibleWithPresentationPlan();
+      throw new OrdreDuJourIsNotCompatibleWithPresentationPlan();
     }
 
     return Array.from(allFormations).at(0)!;
@@ -301,76 +320,69 @@ export class JusticePresentationPlan {
 }
 
 type PlanUser = {
-  id: string;
   firstName: string;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
+  gender: GenderEnum;
+  id: string;
   lastName: string;
   role: RoleEnum;
-  gender: GenderEnum;
-  title: UserTitleEnum | null;
-  duty: UserDutyEnum | null;
-  displayTitle: string | null;
+  titre: string | null;
 };
 
-type Secretary = Omit<PlanUser, 'duty' | 'title'> & {
-  duty: 'SECRETARY';
-  title: 'FIRST_SECRETARY' | null;
-};
+type SecretaireDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: SecretaireGeneralFonction };
 
-type Chairman = Omit<PlanUser, 'duty' | 'title'> & {
-  duty: 'PRESIDENT' | 'DEPUTY_PRESIDENT';
-  title: 'PRESIDENT_PARQUET' | 'PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_PARQUET';
-};
+type PresidentDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: Presidence | null };
 
 export type JusticePresentationPlanState = {
-  chairman: Chairman;
-  secretary: Secretary;
-  justiceContactId: string;
-  date: DateOnly;
-  time: TimeOnly;
   authorId: string;
+  date: DateOnly;
   hasRenunciation: boolean;
-  agendas: readonly {
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
+  ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
     comment: string | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PresidentDeSeance;
+  secretaireDeSeance: SecretaireDeSeance;
+  time: TimeOnly;
 };
 
 export type CreateJusticePresentationPlanCommand = {
-  chairman: PlanUser;
-  secretary: PlanUser;
-  justiceContactId: string;
-  date: DateOnly;
-  time: TimeOnly;
   authorId: string;
+  date: DateOnly;
   hasRenunciation: boolean;
-  agendas: readonly {
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
+  ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
     comment: string | null;
     session: { id: string; name: string };
     presentationPlan: { id: string } | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
+  time: TimeOnly;
 };
 
 export type UpdateJusticePresentationPlanCommand = {
   authorId: string;
-  chairman: PlanUser;
-  secretary: PlanUser;
-  justiceContactId: string;
   date: DateOnly;
-  time: TimeOnly;
   hasRenunciation: boolean;
-  agendas: readonly {
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
+  ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
     comment: string | null;
     session: { id: string; name: string };
     presentationPlan: { id: string } | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
+  time: TimeOnly;
 };
 
 /** a member recorded for the meeting stays once no longer offered (deactivated since, or moved to another formation) */

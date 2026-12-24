@@ -48,13 +48,13 @@ describe('ActionLine', () => {
       groupKeyOf({
         ...comment,
         action: 'DOCUMENT_CONTENT_UPDATED',
-        target: { documentId: 'agenda-1', sessionId: 'session-1', type: 'AGENDA' },
+        target: { documentId: 'ordreDuJour-1', sessionId: 'session-1', type: 'ORDRE_DU_JOUR' },
       }),
     ).not.toBe(
       groupKeyOf({
         ...comment,
         action: 'DOCUMENT_CONTENT_UPDATED',
-        target: { documentId: 'agenda-2', sessionId: 'session-1', type: 'AGENDA' },
+        target: { documentId: 'ordreDuJour-2', sessionId: 'session-1', type: 'ORDRE_DU_JOUR' },
       }),
     );
   });

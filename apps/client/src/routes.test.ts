@@ -78,7 +78,7 @@ async function accessOf(view: View): Promise<Access> {
     isPublic: await allows(view, null),
     member: memberAccessOf(view.path, members),
     path: view.path,
-    secretariat: await allows(view, { isAdmin: false, role: 'ADJOINT_SECRETAIRE_GENERAL' }),
+    secretariat: await allows(view, { isAdmin: false, role: 'SECRETARIAT_GENERAL' }),
   };
 }
 

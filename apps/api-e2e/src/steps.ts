@@ -47,7 +47,6 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
     | 'listCourtOfCassationPoolApplications'
     | 'listCourtPoolApplications'
     | 'listJudicialCourtPresidents'
-    | 'openPositionVacancyAttachment'
   >;
 };
 

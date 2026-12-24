@@ -5,13 +5,13 @@ import { generatePath } from 'react-router';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import { ROUTE_PATHS, SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
 import type { DetailedNominationSessionDto } from '@api/types';
-import { useFindSessionDocsQuery } from '@queries/agenda.queries';
 import { useSessionAuditionsCountsQuery } from '@queries/auditions.queries';
 import {
   useListNominationSessionAttachmentsQuery,
   useNominationFilesStatusCountsQuery,
 } from '@queries/nomination-sessions.queries';
 import { useSessionObservationsCountQuery } from '@queries/observations.queries';
+import { useFindSessionDocsQuery } from '@queries/ordre-du-jour.queries';
 
 export function MemberSessionTabsBar(props: { sessionId: string }) {
   const { formatMessage } = useIntl();

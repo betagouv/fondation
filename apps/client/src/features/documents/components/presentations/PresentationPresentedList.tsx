@@ -14,7 +14,7 @@ import { toInitials } from '@/utils/user.utils';
 import {
   useListPresentedPlansQuery,
   useOpenJusticePresentationPlanPdfDocumentMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 export function PresentationPresentedList() {
   const { formatMessage } = useIntl();
@@ -28,7 +28,7 @@ export function PresentationPresentedList() {
     formation: item.formation,
     hasPdf: item.status === 'VALIDATED',
     id: item.id,
-    initials: toInitials(item.chairman),
+    initials: toInitials(item.presidentDeSeance),
     meeting: {
       end: item.endTime ? inFrenchHours(item.endTime) : null,
       start: inFrenchHours(item.time),

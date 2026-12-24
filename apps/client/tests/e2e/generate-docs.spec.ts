@@ -39,31 +39,34 @@ test.describe('Générer un ordre du jour', () => {
     });
 
     // Et un membre du parquet pour présider la séance
-    const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
+    const presidentDeSeance = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
 
-    // Et un premier secrétaire, que le procès-verbal choisit de lui-même
-    const firstSecretary = await registerUser({ role: 'ADJOINT_SECRETAIRE_GENERAL' });
-    await http.http.put(`/api/administration/v1/users/${firstSecretary.id}/role`, {
-      data: { role: 'FIRST_SECRETARY' },
+    // Et le secrétaire général, que le procès-verbal choisit de lui-même
+    const secretaireGeneral = await registerUser({ role: 'SECRETARIAT_GENERAL' });
+    await http.http.put(`/api/administration/v1/users/${secretaireGeneral.id}/role`, {
+      data: { role: 'SECRETAIRE_GENERAL' },
     });
 
     // Quand j'ouvre la génération d'un ordre du jour
     await app.pages.session.goto(session.id);
-    const agendaPage = await app.pages.session.startAgendaGeneration();
+    const ordreDuJourPage = await app.pages.session.startOrdreDuJourGeneration();
 
     // Et que je renseigne les données de l'ordre du jour
-    await agendaPage.fillMetadata({ chairman: chairman.id, sessionMeetingDate: new Date() });
+    await ordreDuJourPage.fillMetadata({
+      presidentDeSeance: presidentDeSeance.id,
+      sessionMeetingDate: new Date(),
+    });
 
     // Et que je sélectionne les 3 dossiers, qu'un sursis exclut de la sélection par défaut
-    await agendaPage.selectAllFilesCheckbox.click({ force: true });
+    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
 
-    const { agendaId } = await agendaPage.submit();
+    const { ordreDuJourId } = await ordreDuJourPage.submit();
 
     // Et que je génère son procès-verbal
     await app.pages.session.goto(session.id);
     const officialReportPage = await app.pages.session.startOfficialReportGeneration();
     const justiceContact = await officialReportPage.fill({
-      agendaId,
+      ordreDuJourId,
       startTime: '10:00',
       endTime: '10:10',
     });
@@ -93,27 +96,30 @@ test.describe('Générer un ordre du jour', () => {
     });
 
     // Et un membre du parquet pour présider la séance
-    const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
+    const presidentDeSeance = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
 
     // Quand je démarre la génération d'un ordre du jour et renseigne ses données
     await app.pages.session.goto(session.id);
-    const agendaPage = await app.pages.session.startAgendaGeneration();
-    await agendaPage.fillMetadata({ chairman: chairman.id, sessionMeetingDate: new Date() });
+    const ordreDuJourPage = await app.pages.session.startOrdreDuJourGeneration();
+    await ordreDuJourPage.fillMetadata({
+      presidentDeSeance: presidentDeSeance.id,
+      sessionMeetingDate: new Date(),
+    });
 
     // Alors aucune proposition n'est présélectionnée
-    await expect(agendaPage.selectedCount).toHaveText('Aucune proposition sélectionnée');
+    await expect(ordreDuJourPage.selectedCount).toHaveText('Aucune proposition sélectionnée');
 
     // Et quand je coche toutes les propositions éligibles
-    await agendaPage.selectAllFilesCheckbox.click({ force: true });
+    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
 
     // Alors les 3 sont retenues
-    await expect(agendaPage.selectedCount).toHaveText('3 propositions sélectionnées sur 3');
+    await expect(ordreDuJourPage.selectedCount).toHaveText('3 propositions sélectionnées sur 3');
 
     // Et quand je les décoche pour n'en garder qu'une
-    await agendaPage.selectAllFilesCheckbox.click({ force: true });
-    await agendaPage.selectFile({ name: 'BOURDIEU PIERRE' });
+    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
+    await ordreDuJourPage.selectFile({ name: 'BOURDIEU PIERRE' });
 
     // Alors le compteur ne retient que celle-ci
-    await expect(agendaPage.selectedCount).toHaveText('1 proposition sélectionnée sur 3');
+    await expect(ordreDuJourPage.selectedCount).toHaveText('1 proposition sélectionnée sur 3');
   });
 });

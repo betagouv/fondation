@@ -34,8 +34,9 @@ const EDITED: EditedPosition = {
 const WRITER = { id: 'agent', name: 'Sophie BERNARD' };
 
 function renderPanel(page: string) {
-  // the API gives a member neither the authors nor the dates
+  // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
+  const status = isSg ? VACANT : { ...VACANT, hint: null };
   vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue({
     data: { comment: null, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
   } as never);
@@ -45,23 +46,25 @@ function renderPanel(page: string) {
       detailMaxLength: 200,
       reasons: [{ detailRequired: true, id: 'OTHER', label: 'Autre' }],
       startDateRange: { max: '2100-01-01', min: '1900-01-01' },
-      status: VACANT,
-      vacancy: {
-        attachments: [
-          {
-            addedAt: isSg ? '2026-01-05T09:00:00.000Z' : null,
-            addedBy: isSg ? WRITER : null,
-            id: 'file',
-            name: 'arrete.pdf',
-            size: 1_024,
-          },
-        ],
-        reason: { id: 'OTHER', label: 'Autre' },
-        reasonDetail: 'Détachement',
-        startDate: { day: 5, month: 1, year: 2026 },
-        updatedAt: isSg ? '2026-01-05T09:00:00.000Z' : null,
-        updatedBy: isSg ? WRITER : null,
-      },
+      status,
+      vacancy: isSg
+        ? {
+            attachments: [
+              {
+                addedAt: '2026-01-05T09:00:00.000Z',
+                addedBy: WRITER,
+                id: 'file',
+                name: 'arrete.pdf',
+                size: 1_024,
+              },
+            ],
+            reason: { id: 'OTHER', label: 'Autre' },
+            reasonDetail: 'Détachement',
+            startDate: { day: 5, month: 1, year: 2026 },
+            updatedAt: '2026-01-05T09:00:00.000Z',
+            updatedBy: WRITER,
+          }
+        : null,
     } satisfies FoundPositionVacancyDto,
   } as never);
 
@@ -72,7 +75,7 @@ function renderPanel(page: string) {
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
               <PositionVacancySidePanel
-                edited={EDITED}
+                edited={{ ...EDITED, status: { ...status, detail: null } }}
                 isLeaveBlocked={false}
                 onClose={vi.fn()}
                 onLeaveBlockedChange={vi.fn()}
@@ -106,21 +109,18 @@ describe('PositionVacancySidePanel', () => {
 
     for (const name of EDITING_BUTTONS) expect(screen.getByRole('button', { name })).toBeInTheDocument();
     expect(screen.getByText(/^Ajoutée le .* par Sophie BERNARD$/)).toBeInTheDocument();
+    expect(screen.getByText('Détachement')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /^Ce statut a été défini le/ })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Commentaire' })).toBeInTheDocument();
   });
 
-  it('shows the vacancy and its attachments to a member without any way to change them', async () => {
+  it('shows a member the reason and the date of a vacancy without any way to change them', async () => {
     renderPanel(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
 
-    expect(await screen.findByTitle(/^Ouvrir arrete.pdf/)).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Justificatif' })).toBeInTheDocument();
+    expect(await screen.findByText('Depuis le 05/01/2026')).toBeInTheDocument();
     expect(screen.getByText('Autre motif')).toBeInTheDocument();
-    expect(screen.getByText('Depuis le 05/01/2026')).toBeInTheDocument();
-    expect(screen.getByText('Détachement')).toBeInTheDocument();
     for (const name of EDITING_BUTTONS)
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
-    expect(screen.getByText('PDF').parentElement?.parentElement).toHaveTextContent(/^PDF - 1\sKo$/);
     expect(screen.queryByRole('img', { name: /^Ce statut a été défini/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Commentaire' })).not.toBeInTheDocument();
   });

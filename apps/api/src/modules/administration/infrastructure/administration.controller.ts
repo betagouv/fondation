@@ -27,15 +27,15 @@ import {
   ListAdminUserRolesQueryDto,
   ListedAdminUserRolesDto,
   ListUsersQueryDto,
-  UpdateUserDisplayTitleDto,
+  UpdateUserTitreDto,
   UpdateUserEmailDto,
   UpdateUserNameDto,
   UpdateUserPasswordDto,
-  UpdateUserRecusalTitleDto,
+  UpdateUserTitreDeDeportDto,
   UpdateUserRoleDto,
 } from './dto/administration.dto';
 import { DetailedAdminUserDto } from './queries/details-user.query';
-import { ListedTitleHoldersDto } from './queries/list-title-holders.query';
+import { ListedFonctionAuCsmHoldersDto } from './queries/list-fonction-au-csm-holders.query';
 import { PaginatedAdminUserListItemDto } from './queries/list-users.query';
 
 @Controller('/api/administration/v1')
@@ -89,10 +89,10 @@ export class AdministrationController {
   }
 
   @HasRole('ADMIN')
-  @Get('/title-holders')
-  @ZodResponse({ status: HttpStatus.OK, type: ListedTitleHoldersDto })
-  listTitleHolders(): Promise<ListedTitleHoldersDto> {
-    return this.administration.listTitleHolders();
+  @Get('/fonction-au-csm-holders')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedFonctionAuCsmHoldersDto })
+  listFonctionAuCsmHolders(): Promise<ListedFonctionAuCsmHoldersDto> {
+    return this.administration.listFonctionAuCsmHolders();
   }
 
   @HasRole('ADMIN')
@@ -144,25 +144,25 @@ export class AdministrationController {
   }
 
   @HasRole('ADMIN')
-  @Put('/users/:userId/display-title')
+  @Put('/users/:userId/titre')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  updateDisplayTitle(
+  updateTitre(
     @Param('userId', ParseUUIDPipe) userId: string,
-    @Body() { displayTitle }: UpdateUserDisplayTitleDto,
+    @Body() { titre }: UpdateUserTitreDto,
   ): Promise<void> {
-    return this.administration.updateDisplayTitle({ displayTitle, userId });
+    return this.administration.updateTitre({ titre, userId });
   }
 
   @HasRole('ADMIN')
-  @Put('/users/:userId/recusal-title')
+  @Put('/users/:userId/titre-de-deport')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  updateRecusalTitle(
+  updateTitreDeDeport(
     @Param('userId', ParseUUIDPipe) userId: string,
-    @Body() { recusalTitle }: UpdateUserRecusalTitleDto,
+    @Body() { titreDeDeport }: UpdateUserTitreDeDeportDto,
   ): Promise<void> {
-    return this.administration.updateRecusalTitle({ recusalTitle, userId });
+    return this.administration.updateTitreDeDeport({ titreDeDeport, userId });
   }
 
   @HasRole('ADMIN')

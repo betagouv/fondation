@@ -9,7 +9,7 @@ import { authKeys } from '@queries/auth.queries';
 
 import { SessionCommentField } from './SessionCommentField';
 
-const ME = { firstName: 'Anne', id: 'sg-1', lastName: 'Roy', role: 'ADJOINT_SECRETAIRE_GENERAL' };
+const ME = { firstName: 'Anne', id: 'sg-1', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
 
 function renderField(lastChange: SessionCommentDraft['lastChange']) {
   const client = new QueryClient();

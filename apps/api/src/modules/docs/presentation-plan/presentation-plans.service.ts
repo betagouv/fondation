@@ -12,7 +12,10 @@ import { Files } from '../../framework/files';
 import { Pagination } from '../../framework/pagination';
 import { MembersService } from '../../members';
 import { SimpleAuthService } from '../../simple-auth';
-import { AgendaFinder, FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
+import {
+  OrdreDuJourFinder,
+  FoundOrdresDuJourDto,
+} from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
   JusticePresentationPlan,
@@ -49,7 +52,7 @@ export class PresentationPlansService {
   constructor(
     private readonly clock: Clock,
     private readonly files: Files,
-    private readonly agendaFinder: AgendaFinder,
+    private readonly ordreDuJourFinder: OrdreDuJourFinder,
     private readonly detailsPresentationPlanMetadataQuery: DetailsPresentationPlanMetadataQuery,
     private readonly detailsPresentationPlanPdfDocumentQuery: DetailsPresentationPlanPdfDocumentQuery,
     private readonly findPresentationPlanDocumentPdfQuery: FindPresentationPlanDocumentPdfQuery,
@@ -64,8 +67,10 @@ export class PresentationPlansService {
     private readonly members: MembersService,
   ) {}
 
-  findPresentationPlanAgendas(query: { ignorePlanId: string | undefined }): Promise<FoundAgendasDto> {
-    return this.agendaFinder.findAwaitingPresentationPlan(query);
+  findPresentationPlanOrdresDuJour(query: {
+    ignorePlanId: string | undefined;
+  }): Promise<FoundOrdresDuJourDto> {
+    return this.ordreDuJourFinder.findAwaitingPresentationPlan(query);
   }
 
   detailsPresentationPlanMetadata(query: { id: string }): Promise<DetailedPresentationPlanMetadataDto> {
@@ -74,35 +79,35 @@ export class PresentationPlansService {
 
   @Transactional()
   async createPresentationPlan(command: {
-    date: DateOnlyJson;
-    time: TimeOnly;
-    authorId: string;
-    chairmanId: string;
-    secretaryId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    agendas: { id: string; comment: string | null }[];
     absentMembers: readonly string[];
+    authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
+    time: TimeOnly;
   }): Promise<{ id: string }> {
-    const commentByAgendaId = new Map(command.agendas.map((a) => [a.id, a] as const));
-    const agendaIds = new Set(commentByAgendaId.keys());
-    const { items } = await this.agendaFinder.findAwaitingPresentationPlan({ ids: agendaIds });
+    const commentByOrdreDuJourId = new Map(command.ordresDuJour.map((a) => [a.id, a] as const));
+    const ordreDuJourIds = new Set(commentByOrdreDuJourId.keys());
+    const { items } = await this.ordreDuJourFinder.findAwaitingPresentationPlan({ ids: ordreDuJourIds });
 
-    if (items.length !== agendaIds.size) throw new NotFoundException();
+    if (items.length !== ordreDuJourIds.size) throw new NotFoundException();
 
-    const agendas = items.map((item) => {
-      const found = commentByAgendaId.get(item.id);
+    const ordresDuJour = items.map((item) => {
+      const found = commentByOrdreDuJourId.get(item.id);
       return { ...item, comment: found?.comment?.trim() || null };
     });
 
-    const { formation } = assertIsDefined(agendas[0]);
+    const { formation } = assertIsDefined(ordresDuJour[0]);
     const members = await this.members.internalFindMembersByFormation({
       formation,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
@@ -112,21 +117,21 @@ export class PresentationPlansService {
       isAbsent: absentMembersSet.has(member.id),
     }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     const plan = JusticePresentationPlan.create({
-      agendas,
       authorId: command.authorId,
-      chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
+      ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 
@@ -137,64 +142,64 @@ export class PresentationPlansService {
 
   @Transactional()
   async updatePresentationPlan(command: {
-    id: string;
-    date: DateOnlyJson;
-    time: TimeOnly;
-    authorId: string;
-    chairmanId: string;
-    secretaryId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    agendas: { id: string; comment: string | null }[];
     absentMembers: readonly string[];
+    authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    id: string;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
+    time: TimeOnly;
   }): Promise<void> {
     const plan = await this.justicePresentationPlanRepository.find({ id: command.id });
 
-    const commentByAgendaId = new Map(command.agendas.map((a) => [a.id, a] as const));
-    const agendaIds = new Set(commentByAgendaId.keys());
-    const { items } = await this.agendaFinder.findAwaitingPresentationPlan({
-      ids: agendaIds,
+    const commentByOrdreDuJourId = new Map(command.ordresDuJour.map((a) => [a.id, a] as const));
+    const ordreDuJourIds = new Set(commentByOrdreDuJourId.keys());
+    const { items } = await this.ordreDuJourFinder.findAwaitingPresentationPlan({
+      ids: ordreDuJourIds,
       ignorePlanId: command.id,
     });
 
-    if (items.length !== agendaIds.size) throw new NotFoundException();
+    if (items.length !== ordreDuJourIds.size) throw new NotFoundException();
 
-    const agendas = items.map((item) => {
-      const found = commentByAgendaId.get(item.id);
+    const ordresDuJour = items.map((item) => {
+      const found = commentByOrdreDuJourId.get(item.id);
       return { ...item, comment: found?.comment || null };
     });
 
-    const { formation } = assertIsDefined(agendas[0]);
+    const { formation } = assertIsDefined(ordresDuJour[0]);
     const members = await this.members.internalFindMembersByFormation({
       formation,
       includeIds: plan.recordedMemberIds,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
 
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
     const absentMembersSet = new Set(command.absentMembers);
     const planMembers = allMembers.map((m) => ({ id: m.id, isAbsent: absentMembersSet.has(m.id) }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     plan.update({
-      agendas,
       authorId: command.authorId,
-      chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
+      ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 

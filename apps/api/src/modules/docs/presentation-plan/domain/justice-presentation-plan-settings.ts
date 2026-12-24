@@ -2,21 +2,21 @@ import { DateOnly } from '../../../../utils/date-only';
 import { TimeOnly } from '../../../../utils/time-only';
 
 export type PlainJusticePresentationPlanSettings = {
-  agendas: readonly { comment: string | null; id: string }[];
-  chairmanId: string | null;
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
   members: readonly { id: string; isAbsent: boolean }[];
-  secretaryId: string | null;
+  ordresDuJour: readonly { comment: string | null; id: string }[];
+  presidentDeSeanceId: string | null;
+  secretaireDeSeanceId: string | null;
   time: TimeOnly;
 };
 
 export class JusticePresentationPlanSettings {
   private constructor(private readonly plain: PlainJusticePresentationPlanSettings) {}
 
-  get chairmanId(): string | null {
-    return this.plain.chairmanId;
+  get presidentDeSeanceId(): string | null {
+    return this.plain.presidentDeSeanceId;
   }
 
   get members(): readonly { id: string; isAbsent: boolean }[] {
@@ -33,15 +33,15 @@ export class JusticePresentationPlanSettings {
     const { plain: theirs } = other;
 
     return (
-      mine.chairmanId === theirs.chairmanId &&
-      mine.secretaryId === theirs.secretaryId &&
+      mine.presidentDeSeanceId === theirs.presidentDeSeanceId &&
+      mine.secretaireDeSeanceId === theirs.secretaireDeSeanceId &&
       mine.justiceContactId === theirs.justiceContactId &&
       mine.hasRenunciation === theirs.hasRenunciation &&
       mine.date.equals(theirs.date) &&
       mine.time.hours === theirs.time.hours &&
       mine.time.minutes === theirs.time.minutes &&
       mine.time.seconds === theirs.time.seconds &&
-      sameEntries(mine.agendas, theirs.agendas, ({ comment }) => comment) &&
+      sameEntries(mine.ordresDuJour, theirs.ordresDuJour, ({ comment }) => comment) &&
       sameEntries(mine.members, theirs.members, ({ isAbsent }) => isAbsent)
     );
   }

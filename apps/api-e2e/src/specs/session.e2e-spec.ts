@@ -1297,7 +1297,7 @@ test.describe('Session E2E', () => {
       sessions,
       expect,
     }) => {
-      const other = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+      const other = await logIn('SECRETARIAT_GENERAL');
 
       const session = await sessions.createOne(TREVOUX_SESSION);
 

@@ -6,6 +6,7 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import type { Civility } from '../../../magistrat/domain/magistrat-name';
 import { isRemovedCourt } from '../../../shared/court';
+import { currentPositionIdOf } from '../../../shared/current-position';
 import { civilityOf } from '../../domain/holder-title';
 import type { WatchedPosition } from '../../domain/position-alert';
 import { watchedPositionOf } from '../../domain/watched-position';
@@ -41,7 +42,7 @@ export class HeldPositionFinder {
       } satisfies Prisma.MagistratSelect,
       where: { id: magistratId },
     });
-    const positionId = Number.parseInt(magistrat?.currentPositionId ?? '', 10);
+    const positionId = currentPositionIdOf(magistrat?.currentPositionId);
     if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) throw new NotFoundException();
 
     const position = await this.db.tx.position.findUnique({

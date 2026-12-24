@@ -2,16 +2,11 @@ import { assertNever } from '../../../utils/assert-never';
 import { assertIsDefined } from '../../../utils/is-defined';
 import type { AdminUserRoleEnum } from '../../shared/admin-user-role.enum';
 import type { RoleEnum } from '../../shared/role.enum';
-import { UserDutyEnum } from '../../shared/user-duty.enum';
-import { UserTitleEnum } from '../../shared/user-title.enum';
+import { isPresidence, UserFonctionAuCsmEnum } from '../../shared/user-fonction-au-csm.enum';
 
+import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRoleGroup, adminUserRoleGroupOf } from './admin-user-role-group';
-import { AdminUserTitle } from './admin-user-title';
-import {
-  adminUserRoleEnumToDuty,
-  adminUserRoleEnumToIdentityRoles,
-  adminUserRoleEnumToTitle,
-} from './user-enum';
+import { adminUserRoleEnumToFonctionAuCsm, adminUserRoleEnumToIdentityRoles } from './user-enum';
 
 export class AdminUserRole {
   get role(): RoleEnum {
@@ -27,16 +22,12 @@ export class AdminUserRole {
     return assertIsDefined(filtered);
   }
 
-  get title(): UserTitleEnum | null {
-    return adminUserRoleEnumToTitle(this._role);
+  get fonctionAuCsm(): UserFonctionAuCsmEnum | null {
+    return adminUserRoleEnumToFonctionAuCsm(this._role);
   }
 
   get group(): AdminUserRoleGroup {
     return adminUserRoleGroupOf(this._role);
-  }
-
-  get duty(): UserDutyEnum | null {
-    return adminUserRoleEnumToDuty(this._role);
   }
 
   private constructor(
@@ -48,17 +39,17 @@ export class AdminUserRole {
     return this._role;
   }
 
-  reTitle(userTitle: AdminUserTitle): AdminUserRole | null {
-    const target = userTitle.toString();
-    if (target === this._role) return null;
+  withFonctionAuCsm(target: AdminUserFonctionAuCsm): AdminUserRole | null {
+    const role = target.toString();
+    if (role === this._role) return null;
 
-    return new AdminUserRole(target, this.identityRole);
+    return new AdminUserRole(role, this.identityRole);
   }
 
-  /** the holder of a title given to someone else keeps their role, as `UsersUntitled` leaves it */
-  untitled(): AdminUserRole {
-    const duty = AdminUserTitle.from(this._role).unTitle().duty;
-    return AdminUserRole.from({ duty, role: this.role, title: null });
+  /** the holder of an exclusive fonction au CSM given to someone else keeps their role, as `FonctionAuCsmTakenBack` leaves it */
+  fonctionAuCsmTakenBack(): AdminUserRole {
+    const fonctionAuCsm = AdminUserFonctionAuCsm.from(this._role).takenBack().fonctionAuCsm;
+    return AdminUserRole.from({ fonctionAuCsm, role: this.role });
   }
 
   /** a president registered from the administration is a member of their formation rather than a common member */
@@ -66,65 +57,42 @@ export class AdminUserRole {
     return new AdminUserRole(role, null);
   }
 
-  static from(props: {
-    role: RoleEnum;
-    duty: UserDutyEnum | null;
-    title: UserTitleEnum | null;
-  }): AdminUserRole {
+  static from(props: { fonctionAuCsm: UserFonctionAuCsmEnum | null; role: RoleEnum }): AdminUserRole {
     switch (props.role) {
-      case 'ADJOINT_SECRETAIRE_GENERAL': {
-        switch (props.title) {
-          case 'FIRST_SECRETARY':
-            return new AdminUserRole('FIRST_SECRETARY', props.role);
-
-          default: {
-            switch (props.duty) {
-              case 'SECRETARY':
-                return new AdminUserRole('SECRETARY', props.role);
-
-              default:
-              case 'OFFICER':
-                return new AdminUserRole('OFFICER', props.role);
-            }
-          }
-        }
-      }
-
-      case 'MEMBRE_COMMUN': {
-        switch (props.title) {
-          case null:
-          case 'FIRST_SECRETARY':
-            return new AdminUserRole('MEMBRE_COMMUN', props.role);
+      case 'SECRETARIAT_GENERAL':
+        switch (props.fonctionAuCsm) {
+          case 'SECRETAIRE_GENERAL':
+          case 'SECRETAIRE_GENERAL_ADJOINT':
+            return new AdminUserRole(props.fonctionAuCsm, props.role);
 
           default:
-            return new AdminUserRole(props.title, props.role);
+            return new AdminUserRole('AGENT_DU_POLE_NOMINATION', props.role);
         }
-      }
 
-      case 'MEMBRE_DU_SIEGE': {
-        switch (props.title) {
-          case null:
-          case 'FIRST_SECRETARY':
-            return new AdminUserRole('MEMBRE_SIEGE', props.role);
+      case 'MEMBRE_COMMUN':
+        return new AdminUserRole(
+          AdminUserRole.presidenceOr(props.fonctionAuCsm, 'MEMBRE_COMMUN'),
+          props.role,
+        );
 
-          default:
-            return new AdminUserRole(props.title, props.role);
-        }
-      }
+      case 'MEMBRE_DU_SIEGE':
+        return new AdminUserRole(AdminUserRole.presidenceOr(props.fonctionAuCsm, 'MEMBRE_SIEGE'), props.role);
 
-      case 'MEMBRE_DU_PARQUET': {
-        switch (props.title) {
-          case null:
-          case 'FIRST_SECRETARY':
-            return new AdminUserRole('MEMBRE_PARQUET', props.role);
-
-          default:
-            return new AdminUserRole(props.title, props.role);
-        }
-      }
+      case 'MEMBRE_DU_PARQUET':
+        return new AdminUserRole(
+          AdminUserRole.presidenceOr(props.fonctionAuCsm, 'MEMBRE_PARQUET'),
+          props.role,
+        );
 
       default:
         return assertNever(props.role);
     }
+  }
+
+  private static presidenceOr(
+    fonctionAuCsm: UserFonctionAuCsmEnum | null,
+    member: AdminUserRoleEnum,
+  ): AdminUserRoleEnum {
+    return isPresidence(fonctionAuCsm) ? fonctionAuCsm : member;
   }
 }

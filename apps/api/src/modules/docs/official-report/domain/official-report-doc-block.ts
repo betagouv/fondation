@@ -50,16 +50,16 @@ const BlockFileSchema = z.object({
   ...AbstractHtmlBlock.shape,
   kind: z.literal('file'),
   nominationFileId: z.string().nullable(),
-  /** the sentence the agenda carries today, offered when the two documents part ways */
-  agendaHtml: z.string().nullable(),
-  /** the agenda the proposition comes from, the one place its sentence is written */
-  agendaId: z.string().nullable(),
-  agendaEditedAt: z.iso.datetime().nullable(),
-  agendaEditedBy: writerSchema,
+  /** the sentence the ordre du jour carries today, offered when the two documents part ways */
+  ordreDuJourHtml: z.string().nullable(),
+  /** the ordre du jour the proposition comes from, the one place its sentence is written */
+  ordreDuJourId: z.string().nullable(),
+  ordreDuJourEditedAt: z.iso.datetime().nullable(),
+  ordreDuJourEditedBy: writerSchema,
   editedAt: z.iso.datetime().nullable(),
   editedBy: writerSchema,
-  /** the text comes from the agenda, so the report is not the one to credit for it */
-  fromAgenda: z.boolean(),
+  /** the text comes from the ordre du jour, so the report is not the one to credit for it */
+  fromOrdreDuJour: z.boolean(),
   name: z.string(),
   note: OfficialReportFileNoteSchema,
 });

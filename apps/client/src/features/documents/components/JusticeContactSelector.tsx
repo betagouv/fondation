@@ -16,7 +16,7 @@ import {
   type ComboboxChangeEventDetails,
 } from '@/shared/ui/combobox';
 import { unaccent } from '@/utils/string.utils';
-import { useCreateJusticeContactMutation, useFindJusticeContacts } from '@queries/agenda.queries';
+import { useCreateJusticeContactMutation, useFindJusticeContacts } from '@queries/ordre-du-jour.queries';
 
 export function JusticeContactSelector(
   props: UseControllerProps<{ justiceContactId: string; [x: string]: unknown }, 'justiceContactId'> & {

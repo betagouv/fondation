@@ -20,8 +20,7 @@ import { GenderEnum } from '../../../shared/gender.enum';
 import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../shared/mappers/role-enum.mapper';
 import { RoleEnum, roleToFormation } from '../../../shared/role.enum';
-import { USER_DUTIES } from '../../../shared/user-duty.enum';
-import { USER_TITLES } from '../../../shared/user-title.enum';
+import { USER_FONCTIONS_AU_CSM } from '../../../shared/user-fonction-au-csm.enum';
 import { AuthUser, PASSWORD_CHANGES } from '../../domain/auth-user';
 
 @Injectable()
@@ -38,17 +37,16 @@ export class DetailsUserQuery {
   }): Promise<DetailedUserResponseDto> {
     const maybeUser = await this.db.tx.user.findUnique({
       select: {
-        displayTitle: true,
-        duty: true,
         email: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
         role: true,
-        title: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
       where: { id: query.userId },
     });
@@ -66,7 +64,7 @@ export class DetailsUserQuery {
       canManageApiClients: User.canManageApiClients({ isAdmin: user.isAdmin, isTechnical }),
       canManageTechnicalAccounts: User.canManageTechnicalAccounts({ isTechnical }),
       displayedRole: servedAdminUserRole(
-        AdminUserRole.from({ duty: user.duty, role, title: user.title }),
+        AdminUserRole.from({ fonctionAuCsm: user.fonctionAuCsm, role }),
         gender,
       ),
       formation: roleToFormation(role) ?? null,
@@ -96,13 +94,12 @@ export class DetailedUserResponseDto extends createZodDto(
     hasUnreadNews: z.boolean(),
     passwordChange: z.enum(PASSWORD_CHANGES),
     isAdmin: z.boolean(),
-    displayTitle: z.string().nullable(),
+    titre: z.string().nullable(),
     canManageTechnicalAccounts: z.boolean(),
     canManageApiClients: z.boolean(),
     canListDeactivatedMembers: z.boolean(),
     /** attaching, setting aside and detaching the addresses a magistrat logs in with on the website of the CSM */
     canManageMagistratEmails: z.boolean(),
-    duty: z.enum(USER_DUTIES).nullable(),
-    title: z.enum(USER_TITLES).nullable(),
+    fonctionAuCsm: z.enum(USER_FONCTIONS_AU_CSM).nullable(),
   }),
 ) {}

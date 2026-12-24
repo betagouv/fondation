@@ -10,8 +10,8 @@ import { useLocation } from 'react-router';
 import z from 'zod';
 
 import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
-import { ChairmanSelector } from '@/features/documents/components/ChairmanSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { useOfficialReport } from '@/features/documents/context/OfficialReportContext';
 import { FormationEnumMessages } from '@/shared/enums/formation.enum';
 import { RequiredLabel } from '@/shared/ui/required-label';
@@ -22,21 +22,21 @@ import { capitalize } from '@/utils/string.utils';
 import { formTimeOnlyCodec, timeOnlyToDate, timeOnlyToString } from '@/utils/time-only.util';
 import { memberFullName, toInitials } from '@/utils/user.utils';
 import {
-  useListAgendasForNewOfficialReportQuery,
-  useListSecretariesGeneralQuery,
-} from '@queries/agenda.queries';
+  useListOrdresDuJourForNewOfficialReportQuery,
+  useListSecretairesDeSeanceQuery,
+} from '@queries/ordre-du-jour.queries';
 
 const OfficialReportMetadataSchema = z
   .object({
-    sessionMeetingDate: dateOnlyCodec,
-    sessionMeetingStartingTime: formTimeOnlyCodec,
-    sessionMeetingEndingTime: formTimeOnlyCodec,
     hasRenunciation: z.boolean(),
     justiceContactId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
-    chairmanId: z.uuid('Veuillez sélectionner un président'),
-    secretaryId: z.uuid('Veuillez sélectionner un secrétaire'),
     memberIds: z.array(z.uuid()),
-    agendaId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
+    ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
+    presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+    secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+    sessionMeetingDate: dateOnlyCodec,
+    sessionMeetingEndingTime: formTimeOnlyCodec,
+    sessionMeetingStartingTime: formTimeOnlyCodec,
   })
   .superRefine(({ sessionMeetingStartingTime, sessionMeetingEndingTime }, ctx) => {
     const start = timeOnlyToDate(sessionMeetingStartingTime);
@@ -87,36 +87,42 @@ export function OfficialReportForm() {
   } = useOfficialReport();
   const { formatMessage } = useIntl();
   const { state } = useLocation();
-  const requestedAgendaId: string | null = typeof state?.agendaId === 'string' ? state.agendaId : null;
+  const requestedOrdreDuJourId: string | null =
+    typeof state?.ordreDuJourId === 'string' ? state.ordreDuJourId : null;
 
-  const { data: secretariesData, isFetching: isFetchingSecretaries } = useListSecretariesGeneralQuery();
+  const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
+    useListSecretairesDeSeanceQuery();
 
-  const { data: agendas, isFetchedAfterMount: areAgendasFresh } = useListAgendasForNewOfficialReportQuery({
-    sessionId: session.id,
-    ignoreOfficialReportId: officialReportId ?? undefined,
-  });
+  const { data: ordresDuJour, isFetchedAfterMount: areOrdresDuJourFresh } =
+    useListOrdresDuJourForNewOfficialReportQuery({
+      sessionId: session.id,
+      ignoreOfficialReportId: officialReportId ?? undefined,
+    });
 
-  const secretaries = useMemo(() => secretariesData?.items ?? [], [secretariesData]);
-  const isRequestedAgendaListed = agendas?.items.some(({ id }) => id === requestedAgendaId) ?? false;
-  // the table's button names the agenda: it stays chosen unless the fresh list no longer offers it
-  const lockedAgendaId =
-    !officialReportId && (!areAgendasFresh || isRequestedAgendaListed) ? requestedAgendaId : null;
+  const secretairesDeSeance = useMemo(() => secretairesDeSeanceData?.items ?? [], [secretairesDeSeanceData]);
+  const isRequestedOrdreDuJourListed =
+    ordresDuJour?.items.some(({ id }) => id === requestedOrdreDuJourId) ?? false;
+  // the table's button names the ordre du jour: it stays chosen unless the fresh list no longer offers it
+  const lockedOrdreDuJourId =
+    !officialReportId && (!areOrdresDuJourFresh || isRequestedOrdreDuJourListed)
+      ? requestedOrdreDuJourId
+      : null;
 
   const defaultValues = useMemo(
     () => ({
+      hasRenunciation: metadata?.hasRenunciation ?? true,
+      justiceContactId: metadata?.justiceContactId ?? '',
+      memberIds: metadata?.memberIds ?? ([] as string[]),
+      ordreDuJourId: metadata?.ordreDuJourId ?? '',
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
       sessionMeetingDate: dateOnlyToIso(metadata?.sessionMeetingDate) ?? format(new Date(), 'yyyy-MM-dd'),
-      sessionMeetingStartingTime: metadata?.sessionMeetingStartingTime
-        ? (timeOnlyToString(metadata.sessionMeetingStartingTime, 'HH:mm') ?? '')
-        : '',
       sessionMeetingEndingTime: metadata?.sessionMeetingEndingTime
         ? (timeOnlyToString(metadata.sessionMeetingEndingTime, 'HH:mm') ?? '')
         : '',
-      hasRenunciation: metadata?.hasRenunciation ?? true,
-      justiceContactId: metadata?.justiceContactId ?? '',
-      chairmanId: metadata?.chairmanId ?? '',
-      secretaryId: metadata?.secretaryId ?? '',
-      memberIds: metadata?.memberIds ?? ([] as string[]),
-      agendaId: metadata?.agendaId ?? '',
+      sessionMeetingStartingTime: metadata?.sessionMeetingStartingTime
+        ? (timeOnlyToString(metadata.sessionMeetingStartingTime, 'HH:mm') ?? '')
+        : '',
     }),
     [metadata],
   );
@@ -136,38 +142,47 @@ export function OfficialReportForm() {
   });
 
   useEffect(() => {
-    if (!secretaries.length || dirtyFields.secretaryId || metadata?.secretaryId) return;
+    if (!secretairesDeSeance.length || dirtyFields.secretaireDeSeanceId || metadata?.secretaireDeSeanceId)
+      return;
 
-    const secretary = secretaries.find((m) => m.title === 'FIRST_SECRETARY');
-    if (secretary) {
-      setValue('secretaryId', secretary.id, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+    const secretaireDeSeance = secretairesDeSeance.find((m) => m.fonctionAuCsm === 'SECRETAIRE_GENERAL');
+    if (secretaireDeSeance) {
+      setValue('secretaireDeSeanceId', secretaireDeSeance.id, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
     }
-  }, [secretaries, metadata, dirtyFields, setValue]);
+  }, [secretairesDeSeance, metadata, dirtyFields, setValue]);
 
   useEffect(() => {
     const unsubscribe = subscribe({
-      name: 'agendaId',
+      name: 'ordreDuJourId',
       formState: { values: true, dirtyFields: true },
       callback: (state) => {
         // setValues below notifies without a name, which reaches this subscription too
-        if (state.name !== 'agendaId') return;
+        if (state.name !== 'ordreDuJourId') return;
 
-        const agenda = (agendas?.items ?? []).find((agenda) => agenda.id === state.values.agendaId);
-        if (!agenda) return;
+        const ordreDuJour = (ordresDuJour?.items ?? []).find(
+          (ordreDuJour) => ordreDuJour.id === state.values.ordreDuJourId,
+        );
+        if (!ordreDuJour) return;
 
-        const plan = agenda.presentationPlan;
+        const plan = ordreDuJour.presentationPlan;
         const startTime = plan?.startTime ? formTimeOnlyCodec.encode(plan.startTime) : '';
         const endTime = plan?.endTime ? formTimeOnlyCodec.encode(plan.endTime) : '';
 
-        // only the fields the agenda fills: validating the others flags them before the user gets to them
+        // only the fields the ordre du jour fills: validating the others flags them before the user gets to them
         setValues(
           {
-            ...(agenda.chairman.id ? { chairmanId: agenda.chairman.id } : {}),
+            ...(ordreDuJour.presidentDeSeance.id
+              ? { presidentDeSeanceId: ordreDuJour.presidentDeSeance.id }
+              : {}),
             ...(plan && !plan.hasRenunciation ? { hasRenunciation: false } : {}),
             ...(plan?.justiceContactId ? { justiceContactId: plan.justiceContactId } : {}),
             ...(plan?.absentMembers ? { memberIds: [...plan.absentMembers] } : {}),
-            ...(plan?.secretaryId ? { secretaryId: plan.secretaryId } : {}),
-            sessionMeetingDate: dateOnlyToIso(plan?.date ?? agenda.sessionMeetingDate),
+            ...(plan?.secretaireDeSeanceId ? { secretaireDeSeanceId: plan.secretaireDeSeanceId } : {}),
+            sessionMeetingDate: dateOnlyToIso(plan?.date ?? ordreDuJour.sessionMeetingDate),
             ...(endTime ? { sessionMeetingEndingTime: endTime } : {}),
             ...(startTime ? { sessionMeetingStartingTime: startTime } : {}),
           },
@@ -177,31 +192,35 @@ export function OfficialReportForm() {
     });
 
     return unsubscribe;
-  }, [subscribe, setValues, agendas]);
+  }, [subscribe, setValues, ordresDuJour]);
 
   // a cached list can predate the notice and the selection is never redone once the fresh one arrives
   useEffect(() => {
-    if (!areAgendasFresh || !lockedAgendaId || getValues('agendaId')) return;
+    if (!areOrdresDuJourFresh || !lockedOrdreDuJourId || getValues('ordreDuJourId')) return;
 
-    setValue('agendaId', lockedAgendaId, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
-  }, [areAgendasFresh, getValues, lockedAgendaId, setValue]);
+    setValue('ordreDuJourId', lockedOrdreDuJourId, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+  }, [areOrdresDuJourFresh, getValues, lockedOrdreDuJourId, setValue]);
 
-  // a failed creation refreshes the list: an agenda that got its report meanwhile must be chosen again
+  // a failed creation refreshes the list: an ordre du jour that got its report meanwhile must be chosen again
   useEffect(() => {
-    if (officialReportId || !areAgendasFresh) return;
+    if (officialReportId || !areOrdresDuJourFresh) return;
 
-    const agendaId = getValues('agendaId');
-    if (agendaId && !agendas?.items.some(({ id }) => id === agendaId)) {
-      setValue('agendaId', '', { shouldValidate: true });
+    const ordreDuJourId = getValues('ordreDuJourId');
+    if (ordreDuJourId && !ordresDuJour?.items.some(({ id }) => id === ordreDuJourId)) {
+      setValue('ordreDuJourId', '', { shouldValidate: true });
     }
-  }, [agendas, areAgendasFresh, getValues, officialReportId, setValue]);
+  }, [ordresDuJour, areOrdresDuJourFresh, getValues, officialReportId, setValue]);
 
-  const onAgendaSelected = useCallback(
+  const onOrdreDuJourSelected = useCallback(
     (event: ChangeEvent<HTMLSelectElement>) => {
-      const agendaId: string = event.currentTarget.value;
-      if (!agendaId) return;
+      const ordreDuJourId: string = event.currentTarget.value;
+      if (!ordreDuJourId) return;
 
-      setValue('agendaId', agendaId, {
+      setValue('ordreDuJourId', ordreDuJourId, {
         shouldDirty: true,
         shouldTouch: true,
         shouldValidate: true,
@@ -213,15 +232,17 @@ export function OfficialReportForm() {
   return (
     <form onSubmit={handleSubmit(submit)} className="mx-auto max-w-2xl">
       <Controller
-        name="agendaId"
+        name="ordreDuJourId"
         control={control}
         render={({ field }) => (
           <Select
             disabled={
-              Boolean(officialReportId) || lockedAgendaId !== null || (agendas?.items ?? []).length === 0
+              Boolean(officialReportId) ||
+              lockedOrdreDuJourId !== null ||
+              (ordresDuJour?.items ?? []).length === 0
             }
             hint={
-              field.value === lockedAgendaId ? (
+              field.value === lockedOrdreDuJourId ? (
                 <FormattedMessage defaultMessage="Choisi depuis le tableau de la documentation" />
               ) : undefined
             }
@@ -230,22 +251,22 @@ export function OfficialReportForm() {
                 <FormattedMessage defaultMessage="Ordre du jour" />
               </RequiredLabel>
             }
-            nativeSelectProps={{ ...field, onChange: onAgendaSelected }}
-            state={errors.agendaId ? 'error' : 'default'}
-            stateRelatedMessage={errors.agendaId?.message}
+            nativeSelectProps={{ ...field, onChange: onOrdreDuJourSelected }}
+            state={errors.ordreDuJourId ? 'error' : 'default'}
+            stateRelatedMessage={errors.ordreDuJourId?.message}
           >
             <option value="" disabled>
               <FormattedMessage defaultMessage="Sélectionner un ordre du jour" />
             </option>
-            {(agendas?.items ?? []).map((agenda) => (
-              <option value={agenda.id} key={agenda.id}>
+            {(ordresDuJour?.items ?? []).map((ordreDuJour) => (
+              <option value={ordreDuJour.id} key={ordreDuJour.id}>
                 <FormattedMessage
                   defaultMessage={`ODJ {date} - {name} - {initials} - {formation}`}
                   values={{
-                    date: formatDateOnly(agenda.sessionMeetingDate),
-                    initials: toInitials(agenda.chairman),
-                    name: normalizeSessionName(agenda.session),
-                    formation: capitalize(formatMessage(FormationEnumMessages[agenda.formation])),
+                    date: formatDateOnly(ordreDuJour.sessionMeetingDate),
+                    formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
+                    initials: toInitials(ordreDuJour.presidentDeSeance),
+                    name: normalizeSessionName(ordreDuJour.session),
                   }}
                 />
               </option>
@@ -306,12 +327,12 @@ export function OfficialReportForm() {
         )}
       />
 
-      <ChairmanSelector
-        formation={session.formation}
+      <PresidentDeSeanceSelector
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
+        formation={session.formation}
         includeIds={recordedMemberIds}
-        name="chairmanId"
+        name="presidentDeSeanceId"
       />
 
       <AbsentMemberSelector
@@ -324,27 +345,27 @@ export function OfficialReportForm() {
 
       <Controller
         control={control}
-        name="secretaryId"
+        name="secretaireDeSeanceId"
         render={({ field }) => (
           <Select
-            disabled={field.disabled || isFetchingSecretaries}
+            disabled={field.disabled || isFetchingSecretairesDeSeance}
             label={
               <RequiredLabel>
-                <FormattedMessage defaultMessage={'Secrétaire général'} />
+                <FormattedMessage defaultMessage={'Secrétaire de séance'} />
               </RequiredLabel>
             }
             nativeSelectProps={{
               value: field.value,
               onChange: (e) => field.onChange(e.target.value),
             }}
-            state={errors.secretaryId ? 'error' : undefined}
-            stateRelatedMessage={errors.secretaryId?.message}
+            state={errors.secretaireDeSeanceId ? 'error' : undefined}
+            stateRelatedMessage={errors.secretaireDeSeanceId?.message}
           >
             <option value="" disabled>
               <FormattedMessage defaultMessage={'Sélectionner le secrétaire général'} />
             </option>
 
-            {secretaries.map((s) => (
+            {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
                 {memberFullName(s)}
               </option>

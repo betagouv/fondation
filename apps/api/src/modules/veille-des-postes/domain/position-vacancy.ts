@@ -1,4 +1,5 @@
 import type { DateOnly } from '../../../utils/date-only';
+import { currentPositionIdOf } from '../../shared/current-position';
 
 /** in the order of the form */
 export const VACANCY_REASONS = [
@@ -40,17 +41,13 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
   return VACANCY_REASONS.map((id) => ({ ...vacancyReasonOf(id), detailRequired: isDetailRequired(id) }));
 }
 
-/**
- * a vacancy holds while LOLFI keeps its magistrat active on its position. LOLFI sends the position as text,
- * read here as a number like the queries do: "0123" is the position 123
- */
+/** a vacancy holds while LOLFI keeps its magistrat active on its position */
 export function hasLapsed(
   vacancy: { positionId: number },
   magistrat: { currentPositionId: string | null; status: string },
 ): boolean {
   return (
-    magistrat.status !== 'ACTIVE' ||
-    Number.parseInt(magistrat.currentPositionId ?? '', 10) !== vacancy.positionId
+    magistrat.status !== 'ACTIVE' || currentPositionIdOf(magistrat.currentPositionId) !== vacancy.positionId
   );
 }
 

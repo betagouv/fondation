@@ -23,7 +23,7 @@ import {
   officialReportKeys,
   useDetailsOfficialReportQuery,
   useOfficialReportDocumentQuery,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { OfficialReportChangedSinceValidationBanner } from './OfficialReportChangedSinceValidationBanner';
 

@@ -74,7 +74,7 @@ describe('AuthUser', () => {
     const admin = AuthUser.from({
       id: 'admin-1',
       password: '',
-      role: 'ADJOINT_SECRETAIRE_GENERAL',
+      role: 'SECRETARIAT_GENERAL',
       status: 'ACTIVE',
     });
 
@@ -95,7 +95,7 @@ describe('AuthUser', () => {
       const target = AuthUser.from({
         id: 'user-1',
         password: '',
-        role: 'ADJOINT_SECRETAIRE_GENERAL',
+        role: 'SECRETARIAT_GENERAL',
         status: 'ACTIVE',
       });
 

@@ -7,26 +7,26 @@ export type DocInvalidation =
       payload: { sessionId: string; currentDate: DateOnlyJson; previousDate: DateOnlyJson | null };
     }
   | {
-      type: 'AgendaDateUpdated';
-      payload: { agendaId: string; currentDate: DateOnlyJson; previousDate: DateOnlyJson };
+      type: 'OrdreDuJourDateUpdated';
+      payload: { currentDate: DateOnlyJson; ordreDuJourId: string; previousDate: DateOnlyJson };
     }
   | {
-      type: 'AgendaNominationFilesUpdated';
-      payload: { agendaId: string };
+      type: 'OrdreDuJourNominationFilesUpdated';
+      payload: { ordreDuJourId: string };
     }
   | {
-      type: 'AgendaValidated';
-      payload: { agendaId: string };
+      type: 'OrdreDuJourValidated';
+      payload: { ordreDuJourId: string };
     }
   | {
-      /** the agenda's own sentence for a file was rewritten, or given back to the template */
-      type: 'AgendaFileBlockEdited';
-      payload: { agendaId: string; nominationFileId: string };
+      /** the ordre du jour's own sentence for a file was rewritten, or given back to the template */
+      type: 'OrdreDuJourFileBlockEdited';
+      payload: { nominationFileId: string; ordreDuJourId: string };
     }
   | {
-      /** how a member is printed changed: their name, or the title they get once recused */
+      /** how a member is printed changed: their name, or their titre de déport */
       type: 'MemberRenamed';
-      payload: { change: 'NAME' | 'RECUSAL_TITLE'; userId: string };
+      payload: { change: 'NAME' | 'TITRE_DE_DEPORT'; userId: string };
     }
   | {
       type: 'NominationFilesOutcomeUpdated';

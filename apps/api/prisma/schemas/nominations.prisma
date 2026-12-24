@@ -112,7 +112,7 @@ model DossierDeNomination {
   recusedMemberChanges       RecusedMemberChange[]
   summary                    Summary?
   attachments                NominationFileAttachment[]
-  agendaInclusions           AgendaNominationFile[]
+  ordreDuJourInclusions      OrdreDuJourNominationFile[]
   presentationPlanInclusions JusticePresentationPlanNominationFile[]
   officialReportInclusions   OfficialReportNominationFile[]
 

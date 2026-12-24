@@ -2,10 +2,10 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { DateOnly } from '../../../../../utils/date-only';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
 import { type CurrentNames, NamedMember, namesOf } from '../../../shared/domain/named-member';
-import { OfficialReportAgenda } from '../official-report-agenda';
-import { OfficialReportChairman } from '../official-report-chairman';
 import { OfficialReportMembersList } from '../official-report-member-list';
-import { OfficialReportSecretary } from '../official-report-secretary';
+import { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
+import { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../official-report-session-meeting';
 import {
   InvalidateOfficialReportCommand,
@@ -50,16 +50,16 @@ export class OfficialReportSnapshot {
   }
 
   /** whether its validated version prints the date the report speaks of today, unknown without one */
-  printsDateOf(type: 'AgendaDateUpdated' | 'SessionDateUpdated'): boolean | undefined {
+  printsDateOf(type: 'OrdreDuJourDateUpdated' | 'SessionDateUpdated'): boolean | undefined {
     if (!this.printedDates) return undefined;
 
-    return type === 'AgendaDateUpdated'
-      ? this.printedDates.agenda.equals(this.meta.agenda.date)
-      : this.printedDates.session.equals(this.meta.agenda.session.date);
+    return type === 'OrdreDuJourDateUpdated'
+      ? this.printedDates.ordreDuJour.equals(this.meta.ordreDuJour.date)
+      : this.printedDates.session.equals(this.meta.ordreDuJour.session.date);
   }
 
   changedSince(
-    command: Exclude<InvalidateOfficialReportCommand, { type: 'AgendaFileBlockEdited' }>,
+    command: Exclude<InvalidateOfficialReportCommand, { type: 'OrdreDuJourFileBlockEdited' }>,
   ): boolean {
     switch (command.type) {
       // a suspension decided since then leaves the files as they are, yet it did happen
@@ -68,8 +68,8 @@ export class OfficialReportSnapshot {
           this.filesSnapshot.files.get(nominationFileId)?.outcomeDiffers(outcome),
         );
 
-      // the agenda adds or removes propositions: a renaming, a reporter or an outcome tells its own cause
-      case 'AgendaNominationFilesUpdated': {
+      // the ordre du jour adds or removes propositions: a renaming, a reporter or an outcome tells its own cause
+      case 'OrdreDuJourNominationFilesUpdated': {
         const nominationFileIds = new Set(
           command.payload.files.map(({ nominationFileId }) => nominationFileId),
         );
@@ -77,7 +77,7 @@ export class OfficialReportSnapshot {
       }
 
       // the date its PDF prints when known, else the one before this change
-      case 'AgendaDateUpdated':
+      case 'OrdreDuJourDateUpdated':
       case 'SessionDateUpdated': {
         const printsDate = this.printsDateOf(command.type);
         return printsDate === undefined ? this.invalidate(command).hasAny : !printsDate;
@@ -89,21 +89,21 @@ export class OfficialReportSnapshot {
   }
 
   invalidate(
-    command: Exclude<InvalidateOfficialReportCommand, { type: 'AgendaFileBlockEdited' }>,
+    command: Exclude<InvalidateOfficialReportCommand, { type: 'OrdreDuJourFileBlockEdited' }>,
   ): OfficialReportSnapshotDiff {
     switch (command.type) {
       case 'SessionDateUpdated':
         return this.invalidateIntroIf(
           !command.payload.previousDate ||
-            !this.meta.agenda.session.date.equals(DateOnly.fromJson(command.payload.previousDate)),
+            !this.meta.ordreDuJour.session.date.equals(DateOnly.fromJson(command.payload.previousDate)),
         );
 
-      case 'AgendaDateUpdated':
+      case 'OrdreDuJourDateUpdated':
         return this.invalidateIntroIf(
-          !this.meta.agenda.date.equals(DateOnly.fromJson(command.payload.previousDate)),
+          !this.meta.ordreDuJour.date.equals(DateOnly.fromJson(command.payload.previousDate)),
         );
 
-      // a recusal or a renaming never brings a proposition into the report, the agenda does
+      // a recusal or a renaming never brings a proposition into the report, the ordre du jour does
       case 'NominationFilesRecusalsUpdated':
         return this.invalidateFiles(
           command.payload.files.flatMap((file) => this.fileOf(file.nominationFileId)?.diff(file) ?? []),
@@ -124,7 +124,7 @@ export class OfficialReportSnapshot {
         );
 
       case 'NominationFilesReportersUpdated':
-      case 'AgendaNominationFilesUpdated':
+      case 'OrdreDuJourNominationFilesUpdated':
         return this.invalidateFiles(this.filesSnapshot.diff(command.payload));
 
       default:
@@ -215,19 +215,19 @@ class OfficialReportSnapshotFilesCollection {
   }
 }
 
-/** the dates the PDF of the validated version prints for the agenda and the session */
-export type OfficialReportPrintedDates = { agenda: DateOnly; session: DateOnly };
+/** the dates the PDF of the validated version prints for the ordre du jour and the session */
+export type OfficialReportPrintedDates = { ordreDuJour: DateOnly; session: DateOnly };
 
 export type PlainOfficialReportSnapshotManuallyEditedParts = { conclusion: boolean; intro: boolean };
 export type PlainOfficialReportSnapshot = {
-  agenda: OfficialReportAgenda;
-  chairman: OfficialReportChairman;
   files: ReadonlyMap<string, OfficialReportSnapshotFile>;
   hasRenunciation: boolean;
   justiceDepartmentContactId: bigint | null;
   manuallyEditedPart: PlainOfficialReportSnapshotManuallyEditedParts;
   members: OfficialReportMembersList;
+  ordreDuJour: OfficialReportOrdreDuJour;
+  presidentDeSeance: OfficialReportPresidentDeSeance;
   printedDates?: OfficialReportPrintedDates | null;
-  secretary: OfficialReportSecretary;
+  secretaireDeSeance: OfficialReportSecretaireDeSeance;
   sessionMeeting: OfficialReportSessionMeeting;
 };

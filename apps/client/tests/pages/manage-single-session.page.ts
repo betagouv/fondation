@@ -2,8 +2,8 @@ import { parse } from 'node:path';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { GenerateAgendaPage } from './generate-agenda.page';
 import { GenerateOfficialReportPage } from './generate-official-report.page';
+import { GenerateOrdreDuJourPage } from './generate-ordre-du-jour.page';
 import type { TestApp } from './test-app';
 
 class ObservationModal {
@@ -306,10 +306,10 @@ export class ManageSingleSessionPage {
     await this.unfoldPinnedHeader();
   }
 
-  async startAgendaGeneration(): Promise<GenerateAgendaPage> {
+  async startOrdreDuJourGeneration(): Promise<GenerateOrdreDuJourPage> {
     await this.goToDocumentsTab();
 
-    const page = new GenerateAgendaPage(this.app);
+    const page = new GenerateOrdreDuJourPage(this.app);
     return page.goto();
   }
 

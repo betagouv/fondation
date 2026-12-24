@@ -41,89 +41,89 @@ model User {
   isAdmin       Boolean   @default(false) @map("is_admin")
   isTechnical   Boolean   @default(false) @map("is_technical")
 
-  title        PrismaUserTitleEnum? @unique()
-  duty         PrismaUserDutyEnum?
-  displayTitle String?              @map("display_title")
-  recusalTitle String?              @map("recusal_title")
+  fonctionAuCsm PrismaUserFonctionAuCsmEnum? @map("fonction_au_csm")
+  titre         String?
+  titreDeDeport String?                      @map("titre_de_deport")
 
-  actionLogs                                   ActionLog[]                            @relation("action_log_user")
-  actionLogsAsImpersonator                     ActionLog[]                            @relation("action_log_impersonator")
-  adminRightChanges                            AdminRightChange[]                     @relation("admin_right_change_user")
-  agendasAuthor                                Agenda[]                               @relation("agenda_author")
-  apiClientChanges                             ApiClientChange[]                      @relation("api_client_change_author")
-  archiverOfSessions                           Session[]                              @relation("session_archive_author")
+  actionLogs                                   ActionLog[]                                 @relation("action_log_user")
+  actionLogsAsImpersonator                     ActionLog[]                                 @relation("action_log_impersonator")
+  adminRightChanges                            AdminRightChange[]                          @relation("admin_right_change_user")
+  apiClientChanges                             ApiClientChange[]                           @relation("api_client_change_author")
+  archiverOfSessions                           Session[]                                   @relation("session_archive_author")
   authImpersonations                           AuthImpersonation[]
-  authorOfAdminRightChanges                    AdminRightChange[]                     @relation("admin_right_change_author")
-  authorOfAffectationVersions                  AffectationVersion[]                   @relation("affectation_version_author")
-  authorOfAgendaVersions                       AgendaVersion[]                        @relation("agenda_version_author")
+  authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
+  authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
   authorOfCallForApplicationsChanges           CallForApplicationsChange[]
-  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]         @relation("court_of_cassation_profiled_post_author")
-  authorOfFeedbacks                            Feedback[]                             @relation("feedback_author")
-  authorOfFeedbackStatusChanges                FeedbackStatusChange[]                 @relation("feedback_status_change_author")
+  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]              @relation("court_of_cassation_profiled_post_author")
+  authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
+  authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")
   authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
-  authorOfJusticePresentationPlans             JusticePresentationPlan[]              @relation("justice_presentation_author")
+  authorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_author")
   authorOfMagistratPhoneNumbers                MagistratPhoneNumber[]
   authorOfCourtComments                        CourtComment[]
   authorOfPositionComments                     PositionComment[]
   authorOfPositionVacancies                    PositionVacancy[]
-  authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]        @relation("nomination_file_audition_version_author")
-  authorOfNominationFileCommentVersions        NominationFileCommentVersion[]         @relation("nomination_file_comment_version_author")
-  authorOfObservantAuditionVersions            ObservantAuditionVersion[]             @relation("observant_audition_version_author")
-  authorOfOfficialReports                      OfficialReport[]                       @relation("official_reports_author")
-  authorOfOfficialReportVersions               OfficialReportVersion[]                @relation("official_report_version_author")
-  authorOfRecusalChanges                       RecusedMemberChange[]                  @relation("recused_member_change_author")
-  authorOfSessionCommentVersions               SessionCommentVersion[]                @relation("session_comment_version_author")
+  authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_author")
+  authorOfNominationFileCommentVersions        NominationFileCommentVersion[]              @relation("nomination_file_comment_version_author")
+  authorOfObservantAuditionVersions            ObservantAuditionVersion[]                  @relation("observant_audition_version_author")
+  authorOfOfficialReports                      OfficialReport[]                            @relation("official_reports_author")
+  authorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_author")
+  authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
+  authorOfRecusalChanges                       RecusedMemberChange[]                       @relation("recused_member_change_author")
+  authorOfSessionCommentVersions               SessionCommentVersion[]                     @relation("session_comment_version_author")
   authorOfSummaries                            Summary[]
-  authorOfTechnicalAccountChanges              TechnicalAccountChange[]               @relation("technical_account_change_author")
-  authorOfUserStatusChanges                    UserStatusChange[]                     @relation("user_status_change_author")
-  chairmanOfAgendaVersions                     AgendaVersion[]
-  chairmanOfJusticePresentationPlans           JusticePresentationPlan[]              @relation("justice_presentation_chairman")
-  chairmanOfOfficialReports                    OfficialReportVersion[]                @relation("official_report_version_chairman")
-  commentAccess                                CommentAccess[]                        @ignore
-  createdObservations                          Observation[]                          @relation("user_to_observation")
-  creatorOfFiles                               File[]                                 @relation("file_creator")
-  deletorOfSessions                            Session[]                              @relation("session_deletion_author")
-  editorOfAgendaBlocks                         AgendaNominationFile[]                 @relation("agenda_block_editor")
-  editorOfAgendaVersions                       AgendaVersion[]                        @relation("agenda_version_editor")
+  authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
+  authorOfUserStatusChanges                    UserStatusChange[]                          @relation("user_status_change_author")
+  presidentDeSeanceOfJusticePresentationPlans  JusticePresentationPlan[]                   @relation("justice_presentation_president_de_seance")
+  presidentDeSeanceOfOfficialReports           OfficialReportVersion[]                     @relation("official_report_version_president_de_seance")
+  presidentDeSeanceOfOrdreDuJourVersions       OrdreDuJourVersion[]
+  commentAccess                                CommentAccess[]                             @ignore
+  createdObservations                          Observation[]                               @relation("user_to_observation")
+  creatorOfFiles                               File[]                                      @relation("file_creator")
+  deletorOfSessions                            Session[]                                   @relation("session_deletion_author")
   editorOfHelpPages                            HelpPage[]
-  editorOfJusticePresentationPlans             JusticePresentationPlan[]              @relation("justice_presentation_editor")
-  editorOfOfficialReportBlocks                 OfficialReportNominationFile[]         @relation("official_report_block_editor")
-  editorOfOfficialReportNotes                  OfficialReportNominationFile[]         @relation("official_report_note_editor")
-  editorOfOfficialReportVersions               OfficialReportVersion[]                @relation("official_report_version_editor")
+  editorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_editor")
+  editorOfOfficialReportBlocks                 OfficialReportNominationFile[]              @relation("official_report_block_editor")
+  editorOfOfficialReportNotes                  OfficialReportNominationFile[]              @relation("official_report_note_editor")
+  editorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_editor")
+  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
+  editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
   excludedJurisdictionIds                      ExcludedJurisdiction[]
   excludedMagistrats                           ExcludedMagistrat[]
   attachedMagistratEmails                      AttachedMagistratEmail[]
-  followedUpObservations                       Observation[]                          @relation("user_to_observation_follow_up")
-  impersonatedInFeedbacks                      Feedback[]                             @relation("feedback_impersonated")
-  impersonatorOfAuditionPublications           AuditionPublication[]                  @relation("audition_publication_impersonator")
-  impersonatorOfNominationFileAuditionVersions NominationFileAuditionVersion[]        @relation("nomination_file_audition_version_impersonator")
-  impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]         @relation("nomination_file_comment_version_impersonator")
-  impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]             @relation("observant_audition_version_impersonator")
-  impersonatorOfSessionCommentVersions         SessionCommentVersion[]                @relation("session_comment_version_impersonator")
+  followedUpObservations                       Observation[]                               @relation("user_to_observation_follow_up")
+  impersonatedInFeedbacks                      Feedback[]                                  @relation("feedback_impersonated")
+  impersonatorOfAuditionPublications           AuditionPublication[]                       @relation("audition_publication_impersonator")
+  impersonatorOfNominationFileAuditionVersions NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_impersonator")
+  impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]              @relation("nomination_file_comment_version_impersonator")
+  impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]                  @relation("observant_audition_version_impersonator")
+  impersonatorOfSessionCommentVersions         SessionCommentVersion[]                     @relation("session_comment_version_impersonator")
   memos                                        MemberMemo[]
   newsReading                                  NewsReading?
   observationMemberComments                    ObservationMemberComment[]
-  presenterOfJusticePresentationPlans          JusticePresentationPlan[]              @relation("justice_presentation_presenter")
-  publishedVersions                            AffectationVersion[]                   @relation("affectation_version_publisher")
-  publisherOfAuditionPublications              AuditionPublication[]                  @relation("audition_publication_publisher")
+  ordresDuJourAuthor                           OrdreDuJour[]                               @relation("ordre_du_jour_author")
+  presenterOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_presenter")
+  publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")
+  publisherOfAuditionPublications              AuditionPublication[]                       @relation("audition_publication_publisher")
   readerOfSummaries                            SummaryReader[]
-  recusalChanges                               RecusedMemberChange[]                  @relation("recused_member_change")
-  recusals                                     RecusedMember[]                        @relation("recused_member")
-  removerOfJusticePresentationAgendas          JusticePresentationPlanRemovedAgenda[] @relation("justice_presentation_agenda_remover")
+  recusalChanges                               RecusedMemberChange[]                       @relation("recused_member_change")
+  recusals                                     RecusedMember[]                             @relation("recused_member")
+  removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
   reporterOnNominationFileIds                  NominationFileToReporter[]
-  secretaryOfJusticePresentationPlans          JusticePresentationPlan[]              @relation("justice_presentation_secretary")
-  secretaryOfOfficialReports                   OfficialReportVersion[]                @relation("official_report_version_secretary")
+  secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")
+  secretaireDeSeanceOfOfficialReports          OfficialReportVersion[]                     @relation("official_report_version_secretaire_de_seance")
   sessions                                     AuthSession[]
-  statusChangerOfFeedbacks                     Feedback[]                             @relation("feedback_status_changer")
-  statusChanges                                UserStatusChange[]                     @relation("user_status_change_user")
+  statusChangerOfFeedbacks                     Feedback[]                                  @relation("feedback_status_changer")
+  statusChanges                                UserStatusChange[]                          @relation("user_status_change_user")
   surveys                                      Survey[]
-  technicalAccountChanges                      TechnicalAccountChange[]               @relation("technical_account_change_user")
+  technicalAccountChanges                      TechnicalAccountChange[]                    @relation("technical_account_change_user")
   validatedSessions                            Session[]
-  validatorOfAgendaVersions                    AgendaVersion[]                        @relation("agenda_version_validator")
-  validatorOfJusticePresentationPlans          JusticePresentationPlan[]              @relation("justice_presentation_validator")
-  validatorOfOfficialReportVersions            OfficialReportVersion[]                @relation("official_report_version_validator")
-  withdrawerOfCourtOfCassationProfiledPosts    CourtOfCassationProfiledPost[]         @relation("court_of_cassation_profiled_post_withdrawer")
+  validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
+  validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
+  validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
+  withdrawerOfCourtOfCassationProfiledPosts    CourtOfCassationProfiledPost[]              @relation("court_of_cassation_profiled_post_withdrawer")
 
+  @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))
   @@map("users")
   @@schema("identity_and_access_context")
 }
@@ -153,30 +153,22 @@ enum PrismaRoleEnum {
   MEMBRE_DU_SIEGE
   MEMBRE_DU_PARQUET
   MEMBRE_COMMUN
-  ADJOINT_SECRETAIRE_GENERAL
+  SECRETARIAT_GENERAL
 
   @@map("role")
   @@schema("identity_and_access_context")
 }
 
-enum PrismaUserTitleEnum {
+enum PrismaUserFonctionAuCsmEnum {
   PRESIDENT_SIEGE
   PRESIDENT_PARQUET
-  FIRST_SECRETARY
-  DEPUTY_PRESIDENT_SIEGE
-  DEPUTY_PRESIDENT_PARQUET
+  SECRETAIRE_GENERAL
+  PRESIDENT_SUPPLEANT_SIEGE
+  PRESIDENT_SUPPLEANT_PARQUET
+  SECRETAIRE_GENERAL_ADJOINT
+  AGENT_DU_POLE_NOMINATION
 
-  @@map("user_title_enum")
-  @@schema("nominations_context")
-}
-
-enum PrismaUserDutyEnum {
-  PRESIDENT
-  DEPUTY_PRESIDENT
-  SECRETARY
-  OFFICER
-
-  @@map("user_duty_enum")
+  @@map("user_fonction_au_csm_enum")
   @@schema("nominations_context")
 }
 

@@ -9,7 +9,7 @@ import { frFormat } from '@/i18n/formats';
 
 import {
   groupSessionDocuments,
-  type AgendaDocument,
+  type OrdreDuJourDocument,
   type OfficialReportDocument,
 } from './session-document-groups';
 import { SessionDocumentsTable, type SessionDocument } from './SessionDocumentsTable';
@@ -25,13 +25,13 @@ function MountProbe(props: { name: string; onMount: () => void }) {
   return <span>{props.name}</span>;
 }
 
-const DOCS: [AgendaDocument, OfficialReportDocument] = [
+const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
   {
     createdAt: CREATED_AT,
     createdBy: null,
     draftChangesBy: null,
     draftUpdate: null,
-    id: 'agenda-1',
+    id: 'ordreDuJour-1',
     meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Ordre du jour du 12 mars',
     officialReportId: null,
@@ -40,7 +40,7 @@ const DOCS: [AgendaDocument, OfficialReportDocument] = [
     presentation: { status: 'TO_PRESENT' },
     presentationPlans: [],
     status: 'VALIDATED',
-    type: 'agenda',
+    type: 'ordreDuJour',
     validatedAt: VALIDATED_AT,
     validatedBy: null,
   },
@@ -63,7 +63,7 @@ const DOCS: [AgendaDocument, OfficialReportDocument] = [
 function table(
   docs: readonly SessionDocument[],
   renderName?: (doc: SessionDocument) => ReactNode,
-  newOfficialReport?: (agenda: AgendaDocument) => ReactNode,
+  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode,
 ) {
   return (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
@@ -86,16 +86,16 @@ const rowTexts = () =>
 
 describe('SessionDocumentsTable', () => {
   describe('the state of a document', () => {
-    const [agenda] = DOCS;
+    const [ordreDuJour] = DOCS;
 
     it('should call a document never validated a draft', () => {
-      render(table([{ ...agenda, presentation: null, status: 'DRAFT', validatedAt: null }]));
+      render(table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }]));
 
       expect(screen.getByText('brouillon')).toBeInTheDocument();
     });
 
     it('should call a validated document with nothing pending validated', () => {
-      render(table([agenda]));
+      render(table([ordreDuJour]));
 
       expect(screen.getByText('validé')).toBeInTheDocument();
     });
@@ -103,7 +103,7 @@ describe('SessionDocumentsTable', () => {
     it.each(['PERSON', 'SYSTEM', 'PERSON_AND_SYSTEM'] as const)(
       'should say changes are in progress whoever opened the draft (%s)',
       (draftChangesBy) => {
-        render(table([{ ...agenda, draftChangesBy }]));
+        render(table([{ ...ordreDuJour, draftChangesBy }]));
 
         expect(screen.getByText('modifications en cours')).toBeInTheDocument();
         expect(screen.queryByText('validé')).not.toBeInTheDocument();
@@ -111,8 +111,8 @@ describe('SessionDocumentsTable', () => {
     );
   });
 
-  describe('the restitution of an agenda', () => {
-    const [agenda, officialReport] = DOCS;
+  describe('the restitution of an ordre du jour', () => {
+    const [ordreDuJour, officialReport] = DOCS;
     const PRESENTED = {
       by: { id: 'user-1', name: 'Camille Martin' },
       date: { day: 15, month: 3, year: 2028 },
@@ -121,15 +121,15 @@ describe('SessionDocumentsTable', () => {
       status: 'PRESENTED',
     } as const;
 
-    it('should tell a validated agenda is still to present', () => {
-      render(table([agenda]));
+    it('should tell a validated ordre du jour is still to present', () => {
+      render(table([ordreDuJour]));
 
       expect(screen.getByText('À restituer')).toBeInTheDocument();
       expect(screen.queryByText(/Restitué dans/)).not.toBeInTheDocument();
     });
 
-    it('should tell when and by whom an agenda was presented', () => {
-      render(table([{ ...agenda, presentation: PRESENTED }]));
+    it('should tell when and by whom an ordre du jour was presented', () => {
+      render(table([{ ...ordreDuJour, presentation: PRESENTED }]));
 
       expect(screen.queryByText('À restituer')).not.toBeInTheDocument();
       expect(rowTexts()).toEqual([
@@ -139,8 +139,10 @@ describe('SessionDocumentsTable', () => {
       ]);
     });
 
-    it('should say "vous" to whoever presented the agenda', () => {
-      render(table([{ ...agenda, presentation: { ...PRESENTED, by: { id: 'me', name: 'Lucas Bernard' } } }]));
+    it('should say "vous" to whoever presented the ordre du jour', () => {
+      render(
+        table([{ ...ordreDuJour, presentation: { ...PRESENTED, by: { id: 'me', name: 'Lucas Bernard' } } }]),
+      );
 
       expect(rowTexts()).toEqual([
         expect.stringContaining('Restitué dans la notice du 15/03/2028 à 10h15 par vous'),
@@ -148,21 +150,23 @@ describe('SessionDocumentsTable', () => {
     });
 
     it('should keep only the date of a presentation whose author and ending time are unknown', () => {
-      render(table([{ ...agenda, presentation: { ...PRESENTED, by: null, endTime: null } }]));
+      render(table([{ ...ordreDuJour, presentation: { ...PRESENTED, by: null, endTime: null } }]));
 
       expect(rowTexts()).toEqual([
         expect.stringMatching(/Restitué dans la notice du 15\/03\/2028(?! à)(?! par)/),
       ]);
     });
 
-    it('should not badge an agenda never validated, nor an official report', () => {
-      render(table([{ ...agenda, presentation: null, status: 'DRAFT', validatedAt: null }, officialReport]));
+    it('should not badge an ordre du jour never validated, nor an official report', () => {
+      render(
+        table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }, officialReport]),
+      );
 
       expect(screen.queryByText('À restituer')).not.toBeInTheDocument();
     });
 
-    it('should lead from a presented agenda to the preview of its notice', () => {
-      render(table([{ ...agenda, presentation: PRESENTED }]));
+    it('should lead from a presented ordre du jour to the preview of its notice', () => {
+      render(table([{ ...ordreDuJour, presentation: PRESENTED }]));
 
       expect(screen.getByRole('link', { name: 'la notice' })).toHaveAttribute(
         'href',
@@ -170,11 +174,11 @@ describe('SessionDocumentsTable', () => {
       );
     });
 
-    it('should lead to no notice from an agenda still to present, never validated, nor from an official report', () => {
+    it('should lead to no notice from an ordre du jour still to present, never validated, nor from an official report', () => {
       render(
         table([
-          agenda,
-          { ...agenda, id: 'agenda-2', presentation: null, status: 'DRAFT', validatedAt: null },
+          ordreDuJour,
+          { ...ordreDuJour, id: 'ordreDuJour-2', presentation: null, status: 'DRAFT', validatedAt: null },
           officialReport,
         ]),
       );
@@ -184,11 +188,11 @@ describe('SessionDocumentsTable', () => {
   });
 
   it('should date both the validation and the last change of a draft opened on it', () => {
-    const [agenda] = DOCS;
+    const [ordreDuJour] = DOCS;
     render(
       table([
         {
-          ...agenda,
+          ...ordreDuJour,
           draftChangesBy: 'PERSON',
           draftUpdate: { at: '2028-03-12T15:30:00.000Z', by: null, causes: [], origin: 'PERSON' },
         },
@@ -199,16 +203,16 @@ describe('SessionDocumentsTable', () => {
   });
 
   it('should say why the application updated a draft', () => {
-    const [agenda] = DOCS;
+    const [ordreDuJour] = DOCS;
     render(
       table([
         {
-          ...agenda,
+          ...ordreDuJour,
           draftChangesBy: 'SYSTEM',
           draftUpdate: {
             at: '2028-03-12T15:30:00.000Z',
             by: null,
-            causes: ['REPORTERS', 'AGENDA_TEXT'],
+            causes: ['REPORTERS', 'ORDRE_DU_JOUR_TEXT'],
             origin: 'SYSTEM',
           },
         },
@@ -223,11 +227,11 @@ describe('SessionDocumentsTable', () => {
   });
 
   it('should name who created a document, and say "vous" for whoever reads it', () => {
-    const [agenda] = DOCS;
+    const [ordreDuJour] = DOCS;
     render(
       table([
         {
-          ...agenda,
+          ...ordreDuJour,
           createdBy: { id: 'user-1', name: 'Camille Martin' },
           validatedBy: { id: 'me', name: 'Lucas Bernard' },
         },
@@ -252,7 +256,7 @@ describe('SessionDocumentsTable', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Ordre du jour du 12 mars' }));
 
-    expect(onOpen).toHaveBeenCalledWith('agenda-1');
+    expect(onOpen).toHaveBeenCalledWith('ordreDuJour-1');
   });
 
   it('should keep the cells mounted when the render props change identity', () => {
@@ -267,7 +271,7 @@ describe('SessionDocumentsTable', () => {
     expect(onMount.mock.calls.length).toBe(mountsAfterFirstRender);
   });
 
-  it('should show a meeting on a single row, its agenda beside its official report', () => {
+  it('should show a meeting on a single row, its ordre du jour beside its official report', () => {
     render(
       table([
         {
@@ -275,7 +279,7 @@ describe('SessionDocumentsTable', () => {
           createdBy: null,
           draftChangesBy: null,
           draftUpdate: null,
-          id: 'agenda-siege',
+          id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           officialReportId: 'pv-1',
@@ -284,7 +288,7 @@ describe('SessionDocumentsTable', () => {
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
           status: 'VALIDATED',
-          type: 'agenda',
+          type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -293,7 +297,7 @@ describe('SessionDocumentsTable', () => {
           createdBy: null,
           draftChangesBy: null,
           draftUpdate: null,
-          id: 'agenda-orphan',
+          id: 'ordre-du-jour-orphan',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ sans PV',
           officialReportId: null,
@@ -302,7 +306,7 @@ describe('SessionDocumentsTable', () => {
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
           status: 'VALIDATED',
-          type: 'agenda',
+          type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -329,17 +333,17 @@ describe('SessionDocumentsTable', () => {
     ]);
   });
 
-  it('should tell an agenda still waiting for its official report', () => {
+  it('should tell an ordre du jour still waiting for its official report', () => {
     render(table(DOCS));
 
     expect(screen.getByText('pv attendu')).toBeVisible();
     expect(screen.getByText('À vérifier')).toBeVisible();
   });
 
-  it('should offer to generate the official report an agenda is waiting for', () => {
+  it('should offer to generate the official report an ordre du jour is waiting for', () => {
     render(
-      table(DOCS, undefined, (agenda) => (
-        <button type="button">Générer le procès-verbal de {agenda.name}</button>
+      table(DOCS, undefined, (ordreDuJour) => (
+        <button type="button">Générer le procès-verbal de {ordreDuJour.name}</button>
       )),
     );
 
@@ -349,13 +353,18 @@ describe('SessionDocumentsTable', () => {
   });
 
   it('should list the newest meeting first, and the oldest on demand', async () => {
-    const [agenda] = DOCS;
+    const [ordreDuJour] = DOCS;
     render(
       table([
-        { ...agenda, id: 'agenda-march', meetingDate: { day: 12, month: 3, year: 2028 }, name: 'ODJ mars' },
         {
-          ...agenda,
-          id: 'agenda-january',
+          ...ordreDuJour,
+          id: 'ordre-du-jour-march',
+          meetingDate: { day: 12, month: 3, year: 2028 },
+          name: 'ODJ mars',
+        },
+        {
+          ...ordreDuJour,
+          id: 'ordre-du-jour-january',
           meetingDate: { day: 8, month: 1, year: 2028 },
           name: 'ODJ janvier',
         },
@@ -369,7 +378,7 @@ describe('SessionDocumentsTable', () => {
     expect(rowTexts()).toEqual([expect.stringContaining('ODJ janvier'), expect.stringContaining('ODJ mars')]);
   });
 
-  it('should badge the official report rather than its agenda', () => {
+  it('should badge the official report rather than its ordre du jour', () => {
     render(
       table([
         {
@@ -377,7 +386,7 @@ describe('SessionDocumentsTable', () => {
           createdBy: null,
           draftChangesBy: null,
           draftUpdate: null,
-          id: 'agenda-siege',
+          id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           officialReportId: 'pv-1',
@@ -386,7 +395,7 @@ describe('SessionDocumentsTable', () => {
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
           status: 'VALIDATED',
-          type: 'agenda',
+          type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -411,7 +420,7 @@ describe('SessionDocumentsTable', () => {
     expect(screen.queryByText('pv attendu')).not.toBeInTheDocument();
   });
 
-  it('should badge the agenda when outdated', () => {
+  it('should badge the ordre du jour when outdated', () => {
     render(
       table([
         {
@@ -419,7 +428,7 @@ describe('SessionDocumentsTable', () => {
           createdBy: null,
           draftChangesBy: null,
           draftUpdate: null,
-          id: 'agenda-siege',
+          id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           officialReportId: null,
@@ -428,7 +437,7 @@ describe('SessionDocumentsTable', () => {
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
           status: 'VALIDATED',
-          type: 'agenda',
+          type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },

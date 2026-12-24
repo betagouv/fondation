@@ -38,16 +38,16 @@ class JusticeContactCombobox {
 }
 
 export class GenerateOfficialReportPage {
-  private get agendaSelect(): Locator {
+  private get ordreDuJourSelect(): Locator {
     return this.app.page.getByLabel('Ordre du jour');
   }
 
-  private get chairmanSelect(): Locator {
+  private get presidentDeSeanceSelect(): Locator {
     return this.app.page.getByLabel('Président de séance');
   }
 
-  private get secretarySelect(): Locator {
-    return this.app.page.getByLabel('Secrétaire général');
+  private get secretaireDeSeanceSelect(): Locator {
+    return this.app.page.getByLabel('Secrétaire de séance');
   }
 
   private get sessionMeetingDateInput(): Locator {
@@ -73,14 +73,14 @@ export class GenerateOfficialReportPage {
   }
 
   async fill(options: {
-    agendaId: string;
+    endTime: string;
+    ordreDuJourId: string;
+    presidentDeSeance?: string;
+    secretaireDeSeance?: string;
     sessionMeetingDate?: Date;
     startTime: string;
-    endTime: string;
-    chairman?: string;
-    secretary?: string;
   }): Promise<JusticeContactCombobox> {
-    await this.agendaSelect.selectOption(options.agendaId);
+    await this.ordreDuJourSelect.selectOption(options.ordreDuJourId);
     await this.startTimeInput.fill(options.startTime);
     await this.endTimeInput.fill(options.endTime);
 
@@ -88,12 +88,12 @@ export class GenerateOfficialReportPage {
       await this.sessionMeetingDateInput.fill(options.sessionMeetingDate.toISOString().split('T')[0]);
     }
 
-    if (options.chairman) {
-      await this.chairmanSelect.selectOption(options.chairman);
+    if (options.presidentDeSeance) {
+      await this.presidentDeSeanceSelect.selectOption(options.presidentDeSeance);
     }
 
-    if (options.secretary) {
-      await this.secretarySelect.selectOption(options.secretary);
+    if (options.secretaireDeSeance) {
+      await this.secretaireDeSeanceSelect.selectOption(options.secretaireDeSeance);
     }
 
     const combobox = new JusticeContactCombobox(this.app);

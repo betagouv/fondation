@@ -113,6 +113,8 @@ export async function* generateLolfiFiles(
 
   function getOrCreateJurisdiction(jurisdiction: LolfiJurisdiction): Jurisdiction {
     const existing = jurisdictions.get(jurisdiction.id);
+    // a court created first as the ressort of another one took its code as label
+    if (existing && jurisdiction.label && existing.label === existing.id) existing.label = jurisdiction.label;
     if (existing) return existing;
 
     if (jurisdiction.id.startsWith('CA')) {

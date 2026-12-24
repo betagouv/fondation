@@ -6,18 +6,18 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { TypeDeSaisineEnum, TypeDeSaisineEnumLabels } from '../../../shared/type-de-saisine.enum';
 
 export function docFileName(file: {
-  type: 'AGENDA' | 'OFFICIAL_REPORT' | 'PRESENTATION_PLAN';
-  typeDeSaisine: TypeDeSaisineEnum;
-  chairman: { firstName: string; lastName: string };
-  sessionName: string | null;
-  formation: 'SIEGE' | 'PARQUET' | FormationEnum | null;
   date: DateOnly;
+  formation: 'SIEGE' | 'PARQUET' | FormationEnum | null;
+  presidentDeSeance: { firstName: string; lastName: string };
+  sessionName: string | null;
+  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN';
+  typeDeSaisine: TypeDeSaisineEnum;
 }): string {
-  const docType = file.type === 'AGENDA' ? 'ODJ' : file.type === 'OFFICIAL_REPORT' ? 'PV' : 'NDR';
+  const docType = file.type === 'ORDRE_DU_JOUR' ? 'ODJ' : file.type === 'OFFICIAL_REPORT' ? 'PV' : 'NDR';
 
   const date = format(file.date.toLocalStartOfDay(), 'dd-MM-yyyy');
   const formationLabel = file.formation ? (file.formation === 'SIEGE' ? 'Siège' : 'Parquet') : null;
-  const firstLetters = initials(file.chairman);
+  const firstLetters = initials(file.presidentDeSeance);
   const typeDeSaisineLabel = TypeDeSaisineEnumLabels.TRANSPARENCE_GDS;
   const sessionName = file.sessionName
     ? file.typeDeSaisine === 'TRANSPARENCE_GDS'

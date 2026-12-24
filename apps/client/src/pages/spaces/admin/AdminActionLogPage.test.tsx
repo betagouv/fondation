@@ -203,7 +203,7 @@ describe('AdminActionLogPage', () => {
   it.each([
     {
       href: `/secretariat-general/gds/session/${SESSION_ID}/docs/ordre-du-jour/document-1/validation`,
-      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'AGENDA' as const },
+      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'ORDRE_DU_JOUR' as const },
     },
     {
       href: `/secretariat-general/gds/session/${SESSION_ID}/docs/pv/document-1/validation`,

@@ -30,23 +30,23 @@ export class ListPresentedPlansQuery {
       skip: (query.pagination.page - 1) * query.pagination.limit,
 
       select: {
-        id: true,
+        author: { select: { id: true, firstName: true, lastName: true } },
+        createdAt: true,
         date: true,
-        time: true,
+        editor: { select: { id: true, firstName: true, lastName: true } },
         endTime: true,
+        id: true,
+        ordresDuJour: {
+          take: 1,
+          select: { ordreDuJour: { select: { formation: true } } },
+        },
         outdated: true,
         pdfId: true,
-        createdAt: true,
+        presenter: { select: { firstName: true, id: true, lastName: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
+        time: true,
         updatedAt: true,
-        author: { select: { id: true, firstName: true, lastName: true } },
-        editor: { select: { id: true, firstName: true, lastName: true } },
-        presenter: { select: { id: true, firstName: true, lastName: true } },
-        chairmanLastName: true,
-        chairmanFirstName: true,
-        agendas: {
-          take: 1,
-          select: { agenda: { select: { formation: true } } },
-        },
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
@@ -65,8 +65,13 @@ export class ListPresentedPlansQuery {
         updatedAt: item.updatedAt?.toISOString() ?? null,
         updatedBy: writerOf(item.editor),
         presentedBy: writerOf(item.presenter),
-        formation: prismaFormationEnumToFormationEnum(assertIsDefined(item.agendas[0]).agenda.formation),
-        chairman: { firstName: item.chairmanFirstName, lastName: item.chairmanLastName },
+        formation: prismaFormationEnumToFormationEnum(
+          assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
+        ),
+        presidentDeSeance: {
+          firstName: item.presidentDeSeanceFirstName,
+          lastName: item.presidentDeSeanceLastName,
+        },
       })),
     });
   }
@@ -87,6 +92,6 @@ export class ListedPresentedPlansDto extends createPaginatedZodDto(
     updatedBy: writerSchema,
     presentedBy: writerSchema,
     formation: z.enum(FormationEnum),
-    chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+    presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
   }),
 ) {}

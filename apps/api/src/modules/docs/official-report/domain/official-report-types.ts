@@ -2,10 +2,10 @@ import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
 import { NamedMember } from '../../shared/domain/named-member';
 
-import { OfficialReportAgenda } from './official-report-agenda';
-import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMembersList } from './official-report-member-list';
-import { OfficialReportSecretary } from './official-report-secretary';
+import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
+import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from './official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from './official-report-session-meeting';
 
 export const OFFICIAL_REPORT_NOTE_STATUSES = ['GENERATED', 'EDITED', 'REMOVED'] as const;
@@ -18,24 +18,24 @@ export type OfficialReportNoteOutdatedBy = (typeof OFFICIAL_REPORT_NOTE_OUTDATED
 export type UpdateOfficialReportCommand = {
   authorId: string;
   officialReport: {
-    hasRenunciation: boolean;
-    justiceDepartmentContactId: bigint;
-    agenda: OfficialReportAgenda;
-    sessionMeeting: OfficialReportSessionMeeting;
-    chairman: OfficialReportChairman;
-    secretary: OfficialReportSecretary;
-    members: OfficialReportMembersList;
     files: readonly {
       nominationFileId: string;
+      outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
       recusedMembers: readonly NamedMember[];
       reporters: readonly NamedMember[];
-      outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
     }[];
+    hasRenunciation: boolean;
+    justiceDepartmentContactId: bigint;
+    members: OfficialReportMembersList;
+    ordreDuJour: OfficialReportOrdreDuJour;
+    presidentDeSeance: OfficialReportPresidentDeSeance;
+    secretaireDeSeance: OfficialReportSecretaireDeSeance;
+    sessionMeeting: OfficialReportSessionMeeting;
   };
 };
 
 export type InvalidateOfficialReportCommand = { id: string } & (
-  | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'AgendaDateUpdated' }>
+  | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'OrdreDuJourDateUpdated' }>
   | {
       type: 'NominationFilesOutcomeUpdated';
       payload: {
@@ -46,7 +46,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       };
     }
   | {
-      type: 'AgendaNominationFilesUpdated';
+      type: 'OrdreDuJourNominationFilesUpdated';
       payload: {
         files: readonly {
           nominationFileId: string;
@@ -63,15 +63,15 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       };
     }
   | {
-      /** how a member is printed changed: their name, or the title they get once recused */
+      /** how a member is printed changed: their name, or their titre de déport */
       type: 'MemberRenamed';
       payload: {
+        change: 'NAME' | 'TITRE_DE_DEPORT';
         files: readonly {
           nominationFileId: string;
           recusedMembers: readonly NamedMember[];
           reporters: readonly NamedMember[];
         }[];
-        change: 'NAME' | 'RECUSAL_TITLE';
         userId: string;
       };
     }
@@ -82,7 +82,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       };
     }
   | {
-      type: 'AgendaFileBlockEdited';
+      type: 'OrdreDuJourFileBlockEdited';
       payload: { nominationFileId: string };
     }
 );

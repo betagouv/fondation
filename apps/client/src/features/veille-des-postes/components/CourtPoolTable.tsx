@@ -16,6 +16,7 @@ import {
   OpenApplicationButton,
   useFocusOpenButtonOnClose,
 } from '@/features/calls-for-applications/components/ApplicationSidePanel';
+import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
@@ -30,7 +31,22 @@ const NO_FACETS: PoolFacets = { magistratStatuses: [] };
 const h = createColumnHelper<PoolApplication>();
 const idOf = (application: PoolApplication) => application.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, currentPosition: false };
+
+function CurrentPositionCell(props: { magistrat: PoolApplication['magistrat'] }) {
+  if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
+
+  return (
+    <span className="flex flex-col gap-1">
+      <MagistratGradeAndPosition {...props.magistrat} />
+      {props.magistrat.currentPosition?.jurisdiction.label && (
+        <span className="text-xs leading-4.5 text-(--text-mention-grey)">
+          {props.magistrat.currentPosition.jurisdiction.id}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
 function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, facets: PoolFacets) {
@@ -65,11 +81,19 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
         },
         size: 320,
       }),
+      h.accessor('magistrat.currentPosition', {
+        cell: ({ row }) => <CurrentPositionCell magistrat={row.original.magistrat} />,
+        enableSorting: false,
+        header: formatMessage({ defaultMessage: 'Poste actuel' }),
+        id: 'currentPosition',
+        size: 240,
+      }),
       h.accessor('submittedOn', {
         cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Date de candidature' }),
         id: 'submittedOn',
-        size: 180,
+        minSize: 190,
+        size: 190,
       }),
       h.accessor('call', {
         cell: ({ getValue }) => <ApplicationCall call={getValue()} small />,
@@ -91,7 +115,8 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
               ),
               header: formatMessage({ defaultMessage: 'Actions' }),
               id: 'actions',
-              size: 180,
+              minSize: 190,
+              size: 190,
             }),
           ]
         : []),

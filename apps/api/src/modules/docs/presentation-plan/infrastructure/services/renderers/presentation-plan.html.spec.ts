@@ -14,24 +14,18 @@ const baseCtx = {
   formation: 'SIEGE',
   hasRenunciation: true,
   justiceContactName: 'MME Marie CURIE, représentante de la DSJ',
-  secretary: {
+  secretaireDeSeance: {
     firstName: 'ada',
     lastName: 'lovelace',
   },
-  time: { hours: 18, minutes: 0, seconds: 0 },
-  typeDeSaisine: 'TRANSPARENCE_GDS',
   sessions: [
     {
       id: 'session-1',
       formation: 'SIEGE',
       name: `Transparence annuelle`,
       typeDeSaisine: 'TRANSPARENCE_GDS',
-      agendas: [
+      ordresDuJour: [
         {
-          chairman: {
-            firstName: 'irène',
-            lastName: 'joliot-curie',
-          },
           comments: [
             `Le Conseil regrette de n'avoir été saisi que trop tard de la situation, ` +
               `particulièrement pour MME Barbara McCLINTOCK dont l'évaluation ne nous a pas été fournie.`,
@@ -40,7 +34,7 @@ const baseCtx = {
             {
               name: 'MME Françoise BARRÉ-SINOUSSI',
               number: 1,
-              agendaId: `a-1`,
+              ordreDuJourId: `a-1`,
               targetedGrade: 'G3',
               targetedPosition: `présidente à la cour d'appel de Grenoble`,
               outcome: 'VALIDATED',
@@ -52,13 +46,13 @@ const baseCtx = {
               targetedPosition: `présidente à la cour d'appel de Reims`,
               outcome: 'NON_VALIDATED',
               outcomeComment: `Sa dernière évaluation ne permet pas de confirmer sa proposition`,
-              agendaId: `a-1`,
+              ordreDuJourId: `a-1`,
               number: 2,
             },
             {
               name: 'MME Barbara McCLINTOCK',
               number: 3,
-              agendaId: `a-1`,
+              ordreDuJourId: `a-1`,
               outcomeComment: `Sans évaluation il n'est pas possible de confirmer la proposition`,
               targetedGrade: 'G3',
               targetedPosition: `président à la cour d'appel de Riom`,
@@ -70,23 +64,29 @@ const baseCtx = {
               targetedPosition: `présidente à la cour d'appel de Marseille`,
               outcome: 'SUSPENDED',
               number: 4,
-              agendaId: 'a-1',
+              ordreDuJourId: 'a-1',
               outcomeComment: null,
             },
             {
               name: 'MME Marthe GAUTIER',
               number: 5,
-              agendaId: 'a-1',
+              ordreDuJourId: 'a-1',
               outcomeComment: null,
               targetedGrade: 'G3',
               targetedPosition: `présidente à la cour d'appel de Dijon`,
               outcome: 'WITHDRAWN',
             },
           ],
+          presidentDeSeance: {
+            firstName: 'irène',
+            lastName: 'joliot-curie',
+          },
         },
       ],
     },
   ],
+  time: { hours: 18, minutes: 0, seconds: 0 },
+  typeDeSaisine: 'TRANSPARENCE_GDS',
 } as const;
 
 describe('presentationPlanTemplate', () => {
@@ -100,18 +100,18 @@ describe('presentationPlanTemplate', () => {
     const name = '<img src=x onerror=alert(1)>';
     const comment = '<script>alert(1)</script>';
     const [session] = baseCtx.sessions;
-    const [agenda] = session.agendas;
+    const [ordreDuJour] = session.ordresDuJour;
     const $ = load(
       presentationPlanTemplate.render({
         ...baseCtx,
         sessions: [
           {
             ...session,
-            agendas: [
+            ordresDuJour: [
               {
-                ...agenda,
+                ...ordreDuJour,
                 comments: [comment],
-                nominationFiles: agenda.nominationFiles.map((file) => ({ ...file, name })),
+                nominationFiles: ordreDuJour.nominationFiles.map((file) => ({ ...file, name })),
               },
             ],
           },

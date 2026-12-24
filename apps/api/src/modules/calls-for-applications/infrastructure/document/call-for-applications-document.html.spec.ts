@@ -21,13 +21,13 @@ const GENERAL = {
     { gender: 'MALE', office: 'ENG_DIRECTOR' },
   ],
   signatory: {
+    fonctionAuCsm: 'PRESIDENT_SIEGE',
     holder: {
-      displayTitle: 'première présidente de la Cour de cassation',
       firstName: 'Claire',
       gender: 'FEMALE',
       lastName: 'Dupont',
+      titre: 'première présidente de la Cour de cassation',
     },
-    title: 'PRESIDENT_SIEGE',
   },
   targetCourts: [],
   targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
@@ -120,7 +120,7 @@ describe('callForApplicationsDocumentHtml', () => {
       const vacant = load(
         callForApplicationsDocumentHtml({
           ...GENERAL,
-          signatory: { holder: null, title: 'PRESIDENT_SIEGE' },
+          signatory: { fonctionAuCsm: 'PRESIDENT_SIEGE', holder: null },
         }),
       );
 
@@ -159,28 +159,28 @@ describe('callForApplicationsDocumentHtml', () => {
         ["La présidente suppléante de la formation compétente à l'égard des magistrats du siège,"],
       ],
     ] as const)(
-      'sends it from the deputy by the title %s who replaces a president of gender %s',
-      (displayTitle, presidentGender, sender) => {
-        const deputy = load(
+      'sends it from the président suppléant by the title %s who replaces a president of gender %s',
+      (titre, presidentGender, sender) => {
+        const bySuppleant = load(
           callForApplicationsDocumentHtml({
             ...GENERAL,
             presidentGender,
             signatory: {
-              holder: { ...GENERAL.signatory.holder, displayTitle },
-              title: 'DEPUTY_PRESIDENT_SIEGE',
+              fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE',
+              holder: { ...GENERAL.signatory.holder, titre },
             },
           }),
         );
 
-        expect(linesOf(deputy('.content > p').eq(1).html()).slice(0, sender.length)).toEqual(sender);
-        expect(deputy('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);
+        expect(linesOf(bySuppleant('.content > p').eq(1).html()).slice(0, sender.length)).toEqual(sender);
+        expect(bySuppleant('.content > h3').text()).toMatch(/^Mme\sClaire\sDUPONT$/);
       },
     );
-    it('sends it from the deputy picked even while no account holds the title', () => {
+    it('sends it from the président suppléant picked even while no account holds the title', () => {
       const vacant = load(
         callForApplicationsDocumentHtml({
           ...GENERAL,
-          signatory: { holder: null, title: 'DEPUTY_PRESIDENT_SIEGE' },
+          signatory: { fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', holder: null },
         }),
       );
 

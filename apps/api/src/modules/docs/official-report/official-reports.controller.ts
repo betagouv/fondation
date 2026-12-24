@@ -25,7 +25,7 @@ import {
   DOC_NOMINATION_FILE_OUTCOMES,
   DocNominationFileOutcomeEnum,
 } from '../shared/domain/doc-nomination-file-outcome';
-import { FoundAgendasDto } from '../shared/infrastructure/finders/agenda.finder';
+import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
   CreatedOfficialReportDto,
@@ -36,7 +36,7 @@ import {
   EditOfficialReportFileNoteDto,
   EditOfficialReportSectionIntroBlockDto,
   EditOfficialReportSectionTitleDto,
-  ListAgendasForNewOfficialReportQueryDto,
+  ListOrdresDuJourForNewOfficialReportQueryDto,
   UpdateOfficialReportDto,
 } from './infrastructure/official-reports.dto';
 import { OfficialReportsFilter } from './infrastructure/official-reports.filter';
@@ -53,7 +53,7 @@ const OFFICIAL_REPORT_OF_ROUTE = documentOfRoute('OFFICIAL_REPORT', 'officialRep
 export class OfficialReportsController {
   constructor(private readonly officialReports: OfficialReportsService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/official-reports/:officialReportId')
   @ZodResponse({
     status: HttpStatus.OK,
@@ -66,7 +66,7 @@ export class OfficialReportsController {
     return this.officialReports.detailsSessionOfficialReport({ officialReportId, sessionId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/sessions/:sessionId/official-reports')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ type: CreatedOfficialReportDto, status: HttpStatus.CREATED })
@@ -77,37 +77,37 @@ export class OfficialReportsController {
     @Body() body: CreateOfficialReportDto,
   ): Promise<CreatedOfficialReportDto> {
     return this.officialReports.createOfficialReport({
-      sessionId,
+      absentMemberIds: body.absentMemberIds,
       authorId: authUser.id,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingTime: body.sessionMeetingTime,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
       hasRenunciation: body.hasRenunciation,
       justiceDepartmentContactId: body.justiceDepartmentContactId,
-      chairmanId: body.chairmanId,
-      secretaryId: body.secretaryId,
-      agendaId: body.agendaId,
-      absentMemberIds: body.absentMemberIds,
+      ordreDuJourId: body.ordreDuJourId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
+      secretaireDeSeanceId: body.secretaireDeSeanceId,
+      sessionId,
+      sessionMeetingDate: body.sessionMeetingDate,
+      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
+      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Get('/sessions/:sessionId/new-official-reports/agendas')
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/sessions/:sessionId/new-official-reports/ordres-du-jour')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: FoundAgendasDto,
+    type: FoundOrdresDuJourDto,
   })
-  listAgendasForNewOfficialReport(
+  listOrdresDuJourForNewOfficialReport(
     @Param('sessionId') sessionId: string,
-    @Query() query: ListAgendasForNewOfficialReportQueryDto,
-  ): Promise<FoundAgendasDto> {
-    return this.officialReports.listAgendasForNewOfficialReport({
+    @Query() query: ListOrdresDuJourForNewOfficialReportQueryDto,
+  ): Promise<FoundOrdresDuJourDto> {
+    return this.officialReports.listOrdresDuJourForNewOfficialReport({
       sessionId,
       ignoreOfficialReportId: query.ignoreOfficialReportId,
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces('text/html')
   @ApiOkResponse({ content: { 'text/html': {} } })
   @Get('/official-reports/:officialReportId.html')
@@ -115,7 +115,7 @@ export class OfficialReportsController {
     return this.officialReports.getOrCreateOfficialReportDocument({ id: officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces(FILE_MIME_TYPES.pdf)
   @ApiOkResponse({ content: { [FILE_MIME_TYPES.pdf]: {} } })
   @Get('/official-reports/:officialReportId.pdf')
@@ -123,7 +123,7 @@ export class OfficialReportsController {
     return this.officialReports.getOrCreateOfficialReportDocumentPdf({ id: officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/official-reports/:officialReportId')
   @ZodResponse({
     type: DetailedOfficialReportMetadataDto,
@@ -136,7 +136,7 @@ export class OfficialReportsController {
     return this.officialReports.detailsOfficialReportMetadata({ officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/official-reports/:officialReportId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -147,20 +147,20 @@ export class OfficialReportsController {
     @Body() body: UpdateOfficialReportDto,
   ): Promise<void> {
     await this.officialReports.updateOfficialReport({
-      id: officialReportId,
-      authorId: authUser.id,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingTime: body.sessionMeetingTime,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
-      hasRenunciation: body.hasRenunciation,
-      justiceDepartmentContactId: body.justiceDepartmentContactId,
-      chairmanId: body.chairmanId,
-      secretaryId: body.secretaryId,
       absentMemberIds: body.absentMemberIds,
+      authorId: authUser.id,
+      hasRenunciation: body.hasRenunciation,
+      id: officialReportId,
+      justiceDepartmentContactId: body.justiceDepartmentContactId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
+      secretaireDeSeanceId: body.secretaireDeSeanceId,
+      sessionMeetingDate: body.sessionMeetingDate,
+      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
+      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/official-reports/:officialReportId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_VALIDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -171,7 +171,7 @@ export class OfficialReportsController {
     return this.officialReports.validateOfficialReport({ id: officialReportId, authorId: authUser.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/draft')
   @HttpCode(HttpStatus.NO_CONTENT)
   // going back to the validated content is the last change of the content
@@ -180,7 +180,7 @@ export class OfficialReportsController {
     return this.officialReports.discardOfficialReportDraft({ id: officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/official-reports/:officialReportId/blocks')
   @ZodResponse({ type: DetailedOfficialReportDocumentDto, status: HttpStatus.OK })
   detailsOfficialReportDocument(
@@ -190,7 +190,7 @@ export class OfficialReportsController {
     return this.officialReports.detailsOfficialReportDocument({ id: officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/official-reports/:officialReportId/blocks/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -208,7 +208,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -219,7 +219,7 @@ export class OfficialReportsController {
     return this.officialReports.resetOfficialReportIntro({ authorId: authUser.id, id: officialReportId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/official-reports/:officialReportId/blocks/conclusion')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -237,7 +237,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/conclusion')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -251,7 +251,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/official-reports/:officialReportId/blocks/:outcome/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -272,7 +272,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/:outcome/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
@@ -290,7 +290,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/official-reports/:officialReportId/blocks/:outcome/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -311,7 +311,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/:outcome/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
@@ -329,7 +329,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -345,7 +345,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/official-reports/:officialReportId/blocks/files/:nominationFileId/note')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: EditedOfficialReportFileNoteDto })
@@ -364,7 +364,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId/note')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -380,7 +380,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId/blocks/files/:nominationFileId/note/edition')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', OFFICIAL_REPORT_OF_ROUTE)
@@ -396,7 +396,7 @@ export class OfficialReportsController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/official-reports/:officialReportId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_DELETED', OFFICIAL_REPORT_OF_ROUTE, { removesTarget: true })

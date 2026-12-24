@@ -39,16 +39,16 @@ const USAGES: (ComponentProps<typeof IconLink> & { title: string })[] = [
     to: '/documents/1',
   },
   {
-    iconId: ACTION_ICONS.agendaFiles,
+    iconId: ACTION_ICONS.ordreDuJourFiles,
     label: "Sélectionner les propositions de l'ordre du jour",
     title: "Propositions de l'ordre du jour",
-    to: '/agendas/1/propositions',
+    to: '/ordres-du-jour/1/propositions',
   },
   {
-    iconId: ACTION_ICONS.agendaMetadata,
+    iconId: ACTION_ICONS.ordreDuJourMetadata,
     label: "Éditer les métadonnées de l'ordre du jour",
     title: "Informations de l'ordre du jour",
-    to: '/agendas/1/metadonnees',
+    to: '/ordres-du-jour/1/metadonnees',
   },
 ];
 

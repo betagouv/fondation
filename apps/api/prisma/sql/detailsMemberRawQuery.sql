@@ -19,8 +19,8 @@ SELECT
   u.first_name AS "firstName",
   u.last_name AS "lastName",
   u.gender,
-  u.display_title AS "displayTitle",
-  u.recusal_title AS "recusalTitle",
+  u.titre AS "titre",
+  u.titre_de_deport AS "titreDeDeport",
 
   COALESCE(excluded.jurisdictions, ARRAY[]::JSONB[])::JSONB[] AS "excludedJurisdictions",
 

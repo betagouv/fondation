@@ -36,7 +36,7 @@ export function PresentationAuthoring(props: {
   );
 }
 
-export function AgendaValidation(props: {
+export function OrdreDuJourValidation(props: {
   createdAt: string;
   createdBy: Writer;
   draftPath: string;
@@ -65,7 +65,7 @@ export function AgendaValidation(props: {
               link: (chunks) => (
                 <Link
                   className="fr-link fr-link--sm"
-                  state={{ returnPath: ROUTE_PATHS.SG.GDS.PRESENTATIONS_AGENDAS }}
+                  state={{ returnPath: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR }}
                   to={props.draftPath}
                 >
                   {chunks}

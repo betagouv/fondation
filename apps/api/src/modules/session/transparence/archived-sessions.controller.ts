@@ -16,7 +16,7 @@ export class ArchivedSessionsController {
   constructor(private readonly sessions: TransparenceService) {}
 
   @Get()
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL', 'MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE')
+  @HasRole('SECRETARIAT_GENERAL', 'MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ type: ListedArchivedNominationSessionsDto, status: HttpStatus.OK })

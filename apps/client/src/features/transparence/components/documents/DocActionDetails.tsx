@@ -7,9 +7,9 @@ import { useTab } from '@/shared/hooks/useTab';
 import { useToasts } from '@/shared/ui/toast';
 import type { FoundSessionDocsDto } from '@api/types';
 import {
-  useDetailsSessionAgendaMutation,
+  useDetailsSessionOrdreDuJourMutation,
   useDetailsSessionOfficialReportsMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 export function DocActionDetails(props: {
   disabled: boolean;
@@ -23,7 +23,8 @@ export function DocActionDetails(props: {
   const toasts = useToasts();
   const describeFailure = useDocumentFailure();
   const tab = useTab();
-  const { mutateAsync: openAgenda, isPending: isOpeningAgenda } = useDetailsSessionAgendaMutation();
+  const { mutateAsync: openOrdreDuJour, isPending: isOpeningOrdreDuJour } =
+    useDetailsSessionOrdreDuJourMutation();
   const { mutateAsync: openOfficialReport, isPending: isOpeningOfficialReport } =
     useDetailsSessionOfficialReportsMutation();
 
@@ -47,8 +48,8 @@ export function DocActionDetails(props: {
     setIsActing(true);
 
     const details =
-      doc.type === 'agenda'
-        ? openAgenda({ sessionId, agendaId: doc.id })
+      doc.type === 'ordreDuJour'
+        ? openOrdreDuJour({ sessionId, ordreDuJourId: doc.id })
         : openOfficialReport({ sessionId, officialReportId: doc.id });
 
     return details
@@ -58,14 +59,24 @@ export function DocActionDetails(props: {
         onFailure(error);
       })
       .finally(onSettled);
-  }, [sessionId, doc, formatMessage, setIsActing, onFailure, onSettled, openAgenda, openOfficialReport, tab]);
+  }, [
+    sessionId,
+    doc,
+    formatMessage,
+    setIsActing,
+    onFailure,
+    onSettled,
+    openOrdreDuJour,
+    openOfficialReport,
+    tab,
+  ]);
 
   const hasNoValidatedDocument = !doc.validatedAt;
 
   return (
     <Button
       className="fr-btn--align-on-content grow truncate text-left"
-      disabled={hasNoValidatedDocument || isOpeningAgenda || isOpeningOfficialReport || disabled}
+      disabled={hasNoValidatedDocument || isOpeningOrdreDuJour || isOpeningOfficialReport || disabled}
       onClick={onClick}
       priority="tertiary no outline"
       size="small"

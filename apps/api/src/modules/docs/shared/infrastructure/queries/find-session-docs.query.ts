@@ -9,7 +9,7 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { printedChairmanName } from '../../../official-report/infrastructure/recorded-signatories';
+import { printedPresidentDeSeanceName } from '../../../official-report/infrastructure/recorded-signatories';
 import {
   presentationPlanStatusOf,
   presentationPlanStatusSchema,
@@ -18,7 +18,7 @@ import { docFileName } from '../../domain/doc-file-name';
 import { DOC_SYSTEM_UPDATE_CAUSES } from '../../domain/doc-system-update-cause';
 import { presentationTraceOf, presentationTraceSchema } from '../document-trace';
 import { draftChangesBy, draftChangesBySchema, draftLastChange } from '../draft-changes-by';
-import { AgendaFinder, officialReportReadinessSchema } from '../finders/agenda.finder';
+import { OrdreDuJourFinder, officialReportReadinessSchema } from '../finders/ordre-du-jour.finder';
 
 const draftUpdateSchema = z
   .object({
@@ -34,7 +34,7 @@ const draftUpdateSchema = z
 export class FindSessionDocsQuery {
   constructor(
     private readonly db: Db,
-    private readonly agendas: AgendaFinder,
+    private readonly ordresDuJour: OrdreDuJourFinder,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -43,7 +43,7 @@ export class FindSessionDocsQuery {
   async handle(query: { sessionId: string }): Promise<FoundSessionDocsDto> {
     const sessions = await this.sessions.internalFindSessions({ sessionIds: [query.sessionId] });
     const session = sessions.get(query.sessionId);
-    const agendas = await this.db.tx.agenda.findMany({
+    const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       where: { sessionId: query.sessionId },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
@@ -53,33 +53,33 @@ export class FindSessionDocsQuery {
           select: {
             plan: {
               select: {
-                id: true,
+                _count: { select: { ordresDuJour: true } },
                 date: true,
-                time: true,
-                pdfId: true,
-                isPresented: true,
                 endTime: true,
+                id: true,
+                isPresented: true,
+                pdfId: true,
                 presenter: { select: { firstName: true, id: true, lastName: true } },
-                chairmanFirstName: true,
-                chairmanLastName: true,
-                _count: { select: { agendas: true } },
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
+                time: true,
               },
             },
           },
         },
         officialReportId: true,
-        // an agenda holds at most its validated version and the draft opened on top of it
+        // an ordre du jour holds at most its validated version and the draft opened on top of it
         versions: {
           take: 2,
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
-            chairmanFirstName: true,
-            chairmanLastName: true,
             createdAt: true,
             createdBy: true,
             editor: { select: { firstName: true, id: true, lastName: true } },
             outdated: true,
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceLastName: true,
             sessionMeetingDate: true,
             status: true,
             systemUpdatedAt: true,
@@ -90,10 +90,10 @@ export class FindSessionDocsQuery {
             validator: { select: { firstName: true, id: true, lastName: true } },
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const agendaFiles = agendas.flatMap(({ author, versions, ...agenda }) => {
+    const ordreDuJourFiles = ordresDuJour.flatMap(({ author, versions, ...ordreDuJour }) => {
       const published = versions.find(({ status }) => status === 'VALIDATED');
       const draft = versions.find(({ status }) => status === 'DRAFT');
       const shown = published ?? versions[0];
@@ -101,26 +101,26 @@ export class FindSessionDocsQuery {
 
       return [
         {
-          ...agenda,
+          ...ordreDuJour,
           ...shown,
-          // the version carries its own createdAt, which must not pass for the agenda's
-          createdAt: agenda.createdAt,
+          // the version carries its own createdAt, which must not pass for the ordre du jour's
+          createdAt: ordreDuJour.createdAt,
           creator: author,
           draftChange: draft ? draftLastChange(draft, { overValidated: Boolean(published) }) : null,
           draftChangesBy: draft ? draftChangesBy(draft) : null,
           // the upstream changes land in the draft, and the reader has to be told even though the
           // validated version they are shown knows nothing of them
           outdated: versions.some((version) => version.outdated),
-          presentation: published ? presentationOf(agenda.justicePresentationPlans) : null,
+          presentation: published ? presentationOf(ordreDuJour.justicePresentationPlans) : null,
           status: published ? ('VALIDATED' as const) : ('DRAFT' as const),
           validator: published?.validator ?? null,
         },
       ];
     });
-    const officialReportReadiness = await this.agendas.findOfficialReportReadiness(query);
+    const officialReportReadiness = await this.ordresDuJour.findOfficialReportReadiness(query);
 
     const officialReports = await this.db.tx.officialReport.findMany({
-      where: { agenda: { is: { sessionId: query.sessionId } } },
+      where: { ordreDuJour: { is: { sessionId: query.sessionId } } },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
@@ -131,13 +131,13 @@ export class FindSessionDocsQuery {
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
-            chairman: { select: { firstName: true, lastName: true } },
-            chairmanFirstName: true,
-            chairmanLastName: true,
             createdAt: true,
             createdBy: true,
             editor: { select: { firstName: true, id: true, lastName: true } },
             outdated: true,
+            presidentDeSeance: { select: { firstName: true, lastName: true } },
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceLastName: true,
             sessionMeetingDate: true,
             status: true,
             systemUpdatedAt: true,
@@ -176,9 +176,9 @@ export class FindSessionDocsQuery {
 
     const { typeDeSaisine } = session;
     const documents = [
-      ...agendaFiles.map((file) => ({
+      ...ordreDuJourFiles.map((file) => ({
         id: file.id,
-        type: 'agenda' as const,
+        type: 'ordreDuJour' as const,
         date: file.sessionMeetingDate,
         meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
         officialReportId: file.officialReportId,
@@ -187,10 +187,13 @@ export class FindSessionDocsQuery {
           id: plan.id,
           date: DateOnly.fromUtcDate(plan.date).toJson(),
           time: dateToTimeOnly(plan.time),
-          chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
+          presidentDeSeance: {
+            firstName: plan.presidentDeSeanceFirstName,
+            lastName: plan.presidentDeSeanceLastName,
+          },
           status: presentationPlanStatusOf(plan),
           isPresented: plan.isPresented,
-          otherAgendasCount: plan._count.agendas - 1,
+          otherOrdresDuJourCount: plan._count.ordresDuJour - 1,
         })),
         presentation: file.presentation,
         outdated: file.outdated,
@@ -209,12 +212,15 @@ export class FindSessionDocsQuery {
         validatedAt: file.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(file.validator),
         name: docFileName({
-          formation: null,
-          type: 'AGENDA',
-          sessionName: null,
           date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          formation: null,
+          presidentDeSeance: {
+            firstName: file.presidentDeSeanceFirstName,
+            lastName: file.presidentDeSeanceLastName,
+          },
+          sessionName: null,
+          type: 'ORDRE_DU_JOUR',
           typeDeSaisine,
-          chairman: { firstName: file.chairmanFirstName, lastName: file.chairmanLastName },
         }),
       })),
       ...officialReportFiles.map((file) => ({
@@ -238,23 +244,23 @@ export class FindSessionDocsQuery {
         validatedAt: file.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(file.validator),
         name: docFileName({
-          formation: null,
-          sessionName: null,
           date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          formation: null,
+          presidentDeSeance: printedPresidentDeSeanceName(file),
+          sessionName: null,
           type: 'OFFICIAL_REPORT',
           typeDeSaisine,
-          chairman: printedChairmanName(file),
         }),
       })),
     ];
 
-    // an agenda and the official report made from it stay side by side, newest group first
+    // an ordre du jour and the official report made from it stay side by side, newest group first
     const groups = Map.groupBy(documents, (document) =>
-      document.type === 'agenda' ? (document.officialReportId ?? document.id) : document.id,
+      document.type === 'ordreDuJour' ? (document.officialReportId ?? document.id) : document.id,
     );
 
     const ordered = [...groups.values()]
-      .map((group) => [...group].sort((a, b) => (a.type === b.type ? 0 : a.type === 'agenda' ? -1 : 1)))
+      .map((group) => [...group].sort((a, b) => (a.type === b.type ? 0 : a.type === 'ordreDuJour' ? -1 : 1)))
       .sort(([a], [b]) => {
         if (!a || !b) return 0;
 
@@ -266,7 +272,7 @@ export class FindSessionDocsQuery {
   }
 }
 
-/** the validated notice, as for the official report, the only one that holds the agenda for good */
+/** the validated notice, as for the official report, the only one that holds the ordre du jour for good */
 function presentationOf(
   plans: readonly {
     plan: {
@@ -290,25 +296,25 @@ export class FoundSessionDocsDto extends createZodDto(
     items: z.array(
       z.discriminatedUnion('type', [
         z.object({
-          type: z.enum(['agenda']),
+          type: z.enum(['ordreDuJour']),
           id: z.string(),
           name: z.string(),
           meetingDate: dateOnlyJsonSchema,
           officialReportId: z.string().nullable(),
-          /** null once the agenda has its report */
+          /** null once the ordre du jour has its report */
           officialReportReadiness: officialReportReadinessSchema.nullable(),
           presentationPlans: z.array(
             z.object({
               id: z.string(),
               date: dateOnlyJsonSchema,
               time: timeOnlySchema,
-              chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+              presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
               status: presentationPlanStatusSchema,
               isPresented: z.boolean(),
-              otherAgendasCount: z.number(),
+              otherOrdresDuJourCount: z.number(),
             }),
           ),
-          /** null while the agenda has never been validated */
+          /** null while the ordre du jour has never been validated */
           presentation: z
             .discriminatedUnion('status', [
               z.object({ status: z.enum(['TO_PRESENT']) }),
@@ -316,11 +322,11 @@ export class FoundSessionDocsDto extends createZodDto(
             ])
             .nullable(),
           outdated: z.boolean(),
-          /** DRAFT while the agenda has never been validated */
+          /** DRAFT while the ordre du jour has never been validated */
           status: z.enum(['DRAFT', 'VALIDATED']),
           draftChangesBy: draftChangesBySchema,
           draftUpdate: draftUpdateSchema,
-          /** tells apart the agendas sharing a name, since the file name holds no time */
+          /** tells apart the ordres du jour sharing a name, since the file name holds no time */
           createdAt: z.iso.datetime(),
           createdBy: writerSchema,
           validatedAt: z.iso.datetime().nullable(),

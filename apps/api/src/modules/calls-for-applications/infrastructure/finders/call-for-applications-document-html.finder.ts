@@ -40,18 +40,18 @@ export class CallForApplicationsDocumentHtmlFinder {
     if (!row.deadline) throw new DocumentDatesRequired();
 
     const call = callOf(row);
-    const title = signatoryOf(call.type, row.document.signatory);
+    const fonctionAuCsm = signatoryOf(call.type, row.document.signatory);
     const holders = await this.db.tx.user.findMany({
       select: {
-        displayTitle: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         lastName: true,
-        title: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
-      where: { title: { in: [title, 'PRESIDENT_SIEGE'] } },
+      where: { fonctionAuCsm: { in: [fonctionAuCsm, 'PRESIDENT_SIEGE'] } },
     });
-    const signatory = holders.find((holder) => holder.title === title);
+    const signatory = holders.find((holder) => holder.fonctionAuCsm === fonctionAuCsm);
     const proposed = await this.db.tx.callForApplicationsRecipient.findMany({
       select: { gender: true, office: true } satisfies Prisma.CallForApplicationsRecipientSelect,
     });
@@ -64,9 +64,9 @@ export class CallForApplicationsDocumentHtmlFinder {
         deadline: DateOnly.fromUtcDate(row.deadline),
         edited: row.document.html,
         guidelinesAdaptations: call.courts.filter(({ adaptsGuidelines }) => adaptsGuidelines),
-        presidentGender: holders.find((holder) => holder.title === 'PRESIDENT_SIEGE')?.gender ?? null,
+        presidentGender: holders.find((holder) => holder.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
         recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
-        signatory: { holder: signatory ?? null, title },
+        signatory: { fonctionAuCsm, holder: signatory ?? null },
         targetCourts: call.courts,
         targetCourtTypes: call.targetCourtTypes,
         targetPositions: call.targetPositions,

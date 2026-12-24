@@ -84,7 +84,7 @@ test.describe('Action log E2E', () => {
     expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMember.data.items[0]!.target.label });
   });
 
-  test('tells the nomination file a secretary affected, by the action and its kind', async ({
+  test('tells the nomination file an account of the secretariat affected, by the action and its kind', async ({
     admin,
     agent,
     expect,
@@ -120,7 +120,7 @@ test.describe('Action log E2E', () => {
     expect(otherKind.data.items).toEqual([]);
   });
 
-  test('keeps one line a day of the session comment a secretary keeps saving, at its last save', async ({
+  test('keeps one line a day of the session comment an account of the secretariat keeps saving, at its last save', async ({
     admin,
     agent,
     expect,
@@ -211,7 +211,7 @@ test.describe('Action log E2E', () => {
       outcome: { comment: null, value: 'VALIDATED' },
       reporters: [member['@user']!],
     });
-    const path = { officialReportId: (await docs.officialReport(await docs.agenda(session))).id };
+    const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
     // the editor sends one request per block changed, one after the other
     await agent.docs.editOfficialReportIntro({
       body: { html: '<p>Intro</p>', outdated: false },
@@ -239,10 +239,12 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  // a notice gathers agendas of several sessions: its lines have none
+  // a notice gathers ordres du jour of several sessions: its lines have none
   test('tells a notice the secretariat presented', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
-    const notice = await docs.notice([await docs.agenda(session, { status: 'VALIDATED' })], { status: 'PRESENTED' });
+    const notice = await docs.notice([await docs.ordreDuJour(session, { status: 'VALIDATED' })], {
+      status: 'PRESENTED',
+    });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['PRESENTATION_PLAN_PRESENTED'], personIds: [agent['@user']!.id] },
@@ -259,7 +261,12 @@ test.describe('Action log E2E', () => {
     );
   });
 
-  test('tells the audition a secretary adds, not the one withdrawn', async ({ admin, agent, expect, sessions }) => {
+  test('tells the audition an account of the secretariat adds, not the one withdrawn', async ({
+    admin,
+    agent,
+    expect,
+    sessions,
+  }) => {
     // the position of a président is not auditioned of itself: its audition can be withdrawn
     const president = {
       ...CANDIDATE,
@@ -284,10 +291,10 @@ test.describe('Action log E2E', () => {
     expect(await lines()).toEqual(added);
   });
 
-  // the route of a validation names the agenda only: its line still finds its session
-  test('finds the agenda of a session under that session', async ({ admin, docs, expect }) => {
+  // the route of a validation names the ordre du jour only: its line still finds its session
+  test('finds the ordre du jour of a session under that session', async ({ admin, docs, expect }) => {
     const session = await docs.session();
-    const agenda = await docs.agenda(session, { status: 'VALIDATED' });
+    const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['DOCUMENT_CREATED', 'DOCUMENT_VALIDATED'], sessionIds: [session.id] },
@@ -296,7 +303,7 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Ordre du jour · séance du 10\/02\/2026 · T 23\/04\/2026 /),
-      page: { documentId: agenda.id, sessionId: session.id, type: 'AGENDA' },
+      page: { documentId: ordreDuJour.id, sessionId: session.id, type: 'ORDRE_DU_JOUR' },
     };
     expect(data.items).toEqual([
       expect.objectContaining({ action: expect.objectContaining({ id: 'DOCUMENT_VALIDATED' }), target }),
@@ -304,12 +311,12 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  // the agenda takes the link to its session with it: the line reads it before the deletion
-  test('tells a deleted agenda under its session', async ({ admin, agent, docs, expect }) => {
+  // the ordre du jour takes the link to its session with it: the line reads it before the deletion
+  test('tells a deleted ordre du jour under its session', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
-    const agenda = await docs.agenda(session);
+    const ordreDuJour = await docs.ordreDuJour(session);
 
-    await agent.docs.deleteAgenda({ path: { agendaId: agenda.id }, throwOnError: true });
+    await agent.docs.deleteOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id }, throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['DOCUMENT_DELETED'], sessionIds: [session.id] },
@@ -351,10 +358,10 @@ test.describe('Action log E2E', () => {
     await admin.administration.deactivate(onMember);
     await admin.administration.reactivate(onMember);
     // the admin right is given within the secretariat only
-    const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
-    const onSecretary = { path: { userId: secretary.id }, throwOnError: true } as const;
-    await admin.administration.promoteToAdmin(onSecretary);
-    await admin.administration.demoteFromAdmin(onSecretary);
+    const secretariatAccount = await registerUser('SECRETARIAT_GENERAL');
+    const onSecretariatAccount = { path: { userId: secretariatAccount.id }, throwOnError: true } as const;
+    await admin.administration.promoteToAdmin(onSecretariatAccount);
+    await admin.administration.demoteFromAdmin(onSecretariatAccount);
     const { data: created } = await admin.administration.createUser({
       body: {
         email: `created+${crypto.randomUUID()}@example.fr`,
@@ -362,7 +369,7 @@ test.describe('Action log E2E', () => {
         gender: 'FEMALE',
         lastName: 'Pibault',
         password: strongPassword(),
-        role: 'OFFICER',
+        role: 'AGENT_DU_POLE_NOMINATION',
       },
       throwOnError: true,
     });
@@ -374,8 +381,8 @@ test.describe('Action log E2E', () => {
 
     expect(onAccounts(data.items)).toEqual([
       onAccount('ACCOUNT_CREATED', created.id),
-      onAccount('ADMIN_RIGHT_REVOKED', secretary.id),
-      onAccount('ADMIN_RIGHT_GRANTED', secretary.id),
+      onAccount('ADMIN_RIGHT_REVOKED', secretariatAccount.id),
+      onAccount('ADMIN_RIGHT_GRANTED', secretariatAccount.id),
       onAccount('ACCOUNT_REACTIVATED', member.id),
       onAccount('ACCOUNT_DEACTIVATED', member.id),
       onAccount('PASSWORD_CHANGED', member.id),
@@ -385,20 +392,20 @@ test.describe('Action log E2E', () => {
   });
 
   test('tells the password a person changed, on their account', async ({ admin, expect, logIn }) => {
-    const secretary = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const secretariatAccount = await logIn('SECRETARIAT_GENERAL');
     // the fixture keeps the whole account it registered
-    const { password: currentPassword } = secretary['@user'] as AuthUser;
-    await secretary.auth.changePassword({
+    const { password: currentPassword } = secretariatAccount['@user'] as AuthUser;
+    await secretariatAccount.auth.changePassword({
       body: { currentPassword, newPassword: strongPassword() },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { kinds: ['UPDATE'], personIds: [secretary['@user']!.id] },
+      query: { kinds: ['UPDATE'], personIds: [secretariatAccount['@user']!.id] },
       throwOnError: true,
     });
 
-    expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretary['@user']!.id)]);
+    expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretariatAccount['@user']!.id)]);
   });
 
   test('tells an administrator who logged in as a member, and who stopped', async ({ admin, expect, member }) => {

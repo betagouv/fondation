@@ -9,7 +9,7 @@ import type { CallForApplications } from '@queries/calls-for-applications.querie
 
 import { CallForApplicationsHistoryModal } from './CallForApplicationsHistoryModal';
 
-const ME = { firstName: 'Anne', id: 'me', lastName: 'Roy', role: 'ADJOINT_SECRETAIRE_GENERAL' };
+const ME = { firstName: 'Anne', id: 'me', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
 const ADDED = { id: 'ADDED', label: 'ajouté' } as const;
 const CHANGED = { id: 'CHANGED', label: 'modifié' } as const;
 const REMOVED = { id: 'REMOVED', label: 'retiré' } as const;

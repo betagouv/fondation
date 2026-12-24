@@ -136,11 +136,11 @@ export class OfficialReportBlocksModel {
     const changed = new Set(Array.from(OfficialReportEditorDiff.from(this.state, editor), ({ key }) => key));
 
     for (const block of OfficialReportEditorDiff.blocksOf(editor)) {
-      const { agendaHtml, edited, generatedHtml } = block.block;
+      const { ordreDuJourHtml, edited, generatedHtml } = block.block;
 
       // a stored edition typed back to the text giving it back would restore is no longer an
-      // edition of it, and that text is the agenda's sentence whenever the agenda wrote one
-      const restored = agendaHtml ?? generatedHtml;
+      // edition of it, and that text is the ordre du jour's sentence whenever the ordre du jour wrote one
+      const restored = ordreDuJourHtml ?? generatedHtml;
       if (edited && restored && readsTheSame(block.content, restored)) {
         this.stage(block.key, { block, kind: 'reset' });
       } else if (changed.has(block.key)) {
@@ -170,7 +170,7 @@ export class OfficialReportBlocksModel {
         })
         .insertContentAt(
           { from: pos + 1, to: pos + node.nodeSize - 1 },
-          node.attrs.agendaHtml ?? node.attrs.generatedHtml,
+          node.attrs.ordreDuJourHtml ?? node.attrs.generatedHtml,
         )
         .run();
 
@@ -225,10 +225,10 @@ type BlockKey =
   | `file:${string}`;
 
 type EditionState = {
-  agendaHtml: string | null;
   edited: boolean;
   generatedHtml: string | null;
   key: BlockKey;
+  ordreDuJourHtml: string | null;
 };
 
 export type OfficialReportEditionBlockState =
@@ -257,7 +257,7 @@ export class OfficialReportEditionBlock {
     return new OfficialReportEditionBlock({
       ...state,
       key,
-      agendaHtml: (node.attrs.agendaHtml as string | null) ?? null,
+      ordreDuJourHtml: (node.attrs.ordreDuJourHtml as string | null) ?? null,
       edited: Boolean(node.attrs.edited),
       generatedHtml: (node.attrs.generatedHtml as string | null) ?? null,
     });
@@ -435,7 +435,7 @@ export class OfficialReportEditionBlockPersistor {
           body: { html: block.html },
         });
 
-      // the agenda holds a proposition's sentence: the report has none of its own to send
+      // the ordre du jour holds a proposition's sentence: the report has none of its own to send
       case 'file':
         return;
 
