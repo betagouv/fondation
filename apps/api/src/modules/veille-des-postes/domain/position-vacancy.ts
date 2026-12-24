@@ -1,5 +1,7 @@
 import type { DateOnly } from '../../../utils/date-only';
-import { currentPositionIdOf } from '../../shared/current-position';
+
+import { COURT_OF_CASSATION_ID } from './court-of-cassation-position';
+import { isHeadOfCourt, type WatchedPosition } from './position-alert';
 
 /** in the order of the form */
 export const VACANCY_REASONS = [
@@ -41,14 +43,68 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
   return VACANCY_REASONS.map((id) => ({ ...vacancyReasonOf(id), detailRequired: isDetailRequired(id) }));
 }
 
-/** a vacancy holds while LOLFI keeps its magistrat active on its position */
-export function hasLapsed(
-  vacancy: { positionId: number },
-  magistrat: { currentPositionId: string | null; status: string },
-): boolean {
-  return (
-    magistrat.status !== 'ACTIVE' || currentPositionIdOf(magistrat.currentPositionId) !== vacancy.positionId
-  );
+export const WITHDRAWAL_EFFECTS = ['STATUS_RECOMPUTED', 'COURT_VACATED', 'HOLDER_REMOVED'] as const;
+export type WithdrawalEffect = (typeof WITHDRAWAL_EFFECTS)[number];
+
+/**
+ * what the withdrawal of a vacancy does to its row. Without it a magistrat who left is no longer shown: their court
+ * stays with its comment, while a holder of the Cour de cassation goes with theirs, which hasCommentLapsed lets go
+ */
+export function withdrawalEffectOf(position: {
+  holderStatus: 'CURRENT' | 'FORMER';
+  watched: WatchedPosition;
+}): WithdrawalEffect {
+  if (position.holderStatus === 'CURRENT') return 'STATUS_RECOMPUTED';
+
+  return isHeadOfCourt(position.watched) ? 'COURT_VACATED' : 'HOLDER_REMOVED';
+}
+
+export type DeclaredVacancy = {
+  /**
+   * the active magistrats LOLFI puts at the head of the court today, two of them during a handover. The first
+   * president heads the Cour de cassation
+   */
+  activeHeadIds: readonly string[];
+  courtId: string;
+  magistratId: string;
+  positionId: number;
+  startDate: DateOnly;
+  /** null once no table lists the position: its court is removed or it changed function */
+  watched: WatchedPosition | null;
+};
+
+/**
+ * a declared vacancy outlives the departure of its magistrat. The one of a head goes once another magistrat heads
+ * the court, on whichever of its positions: a tribunal has one per grade. The other holders of the Cour de
+ * cassation share their positions and LOLFI does not tell who replaces whom: theirs stays until it is withdrawn
+ */
+export function hasLapsed({ activeHeadIds, magistratId, watched }: DeclaredVacancy): boolean {
+  if (!watched) return true;
+
+  const hasOneHolder = isHeadOfCourt(watched) || watched === 'FIRST_PRESIDENT';
+  return hasOneHolder && activeHeadIds.length > 0 && !activeHeadIds.includes(magistratId);
+}
+
+/** the vacancies the table of the Cour de cassation shows: it has one row per magistrat and position */
+export function courtOfCassationVacanciesOf(vacancies: readonly DeclaredVacancy[]): DeclaredVacancy[] {
+  return vacancies.filter((vacancy) => vacancy.courtId === COURT_OF_CASSATION_ID && !hasLapsed(vacancy));
+}
+
+/**
+ * the vacancies the other tables can show, which have one row per court: the latest of each head in post or, on a
+ * court without one, the latest its former heads left
+ */
+export function courtVacanciesOf(vacancies: readonly DeclaredVacancy[]): DeclaredVacancy[] {
+  const latest = new Map<string, DeclaredVacancy>();
+  for (const vacancy of vacancies) {
+    const { activeHeadIds, courtId, magistratId, startDate } = vacancy;
+    if (courtId === COURT_OF_CASSATION_ID || hasLapsed(vacancy)) continue;
+
+    const key = activeHeadIds.length > 0 ? `${courtId} ${magistratId}` : courtId;
+    const other = latest.get(key);
+    if (!other || startDate.isAfter(other.startDate)) latest.set(key, vacancy);
+  }
+  return [...latest.values()];
 }
 
 export class MissingReasonDetail extends Error {}

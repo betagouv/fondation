@@ -14,6 +14,7 @@ import {
   PositionVacancyDeclared,
   PositionVacancyWithdrawn,
 } from '../../domain/position-vacancy';
+import { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 import { HeldPositionFinder } from '../finders/held-position.finder';
 
 @Injectable()
@@ -21,42 +22,41 @@ export class PositionVacancyRepository {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
     private readonly files: Files,
     private readonly heldPositions: HeldPositionFinder,
   ) {}
 
   /**
-   * the vacancies whose magistrat LOLFI moved or let go: no route reaches them any more and their documents
-   * (death certificates or disciplinary decisions) would stay for nothing
+   * the vacancies LOLFI made lapse: no route reaches them any more and their documents (death certificates or
+   * disciplinary decisions) would stay for nothing
    */
   @Transactional(Propagation.Mandatory)
   async deleteLapsed(): Promise<number> {
-    const vacancies = await this.db.tx.positionVacancy.findMany({
-      select: {
-        attachments: { select: { file: { select: { id: true, path: true } } } },
-        magistrat: { select: { currentPositionId: true, status: true } },
-        magistratId: true,
-        positionId: true,
-      } satisfies Prisma.PositionVacancySelect,
-    });
-
-    const lapsed = vacancies.filter((vacancy) => hasLapsed(vacancy, vacancy.magistrat));
+    const lapsed = (await this.declaredVacancies.all()).filter(hasLapsed);
     if (lapsed.length === 0) return 0;
 
-    await this.db.tx.positionVacancy.deleteMany({
-      where: {
-        OR: lapsed.map(({ magistratId, positionId }) => ({ magistratId, positionId })),
-      },
+    const ofLapsed = { OR: lapsed.map(({ magistratId, positionId }) => ({ magistratId, positionId })) };
+    const attachments = await this.db.tx.positionVacancyAttachment.findMany({
+      select: { file: { select: { id: true, path: true } } } satisfies Prisma.PositionVacancyAttachmentSelect,
+      where: ofLapsed,
     });
-    this.files.delete(lapsed.flatMap(({ attachments }) => attachments.map(({ file }) => file)));
+    await this.db.tx.positionVacancy.deleteMany({ where: ofLapsed });
+    this.files.delete(attachments.map(({ file }) => file));
 
     return lapsed.length;
   }
 
-  /** the vacancy of the position the magistrat holds today (declared or not) */
+  /** the vacancy (declared or not) of a position its magistrat holds, or the one kept after they left it */
   @Transactional(Propagation.Mandatory)
-  async find({ magistratId }: { magistratId: string }): Promise<PositionVacancy> {
-    const { positionId } = await this.heldPositions.byHolder({ magistratId });
+  async find({
+    magistratId,
+    positionId,
+  }: {
+    magistratId: string;
+    positionId: number;
+  }): Promise<PositionVacancy> {
+    await this.heldPositions.byHolder({ magistratId, positionId });
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: { attachments: { select: { fileId: true } } } satisfies Prisma.PositionVacancySelect,
       where: { primaryKey: { magistratId, positionId } },

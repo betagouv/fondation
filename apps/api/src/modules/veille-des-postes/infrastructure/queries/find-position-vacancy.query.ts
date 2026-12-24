@@ -10,7 +10,13 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
-import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/position-vacancy';
+import {
+  REASON_DETAIL_MAX_LENGTH,
+  vacancyReasonOf,
+  vacancyReasons,
+  WITHDRAWAL_EFFECTS,
+  withdrawalEffectOf,
+} from '../../domain/position-vacancy';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPositionFinder } from '../finders/held-position.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
@@ -28,13 +34,16 @@ export class FindPositionVacancyQuery {
   @Transactional()
   async handle({
     magistratId,
+    positionId,
     reader,
   }: {
     magistratId: string;
+    positionId: number;
     reader: VeilleReader;
   }): Promise<FoundPositionVacancyDto> {
     const withDetails = readsVacancyDetails(reader);
-    const held = await this.heldPositions.byHolder({ magistratId });
+    const position = await this.heldPositions.byHolder({ magistratId, positionId });
+    const held = position.holderStatus === 'CURRENT' ? position : null;
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: {
         attachments: {
@@ -57,20 +66,22 @@ export class FindPositionVacancyQuery {
         startDate: true,
         updatedAt: true,
       } satisfies Prisma.PositionVacancySelect,
-      where: { primaryKey: { magistratId, positionId: held.positionId } },
+      where: { primaryKey: { magistratId, positionId } },
     });
-    const proposals = await this.proposals.byHolders({ magistratIds: [magistratId] });
+    const proposals = await this.proposals.byHolders({ magistratIds: held ? [magistratId] : [] });
     const today = DateOnly.fromInstantInParis(this.clock.now());
-    const alerts = alertsOf(
-      {
-        birthDate: held.birthDate,
-        civility: held.civility,
-        installationDate: held.installationDate,
-        proposal: proposals.get(magistratId) ?? null,
-      },
-      alertRulesOf(held.watched),
-      today,
-    );
+    const alerts = held
+      ? alertsOf(
+          {
+            birthDate: held.birthDate,
+            civility: held.civility,
+            installationDate: held.installationDate,
+            proposal: proposals.get(magistratId) ?? null,
+          },
+          alertRulesOf(held.watched),
+          today,
+        )
+      : [];
 
     return {
       // as the tables give them: a filter may leave the row out once the status changed
@@ -81,7 +92,7 @@ export class FindPositionVacancyQuery {
       status: positionStatusOf(
         {
           alertCount: alerts.length,
-          held: true,
+          held: held !== null,
           vacancy: vacancy && {
             reason: vacancy.reason,
             reasonDetail: withDetails ? vacancy.reasonDetail : null,
@@ -107,6 +118,7 @@ export class FindPositionVacancyQuery {
               updatedBy: writerOf(vacancy.author),
             }
           : null,
+      withdrawalEffect: withdrawalEffectOf(position),
     };
   }
 }
@@ -137,5 +149,6 @@ export class FoundPositionVacancyDto extends createZodDto(
         updatedBy: writerSchema,
       })
       .nullable(),
+    withdrawalEffect: z.enum(WITHDRAWAL_EFFECTS),
   }),
 ) {}

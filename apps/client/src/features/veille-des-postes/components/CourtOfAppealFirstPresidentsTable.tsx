@@ -53,9 +53,9 @@ const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false
 
 const h = createColumnHelper<CourtOfAppealFirstPresident>();
 
-/** a magistrat holds one position only, and a court without one is listed once */
+/** a court is listed once whoever heads it */
 function rowIdOf(firstPresident: CourtOfAppealFirstPresident): string {
-  return firstPresident.magistrat?.id ?? firstPresident.court.id;
+  return firstPresident.court.id;
 }
 
 function editedPositionOf(row: CourtOfAppealFirstPresident): EditedPosition {
@@ -109,10 +109,12 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
           return (
             <MagistratLink
               commentPreview={row.original.commentPreview}
-              isFormerHolder={row.original.status.id === 'VACANT'}
+              courtLabel={row.original.court.label}
+              isVacant={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
           );
         },

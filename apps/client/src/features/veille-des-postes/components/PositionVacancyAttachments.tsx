@@ -11,6 +11,7 @@ import {
   useOpenPositionVacancyAttachmentMutation,
   useRemovePositionVacancyAttachmentMutation,
   useRenamePositionVacancyAttachmentMutation,
+  type VacancyPosition,
 } from '@queries/veille-des-postes.queries';
 
 type Attachment = PositionVacancy['attachments'][number];
@@ -19,16 +20,12 @@ type Attachment = PositionVacancy['attachments'][number];
 export function PositionVacancyAttachments(props: {
   attachments: Attachment[];
   labelledBy: string;
-  magistratId: string;
+  position: VacancyPosition;
 }) {
   return (
     <FileList aria-labelledby={props.labelledBy}>
       {props.attachments.map((attachment) => (
-        <PositionVacancyAttachment
-          attachment={attachment}
-          key={attachment.id}
-          magistratId={props.magistratId}
-        />
+        <PositionVacancyAttachment attachment={attachment} key={attachment.id} position={props.position} />
       ))}
     </FileList>
   );
@@ -36,10 +33,10 @@ export function PositionVacancyAttachments(props: {
 
 function PositionVacancyAttachment({
   attachment,
-  magistratId,
+  position,
 }: {
   attachment: Attachment;
-  magistratId: string;
+  position: VacancyPosition;
 }) {
   const { formatMessage } = useIntl();
   const notifyFailure = useAttachmentFailureToast();
@@ -50,9 +47,9 @@ function PositionVacancyAttachment({
   const remove = useRemovePositionVacancyAttachmentMutation();
   const { mutateAsync: rename } = useRenamePositionVacancyAttachmentMutation();
   const renaming = useRenameAttachmentModal((file: Attachment, name) =>
-    rename({ fileId: file.id, magistratId, name }),
+    rename({ ...position, fileId: file.id, name }),
   );
-  const path = { fileId: attachment.id, magistratId };
+  const path = { ...position, fileId: attachment.id };
 
   const onOpen = async () => {
     const attachmentTab = tab.openDeferred({
@@ -84,7 +81,9 @@ function PositionVacancyAttachment({
       },
       title: formatMessage({ defaultMessage: 'Supprimer le fichier ?' }),
     });
-    if (isConfirmed) remove.mutate(path);
+    if (!isConfirmed) return;
+
+    remove.mutate(path, { onError: (error) => notifyFailure('delete', attachment.name, error) });
   };
 
   return (

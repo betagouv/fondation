@@ -2,14 +2,17 @@
 import { mock, type MockProxy } from 'vitest-mock-extended';
 
 import type { CourtCommentDelegate, PositionCommentDelegate } from '../../../../generated/prisma/models';
+import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 import { PositionComment } from '../../domain/position-comment';
 import type { CommentedPositionFinder } from '../finders/commented-position.finder';
+import type { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 
 import { PositionCommentRepository } from './position-comment.repository';
 
 describe('PositionCommentRepository', () => {
+  let declaredVacancies: MockProxy<DeclaredVacancyFinder>;
   let deleteLapsed: () => Promise<number>;
   let persist: (comment: PositionComment) => Promise<void>;
   let prisma: {
@@ -21,10 +24,25 @@ describe('PositionCommentRepository', () => {
   beforeEach(async () => {
     prisma = { $transaction: (fn) => fn(prisma), courtComment: mock(), positionComment: mock() };
     const { db, inTransaction } = await transactionalTest(prisma);
-    const repository = new PositionCommentRepository(new Clock(), mock<CommentedPositionFinder>(), db);
+    declaredVacancies = mock();
+    declaredVacancies.all.mockResolvedValue([]);
+    const repository = new PositionCommentRepository(
+      new Clock(),
+      mock<CommentedPositionFinder>(),
+      db,
+      declaredVacancies,
+    );
 
     deleteLapsed = () => inTransaction(() => repository.deleteLapsed());
     persist = (comment) => inTransaction(() => repository.persist(comment));
+  });
+
+  it('reads no vacancy without a comment that could lapse', async () => {
+    prisma.positionComment.findMany.mockResolvedValue([]);
+
+    await expect(deleteLapsed()).resolves.toBe(0);
+
+    expect(declaredVacancies.all).not.toHaveBeenCalled();
   });
 
   it('deletes nothing while every magistrat holds their position', async () => {
@@ -37,12 +55,23 @@ describe('PositionCommentRepository', () => {
     expect(prisma.positionComment.deleteMany).not.toHaveBeenCalled();
   });
 
-  it('deletes only the comments of the magistrats LOLFI moved or let go', async () => {
+  it('deletes only the comments of the magistrats who left without a declared vacancy', async () => {
     prisma.positionComment.findMany.mockResolvedValue([
       { magistrat: { currentPositionId: '7', status: 'ACTIVE' }, magistratId: 'kept', positionId: 7 },
       { magistrat: { currentPositionId: '8', status: 'ACTIVE' }, magistratId: 'moved', positionId: 7 },
       { magistrat: { currentPositionId: '7', status: 'INACTIVE' }, magistratId: 'gone', positionId: 7 },
+      { magistrat: { currentPositionId: '8', status: 'ACTIVE' }, magistratId: 'vacant', positionId: 7 },
     ] as never);
+    declaredVacancies.all.mockResolvedValue([
+      {
+        activeHeadIds: [],
+        courtId: 'CC  PARIS',
+        magistratId: 'vacant',
+        positionId: 7,
+        startDate: new DateOnly(2027, 3, 1),
+        watched: 'COUNSELLOR',
+      },
+    ]);
 
     await expect(deleteLapsed()).resolves.toBe(2);
 

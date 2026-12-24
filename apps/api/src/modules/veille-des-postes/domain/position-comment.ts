@@ -1,3 +1,7 @@
+import { currentPositionIdOf } from '../../shared/current-position';
+
+import { type DeclaredVacancy, hasLapsed } from './position-vacancy';
+
 /** the most a tooltip shows: the side panel gives the whole comment */
 const PREVIEW_LENGTH = 300;
 const PREVIEW_LINES = 6;
@@ -40,6 +44,37 @@ function firstCharactersOf(text: string): string {
  * vacant. The holders of the Cour de cassation share their positions: each one is commented on their own
  */
 export type CommentedPosition = { courtId: string } | { magistratId: string; positionId: number };
+
+function hasLeftPosition(position: {
+  magistrat: { currentPositionId: string | null; status: string };
+  positionId: number;
+}): boolean {
+  const { currentPositionId, status } = position.magistrat;
+  return status !== 'ACTIVE' || currentPositionIdOf(currentPositionId) !== position.positionId;
+}
+
+/**
+ * the comment on a holder of the Cour de cassation goes when they leave the position, unless a vacancy declared on
+ * them is kept: it then goes with the vacancy
+ */
+export function hasCommentLapsed(
+  comment: {
+    magistrat: { currentPositionId: string | null; status: string };
+    magistratId: string;
+    positionId: number;
+  },
+  vacancies: readonly DeclaredVacancy[],
+): boolean {
+  return (
+    hasLeftPosition(comment) &&
+    !vacancies.some(
+      (vacancy) =>
+        vacancy.magistratId === comment.magistratId &&
+        vacancy.positionId === comment.positionId &&
+        !hasLapsed(vacancy),
+    )
+  );
+}
 
 export class PositionCommentErased {
   constructor(readonly position: CommentedPosition) {}

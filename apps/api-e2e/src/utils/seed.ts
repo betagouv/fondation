@@ -53,17 +53,27 @@ export const functions = {
 export const jurisdictions = {
   'CA  AIX EN PROVENCE': { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix en Provence" },
   'CA  AMIENS': { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
+  'CA  DIJON': { id: 'CA  DIJON', label: "Cour d'appel de Dijon" },
   'CA  GRENOBLE': { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble" },
   'CA  LYON': { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   'CA  MONTPELLIER': { id: 'CA  MONTPELLIER', label: "Cour d'appel de Montpellier" },
   'CA  REIMS': { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
   'CA  TOULOUSE': { id: 'CA  TOULOUSE', label: "Cour d'appel de Toulouse" },
+  // its first president (PP) is alone on the position and belongs to one test of the veille des postes
   'CC  PARIS': { id: 'CC  PARIS', label: 'Cour de Cassation' },
+  'TJ  ALBI': { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", ressort: 'CA  TOULOUSE' },
   'TJ  BEZIERS': {
     id: 'TJ  BEZIERS',
     label: 'Tribunal judiciaire de Béziers',
     ressort: 'CA  MONTPELLIER',
   },
+  'TJ  CARCASSONNE': {
+    id: 'TJ  CARCASSONNE',
+    label: 'Tribunal judiciaire de Carcassonne',
+    ressort: 'CA  MONTPELLIER',
+  },
+  // removed from LOLFI by one test of the veille des postes: an archive that names it would bring it back
+  'TJ  FOIX': { id: 'TJ  FOIX', label: 'Tribunal judiciaire de Foix', ressort: 'CA  TOULOUSE' },
   'TJ  GRASSE': {
     id: 'TJ  GRASSE',
     label: 'Tribunal judiciaire de Grasse',
@@ -75,6 +85,13 @@ export const jurisdictions = {
     label: 'Tribunal judiciaire de Narbonne',
     ressort: 'CA  MONTPELLIER',
   },
+  'TJ  NIMES': { id: 'TJ  NIMES', label: 'Tribunal judiciaire de Nîmes', ressort: 'CA  NIMES' },
+  'TJ  PERPIGNAN': {
+    id: 'TJ  PERPIGNAN',
+    label: 'Tribunal judiciaire de Perpignan',
+    ressort: 'CA  MONTPELLIER',
+  },
+  'TJ  RODEZ': { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez', ressort: 'CA  MONTPELLIER' },
   'TJ  TOULON': {
     id: 'TJ  TOULON',
     label: 'Tribunal judiciaire de Toulon',

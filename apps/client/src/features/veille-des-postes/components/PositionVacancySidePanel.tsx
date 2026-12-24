@@ -8,13 +8,14 @@ import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { SidePanel } from '@/shared/ui/side-panel';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
-import { HttpException } from '@/utils/http-exception';
+import { isNotFound } from '@/utils/http-exception';
 import { whoWrote } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 import {
   type CommentedPosition,
   type HolderAlert,
   type HolderStatus,
+  type PositionVacancy,
   usePositionCommentQuery,
   usePositionVacancyQuery,
 } from '@queries/veille-des-postes.queries';
@@ -38,7 +39,7 @@ export type EditedPosition = {
   | {
       courtLabel: string | null;
       /** the title tells the position and its court in a sentence: "Présidente du tribunal judiciaire de Grasse" */
-      magistrat: { id: string; name: string; title: string };
+      magistrat: { id: string; name: string; positionId: number; title: string };
     }
   | { courtLabel: string; magistrat: null }
 );
@@ -48,6 +49,8 @@ export function PositionVacancySidePanel(props: {
   /** the form tells what it lacks to be saved: the panel neither closes nor moves */
   isLeaveBlocked: boolean;
   onClose: () => void;
+  /** a former holder of the Cour de cassation leaves the table with their vacancy, unlike a court that keeps its row */
+  onHolderGone?: () => void;
   onLeaveBlockedChange: (blocked: boolean) => void;
   /** undefined on the last row loaded */
   onNext: (() => void) | undefined;
@@ -55,6 +58,8 @@ export function PositionVacancySidePanel(props: {
   onPrevious: (() => void) | undefined;
 }) {
   const { canEdit } = useVeilleDesPostesSpace();
+  // kept here rather than with the button, gone by then: it outlives a move to another row and back
+  const [withdrawn, setWithdrawn] = useState<PositionVacancy | null>(null);
 
   return (
     <SidePanel
@@ -91,93 +96,32 @@ export function PositionVacancySidePanel(props: {
       onClose={props.onClose}
       open={!!props.edited}
     >
-      {props.edited &&
-        (props.edited.magistrat ? (
-          <PositionVacancyContent
-            edited={props.edited}
-            magistrat={props.edited.magistrat}
-            onLeaveBlockedChange={props.onLeaveBlockedChange}
-          />
-        ) : (
-          <VacantCourtContent
-            courtLabel={props.edited.courtLabel}
-            edited={props.edited}
-            onLeaveBlockedChange={props.onLeaveBlockedChange}
-          />
-        ))}
+      {props.edited && (
+        <EditedPositionContent
+          edited={props.edited}
+          onHolderGone={props.onHolderGone}
+          onLeaveBlockedChange={props.onLeaveBlockedChange}
+          onWithdrawn={setWithdrawn}
+          withdrawn={withdrawn}
+        />
+      )}
     </SidePanel>
   );
 }
 
-function VacantCourtContent({
-  courtLabel,
+function EditedPositionContent({
   edited,
+  onHolderGone,
   onLeaveBlockedChange,
-}: {
-  courtLabel: string;
-  edited: EditedPosition;
-  onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
-}) {
-  const { error } = usePositionCommentQuery(edited.commented);
-  // the court left the veille since the table loaded
-  const isGone = error instanceof HttpException && error.statusCode === 404;
-
-  return (
-    <div className="flex flex-col gap-8">
-      <PositionHeading name={courtLabel} />
-      <section className="flex flex-col gap-4">
-        <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
-          <FormattedMessage defaultMessage="Statut du poste" />
-        </h3>
-        <div className="flex flex-col items-start gap-2">
-          <PositionStatusBadge status={edited.status} />
-        </div>
-      </section>
-      {isGone && (
-        <Alert
-          description={<FormattedMessage defaultMessage="Rechargez la page pour mettre le tableau à jour" />}
-          severity="info"
-          small
-          title={<FormattedMessage defaultMessage="Cette juridiction n'est plus suivie" />}
-        />
-      )}
-      <PositionCommentSection
-        key={edited.id}
-        onDirtyChange={onLeaveBlockedChange}
-        position={edited.commented}
-      />
-    </div>
-  );
-}
-
-function PositionHeading(props: { name: string; title?: ReactNode }) {
-  return (
-    <div className="-mx-8 -mt-8 flex flex-col gap-2 bg-(--background-alt-blue-france) px-8 py-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id="position-vacancy-title">
-          {props.name}
-        </h2>
-        {props.title && <p className="fr-mb-0">{props.title}</p>}
-      </div>
-    </div>
-  );
-}
-
-function PositionVacancyContent({
-  edited,
-  magistrat,
-  onLeaveBlockedChange,
+  onWithdrawn,
+  withdrawn,
 }: {
   edited: EditedPosition;
-  magistrat: NonNullable<EditedPosition['magistrat']>;
+  onHolderGone: (() => void) | undefined;
   onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
+  onWithdrawn: (vacancy: PositionVacancy) => void;
+  withdrawn: PositionVacancy | null;
 }) {
-  const { formatMessage } = useIntl();
-  const dateAndTime = useDateAndTime();
-  const { user } = useUser();
-  const { canEdit } = useVeilleDesPostesSpace();
-  const { data, error, isFetching, refetch } = usePositionVacancyQuery(magistrat.id);
-
   const [isFormIncomplete, setFormIncomplete] = useState(false);
   const [isCommentDirty, setCommentDirty] = useState(false);
   const isLeaveBlocked = isFormIncomplete || isCommentDirty;
@@ -187,6 +131,106 @@ function PositionVacancyContent({
 
     return () => onLeaveBlockedChange(false);
   }, [isLeaveBlocked, onLeaveBlockedChange]);
+
+  // the comment stays out of the two contents: one being typed outlives the withdrawal that turns a former
+  // holder into a vacant court
+  return (
+    <div className="flex flex-col gap-8">
+      {edited.magistrat ? (
+        <PositionVacancyContent
+          edited={edited}
+          isCommentDirty={isCommentDirty}
+          magistrat={edited.magistrat}
+          onFormIncompleteChange={setFormIncomplete}
+          onHolderGone={onHolderGone}
+          onWithdrawn={onWithdrawn}
+          withdrawn={withdrawn}
+        />
+      ) : (
+        <VacantCourtContent
+          commented={edited.commented}
+          courtLabel={edited.courtLabel}
+          status={edited.status}
+        />
+      )}
+      <PositionCommentSection key={edited.id} onDirtyChange={setCommentDirty} position={edited.commented} />
+    </div>
+  );
+}
+
+function VacantCourtContent(props: {
+  commented: CommentedPosition;
+  courtLabel: string;
+  status: HolderStatus;
+}) {
+  const { error } = usePositionCommentQuery(props.commented);
+
+  return (
+    <>
+      <PositionHeading name={props.courtLabel} />
+      <section className="flex flex-col gap-4">
+        <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
+          <FormattedMessage defaultMessage="Statut du poste" />
+        </h3>
+        <div className="flex flex-col items-start gap-2">
+          <PositionStatusBadge status={props.status} />
+        </div>
+      </section>
+      {/* the court left the veille since the table loaded */}
+      {isNotFound(error) && (
+        <Alert
+          description={<FormattedMessage defaultMessage="Rechargez la page pour mettre le tableau à jour" />}
+          severity="info"
+          small
+          title={<FormattedMessage defaultMessage="Cette juridiction n'est plus suivie" />}
+        />
+      )}
+    </>
+  );
+}
+
+function PositionHeading(props: { isVacant?: boolean; name: string; title?: ReactNode }) {
+  return (
+    <div className="-mx-8 -mt-8 flex flex-col gap-2 bg-(--background-alt-blue-france) px-8 py-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id="position-vacancy-title">
+          {props.name}
+        </h2>
+        {props.title && <p className="fr-mb-0">{props.title}</p>}
+        {props.isVacant && (
+          <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
+            <FormattedMessage defaultMessage="N'occupe plus le poste" />
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PositionVacancyContent({
+  edited,
+  isCommentDirty,
+  magistrat,
+  onFormIncompleteChange,
+  onHolderGone,
+  onWithdrawn,
+  withdrawn,
+}: {
+  edited: EditedPosition;
+  isCommentDirty: boolean;
+  magistrat: NonNullable<EditedPosition['magistrat']>;
+  onFormIncompleteChange: (isIncomplete: boolean) => void;
+  onHolderGone: (() => void) | undefined;
+  onWithdrawn: (vacancy: PositionVacancy) => void;
+  /** the vacancy withdrawn last from the panel */
+  withdrawn: PositionVacancy | null;
+}) {
+  const { formatMessage } = useIntl();
+  const dateAndTime = useDateAndTime();
+  const { user } = useUser();
+  const { canEdit } = useVeilleDesPostesSpace();
+  const position = { magistratId: magistrat.id, positionId: magistrat.positionId };
+  const { data, error, isFetching, refetch } = usePositionVacancyQuery(position);
 
   // the form keeps what was typed across the saves: a vacancy gone (withdrawn here or elsewhere) starts it
   // over. Read from the data: the button that withdrew it may be gone before its own callback
@@ -201,6 +245,21 @@ function PositionVacancyContent({
   // read again after each change: the row may have left a filtered table
   const status = data?.status ?? edited.status;
   const alerts = data?.alerts ?? edited.alerts;
+  const isVacant = status.id === 'VACANT';
+
+  // tanstack keeps the last vacancy read once the API no longer finds it
+  const isGone = isNotFound(error);
+  const isWithdrawn = !!withdrawn && data?.vacancy === withdrawn;
+
+  const isHolderGone = isWithdrawn && data.withdrawalEffect === 'HOLDER_REMOVED';
+  useEffect(() => {
+    if (isHolderGone) onHolderGone?.();
+  }, [isHolderGone, onHolderGone]);
+
+  // the court is vacant before the table says so. Without a withdrawal from here a successor took the position
+  if (isVacant && isGone && isWithdrawn && edited.courtLabel !== null) {
+    return <VacantCourtContent commented={edited.commented} courtLabel={edited.courtLabel} status={status} />;
+  }
 
   const definedBy =
     data?.vacancy?.updatedAt &&
@@ -217,8 +276,9 @@ function PositionVacancyContent({
     );
 
   return (
-    <div className="flex flex-col gap-8">
+    <>
       <PositionHeading
+        isVacant={isVacant}
         name={magistrat.name}
         title={
           edited.installationDate ? (
@@ -237,7 +297,17 @@ function PositionVacancyContent({
           <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
             <FormattedMessage defaultMessage="Statut du poste" />
           </h3>
-          {canEdit && data?.vacancy && <WithdrawPositionVacancyButton magistratId={magistrat.id} />}
+          {canEdit && data?.vacancy && !isGone && (
+            <WithdrawPositionVacancyButton
+              commented={edited.commented}
+              effect={data.withdrawalEffect}
+              isCommentDirty={isCommentDirty}
+              // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
+              key={`${position.magistratId} ${position.positionId}`}
+              onWithdrawn={() => onWithdrawn(data.vacancy!)}
+              position={position}
+            />
+          )}
         </div>
         <div className="flex flex-col items-start gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -263,26 +333,30 @@ function PositionVacancyContent({
         ))}
       </section>
 
-      {!data && error && (
+      {error && (!data || isGone) && (
         <PositionVacancyLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
       )}
+      {/* kept once the position is gone: what is typed stays readable and the focus in the panel */}
       {data && canEdit && (
         <PositionVacancyForm
-          key={`${magistrat.id} ${resets}`}
-          magistratId={magistrat.id}
-          onIncompleteChange={setFormIncomplete}
+          isGone={isGone}
+          key={`${position.magistratId} ${position.positionId} ${resets}`}
+          onIncompleteChange={onFormIncompleteChange}
+          position={position}
           rules={data}
           vacancy={data.vacancy}
         />
       )}
-      <PositionCommentSection key={edited.id} onDirtyChange={setCommentDirty} position={edited.commented} />
-    </div>
+    </>
   );
 }
 
-/** a 404: LOLFI moved the magistrat since the table loaded or their position left the veille */
+/**
+ * a 404: since the table loaded the magistrat left the position without a vacancy declared on them, or it was reset
+ * elsewhere or ended by a successor. The position may also have left the veille
+ */
 function PositionVacancyLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
-  if (props.error instanceof HttpException && props.error.statusCode === 404) {
+  if (isNotFound(props.error)) {
     return (
       <Alert
         description={<FormattedMessage defaultMessage="Rechargez la page pour mettre le tableau à jour" />}

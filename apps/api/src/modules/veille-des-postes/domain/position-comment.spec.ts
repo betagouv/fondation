@@ -1,10 +1,14 @@
+import { DateOnly } from '../../../utils/date-only';
+
 import {
   commentPreviewOf,
+  hasCommentLapsed,
   PositionComment,
   PositionCommentErased,
   PositionCommentWritten,
   showsCommentIcon,
 } from './position-comment';
+import type { DeclaredVacancy } from './position-vacancy';
 
 describe('commentPreviewOf', () => {
   it('cuts a long comment for the tooltip', () => {
@@ -36,6 +40,50 @@ describe('commentPreviewOf', () => {
 
   it('leaves no preview without an icon to show it', () => {
     expect(commentPreviewOf('...')).toBeNull();
+  });
+});
+
+describe('hasCommentLapsed', () => {
+  const ofCounsellor: DeclaredVacancy = {
+    activeHeadIds: ['first president'],
+    courtId: 'CC  PARIS',
+    magistratId: 'counsellor',
+    positionId: 7,
+    startDate: new DateOnly(2027, 3, 1),
+    watched: 'COUNSELLOR',
+  };
+  const commentOn = (magistrat: { currentPositionId: string | null; status: string }) => ({
+    magistrat,
+    magistratId: 'counsellor',
+    positionId: 7,
+  });
+  const moved = { currentPositionId: '8', status: 'ACTIVE' };
+
+  it.each([
+    [{ currentPositionId: '7', status: 'INACTIVE' }, true],
+    [moved, true],
+    [{ currentPositionId: '7', status: 'ACTIVE' }, false],
+    [{ currentPositionId: '007', status: 'ACTIVE' }, false],
+    [{ currentPositionId: ' 7', status: 'ACTIVE' }, false],
+    [{ currentPositionId: null, status: 'ACTIVE' }, true],
+    [{ currentPositionId: '', status: 'ACTIVE' }, true],
+  ])(
+    'goes without a declared vacancy once the magistrat %j has left the position 7: %s',
+    (magistrat, lapsed) => {
+      expect(hasCommentLapsed(commentOn(magistrat), [])).toBe(lapsed);
+    },
+  );
+
+  it('stays with the declared vacancy of a magistrat who left', () => {
+    expect(hasCommentLapsed(commentOn(moved), [ofCounsellor])).toBe(false);
+  });
+
+  it.each<[string, DeclaredVacancy]>([
+    ['has lapsed', { ...ofCounsellor, watched: null }],
+    ['is on another position', { ...ofCounsellor, positionId: 8 }],
+    ['is on another magistrat', { ...ofCounsellor, magistratId: 'another' }],
+  ])('goes with a magistrat who left when the declared vacancy %s', (_, vacancy) => {
+    expect(hasCommentLapsed(commentOn(moved), [vacancy])).toBe(true);
   });
 });
 

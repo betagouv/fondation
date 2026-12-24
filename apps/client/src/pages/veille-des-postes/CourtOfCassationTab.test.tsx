@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
@@ -10,7 +11,11 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { ListedCourtOfCassationHoldersDto } from '@api/types';
+import type {
+  FoundPositionCommentDto,
+  FoundPositionVacancyDto,
+  ListedCourtOfCassationHoldersDto,
+} from '@api/types';
 
 import { CourtOfCassationTab } from './CourtOfCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -74,13 +79,13 @@ describe('CourtOfCassationTab', () => {
     vi.unstubAllEnvs();
   });
 
-  function holders() {
+  function holders(items: ListedCourtOfCassationHoldersDto['items'] = []) {
     vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
       data: {
         alerts: [],
         currentPageIndex: 1,
         deadlines: [],
-        items: [],
+        items,
         positions: [
           {
             count: 1,
@@ -174,6 +179,94 @@ describe('CourtOfCassationTab', () => {
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
+  });
+
+  it('highlights only the magistrat opened among those who share their position', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockReturnValue(new Promise(() => {}) as never);
+    vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockReturnValue(new Promise(() => {}) as never);
+    holders(
+      ['CARON Hélène', 'PETIT Paul'].map((name) => ({
+        alerts: [],
+        installationDate: null,
+        magistrat: { commentPreview: null, id: name, name, positionId: 7, title: 'Conseiller' },
+        service: { id: 'ORDINARY', label: 'Service ordinaire' },
+        status: { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé', reason: null },
+      })),
+    );
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Modifier le statut/ }))[1]!);
+
+    expect(await screen.findByRole('heading', { name: 'PETIT Paul' })).toBeInTheDocument();
+    expect(
+      ['CARON Hélène', 'PETIT Paul'].map((name) =>
+        screen
+          .getByRole('link', { name })
+          .closest('[role="row"], tr')!
+          .classList.contains('bg-(--background-alt-blue-france)'),
+      ),
+    ).toEqual([false, true]);
+  });
+
+  it('closes the panel once the vacancy of a former holder is withdrawn, even with a comment being typed', async () => {
+    const user = userEvent.setup();
+    const status = {
+      detail: 'Depuis le 05/01/2026',
+      hint: null,
+      id: 'VACANT',
+      label: 'Vacant',
+      reason: { id: 'RETIREMENT', label: 'Retraite' },
+    } as const;
+    vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue({
+      data: { comment: null, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
+    } as never);
+    vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockResolvedValue({
+      data: {
+        alerts: [],
+        detailMaxLength: 300,
+        reasons: [{ detailRequired: false, id: 'RETIREMENT', label: 'Retraite' }],
+        startDateRange: { max: '2100-12-31', min: '2000-01-01' },
+        status,
+        vacancy: {
+          attachments: [],
+          reason: status.reason,
+          reasonDetail: null,
+          startDate: { day: 5, month: 1, year: 2026 },
+          updatedAt: '2026-01-05T09:00:00.000Z',
+          updatedBy: null,
+        },
+        withdrawalEffect: 'HOLDER_REMOVED',
+      } satisfies FoundPositionVacancyDto,
+    } as never);
+    vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () =>
+      holders()) as never);
+    holders([
+      {
+        alerts: [],
+        installationDate: null,
+        magistrat: {
+          commentPreview: null,
+          id: 'former',
+          name: 'CARON Hélène',
+          positionId: 7,
+          title: 'Conseillère',
+        },
+        service: { id: 'ORDINARY', label: 'Service ordinaire' },
+        status,
+      },
+    ]);
+    renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
+    await user.click(await screen.findByRole('button', { name: /Modifier le statut/ }));
+    await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Pot de départ');
+
+    await user.click(screen.getByRole('button', { name: 'Réinitialiser le statut' }));
+    const confirmation = await screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
+    await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
+
+    expect(await screen.findByText('Le statut a été réinitialisé')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('CARON Hélène')).not.toBeInTheDocument());
+    expect(screen.queryByRole('dialog', { name: 'CARON Hélène' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveFocus());
   });
 
   it('keeps the tab merged into the header of the table while the calls for applications are not in production', async () => {

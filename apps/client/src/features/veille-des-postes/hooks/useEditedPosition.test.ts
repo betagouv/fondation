@@ -9,7 +9,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { useEditedPosition } from './useEditedPosition';
 
-type Row = { court: string; magistrat: { id: string; name: string } | null };
+type Row = { court: string; magistrat: { id: string; name: string; positionId?: number } | null };
 
 const ROWS: Row[] = [
   { court: 'Agen', magistrat: { id: 'a', name: 'Alice' } },
@@ -22,9 +22,10 @@ function editedPositionOf(row: Row): EditedPosition {
     alerts: [],
     commented: { courtId: row.court },
     courtLabel: row.court,
-    id: row.magistrat?.id ?? row.court,
+    id: row.court,
     installationDate: null,
     magistrat: row.magistrat && {
+      positionId: 1,
       ...row.magistrat,
       title: `Premier président de la cour d'appel ${row.court}`,
     },
@@ -100,5 +101,42 @@ describe('useEditedPosition', () => {
     act(() => result.current.close());
 
     expect(result.current.edited?.magistrat?.name).toBe('Alice');
+  });
+
+  it.each([
+    ['a successor on their row', { id: 'z', name: 'Zoé' }],
+    ['no one on their row', null],
+    ['them on another position of the same row', { id: 'a', name: 'Alice', positionId: 8 }],
+  ])('stays on the magistrat opened when LOLFI puts %s, until their row is opened again', (_, magistrat) => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    const changed = { court: 'Agen', magistrat };
+    act(() => result.current.open(ROWS[0]!));
+
+    rerender({ shown: [changed, ...ROWS.slice(1)] });
+    expect(result.current.edited?.magistrat).toMatchObject({ name: 'Alice', positionId: 1 });
+
+    act(() => result.current.close());
+    act(() => result.current.open(changed));
+    expect(result.current.edited).toEqual(editedPositionOf(changed));
+  });
+
+  it('moves a vacant court to the magistrat LOLFI puts on it, then stays on them', () => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    act(() => result.current.open(ROWS[1]!));
+
+    rerender({ shown: [{ court: 'Amiens', magistrat: { id: 'z', name: 'Zoé' } }] });
+    expect(result.current.edited?.magistrat?.name).toBe('Zoé');
+
+    rerender({ shown: [{ court: 'Amiens', magistrat: { id: 'y', name: 'Yves' } }] });
+    expect(result.current.edited?.magistrat?.name).toBe('Zoé');
+  });
+
+  it('reads the row of the magistrat opened again once it changed', () => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    act(() => result.current.open(ROWS[0]!));
+
+    rerender({ shown: [{ court: 'Agen', magistrat: { id: 'a', name: 'Alice Martin' } }] });
+
+    expect(result.current.edited?.magistrat?.name).toBe('Alice Martin');
   });
 });

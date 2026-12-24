@@ -8,30 +8,50 @@ import type { Civility } from '../../../magistrat/domain/magistrat-name';
 import { isRemovedCourt } from '../../../shared/court';
 import { currentPositionIdOf } from '../../../shared/current-position';
 import { civilityOf } from '../../domain/holder-title';
-import type { WatchedPosition } from '../../domain/position-alert';
+import { isHeadOfCourt, type WatchedPosition } from '../../domain/position-alert';
+import { hasLapsed } from '../../domain/position-vacancy';
 import { watchedPositionOf } from '../../domain/watched-position';
+
+import { DeclaredVacancyFinder } from './declared-vacancy.finder';
 
 export type HeldPosition = {
   birthDate: DateOnly | null;
   civility: Civility | null;
   courtId: string;
+  holderStatus: 'CURRENT';
   installationDate: DateOnly | null;
   positionId: number;
   watched: WatchedPosition;
 };
+export type LeftPosition = { courtId: string; holderStatus: 'FORMER'; watched: WatchedPosition };
 
 @Injectable()
 export class HeldPositionFinder {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
   ) {}
 
   /**
-   * the position LOLFI gives the magistrat today carries the vacancies declared on them: not found unless a
-   * table of the veille lists it
+   * the position the veille shows with the magistrat, who holds it or left it. Not found once they left it without a
+   * vacancy to keep
    */
-  async byHolder({ magistratId }: { magistratId: string }): Promise<HeldPosition> {
+  async byHolder(query: { magistratId: string; positionId: number }): Promise<HeldPosition | LeftPosition> {
+    const current = await this.findCurrentOf(query);
+    if (current?.positionId === query.positionId) return current;
+
+    // still in post on another position of their court, a tribunal having one per grade, even once their vacancy is reset
+    const asked = current && (await this.findWatched(query.positionId));
+    if (asked && isHeadOfCourt(asked.watched) && asked.courtId === current.courtId) return current;
+
+    const vacancy = await this.declaredVacancies.byHolder(query);
+    if (!vacancy?.watched || hasLapsed(vacancy)) throw new NotFoundException();
+
+    return { courtId: vacancy.courtId, holderStatus: 'FORMER', watched: vacancy.watched };
+  }
+
+  private async findCurrentOf({ magistratId }: { magistratId: string }): Promise<HeldPosition | null> {
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: {
         birthDate: true,
@@ -43,8 +63,24 @@ export class HeldPositionFinder {
       where: { id: magistratId },
     });
     const positionId = currentPositionIdOf(magistrat?.currentPositionId);
-    if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) throw new NotFoundException();
+    if (magistrat?.status !== 'ACTIVE' || !Number.isFinite(positionId)) return null;
 
+    const position = await this.findWatched(positionId);
+    if (!position) return null;
+
+    return {
+      birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
+      civility: civilityOf(magistrat.civilite),
+      courtId: position.courtId,
+      holderStatus: 'CURRENT',
+      installationDate: DateOnly.fromOptionalUtcDate(magistrat.installationDate),
+      positionId,
+      watched: position.watched,
+    };
+  }
+
+  /** null unless a table of the veille lists the position */
+  private async findWatched(positionId: number): Promise<Pick<HeldPosition, 'courtId' | 'watched'> | null> {
     const position = await this.db.tx.position.findUnique({
       select: {
         functionId: true,
@@ -53,25 +89,15 @@ export class HeldPositionFinder {
       } satisfies Prisma.PositionSelect,
       where: { id: positionId },
     });
-    const removed = position && isRemovedCourt(position.jurisdiction.dateSuppression, this.clock.now());
-    const watched =
-      position &&
-      !removed &&
-      watchedPositionOf({
-        courtTypeId: position.jurisdiction.typeJur,
-        functionId: position.functionId,
-        gradeId: position.gradeId,
-        jurisdictionId: position.jurisdiction.codejur,
-      });
-    if (!watched) throw new NotFoundException();
+    if (!position || isRemovedCourt(position.jurisdiction.dateSuppression, this.clock.now())) return null;
 
-    return {
-      birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
-      civility: civilityOf(magistrat.civilite),
-      courtId: position.jurisdiction.codejur,
-      installationDate: DateOnly.fromOptionalUtcDate(magistrat.installationDate),
-      positionId,
-      watched,
-    };
+    const courtId = position.jurisdiction.codejur;
+    const watched = watchedPositionOf({
+      courtTypeId: position.jurisdiction.typeJur,
+      functionId: position.functionId,
+      gradeId: position.gradeId,
+      jurisdictionId: courtId,
+    });
+    return watched && { courtId, watched };
   }
 }

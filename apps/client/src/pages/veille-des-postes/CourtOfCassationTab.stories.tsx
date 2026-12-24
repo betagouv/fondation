@@ -5,6 +5,7 @@ import { Outlet, Route, Routes } from 'react-router';
 
 import {
   positionVacancyHandlers,
+  STORY_FORMER_HOLDER,
   storyCountOf,
   storyCommentPreviewOf,
   storyCounts,
@@ -78,15 +79,23 @@ const FIRST_NAMES = [
   'Nathalie',
 ];
 
+/** a counsellor who left, with a comment that goes with their vacancy */
+const isFormerHolder = (rank: number, index: number) => rank === 2 && index === 11;
+
 const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
   Array.from({ length: count }, (_, index): Holder => ({
-    ...storyHolderOf(index + rank, { held: true, movesAfterSevenYears: false }),
+    ...(isFormerHolder(rank, index)
+      ? STORY_FORMER_HOLDER
+      : storyHolderOf(index + rank, { held: true, movesAfterSevenYears: false })),
     installationDate:
-      index % 7 === 3 ? null : { day: 1 + (index % 27), month: 1 + (index % 12), year: 2016 + (index % 10) },
+      index % 7 === 3 || isFormerHolder(rank, index)
+        ? null
+        : { day: 1 + (index % 27), month: 1 + (index % 12), year: 2016 + (index % 10) },
     magistrat: {
       commentPreview: storyCommentPreviewOf(index),
       id: `${rank}-${index}`,
       name: `${LAST_NAMES[(index + rank * 5) % LAST_NAMES.length]} ${FIRST_NAMES[(index * 3 + rank) % FIRST_NAMES.length]}`,
+      positionId: rank,
       title: HOLDER_TITLES[rank]!,
     },
     positionId: POSITIONS[rank]!.id,
@@ -220,7 +229,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Les postes profilés qui ont des candidatures en cours sont cités à part avec leur nombre : ils ne comptent pas dans celui du poste et chacun mène à son propre vivier d'un appel à l'autre.",
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. Un magistrat qui a quitté la Cour reste grisé avec la vacance déclarée avant son départ, ici ETCHEBARNE Laurent : réinitialiser son statut ferme le panneau, l'API retire ensuite sa ligne, que la story garde. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Les postes profilés qui ont des candidatures en cours sont cités à part avec leur nombre : ils ne comptent pas dans celui du poste et chacun mène à son propre vivier d'un appel à l'autre.",
       },
     },
     layout: 'fullscreen',

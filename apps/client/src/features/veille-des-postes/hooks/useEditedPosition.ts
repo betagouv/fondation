@@ -9,8 +9,8 @@ import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
 /**
  * the position whose status or comment the side panel edits among the rows loaded: read again from them
  * once a change refreshed them or kept as it was once a filter left it out. toEdited must keep its identity:
- * the columns are built with open. While the form tells what it lacks to be saved the panel stays on its
- * position
+ * the columns are built with open. The panel stays on its magistrat until it is left, even if a successor takes
+ * their row: what is shown and typed was meant for them
  */
 export function useEditedPosition<Row>(
   rows: readonly Row[],
@@ -39,24 +39,40 @@ export function useEditedPosition<Row>(
     onMove: leave,
     rows: editable,
   });
+  const row = editable[navigation.index];
+  // a vacant court has no magistrat to stay on
+  if (edited && !edited.magistrat && row?.magistrat) setEdited(row);
+
   const { canEdit } = useVeilleDesPostesSpace();
   usePrefetchedPositionPanels(
     // a member has no way to the neighbours from the panel
-    (canEdit ? navigation.neighbours : []).map((position) => ({
-      commented: position.commented,
-      magistratId: position.magistrat?.id ?? null,
+    (canEdit ? navigation.neighbours : []).map(({ commented, magistrat }) => ({
+      commented,
+      vacancy: magistrat && { magistratId: magistrat.id, positionId: magistrat.positionId },
     })),
   );
 
   return {
     close: useCallback(() => leave(null), [leave]),
-    edited: editable[navigation.index] ?? edited,
+    /** closes even on something being typed: the position it was meant for is gone */
+    discard: useCallback(() => {
+      setLeaveBlocked(false);
+      setEdited(null);
+    }, []),
+    edited: row && edited && isSameHolder(row, edited) ? row : edited,
     isLeaveBlocked,
     next: navigation.next,
-    open: useCallback((row: Row) => leave(toEdited(row)), [leave, toEdited]),
+    open: useCallback((opened: Row) => leave(toEdited(opened)), [leave, toEdited]),
     previous: navigation.previous,
     setLeaveBlocked,
   };
 }
 
 const idOf = (position: EditedPosition) => position.id;
+
+function isSameHolder(position: EditedPosition, other: EditedPosition): boolean {
+  return (
+    position.magistrat?.id === other.magistrat?.id &&
+    position.magistrat?.positionId === other.magistrat?.positionId
+  );
+}

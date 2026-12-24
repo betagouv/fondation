@@ -46,6 +46,21 @@ describe('positionStatusOf', () => {
     expect(positionStatusOf(position, today).id).toBe(status);
   });
 
+  it.each([
+    [new DateOnly(2026, 11, 16), 'Depuis le 16/11/2026'],
+    [new DateOnly(2027, 3, 1), 'À compter du 01/03/2027'],
+  ])('keeps vacant a position its holder left with a vacancy declared from %s', (startDate, detail) => {
+    const vacancy = { reason: 'RETIREMENT', reasonDetail: null, startDate } as const;
+
+    expect(positionStatusOf({ alertCount: 0, held: false, vacancy }, today)).toEqual({
+      detail,
+      hint: null,
+      id: 'VACANT',
+      label: 'Vacant',
+      reason: { id: 'RETIREMENT', label: 'Retraite' },
+    });
+  });
+
   it('keeps a declared vacancy over the alerts', () => {
     const vacancy = { reason: 'DEATH', reasonDetail: null, startDate: new DateOnly(2026, 1, 5) } as const;
 

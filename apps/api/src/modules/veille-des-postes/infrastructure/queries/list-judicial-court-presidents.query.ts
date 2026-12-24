@@ -19,9 +19,11 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { courtVacanciesOf } from '../../domain/position-vacancy';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListJudicialCourtPresidentsDto } from '../dtos/veille-des-postes.dto';
+import { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -38,6 +40,7 @@ export class ListJudicialCourtPresidentsQuery {
     private readonly callsForApplications: CallsForApplicationsService,
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
     private readonly proposals: HolderProposalsFinder,
   ) {}
 
@@ -54,10 +57,13 @@ export class ListJudicialCourtPresidentsQuery {
   }): Promise<ListedJudicialCourtPresidentsDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
+    const vacancies = courtVacanciesOf(await this.declaredVacancies.all());
     const courts = await this.db.tx.$queryRawTyped(
       listJudicialCourtPresidentsRawQuery(
         [...JUDICIAL_COURT_TYPE_IDS],
         PRESIDENT_FUNCTION_ID,
+        vacancies.map(({ magistratId }) => magistratId),
+        vacancies.map(({ positionId }) => positionId),
         search,
         query.sorting.sortBy ?? null,
         query.sorting.sortDesc,
@@ -65,7 +71,7 @@ export class ListJudicialCourtPresidentsQuery {
     );
     const searched = courts.filter(({ matchesSearch }) => matchesSearch);
     const proposals = await this.proposals.byHolders({
-      magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
+      magistratIds: searched.flatMap(({ id, isHeld }) => (id && isHeld ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
@@ -80,13 +86,14 @@ export class ListJudicialCourtPresidentsQuery {
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = court.id
+      const holderId = court.isHeld ? court.id : null;
+      const alerts = holderId
         ? alertsOf(
             {
               birthDate: DateOnly.fromOptionalUtcDate(court.birthDate),
               civility: civilityOf(court.civility),
               installationDate,
-              proposal: proposals.get(court.id) ?? null,
+              proposal: proposals.get(holderId) ?? null,
             },
             alertRulesOf('JUDICIAL_COURT_PRESIDENT'),
             today,
@@ -97,18 +104,20 @@ export class ListJudicialCourtPresidentsQuery {
         commentPreview: commentPreviewOf(court.comment),
         court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
         installationDate: installationDate?.toJson() ?? null,
-        magistrat: court.id
-          ? {
-              id: court.id,
-              name: magistratFullName(court),
-              title: judicialCourtPresidentTitle({
-                civility: civilityOf(court.civility),
-                courtLabel: court.courtLabel ?? court.courtId,
-              }),
-            }
-          : null,
+        magistrat:
+          court.id && court.positionId !== null
+            ? {
+                id: court.id,
+                name: magistratFullName(court),
+                positionId: court.positionId,
+                title: judicialCourtPresidentTitle({
+                  civility: civilityOf(court.civility),
+                  courtLabel: court.courtLabel ?? court.courtId,
+                }),
+              }
+            : null,
         ressort: { id: court.ressortId, label: court.ressortLabel ?? court.ressortId },
-        status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
+        status: positionStatusOf({ alertCount: alerts.length, held: !!holderId, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -177,6 +186,7 @@ export class ListedJudicialCourtPresidentsDto extends createPaginatedZodDto(
       .object({
         id: z.string(),
         name: z.string(),
+        positionId: z.number().int(),
         title: z.string(),
       })
       .nullable(),

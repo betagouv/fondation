@@ -30,9 +30,11 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { courtOfCassationVacanciesOf } from '../../domain/position-vacancy';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourtOfCassationHoldersDto } from '../dtos/veille-des-postes.dto';
+import { DeclaredVacancyFinder } from '../finders/declared-vacancy.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -49,6 +51,7 @@ export class ListCourtOfCassationHoldersQuery {
     private readonly callsForApplications: CallsForApplicationsService,
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacancies: DeclaredVacancyFinder,
     private readonly proposals: HolderProposalsFinder,
   ) {}
 
@@ -66,6 +69,7 @@ export class ListCourtOfCassationHoldersQuery {
     const withDetails = readsVacancyDetails(query.reader);
     const { functionIds, gradeIds, ranks } = rankedLolfiPositions();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
+    const vacancies = courtOfCassationVacanciesOf(await this.declaredVacancies.all());
     const holders = await this.db.tx.$queryRawTyped(
       listCourtOfCassationHoldersRawQuery(
         COURT_OF_CASSATION_ID,
@@ -73,16 +77,20 @@ export class ListCourtOfCassationHoldersQuery {
         // an empty grade stands for any grade: TypedSQL types the list without null
         gradeIds.map((gradeId) => gradeId ?? ''),
         ranks,
+        vacancies.map(({ magistratId }) => magistratId),
+        vacancies.map(({ positionId }) => positionId),
         search,
         query.sorting.sortBy ?? null,
         query.sorting.sortDesc,
       ),
     );
-    const proposals = await this.proposals.byHolders({ magistratIds: holders.map(({ id }) => id) });
+    const proposals = await this.proposals.byHolders({
+      magistratIds: holders.flatMap(({ id, isHeld }) => (isHeld ? [id] : [])),
+    });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
-      const positionId = courtOfCassationPositionOfRank(holder.rank!);
+      const position = courtOfCassationPositionOfRank(holder.rank!);
       const service = holderServiceOf(holder.functionId);
       const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
@@ -94,16 +102,19 @@ export class ListCourtOfCassationHoldersQuery {
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = alertsOf(
-        {
-          birthDate: DateOnly.fromOptionalUtcDate(holder.birthDate),
-          civility: civilityOf(holder.civility),
-          installationDate,
-          proposal: proposals.get(holder.id) ?? null,
-        },
-        alertRulesOf(positionId),
-        today,
-      );
+      const held = holder.isHeld ?? false;
+      const alerts = held
+        ? alertsOf(
+            {
+              birthDate: DateOnly.fromOptionalUtcDate(holder.birthDate),
+              civility: civilityOf(holder.civility),
+              installationDate,
+              proposal: proposals.get(holder.id) ?? null,
+            },
+            alertRulesOf(position),
+            today,
+          )
+        : [];
       return {
         alerts,
         installationDate: installationDate?.toJson() ?? null,
@@ -111,15 +122,16 @@ export class ListCourtOfCassationHoldersQuery {
           commentPreview: commentPreviewOf(holder.comment),
           id: holder.id,
           name: magistratFullName(holder),
+          positionId: holder.positionId,
           title: courtOfCassationHolderTitle({
             civility: civilityOf(holder.civility),
-            position: positionId,
+            position,
             service: service.id,
           }),
         },
-        positionId,
+        position,
         service,
-        status: positionStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
+        status: positionStatusOf({ alertCount: alerts.length, held, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -127,7 +139,7 @@ export class ListCourtOfCassationHoldersQuery {
     const { counts, matching } = facetedRows(
       rows,
       { alert: query.alerts, deadline: query.deadlines, position: query.positions, status: query.statuses },
-      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.positionId] }),
+      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.position] }),
     );
     const sorted =
       query.sorting.sortBy === 'status'
@@ -172,6 +184,7 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
       commentPreview: commentPreviewSchema.nullable(),
       id: z.string(),
       name: z.string(),
+      positionId: z.number().int(),
       title: z.string(),
     }),
     service: z.object({ id: z.enum(HOLDER_SERVICES), label: z.string() }),

@@ -1,6 +1,6 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
@@ -21,6 +21,7 @@ import {
   useDataTableSearch,
   useDataTableUrlState,
 } from '@/shared/ui/data-table';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
@@ -53,12 +54,17 @@ const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
 const h = createColumnHelper<CourtOfCassationHolder>();
 
+/** several magistrats share a position of the Cour de cassation */
+function rowIdOf({ magistrat }: CourtOfCassationHolder): string {
+  return `${magistrat.id} ${magistrat.positionId}`;
+}
+
 function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
   return {
     alerts: row.alerts,
-    commented: { magistratId: row.magistrat.id },
+    commented: { magistratId: row.magistrat.id, positionId: row.magistrat.positionId },
     courtLabel: null,
-    id: row.magistrat.id,
+    id: rowIdOf(row),
     installationDate: row.installationDate,
     magistrat: row.magistrat,
     status: row.status,
@@ -66,12 +72,13 @@ function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
 }
 
 function useCourtOfCassationHoldersColumns(props: {
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
   onPositionOpened: (row: CourtOfCassationHolder) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionOpened, statusAndAlertCounts } = props;
+  const { onPositionOpened, onRowLinkClick, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -80,10 +87,11 @@ function useCourtOfCassationHoldersColumns(props: {
           <div className="flex flex-col items-start gap-1 leading-6">
             <MagistratLink
               commentPreview={getValue().commentPreview}
-              isFormerHolder={row.original.status.id === 'VACANT'}
+              isVacant={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
-              onClick={onMagistratOpened}
+              onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
             {row.original.service.id === 'EXTRAORDINARY' && (
               <span className="text-xs leading-6">{row.original.service.label}</span>
@@ -121,7 +129,7 @@ function useCourtOfCassationHoldersColumns(props: {
         sortDescFirst: false,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPositionOpened, statusAndAlertCounts],
+    [formatMessage, onPositionOpened, onRowLinkClick, statusAndAlertCounts],
   );
 }
 
@@ -218,18 +226,27 @@ export function CourtOfCassationHoldersTable(props: {
     onEndReached: fetchMore,
     totalCount: holders?.totalCount ?? 0,
   });
+  const { discard } = editing;
+  const tableRef = useRef<HTMLDivElement>(null);
+  // their row and its button leave with them: the tab above the table takes the focus, without scrolling back to it
+  const closeOnHolderGone = useCallback(() => {
+    discard();
+    onceModalsClosed(() =>
+      tableRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true }),
+    );
+  }, [discard]);
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useCourtOfCassationHoldersColumns({
-      onMagistratOpened: remember,
       onPositionOpened: editing.open,
+      onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.magistrat.id,
+    getRowId: rowIdOf,
     manualFiltering: true,
     manualSorting: true,
     onColumnFiltersChange,
@@ -263,6 +280,7 @@ export function CourtOfCassationHoldersTable(props: {
         )}
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
+        ref={tableRef}
       >
         {props.positionHeader(
           // only the current tab beside the side panel, like the tabs of the page
@@ -295,6 +313,7 @@ export function CourtOfCassationHoldersTable(props: {
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}
+        onHolderGone={closeOnHolderGone}
         onLeaveBlockedChange={editing.setLeaveBlocked}
         onNext={editing.next}
         onPrevious={editing.previous}
