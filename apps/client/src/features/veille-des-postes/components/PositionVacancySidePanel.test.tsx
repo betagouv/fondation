@@ -53,6 +53,8 @@ const COMMENT_GOES = 'Le commentaire sur ce magistrat sera aussi supprimé.';
 const NAME_GOES =
   "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.";
 
+const LOLFI_STATUS = 'Le poste reprendra le statut déduit des données LOLFI.';
+
 function Panel({ edited }: { edited: EditedPosition }) {
   const [isLeaveBlocked, setLeaveBlocked] = useState(false);
 
@@ -72,15 +74,16 @@ function renderPanel(
   page: string,
   edited = EDITED,
   holderStatus: FoundPositionVacancyDto['holderStatus'] = edited === FORMER_HOLDER ? 'FORMER' : 'CURRENT',
+  comment: string | null = null,
 ) {
   // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
-  const comment = {
-    data: { comment: null, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
+  const commentAnswer = {
+    data: { comment, lastChange: null, maxLength: 50_000 } satisfies FoundPositionCommentDto,
   } as never;
-  vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockResolvedValue(comment);
-  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(comment);
+  vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockResolvedValue(commentAnswer);
+  vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(commentAnswer);
   vi.spyOn($api.veilleDesPostes, 'findPositionVacancy').mockResolvedValue({
     data: {
       alerts: [],
@@ -197,23 +200,45 @@ describe('PositionVacancySidePanel', () => {
     expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
   });
 
-  it.each<[string, EditedPosition, FoundPositionVacancyDto['holderStatus'], string[]]>([
-    ['nothing more for a magistrat still in post', EDITED, 'CURRENT', []],
-    ['that the name of the former head of a court goes', FORMER_HOLDER, 'FORMER', [NAME_GOES]],
+  it.each<[string, EditedPosition, FoundPositionVacancyDto['holderStatus'], string | null, string[]]>([
     [
-      'that the name and the comment of a former holder of the Cour de cassation go',
+      'the status from LOLFI for a magistrat still in post',
+      EDITED,
+      'CURRENT',
+      'Un commentaire',
+      [LOLFI_STATUS],
+    ],
+    [
+      'the status from LOLFI and that the name goes for the former head of a court',
+      FORMER_HOLDER,
+      'FORMER',
+      'Un commentaire',
+      [LOLFI_STATUS, NAME_GOES],
+    ],
+    [
+      'that the name and the comment go for a former holder of the Cour de cassation',
       EDITED,
       'FORMER',
+      'Un commentaire',
       [NAME_GOES, COMMENT_GOES],
     ],
-  ])('warns before a reset %s', async (_, edited, holderStatus, warnings) => {
-    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited, holderStatus);
+    [
+      'that the name goes for a former holder of the Cour de cassation without a comment',
+      EDITED,
+      'FORMER',
+      null,
+      [NAME_GOES],
+    ],
+  ])('announces before a reset %s', async (_, edited, holderStatus, comment, announced) => {
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited, holderStatus, comment);
 
     const confirmation = await askToWithdraw(userEvent.setup());
 
     expect(confirmation).toHaveTextContent('Le motif, la date et les justificatifs seront supprimés.');
-    expect([NAME_GOES, COMMENT_GOES].filter((warning) => within(confirmation).queryByText(warning))).toEqual(
-      warnings,
+    await waitFor(() =>
+      expect(
+        [LOLFI_STATUS, NAME_GOES, COMMENT_GOES].filter((text) => confirmation.textContent.includes(text)),
+      ).toEqual(announced),
     );
   });
 

@@ -8,6 +8,7 @@ import { useToasts } from '@/shared/ui/toast';
 import type { FoundPositionVacancyDto } from '@api/types';
 import {
   type CommentedPosition,
+  usePositionCommentQuery,
   useWithdrawPositionVacancyMutation,
   type VacancyPosition,
 } from '@queries/veille-des-postes.queries';
@@ -33,6 +34,18 @@ function useFocusPanelOnRemoval(button: RefObject<HTMLButtonElement | null>) {
   }, [button]);
 }
 
+/** also shown while the comment is not known: losing it cannot be undone */
+function LostCommentWarning(props: { commented: CommentedPosition }) {
+  const { data } = usePositionCommentQuery(props.commented);
+  if (data?.comment === null) return null;
+
+  return (
+    <p>
+      <FormattedMessage defaultMessage="Le commentaire sur ce magistrat sera aussi supprimé." />
+    </p>
+  );
+}
+
 export function WithdrawPositionVacancyButton(props: {
   commented: CommentedPosition;
   holderStatus: FoundPositionVacancyDto['holderStatus'];
@@ -55,24 +68,26 @@ export function WithdrawPositionVacancyButton(props: {
   const button = useRef<HTMLButtonElement>(null);
   useFocusPanelOnRemoval(button);
 
+  // a court stays listed with its comment. The Cour de cassation lists its magistrats: one who left goes with theirs
+  const isRowGoing = props.holderStatus === 'FORMER' && 'magistratId' in props.commented;
+
   const confirmAndWithdraw = async () => {
     const { isConfirmed } = await waitForConfirmation({
       content: (
         <>
           <p>
-            <FormattedMessage defaultMessage="Le poste reprendra le statut déduit des données LOLFI. Le motif, la date et les justificatifs seront supprimés." />
+            {isRowGoing ? (
+              <FormattedMessage defaultMessage="Le motif, la date et les justificatifs seront supprimés." />
+            ) : (
+              <FormattedMessage defaultMessage="Le poste reprendra le statut déduit des données LOLFI. Le motif, la date et les justificatifs seront supprimés." />
+            )}
           </p>
           {props.holderStatus === 'FORMER' && (
             <p>
               <FormattedMessage defaultMessage="Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée." />
             </p>
           )}
-          {/* the comment of a court stays with its court */}
-          {props.holderStatus === 'FORMER' && 'magistratId' in props.commented && (
-            <p>
-              <FormattedMessage defaultMessage="Le commentaire sur ce magistrat sera aussi supprimé." />
-            </p>
-          )}
+          {isRowGoing && <LostCommentWarning commented={props.commented} />}
         </>
       ),
       i18n: {
