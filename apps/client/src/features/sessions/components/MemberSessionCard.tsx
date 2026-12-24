@@ -22,7 +22,8 @@ const REPORT_STATUS_SEVERITIES = {
   SUPPORTED: 'success',
 } as const satisfies Record<ReportStatusEnum, BadgeProps['severity']>;
 
-export function MemberSessionCard(props: { session: ListedMemberSession }) {
+// PROTOTYPE FON-959: only the home page prototype gives `dueDate`
+export function MemberSessionCard(props: { dueDate?: string; session: ListedMemberSession }) {
   const { formatMessage } = useIntl();
   const { user } = useUser();
 
@@ -46,6 +47,12 @@ export function MemberSessionCard(props: { session: ListedMemberSession }) {
               {formatLongDateOnly(props.session.date)}
             </time>
           </h3>
+          {props.dueDate && (
+            <p className="fr-text--sm fr-mb-0 inline-flex items-center gap-2 font-medium">
+              <span aria-hidden className="fr-icon-calendar-line fr-icon--sm" />
+              {props.dueDate}
+            </p>
+          )}
           <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">
             <FormattedMessage
               defaultMessage="{fileCount, plural, one {# dossier} other {# dossiers}} sur {propositionCount, plural, one {# proposition} other {# propositions}}"

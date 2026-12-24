@@ -150,7 +150,7 @@ export const AppHeader = () => {
       text: formatMessage({ defaultMessage: 'Gérer les membres' }),
     },
     // PROTOTYPE FON-959
-    { isActive: true, linkProps: { to: ROUTE_PATHS.SG.DASHBOARD }, text: 'Agenda' },
+    { isActive: false, linkProps: { to: ROUTE_PATHS.SG.DASHBOARD }, text: 'Agenda' },
   ];
   if (isUserAdmin) {
     sgCommonNavigation.push({
