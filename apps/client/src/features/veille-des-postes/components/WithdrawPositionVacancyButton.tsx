@@ -48,7 +48,7 @@ function LostCommentWarning(props: { commented: CommentedPosition; isCommentDirt
 
 export function WithdrawPositionVacancyButton(props: {
   commented: CommentedPosition;
-  holderStatus: FoundPositionVacancyDto['holderStatus'];
+  effect: FoundPositionVacancyDto['withdrawalEffect'];
   isCommentDirty: boolean;
   /** before the vacancy is read again, even if the button is gone by then */
   onWithdrawn: () => void;
@@ -69,26 +69,23 @@ export function WithdrawPositionVacancyButton(props: {
   const button = useRef<HTMLButtonElement>(null);
   useFocusPanelOnRemoval(button);
 
-  // a court stays listed with its comment. The Cour de cassation lists its magistrats: one who left goes with theirs
-  const isRowGoing = props.holderStatus === 'FORMER' && 'magistratId' in props.commented;
-
   const confirmAndWithdraw = async () => {
     const { isConfirmed } = await waitForConfirmation({
       content: (
         <>
           <p>
-            {isRowGoing ? (
+            {props.effect === 'HOLDER_REMOVED' ? (
               <FormattedMessage defaultMessage="Le motif, la date et les justificatifs seront supprimés." />
             ) : (
               <FormattedMessage defaultMessage="Le poste reprendra le statut déduit des données LOLFI. Le motif, la date et les justificatifs seront supprimés." />
             )}
           </p>
-          {props.holderStatus === 'FORMER' && (
+          {props.effect !== 'STATUS_RECOMPUTED' && (
             <p>
               <FormattedMessage defaultMessage="Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée." />
             </p>
           )}
-          {isRowGoing && (
+          {props.effect === 'HOLDER_REMOVED' && (
             <LostCommentWarning commented={props.commented} isCommentDirty={props.isCommentDirty} />
           )}
         </>

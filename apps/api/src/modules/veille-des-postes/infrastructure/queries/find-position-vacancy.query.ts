@@ -11,10 +11,11 @@ import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
 import {
-  HOLDER_STATUSES,
   REASON_DETAIL_MAX_LENGTH,
   vacancyReasonOf,
   vacancyReasons,
+  WITHDRAWAL_EFFECTS,
+  withdrawalEffectOf,
 } from '../../domain/position-vacancy';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPositionFinder } from '../finders/held-position.finder';
@@ -86,7 +87,6 @@ export class FindPositionVacancyQuery {
       // as the tables give them: a filter may leave the row out once the status changed
       alerts: alerts.map(alertJson),
       detailMaxLength: REASON_DETAIL_MAX_LENGTH,
-      holderStatus: position.holderStatus,
       reasons: vacancyReasons(),
       startDateRange: TYPED_DATE_RANGE,
       status: positionStatusOf(
@@ -118,6 +118,7 @@ export class FindPositionVacancyQuery {
               updatedBy: writerOf(vacancy.author),
             }
           : null,
+      withdrawalEffect: withdrawalEffectOf(position),
     };
   }
 }
@@ -126,7 +127,6 @@ export class FoundPositionVacancyDto extends createZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
     detailMaxLength: z.number().int(),
-    holderStatus: z.enum(HOLDER_STATUSES),
     reasons: z.array(vacancyReasonSchema.extend({ detailRequired: z.boolean() })),
     startDateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     status: positionStatusSchema,
@@ -149,5 +149,6 @@ export class FoundPositionVacancyDto extends createZodDto(
         updatedBy: writerSchema,
       })
       .nullable(),
+    withdrawalEffect: z.enum(WITHDRAWAL_EFFECTS),
   }),
 ) {}

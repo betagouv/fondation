@@ -287,9 +287,9 @@ test.describe('Veille des postes E2E', () => {
     const { data: kept } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
     expect(kept).toMatchObject({
       alerts: [],
-      holderStatus: 'FORMER',
       status,
       vacancy: { attachments: [{ name: fileName }] },
+      withdrawalEffect: 'COURT_VACATED',
     });
 
     await lolfi.ingest([
@@ -423,7 +423,10 @@ test.describe('Veille des postes E2E', () => {
     });
     expect(await listed()).toEqual([kept]);
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
-    expect(found).toMatchObject({ holderStatus: 'FORMER', vacancy: { attachments: [{ name: fileName }] } });
+    expect(found).toMatchObject({
+      vacancy: { attachments: [{ name: fileName }] },
+      withdrawalEffect: 'HOLDER_REMOVED',
+    });
     expect(await commentOf(path)).toBe('Pot de départ à prévoir');
     await agent.veilleDesPostes.writePositionComment({
       body: { comment: 'Remplacement en mars' },
@@ -961,7 +964,11 @@ test.describe('Veille des postes E2E', () => {
     expect(rows).toEqual([expect.objectContaining({ installationDate: dateOnlyIn(TWO_YEARS_AGO), status })]);
     expect(vacancyPathOf(rows[0]!)).toEqual(path);
     const { data: found } = await agent.veilleDesPostes.findPositionVacancy({ path, throwOnError: true });
-    expect(found).toMatchObject({ holderStatus: 'CURRENT', status, vacancy: { reason: { id: 'TRANSFER' } } });
+    expect(found).toMatchObject({
+      status,
+      vacancy: { reason: { id: 'TRANSFER' } },
+      withdrawalEffect: 'STATUS_RECOMPUTED',
+    });
 
     await agent.veilleDesPostes.withdrawPositionVacancy({ path, throwOnError: true });
 

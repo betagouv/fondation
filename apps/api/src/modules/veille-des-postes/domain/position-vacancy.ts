@@ -43,8 +43,21 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
   return VACANCY_REASONS.map((id) => ({ ...vacancyReasonOf(id), detailRequired: isDetailRequired(id) }));
 }
 
-/** a former holder left the position and the vacancy declared on them is kept */
-export const HOLDER_STATUSES = ['CURRENT', 'FORMER'] as const;
+export const WITHDRAWAL_EFFECTS = ['STATUS_RECOMPUTED', 'COURT_VACATED', 'HOLDER_REMOVED'] as const;
+export type WithdrawalEffect = (typeof WITHDRAWAL_EFFECTS)[number];
+
+/**
+ * what the withdrawal of a vacancy does to its row. Without it a magistrat who left is no longer shown: their court
+ * stays with its comment, while a holder of the Cour de cassation goes with theirs, which hasCommentLapsed lets go
+ */
+export function withdrawalEffectOf(position: {
+  holderStatus: 'CURRENT' | 'FORMER';
+  watched: WatchedPosition;
+}): WithdrawalEffect {
+  if (position.holderStatus === 'CURRENT') return 'STATUS_RECOMPUTED';
+
+  return isHeadOfCourt(position.watched) ? 'COURT_VACATED' : 'HOLDER_REMOVED';
+}
 
 export type DeclaredVacancy = {
   /**

@@ -3185,7 +3185,6 @@ export type FoundPositionVacancyDto = {
         shortLabel: string;
     }>;
     detailMaxLength: number;
-    holderStatus: 'CURRENT' | 'FORMER';
     reasons: Array<{
         id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
         label: string;
@@ -3232,6 +3231,7 @@ export type FoundPositionVacancyDto = {
             name: string;
         } | null;
     } | null;
+    withdrawalEffect: 'STATUS_RECOMPUTED' | 'COURT_VACATED' | 'HOLDER_REMOVED';
 };
 
 export type OpenedPositionVacancyAttachmentDto = {

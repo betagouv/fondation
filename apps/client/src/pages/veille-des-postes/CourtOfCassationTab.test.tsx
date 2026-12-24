@@ -224,7 +224,6 @@ describe('CourtOfCassationTab', () => {
       data: {
         alerts: [],
         detailMaxLength: 300,
-        holderStatus: 'FORMER',
         reasons: [{ detailRequired: false, id: 'RETIREMENT', label: 'Retraite' }],
         startDateRange: { max: '2100-12-31', min: '2000-01-01' },
         status,
@@ -236,6 +235,7 @@ describe('CourtOfCassationTab', () => {
           updatedAt: '2026-01-05T09:00:00.000Z',
           updatedBy: null,
         },
+        withdrawalEffect: 'HOLDER_REMOVED',
       } satisfies FoundPositionVacancyDto,
     } as never);
     vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () =>

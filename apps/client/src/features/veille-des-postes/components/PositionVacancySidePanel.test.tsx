@@ -106,13 +106,13 @@ function renderPanel({
   comment = null,
   page = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
   rows = [EDITED],
-  holderStatus = rows[0] === FORMER_HOLDER ? 'FORMER' : 'CURRENT',
+  withdrawalEffect = rows[0] === FORMER_HOLDER ? 'COURT_VACATED' : 'STATUS_RECOMPUTED',
 }: {
   /** an error when it cannot be read */
   comment?: Error | string | null;
-  holderStatus?: FoundPositionVacancyDto['holderStatus'];
   page?: string;
   rows?: [EditedPosition, ...EditedPosition[]];
+  withdrawalEffect?: FoundPositionVacancyDto['withdrawalEffect'];
 } = {}) {
   // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
@@ -128,7 +128,6 @@ function renderPanel({
     data: {
       alerts: [],
       detailMaxLength: 200,
-      holderStatus,
       reasons: [{ detailRequired: true, id: 'OTHER', label: 'Autre' }],
       startDateRange: { max: '2100-01-01', min: '1900-01-01' },
       status,
@@ -150,6 +149,7 @@ function renderPanel({
             updatedBy: WRITER,
           }
         : null,
+      withdrawalEffect,
     } satisfies FoundPositionVacancyDto,
   })) as never);
 
@@ -240,37 +240,37 @@ describe('PositionVacancySidePanel', () => {
     expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
   });
 
-  it.each<[string, EditedPosition, FoundPositionVacancyDto['holderStatus'], string | null, string[]]>([
+  it.each<[string, EditedPosition, FoundPositionVacancyDto['withdrawalEffect'], string | null, string[]]>([
     [
       'the status from LOLFI for a magistrat still in post',
       EDITED,
-      'CURRENT',
+      'STATUS_RECOMPUTED',
       'Un commentaire',
       [LOLFI_STATUS],
     ],
     [
       'the status from LOLFI and that the name goes for the former head of a court',
       FORMER_HOLDER,
-      'FORMER',
+      'COURT_VACATED',
       'Un commentaire',
       [LOLFI_STATUS, NAME_GOES],
     ],
     [
       'that the name and the comment go for a former holder of the Cour de cassation',
       EDITED,
-      'FORMER',
+      'HOLDER_REMOVED',
       'Un commentaire',
       [NAME_GOES, COMMENT_GOES],
     ],
     [
       'that the name goes for a former holder of the Cour de cassation without a comment',
       EDITED,
-      'FORMER',
+      'HOLDER_REMOVED',
       null,
       [NAME_GOES],
     ],
-  ])('announces before a reset %s', async (_, edited, holderStatus, comment, announced) => {
-    renderPanel({ comment, holderStatus, rows: [edited] });
+  ])('announces before a reset %s', async (_, edited, withdrawalEffect, comment, announced) => {
+    renderPanel({ comment, rows: [edited], withdrawalEffect });
 
     const confirmation = await askToWithdraw(userEvent.setup());
 
@@ -283,7 +283,7 @@ describe('PositionVacancySidePanel', () => {
   });
 
   it('announces that the comment goes for a former holder of the Cour de cassation when it could not be read', async () => {
-    renderPanel({ comment: new Error('500'), holderStatus: 'FORMER' });
+    renderPanel({ comment: new Error('500'), withdrawalEffect: 'HOLDER_REMOVED' });
     await screen.findByText("Le commentaire n'a pas pu être chargé");
 
     expect(await askToWithdraw(userEvent.setup())).toHaveTextContent(COMMENT_GOES);
@@ -291,7 +291,7 @@ describe('PositionVacancySidePanel', () => {
 
   it('announces that a comment typed but not validated goes for a former holder of the Cour de cassation', async () => {
     const user = userEvent.setup();
-    renderPanel({ holderStatus: 'FORMER' });
+    renderPanel({ withdrawalEffect: 'HOLDER_REMOVED' });
     await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Pot de départ');
 
     expect(await askToWithdraw(user)).toHaveTextContent(COMMENT_GOES);

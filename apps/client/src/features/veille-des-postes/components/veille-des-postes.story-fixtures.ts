@@ -321,7 +321,6 @@ export function positionVacancyHandlers(
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
-      holderStatus: row?.status === DECLARED_BEFORE_DEPARTURE.status ? 'FORMER' : 'CURRENT',
       reasons: REASONS,
       startDateRange: { max: '2100-12-31', min: '2000-01-01' },
       // the status of the row as it was: the API computes it, the stories do not copy its rule
@@ -329,6 +328,12 @@ export function positionVacancyHandlers(
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
       vacancy: options.asSecretariat ? (vacancies.get(key) ?? null) : null,
+      withdrawalEffect:
+        row?.status === DECLARED_BEFORE_DEPARTURE.status
+          ? row.court
+            ? 'COURT_VACATED'
+            : 'HOLDER_REMOVED'
+          : 'STATUS_RECOMPUTED',
     };
   };
 

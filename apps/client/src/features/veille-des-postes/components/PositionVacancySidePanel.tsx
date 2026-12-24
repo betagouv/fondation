@@ -251,7 +251,7 @@ function PositionVacancyContent({
   const isGone = isNotFound(error);
   const isWithdrawn = !!withdrawn && data?.vacancy === withdrawn;
 
-  const isHolderGone = isWithdrawn && data.holderStatus === 'FORMER';
+  const isHolderGone = isWithdrawn && data.withdrawalEffect === 'HOLDER_REMOVED';
   useEffect(() => {
     if (isHolderGone) onHolderGone?.();
   }, [isHolderGone, onHolderGone]);
@@ -300,7 +300,7 @@ function PositionVacancyContent({
           {canEdit && data?.vacancy && !isGone && (
             <WithdrawPositionVacancyButton
               commented={edited.commented}
-              holderStatus={data.holderStatus}
+              effect={data.withdrawalEffect}
               isCommentDirty={isCommentDirty}
               // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
               key={`${position.magistratId} ${position.positionId}`}

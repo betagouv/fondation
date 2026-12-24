@@ -1,5 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
+import type { WatchedPosition } from './position-alert';
 import {
   courtOfCassationVacanciesOf,
   courtVacanciesOf,
@@ -11,6 +12,8 @@ import {
   PositionVacancyDeclared,
   PositionVacancyWithdrawn,
   UnknownVacancyAttachment,
+  type WithdrawalEffect,
+  withdrawalEffectOf,
 } from './position-vacancy';
 
 const declaration = {
@@ -69,6 +72,18 @@ describe('hasLapsed', () => {
     ['a position of the Cour de cassation no table lists any more', { ...ofCounsellor, watched: null }],
   ])('lets go the vacancy of %s', (_, vacancy) => {
     expect(hasLapsed(vacancy)).toBe(true);
+  });
+});
+
+describe('withdrawalEffectOf', () => {
+  it.each<['CURRENT' | 'FORMER', WatchedPosition, WithdrawalEffect]>([
+    ['CURRENT', 'JUDICIAL_COURT_PRESIDENT', 'STATUS_RECOMPUTED'],
+    ['CURRENT', 'COUNSELLOR', 'STATUS_RECOMPUTED'],
+    ['FORMER', 'JUDICIAL_COURT_PRESIDENT', 'COURT_VACATED'],
+    ['FORMER', 'COUNSELLOR', 'HOLDER_REMOVED'],
+    ['FORMER', 'FIRST_PRESIDENT', 'HOLDER_REMOVED'],
+  ])('tells for the %s holder of the position %s: %s', (holderStatus, watched, effect) => {
+    expect(withdrawalEffectOf({ holderStatus, watched })).toBe(effect);
   });
 });
 
