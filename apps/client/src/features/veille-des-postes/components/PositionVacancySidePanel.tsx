@@ -1,6 +1,6 @@
 import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
@@ -15,14 +15,12 @@ import {
   type CommentedPosition,
   type HolderAlert,
   type HolderStatus,
-  type PositionVacancy,
   usePositionCommentQuery,
   usePositionVacancyQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { PositionCommentSection } from './PositionCommentSection';
 import { PositionStatusBadge, VacancyReasonBadge } from './PositionStatusCell';
-import { PositionVacancyAttachments } from './PositionVacancyAttachments';
 import { PositionVacancyForm } from './PositionVacancyForm';
 import { RetryableLoadFailure } from './RetryableLoadFailure';
 import { WithdrawPositionVacancyButton } from './WithdrawPositionVacancyButton';
@@ -277,33 +275,8 @@ function PositionVacancyContent({
           vacancy={data.vacancy}
         />
       )}
-      {!canEdit && !!data?.vacancy?.attachments.length && (
-        <ReadOnlyPositionVacancyAttachments
-          attachments={data.vacancy.attachments}
-          magistratId={magistrat.id}
-        />
-      )}
       <PositionCommentSection key={edited.id} onDirtyChange={setCommentDirty} position={edited.commented} />
     </div>
-  );
-}
-
-function ReadOnlyPositionVacancyAttachments(props: {
-  attachments: PositionVacancy['attachments'];
-  magistratId: string;
-}) {
-  const titleId = useId();
-
-  return (
-    <section className="flex flex-col gap-4 border-t border-(--border-default-grey) pt-8">
-      <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)" id={titleId}>
-        <FormattedMessage
-          defaultMessage="{count, plural, one {Justificatif} other {Justificatifs ({count})}}"
-          values={{ count: props.attachments.length }}
-        />
-      </h3>
-      <PositionVacancyAttachments {...props} labelledBy={titleId} />
-    </section>
   );
 }
 

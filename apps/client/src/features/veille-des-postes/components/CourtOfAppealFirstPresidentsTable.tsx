@@ -135,13 +135,11 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            attachmentCount={row.original.attachmentCount}
             editLabel={
               row.original.magistrat
                 ? formatMessage({ defaultMessage: 'Modifier le statut' })
                 : formatMessage({ defaultMessage: 'Commenter le poste' })
             }
-            holderName={row.original.magistrat?.name}
             onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />

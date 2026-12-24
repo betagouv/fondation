@@ -124,7 +124,10 @@ export class VeilleDesPostesService {
   }
 
   listCourtOfAppealFirstPresidents(
-    query: StatusAndAlertFilters & { sorting: Sortable<ListCourtOfAppealFirstPresidentsDto> },
+    query: StatusAndAlertFilters & {
+      reader: VeilleReader;
+      sorting: Sortable<ListCourtOfAppealFirstPresidentsDto>;
+    },
   ): Promise<ListedCourtOfAppealFirstPresidentsDto> {
     return this.listCourtOfAppealFirstPresidentsQuery.handle(query);
   }
@@ -132,6 +135,7 @@ export class VeilleDesPostesService {
   listCourtOfCassationHolders(
     query: StatusAndAlertFilters & {
       positions: readonly CourtOfCassationPosition[];
+      reader: VeilleReader;
       sorting: Sortable<ListCourtOfCassationHoldersDto>;
     },
   ): Promise<ListedCourtOfCassationHoldersDto> {
@@ -140,6 +144,7 @@ export class VeilleDesPostesService {
 
   listJudicialCourtPresidents(
     query: StatusAndAlertFilters & {
+      reader: VeilleReader;
       ressorts: readonly string[];
       sorting: Sortable<ListJudicialCourtPresidentsDto>;
     },

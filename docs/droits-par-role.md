@@ -372,11 +372,11 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Voir la vacance déclarée d'un poste                      | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | ✓ si siège ou commun | ✓                   | ✓              | —       |
 | Déclarer la vacance d'un poste                           | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —                    | ✓                   | ✓              | —       |
 | Revenir au statut calculé d'un poste                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —                    | ✓                   | ✓              | —       |
-| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Ouvrir une pièce jointe de la vacance                    | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —                    | ✓                   | ✓              | —       |
 | Renommer une pièce jointe de la vacance                  | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —                    | ✓                   | ✓              | —       |
 | Supprimer une pièce jointe de la vacance                 | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —                    | ✓                   | ✓              | —       |
 
-Un Membre lit la veille des postes sans la modifier : commentaires, motif et justificatifs d'une vacance, liste des candidatures en cours. L'API ne lui donne ni l'auteur ni la date de ces ajouts et modifications. Elle lui refuse le détail d'une candidature, qui contient des données personnelles.
+Un Membre lit la veille des postes sans la modifier : commentaires, motif et date d'une vacance, liste des candidatures en cours. L'API ne lui donne ni la précision du motif ni les justificatifs d'une vacance, ni l'auteur ni la date des ajouts et modifications. Elle lui refuse le détail d'une candidature, qui contient des données personnelles.
 
 ### Appels à candidatures
 

@@ -22,6 +22,20 @@ const EDITED: EditedPosition = {
   },
 };
 
+/** "Autre motif" with its detail and an attachment that a member does not read */
+const DECLARED: EditedPosition = {
+  ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
+  commented: { courtId: 'CA  DOUAI' },
+  courtLabel: "Cour d'appel de Douai",
+  id: 'magistrat-7',
+  installationDate: { day: 4, month: 1, year: 2022 },
+  magistrat: {
+    id: 'magistrat-7',
+    name: 'MARTIN Paul',
+    title: "Premier président de la cour d'appel de Douai",
+  },
+};
+
 const VACANT: EditedPosition = {
   ...storyHolderOf(9, { held: false, movesAfterSevenYears: true }),
   commented: { courtId: 'CA  REIMS' },
@@ -31,7 +45,7 @@ const VACANT: EditedPosition = {
   magistrat: null,
 };
 
-const POSITIONS = { HELD: EDITED, VACANT };
+const POSITIONS = { DECLARED, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
 const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
@@ -69,10 +83,10 @@ function PositionVacancySidePanelStory(props: {
 }
 
 const ROWS = [
-  { ...EDITED, attachmentCount: 1 },
+  DECLARED,
+  EDITED,
   {
     ...VACANT,
-    attachmentCount: 0,
     commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
     court: { id: 'CA  REIMS' },
   },
@@ -96,7 +110,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Voir le justificatif" ou "Lire le commentaire" et ne peut rien y modifier.',
+          "Le panneau ouvert par le stylo de la colonne \"Alerte / statut\". Le motif, la date et les justificatifs s'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu'elle tourne. Le statut affiché reste celui de la ligne puisque c'est l'API qui le calcule. Une juridiction vacante s'ouvre par \"Commenter le poste\" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par \"Lire le commentaire\". Il y lit le motif et la date d'une vacance sans sa précision ni ses justificatifs et ne peut rien modifier.",
       },
     },
     layout: 'fullscreen',
@@ -110,8 +124,9 @@ export default meta;
 export const Playground: StoryObj<typeof meta> = {};
 
 export const Member: StoryObj<typeof meta> = {
+  args: { position: 'DECLARED' },
   beforeEach: ({ args, msw }) => {
-    if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { withAuthorship: false }));
+    if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { asSecretariat: false }));
   },
   parameters: {
     router: { initialEntries: ['/transparences/pouvoir-de-proposition-du-csm/veille-des-postes'] },

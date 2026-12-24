@@ -14,7 +14,6 @@ import type {
 
 type StoryRow = {
   alerts: HolderAlert[];
-  attachmentCount: number;
   status: HolderStatus;
 };
 
@@ -99,6 +98,7 @@ const REASONS: FoundPositionVacancyDto['reasons'] = [
 
 /** the vacancies the stories start with: the side panel finds them by the status of their row */
 const DECLARED_RETIREMENT = {
+  attachmentCount: 2,
   status: {
     ...STATUSES[2],
     detail: 'Depuis le 05/01/2026',
@@ -106,8 +106,9 @@ const DECLARED_RETIREMENT = {
     reason: reasonOf('RETIREMENT'),
   },
   vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate: { day: 5, month: 1, year: 2026 } },
-} satisfies { status: HolderStatus; vacancy: StoryVacancy };
+} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
 const DECLARED_NOMINATION = {
+  attachmentCount: 0,
   status: {
     ...STATUSES[1],
     detail: 'À compter du 01/03/2027',
@@ -119,8 +120,9 @@ const DECLARED_NOMINATION = {
     reasonDetail: null,
     startDate: { day: 1, month: 3, year: 2027 },
   },
-} satisfies { status: HolderStatus; vacancy: StoryVacancy };
+} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
 const DECLARED_DETACHMENT = {
+  attachmentCount: 1,
   status: {
     ...STATUSES[1],
     detail: 'À compter du 01/03/2027',
@@ -132,7 +134,7 @@ const DECLARED_DETACHMENT = {
     reasonDetail: 'Détachement au ministère de la Justice',
     startDate: { day: 1, month: 3, year: 2027 },
   },
-} satisfies { status: HolderStatus; vacancy: StoryVacancy };
+} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
 
 const LONG_COMMENT = Array.from(
   { length: 6 },
@@ -153,7 +155,6 @@ export function storyHolderOf(
   if (!options.held)
     return {
       alerts: [],
-      attachmentCount: 0,
       status: { ...STATUSES[2], detail: null, hint: null, reason: null },
     };
 
@@ -161,13 +162,11 @@ export function storyHolderOf(
     ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSITION',
   );
   // now and then a vacancy declared by an agent with the alerts that go with it
-  if (index % 9 === 1) return { alerts: [PROPOSAL], attachmentCount: 0, status: DECLARED_NOMINATION.status };
-  if (index % 9 === 4)
-    return { alerts: [REACHED_RETIREMENT], attachmentCount: 2, status: DECLARED_RETIREMENT.status };
-  if (index % 9 === 7) return { alerts: [], attachmentCount: 1, status: DECLARED_DETACHMENT.status };
+  if (index % 9 === 1) return { alerts: [PROPOSAL], status: DECLARED_NOMINATION.status };
+  if (index % 9 === 4) return { alerts: [REACHED_RETIREMENT], status: DECLARED_RETIREMENT.status };
+  if (index % 9 === 7) return { alerts: [], status: DECLARED_DETACHMENT.status };
   return {
     alerts,
-    attachmentCount: 0,
     status: { ...(alerts.length > 0 ? STATUSES[1] : STATUSES[0]), detail: null, hint: null, reason: null },
   };
 }
@@ -231,6 +230,11 @@ function reasonOf(id: VacancyReason): PositionVacancy['reason'] {
   return { id, label };
 }
 
+/** a member gets the reason of a vacancy without its detail */
+export function storyStatusFor(status: HolderStatus, reader: { asSecretariat: boolean }): HolderStatus {
+  return reader.asSecretariat ? status : { ...status, hint: null };
+}
+
 /**
  * the side panel of the positions of a story as the API would answer it: the declared vacancies are kept
  * while the story runs and the tables keep their rows as they were
@@ -241,13 +245,13 @@ export function positionVacancyHandlers(
     court?: { id: string };
     magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
-  /** the API gives a member neither the authors nor the dates of the changes */
-  options = { withAuthorship: true },
+  /** the API gives a member neither the authors nor the dates of the changes nor the vacancy beyond its status */
+  options = { asSecretariat: true },
 ): ReturnType<typeof http.get>[] {
   const writer = { id: 'story-user', name: 'Jess TEST' };
   const written = (comment: string, at = '2026-11-10T09:30:00.000Z') => ({
     comment,
-    lastChange: options.withAuthorship ? { at, by: writer } : null,
+    lastChange: options.asSecretariat ? { at, by: writer } : null,
   });
   const fullTextOf = (preview: CommentPreview) => (preview.isCut ? LONG_COMMENT : preview.text);
   const comments = new Map<string, Pick<FoundPositionCommentDto, 'comment' | 'lastChange'>>(
@@ -268,31 +272,32 @@ export function positionVacancyHandlers(
       if (!row.magistrat || !declared) return [];
       const vacancy: PositionVacancy = {
         ...declared.vacancy,
-        attachments: Array.from({ length: row.attachmentCount }, (_, index) => ({
-          addedAt: options.withAuthorship ? '2026-11-10T09:30:00.000Z' : null,
-          addedBy: options.withAuthorship ? writer : null,
+        attachments: Array.from({ length: declared.attachmentCount }, (_, index) => ({
+          addedAt: '2026-11-10T09:30:00.000Z',
+          addedBy: writer,
           id: `${row.magistrat!.id}-${index}`,
           name: index === 0 ? 'arrete.pdf' : 'courrier.pdf',
           size: 248_900,
         })),
         reason: reasonOf(declared.vacancy.reason),
-        updatedAt: options.withAuthorship ? '2026-11-10T09:30:00.000Z' : null,
-        updatedBy: options.withAuthorship ? writer : null,
+        updatedAt: '2026-11-10T09:30:00.000Z',
+        updatedBy: writer,
       };
       return [[row.magistrat.id, vacancy] as const];
     }),
   );
   const found = (magistratId: string): FoundPositionVacancyDto => {
     const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
-    const vacancy = vacancies.get(magistratId) ?? null;
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
       reasons: REASONS,
       startDateRange: { max: '2100-12-31', min: '2000-01-01' },
       // the status of the row as it was: the API computes it, the stories do not copy its rule
-      status: row?.status ?? { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy,
+      status: row
+        ? storyStatusFor(row.status, options)
+        : { ...STATUSES[0], detail: null, hint: null, reason: null },
+      vacancy: options.asSecretariat ? (vacancies.get(magistratId) ?? null) : null,
     };
   };
 

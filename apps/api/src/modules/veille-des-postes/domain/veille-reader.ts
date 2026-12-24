@@ -6,3 +6,8 @@ export type VeilleReader = { role: RoleEnum };
 export function readsAuthorship(reader: VeilleReader): boolean {
   return isSecretariat(reader.role);
 }
+
+/** a member reads only the reason and the date of a vacancy */
+export function readsVacancyDetails(reader: VeilleReader): boolean {
+  return isSecretariat(reader.role);
+}
