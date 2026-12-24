@@ -10,7 +10,7 @@ import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
  * the position whose status or comment the side panel edits among the rows loaded: read again from them
  * once a change refreshed them or kept as it was once a filter left it out. toEdited must keep its identity:
  * the columns are built with open. While the form tells what it lacks to be saved the panel stays on its
- * position
+ * position, and on its magistrat even if a successor takes their row
  */
 export function useEditedPosition<Row>(
   rows: readonly Row[],
@@ -39,6 +39,12 @@ export function useEditedPosition<Row>(
     onMove: leave,
     rows: editable,
   });
+  // the row of a court goes to the successor of its magistrat: what is being typed was meant for the latter
+  const row = editable[navigation.index];
+  const shown = row && !(isLeaveBlocked && edited && !isSameHolder(row, edited)) ? row : edited;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+
   const { canEdit } = useVeilleDesPostesSpace();
   usePrefetchedPositionPanels(
     // a member has no way to the neighbours from the panel
@@ -50,13 +56,24 @@ export function useEditedPosition<Row>(
 
   return {
     close: useCallback(() => leave(null), [leave]),
-    edited: editable[navigation.index] ?? edited,
+    edited: shown,
     isLeaveBlocked,
     next: navigation.next,
     open: useCallback((row: Row) => leave(toEdited(row)), [leave, toEdited]),
     previous: navigation.previous,
-    setLeaveBlocked,
+    setLeaveBlocked: useCallback((isBlocked: boolean) => {
+      // the one opened may have changed magistrat or position since
+      if (isBlocked) setEdited(shownRef.current);
+      setLeaveBlocked(isBlocked);
+    }, []),
   };
 }
 
 const idOf = (position: EditedPosition) => position.id;
+
+function isSameHolder(position: EditedPosition, other: EditedPosition): boolean {
+  return (
+    position.magistrat?.id === other.magistrat?.id &&
+    position.magistrat?.positionId === other.magistrat?.positionId
+  );
+}

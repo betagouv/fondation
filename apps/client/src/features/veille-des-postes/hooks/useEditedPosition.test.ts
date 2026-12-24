@@ -9,7 +9,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { useEditedPosition } from './useEditedPosition';
 
-type Row = { court: string; magistrat: { id: string; name: string } | null };
+type Row = { court: string; magistrat: { id: string; name: string; positionId?: number } | null };
 
 const ROWS: Row[] = [
   { court: 'Agen', magistrat: { id: 'a', name: 'Alice' } },
@@ -25,8 +25,8 @@ function editedPositionOf(row: Row): EditedPosition {
     id: row.court,
     installationDate: null,
     magistrat: row.magistrat && {
-      ...row.magistrat,
       positionId: 1,
+      ...row.magistrat,
       title: `Premier président de la cour d'appel ${row.court}`,
     },
     status: row.magistrat
@@ -101,5 +101,29 @@ describe('useEditedPosition', () => {
     act(() => result.current.close());
 
     expect(result.current.edited?.magistrat?.name).toBe('Alice');
+  });
+
+  it('stays on the magistrat being edited when LOLFI puts a successor on their row', () => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    act(() => result.current.open(ROWS[0]!));
+    // the position changed before anything was typed: it is the one to stay on
+    rerender({ shown: [{ court: 'Agen', magistrat: { id: 'a', name: 'Alice', positionId: 8 } }] });
+    act(() => result.current.setLeaveBlocked(true));
+
+    rerender({ shown: [{ court: 'Agen', magistrat: { id: 'z', name: 'Zoé' } }] });
+    expect(result.current.edited?.magistrat).toMatchObject({ name: 'Alice', positionId: 8 });
+
+    act(() => result.current.setLeaveBlocked(false));
+    expect(result.current.edited?.magistrat?.name).toBe('Zoé');
+  });
+
+  it('reads the row of the magistrat being edited again while the form tells what it lacks', () => {
+    const { rerender, result } = renderEditedPosition(ROWS);
+    act(() => result.current.open(ROWS[0]!));
+    act(() => result.current.setLeaveBlocked(true));
+
+    rerender({ shown: [{ court: 'Agen', magistrat: { id: 'a', name: 'Alice Martin' } }] });
+
+    expect(result.current.edited?.magistrat?.name).toBe('Alice Martin');
   });
 });
