@@ -3,7 +3,7 @@ Chaque proposition doit :
 - Être succincte : moins de code = moins de bugs
 - Prendre en compte la performance : il faut un temps de réponse raisonnable (autour de 1 s) pour servir une vingtaine d'utilisateurs simultanément
 - Séparer les problématiques plutôt que tout réunir dans une seule et même fonction, classe ou fichier
-- Privilégier l'anglais, sauf quand il n'existe pas d'équivalent métier
+- Écrire en anglais sauf les termes métier qui gardent leur nom français (voir [l'ADR](docs/adr/2026-12-24-les-termes-metier-restent-en-francais.md))
 - Limiter l'ajout de dépendances, en préférant la bibliothèque standard de Node.js 24 LTS
 - Ne pas avoir peur de répéter une requête plutôt que de créer une abstraction trop tôt. Un DTO ou une règle de gestion n'existe en revanche qu'à un seul endroit
 
@@ -45,13 +45,14 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 
 ## Vocabulaire métier
 
-- Magistrat
-- Garde des Sceaux
-- Session
-- Dossier
-- Transparence
-- Proposition
 - Candidat
+- Dossier
+- Garde des Sceaux
+- Magistrat
+- Ordre du jour
+- Proposition
+- Session
+- Transparence
 
 ## Décisions
 

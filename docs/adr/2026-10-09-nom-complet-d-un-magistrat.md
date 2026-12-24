@@ -7,7 +7,7 @@ date: 2026-10-09
 
 ## Contexte
 
-Deux règles d'affichage du nom d'un magistrat cohabitaient. Les tableaux, l'agenda et le procès-verbal
+Deux règles d'affichage du nom d'un magistrat cohabitaient. Les tableaux, l'ordre du jour et le procès-verbal
 écrivaient `GAUTHIER Isabelle (ép. ROBERT)`, à partir du nom de naissance et du nom marital. La fiche
 magistrat et les observations écrivaient `ROBERT Isabelle`, à partir du nom d'usage, et la règle était
 recopiée côté client. Une même magistrate n'avait donc pas le même nom d'un écran à l'autre, ni entre

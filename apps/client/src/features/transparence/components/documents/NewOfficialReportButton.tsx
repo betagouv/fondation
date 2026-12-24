@@ -5,9 +5,9 @@ import { generatePath } from 'react-router';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
-import type { AgendaDocument } from './session-document-groups';
+import type { OrdreDuJourDocument } from './session-document-groups';
 
-type Readiness = NonNullable<AgendaDocument['officialReportReadiness']>;
+type Readiness = NonNullable<OrdreDuJourDocument['officialReportReadiness']>;
 
 function MissingForOfficialReport(props: { readiness: Exclude<Readiness, { status: 'READY' }> }) {
   const { formatList, formatMessage } = useIntl();
@@ -56,8 +56,8 @@ function MissingForOfficialReport(props: { readiness: Exclude<Readiness, { statu
   );
 }
 
-export function NewOfficialReportButton(props: { agenda: AgendaDocument; sessionId: string }) {
-  const readiness = props.agenda.officialReportReadiness;
+export function NewOfficialReportButton(props: { ordreDuJour: OrdreDuJourDocument; sessionId: string }) {
+  const readiness = props.ordreDuJour.officialReportReadiness;
   if (!readiness) return null;
 
   if (readiness.status === 'READY') {
@@ -66,7 +66,7 @@ export function NewOfficialReportButton(props: { agenda: AgendaDocument; session
         iconId="fr-icon-add-line"
         iconPosition="right"
         linkProps={{
-          state: { agendaId: props.agenda.id },
+          state: { ordreDuJourId: props.ordreDuJour.id },
           to: generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_NEW, { sessionId: props.sessionId }),
         }}
         priority="secondary"

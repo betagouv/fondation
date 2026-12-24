@@ -4,14 +4,14 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { NewOfficialReportButton } from './NewOfficialReportButton';
-import type { AgendaDocument } from './session-document-groups';
+import type { OrdreDuJourDocument } from './session-document-groups';
 
-const AGENDA: AgendaDocument = {
+const ORDRE_DU_JOUR: OrdreDuJourDocument = {
   createdAt: '2028-03-10T09:00:00.000Z',
   createdBy: null,
   draftChangesBy: null,
   draftUpdate: null,
-  id: 'agenda-1',
+  id: 'ordreDuJour-1',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'Ordre du jour du 12 mars 2028',
   officialReportId: null,
@@ -20,17 +20,17 @@ const AGENDA: AgendaDocument = {
   presentation: { status: 'TO_PRESENT' },
   presentationPlans: [],
   status: 'VALIDATED',
-  type: 'agenda',
+  type: 'ordreDuJour',
   validatedAt: '2028-03-10T11:00:00.000Z',
   validatedBy: null,
 };
 
-function renderButton(readiness: AgendaDocument['officialReportReadiness']) {
+function renderButton(readiness: OrdreDuJourDocument['officialReportReadiness']) {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter>
         <NewOfficialReportButton
-          agenda={{ ...AGENDA, officialReportReadiness: readiness }}
+          ordreDuJour={{ ...ORDRE_DU_JOUR, officialReportReadiness: readiness }}
           sessionId="session-1"
         />
       </MemoryRouter>
@@ -39,7 +39,7 @@ function renderButton(readiness: AgendaDocument['officialReportReadiness']) {
 }
 
 describe('NewOfficialReportButton', () => {
-  it('should lead to the official report form when the agenda is ready', () => {
+  it('should lead to the official report form when the ordre du jour is ready', () => {
     renderButton({ status: 'READY' });
 
     expect(screen.getByRole('link', { name: 'Générer un procès-verbal' })).toHaveAttribute(
@@ -48,7 +48,7 @@ describe('NewOfficialReportButton', () => {
     );
   });
 
-  it('should tell what the agenda lacks', () => {
+  it('should tell what the ordre du jour lacks', () => {
     renderButton({
       filesWithoutOutcome: 2,
       filesWithoutReporter: 1,

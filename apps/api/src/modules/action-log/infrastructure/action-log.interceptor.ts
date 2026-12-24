@@ -111,23 +111,23 @@ export class ActionLogInterceptor implements NestInterceptor {
   }
 
   /**
-   * The routes of an agenda, an official report or a report name it only: its line keeps its session, and the
+   * The routes of an ordre du jour, an official report or a report name it only: its line keeps its session, and the
    * nomination file of a report
    */
   private async withSessions(targets: readonly RoutedTarget[]): Promise<ActionTarget[]> {
     const withoutSession = targets.filter(isWithoutSession);
     if (withoutSession.length === 0) return targets as ActionTarget[];
 
-    const idsOf = (type: 'AGENDA' | 'OFFICIAL_REPORT' | 'REPORT') =>
+    const idsOf = (type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'REPORT') =>
       withoutSession.flatMap((target) =>
         target.type !== type ? [] : target.type === 'REPORT' ? [target.reportId] : [target.documentId],
       );
-    const agendaIds = idsOf('AGENDA');
+    const ordreDuJourIds = idsOf('ORDRE_DU_JOUR');
     const officialReportIds = idsOf('OFFICIAL_REPORT');
     const reportIds = idsOf('REPORT');
     const sessions =
-      agendaIds.length + officialReportIds.length > 0
-        ? await this.docs.internalFindDocumentSessions({ agendaIds, officialReportIds })
+      ordreDuJourIds.length + officialReportIds.length > 0
+        ? await this.docs.internalFindDocumentSessions({ officialReportIds, ordreDuJourIds })
         : new Map<string, string>();
     const reports =
       reportIds.length > 0 ? await this.reports.internalFindReportOwners({ reportIds }) : new Map();

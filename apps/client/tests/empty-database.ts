@@ -21,7 +21,7 @@ export async function emptyDatabase(): Promise<void> {
         "files_context"."files",
         "jobs"."ingestion_job",
         "jobs"."lolfi_transparence_anomaly",
-        "docs"."agenda"
+        "docs"."ordre_du_jour"
       cascade
     `;
   } finally {

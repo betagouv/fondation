@@ -26,13 +26,16 @@ import { TransparenceService } from '../../../../session/transparence/infrastruc
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { AGENDA_CONTENT_VERSIONS, agendaContentOf } from '../../../shared/infrastructure/agenda-content';
 import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
 import {
   currentNamesOf,
   namedMembersOf,
   parseNamedMembers,
 } from '../../../shared/infrastructure/named-members';
+import {
+  ORDRE_DU_JOUR_CONTENT_VERSIONS,
+  ordreDuJourContentOf,
+} from '../../../shared/infrastructure/ordre-du-jour-content';
 import {
   OfficialReport,
   OfficialReportConclusionEdited,
@@ -59,9 +62,9 @@ import {
   OfficialReportUpdateSkipped,
   OfficialReportValidated,
 } from '../../domain/official-report';
-import { OfficialReportAgenda } from '../../domain/official-report-agenda';
 import { OfficialReportMember } from '../../domain/official-report-member';
 import { OfficialReportMembersList } from '../../domain/official-report-member-list';
+import { OfficialReportOrdreDuJour } from '../../domain/official-report-ordre-du-jour';
 import { OfficialReportSessionMeeting } from '../../domain/official-report-session-meeting';
 import { OfficialReportSnapshot } from '../../domain/snapshot/official-report-snapshot';
 import { OfficialReportSnapshotFile } from '../../domain/snapshot/official-report-snapshot-file';
@@ -108,7 +111,8 @@ export class OfficialReportRepository {
         },
         officialReport: {
           select: {
-            agenda: {
+            id: true,
+            ordreDuJour: {
               select: {
                 formation: true,
                 id: true,
@@ -121,7 +125,6 @@ export class OfficialReportRepository {
                 },
               },
             },
-            id: true,
           },
         },
         pdfId: true,
@@ -137,25 +140,28 @@ export class OfficialReportRepository {
     const officialReport = { ...version, ...version.officialReport };
 
     const officialReportId = makeId('OfficialReportId', officialReport.id);
-    const rawAgenda = assertIsDefined(officialReport.agenda, `Official Report "${query.id}" has no agenda`);
-    // the report speaks of the agenda as it was validated, and of its draft only while the agenda
+    const rawOrdreDuJour = assertIsDefined(
+      officialReport.ordreDuJour,
+      `Official Report "${query.id}" has no ordre du jour`,
+    );
+    // the report speaks of the ordre du jour as it was validated, and of its draft only while the ordre du jour
     // has never been validated, which is the one case where nothing else exists to speak of
-    const agendaDate = assertIsDefined(
-      agendaContentOf(rawAgenda.versions)?.date,
-      `Official Report "${query.id}" has no agenda version`,
+    const ordreDuJourDate = assertIsDefined(
+      ordreDuJourContentOf(rawOrdreDuJour.versions)?.date,
+      `Official Report "${query.id}" has no ordre du jour version`,
     );
 
-    const { date } = await this.sessions.internalGetSession({ sessionId: rawAgenda.sessionId });
+    const { date } = await this.sessions.internalGetSession({ sessionId: rawOrdreDuJour.sessionId });
 
-    const agenda = OfficialReportAgenda.from({
-      agenda: {
-        date: DateOnly.fromUtcDate(agendaDate),
-        formation: prismaFormationEnumToFormationEnum(rawAgenda.formation),
-        id: rawAgenda.id,
-        officialReportId: rawAgenda.officialReportId,
-        session: { date, id: rawAgenda.sessionId },
-      },
+    const ordreDuJour = OfficialReportOrdreDuJour.from({
       ignoreOfficialReportId: officialReportId,
+      ordreDuJour: {
+        date: DateOnly.fromUtcDate(ordreDuJourDate),
+        formation: prismaFormationEnumToFormationEnum(rawOrdreDuJour.formation),
+        id: rawOrdreDuJour.id,
+        officialReportId: rawOrdreDuJour.officialReportId,
+        session: { date, id: rawOrdreDuJour.sessionId },
+      },
     });
 
     const members = OfficialReportMembersList.from(
@@ -183,7 +189,6 @@ export class OfficialReportRepository {
     const printed = published && recordedPrint(published);
 
     const snapshot = OfficialReportSnapshot.from({
-      agenda,
       chairman,
       files,
       hasRenunciation: officialReport.hasRenunciation,
@@ -193,7 +198,8 @@ export class OfficialReportRepository {
         intro: isDefined(officialReport.introHtml?.trim() || undefined),
       },
       members,
-      printedDates: printed && { agenda: printed.agendaDate, session: printed.sessionDate },
+      ordreDuJour,
+      printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
       secretary,
       sessionMeeting,
     });
@@ -202,8 +208,12 @@ export class OfficialReportRepository {
     // only a validated report can open a draft, which starts from the names of today
     const currentNames = isValidated
       ? currentNamesOf(
-          (await this.nominationFilesFinder.find({ ids: [...files.keys()], sessionId: rawAgenda.sessionId }))
-            .items,
+          (
+            await this.nominationFilesFinder.find({
+              ids: [...files.keys()],
+              sessionId: rawOrdreDuJour.sessionId,
+            })
+          ).items,
         )
       : undefined;
 
@@ -232,7 +242,7 @@ export class OfficialReportRepository {
     do {
       const files: {
         htmlEdited: string | null;
-        htmlFromAgenda: boolean;
+        htmlFromOrdreDuJour: boolean;
         id: bigint;
         nominationFileId: string | null;
         note: string | null;
@@ -247,7 +257,7 @@ export class OfficialReportRepository {
         orderBy: { id: 'asc' },
         select: {
           htmlEdited: true,
-          htmlFromAgenda: true,
+          htmlFromOrdreDuJour: true,
           id: true,
           nominationFileId: true,
           note: true,
@@ -271,8 +281,8 @@ export class OfficialReportRepository {
         map.set(
           file.nominationFileId,
           OfficialReportSnapshotFile.from({
-            // a sentence taken from the agenda is the agenda's to keep up to date, not the report's
-            hasManuallyEditedHtml: !file.htmlFromAgenda && (file.htmlEdited ?? '').trim().length > 0,
+            // a sentence taken from the ordre du jour is the ordre du jour's to keep up to date, not the report's
+            hasManuallyEditedHtml: !file.htmlFromOrdreDuJour && (file.htmlEdited ?? '').trim().length > 0,
             nominationFileId: file.nominationFileId,
             note: { html: file.note, outdatedBy: file.noteOutdatedBy, status: file.noteStatus },
             outcome: { comment: file.outcomeComment, value: file.outcome },
@@ -343,13 +353,13 @@ export class OfficialReportRepository {
 
   private async persistOfficialReportCreated(message: OfficialReportCreated) {
     const justiceContact = await this.resolveJusticeContact(message.snapshot.meta.justiceDepartmentContactId);
-    const nominationFiles = await this.resolveAgendaNominationFiles(message);
+    const nominationFiles = await this.resolveOrdreDuJourNominationFiles(message);
 
     await this.db.tx.officialReport.create({
       data: {
-        agenda: { connect: { id: message.snapshot.meta.agenda.id } },
         authorId: message.authorId,
         id: message.id,
+        ordreDuJour: { connect: { id: message.snapshot.meta.ordreDuJour.id } },
         versions: {
           create: {
             ...this.versionContent({ justiceContact, snapshot: message.snapshot.meta }),
@@ -388,11 +398,11 @@ export class OfficialReportRepository {
     if (filesToCreate.length > 0) {
       const self = await this.db.tx.officialReport.findUniqueOrThrow({
         select: {
-          agenda: {
+          ordreDuJour: {
             select: {
               sessionId: true,
               versions: {
-                ...AGENDA_CONTENT_VERSIONS,
+                ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
                 select: {
                   nominationFiles: {
                     select: {
@@ -411,13 +421,14 @@ export class OfficialReportRepository {
         } satisfies Prisma.OfficialReportSelect,
         where: { id: message.officialReportId },
       });
-      const rawAgenda = assertIsDefined(self.agenda);
-      const { sessionId } = rawAgenda;
+      const rawOrdreDuJour = assertIsDefined(self.ordreDuJour);
+      const { sessionId } = rawOrdreDuJour;
       const versionId = await this.officialReportVersionFinder.latest(message);
       const files = await this.resolveNominationFiles({
-        // a file joining the report late takes the agenda block as it stands, like the others did
-        agendaEditions: new Map(
-          agendaContentOf(rawAgenda.versions)?.nominationFiles.flatMap((file) =>
+        ids: filesToCreate,
+        // a file joining the report late takes the ordre du jour block as it stands, like the others did
+        ordreDuJourEditions: new Map(
+          ordreDuJourContentOf(rawOrdreDuJour.versions)?.nominationFiles.flatMap((file) =>
             file.nominationFileId && file.htmlEdited
               ? [
                   [
@@ -428,7 +439,6 @@ export class OfficialReportRepository {
               : [],
           ) ?? [],
         ),
-        ids: filesToCreate,
         sessionId,
       });
 
@@ -513,14 +523,14 @@ export class OfficialReportRepository {
     return justiceContact;
   }
 
-  private async resolveAgendaNominationFiles(
+  private async resolveOrdreDuJourNominationFiles(
     message: OfficialReportCreated | OfficialReportUpdated,
   ): Promise<Prisma.OfficialReportNominationFileUncheckedCreateWithoutVersionInput[]> {
-    const agenda = await this.db.tx.agenda.findUnique({
+    const ordreDuJour = await this.db.tx.ordreDuJour.findUnique({
       select: {
         sessionId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             nominationFiles: {
               select: { htmlEdited: true, htmlEditedAt: true, htmlEditedBy: true, nominationFileId: true },
@@ -529,23 +539,23 @@ export class OfficialReportRepository {
             status: true,
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
       where: {
         id:
           message instanceof OfficialReportCreated
-            ? message.snapshot.meta.agenda.id
-            : message.snapshot.agenda.id,
+            ? message.snapshot.meta.ordreDuJour.id
+            : message.snapshot.ordreDuJour.id,
       },
     });
 
-    if (!agenda) return [];
+    if (!ordreDuJour) return [];
 
-    const published = agendaContentOf(agenda.versions);
+    const published = ordreDuJourContentOf(ordreDuJour.versions);
     if (!published) return [];
 
-    // the two documents write the very same sentence for a file, so a block the agenda carries by
-    // hand is taken as is. From then on the report owns its copy: later agenda editions leave it be.
-    const agendaEditions = new Map(
+    // the two documents write the very same sentence for a file, so a block the ordre du jour carries by
+    // hand is taken as is. From then on the report owns its copy: later ordre du jour editions leave it be.
+    const ordreDuJourEditions = new Map(
       published.nominationFiles.flatMap((file) =>
         file.nominationFileId && file.htmlEdited
           ? [
@@ -559,17 +569,17 @@ export class OfficialReportRepository {
     );
 
     return this.resolveNominationFiles({
-      agendaEditions,
       ids: published.nominationFiles.flatMap((file) =>
         file.nominationFileId ? [file.nominationFileId] : [],
       ),
-      sessionId: agenda.sessionId,
+      ordreDuJourEditions,
+      sessionId: ordreDuJour.sessionId,
     });
   }
 
   private async resolveNominationFiles(query: {
-    agendaEditions?: ReadonlyMap<string, { at: Date | null; by: string | null; html: string }>;
     ids: readonly string[];
+    ordreDuJourEditions?: ReadonlyMap<string, { at: Date | null; by: string | null; html: string }>;
     sessionId: string;
   }) {
     const { items } = await this.nominationFilesFinder.find({
@@ -580,14 +590,14 @@ export class OfficialReportRepository {
     return items
       .filter((file) => OfficialReportRepository.hasOutcome(file))
       .map((f) => {
-        const fromAgenda = query.agendaEditions?.get(f.id);
+        const fromOrdreDuJour = query.ordreDuJourEditions?.get(f.id);
 
         return {
           grade: f.magistrat.position.grade,
-          htmlEdited: fromAgenda?.html ?? null,
-          htmlEditedAt: fromAgenda?.at ?? null,
-          htmlEditedBy: fromAgenda?.by ?? null,
-          htmlFromAgenda: isDefined(fromAgenda),
+          htmlEdited: fromOrdreDuJour?.html ?? null,
+          htmlEditedAt: fromOrdreDuJour?.at ?? null,
+          htmlEditedBy: fromOrdreDuJour?.by ?? null,
+          htmlFromOrdreDuJour: isDefined(fromOrdreDuJour),
           name: f.magistrat.name,
           nominationFileId: f.id,
           number: f.number,
@@ -690,17 +700,17 @@ export class OfficialReportRepository {
     await this.recomputeState(versionId);
   }
 
-  /** a block is given back to the agenda's sentence when the agenda wrote one, not to the template */
+  /** a block is given back to the ordre du jour's sentence when the ordre du jour wrote one, not to the template */
   private async persistOfficialReportFileReset(message: OfficialReportFileReset) {
     const versionId = await this.officialReportVersionFinder.latest(message);
-    const proposal = await this.agendaProposalOf(message);
+    const proposal = await this.ordreDuJourProposalOf(message);
 
     await this.db.tx.officialReportNominationFile.updateMany({
       data: {
         htmlEdited: proposal?.html ?? null,
         htmlEditedAt: proposal?.at ?? null,
         htmlEditedBy: proposal?.by ?? null,
-        htmlFromAgenda: isDefined(proposal),
+        htmlFromOrdreDuJour: isDefined(proposal),
         htmlOutdated: false,
       },
       where: { nominationFileId: message.nominationFileId, versionId },
@@ -754,13 +764,13 @@ export class OfficialReportRepository {
     await this.recomputeState(versionId);
   }
 
-  private async agendaProposalOf(
+  private async ordreDuJourProposalOf(
     message: OfficialReportFileReset,
   ): Promise<{ at: Date | null; by: string | null; html: string } | undefined> {
-    const agenda = await this.db.tx.agenda.findFirst({
+    const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
       select: {
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             nominationFiles: {
               select: { htmlEdited: true, htmlEditedAt: true, htmlEditedBy: true },
@@ -769,11 +779,11 @@ export class OfficialReportRepository {
             status: true,
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
       where: { officialReportId: message.officialReportId.toString() },
     });
 
-    const file = agendaContentOf(agenda?.versions ?? [])?.nominationFiles[0];
+    const file = ordreDuJourContentOf(ordreDuJour?.versions ?? [])?.nominationFiles[0];
     return file?.htmlEdited
       ? { at: file.htmlEditedAt, by: file.htmlEditedBy, html: file.htmlEdited }
       : undefined;
@@ -944,7 +954,7 @@ export class OfficialReportRepository {
       include: {
         members: { omit: { id: true, versionId: true } },
         nominationFiles: { omit: { createdAt: true, id: true, updatedAt: true, versionId: true } },
-        officialReport: { select: { agenda: { select: { sessionId: true } } } },
+        officialReport: { select: { ordreDuJour: { select: { sessionId: true } } } },
         sectionIntros: { omit: { createdAt: true, updatedAt: true, versionId: true } },
         sectionTitles: { omit: { versionId: true } },
       } satisfies Prisma.OfficialReportVersionInclude,
@@ -968,10 +978,10 @@ export class OfficialReportRepository {
       validated;
 
     // like its members, the draft names the magistrats as they are today; a hand-written block keeps its text
-    const names = officialReport.agenda
+    const names = officialReport.ordreDuJour
       ? await this.nominationFilesFinder.magistratNames({
           ids: nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
-          sessionId: officialReport.agenda.sessionId,
+          sessionId: officialReport.ordreDuJour.sessionId,
         })
       : new Map<string, string>();
 
@@ -1096,7 +1106,7 @@ export class OfficialReportRepository {
   }
 
   private async persistOfficialReportDeleted(message: OfficialReportDeleted) {
-    await this.db.tx.agenda.updateMany({
+    await this.db.tx.ordreDuJour.updateMany({
       data: { officialReportId: null },
       where: { officialReportId: message.officialReportId },
     });

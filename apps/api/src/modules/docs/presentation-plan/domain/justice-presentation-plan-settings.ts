@@ -2,12 +2,12 @@ import { DateOnly } from '../../../../utils/date-only';
 import { TimeOnly } from '../../../../utils/time-only';
 
 export type PlainJusticePresentationPlanSettings = {
-  agendas: readonly { comment: string | null; id: string }[];
   chairmanId: string | null;
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
   members: readonly { id: string; isAbsent: boolean }[];
+  ordresDuJour: readonly { comment: string | null; id: string }[];
   secretaryId: string | null;
   time: TimeOnly;
 };
@@ -41,7 +41,7 @@ export class JusticePresentationPlanSettings {
       mine.time.hours === theirs.time.hours &&
       mine.time.minutes === theirs.time.minutes &&
       mine.time.seconds === theirs.time.seconds &&
-      sameEntries(mine.agendas, theirs.agendas, ({ comment }) => comment) &&
+      sameEntries(mine.ordresDuJour, theirs.ordresDuJour, ({ comment }) => comment) &&
       sameEntries(mine.members, theirs.members, ({ isAbsent }) => isAbsent)
     );
   }

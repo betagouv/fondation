@@ -5,7 +5,7 @@ import type {
   CountedUnaffectedFilesDto,
   DetailedAffectationHistoryDto,
   DocGenerationSessionReadinessDto,
-  FoundAgendaNominationFiles,
+  FoundOrdreDuJourNominationFiles,
   ListedCurrentlyAffectedReportersDto,
   ListedMemberSessionReportsDto,
   NominationFilesStatusCountDto,
@@ -16,16 +16,16 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 
 type ListedMember = PaginatedMemberListItemDto['items'][number];
 
-type AgendaIneligibleFile = FoundAgendaNominationFiles['ineligible'][number];
+type OrdreDuJourIneligibleFile = FoundOrdreDuJourNominationFiles['ineligible'][number];
 
 export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
-  agendaEligibleFileIds?: readonly string[];
-  agendaIneligibleFiles?: readonly AgendaIneligibleFile[];
   files: readonly SessionNominationFile[];
-  isAgendaEligibilityUnavailable?: boolean;
+  isOrdreDuJourEligibilityUnavailable?: boolean;
   memberReports?: ListedMemberSessionReportsDto['items'];
   members?: readonly ListedMember[];
+  ordreDuJourEligibleFileIds?: readonly string[];
+  ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
 };
 
 const DEFAULT_PAGE_SIZE = 100;
@@ -187,14 +187,18 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
     ),
 
     http.get('*/api/docs/v1/sessions/:sessionId/files', ({ params }) => {
-      const { agendaEligibleFileIds, agendaIneligibleFiles, files, isAgendaEligibilityUnavailable } =
-        datasetOf(params.sessionId);
-      if (isAgendaEligibilityUnavailable) return HttpResponse.error();
+      const {
+        ordreDuJourEligibleFileIds,
+        ordreDuJourIneligibleFiles,
+        files,
+        isOrdreDuJourEligibilityUnavailable,
+      } = datasetOf(params.sessionId);
+      if (isOrdreDuJourEligibilityUnavailable) return HttpResponse.error();
 
-      const ineligible: readonly AgendaIneligibleFile[] =
-        agendaIneligibleFiles ??
+      const ineligible: readonly OrdreDuJourIneligibleFile[] =
+        ordreDuJourIneligibleFiles ??
         files
-          .filter(({ id }) => !!agendaEligibleFileIds && !agendaEligibleFileIds.includes(id))
+          .filter(({ id }) => !!ordreDuJourEligibleFileIds && !ordreDuJourEligibleFileIds.includes(id))
           .map(({ content, id }) => ({
             id,
             reason: content.status.value === 'DSJ_REPORTED' ? 'REPORTED' : 'UNIDENTIFIED',
@@ -203,7 +207,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
         ineligible.flatMap(({ id, reason }) => (reason === 'UNIDENTIFIED' ? [id] : [])),
       );
 
-      return HttpResponse.json<FoundAgendaNominationFiles>({
+      return HttpResponse.json<FoundOrdreDuJourNominationFiles>({
         ineligible: [...ineligible],
         // like the API, an unidentified file is never an item, a reported one stays one
         items: files.flatMap(({ content, id, reporters }) =>
@@ -223,12 +227,12 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
 
     http.get('*/api/docs/v1/sessions/:sessionId/readiness', ({ params }) =>
       HttpResponse.json<DocGenerationSessionReadinessDto>({
-        agendaBlocker: null,
-        agendaWarning: null,
-        canCreateAgenda: datasetOf(params.sessionId).files.length > 0,
         canCreateOfficialReport: false,
+        canCreateOrdreDuJour: datasetOf(params.sessionId).files.length > 0,
         isReady: datasetOf(params.sessionId).files.length > 0,
-        officialReportBlocker: { agendas: [], reason: 'NO_AGENDA' },
+        officialReportBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
+        ordreDuJourBlocker: null,
+        ordreDuJourWarning: null,
       }),
     ),
 

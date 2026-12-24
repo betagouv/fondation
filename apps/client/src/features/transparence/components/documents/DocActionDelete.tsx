@@ -9,7 +9,7 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { timeOnlyToDate } from '@/utils/time-only.util';
 import { toInitials } from '@/utils/user.utils';
 import type { FoundSessionDocsDto } from '@api/types';
-import { useDeleteAgenda, useDeleteOfficialReportMutation } from '@queries/agenda.queries';
+import { useDeleteOrdreDuJour, useDeleteOfficialReportMutation } from '@queries/ordre-du-jour.queries';
 
 import type { OfficialReportDocument, SessionDocument } from './session-document-groups';
 import { SessionDocumentsTableContext } from './SessionDocumentsTable';
@@ -20,7 +20,7 @@ function deletionConsequences(query: {
   officialReport: OfficialReportDocument | undefined;
 }): { key: string; message: ReactNode }[] {
   const { doc, officialReport } = query;
-  if (doc.type !== 'agenda') return [];
+  if (doc.type !== 'ordreDuJour') return [];
 
   const consequences: { key: string; message: ReactNode }[] = [];
 
@@ -53,7 +53,7 @@ function deletionConsequences(query: {
                 }}
               />
             ),
-            others: plan.otherAgendasCount,
+            others: plan.otherOrdresDuJourCount,
             status: plan.isPresented ? 'PRESENTED' : plan.status,
           }}
         />
@@ -74,7 +74,7 @@ export function DocActionDelete(props: {
   const { formatMessage } = useIntl();
   const confirmation = useConfirmModal();
   const toasts = useToasts();
-  const { mutate: deleteAgenda, isPending: isDeletingAgenda } = useDeleteAgenda(sessionId);
+  const { mutate: deleteOrdreDuJour, isPending: isDeletingOrdreDuJour } = useDeleteOrdreDuJour(sessionId);
   const { mutate: deleteOfficialReport, isPending: isDeletingOfficialReport } =
     useDeleteOfficialReportMutation(sessionId);
 
@@ -116,14 +116,14 @@ export function DocActionDelete(props: {
         title: formatMessage({ defaultMessage: 'La suppression de "{name}" a échoué' }, { name: doc.name }),
       });
 
-    return doc.type === 'agenda'
-      ? deleteAgenda({ agendaId: doc.id }, { onError })
+    return doc.type === 'ordreDuJour'
+      ? deleteOrdreDuJour({ ordreDuJourId: doc.id }, { onError })
       : deleteOfficialReport({ officialReportId: doc.id }, { onError });
-  }, [confirmation, consequences, doc, deleteAgenda, deleteOfficialReport, formatMessage, toasts]);
+  }, [confirmation, consequences, doc, deleteOrdreDuJour, deleteOfficialReport, formatMessage, toasts]);
 
   return (
     <IconButton
-      disabled={isDeletingAgenda || isDeletingOfficialReport || disabled}
+      disabled={isDeletingOrdreDuJour || isDeletingOfficialReport || disabled}
       iconId={ACTION_ICONS.delete}
       label={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: doc.name })}
       onClick={onDeleteDoc}

@@ -4,7 +4,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   CreatedSummaryDto,
   DetailedNominationFileAttachmentDto,
-  DetailedSessionAgenda,
+  DetailedSessionOrdreDuJour,
   DetailedSessionOfficialReportDto,
   DetailedUserResponseDto,
   GeneratedSummaryAttachmentPublicUrlDto,
@@ -69,12 +69,12 @@ export function introspectionHandler(user: SessionUser) {
 }
 
 export const sessionDocsHandlers = [
-  http.delete('*/api/docs/v1/agendas/:agendaId', noContent),
+  http.delete('*/api/docs/v1/ordres-du-jour/:ordreDuJourId', noContent),
   http.delete('*/api/docs/v1/official-reports/:officialReportId', noContent),
 
-  http.get('*/api/docs/v1/sessions/:sessionId/agendas/:agendaId', ({ params }) =>
-    HttpResponse.json<DetailedSessionAgenda>({
-      id: String(params.agendaId),
+  http.get('*/api/docs/v1/sessions/:sessionId/ordres-du-jour/:ordreDuJourId', ({ params }) =>
+    HttpResponse.json<DetailedSessionOrdreDuJour>({
+      id: String(params.ordreDuJourId),
       url: FILE_URL,
     }),
   ),

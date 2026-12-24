@@ -495,43 +495,49 @@ export const routes: RouteObject[] = [
             children: [
               {
                 lazy: () =>
-                  import('@/pages/documents/agenda/AgendaPage').then(({ CreateAgendaPage }) => ({
-                    Component: CreateAgendaPage,
-                  })),
-                path: ROUTE_PATHS.SG.GDS.AGENDA_NEW,
-              },
-              {
-                lazy: () =>
-                  import('@/pages/documents/agenda/AgendaUpdateMetadataPage').then(
-                    ({ AgendaUpdateMetadataPage }) => ({ Component: AgendaUpdateMetadataPage }),
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourPage').then(
+                    ({ CreateOrdreDuJourPage }) => ({
+                      Component: CreateOrdreDuJourPage,
+                    }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.AGENDA_UPDATE_METADATA,
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_NEW,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/agenda/AgendaUpdateFilesPage').then(
-                    ({ AgendaUpdateFilesPage }) => ({ Component: AgendaUpdateFilesPage }),
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdateMetadataPage').then(
+                    ({ OrdreDuJourUpdateMetadataPage }) => ({ Component: OrdreDuJourUpdateMetadataPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.AGENDA_UPDATE_FILES,
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_METADATA,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/agenda/AgendaPreviewPage').then(({ AgendaPreviewPage }) => ({
-                    Component: AgendaPreviewPage,
-                  })),
-                path: ROUTE_PATHS.SG.GDS.AGENDA_PREVIEW,
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdateFilesPage').then(
+                    ({ OrdreDuJourUpdateFilesPage }) => ({ Component: OrdreDuJourUpdateFilesPage }),
+                  ),
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/agenda/AgendaEditPage').then(({ AgendaEditPage }) => ({
-                    Component: AgendaEditPage,
-                  })),
-                path: ROUTE_PATHS.SG.GDS.AGENDA_EDIT,
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourPreviewPage').then(
+                    ({ OrdreDuJourPreviewPage }) => ({
+                      Component: OrdreDuJourPreviewPage,
+                    }),
+                  ),
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_PREVIEW,
+              },
+              {
+                lazy: () =>
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourEditPage').then(
+                    ({ OrdreDuJourEditPage }) => ({
+                      Component: OrdreDuJourEditPage,
+                    }),
+                  ),
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_EDIT,
               },
             ],
             lazy: () =>
-              import('@/pages/documents/agenda/AgendaLayout').then(({ AgendaLayout }) => ({
-                Component: AgendaLayout,
+              import('@/pages/documents/ordre-du-jour/OrdreDuJourLayout').then(({ OrdreDuJourLayout }) => ({
+                Component: OrdreDuJourLayout,
               })),
           },
           {
@@ -580,10 +586,10 @@ export const routes: RouteObject[] = [
                 children: [
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabAgendas').then(
-                        ({ PresentationsTabAgendas }) => ({ Component: PresentationsTabAgendas }),
+                      import('@/pages/documents/presentations/PresentationsTabOrdresDuJour').then(
+                        ({ PresentationsTabOrdresDuJour }) => ({ Component: PresentationsTabOrdresDuJour }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_AGENDAS,
+                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR,
                   },
                   {
                     loader: () => redirect(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST),

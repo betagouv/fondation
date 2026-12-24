@@ -3,8 +3,8 @@ import { mock, type MockProxy } from 'vitest-mock-extended';
 
 import {
   JusticePresentationPlanDelegate,
-  JusticePresentationPlanRemovedAgendaDelegate,
-  JusticePresentationPlanToAgendaDelegate,
+  JusticePresentationPlanRemovedOrdreDuJourDelegate,
+  JusticePresentationPlanToOrdreDuJourDelegate,
 } from '../../../../../generated/prisma/models';
 import { Clock } from '../../../../framework/clock';
 import { transactionalTest } from '../../../../framework/database/transactional-test';
@@ -19,23 +19,23 @@ describe('ValidatePresentationPlanUseCase', () => {
     $queryRawTyped: ReturnType<typeof vi.fn>;
     $transaction: (fn: (client: object) => Promise<unknown>) => Promise<unknown>;
     justicePresentationPlan: MockProxy<JusticePresentationPlanDelegate>;
-    justicePresentationPlanRemovedAgenda: MockProxy<JusticePresentationPlanRemovedAgendaDelegate>;
-    justicePresentationPlanToAgenda: MockProxy<JusticePresentationPlanToAgendaDelegate>;
+    justicePresentationPlanRemovedOrdreDuJour: MockProxy<JusticePresentationPlanRemovedOrdreDuJourDelegate>;
+    justicePresentationPlanToOrdreDuJour: MockProxy<JusticePresentationPlanToOrdreDuJourDelegate>;
   };
   let files: MockProxy<Files>;
   let run: <T>(handle: () => Promise<T>) => Promise<T>;
   let useCase: ValidatePresentationPlanUseCase;
 
   const rendered = { id: 'rendered-id', path: ['docs', 'rendered-id.pdf'] };
-  const stored = { agendas: [{ agendaId: 'agenda-id' }], html: '<p>Notice</p>' };
+  const stored = { html: '<p>Notice</p>', ordresDuJour: [{ ordreDuJourId: 'ordre-du-jour-id' }] };
 
   beforeEach(async () => {
     prisma = {
       $queryRawTyped: vi.fn(),
       $transaction: (fn) => fn(prisma),
       justicePresentationPlan: mock(),
-      justicePresentationPlanRemovedAgenda: mock(),
-      justicePresentationPlanToAgenda: mock(),
+      justicePresentationPlanRemovedOrdreDuJour: mock(),
+      justicePresentationPlanToOrdreDuJour: mock(),
     };
 
     const { db, inContext } = await transactionalTest(prisma);
@@ -54,10 +54,10 @@ describe('ValidatePresentationPlanUseCase', () => {
     );
 
     prisma.justicePresentationPlan.findUnique.mockResolvedValueOnce({
-      agendas: stored.agendas,
+      ordresDuJour: stored.ordresDuJour,
       pdfId: null,
     } as never);
-    prisma.justicePresentationPlanToAgenda.findMany.mockResolvedValue([]);
+    prisma.justicePresentationPlanToOrdreDuJour.findMany.mockResolvedValue([]);
   });
 
   it('should attach the rendered PDF to the notice it validates', async () => {

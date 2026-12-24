@@ -211,7 +211,7 @@ test.describe('Action log E2E', () => {
       outcome: { comment: null, value: 'VALIDATED' },
       reporters: [member['@user']!],
     });
-    const path = { officialReportId: (await docs.officialReport(await docs.agenda(session))).id };
+    const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
     // the editor sends one request per block changed, one after the other
     await agent.docs.editOfficialReportIntro({
       body: { html: '<p>Intro</p>', outdated: false },
@@ -239,10 +239,12 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  // a notice gathers agendas of several sessions: its lines have none
+  // a notice gathers ordres du jour of several sessions: its lines have none
   test('tells a notice the secretariat presented', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
-    const notice = await docs.notice([await docs.agenda(session, { status: 'VALIDATED' })], { status: 'PRESENTED' });
+    const notice = await docs.notice([await docs.ordreDuJour(session, { status: 'VALIDATED' })], {
+      status: 'PRESENTED',
+    });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['PRESENTATION_PLAN_PRESENTED'], personIds: [agent['@user']!.id] },
@@ -284,10 +286,10 @@ test.describe('Action log E2E', () => {
     expect(await lines()).toEqual(added);
   });
 
-  // the route of a validation names the agenda only: its line still finds its session
-  test('finds the agenda of a session under that session', async ({ admin, docs, expect }) => {
+  // the route of a validation names the ordre du jour only: its line still finds its session
+  test('finds the ordre du jour of a session under that session', async ({ admin, docs, expect }) => {
     const session = await docs.session();
-    const agenda = await docs.agenda(session, { status: 'VALIDATED' });
+    const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['DOCUMENT_CREATED', 'DOCUMENT_VALIDATED'], sessionIds: [session.id] },
@@ -296,7 +298,7 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Ordre du jour · séance du 10\/02\/2026 · T 23\/04\/2026 /),
-      page: { documentId: agenda.id, sessionId: session.id, type: 'AGENDA' },
+      page: { documentId: ordreDuJour.id, sessionId: session.id, type: 'ORDRE_DU_JOUR' },
     };
     expect(data.items).toEqual([
       expect.objectContaining({ action: expect.objectContaining({ id: 'DOCUMENT_VALIDATED' }), target }),
@@ -304,12 +306,12 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  // the agenda takes the link to its session with it: the line reads it before the deletion
-  test('tells a deleted agenda under its session', async ({ admin, agent, docs, expect }) => {
+  // the ordre du jour takes the link to its session with it: the line reads it before the deletion
+  test('tells a deleted ordre du jour under its session', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
-    const agenda = await docs.agenda(session);
+    const ordreDuJour = await docs.ordreDuJour(session);
 
-    await agent.docs.deleteAgenda({ path: { agendaId: agenda.id }, throwOnError: true });
+    await agent.docs.deleteOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id }, throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: { actions: ['DOCUMENT_DELETED'], sessionIds: [session.id] },

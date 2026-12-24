@@ -9,12 +9,12 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   useListNonPresentedPlansQuery,
-  useListPresentationPlansAgendasQuery,
+  useListPresentationPlansOrdresDuJourQuery,
   useListPresentedPlansQuery,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 const TAB_PATHS = {
-  agendas: ROUTE_PATHS.SG.GDS.PRESENTATIONS_AGENDAS,
+  ordresDuJour: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR,
   past: ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST,
   ready: ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY,
 };
@@ -39,14 +39,14 @@ export function PresentationsTabsPage() {
   const navigate = useNavigate();
   const { formatMessage } = useIntl();
 
-  const agendasPathMatch = useMatch(ROUTE_PATHS.SG.GDS.PRESENTATIONS_AGENDAS);
+  const ordresDuJourPathMatch = useMatch(ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR);
   const pastPathMatch = useMatch(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST);
 
-  const { data: agendas } = useListPresentationPlansAgendasQuery();
+  const { data: ordresDuJour } = useListPresentationPlansOrdresDuJourQuery();
   const { data: plans } = useListNonPresentedPlansQuery();
   const { data: presented } = useListPresentedPlansQuery();
 
-  const tabId = agendasPathMatch !== null ? 'agendas' : pastPathMatch !== null ? 'past' : 'ready';
+  const tabId = ordresDuJourPathMatch !== null ? 'ordresDuJour' : pastPathMatch !== null ? 'past' : 'ready';
   const onTabChange = useCallback(
     (tabId: string) => navigate(generatePath(TAB_PATHS[tabId as keyof typeof TAB_PATHS])),
     [navigate],
@@ -58,14 +58,14 @@ export function PresentationsTabsPage() {
     </Badge>
   );
 
-  const tabLabelAgendas = formatMessage(
+  const tabLabelOrdresDuJour = formatMessage(
     {
       defaultMessage: `{count, plural,
         =0 {Ordres du jour}
         one {Ordre du jour <counter>{count}</counter>}
         other {Ordres du jour <counter>{count}</counter>}}`,
     },
-    { count: (agendas?.items ?? []).length, counter },
+    { count: (ordresDuJour?.items ?? []).length, counter },
   );
   const tabLabelReady = formatMessage(
     {
@@ -100,7 +100,7 @@ export function PresentationsTabsPage() {
           onTabChange={onTabChange}
           selectedTabId={tabId}
           tabs={[
-            { label: tabLabelAgendas, tabId: 'agendas' },
+            { label: tabLabelOrdresDuJour, tabId: 'ordresDuJour' },
             { label: tabLabelReady, tabId: 'ready' },
             { label: tabLabelPast, tabId: 'past' },
           ]}

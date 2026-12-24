@@ -32,10 +32,10 @@ function DocBlockDriftBannerTooltip(props: { acknowledgeable: boolean }) {
 /** a block whose text is only ever written elsewhere cannot keep its own: it takes the proposal or waits */
 export function DocBlockDriftBanner(props: ReactNodeViewProps & { acknowledgeable?: boolean }) {
   const { editor, node } = props;
-  const { agendaHtml, generatedHtml, isPending, outdated } = node.attrs;
+  const { ordreDuJourHtml, generatedHtml, isPending, outdated } = node.attrs;
   const proposed = useMemo(
-    () => (outdated ? htmlThroughSchema(agendaHtml ?? generatedHtml ?? '', editor.schema) : ''),
-    [agendaHtml, editor.schema, generatedHtml, outdated],
+    () => (outdated ? htmlThroughSchema(ordreDuJourHtml ?? generatedHtml ?? '', editor.schema) : ''),
+    [ordreDuJourHtml, editor.schema, generatedHtml, outdated],
   );
 
   const disabled = Boolean(isPending);
@@ -62,7 +62,7 @@ export function DocBlockDriftBanner(props: ReactNodeViewProps & { acknowledgeabl
     <div
       className={clsx(
         'doc-block__banner',
-        agendaHtml ? 'doc-block__banner--agenda' : 'doc-block__banner--info',
+        ordreDuJourHtml ? 'doc-block__banner--ordre-du-jour' : 'doc-block__banner--info',
         {
           'bg-(--background-disabled-grey)': Boolean(isPending),
         },
@@ -74,12 +74,12 @@ export function DocBlockDriftBanner(props: ReactNodeViewProps & { acknowledgeabl
           as="span"
           className={clsx(
             'fr-mb-0 text-(--text-default-grey)',
-            agendaHtml ? 'bg-(--background-contrast-yellow-tournesol)' : 'bg-(--background-alt-grey)',
+            ordreDuJourHtml ? 'bg-(--background-contrast-yellow-tournesol)' : 'bg-(--background-alt-grey)',
           )}
           noIcon
           small
         >
-          {agendaHtml ? (
+          {ordreDuJourHtml ? (
             <FormattedMessage defaultMessage="l'ordre du jour propose" />
           ) : (
             <FormattedMessage defaultMessage="le document propose" />

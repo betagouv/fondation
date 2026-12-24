@@ -19,10 +19,10 @@ const EMPTY_NOTE = { editedAt: null, editedBy: null, generatedHtml: null, html: 
 describe('officialReportTemplate', () => {
   const baseContext = {
     session: { id: makeId('SessionId'), date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }) },
-    agenda: {
+    ordreDuJour: {
       date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
       formation: 'SIEGE',
-      id: makeId('AgendaId'),
+      id: makeId('OrdreDuJourId'),
       propositionCount: 5,
     },
 
@@ -153,11 +153,11 @@ describe('officialReportTemplate', () => {
       },
     ],
 
-    agendaProposals: new Map<
+    ordreDuJourProposals: new Map<
       string,
       { at: Date | null; by: { id: string; name: string } | null; html: string }
     >(),
-    fileAgendas: new Map<string, string>(),
+    fileOrdresDuJour: new Map<string, string>(),
 
     userDefinedBlocks: {
       files: {},
@@ -191,11 +191,11 @@ describe('officialReportTemplate', () => {
     expect($('main').html()).not.toContain(`indique renoncer au délai de convocation`);
   });
 
-  it('should speak of a single proposition when the agenda holds only one', () => {
+  it('should speak of a single proposition when the ordre du jour holds only one', () => {
     const $ = load(
       officialReportTemplate.render({
         ...baseContext,
-        agenda: { ...baseContext.agenda, propositionCount: 1 },
+        ordreDuJour: { ...baseContext.ordreDuJour, propositionCount: 1 },
       }),
     );
 
@@ -253,7 +253,7 @@ describe('officialReportTemplate', () => {
               isOutdated: false,
               editedAt: null,
               editedBy: null,
-              fromAgenda: false,
+              fromOrdreDuJour: false,
             },
           },
         },
@@ -303,7 +303,7 @@ describe('officialReportTemplate', () => {
               isOutdated: false,
               editedAt: new Date('2026-09-21T08:18:00Z'),
               editedBy: null,
-              fromAgenda: true,
+              fromOrdreDuJour: true,
             },
           },
         },
@@ -314,7 +314,7 @@ describe('officialReportTemplate', () => {
       (block) => block.kind === 'file' && block.nominationFileId === file.nominationFileId,
     );
 
-    expect(stored).toMatchObject({ edited: false, editedAt: null, fromAgenda: false });
+    expect(stored).toMatchObject({ edited: false, editedAt: null, fromOrdreDuJour: false });
   });
 
   it('should credit the reader for a section written by hand', () => {

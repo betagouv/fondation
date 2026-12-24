@@ -107,7 +107,7 @@ import {
 import { GetLolfiMagistratUrlQuery, LolfiMagistratUrlDto } from './queries/get-lolfi-magistrat-url.query';
 import {
   InternalFindDocsNominationFilesQuery,
-  InternalFoundAgendaNominationFiles,
+  InternalFoundOrdreDuJourNominationFiles,
 } from './queries/internal-find-docs-nomination-files.query';
 import { InternalListMagistratNominationFilesQuery } from './queries/internal-list-magistrat-nomination-files.query';
 import {
@@ -952,9 +952,10 @@ export class TransparenceService {
   async internalFindNominationFiles(query: {
     ids?: readonly string[] | undefined;
     sessionId: string;
-  }): Promise<InternalFoundAgendaNominationFiles> {
-    return Sentry.startSpan({ name: 'fr.csm.fondation:sessions:internalFindAgendaNominationFiles' }, () =>
-      this.internalFindNominationFilesQuery.handle(query),
+  }): Promise<InternalFoundOrdreDuJourNominationFiles> {
+    return Sentry.startSpan(
+      { name: 'fr.csm.fondation:sessions:internalFindOrdreDuJourNominationFiles' },
+      () => this.internalFindNominationFilesQuery.handle(query),
     );
   }
 

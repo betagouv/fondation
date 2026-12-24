@@ -255,7 +255,7 @@ test.describe('Observation', () => {
 
     expect(await capabilities()).toEqual({ detailed: true, listed: true });
 
-    await docs.officialReport(await docs.agenda(session), { status: 'VALIDATED' });
+    await docs.officialReport(await docs.ordreDuJour(session), { status: 'VALIDATED' });
 
     expect(await capabilities()).toEqual({ detailed: false, listed: false });
     const { data } = await agent.observations.listObservations({ path, throwOnError: true });

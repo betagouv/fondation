@@ -16,9 +16,9 @@ import type {
   PaginatedAdminUserListItemDto,
 } from '@api/types';
 
-import { docsKeys, officialReportKeys } from './agenda.queries';
 import { sessionQueryOptions } from './auth.queries';
 import { memberKeys } from './members.queries';
+import { docsKeys, officialReportKeys } from './ordre-du-jour.queries';
 
 export type AdminUserRoleEnum = CreateUserDto['role'];
 

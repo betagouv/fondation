@@ -8,7 +8,7 @@ import {
   useCreateJusticePresentationPlanMutation,
   useJusticePresentationPlanMetadataQuery,
   useUpdateJusticePresentationPlanMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import { PresentationPlanContext } from './presentation-plan.context';
 import type { PresentationPlanContextType } from './presentation-plan.type';
@@ -41,7 +41,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   const [state, setState] = useState<PresentationPlanContextType['state']>({
     step: 'METADATA',
     formation: null,
-    agendas: {},
+    ordresDuJour: {},
     chairmanId: null,
     secretaryId: null,
     date: null,
@@ -60,10 +60,10 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       absentMemberIds: s.absentMemberIds.length != 0 ? [...s.absentMemberIds] : [...metadata.absentMemberIds],
       formation: s.formation ?? metadata.formation,
       secretaryId: s.secretaryId ?? metadata.secretaryId,
-      agendas:
-        Object.keys(s.agendas).length > 0
-          ? s.agendas
-          : Object.fromEntries(metadata.agendas.map(({ id, comment }) => [id, comment])),
+      ordresDuJour:
+        Object.keys(s.ordresDuJour).length > 0
+          ? s.ordresDuJour
+          : Object.fromEntries(metadata.ordresDuJour.map(({ id, comment }) => [id, comment])),
       chairmanId: s.chairmanId ?? metadata.chairmanId,
       date: s.date ?? metadata.date,
       justiceContactId: s.justiceContactId ?? metadata.justiceDepartmentContactId,
@@ -81,12 +81,12 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   }, []);
 
   const initPlanCreation = useCallback(
-    (options: { agendaIds: string[]; formation: 'PARQUET' | 'SIEGE' }) => {
+    (options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }) => {
       setState((s) => ({
         ...s,
         step: 'METADATA',
         formation: options.formation,
-        agendas: Object.fromEntries(options.agendaIds.map((id) => [id, null])),
+        ordresDuJour: Object.fromEntries(options.ordreDuJourIds.map((id) => [id, null])),
         absentMemberIds: [],
         chairmanId: null,
         date: null,
@@ -113,7 +113,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       setState((s) => ({
         ...s,
         ...options,
-        step: 'AGENDA_COMMENTS',
+        step: 'ORDRE_DU_JOUR_COMMENTS',
         absentMemberIds: [...options.absentMemberIds],
       }));
 
@@ -123,11 +123,11 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       create(
         {
           absentMembers: [...options.absentMemberIds],
-          agendas: Object.entries(state.agendas).map(([id, comment]) => ({ comment, id })),
           chairmanId: options.chairmanId,
           date: options.date,
           hasRenunciation: options.hasRenunciation,
           justiceContactId: options.justiceContactId,
+          ordresDuJour: Object.entries(state.ordresDuJour).map(([id, comment]) => ({ comment, id })),
           secretaryId: options.secretaryId,
           time: options.time,
         },
@@ -142,7 +142,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
         },
       );
     },
-    [create, isCreating, navigate, planId, setState, state.agendas],
+    [create, isCreating, navigate, planId, setState, state.ordresDuJour],
   );
 
   const missingMetadata = MANDATORY_METADATA.filter((key) => !state[key]);
@@ -151,22 +151,22 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   const hasSomethingToLose =
     Boolean(planId) && (metadata?.status === 'VALIDATED' || Boolean(metadata?.isManuallyEdited));
 
-  // an outdated notice is never unchanged: saving it is how it catches up with its agendas
+  // an outdated notice is never unchanged: saving it is how it catches up with its ordres du jour
   // TODO: see JusticePresentationPlanSettings.equals
   const isUnchanged = useCallback(
-    (options: { agendas: Record<string, string | null> }): boolean => {
+    (options: { ordresDuJour: Record<string, string | null> }): boolean => {
       if (!hasSomethingToLose || !metadata || metadata.outdated) return false;
 
       const sameAbsences =
         state.absentMemberIds.length === metadata.absentMemberIds.length &&
         state.absentMemberIds.every((id) => metadata.absentMemberIds.includes(id));
-      const sameAgendas =
-        metadata.agendas.length === Object.keys(options.agendas).length &&
-        metadata.agendas.every(({ comment, id }) => (options.agendas[id] ?? '').trim() === comment);
+      const sameOrdresDuJour =
+        metadata.ordresDuJour.length === Object.keys(options.ordresDuJour).length &&
+        metadata.ordresDuJour.every(({ comment, id }) => (options.ordresDuJour[id] ?? '').trim() === comment);
 
       return (
         sameAbsences &&
-        sameAgendas &&
+        sameOrdresDuJour &&
         state.chairmanId === metadata.chairmanId &&
         state.secretaryId === metadata.secretaryId &&
         state.justiceContactId === metadata.justiceDepartmentContactId &&
@@ -182,8 +182,8 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   );
 
   const createPlan = useCallback(
-    async (options: { agendas: Record<string, string | null> }) => {
-      setState((s) => ({ ...s, agendas: options.agendas }));
+    async (options: { ordresDuJour: Record<string, string | null> }) => {
+      setState((s) => ({ ...s, ordresDuJour: options.ordresDuJour }));
 
       if (!state.chairmanId || !state.secretaryId || !state.justiceContactId || !state.date || !state.time) {
         throw new Error(`Cannot create a presentation plan, missing ${missingMetadata.join(', ')}`);
@@ -229,7 +229,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
         chairmanId: state.chairmanId,
         secretaryId: state.secretaryId,
         justiceContactId: state.justiceContactId,
-        agendas: Object.entries(options.agendas).map(([id, comment]) => ({
+        ordresDuJour: Object.entries(options.ordresDuJour).map(([id, comment]) => ({
           id,
           comment: comment?.trim() || null,
         })),

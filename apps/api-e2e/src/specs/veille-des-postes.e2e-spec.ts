@@ -475,7 +475,7 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const chairmanId = await siegeChairman({ admin, registerUser });
-    await docs.officialReport(await docs.agenda(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
+    await docs.officialReport(await docs.ordreDuJour(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },
@@ -511,8 +511,8 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const chairmanId = await siegeChairman({ admin, registerUser });
-    const agenda = await docs.agenda(session, { chairmanId, files: [session.files[0]!] });
-    await docs.officialReport(agenda, { chairmanId, status: 'VALIDATED' });
+    const ordreDuJour = await docs.ordreDuJour(session, { chairmanId, files: [session.files[0]!] });
+    await docs.officialReport(ordreDuJour, { chairmanId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },
@@ -897,7 +897,7 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const chairmanId = await siegeChairman({ admin, registerUser });
-    await docs.officialReport(await docs.agenda(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
+    await docs.officialReport(await docs.ordreDuJour(session, { chairmanId }), { chairmanId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
       query: { search: lastName },

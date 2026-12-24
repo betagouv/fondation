@@ -3,8 +3,8 @@ import { Outlet, useParams } from 'react-router';
 import { OfficialReportNotFound } from '@/features/documents/components/official-report/OfficialReportNotFound';
 import { SessionNotFound } from '@/features/transparence/components/session/SessionNotFound';
 import { isNotFound } from '@/utils/http-exception';
-import { useDetailsOfficialReportQuery } from '@queries/agenda.queries';
 import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+import { useDetailsOfficialReportQuery } from '@queries/ordre-du-jour.queries';
 
 // the pages below mount at once, so they share the requests made here and start their own alongside:
 // waiting for these before rendering them would request the details twice and the document later

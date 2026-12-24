@@ -21,6 +21,12 @@ export function DocActionOfficialReportMetadata(props: {
   );
 
   return (
-    <IconLink small to={to} label={label} disabled={props.disabled} iconId={ACTION_ICONS.agendaMetadata} />
+    <IconLink
+      small
+      to={to}
+      label={label}
+      disabled={props.disabled}
+      iconId={ACTION_ICONS.ordreDuJourMetadata}
+    />
   );
 }

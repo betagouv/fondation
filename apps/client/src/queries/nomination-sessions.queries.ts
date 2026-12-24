@@ -26,8 +26,8 @@ import type {
   UploadNominationFileAttachmentsDto,
 } from '@api/types';
 
-import { agendaKeys, officialReportKeys, presentationPlanKeys } from './agenda.queries';
 import { observationKeys } from './observations.queries';
+import { ordreDuJourKeys, officialReportKeys, presentationPlanKeys } from './ordre-du-jour.queries';
 
 type NonNullableKey<Parts extends unknown[], Rest extends unknown[] = []> = Parts extends never[]
   ? Rest
@@ -312,7 +312,7 @@ export function usePublishVersionMutation() {
         predicate: doesQueryKey.matchesAny(
           sessionKeys.listSessionNominationFiles({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
-          agendaKeys.findAgendaNominationFiles({ sessionId }),
+          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
           officialReportKeys.all(),
         ),
       }),
@@ -709,9 +709,9 @@ export function useDefineNominationFileOutcomeMutation(input: {
           sessionKeys.listNominationFileAttachments(input),
           sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
           sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
-          agendaKeys.isSessionReadyForDocGeneration(input.sessionId),
-          agendaKeys.findSessionDocs(input.sessionId),
-          agendaKeys.findAgendaNominationFiles({ sessionId: input.sessionId }),
+          ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
+          ordreDuJourKeys.findSessionDocs(input.sessionId),
+          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
           officialReportKeys.all(),
           observationKeys.allPriorFollowUps(),
         ),
@@ -739,9 +739,9 @@ export function useDefineNominationFilesOutcomeMutation(input: { sessionId: stri
           sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
           sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
           sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
-          agendaKeys.isSessionReadyForDocGeneration(input.sessionId),
-          agendaKeys.findSessionDocs(input.sessionId),
-          agendaKeys.findAgendaNominationFiles({ sessionId: input.sessionId }),
+          ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
+          ordreDuJourKeys.findSessionDocs(input.sessionId),
+          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
           officialReportKeys.all(),
           observationKeys.allPriorFollowUps(),
           ...items.flatMap(({ nominationFileId }) => [

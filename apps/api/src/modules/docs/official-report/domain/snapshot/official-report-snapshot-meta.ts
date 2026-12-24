@@ -1,7 +1,7 @@
 import { assertIsDefined } from '../../../../../utils/is-defined';
-import type { OfficialReportAgenda } from '../official-report-agenda';
 import type { OfficialReportChairman } from '../official-report-chairman';
 import type { OfficialReportMembersList } from '../official-report-member-list';
+import type { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
 import type { OfficialReportSecretary } from '../official-report-secretary';
 import type { OfficialReportSessionMeeting } from '../official-report-session-meeting';
 import type { OfficialReportSnapshotDiff, UpdateOfficialReportCommand } from '../official-report-types';
@@ -18,7 +18,7 @@ export class OfficialReportSnapshotMeta {
 
   constructor(
     readonly hasRenunciation: boolean,
-    readonly agenda: OfficialReportAgenda,
+    readonly ordreDuJour: OfficialReportOrdreDuJour,
     private readonly _justiceDepartmentContactId: bigint | null,
     readonly sessionMeeting: OfficialReportSessionMeeting,
     readonly chairman: OfficialReportChairman,
@@ -43,9 +43,9 @@ export class OfficialReportSnapshotMeta {
     return (
       this.introEquals(next) &&
       this.conclusionEquals(next) &&
-      this.agenda.id === next.agenda.id &&
-      this.agenda.date.equals(next.agenda.date) &&
-      this.agenda.session.date.equals(next.agenda.session.date)
+      this.ordreDuJour.id === next.ordreDuJour.id &&
+      this.ordreDuJour.date.equals(next.ordreDuJour.date) &&
+      this.ordreDuJour.session.date.equals(next.ordreDuJour.session.date)
     );
   }
 
@@ -89,7 +89,7 @@ export class OfficialReportSnapshotMeta {
   static from(props: Omit<PlainOfficialReportSnapshot, 'files'>) {
     return new OfficialReportSnapshotMeta(
       props.hasRenunciation,
-      props.agenda,
+      props.ordreDuJour,
       props.justiceDepartmentContactId,
       props.sessionMeeting,
       props.chairman,

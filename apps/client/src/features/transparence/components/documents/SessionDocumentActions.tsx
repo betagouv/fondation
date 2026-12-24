@@ -1,7 +1,7 @@
-import { DocActionAgendaFiles } from './DocActionAgendaFiles';
-import { DocActionAgendaMetadata } from './DocActionAgendaMetadata';
 import { DocActionDelete } from './DocActionDelete';
 import { DocActionOfficialReportMetadata } from './DocActionOfficialReportMetadata';
+import { DocActionOrdreDuJourFiles } from './DocActionOrdreDuJourFiles';
+import { DocActionOrdreDuJourMetadata } from './DocActionOrdreDuJourMetadata';
 import { DocActionUpdate } from './DocActionUpdate';
 import type { SessionDocument } from './session-document-groups';
 
@@ -14,15 +14,20 @@ export function SessionDocumentActions(props: {
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      {doc.type === 'agenda' ? (
+      {doc.type === 'ordreDuJour' ? (
         <>
-          <DocActionAgendaMetadata
-            agendaId={doc.id}
+          <DocActionOrdreDuJourMetadata
             disabled={disabled}
             name={doc.name}
+            ordreDuJourId={doc.id}
             sessionId={sessionId}
           />
-          <DocActionAgendaFiles agendaId={doc.id} disabled={disabled} name={doc.name} sessionId={sessionId} />
+          <DocActionOrdreDuJourFiles
+            disabled={disabled}
+            name={doc.name}
+            ordreDuJourId={doc.id}
+            sessionId={sessionId}
+          />
         </>
       ) : (
         <DocActionOfficialReportMetadata disabled={disabled} officialReport={doc} sessionId={sessionId} />

@@ -24,8 +24,8 @@ export class DetailsSessionOfficialReportQuery {
 
     const version = await this.db.withTransaction(() =>
       this.db.tx.officialReportVersion.findUnique({
-        // an official report belongs to the session of its agenda
-        where: { id: publishedVersionId, officialReport: { agenda: { sessionId: query.sessionId } } },
+        // an official report belongs to the session of its ordre du jour
+        where: { id: publishedVersionId, officialReport: { ordreDuJour: { sessionId: query.sessionId } } },
         select: {
           officialReportId: true,
           pdf: { select: { id: true } },

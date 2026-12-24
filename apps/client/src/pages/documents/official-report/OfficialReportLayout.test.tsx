@@ -14,7 +14,9 @@ const mocks = vi.hoisted(() => ({
   session: undefined as unknown as QueryState,
 }));
 
-vi.mock('@queries/agenda.queries', () => ({ useDetailsOfficialReportQuery: () => mocks.officialReport }));
+vi.mock('@queries/ordre-du-jour.queries', () => ({
+  useDetailsOfficialReportQuery: () => mocks.officialReport,
+}));
 vi.mock('@queries/nomination-sessions.queries', () => ({
   useDetailedNominationSessionQuery: () => mocks.session,
 }));

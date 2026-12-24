@@ -195,7 +195,7 @@ describe('Files', () => {
 
   describe('getFile', () => {
     beforeEach(() => {
-      tx.file.findUnique.mockResolvedValue({ path: ['agendas', 'ordre-du-jour.pdf'] } as never);
+      tx.file.findUnique.mockResolvedValue({ path: ['ordres-du-jour', 'ordre-du-jour.pdf'] } as never);
     });
 
     it('answers no file and warns Sentry when the storage lost a file the database knows', async () => {
@@ -203,7 +203,7 @@ describe('Files', () => {
 
       await expect(files.getFile({ fileId: 'file-id' })).resolves.toBeNull();
       expect(Sentry.captureMessage).toHaveBeenCalledWith(expect.any(String), {
-        extra: { fileId: 'file-id', path: 'agendas/ordre-du-jour.pdf' },
+        extra: { fileId: 'file-id', path: 'ordres-du-jour/ordre-du-jour.pdf' },
         level: 'warning',
       });
     });

@@ -40,7 +40,7 @@ chacun a son rôle.
 ## Conséquences
 
 - Un composant **partagé entre plusieurs features** (`OutcomeBadge`, rendu dans la table,
-  l'agenda et la fiche magistrat) reçoit le libellé **en prop** : chaque appelant a sa source
+  l'ordre du jour et la fiche magistrat) reçoit le libellé **en prop** : chaque appelant a sa source
   légitime et le composant n'est couplé à aucune d'entre elles.
 - Un composant **interne à une feature** (`NominationFileOutcomeCommentModal`, monté sous
   `NominationFilesTable`) lit le contexte de sa feature, qui porte déjà `outcomes` : le faire

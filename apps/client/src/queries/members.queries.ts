@@ -18,9 +18,9 @@ import type {
   UpdateMissingEvaluationDto,
 } from '@api/types';
 
-import { docsKeys } from './agenda.queries';
 import { auditionKeys } from './auditions.queries';
 import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
+import { docsKeys } from './ordre-du-jour.queries';
 import { summaryKeys } from './summary.queries';
 
 export type ListMembersOptions = {

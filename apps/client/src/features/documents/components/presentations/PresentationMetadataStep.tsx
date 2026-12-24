@@ -19,7 +19,10 @@ import { ToggleSwitch } from '@/shared/ui/toggle-switch';
 import { dateOnlyToIso } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { memberFullName } from '@/utils/user.utils';
-import { useDetailsAgendaMetadataQuery, useListSecretariesGeneralQuery } from '@queries/agenda.queries';
+import {
+  useDetailsOrdreDuJourMetadataQuery,
+  useListSecretariesGeneralQuery,
+} from '@queries/ordre-du-jour.queries';
 
 const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
@@ -36,7 +39,9 @@ export function PresentationMetadataStep(props: { className?: string }) {
   const navigate = useNavigate();
 
   const { data: secretariesData, isFetching: isFetchingSecretaries } = useListSecretariesGeneralQuery();
-  const { data: agenda } = useDetailsAgendaMetadataQuery({ agendaId: Object.keys(state.agendas)[0] });
+  const { data: ordreDuJour } = useDetailsOrdreDuJourMetadataQuery({
+    ordreDuJourId: Object.keys(state.ordresDuJour)[0],
+  });
 
   const secretaries = secretariesData?.items ?? [];
 
@@ -77,14 +82,14 @@ export function PresentationMetadataStep(props: { className?: string }) {
   }, [secretariesData, getValues, setValues]);
 
   useEffect(() => {
-    if (!Object.keys(state.agendas).length) {
+    if (!Object.keys(state.ordresDuJour).length) {
       navigate(ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY);
     }
-  }, [state.agendas, navigate]);
+  }, [state.ordresDuJour, navigate]);
 
   useEffect(() => {
-    const shouldDefineDate = !dirtyFields.date && agenda?.sessionMeetingDate;
-    const shouldDefineChairman = !dirtyFields.chairmanId && agenda?.chairmanId;
+    const shouldDefineDate = !dirtyFields.date && ordreDuJour?.sessionMeetingDate;
+    const shouldDefineChairman = !dirtyFields.chairmanId && ordreDuJour?.chairmanId;
 
     if (!shouldDefineChairman && !shouldDefineDate) {
       return;
@@ -93,12 +98,12 @@ export function PresentationMetadataStep(props: { className?: string }) {
     setValues(
       (form) => ({
         ...form,
-        chairmanId: agenda?.chairmanId ?? form.chairmanId,
-        date: agenda?.sessionMeetingDate ? dateOnlyToIso(agenda.sessionMeetingDate) : form.date,
+        chairmanId: ordreDuJour?.chairmanId ?? form.chairmanId,
+        date: ordreDuJour?.sessionMeetingDate ? dateOnlyToIso(ordreDuJour.sessionMeetingDate) : form.date,
       }),
       { shouldDirty: true, shouldTouch: true, shouldValidate: true },
     );
-  }, [dirtyFields, agenda, setValues]);
+  }, [dirtyFields, ordreDuJour, setValues]);
 
   const onSubmit = handleSubmit((values) => {
     const [year, month, day] = values.date.split('-').map(Number) as [number, number, number];

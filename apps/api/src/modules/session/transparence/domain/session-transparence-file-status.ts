@@ -8,8 +8,8 @@ export type NominationSessionFileStatus = {
 };
 
 type LinkedDoc = {
-  agenda: { sessionMeetingDate: Date };
   officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
+  ordreDuJour: { sessionMeetingDate: Date };
 };
 
 /**
@@ -24,15 +24,15 @@ export function transparenceFileStatus(file: { docs: readonly LinkedDoc[] }): No
   );
   if (reported.length > 0) return { dates: mostRecentFirst(reported), value: 'DSJ_REPORTED' };
 
-  const planned = latestDocs.map((doc) => doc.agenda.sessionMeetingDate);
+  const planned = latestDocs.map((doc) => doc.ordreDuJour.sessionMeetingDate);
   if (planned.length > 0) return { dates: mostRecentFirst(planned), value: 'DSJ_PLANNED' };
 
   return { dates: [], value: 'TO_REPORT' };
 }
 
 function ofLatestMeeting(docs: readonly LinkedDoc[]): LinkedDoc[] {
-  const latestTime = Math.max(...docs.map((doc) => doc.agenda.sessionMeetingDate.getTime()));
-  return docs.filter((doc) => doc.agenda.sessionMeetingDate.getTime() === latestTime);
+  const latestTime = Math.max(...docs.map((doc) => doc.ordreDuJour.sessionMeetingDate.getTime()));
+  return docs.filter((doc) => doc.ordreDuJour.sessionMeetingDate.getTime() === latestTime);
 }
 
 function mostRecentFirst(dates: readonly Date[]): Date[] {

@@ -9,12 +9,12 @@ import {
 const CREATED_AT = '2026-03-12T09:00:00.000Z';
 const VALIDATED_AT = '2026-03-12T11:00:00.000Z';
 
-const AGENDA_SIEGE: SessionDocument = {
+const ORDRE_DU_JOUR_SIEGE: SessionDocument = {
   createdAt: CREATED_AT,
   createdBy: null,
   draftChangesBy: null,
   draftUpdate: null,
-  id: 'agenda-siege',
+  id: 'ordre-du-jour-siege',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'ODJ siège',
   officialReportId: 'pv-1',
@@ -23,16 +23,16 @@ const AGENDA_SIEGE: SessionDocument = {
   presentation: { status: 'TO_PRESENT' },
   presentationPlans: [],
   status: 'VALIDATED',
-  type: 'agenda',
+  type: 'ordreDuJour',
   validatedAt: VALIDATED_AT,
   validatedBy: null,
 };
-const AGENDA_SANS_PV: SessionDocument = {
+const ORDRE_DU_JOUR_SANS_PV: SessionDocument = {
   createdAt: CREATED_AT,
   createdBy: null,
   draftChangesBy: null,
   draftUpdate: null,
-  id: 'agenda-orphan',
+  id: 'ordre-du-jour-orphan',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'ODJ sans PV',
   officialReportId: null,
@@ -41,13 +41,13 @@ const AGENDA_SANS_PV: SessionDocument = {
   presentation: { status: 'TO_PRESENT' },
   presentationPlans: [],
   status: 'VALIDATED',
-  type: 'agenda',
+  type: 'ordreDuJour',
   validatedAt: VALIDATED_AT,
   validatedBy: null,
 };
-const AGENDA_BROUILLON: SessionDocument = {
-  ...AGENDA_SANS_PV,
-  id: 'agenda-draft',
+const ORDRE_DU_JOUR_BROUILLON: SessionDocument = {
+  ...ORDRE_DU_JOUR_SANS_PV,
+  id: 'ordre-du-jour-draft',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'ODJ jamais validé',
   status: 'DRAFT',
@@ -70,35 +70,35 @@ const PV: SessionDocument = {
 };
 
 describe('groupSessionDocuments', () => {
-  it('should gather an official report with its agenda', () => {
-    const groups = groupSessionDocuments([AGENDA_SIEGE, AGENDA_SANS_PV, PV]);
+  it('should gather an official report with its ordre du jour', () => {
+    const groups = groupSessionDocuments([ORDRE_DU_JOUR_SIEGE, ORDRE_DU_JOUR_SANS_PV, PV]);
 
-    expect(groups).toEqual([[AGENDA_SIEGE, PV], [AGENDA_SANS_PV]]);
+    expect(groups).toEqual([[ORDRE_DU_JOUR_SIEGE, PV], [ORDRE_DU_JOUR_SANS_PV]]);
   });
 
-  it('should keep the official report after its agenda', () => {
-    const groups = groupSessionDocuments([PV, AGENDA_SIEGE]);
+  it('should keep the official report after its ordre du jour', () => {
+    const groups = groupSessionDocuments([PV, ORDRE_DU_JOUR_SIEGE]);
 
-    expect(groups).toEqual([[AGENDA_SIEGE, PV]]);
+    expect(groups).toEqual([[ORDRE_DU_JOUR_SIEGE, PV]]);
   });
 });
 
 describe('sessionDocumentGroupState', () => {
-  it('should await an official report as long as none covers the agenda', () => {
-    expect(sessionDocumentGroupState([AGENDA_SANS_PV])).toBe('awaitingOfficialReport');
+  it('should await an official report as long as none covers the ordre du jour', () => {
+    expect(sessionDocumentGroupState([ORDRE_DU_JOUR_SANS_PV])).toBe('awaitingOfficialReport');
   });
 
-  it('should await nothing from an agenda that has never been validated', () => {
-    expect(sessionDocumentGroupState([AGENDA_BROUILLON])).toBeNull();
+  it('should await nothing from an ordre du jour that has never been validated', () => {
+    expect(sessionDocumentGroupState([ORDRE_DU_JOUR_BROUILLON])).toBeNull();
   });
 
   it('should ask to check an outdated official report', () => {
-    expect(sessionDocumentGroupState([AGENDA_SIEGE, { ...PV, outdated: true }])).toBe(
+    expect(sessionDocumentGroupState([ORDRE_DU_JOUR_SIEGE, { ...PV, outdated: true }])).toBe(
       'outdatedOfficialReport',
     );
   });
 
   it('should be up to date once the official report is', () => {
-    expect(sessionDocumentGroupState([AGENDA_SIEGE, PV])).toBe('upToDate');
+    expect(sessionDocumentGroupState([ORDRE_DU_JOUR_SIEGE, PV])).toBe('upToDate');
   });
 });

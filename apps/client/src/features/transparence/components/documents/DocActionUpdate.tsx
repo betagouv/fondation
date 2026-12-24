@@ -17,9 +17,9 @@ export function DocActionUpdate(props: {
   const { formatMessage } = useIntl();
 
   const to = useMemo(() => {
-    if (doc.type === 'agenda') {
-      return generatePath(ROUTE_PATHS.SG.GDS.AGENDA_PREVIEW, {
-        agendaId: doc.id,
+    if (doc.type === 'ordreDuJour') {
+      return generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_PREVIEW, {
+        ordreDuJourId: doc.id,
         sessionId,
       });
     }

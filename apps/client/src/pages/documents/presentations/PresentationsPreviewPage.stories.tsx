@@ -8,7 +8,7 @@ import { PageStory } from '@/shared/storybook/PageStory';
 import { STORY_AUTHORS } from '@/shared/storybook/story-users';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { DetailedPresentationPlanMetadataDto } from '@api/types';
-import { presentationPlanKeys } from '@queries/agenda.queries';
+import { presentationPlanKeys } from '@queries/ordre-du-jour.queries';
 
 import { PresentationEditPage } from './PresentationEditPage';
 import { PresentationPreviewPage } from './PresentationsPreviewPage';
@@ -21,7 +21,7 @@ type Lifecycle = Pick<
   'canEdit' | 'canValidate' | 'draft' | 'isPresented' | 'presentation' | 'status' | 'validation'
 >;
 
-// a notice is validated once only: no draft over a validated version, unlike the agenda and the report
+// a notice is validated once only: no draft over a validated version, unlike the ordre du jour and the report
 const LIFECYCLES = {
   draft: {
     canEdit: true,
@@ -65,8 +65,12 @@ const LIFECYCLES = {
 
 const CHAIRMAN = { firstName: 'Paul', lastName: 'LEROY' };
 
-const REMOVED_AGENDA: DetailedPresentationPlanMetadataDto['removedAgendas'][number] = {
-  agenda: { chairman: CHAIRMAN, id: 'agenda-2', sessionMeetingDate: { day: 10, month: 3, year: 2026 } },
+const REMOVED_ORDRE_DU_JOUR: DetailedPresentationPlanMetadataDto['removedOrdresDuJour'][number] = {
+  ordreDuJour: {
+    chairman: CHAIRMAN,
+    id: 'ordreDuJour-2',
+    sessionMeetingDate: { day: 10, month: 3, year: 2026 },
+  },
   removedAt: '2026-09-24T10:30:00.000Z',
   removedBy: STORY_AUTHORS.sg,
   takenBy: {
@@ -81,16 +85,15 @@ const REMOVED_AGENDA: DetailedPresentationPlanMetadataDto['removedAgendas'][numb
 let storyMetadata: DetailedPresentationPlanMetadataDto | null = null;
 
 function PresentationPreviewPageStory(props: {
-  agendaRemoved: boolean;
   lifecycle: keyof typeof LIFECYCLES;
   manuallyEdited: boolean;
   mode: (typeof MODES)[number];
+  ordreDuJourRemoved: boolean;
   outdated: boolean;
 }) {
   const metadata: DetailedPresentationPlanMetadataDto = {
     ...LIFECYCLES[props.lifecycle],
     absentMemberIds: [],
-    agendas: [{ comment: '', id: 'agenda-1' }],
     chairmanId: null,
     date: { day: 23, month: 9, year: 2026 },
     formation: 'SIEGE',
@@ -98,9 +101,11 @@ function PresentationPreviewPageStory(props: {
     id: PLAN_ID,
     isManuallyEdited: props.manuallyEdited,
     justiceDepartmentContactId: null,
+    ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     outdated: props.outdated,
     recordedMemberIds: [],
-    removedAgendas: props.agendaRemoved && props.lifecycle === 'draft' ? [REMOVED_AGENDA] : [],
+    removedOrdresDuJour:
+      props.ordreDuJourRemoved && props.lifecycle === 'draft' ? [REMOVED_ORDRE_DU_JOUR] : [],
     secretaryId: null,
     time: { hours: 10, minutes: 0, seconds: 0 },
   };
@@ -112,7 +117,7 @@ function PresentationPreviewPageStory(props: {
 
   return (
     <PageStory
-      key={`${props.lifecycle}-${props.agendaRemoved}-${props.manuallyEdited}-${props.mode}-${props.outdated}`}
+      key={`${props.lifecycle}-${props.ordreDuJourRemoved}-${props.manuallyEdited}-${props.mode}-${props.outdated}`}
       location={generatePath(path, { planId: PLAN_ID })}
       path={path}
       seed={(client) => {
@@ -127,7 +132,13 @@ function PresentationPreviewPageStory(props: {
 }
 
 const meta = {
-  args: { agendaRemoved: false, lifecycle: 'draft', manuallyEdited: false, mode: 'preview', outdated: false },
+  args: {
+    lifecycle: 'draft',
+    manuallyEdited: false,
+    mode: 'preview',
+    ordreDuJourRemoved: false,
+    outdated: false,
+  },
   argTypes: {
     lifecycle: { control: 'inline-radio', options: Object.keys(LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },

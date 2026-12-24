@@ -41,7 +41,7 @@ describe('FindOfficialReportDocumentPdfQuery', () => {
       chairmanFirstName: 'Jeanne',
       chairmanLastName: 'Martin',
       officialReport: {
-        agenda: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
+        ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
       },
       pdf: null,
       sessionMeetingDate: new Date('2026-02-10'),

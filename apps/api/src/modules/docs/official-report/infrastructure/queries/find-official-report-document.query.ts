@@ -35,13 +35,13 @@ export class FindOfficialReportDocumentQuery {
   private async renderHtml(officialReportId: string, versionId: string): Promise<string> {
     const renderContext = await this.officialReportRenderContextFinder.find({ officialReportId });
     const html = this.officialReportRenderer.html(renderContext);
-    // the PDF prints this html: what its intro says of the agenda and the session is recorded with it,
+    // the PDF prints this html: what its intro says of the ordre du jour and the session is recorded with it,
     // for the screen of the validated report to tell the same
     await this.db.tx.officialReportVersion.update({
       data: {
-        agendaDate: renderContext.agenda.date.toDate(),
-        agendaPropositionCount: renderContext.agenda.propositionCount,
         html,
+        ordreDuJourDate: renderContext.ordreDuJour.date.toDate(),
+        ordreDuJourPropositionCount: renderContext.ordreDuJour.propositionCount,
         sessionDate: renderContext.session.date.toDate(),
       },
       where: { id: versionId },

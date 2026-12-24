@@ -5,7 +5,7 @@ import { IntlProvider } from 'react-intl';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PresentationAgendaCommentsStep } from '@/features/documents/components/presentations/PresentationAgendaCommentsStep';
+import { PresentationOrdreDuJourCommentsStep } from '@/features/documents/components/presentations/PresentationOrdreDuJourCommentsStep';
 
 import { PresentationPlanProvider } from './PresentationPlanProvider';
 
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   // the provider copies the metadata into its state whenever they change: a new object each render would loop
   metadata: {
     absentMemberIds: [],
-    agendas: [{ comment: '', id: 'agenda-1' }],
+    ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     chairmanId: 'chairman-1',
     date: { day: 10, month: 2, year: 2026 },
     formation: 'SIEGE',
@@ -33,12 +33,12 @@ vi.mock('@/shared/context/confirm-modal', () => ({
   useConfirmModal: () => ({ waitForConfirmation: vi.fn() }),
 }));
 
-vi.mock('@queries/agenda.queries', () => ({
+vi.mock('@queries/ordre-du-jour.queries', () => ({
   presentationPlanKeys: { planHtml: vi.fn() },
   useCreateJusticePresentationPlanMutation: mocks.mutation,
   useJusticePresentationPlanMetadataQuery: () => ({ data: mocks.metadata, error: null, isFetching: false }),
-  useListPresentationPlansAgendasQuery: () => ({
-    data: { items: [{ id: 'agenda-1', session: { comment: null, id: 'session-1', name: 'T1' } }] },
+  useListPresentationPlansOrdresDuJourQuery: () => ({
+    data: { items: [{ id: 'ordreDuJour-1', session: { comment: null, id: 'session-1', name: 'T1' } }] },
   }),
   useUpdateJusticePresentationPlanMutation: mocks.mutation,
 }));
@@ -46,7 +46,7 @@ vi.mock('@queries/agenda.queries', () => ({
 function renderSavedNotice(props: { isManuallyEdited?: boolean; status: 'DRAFT' | 'VALIDATED' }) {
   mocks.metadata.isManuallyEdited = props.isManuallyEdited ?? false;
   mocks.metadata.status = props.status;
-  renderNotice(<PresentationAgendaCommentsStep />);
+  renderNotice(<PresentationOrdreDuJourCommentsStep />);
 }
 
 function renderNotice(children: ReactNode) {

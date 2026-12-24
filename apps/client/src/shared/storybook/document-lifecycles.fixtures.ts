@@ -1,4 +1,4 @@
-import type { DetailedAgendaMetadata } from '@api/types';
+import type { DetailedOrdreDuJourMetadata } from '@api/types';
 
 import { STORY_AUTHORS } from './story-users';
 
@@ -8,7 +8,7 @@ export const DOCUMENT_VALIDATION = {
 };
 
 type DocumentLifecycle = Pick<
-  DetailedAgendaMetadata,
+  DetailedOrdreDuJourMetadata,
   | 'canDiscardDraft'
   | 'canValidate'
   | 'draft'
@@ -18,7 +18,7 @@ type DocumentLifecycle = Pick<
   | 'validation'
 >;
 
-// the agenda and the official report share their lifecycle, as the API tells it in their metadata
+// the ordre du jour and the official report share their lifecycle, as the API tells it in their metadata
 export const DOCUMENT_LIFECYCLES = {
   neverValidated: {
     canDiscardDraft: false,
@@ -67,7 +67,7 @@ export const DOCUMENT_LIFECYCLES = {
     draft: {
       openedAt: '2026-09-24T13:10:00.000Z',
       openedBy: null,
-      systemCauses: ['AGENDA_TEXT', 'REPORTERS'],
+      systemCauses: ['ORDRE_DU_JOUR_TEXT', 'REPORTERS'],
       systemUpdatedAt: '2026-09-24T14:02:00.000Z',
       updatedAt: null,
       updatedBy: null,

@@ -12,7 +12,7 @@ export type OfficialReport = {
   chairmanId: string;
   secretaryId: string;
   memberIds: string[];
-  agendaId: string;
+  ordreDuJourId: string;
 };
 
 export type OfficialReportContextType = {

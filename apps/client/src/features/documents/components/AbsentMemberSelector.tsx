@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { MemberTagSelect } from '@/shared/components/member-tag-select';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { memberFullName } from '@/utils/user.utils';
-import { useDocsMembersQuery } from '@queries/agenda.queries';
+import { useDocsMembersQuery } from '@queries/ordre-du-jour.queries';
 
 export function AbsentMemberSelector(
   props: UseControllerProps<{ memberIds: string[]; chairmanId: string }, 'memberIds'> & {

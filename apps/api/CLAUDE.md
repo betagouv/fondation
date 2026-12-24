@@ -134,9 +134,9 @@ Les conventions du schéma et des requêtes SQL vivent dans [prisma/CLAUDE.md](p
 TypeScript ne vérifie pas les champs d'un `select` ou d'un `include` passé à Prisma : un champ inexistant compile sans erreur, alors que le `where` est bien vérifié. Chaque `select` et chaque `include` racine porte donc `satisfies`, qui vérifie aussi les relations imbriquées. Un test (`prisma-selects.spec.ts`) échoue s'il en manque un :
 
 ```ts
-await this.db.tx.agenda.findMany({
+await this.db.tx.ordreDuJour.findMany({
   where: { sessionId },
-  select: { id: true, versions: { select: { status: true } } } satisfies Prisma.AgendaSelect,
+  select: { id: true, versions: { select: { status: true } } } satisfies Prisma.OrdreDuJourSelect,
 });
 ```
 

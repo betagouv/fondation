@@ -17,7 +17,7 @@ import {
   timeOnlyToString,
   type PlainTimeOnly,
 } from '@/utils/time-only.util';
-import { usePresentPlansMutation, type PresentedPlansResult } from '@queries/agenda.queries';
+import { usePresentPlansMutation, type PresentedPlansResult } from '@queries/ordre-du-jour.queries';
 
 import { PresentPlanModalContext, type PresentedPlan } from './present-plan-modal.context';
 

@@ -1,8 +1,8 @@
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { STORY_AUTHORS } from '@/shared/storybook/story-users';
-import type { DetailedAgendaDocumentBlocksDto, DetailedOfficialReportDocumentDto } from '@api/types';
+import type { DetailedOrdreDuJourDocumentBlocksDto, DetailedOfficialReportDocumentDto } from '@api/types';
 
-type AgendaBlock = DetailedAgendaDocumentBlocksDto['blocks'][number];
+type OrdreDuJourBlock = DetailedOrdreDuJourDocumentBlocksDto['blocks'][number];
 type OfficialReportBlock = DetailedOfficialReportDocumentDto['blocks'][number];
 
 /** what the reader did to the blocks: the API only marks a rewritten block as outdated */
@@ -22,7 +22,7 @@ const PEREY =
 const PEREY_REWRITTEN =
   '<strong>MME Marguerite PEREY</strong>, substitute près le tribunal judiciaire de Lille, au poste de première substitute près le tribunal judiciaire de Valenciennes';
 
-function agendaBlock(
+function ordreDuJourBlock(
   props: BlocksState & {
     generatedHtml: string;
     html: string;
@@ -30,7 +30,7 @@ function agendaBlock(
     reporters: string[];
     weight: number;
   },
-): AgendaBlock {
+): OrdreDuJourBlock {
   return {
     ...(props.rewritten ? EDITION : NO_EDITION),
     edited: props.rewritten,
@@ -46,9 +46,9 @@ function agendaBlock(
   };
 }
 
-export function agendaBlocks(state: BlocksState): AgendaBlock[] {
+export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
   return [
-    agendaBlock({
+    ordreDuJourBlock({
       generatedHtml: `${CURIE}, au rapport de MME Rosalind FRANKLIN.`,
       html: `${CURIE}, au rapport de MME Rosalind FRANKLIN.`,
       id: '1',
@@ -57,7 +57,7 @@ export function agendaBlocks(state: BlocksState): AgendaBlock[] {
       rewritten: false,
       weight: 0,
     }),
-    agendaBlock({
+    ordreDuJourBlock({
       ...state,
       generatedHtml: `${GERMAIN}, au rapport de MME Ada LOVELACE.`,
       html: `${GERMAIN}, au rapport de MME Barbara McCLINTOCK.`,
@@ -65,7 +65,7 @@ export function agendaBlocks(state: BlocksState): AgendaBlock[] {
       reporters: ['MME Ada LOVELACE'],
       weight: 1,
     }),
-    agendaBlock({
+    ordreDuJourBlock({
       ...state,
       generatedHtml: `${PEREY}.`,
       html: `${PEREY_REWRITTEN}.`,
@@ -76,12 +76,12 @@ export function agendaBlocks(state: BlocksState): AgendaBlock[] {
   ];
 }
 
-const AGENDA_SOURCE = {
-  agendaEditedAt: null,
-  agendaEditedBy: null,
-  agendaHtml: null,
-  agendaId: 'agenda-1',
-  fromAgenda: false,
+const ORDRE_DU_JOUR_SOURCE = {
+  fromOrdreDuJour: false,
+  ordreDuJourEditedAt: null,
+  ordreDuJourEditedBy: null,
+  ordreDuJourHtml: null,
+  ordreDuJourId: 'ordreDuJour-1',
 } as const;
 
 type OfficialReportNoteOutdatedBy = NonNullable<
@@ -145,7 +145,7 @@ export function officialReportBlocks(
       weight: 2,
     },
     {
-      ...AGENDA_SOURCE,
+      ...ORDRE_DU_JOUR_SOURCE,
       ...NO_EDITION,
       edited: false,
       generatedHtml: `${CURIE}.`,
@@ -159,26 +159,26 @@ export function officialReportBlocks(
       outdated: false,
       weight: 3,
     },
-    // rewritten in the agenda: the report follows its sentence
+    // rewritten in the ordre du jour: the report follows its sentence
     {
       ...(state.rewritten ? EDITION : NO_EDITION),
-      agendaEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
-      agendaEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
-      agendaHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
-      agendaId: 'agenda-1',
       edited: state.rewritten,
-      fromAgenda: state.rewritten,
+      fromOrdreDuJour: state.rewritten,
       generatedHtml: `${GERMAIN}.`,
       html: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
       kind: 'file',
       name: 'MME Sophie GERMAIN',
       nominationFileId: 'file-2',
       note: recusalNote(state),
+      ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
+      ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
+      ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
+      ordreDuJourId: 'ordreDuJour-1',
       outdated: false,
       weight: 4,
     },
     {
-      ...AGENDA_SOURCE,
+      ...ORDRE_DU_JOUR_SOURCE,
       ...(state.rewritten ? EDITION : NO_EDITION),
       edited: state.rewritten,
       generatedHtml: `${PEREY}.`,

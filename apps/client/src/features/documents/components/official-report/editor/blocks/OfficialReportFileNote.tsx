@@ -19,7 +19,7 @@ import {
   useDeleteOfficialReportFileNoteMutation,
   useEditOfficialReportFileNoteMutation,
   useResetOfficialReportFileNoteMutation,
-} from '@queries/agenda.queries';
+} from '@queries/ordre-du-jour.queries';
 
 import type { OfficialReportBlock } from './official-report-blocks.type';
 

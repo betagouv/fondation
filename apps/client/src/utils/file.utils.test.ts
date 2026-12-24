@@ -39,8 +39,8 @@ describe('splitFileName', () => {
 
 describe('fileNameFromResponse', () => {
   it('reads the quoted name', () => {
-    expect(fileNameFromResponse(responseWith('inline; filename="agenda.pdf"'), 'repli.pdf')).toBe(
-      'agenda.pdf',
+    expect(fileNameFromResponse(responseWith('inline; filename="ordre-du-jour.pdf"'), 'repli.pdf')).toBe(
+      'ordre-du-jour.pdf',
     );
   });
 
@@ -54,9 +54,9 @@ describe('fileNameFromResponse', () => {
   });
 
   it('reads an unquoted name', () => {
-    expect(fileNameFromResponse(responseWith('attachment; filename=agenda.pdf; size=12'), 'repli.pdf')).toBe(
-      'agenda.pdf',
-    );
+    expect(
+      fileNameFromResponse(responseWith('attachment; filename=ordre-du-jour.pdf; size=12'), 'repli.pdf'),
+    ).toBe('ordre-du-jour.pdf');
   });
 
   it('prefers the extended name over the degraded quoted one', () => {
@@ -78,9 +78,9 @@ describe('fileNameFromResponse', () => {
   });
 
   it('keeps the quoted name when the extended one is unusable', () => {
-    const disposition = `attachment; filename="agenda.pdf"; filename*=UTF-8''bad%ZZ.pdf`;
+    const disposition = `attachment; filename="ordre-du-jour.pdf"; filename*=UTF-8''bad%ZZ.pdf`;
 
-    expect(fileNameFromResponse(responseWith(disposition), 'repli.pdf')).toBe('agenda.pdf');
+    expect(fileNameFromResponse(responseWith(disposition), 'repli.pdf')).toBe('ordre-du-jour.pdf');
   });
 
   it('falls back without a header or without a response', () => {

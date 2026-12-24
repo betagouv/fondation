@@ -16,7 +16,6 @@ import {
   OfficialReportFileNotHeld,
   OfficialReportWithoutValidatedVersion,
 } from '../domain/official-report';
-import { OfficialReportAgendaAlreadyReported } from '../domain/official-report-agenda';
 import {
   InvalidChairmanDuty,
   InvalidChairmanFormation,
@@ -30,6 +29,7 @@ import {
   InvalidMemberTitle,
 } from '../domain/official-report-member';
 import { EmptyMembersList } from '../domain/official-report-member-list';
+import { OfficialReportOrdreDuJourAlreadyReported } from '../domain/official-report-ordre-du-jour';
 import {
   InvalidSecretaryDuty,
   InvalidSecretaryRole,
@@ -92,7 +92,7 @@ export class OfficialReportsFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof OfficialReportAgendaAlreadyReported) {
+          if (err instanceof OfficialReportOrdreDuJourAlreadyReported) {
             return new BadRequestException({
               validationError: `L'ordre du jour fait déjà partie d'un procès-verbal`,
             });

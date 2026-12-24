@@ -5,7 +5,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
-import type { InternalFoundAgendaNominationFiles } from '../../../../session/transparence/infrastructure/queries/internal-find-docs-nomination-files.query';
+import type { InternalFoundOrdreDuJourNominationFiles } from '../../../../session/transparence/infrastructure/queries/internal-find-docs-nomination-files.query';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GenderEnum } from '../../../../shared/gender.enum';
@@ -15,7 +15,7 @@ import {
   docNominationFileOutcomeLabel,
   nominationFileOutcomeToDocNominationFileOutcome,
 } from '../../domain/doc-nomination-file-outcome';
-import { AGENDA_CONTENT_VERSIONS, agendaContentOf } from '../agenda-content';
+import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
 import { ActedNominationFilesFinder } from './acted-nomination-files.finder';
 
@@ -56,7 +56,7 @@ export class DocsNominationFilesFinder {
   }
 
   @Transactional()
-  async findForAgenda(query: { sessionId: string }): Promise<FoundAgendaNominationFiles> {
+  async findForOrdreDuJour(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
     const found = await this.sessions.internalFindNominationFiles({ sessionId: query.sessionId });
 
     const actedNominationFiles = await this.actedNominationFilesFinder.find({
@@ -80,7 +80,7 @@ export class DocsNominationFilesFinder {
   }
 
   private async withDocsOutcomes(
-    found: InternalFoundAgendaNominationFiles,
+    found: InternalFoundOrdreDuJourNominationFiles,
     query: { formation?: FormationEnum; sessionId: string },
   ): Promise<FoundDocsNominationFiles['items']> {
     const items = found.items as FoundDocsNominationFiles['items'];
@@ -99,17 +99,17 @@ export class DocsNominationFilesFinder {
   }
 
   @Transactional()
-  async findByAgendaIds(query: {
-    agendaIds: Set<string>;
+  async findByOrdreDuJourIds(query: {
     ignoreOfficialReportId?: string;
+    ordreDuJourIds: Set<string>;
   }): Promise<FoundDocsNominationFiles> {
-    const agendaList = await this.db.tx.agenda.findMany({
-      where: { id: { in: [...query.agendaIds] } },
+    const ordreDuJourList = await this.db.tx.ordreDuJour.findMany({
+      where: { id: { in: [...query.ordreDuJourIds] } },
       select: {
         id: true,
         sessionId: true,
         versions: {
-          ...AGENDA_CONTENT_VERSIONS,
+          ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             nominationFiles: {
               where: { nominationFileId: { not: null } },
@@ -118,18 +118,19 @@ export class DocsNominationFilesFinder {
             status: true,
           },
         },
-      } satisfies Prisma.AgendaSelect,
+      } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const bySessionId = Map.groupBy(agendaList, (x) => x.sessionId);
+    const bySessionId = Map.groupBy(ordreDuJourList, (x) => x.sessionId);
 
     const allItems: FoundDocsNominationFiles['items'] = [];
     for (const [sessionId, list] of bySessionId) {
       const { items } = await this.find({
         ids: list.flatMap(
           (x): string[] =>
-            agendaContentOf(x.versions)?.nominationFiles.map(({ nominationFileId }) => nominationFileId!) ??
-            [],
+            ordreDuJourContentOf(x.versions)?.nominationFiles.map(
+              ({ nominationFileId }) => nominationFileId!,
+            ) ?? [],
         ),
         sessionId,
       });
@@ -190,24 +191,24 @@ export class FoundDocsNominationFiles extends createZodDto(
   }),
 ) {}
 
-export const AGENDA_INELIGIBILITY_REASONS = ['REPORTED', 'UNIDENTIFIED'] as const;
+export const ORDRE_DU_JOUR_INELIGIBILITY_REASONS = ['REPORTED', 'UNIDENTIFIED'] as const;
 
-/** what the agenda files selection shows, not what the documents print */
-export class FoundAgendaNominationFiles extends createZodDto(
+/** what the ordre du jour files selection shows, not what the documents print */
+export class FoundOrdreDuJourNominationFiles extends createZodDto(
   z.object({
     items: z.array(
       z.object({
         id: z.string(),
         number: z.number(),
         magistrat: z.object({ name: z.string() }),
-        /** the published reporters: the agenda prints none without a publication */
+        /** the published reporters: the ordre du jour prints none without a publication */
         reporters: z.array(z.object({ id: z.string() })),
       }),
     ),
     ineligible: z.array(
       z.object({
         id: z.uuid(),
-        reason: z.enum(AGENDA_INELIGIBILITY_REASONS),
+        reason: z.enum(ORDRE_DU_JOUR_INELIGIBILITY_REASONS),
       }),
     ),
   }),

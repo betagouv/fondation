@@ -220,7 +220,7 @@ export function canEditDocument(
 }
 
 /**
- * an outdated document stays validatable, as a notice whose agendas changed: its banner tells the SG, who may
+ * an outdated document stays validatable, as a notice whose ordres du jour changed: its banner tells the SG, who may
  * validate the text as it was rewritten or update it first
  */
 export function canValidateDocument(document: DocumentState, actor: Omit<DocumentActor, 'id'>): boolean {
