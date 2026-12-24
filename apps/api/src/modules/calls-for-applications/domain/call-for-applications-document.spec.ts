@@ -45,9 +45,10 @@ const TODAY = new DateOnly(2026, 12, 2);
 const PUBLISHED_ON = new DateOnly(2026, 12, 7);
 const DEADLINE = new DateOnly(2027, 1, 15);
 const NO_TYPE = { typeAfter: null, typeBefore: null };
-const AGENT = { duty: 'OFFICER', id: 'agent', isAdmin: false } as const;
-const SGA = { duty: 'SECRETARY', id: 'sga', isAdmin: false } as const;
-const ADMIN = { duty: null, id: 'admin', isAdmin: true } as const;
+const AGENT = { fonctionAuCsm: 'AGENT_DU_POLE_NOMINATION', id: 'agent', isAdmin: false } as const;
+const SG = { fonctionAuCsm: 'SECRETAIRE_GENERAL', id: 'sg', isAdmin: false } as const;
+const SGA = { fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT', id: 'sga', isAdmin: false } as const;
+const ADMIN = { fonctionAuCsm: null, id: 'admin', isAdmin: true } as const;
 type Call = {
   deadline: DateOnly | null;
   id: string;
@@ -146,8 +147,8 @@ describe('canGenerateDocument', () => {
 
 describe('signatoryOf', () => {
   it.each([
-    { chosen: 'DEPUTY_PRESIDENT_SIEGE', expected: 'DEPUTY_PRESIDENT_SIEGE', type: 'CCASS' },
-    { chosen: 'DEPUTY_PRESIDENT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'SPECIFIC' },
+    { chosen: 'PRESIDENT_SUPPLEANT_SIEGE', expected: 'PRESIDENT_SUPPLEANT_SIEGE', type: 'CCASS' },
+    { chosen: 'PRESIDENT_SUPPLEANT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'SPECIFIC' },
     { chosen: 'PRESIDENT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'GENERAL' },
   ] as const)('signs a $type call by $expected for $chosen', ({ chosen, expected, type }) => {
     expect(signatoryOf(type, chosen)).toBe(expected);
@@ -167,7 +168,7 @@ describe('signatoryChoicesOf', () => {
   it('offers both titles of a call of the Cour de cassation with the president first even without a holder', () => {
     expect(
       signatoryChoicesOf('CCASS', [
-        { firstName: 'paul', gender: 'MALE', lastName: 'Martin', title: 'DEPUTY_PRESIDENT_SIEGE' },
+        { firstName: 'paul', fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', gender: 'MALE', lastName: 'Martin' },
       ]),
     ).toEqual([
       {
@@ -175,7 +176,7 @@ describe('signatoryChoicesOf', () => {
         label: "Président(e) de la formation du siège : aucun compte n'a ce titre",
       },
       {
-        id: 'DEPUTY_PRESIDENT_SIEGE',
+        id: 'PRESIDENT_SUPPLEANT_SIEGE',
         label: 'Président suppléant de la formation du siège : Paul\u00A0MARTIN',
       },
     ]);
@@ -184,7 +185,7 @@ describe('signatoryChoicesOf', () => {
   it('offers no choice for another call', () => {
     expect(
       signatoryChoicesOf('GENERAL', [
-        { firstName: 'Claire', gender: 'FEMALE', lastName: 'Dupont', title: 'PRESIDENT_SIEGE' },
+        { firstName: 'Claire', fonctionAuCsm: 'PRESIDENT_SIEGE', gender: 'FEMALE', lastName: 'Dupont' },
       ]),
     ).toEqual([]);
   });
@@ -395,27 +396,27 @@ describe('CallForApplicationsDocument', () => {
       expect(document.messages).toMatchObject([{ fields: [], precisions: [] }]);
     });
 
-    it('lets the deputy of the president sign a call of the Cour de cassation', () => {
+    it('lets the président suppléant sign a call of the Cour de cassation', () => {
       const document = documentOf({ call: { type: 'CCASS' }, document: null });
 
       document.generate({
         ...NO_KNOWN_POST,
         ...DATES,
         actor: AGENT,
-        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
         today: TODAY,
       });
 
-      expect(document.messages).toMatchObject([{ metadata: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } }]);
+      expect(document.messages).toMatchObject([{ metadata: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' } }]);
     });
 
-    it('refuses the deputy of the president for another call', () => {
+    it('refuses the président suppléant for another call', () => {
       expect(() =>
         documentOf({ document: null }).generate({
           ...NO_KNOWN_POST,
           ...DATES,
           actor: AGENT,
-          signatory: 'DEPUTY_PRESIDENT_SIEGE',
+          signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
           today: TODAY,
         }),
       ).toThrow(SignatoryRefused);
@@ -501,7 +502,7 @@ describe('CallForApplicationsDocument', () => {
         ...NO_KNOWN_POST,
         ...DATES,
         actor: AGENT,
-        signatory: 'DEPUTY_PRESIDENT_SIEGE',
+        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
         today: TODAY,
       });
 
@@ -509,7 +510,7 @@ describe('CallForApplicationsDocument', () => {
         {
           fields: [{ field: 'DOCUMENT_SIGNATORY' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          metadata: { signatory: 'DEPUTY_PRESIDENT_SIEGE' },
+          metadata: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' },
         },
       ]);
     });
@@ -537,8 +538,8 @@ describe('CallForApplicationsDocument', () => {
       ]);
     });
 
-    it('keeps the history quiet for a deputy kept by a call no longer of the Cour de cassation', () => {
-      const document = documentOf({ document: { signatory: 'DEPUTY_PRESIDENT_SIEGE' } });
+    it('keeps the history quiet for a président suppléant kept by a call no longer of the Cour de cassation', () => {
+      const document = documentOf({ document: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' } });
 
       document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
 
@@ -734,7 +735,7 @@ describe('CallForApplicationsDocument', () => {
   });
 
   describe('validate', () => {
-    it.each([SGA, ADMIN])('lets a secretary or an administrator validate: $id', (actor) => {
+    it.each([SG, SGA, ADMIN])('lets the SG or their deputy or an administrator validate: $id', (actor) => {
       const document = documentOf({});
 
       document.validate({ actor, pdfId: 'pdf' });
@@ -754,7 +755,7 @@ describe('CallForApplicationsDocument', () => {
       ).toThrow(DocumentValidationRefused);
     });
 
-    it('lets a secretary validate the document a published call has signed again', () => {
+    it('lets a SGA validate the document a published call has signed again', () => {
       const document = documentOf({ call: { status: 'PUBLISHED' } });
 
       document.validate({ actor: SGA, pdfId: 'pdf' });

@@ -31,7 +31,7 @@ function accessOf(endpoint: string, roles: readonly string[] | undefined): strin
   }
 
   const member = isCsm ? CSM_MARK : mark(roles.length === 0 || members.length > 0);
-  const secretariat = roles.length === 0 || roles.includes('ADJOINT_SECRETAIRE_GENERAL');
+  const secretariat = roles.length === 0 || roles.includes('SECRETARIAT_GENERAL');
   return `Membre ${member}, Secrétariat général ${mark(secretariat)}`;
 }
 

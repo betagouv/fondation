@@ -1,10 +1,10 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { PrismaUserDutyEnum, PrismaUserTitleEnum } from '../../../../generated/prisma/enums';
 import { isDefined } from '../../../../utils/is-defined';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
+import { PRESIDENCES } from '../../../shared/user-fonction-au-csm.enum';
 
 export class CreateOfficialReportJusticeContactDto extends createZodDto(
   z
@@ -58,9 +58,8 @@ export class FoundDocsMembersDto extends createZodDto(
         firstName: z.string(),
         lastName: z.string(),
         gender: z.enum(GenderEnum),
-        title: z.enum(PrismaUserTitleEnum).nullable(),
-        displayTitle: z.string().nullable(),
-        duty: z.enum(PrismaUserDutyEnum).nullable(),
+        fonctionAuCsm: z.enum(PRESIDENCES).nullable(),
+        titre: z.string().nullable(),
       }),
     ),
   }),

@@ -106,7 +106,7 @@ export class OfficialReportRepository {
             lastName: true,
             memberId: true,
             sort: true,
-            title: true,
+            titre: true,
           },
         },
         officialReport: {
@@ -170,7 +170,7 @@ export class OfficialReportRepository {
       ),
     );
 
-    const { chairman, secretary } = recordedSignatories(officialReport);
+    const { presidentDeSeance, secretaireDeSeance } = recordedSignatories(officialReport);
 
     const files = await this.findOfficialReportFiles({ id: query.id });
 
@@ -189,7 +189,6 @@ export class OfficialReportRepository {
     const printed = published && recordedPrint(published);
 
     const snapshot = OfficialReportSnapshot.from({
-      chairman,
       files,
       hasRenunciation: officialReport.hasRenunciation,
       justiceDepartmentContactId: officialReport.justiceDepartmentContactId,
@@ -199,8 +198,9 @@ export class OfficialReportRepository {
       },
       members,
       ordreDuJour,
+      presidentDeSeance,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
-      secretary,
+      secretaireDeSeance,
       sessionMeeting,
     });
 
@@ -619,21 +619,21 @@ export class OfficialReportRepository {
     const { justiceContact, snapshot } = props;
 
     return {
-      chairmanDisplayTitle: snapshot.chairman.displayTitle,
-      chairmanFirstName: snapshot.chairman.firstName,
-      chairmanGender: snapshot.chairman.gender,
-      chairmanId: snapshot.chairman.id,
-      chairmanLastName: snapshot.chairman.lastName,
-      chairmanTitle: snapshot.chairman.title,
       hasRenunciation: snapshot.hasRenunciation,
       justiceDepartmentContactId: justiceContact.id,
       justiceDepartmentContactName: justiceContact.name,
-      secretaryDisplayTitle: snapshot.secretary.displayTitle,
-      secretaryFirstName: snapshot.secretary.firstName,
-      secretaryGender: snapshot.secretary.gender,
-      secretaryId: snapshot.secretary.id,
-      secretaryLastName: snapshot.secretary.lastName,
-      secretaryTitle: snapshot.secretary.title,
+      presidentDeSeanceFirstName: snapshot.presidentDeSeance.firstName,
+      presidentDeSeanceFonctionAuCsm: snapshot.presidentDeSeance.fonctionAuCsm,
+      presidentDeSeanceGender: snapshot.presidentDeSeance.gender,
+      presidentDeSeanceId: snapshot.presidentDeSeance.id,
+      presidentDeSeanceLastName: snapshot.presidentDeSeance.lastName,
+      presidentDeSeanceTitre: snapshot.presidentDeSeance.titre,
+      secretaireDeSeanceFirstName: snapshot.secretaireDeSeance.firstName,
+      secretaireDeSeanceFonctionAuCsm: snapshot.secretaireDeSeance.fonctionAuCsm,
+      secretaireDeSeanceGender: snapshot.secretaireDeSeance.gender,
+      secretaireDeSeanceId: snapshot.secretaireDeSeance.id,
+      secretaireDeSeanceLastName: snapshot.secretaireDeSeance.lastName,
+      secretaireDeSeanceTitre: snapshot.secretaireDeSeance.titre,
       sessionMeetingDate: snapshot.sessionMeeting.date.toDate(),
       sessionMeetingEndingTime: timeOnlyToDate(snapshot.sessionMeeting.end),
       sessionMeetingStartingTime: timeOnlyToDate(snapshot.sessionMeeting.start),
@@ -650,7 +650,7 @@ export class OfficialReportRepository {
       lastName: m.lastName,
       memberId: m.id,
       sort: m.sort,
-      title: m.displayTitle,
+      titre: m.titre,
     }));
   }
 
@@ -859,37 +859,37 @@ export class OfficialReportRepository {
    */
   private async recordPrintedNames(versionId: string): Promise<void> {
     const signatory = {
-      displayTitle: true,
       firstName: true,
+      fonctionAuCsm: true,
       gender: true,
       lastName: true,
-      title: true,
+      titre: true,
     } as const;
     const version = await this.db.tx.officialReportVersion.findUniqueOrThrow({
       select: {
-        chairman: { select: signatory },
         members: { omit: { id: true, versionId: true } },
-        secretary: { select: signatory },
+        presidentDeSeance: { select: signatory },
+        secretaireDeSeance: { select: signatory },
       } satisfies Prisma.OfficialReportVersionSelect,
       where: { id: versionId },
     });
-    const { chairman, members, secretary } = version;
+    const { presidentDeSeance, members, secretaireDeSeance } = version;
 
     await this.db.tx.officialReportVersion.update({
       data: {
-        ...(chairman && {
-          chairmanDisplayTitle: chairman.displayTitle,
-          chairmanFirstName: chairman.firstName,
-          chairmanGender: chairman.gender,
-          chairmanLastName: chairman.lastName,
-          chairmanTitle: chairman.title,
+        ...(presidentDeSeance && {
+          presidentDeSeanceFirstName: presidentDeSeance.firstName,
+          presidentDeSeanceFonctionAuCsm: presidentDeSeance.fonctionAuCsm,
+          presidentDeSeanceGender: presidentDeSeance.gender,
+          presidentDeSeanceLastName: presidentDeSeance.lastName,
+          presidentDeSeanceTitre: presidentDeSeance.titre,
         }),
-        ...(secretary && {
-          secretaryDisplayTitle: secretary.displayTitle,
-          secretaryFirstName: secretary.firstName,
-          secretaryGender: secretary.gender,
-          secretaryLastName: secretary.lastName,
-          secretaryTitle: secretary.title,
+        ...(secretaireDeSeance && {
+          secretaireDeSeanceFirstName: secretaireDeSeance.firstName,
+          secretaireDeSeanceFonctionAuCsm: secretaireDeSeance.fonctionAuCsm,
+          secretaireDeSeanceGender: secretaireDeSeance.gender,
+          secretaireDeSeanceLastName: secretaireDeSeance.lastName,
+          secretaireDeSeanceTitre: secretaireDeSeance.titre,
         }),
       },
       where: { id: versionId },

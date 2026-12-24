@@ -6,9 +6,9 @@ import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { GeneratedPasswordInput } from '@/features/administration/components/GeneratedPasswordInput';
-import { useTitleTakenBackWarning } from '@/features/administration/hooks/useTitleTakenBackWarning';
+import { useFonctionAuCsmTakenBackWarning } from '@/features/administration/hooks/useFonctionAuCsmTakenBackWarning';
+import { TitreField } from '@/shared/components/titre-field';
 import { UserStatusBadge } from '@/shared/components/user-status-badge';
-import { UserTitleField } from '@/shared/components/user-title-field';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { useTab } from '@/shared/hooks/useTab';
@@ -34,11 +34,11 @@ import {
   usePromoteUserToAdmin,
   useReactivateUserMutation,
   useUnmarkTechnicalAccount,
-  useUpdateUserDisplayTitleMutation,
+  useUpdateUserTitreMutation,
   useUpdateUserEmailMutation,
   useUpdateUserNameMutation,
   useUpdateUserPasswordMutation,
-  useUpdateUserRecusalTitleMutation,
+  useUpdateUserTitreDeDeportMutation,
   useUpdateUserRoleMutation,
 } from '@queries/administration.queries';
 import { useImpersonateMutation, useUser } from '@queries/auth.queries';
@@ -470,7 +470,10 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
   const { data: roleGroups } = useAdminUserRolesQuery(props.user.gender, { enabled: isEditing });
 
   const { error, isPending, mutate: updateRole, reset } = useUpdateUserRoleMutation(props.user.id);
-  const titleTakenBack = useTitleTakenBackWarning(role, { enabled: isEditing, userId: props.user.id });
+  const fonctionAuCsmTakenBack = useFonctionAuCsmTakenBackWarning(role, {
+    enabled: isEditing,
+    userId: props.user.id,
+  });
 
   const handleEdit = useCallback(() => {
     setRole(props.user.role.id);
@@ -541,9 +544,11 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
             onChange: (e) => setRole(e.target.value as AdminUserRoleEnum),
             value: role,
           }}
-          state={error ? 'error' : titleTakenBack ? 'info' : undefined}
+          state={error ? 'error' : fonctionAuCsmTakenBack ? 'info' : undefined}
           stateRelatedMessage={
-            error ? intl.formatMessage({ defaultMessage: 'Erreur à la mise à jour du rôle' }) : titleTakenBack
+            error
+              ? intl.formatMessage({ defaultMessage: 'Erreur à la mise à jour du rôle' })
+              : fonctionAuCsmTakenBack
           }
         >
           {roleGroups?.map((group) => (
@@ -750,8 +755,8 @@ function ImpersonateButton(props: { userId: string }) {
 
 function AdminLoadedUserDetail(props: { user: DetailedAdminUserDto }) {
   const { user } = props;
-  const updateDisplayTitle = useUpdateUserDisplayTitleMutation(user.id);
-  const updateRecusalTitle = useUpdateUserRecusalTitleMutation(user.id);
+  const updateTitre = useUpdateUserTitreMutation(user.id);
+  const updateTitreDeDeport = useUpdateUserTitreDeDeportMutation(user.id);
   return (
     <DetailsPageLayout
       background={user.role.group === 'SECRETARIAT' ? 'cafeCreme' : 'blueFrance'}
@@ -768,8 +773,8 @@ function AdminLoadedUserDetail(props: { user: DetailedAdminUserDto }) {
               <FormattedMessage defaultMessage="Titres" />
             </h2>
             <dl className="m-0 flex flex-col gap-6 p-0">
-              <UserTitleField kind="displayTitle" saved={user.displayTitle} update={updateDisplayTitle} />
-              <UserTitleField kind="recusalTitle" saved={user.recusalTitle} update={updateRecusalTitle} />
+              <TitreField kind="titre" saved={user.titre} update={updateTitre} />
+              <TitreField kind="titreDeDeport" saved={user.titreDeDeport} update={updateTitreDeDeport} />
             </dl>
           </DetailsCard>
 

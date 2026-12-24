@@ -2,21 +2,21 @@ import { DateOnly } from '../../../../utils/date-only';
 import { TimeOnly } from '../../../../utils/time-only';
 
 export type PlainJusticePresentationPlanSettings = {
-  chairmanId: string | null;
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
   members: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly { comment: string | null; id: string }[];
-  secretaryId: string | null;
+  presidentDeSeanceId: string | null;
+  secretaireDeSeanceId: string | null;
   time: TimeOnly;
 };
 
 export class JusticePresentationPlanSettings {
   private constructor(private readonly plain: PlainJusticePresentationPlanSettings) {}
 
-  get chairmanId(): string | null {
-    return this.plain.chairmanId;
+  get presidentDeSeanceId(): string | null {
+    return this.plain.presidentDeSeanceId;
   }
 
   get members(): readonly { id: string; isAbsent: boolean }[] {
@@ -33,8 +33,8 @@ export class JusticePresentationPlanSettings {
     const { plain: theirs } = other;
 
     return (
-      mine.chairmanId === theirs.chairmanId &&
-      mine.secretaryId === theirs.secretaryId &&
+      mine.presidentDeSeanceId === theirs.presidentDeSeanceId &&
+      mine.secretaireDeSeanceId === theirs.secretaireDeSeanceId &&
       mine.justiceContactId === theirs.justiceContactId &&
       mine.hasRenunciation === theirs.hasRenunciation &&
       mine.date.equals(theirs.date) &&

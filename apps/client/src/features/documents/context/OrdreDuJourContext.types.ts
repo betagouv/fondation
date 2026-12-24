@@ -8,8 +8,8 @@ export type OrdreDuJourStep = {
 };
 
 export type OrdreDuJourMetadata = {
-  chairmanId: string;
   date: PlainDateOnly;
+  presidentDeSeanceId: string;
   sessionMeetingDate: PlainDateOnly;
 };
 

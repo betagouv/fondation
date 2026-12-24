@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AdminUserFonctionAuCsm > should always map to the same values 1`] = `
+[
+  {
+    "fonctionAuCsm": "SECRETAIRE_GENERAL",
+    "input": "SECRETAIRE_GENERAL",
+  },
+  {
+    "fonctionAuCsm": "SECRETAIRE_GENERAL_ADJOINT",
+    "input": "SECRETAIRE_GENERAL_ADJOINT",
+  },
+  {
+    "fonctionAuCsm": "AGENT_DU_POLE_NOMINATION",
+    "input": "AGENT_DU_POLE_NOMINATION",
+  },
+  {
+    "fonctionAuCsm": "PRESIDENT_SIEGE",
+    "input": "PRESIDENT_SIEGE",
+  },
+  {
+    "fonctionAuCsm": "PRESIDENT_SUPPLEANT_SIEGE",
+    "input": "PRESIDENT_SUPPLEANT_SIEGE",
+  },
+  {
+    "fonctionAuCsm": "PRESIDENT_PARQUET",
+    "input": "PRESIDENT_PARQUET",
+  },
+  {
+    "fonctionAuCsm": "PRESIDENT_SUPPLEANT_PARQUET",
+    "input": "PRESIDENT_SUPPLEANT_PARQUET",
+  },
+  {
+    "fonctionAuCsm": null,
+    "input": "MEMBRE_PARQUET",
+  },
+  {
+    "fonctionAuCsm": null,
+    "input": "MEMBRE_SIEGE",
+  },
+  {
+    "fonctionAuCsm": null,
+    "input": "MEMBRE_COMMUN",
+  },
+]
+`;

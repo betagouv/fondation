@@ -4,7 +4,7 @@ import { test } from '../fixtures.ts';
 import * as seed from '../utils/seed.ts';
 
 test.describe('Members E2E', () => {
-  test.describe('Given a user with role ADJOINT_SECRETAIRE_GENERAL', () => {
+  test.describe('Given a user with role SECRETARIAT_GENERAL', () => {
     let memberId: string;
     let memberLastName: string;
     let jurisdictionIds: string[];

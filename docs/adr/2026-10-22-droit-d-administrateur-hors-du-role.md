@@ -8,7 +8,7 @@ date: 2026-10-22
 ## En une phrase
 
 Un administrateur est une personne du Secrétariat général qui détient un droit en plus : son rôle reste
-`ADJOINT_SECRETAIRE_GENERAL` et le droit ne se donne pas à un membre.
+`SECRETARIAT_GENERAL` et le droit ne se donne pas à un membre.
 
 ## Contexte
 

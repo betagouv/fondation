@@ -37,11 +37,9 @@ export class FindPresentationPlanDocumentQuery {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       where: { id: query.id },
       select: {
-        id: true,
         date: true,
-        time: true,
         hasRenunciation: true,
-
+        id: true,
         justiceDepartmentContactName: true,
 
         nominationFiles: {
@@ -71,9 +69,9 @@ export class FindPresentationPlanDocumentQuery {
                   take: 2,
                   orderBy: { version: 'desc' },
                   select: {
-                    chairmanFirstName: true,
-                    chairmanId: true,
-                    chairmanLastName: true,
+                    presidentDeSeanceFirstName: true,
+                    presidentDeSeanceId: true,
+                    presidentDeSeanceLastName: true,
                     status: true,
                   },
                 },
@@ -82,8 +80,10 @@ export class FindPresentationPlanDocumentQuery {
           },
         },
 
-        secretaryFirstName: true,
-        secretaryLastName: true,
+        secretaireDeSeanceFirstName: true,
+
+        secretaireDeSeanceLastName: true,
+        time: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
@@ -102,8 +102,9 @@ export class FindPresentationPlanDocumentQuery {
         const { sessionId, sessionName, formation } = ordreDuJour;
 
         const ordresDuJour = Map.groupBy(sessionOrdresDuJour, ({ ordreDuJour }) => {
-          const { chairmanFirstName, chairmanId, chairmanLastName } = chairmanOf(ordreDuJour);
-          return chairmanId || `${chairmanFirstName}|${chairmanLastName}`;
+          const { presidentDeSeanceFirstName, presidentDeSeanceId, presidentDeSeanceLastName } =
+            presidentDeSeanceOf(ordreDuJour);
+          return presidentDeSeanceId || `${presidentDeSeanceFirstName}|${presidentDeSeanceLastName}`;
         })
           .values()
           .map((group) => {
@@ -117,11 +118,15 @@ export class FindPresentationPlanDocumentQuery {
               group.find(({ ordreDuJour }) => isDefined(ordreDuJour)),
               `unknown ordre du jour`,
             );
-            const { chairmanFirstName, chairmanLastName } = chairmanOf(firstOrdreDuJour);
+            const { presidentDeSeanceFirstName, presidentDeSeanceLastName } =
+              presidentDeSeanceOf(firstOrdreDuJour);
 
             return {
               nominationFiles,
-              chairman: { firstName: chairmanFirstName, lastName: chairmanLastName },
+              presidentDeSeance: {
+                firstName: presidentDeSeanceFirstName,
+                lastName: presidentDeSeanceLastName,
+              },
               comments: group.map(({ comment }) => comment),
             };
           })
@@ -139,14 +144,17 @@ export class FindPresentationPlanDocumentQuery {
       .toArray();
 
     const html = this.presentationPlanRenderer.html({
-      sessions,
       date: DateOnly.fromUtcDate(plan.date),
-      time: dateToTimeOnly(plan.time),
+      formation: sessions[0]!.formation,
       hasRenunciation: plan.hasRenunciation,
       justiceContactName: plan.justiceDepartmentContactName,
+      secretaireDeSeance: {
+        firstName: plan.secretaireDeSeanceFirstName,
+        lastName: plan.secretaireDeSeanceLastName,
+      },
+      sessions,
+      time: dateToTimeOnly(plan.time),
       typeDeSaisine: sessions[0]!.typeDeSaisine,
-      formation: sessions[0]!.formation,
-      secretary: { firstName: plan.secretaryFirstName, lastName: plan.secretaryLastName },
     });
 
     await this.db.tx.justicePresentationPlan.update({
@@ -158,11 +166,11 @@ export class FindPresentationPlanDocumentQuery {
   }
 }
 
-function chairmanOf(ordreDuJour: {
+function presidentDeSeanceOf(ordreDuJour: {
   versions: {
-    chairmanFirstName: string;
-    chairmanId: string | null;
-    chairmanLastName: string;
+    presidentDeSeanceFirstName: string;
+    presidentDeSeanceId: string | null;
+    presidentDeSeanceLastName: string;
     status: 'DRAFT' | 'VALIDATED';
   }[];
 }) {

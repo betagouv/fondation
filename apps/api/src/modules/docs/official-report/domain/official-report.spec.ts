@@ -22,9 +22,9 @@ import {
   OfficialReportValidated,
   OfficialReportWithoutValidatedVersion,
 } from './official-report';
-import { OfficialReportChairman } from './official-report-chairman';
 import { OfficialReportMember } from './official-report-member';
 import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
 import * as helpers from './official-report-test-utils';
 import type { UpdateOfficialReportCommand } from './official-report-types';
 import {
@@ -63,7 +63,6 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
   const { meta } = report.snapshot;
 
   return {
-    chairman: meta.chairman,
     files: [
       {
         nominationFileId: 'file-1',
@@ -76,7 +75,8 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
     justiceDepartmentContactId: meta.justiceDepartmentContactId,
     members: meta.members,
     ordreDuJour: meta.ordreDuJour,
-    secretary: meta.secretary,
+    presidentDeSeance: meta.presidentDeSeance,
+    secretaireDeSeance: meta.secretaireDeSeance,
     sessionMeeting: meta.sessionMeeting,
   };
 }
@@ -305,11 +305,11 @@ describe('OfficialReport', () => {
       const accountRenamed = (
         report: OfficialReport,
         userId: string,
-        change: 'NAME' | 'RECUSAL_TITLE' = 'NAME',
+        change: 'NAME' | 'TITRE_DE_DEPORT' = 'NAME',
       ) =>
         report.invalidate({ id: report.id, payload: { change, files: [], userId }, type: 'MemberRenamed' });
       const chairedBy = (id: string) => ({
-        chairman: OfficialReportChairman.from(helpers.makeChairman({ id })),
+        presidentDeSeance: OfficialReportPresidentDeSeance.from(helpers.makePresidentDeSeance({ id })),
       });
 
       it('should print a draft again under the new name of a member present', () => {
@@ -323,10 +323,10 @@ describe('OfficialReport', () => {
         ]);
       });
 
-      it('should print a draft again under the new name of its chairman', () => {
-        const report = makeReport({ actorId: null, snapshot: chairedBy('chairman-1') });
+      it('should print a draft again under the new name of its président de séance', () => {
+        const report = makeReport({ actorId: null, snapshot: chairedBy('presidentDeSeance-1') });
 
-        accountRenamed(report, 'chairman-1');
+        accountRenamed(report, 'presidentDeSeance-1');
 
         expect(report.messages).toEqual([
           new OfficialReportDraftUpdatedBySystem(report.id, 'DESIGNATION'),
@@ -334,10 +334,10 @@ describe('OfficialReport', () => {
         ]);
       });
 
-      it('should leave a draft as it is when a member present only gets another recusal title', () => {
+      it('should leave a draft as it is when a member present only gets another titre de déport', () => {
         const report = makeReport({ actorId: null });
 
-        accountRenamed(report, 'member-1', 'RECUSAL_TITLE');
+        accountRenamed(report, 'member-1', 'TITRE_DE_DEPORT');
 
         expect(report.messages).toEqual([]);
       });
@@ -358,10 +358,14 @@ describe('OfficialReport', () => {
         expect(report.messages).toEqual([]);
       });
 
-      it('should never print a validated report again, even under the new name of its chairman', () => {
-        const report = makeReport({ actorId: null, isValidated: true, snapshot: chairedBy('chairman-1') });
+      it('should never print a validated report again, even under the new name of its président de séance', () => {
+        const report = makeReport({
+          actorId: null,
+          isValidated: true,
+          snapshot: chairedBy('presidentDeSeance-1'),
+        });
 
-        accountRenamed(report, 'chairman-1');
+        accountRenamed(report, 'presidentDeSeance-1');
 
         expect(report.messages).toEqual([]);
       });

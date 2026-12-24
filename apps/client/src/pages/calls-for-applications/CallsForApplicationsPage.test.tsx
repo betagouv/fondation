@@ -50,7 +50,7 @@ function renderPage(props: { canManageMagistratEmails: boolean }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(authKeys.introspectSession(), {
     canManageMagistratEmails: props.canManageMagistratEmails,
-    role: 'ADJOINT_SECRETAIRE_GENERAL',
+    role: 'SECRETARIAT_GENERAL',
   });
 
   render(

@@ -21,8 +21,6 @@ export class ListNonPresentedPlansQuery {
     const plans = await this.db.tx.justicePresentationPlan.findMany({
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
-        chairmanFirstName: true,
-        chairmanLastName: true,
         createdAt: true,
         date: true,
         editor: { select: { firstName: true, id: true, lastName: true } },
@@ -34,6 +32,8 @@ export class ListNonPresentedPlansQuery {
         },
         outdated: true,
         pdfId: true,
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
         removedOrdresDuJour: { select: { ordreDuJourId: true }, take: 1 },
         time: true,
         updatedAt: true,
@@ -64,7 +64,10 @@ export class ListNonPresentedPlansQuery {
               isValidated: status === 'VALIDATED',
             }),
             formation: prismaFormationEnumToFormationEnum(formation),
-            chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
+            presidentDeSeance: {
+              firstName: plan.presidentDeSeanceFirstName,
+              lastName: plan.presidentDeSeanceLastName,
+            },
           },
         ];
       }),
@@ -88,7 +91,7 @@ export class ListedNonPresentedPlansDto extends createZodDto(
         updatedAt: z.iso.datetime().nullable(),
         updatedBy: writerSchema,
         formation: z.enum(FormationEnum),
-        chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+        presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
       }),
     ),
   }),

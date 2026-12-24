@@ -1,8 +1,8 @@
 import { DateOnly } from '../../../../../utils/date-only';
-import { OfficialReportChairman } from '../official-report-chairman';
 import { OfficialReportMember } from '../official-report-member';
 import { OfficialReportMembersList } from '../official-report-member-list';
-import { OfficialReportSecretary } from '../official-report-secretary';
+import { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../official-report-session-meeting';
 import * as helpers from '../official-report-test-utils';
 import { UpdateOfficialReportCommand } from '../official-report-types';
@@ -47,27 +47,27 @@ describe('OfficialReportSnapshot', () => {
     expect(changed).toBe(true);
   });
 
-  it('should detect the chairman difference', () => {
+  it('should detect the président de séance difference', () => {
     const { snapshot, update } = makeSnapshot({
-      chairman: OfficialReportChairman.from(
-        helpers.makeChairman({
-          id: `chairman-0000`,
+      presidentDeSeance: OfficialReportPresidentDeSeance.from(
+        helpers.makePresidentDeSeance({
+          id: `presidentDeSeance-0000`,
         }),
       ),
     });
 
-    const updateChairman = OfficialReportChairman.from(
-      helpers.makeChairman({
-        id: `chairman-1001`,
+    const updatePresidentDeSeance = OfficialReportPresidentDeSeance.from(
+      helpers.makePresidentDeSeance({
+        id: `presidentDeSeance-1001`,
       }),
     );
 
     const { diff, next } = snapshot.update({
       ...update,
-      chairman: updateChairman,
+      presidentDeSeance: updatePresidentDeSeance,
     });
 
-    expect(next.chairman.equals(updateChairman)).toBe(true);
+    expect(next.presidentDeSeance.equals(updatePresidentDeSeance)).toBe(true);
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
@@ -75,16 +75,16 @@ describe('OfficialReportSnapshot', () => {
     expect(diff.files).toEqual([]);
   });
 
-  it('should detect the secretary difference', () => {
+  it('should detect the secrétaire de séance difference', () => {
     const { snapshot, update } = makeSnapshot();
 
-    const updateSecretary = OfficialReportSecretary.from(helpers.makeSecretary());
+    const updateSecretaireDeSeance = OfficialReportSecretaireDeSeance.from(helpers.makeSecretaireDeSeance());
     const { diff, next } = snapshot.update({
       ...update,
-      secretary: updateSecretary,
+      secretaireDeSeance: updateSecretaireDeSeance,
     });
 
-    expect(next.secretary.equals(updateSecretary)).toBe(true);
+    expect(next.secretaireDeSeance.equals(updateSecretaireDeSeance)).toBe(true);
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
@@ -489,14 +489,14 @@ function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}) {
   );
 
   const update: UpdateOfficialReportCommand['officialReport'] = {
-    ordreDuJour: snapshot.meta.ordreDuJour,
-    chairman: snapshot.meta.chairman,
-    secretary: snapshot.meta.secretary,
+    files: [file],
     hasRenunciation: snapshot.meta.hasRenunciation,
     justiceDepartmentContactId: snapshot.meta.justiceDepartmentContactId,
     members: snapshot.meta.members,
+    ordreDuJour: snapshot.meta.ordreDuJour,
+    presidentDeSeance: snapshot.meta.presidentDeSeance,
+    secretaireDeSeance: snapshot.meta.secretaireDeSeance,
     sessionMeeting: snapshot.meta.sessionMeeting,
-    files: [file],
   };
 
   return { file, snapshot, update };

@@ -28,6 +28,8 @@ président suppléant alors que "deputy" veut dire adjoint.
 
 - Un terme métier garde son nom français. Le reste du nom suit l'anglais (`findOrdreDuJourQuery`).
 - Le nom français s'écrit en mots complets et sans sigle (`OrdreDuJour`, `ordre-du-jour.ts`).
+- Seule exception : CSM, le nom que le Conseil supérieur de la magistrature et ses interlocuteurs
+  emploient eux-mêmes (`fonctionAuCsm`). L'écrire en entier ne le rendrait pas plus clair.
 - La base est renommée elle aussi (tables, colonnes, contraintes, valeurs d'enum) pour que le SQL
   parle comme le code.
 - Le code existant se renomme un terme à la fois. Chaque terme a son ticket et sa PR qui ne fait que
@@ -37,17 +39,19 @@ président suppléant alors que "deputy" veut dire adjoint.
 
 Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre prévu des tickets.
 
-| Code actuel                                                           | Métier                                                                           |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Agenda`                                                              | Ordre du jour                                                                    |
-| `duty`, `FIRST_SECRETARY`, `SECRETARY`, `DEPUTY_PRESIDENT`, `OFFICER` | Fonction, secrétaire général, SGA, président suppléant, agent du pôle nomination |
-| `OfficialReport`                                                      | Procès-verbal                                                                    |
-| `JusticePresentationPlan`                                             | Notice de restitution                                                            |
-| `RecusedMember`                                                       | Membre déporté                                                                   |
-| `JusticeDepartmentContact`                                            | Contact de la DSJ                                                                |
-| `Application`                                                         | Candidature                                                                      |
-| `DossierDeNomination` et `NominationFile`                             | Dossier                                                                          |
-| `Position`, `ProfiledPost`, `AdministrativePosition`                  | Poste, poste profilé, position administrative                                    |
+| Code actuel                                                                    | Métier                                                                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `Agenda`                                                                       | Ordre du jour                                                                           |
+| `title`, `duty`, `FIRST_SECRETARY`, `SECRETARY`, `DEPUTY_PRESIDENT`, `OFFICER` | Fonction au CSM, secrétaire général, SGA, président suppléant, agent du pôle nomination |
+| `displayTitle`, `recusalTitle`                                                 | Titre, titre de déport                                                                  |
+| `chairman`, `secretary`                                                        | Président de séance, secrétaire de séance                                               |
+| `OfficialReport`                                                               | Procès-verbal                                                                           |
+| `JusticePresentationPlan`                                                      | Notice de restitution                                                                   |
+| `RecusedMember`                                                                | Membre déporté                                                                          |
+| `JusticeDepartmentContact`                                                     | Contact de la DSJ                                                                       |
+| `Application`                                                                  | Candidature                                                                             |
+| `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
+| `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
 
 Les autres termes métier traduits suivront (`Report`, `Summary`, `Jurisdiction`…).
 

@@ -15,22 +15,18 @@ describe('isAuthorized', () => {
 
   it('rejects a role outside the authorized ones', () => {
     expect(isAuthorized({ isAdmin: false, role: 'MEMBRE_COMMUN' }, AUTHORIZED_ROLES.SG)).toBe(false);
-    expect(
-      isAuthorized({ isAdmin: false, role: 'ADJOINT_SECRETAIRE_GENERAL' }, AUTHORIZED_ROLES.MEMBER),
-    ).toBe(false);
+    expect(isAuthorized({ isAdmin: false, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.MEMBER)).toBe(
+      false,
+    );
   });
 
   it('accepts an authorized role', () => {
     expect(isAuthorized({ isAdmin: false, role: 'MEMBRE_DU_SIEGE' }, AUTHORIZED_ROLES.MEMBER)).toBe(true);
-    expect(isAuthorized({ isAdmin: false, role: 'ADJOINT_SECRETAIRE_GENERAL' }, AUTHORIZED_ROLES.SG)).toBe(
-      true,
-    );
+    expect(isAuthorized({ isAdmin: false, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.SG)).toBe(true);
   });
 
   it('always accepts the admin, even with an empty allowlist', () => {
-    expect(isAuthorized({ isAdmin: true, role: 'ADJOINT_SECRETAIRE_GENERAL' }, AUTHORIZED_ROLES.NONE)).toBe(
-      true,
-    );
+    expect(isAuthorized({ isAdmin: true, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.NONE)).toBe(true);
   });
 });
 

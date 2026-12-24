@@ -16,10 +16,10 @@ import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.m
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
 import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
-import { OfficialReportChairman } from '../../domain/official-report-chairman';
 import { OfficialReportMember } from '../../domain/official-report-member';
 import { OfficialReportMembersList } from '../../domain/official-report-member-list';
-import { OfficialReportSecretary } from '../../domain/official-report-secretary';
+import { OfficialReportPresidentDeSeance } from '../../domain/official-report-president-de-seance';
+import { OfficialReportSecretaireDeSeance } from '../../domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../../domain/official-report-session-meeting';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
@@ -29,14 +29,13 @@ import type { OfficialReportRenderContext } from '../services/renderers/official
 import { OfficialReportVersionFinder } from './official-report-version.finder';
 
 const SIGNATORY_ACCOUNT = {
-  displayTitle: true,
-  duty: true,
   firstName: true,
+  fonctionAuCsm: true,
   gender: true,
   id: true,
   lastName: true,
   role: true,
-  title: true,
+  titre: true,
 } as const satisfies Prisma.UserSelect;
 
 type SignatoryAccount = Prisma.UserGetPayload<{ select: typeof SIGNATORY_ACCOUNT }>;
@@ -57,7 +56,6 @@ export class OfficialReportRenderContextFinder {
       select: {
         ...RECORDED_PRINT,
         ...RECORDED_SIGNATORIES,
-        chairman: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
         conclusionHtml: true,
         conclusionOutdated: true,
         hasRenunciation: true,
@@ -72,7 +70,7 @@ export class OfficialReportRenderContextFinder {
             lastName: true,
             memberId: true,
             sort: true,
-            title: true,
+            titre: true,
           },
         },
         nominationFiles: {
@@ -130,7 +128,8 @@ export class OfficialReportRenderContextFinder {
             },
           },
         },
-        secretary: { select: SIGNATORY_ACCOUNT },
+        presidentDeSeance: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
+        secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
         sectionIntros: { select: { html: true, outcome: true } },
         sectionTitles: { select: { outcome: true, title: true } },
         sessionMeetingDate: true,
@@ -188,11 +187,11 @@ export class OfficialReportRenderContextFinder {
       propositionCount: ordreDuJourContent._count.nominationFiles,
       sessionDate: (await this.sessions.internalGetSession({ sessionId: ordreDuJour.sessionId })).date,
     };
-    const { chairman, secretary } = isValidated
+    const { presidentDeSeance, secretaireDeSeance } = isValidated
       ? recordedSignatories(report)
       : this.currentSignatories(report, { formation, officialReportId: query.officialReportId });
 
-    // a draft prints its members under their name of today, as it does its chairman and its secretary
+    // a draft prints its members under their name of today, as it does its président de séance and its secrétaire de séance
     const accounts = isValidated
       ? []
       : await this.db.tx.user.findMany({
@@ -272,7 +271,6 @@ export class OfficialReportRenderContextFinder {
     });
 
     return {
-      chairman,
       fileOrdresDuJour,
       files: report.nominationFiles.map((f) => ({
         currentGrade: f.grade,
@@ -299,7 +297,8 @@ export class OfficialReportRenderContextFinder {
         propositionCount: printed.propositionCount,
       },
       ordreDuJourProposals,
-      secretary,
+      presidentDeSeance,
+      secretaireDeSeance,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,
       userDefinedBlocks: {
@@ -311,31 +310,37 @@ export class OfficialReportRenderContextFinder {
     } satisfies OfficialReportRenderContext;
   }
 
-  /** a draft names its chairman and its secretary after their account, which must still fit the part */
+  /** a draft names its président de séance and its secrétaire de séance after their account, which must still fit the part */
   private currentSignatories(
-    report: { chairman: (SignatoryAccount & { sort: number }) | null; secretary: SignatoryAccount | null },
+    report: {
+      presidentDeSeance: (SignatoryAccount & { sort: number }) | null;
+      secretaireDeSeance: SignatoryAccount | null;
+    },
     context: { formation: FormationEnum; officialReportId: string },
-  ): { chairman: OfficialReportChairman; secretary: OfficialReportSecretary } {
-    const chairman = assertIsDefined(
-      report.chairman,
-      `unknown chairman for official report "${context.officialReportId}"`,
+  ): {
+    presidentDeSeance: OfficialReportPresidentDeSeance;
+    secretaireDeSeance: OfficialReportSecretaireDeSeance;
+  } {
+    const presidentDeSeance = assertIsDefined(
+      report.presidentDeSeance,
+      `unknown presidentDeSeance for official report "${context.officialReportId}"`,
     );
-    const secretary = assertIsDefined(
-      report.secretary,
-      `unknown secretary for official report "${context.officialReportId}"`,
+    const secretaireDeSeance = assertIsDefined(
+      report.secretaireDeSeance,
+      `unknown secretaireDeSeance for official report "${context.officialReportId}"`,
     );
 
     return {
-      chairman: OfficialReportChairman.from({
-        ...chairman,
+      presidentDeSeance: OfficialReportPresidentDeSeance.from({
+        ...presidentDeSeance,
         expectedFormation: context.formation,
-        gender: prismaGenderEnumToGenderEnum(chairman.gender),
-        role: prismaRoleEnumToRoleEnum(chairman.role),
+        gender: prismaGenderEnumToGenderEnum(presidentDeSeance.gender),
+        role: prismaRoleEnumToRoleEnum(presidentDeSeance.role),
       }),
-      secretary: OfficialReportSecretary.from({
-        ...secretary,
-        gender: prismaGenderEnumToGenderEnum(secretary.gender),
-        role: prismaRoleEnumToRoleEnum(secretary.role),
+      secretaireDeSeance: OfficialReportSecretaireDeSeance.from({
+        ...secretaireDeSeance,
+        gender: prismaGenderEnumToGenderEnum(secretaireDeSeance.gender),
+        role: prismaRoleEnumToRoleEnum(secretaireDeSeance.role),
       }),
     };
   }

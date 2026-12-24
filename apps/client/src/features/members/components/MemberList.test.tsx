@@ -39,7 +39,7 @@ describe('MemberList', () => {
       } satisfies PaginatedMemberListItemDto,
     } as never);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(authKeys.introspectSession(), { id: 'sg-1', role: 'ADJOINT_SECRETAIRE_GENERAL' });
+    client.setQueryData(authKeys.introspectSession(), { id: 'sg-1', role: 'SECRETARIAT_GENERAL' });
 
     render(
       <IntlProvider defaultLocale="fr" locale="fr">

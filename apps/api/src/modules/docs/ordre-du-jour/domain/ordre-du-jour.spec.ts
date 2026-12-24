@@ -8,7 +8,7 @@ import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import {
   OrdreDuJour,
   OrdreDuJourAlreadyValidated,
-  OrdreDuJourChairmanRenamed,
+  OrdreDuJourPresidentDeSeanceRenamed,
   OrdreDuJourDocumentNotStored,
   OrdreDuJourDraftChangedByTheApplication,
   OrdreDuJourDraftDiscarded,
@@ -41,14 +41,6 @@ describe('OrdreDuJour', () => {
   const props = Object.freeze({
     actedNominationFileIds: NO_PRESENTED_FILE,
     authorId: 'author-1',
-    chairman: {
-      displayTitle: null,
-      firstName: faker.person.firstName(),
-      gender: GenderEnum.MALE,
-      id: 'chairman-1',
-      lastName: faker.person.lastName(),
-      title: null,
-    },
     date: DateOnly.fromJson({ day: 2, month: 2, year: 2026 }),
     nominationFileIds: new Set(['nf-1']),
     nominationFiles: [
@@ -64,6 +56,14 @@ describe('OrdreDuJour', () => {
         targetedPosition: faker.lorem.sentence(10),
       },
     ],
+    presidentDeSeance: {
+      firstName: faker.person.firstName(),
+      fonctionAuCsm: null,
+      gender: GenderEnum.MALE,
+      id: 'presidentDeSeance-1',
+      lastName: faker.person.lastName(),
+      titre: null,
+    },
     sessionId: 'session-1',
     sessionMeetingDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
     sessionNominationFileIds: new Set(['nf-1']),
@@ -84,7 +84,6 @@ describe('OrdreDuJour', () => {
       officialReportId: null,
       sessionId: makeId('SessionId'),
       snapshot: OrdreDuJourSnapshot.from({
-        chairman: props.chairman,
         date: props.date,
         nominationFiles: [
           {
@@ -95,6 +94,7 @@ describe('OrdreDuJour', () => {
           },
         ],
         ordreDuJourId: id,
+        presidentDeSeance: props.presidentDeSeance,
         sessionMeetingDate: props.sessionMeetingDate,
         ...snapshot,
       }),
@@ -235,8 +235,8 @@ describe('OrdreDuJour', () => {
 
     ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      chairmanId: props.chairman.id,
       date: props.date,
+      presidentDeSeanceId: props.presidentDeSeance.id,
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -249,8 +249,8 @@ describe('OrdreDuJour', () => {
 
     const diff = ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      chairmanId: props.chairman.id,
       date,
+      presidentDeSeanceId: props.presidentDeSeance.id,
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -269,13 +269,13 @@ describe('OrdreDuJour', () => {
     });
   });
 
-  it('should carry no invalidation when only the chairman changes', () => {
+  it('should carry no invalidation when only the président de séance changes', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const diff = ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      chairmanId: 'chairman-2',
       date: props.date,
+      presidentDeSeanceId: 'presidentDeSeance-2',
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -348,8 +348,8 @@ describe('OrdreDuJour', () => {
 
       ordreDuJour.updateMetadata({
         authorId: props.authorId,
-        chairmanId: props.chairman.id,
         date: props.date,
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 
@@ -503,8 +503,8 @@ describe('OrdreDuJour', () => {
 
       ordreDuJour.updateMetadata({
         authorId: AUTHOR,
-        chairmanId: props.chairman.id,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 
@@ -541,24 +541,24 @@ describe('OrdreDuJour', () => {
     });
   });
 
-  describe('the chairman', () => {
-    const RENAMED = { ...props.chairman, lastName: 'DURAND-PETIT' };
+  describe('the président de séance', () => {
+    const RENAMED = { ...props.presidentDeSeance, lastName: 'DURAND-PETIT' };
 
     it('should sign a draft with the new name, and say so', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: null });
 
-      ordreDuJour.followChairmanName(RENAMED);
+      ordreDuJour.followPresidentDeSeanceName(RENAMED);
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'DESIGNATION'),
-        new OrdreDuJourChairmanRenamed(ordreDuJour.id, RENAMED.firstName, RENAMED.lastName),
+        new OrdreDuJourPresidentDeSeanceRenamed(ordreDuJour.id, RENAMED.firstName, RENAMED.lastName),
       ]);
     });
 
     it('should leave a draft as it is when the name did not change', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: null });
 
-      ordreDuJour.followChairmanName(props.chairman);
+      ordreDuJour.followPresidentDeSeanceName(props.presidentDeSeance);
 
       expect(ordreDuJour.messages).toEqual([]);
     });
@@ -566,24 +566,24 @@ describe('OrdreDuJour', () => {
     it('should leave a validated ordre du jour as it was sent', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: null, isValidated: true });
 
-      ordreDuJour.followChairmanName(RENAMED);
+      ordreDuJour.followPresidentDeSeanceName(RENAMED);
 
       expect(ordreDuJour.messages).toEqual([]);
     });
 
     it('should sign with the name of today a draft someone opens, without telling the application did', () => {
-      const ordreDuJour = makeOrdreDuJour({ currentChairman: RENAMED, isValidated: true });
+      const ordreDuJour = makeOrdreDuJour({ currentPresidentDeSeance: RENAMED, isValidated: true });
 
       ordreDuJour.updateMetadata({
         authorId: AUTHOR,
-        chairmanId: props.chairman.id,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, AUTHOR),
-        new OrdreDuJourChairmanRenamed(ordreDuJour.id, RENAMED.firstName, RENAMED.lastName),
+        new OrdreDuJourPresidentDeSeanceRenamed(ordreDuJour.id, RENAMED.firstName, RENAMED.lastName),
       ]);
       expect(ordreDuJour.messages.some((message) => message instanceof OrdreDuJourDraftUpdatedBySystem)).toBe(
         false,

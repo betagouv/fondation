@@ -14,9 +14,9 @@ export function buildRecusedMemberName(member: {
   firstName: string;
   gender: GenderEnum;
   lastName: string;
-  recusalTitle: string | null;
+  titreDeDeport: string | null;
 }): string {
-  const title = member.recusalTitle?.trim();
+  const title = member.titreDeDeport?.trim();
   return title ? titledName(member, title) : buildMemberName(member);
 }
 

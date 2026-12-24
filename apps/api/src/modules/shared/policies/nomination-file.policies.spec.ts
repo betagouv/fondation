@@ -83,7 +83,7 @@ describe('memberMemoVisibility', () => {
     expect(memberMemoVisibility({ reporterIds: ['member-2', member.id] }, member)).toBeNull();
   });
 
-  it.each(['ADJOINT_SECRETAIRE_GENERAL'] as const)('keeps the secretariat (%s) from taking notes', (role) => {
+  it.each(['SECRETARIAT_GENERAL'] as const)('keeps the secretariat (%s) from taking notes', (role) => {
     expect(
       memberMemoVisibility({ reporterIds: [] }, { id: 'sg-1', impersonation: undefined, role }),
     ).toBeNull();
@@ -91,7 +91,7 @@ describe('memberMemoVisibility', () => {
 });
 
 describe('canUpdateNominationFile', () => {
-  const secretariat = { role: 'ADJOINT_SECRETAIRE_GENERAL' } as const;
+  const secretariat = { role: 'SECRETARIAT_GENERAL' } as const;
 
   it('lets the secretariat update an open file', () => {
     expect(canUpdateNominationFile({ lockedReason: null }, secretariat)).toBe(true);
@@ -110,7 +110,7 @@ describe('canUpdateNominationFile', () => {
 });
 
 describe('jurisdictionSheetRequired', () => {
-  const secretariat = { role: 'ADJOINT_SECRETAIRE_GENERAL' } as const;
+  const secretariat = { role: 'SECRETARIAT_GENERAL' } as const;
   const awaited = {
     alertHidden: false,
     hasJurisdictionSheet: false,
@@ -146,7 +146,7 @@ describe('sgCommentChangeSeenBy', () => {
   const change = { at: '2026-11-18T09:42:00.000Z', by: { id: 'sg-1', name: 'Anne\u00A0ROY' } };
 
   it('names the author to the secretariat', () => {
-    expect(sgCommentChangeSeenBy(change, { role: 'ADJOINT_SECRETAIRE_GENERAL' })).toEqual(change);
+    expect(sgCommentChangeSeenBy(change, { role: 'SECRETARIAT_GENERAL' })).toEqual(change);
   });
 
   it.each(['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'] as const)(

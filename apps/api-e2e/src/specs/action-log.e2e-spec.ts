@@ -84,7 +84,7 @@ test.describe('Action log E2E', () => {
     expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMember.data.items[0]!.target.label });
   });
 
-  test('tells the nomination file a secretary affected, by the action and its kind', async ({
+  test('tells the nomination file an account of the secretariat affected, by the action and its kind', async ({
     admin,
     agent,
     expect,
@@ -120,7 +120,7 @@ test.describe('Action log E2E', () => {
     expect(otherKind.data.items).toEqual([]);
   });
 
-  test('keeps one line a day of the session comment a secretary keeps saving, at its last save', async ({
+  test('keeps one line a day of the session comment an account of the secretariat keeps saving, at its last save', async ({
     admin,
     agent,
     expect,
@@ -261,7 +261,12 @@ test.describe('Action log E2E', () => {
     );
   });
 
-  test('tells the audition a secretary adds, not the one withdrawn', async ({ admin, agent, expect, sessions }) => {
+  test('tells the audition an account of the secretariat adds, not the one withdrawn', async ({
+    admin,
+    agent,
+    expect,
+    sessions,
+  }) => {
     // the position of a président is not auditioned of itself: its audition can be withdrawn
     const president = {
       ...CANDIDATE,
@@ -353,10 +358,10 @@ test.describe('Action log E2E', () => {
     await admin.administration.deactivate(onMember);
     await admin.administration.reactivate(onMember);
     // the admin right is given within the secretariat only
-    const secretary = await registerUser('ADJOINT_SECRETAIRE_GENERAL');
-    const onSecretary = { path: { userId: secretary.id }, throwOnError: true } as const;
-    await admin.administration.promoteToAdmin(onSecretary);
-    await admin.administration.demoteFromAdmin(onSecretary);
+    const secretariatAccount = await registerUser('SECRETARIAT_GENERAL');
+    const onSecretariatAccount = { path: { userId: secretariatAccount.id }, throwOnError: true } as const;
+    await admin.administration.promoteToAdmin(onSecretariatAccount);
+    await admin.administration.demoteFromAdmin(onSecretariatAccount);
     const { data: created } = await admin.administration.createUser({
       body: {
         email: `created+${crypto.randomUUID()}@example.fr`,
@@ -364,7 +369,7 @@ test.describe('Action log E2E', () => {
         gender: 'FEMALE',
         lastName: 'Pibault',
         password: strongPassword(),
-        role: 'OFFICER',
+        role: 'AGENT_DU_POLE_NOMINATION',
       },
       throwOnError: true,
     });
@@ -376,8 +381,8 @@ test.describe('Action log E2E', () => {
 
     expect(onAccounts(data.items)).toEqual([
       onAccount('ACCOUNT_CREATED', created.id),
-      onAccount('ADMIN_RIGHT_REVOKED', secretary.id),
-      onAccount('ADMIN_RIGHT_GRANTED', secretary.id),
+      onAccount('ADMIN_RIGHT_REVOKED', secretariatAccount.id),
+      onAccount('ADMIN_RIGHT_GRANTED', secretariatAccount.id),
       onAccount('ACCOUNT_REACTIVATED', member.id),
       onAccount('ACCOUNT_DEACTIVATED', member.id),
       onAccount('PASSWORD_CHANGED', member.id),
@@ -387,20 +392,20 @@ test.describe('Action log E2E', () => {
   });
 
   test('tells the password a person changed, on their account', async ({ admin, expect, logIn }) => {
-    const secretary = await logIn('ADJOINT_SECRETAIRE_GENERAL');
+    const secretariatAccount = await logIn('SECRETARIAT_GENERAL');
     // the fixture keeps the whole account it registered
-    const { password: currentPassword } = secretary['@user'] as AuthUser;
-    await secretary.auth.changePassword({
+    const { password: currentPassword } = secretariatAccount['@user'] as AuthUser;
+    await secretariatAccount.auth.changePassword({
       body: { currentPassword, newPassword: strongPassword() },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { kinds: ['UPDATE'], personIds: [secretary['@user']!.id] },
+      query: { kinds: ['UPDATE'], personIds: [secretariatAccount['@user']!.id] },
       throwOnError: true,
     });
 
-    expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretary['@user']!.id)]);
+    expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretariatAccount['@user']!.id)]);
   });
 
   test('tells an administrator who logged in as a member, and who stopped', async ({ admin, expect, member }) => {

@@ -5,22 +5,22 @@ import { ZodValidationPipe } from 'nestjs-zod';
 import { HasRole } from '../../simple-auth';
 import { AdministrationService } from '../administration.service';
 
-import { UpdateUserRecusalTitleDto } from './dto/administration.dto';
+import { UpdateUserTitreDeDeportDto } from './dto/administration.dto';
 
-/** the secretariat's door to a member's recusal title, handled here for the draft official reports to follow it */
+/** the secretariat's door to a member's titre de déport, handled here for the draft official reports to follow it */
 @ApiTags('Members')
 @Controller('/api/members/v1')
-export class MemberRecusalTitleController {
+export class MemberTitreDeDeportController {
   constructor(private readonly administration: AdministrationService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
-  @Put('/:userId/recusal-title')
+  @HasRole('SECRETARIAT_GENERAL')
+  @Put('/:userId/titre-de-deport')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  updateRecusalTitle(
+  updateTitreDeDeport(
     @Param('userId', ParseUUIDPipe) userId: string,
-    @Body() { recusalTitle }: UpdateUserRecusalTitleDto,
+    @Body() { titreDeDeport }: UpdateUserTitreDeDeportDto,
   ): Promise<void> {
-    return this.administration.updateMemberRecusalTitle({ recusalTitle, userId });
+    return this.administration.updateMemberTitreDeDeport({ titreDeDeport, userId });
   }
 }

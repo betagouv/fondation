@@ -42,7 +42,7 @@ import { PresentationPlansService } from './presentation-plans.service';
 export class PresentationPlansController {
   constructor(private readonly presentationPlans: PresentationPlansService) {}
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans/ordres-du-jour')
   @ApiQuery({ name: 'ignore', required: false, type: 'string', format: 'uuid' })
   @ZodResponse({ status: HttpStatus.OK, type: FoundOrdresDuJourDto })
@@ -53,7 +53,7 @@ export class PresentationPlansController {
     return this.presentationPlans.findPresentationPlanOrdresDuJour({ ignorePlanId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans/:planId.html')
   @ApiProduces('text/html')
   @ApiResponse({ content: { 'text/html': {} } })
@@ -61,7 +61,7 @@ export class PresentationPlansController {
     return this.presentationPlans.findPresentationPlanDocument({ id: planId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/presentation-plans/:planId/validation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_VALIDATED', presentationPlanOfRoute)
@@ -72,7 +72,7 @@ export class PresentationPlansController {
     return this.presentationPlans.validatePresentationPlan({ id: planId, validatorId: user.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans/presented')
   @ApiPaginated()
   @ZodResponse({ type: ListedPresentedPlansDto, status: HttpStatus.OK })
@@ -80,7 +80,7 @@ export class PresentationPlansController {
     return this.presentationPlans.listPresentedPlans({ pagination });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans/:planId')
   @ZodResponse({
     status: HttpStatus.OK,
@@ -92,7 +92,7 @@ export class PresentationPlansController {
     return this.presentationPlans.detailsPresentationPlanMetadata({ id: planId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Post('/presentation-plans')
   @ZodResponse({
     status: HttpStatus.CREATED,
@@ -107,7 +107,7 @@ export class PresentationPlansController {
     return this.presentationPlans.createPresentationPlan({ ...body, authorId: user.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/presentation-plans/:planId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -120,7 +120,7 @@ export class PresentationPlansController {
     return this.presentationPlans.updatePresentationPlan({ ...body, id: planId, authorId: user.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans/:planId/url')
   @ZodResponse({
     status: HttpStatus.OK,
@@ -132,7 +132,7 @@ export class PresentationPlansController {
     return this.presentationPlans.detailsPresentationPlanPdfDocument({ id: planId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/presentation-plans/:planId/html')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiConsumes('multipart/form-data')
@@ -165,7 +165,7 @@ export class PresentationPlansController {
     });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/presentation-plans/:planId/document')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', presentationPlanOfRoute)
@@ -176,7 +176,7 @@ export class PresentationPlansController {
     return this.presentationPlans.resetPresentationPlanDocument({ authorId: user.id, id: planId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/presentation-plans/:planId')
   @HttpCode(HttpStatus.NO_CONTENT)
   // a notice has no session to read before it goes
@@ -185,14 +185,14 @@ export class PresentationPlansController {
     return this.presentationPlans.deletePresentationPlan({ id: planId });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Get('/presentation-plans')
   @ZodResponse({ type: ListedNonPresentedPlansDto, status: HttpStatus.OK })
   listNonPresentedPlans(): Promise<ListedNonPresentedPlansDto> {
     return this.presentationPlans.listNonPresentedPlans();
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Put('/presentation-plans/:planId/presentation')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -205,7 +205,7 @@ export class PresentationPlansController {
     return this.presentationPlans.presentPlan({ id: planId, endTime: body.endTime, presenterId: user.id });
   }
 
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @Delete('/presentation-plans/:planId/presentation')
   @HttpCode(HttpStatus.NO_CONTENT)
   unPresentPlan(@Param('planId') planId: string): Promise<void> {

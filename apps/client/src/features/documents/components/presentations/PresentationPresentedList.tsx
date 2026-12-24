@@ -28,7 +28,7 @@ export function PresentationPresentedList() {
     formation: item.formation,
     hasPdf: item.status === 'VALIDATED',
     id: item.id,
-    initials: toInitials(item.chairman),
+    initials: toInitials(item.presidentDeSeance),
     meeting: {
       end: item.endTime ? inFrenchHours(item.endTime) : null,
       start: inFrenchHours(item.time),

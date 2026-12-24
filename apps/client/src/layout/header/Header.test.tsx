@@ -34,7 +34,7 @@ const SG_USER = {
   firstName: 'Sophie',
   id: 'sg-1',
   lastName: 'Bernard',
-  role: 'ADJOINT_SECRETAIRE_GENERAL',
+  role: 'SECRETARIAT_GENERAL',
 };
 
 const MEMBER_USER = {

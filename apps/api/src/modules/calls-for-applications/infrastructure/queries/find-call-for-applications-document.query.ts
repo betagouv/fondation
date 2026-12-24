@@ -67,7 +67,7 @@ export class FindCallForApplicationsDocumentQuery {
     if (!call?.document) throw new NotFoundException();
 
     const user = await this.db.tx.user.findUnique({
-      select: { duty: true } satisfies Prisma.UserSelect,
+      select: { fonctionAuCsm: true } satisfies Prisma.UserSelect,
       where: { id: query.actor.id },
     });
     const changes = await this.db.tx.callForApplicationsChange.findMany({
@@ -94,7 +94,7 @@ export class FindCallForApplicationsDocumentQuery {
       canDelete: canDeleteDocument(call, document),
       canEdit: canEditDocument(call, document, query.actor),
       canValidate: canValidateDocument(document, {
-        duty: user?.duty ?? null,
+        fonctionAuCsm: user?.fonctionAuCsm ?? null,
         isAdmin: query.actor.isAdmin,
       }),
       date: DateOnly.fromUtcDate(call.document.date).toJson(),

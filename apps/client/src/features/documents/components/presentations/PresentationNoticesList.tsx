@@ -56,13 +56,13 @@ function InnerPresentationNoticesList() {
     formation: item.formation,
     hasRemovedOrdresDuJour: item.hasRemovedOrdresDuJour,
     id: item.id,
-    initials: toInitials(item.chairman),
+    initials: toInitials(item.presidentDeSeance),
     isDraft: item.status === 'DRAFT',
     name: formatMessage(
       { defaultMessage: 'NDR {date}, {time, time, short} - {initials}' },
       {
         date: formatDateOnly(item.date),
-        initials: toInitials(item.chairman),
+        initials: toInitials(item.presidentDeSeance),
         time: timeOnlyToDate(item.time),
       },
     ),

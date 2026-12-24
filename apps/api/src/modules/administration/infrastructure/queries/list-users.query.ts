@@ -12,11 +12,7 @@ import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enu
 import { prismaRoleEnumToRoleEnum } from '../../../shared/mappers/role-enum.mapper';
 import { USER_STATUSES, UserStatus, userStatusOf } from '../../../shared/user-status.enum';
 import { AdminUserRole } from '../../domain/admin-user-role';
-import {
-  adminUserRoleEnumToDuty,
-  adminUserRoleEnumToIdentityRoles,
-  adminUserRoleEnumToTitle,
-} from '../../domain/user-enum';
+import { adminUserRoleEnumToFonctionAuCsm, adminUserRoleEnumToIdentityRoles } from '../../domain/user-enum';
 import { ListUsersQueryDto, servedAdminUserRole, ServedAdminUserRoleSchema } from '../dto/administration.dto';
 
 @Injectable()
@@ -34,10 +30,9 @@ export class ListUsersQuery {
     const roles: Prisma.UserWhereInput[] | undefined = query.roles?.map((role) => {
       const idRoles = adminUserRoleEnumToIdentityRoles(role);
       return {
-        duty: adminUserRoleEnumToDuty(role),
+        fonctionAuCsm: adminUserRoleEnumToFonctionAuCsm(role),
         OR: idRoles.length > 1 ? idRoles.map((role) => ({ role })) : undefined,
         role: idRoles.length === 1 ? idRoles[0] : undefined,
-        title: adminUserRoleEnumToTitle(role),
       } satisfies Prisma.UserWhereInput;
     });
 
@@ -73,16 +68,15 @@ export class ListUsersQuery {
       orderBy: [{ lastName: direction }, { createdAt: 'asc' }],
       select: {
         deactivatedAt: true,
-        duty: true,
         email: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
         role: true,
-        title: true,
       } satisfies Prisma.UserSelect,
       skip: (query.pagination.page - 1) * query.pagination.limit,
       take: query.pagination.limit,
@@ -90,14 +84,10 @@ export class ListUsersQuery {
     });
 
     return paginate({
-      items: items.map(({ deactivatedAt, duty, gender, role, title, ...u }) => ({
+      items: items.map(({ deactivatedAt, fonctionAuCsm, gender, role, ...u }) => ({
         ...u,
         role: servedAdminUserRole(
-          AdminUserRole.from({
-            duty: duty ?? null,
-            role: prismaRoleEnumToRoleEnum(role),
-            title: title ?? null,
-          }),
+          AdminUserRole.from({ fonctionAuCsm, role: prismaRoleEnumToRoleEnum(role) }),
           prismaGenderEnumToGenderEnum(gender),
         ),
         status: userStatusOf({ deactivatedAt }),

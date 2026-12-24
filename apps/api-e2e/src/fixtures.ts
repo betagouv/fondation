@@ -73,7 +73,7 @@ export const test = base
   .extend('admin', ({ logIn }): Promise<TestStepsAdmin> => logIn('ADMIN'))
   .extend('teamMember', ({ logIn }): Promise<TestStepsAdmin> => logIn('TEAM_MEMBER'))
   .extend('member', async ({ logIn }): Promise<TestStepsMember> => logIn('MEMBRE_COMMUN'))
-  .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('ADJOINT_SECRETAIRE_GENERAL'))
+  .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('SECRETARIAT_GENERAL'))
 
   .extend('registerUser', ({ baseUrl }) => {
     const client = makeHttpClient(baseUrl);

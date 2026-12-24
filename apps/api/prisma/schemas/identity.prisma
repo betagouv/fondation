@@ -41,10 +41,9 @@ model User {
   isAdmin       Boolean   @default(false) @map("is_admin")
   isTechnical   Boolean   @default(false) @map("is_technical")
 
-  title        PrismaUserTitleEnum? @unique()
-  duty         PrismaUserDutyEnum?
-  displayTitle String?              @map("display_title")
-  recusalTitle String?              @map("recusal_title")
+  fonctionAuCsm PrismaUserFonctionAuCsmEnum? @map("fonction_au_csm")
+  titre         String?
+  titreDeDeport String?                      @map("titre_de_deport")
 
   actionLogs                                   ActionLog[]                                 @relation("action_log_user")
   actionLogsAsImpersonator                     ActionLog[]                                 @relation("action_log_impersonator")
@@ -75,9 +74,9 @@ model User {
   authorOfSummaries                            Summary[]
   authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
   authorOfUserStatusChanges                    UserStatusChange[]                          @relation("user_status_change_author")
-  chairmanOfJusticePresentationPlans           JusticePresentationPlan[]                   @relation("justice_presentation_chairman")
-  chairmanOfOfficialReports                    OfficialReportVersion[]                     @relation("official_report_version_chairman")
-  chairmanOfOrdreDuJourVersions                OrdreDuJourVersion[]
+  presidentDeSeanceOfJusticePresentationPlans  JusticePresentationPlan[]                   @relation("justice_presentation_president_de_seance")
+  presidentDeSeanceOfOfficialReports           OfficialReportVersion[]                     @relation("official_report_version_president_de_seance")
+  presidentDeSeanceOfOrdreDuJourVersions       OrdreDuJourVersion[]
   commentAccess                                CommentAccess[]                             @ignore
   createdObservations                          Observation[]                               @relation("user_to_observation")
   creatorOfFiles                               File[]                                      @relation("file_creator")
@@ -111,8 +110,8 @@ model User {
   recusals                                     RecusedMember[]                             @relation("recused_member")
   removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
   reporterOnNominationFileIds                  NominationFileToReporter[]
-  secretaryOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_secretary")
-  secretaryOfOfficialReports                   OfficialReportVersion[]                     @relation("official_report_version_secretary")
+  secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")
+  secretaireDeSeanceOfOfficialReports          OfficialReportVersion[]                     @relation("official_report_version_secretaire_de_seance")
   sessions                                     AuthSession[]
   statusChangerOfFeedbacks                     Feedback[]                                  @relation("feedback_status_changer")
   statusChanges                                UserStatusChange[]                          @relation("user_status_change_user")
@@ -123,6 +122,7 @@ model User {
   validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
   validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
 
+  @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))
   @@map("users")
   @@schema("identity_and_access_context")
 }
@@ -152,30 +152,22 @@ enum PrismaRoleEnum {
   MEMBRE_DU_SIEGE
   MEMBRE_DU_PARQUET
   MEMBRE_COMMUN
-  ADJOINT_SECRETAIRE_GENERAL
+  SECRETARIAT_GENERAL
 
   @@map("role")
   @@schema("identity_and_access_context")
 }
 
-enum PrismaUserTitleEnum {
+enum PrismaUserFonctionAuCsmEnum {
   PRESIDENT_SIEGE
   PRESIDENT_PARQUET
-  FIRST_SECRETARY
-  DEPUTY_PRESIDENT_SIEGE
-  DEPUTY_PRESIDENT_PARQUET
+  SECRETAIRE_GENERAL
+  PRESIDENT_SUPPLEANT_SIEGE
+  PRESIDENT_SUPPLEANT_PARQUET
+  SECRETAIRE_GENERAL_ADJOINT
+  AGENT_DU_POLE_NOMINATION
 
-  @@map("user_title_enum")
-  @@schema("nominations_context")
-}
-
-enum PrismaUserDutyEnum {
-  PRESIDENT
-  DEPUTY_PRESIDENT
-  SECRETARY
-  OFFICER
-
-  @@map("user_duty_enum")
+  @@map("user_fonction_au_csm_enum")
   @@schema("nominations_context")
 }
 

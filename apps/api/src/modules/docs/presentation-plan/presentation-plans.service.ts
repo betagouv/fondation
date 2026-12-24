@@ -79,15 +79,15 @@ export class PresentationPlansService {
 
   @Transactional()
   async createPresentationPlan(command: {
-    date: DateOnlyJson;
-    time: TimeOnly;
-    authorId: string;
-    chairmanId: string;
-    secretaryId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    ordresDuJour: { id: string; comment: string | null }[];
     absentMembers: readonly string[];
+    authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
+    time: TimeOnly;
   }): Promise<{ id: string }> {
     const commentByOrdreDuJourId = new Map(command.ordresDuJour.map((a) => [a.id, a] as const));
     const ordreDuJourIds = new Set(commentByOrdreDuJourId.keys());
@@ -105,9 +105,9 @@ export class PresentationPlansService {
       formation,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
@@ -117,21 +117,21 @@ export class PresentationPlansService {
       isAbsent: absentMembersSet.has(member.id),
     }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     const plan = JusticePresentationPlan.create({
       authorId: command.authorId,
-      chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 
@@ -142,16 +142,16 @@ export class PresentationPlansService {
 
   @Transactional()
   async updatePresentationPlan(command: {
-    id: string;
-    date: DateOnlyJson;
-    time: TimeOnly;
-    authorId: string;
-    chairmanId: string;
-    secretaryId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    ordresDuJour: { id: string; comment: string | null }[];
     absentMembers: readonly string[];
+    authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    id: string;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
+    presidentDeSeanceId: string;
+    secretaireDeSeanceId: string;
+    time: TimeOnly;
   }): Promise<void> {
     const plan = await this.justicePresentationPlanRepository.find({ id: command.id });
 
@@ -175,31 +175,31 @@ export class PresentationPlansService {
       includeIds: plan.recordedMemberIds,
     });
 
-    const [[chairman], allMembers] = partition(members, (m) => m.id === command.chairmanId);
+    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
 
-    if (!chairman) {
-      this.logger.error(`unknown chairman id ${command.chairmanId}`);
+    if (!presidentDeSeance) {
+      this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
     const absentMembersSet = new Set(command.absentMembers);
     const planMembers = allMembers.map((m) => ({ id: m.id, isAbsent: absentMembersSet.has(m.id) }));
 
-    const secretary = await this.auth.detailsUser({
+    const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
-      userId: command.secretaryId,
+      userId: command.secretaireDeSeanceId,
     });
 
     plan.update({
       authorId: command.authorId,
-      chairman,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
-      secretary: { ...secretary, id: secretary.userId },
+      secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
     });
 

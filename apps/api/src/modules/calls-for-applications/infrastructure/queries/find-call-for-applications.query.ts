@@ -56,11 +56,11 @@ export class FindCallForApplicationsQuery {
         : await this.db.tx.user.findMany({
             select: {
               firstName: true,
+              fonctionAuCsm: true,
               gender: true,
               lastName: true,
-              title: true,
             } satisfies Prisma.UserSelect,
-            where: { title: { in: [...signatories] } },
+            where: { fonctionAuCsm: { in: [...signatories] } },
           });
     const today = DateOnly.fromInstantInParis(this.clock.now());
     const activeApplicationCounts = activeApplicationCountsBy(

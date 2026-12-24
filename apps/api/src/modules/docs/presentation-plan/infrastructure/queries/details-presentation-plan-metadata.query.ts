@@ -27,7 +27,7 @@ import {
 import { canEditPresentationPlan } from '../../domain/presentation-plan.policies';
 import { presentationPlanStatusOf, presentationPlanStatusSchema } from '../presentation-plan-status';
 
-const chairmanSchema = z.object({ firstName: z.string(), lastName: z.string() });
+const presidentDeSeanceSchema = z.object({ firstName: z.string(), lastName: z.string() });
 
 @Injectable()
 export class DetailsPresentationPlanMetadataQuery {
@@ -37,7 +37,6 @@ export class DetailsPresentationPlanMetadataQuery {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
-        chairmanId: true,
         createdAt: true,
         date: true,
         editor: { select: { firstName: true, id: true, lastName: true } },
@@ -58,6 +57,7 @@ export class DetailsPresentationPlanMetadataQuery {
         outdated: true,
         pdfId: true,
         presenter: { select: { firstName: true, id: true, lastName: true } },
+        presidentDeSeanceId: true,
         removedOrdresDuJour: {
           orderBy: { removedAt: 'asc' },
           select: {
@@ -66,8 +66,8 @@ export class DetailsPresentationPlanMetadataQuery {
                 versions: {
                   ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
                   select: {
-                    chairmanFirstName: true,
-                    chairmanLastName: true,
+                    presidentDeSeanceFirstName: true,
+                    presidentDeSeanceLastName: true,
                     sessionMeetingDate: true,
                     status: true,
                   },
@@ -78,11 +78,17 @@ export class DetailsPresentationPlanMetadataQuery {
             removedAt: true,
             remover: { select: { firstName: true, id: true, lastName: true } },
             takenBy: {
-              select: { chairmanFirstName: true, chairmanLastName: true, date: true, id: true, time: true },
+              select: {
+                date: true,
+                id: true,
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
+                time: true,
+              },
             },
           },
         },
-        secretaryId: true,
+        secretaireDeSeanceId: true,
         time: true,
         updatedAt: true,
         validatedAt: true,
@@ -96,8 +102,8 @@ export class DetailsPresentationPlanMetadataQuery {
 
     return {
       id: plan.id,
-      chairmanId: plan.chairmanId,
-      secretaryId: plan.secretaryId,
+      presidentDeSeanceId: plan.presidentDeSeanceId,
+      secretaireDeSeanceId: plan.secretaireDeSeanceId,
       outdated: plan.outdated,
       status,
       isPresented: plan.isPresented,
@@ -131,13 +137,19 @@ export class DetailsPresentationPlanMetadataQuery {
               ordreDuJour: {
                 id: ordreDuJourId,
                 sessionMeetingDate: DateOnly.fromUtcDate(content.sessionMeetingDate).toJson(),
-                chairman: { firstName: content.chairmanFirstName, lastName: content.chairmanLastName },
+                presidentDeSeance: {
+                  firstName: content.presidentDeSeanceFirstName,
+                  lastName: content.presidentDeSeanceLastName,
+                },
               },
               takenBy: {
                 id: takenBy.id,
                 date: DateOnly.fromUtcDate(takenBy.date).toJson(),
                 time: dateToTimeOnly(takenBy.time),
-                chairman: { firstName: takenBy.chairmanFirstName, lastName: takenBy.chairmanLastName },
+                presidentDeSeance: {
+                  firstName: takenBy.presidentDeSeanceFirstName,
+                  lastName: takenBy.presidentDeSeanceLastName,
+                },
               },
               removedAt: removedAt.toISOString(),
               removedBy: writerOf(remover),
@@ -166,8 +178,8 @@ export class DetailedPresentationPlanMetadataDto extends createZodDto(
     isManuallyEdited: z.boolean(),
     formation: z.enum(FormationEnum),
     ordresDuJour: z.array(z.object({ id: z.string(), comment: z.string() })),
-    chairmanId: z.string().nullable(),
-    secretaryId: z.string().nullable(),
+    presidentDeSeanceId: z.string().nullable(),
+    secretaireDeSeanceId: z.string().nullable(),
     justiceDepartmentContactId: z.string().nullable(),
     hasRenunciation: z.boolean(),
     absentMemberIds: z.array(z.string()),
@@ -177,13 +189,13 @@ export class DetailedPresentationPlanMetadataDto extends createZodDto(
         ordreDuJour: z.object({
           id: z.string(),
           sessionMeetingDate: dateOnlyJsonSchema,
-          chairman: chairmanSchema,
+          presidentDeSeance: presidentDeSeanceSchema,
         }),
         takenBy: z.object({
           id: z.string(),
           date: dateOnlyJsonSchema,
           time: timeOnlySchema,
-          chairman: chairmanSchema,
+          presidentDeSeance: presidentDeSeanceSchema,
         }),
         removedAt: z.iso.datetime(),
         removedBy: writerSchema,

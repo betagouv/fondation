@@ -13,7 +13,13 @@ import {
 import { PresentationPlanContext } from './presentation-plan.context';
 import type { PresentationPlanContextType } from './presentation-plan.type';
 
-const MANDATORY_METADATA = ['chairmanId', 'date', 'justiceContactId', 'secretaryId', 'time'] as const;
+const MANDATORY_METADATA = [
+  'presidentDeSeanceId',
+  'date',
+  'justiceContactId',
+  'secretaireDeSeanceId',
+  'time',
+] as const;
 
 export function PresentationPlanProvider(props: PropsWithChildren) {
   const { planId = null } = useParams<{ planId: string }>();
@@ -39,16 +45,16 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   const { formatMessage } = useIntl();
   const { waitForConfirmation } = useConfirmModal();
   const [state, setState] = useState<PresentationPlanContextType['state']>({
-    step: 'METADATA',
-    formation: null,
-    ordresDuJour: {},
-    chairmanId: null,
-    secretaryId: null,
-    date: null,
-    justiceContactId: null,
-    time: null,
     absentMemberIds: [],
+    date: null,
+    formation: null,
     hasRenunciation: true,
+    justiceContactId: null,
+    ordresDuJour: {},
+    presidentDeSeanceId: null,
+    secretaireDeSeanceId: null,
+    step: 'METADATA',
+    time: null,
   });
 
   useEffect(() => {
@@ -58,17 +64,17 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       ...s,
 
       absentMemberIds: s.absentMemberIds.length != 0 ? [...s.absentMemberIds] : [...metadata.absentMemberIds],
+      date: s.date ?? metadata.date,
       formation: s.formation ?? metadata.formation,
-      secretaryId: s.secretaryId ?? metadata.secretaryId,
+      hasRenunciation: !metadata.hasRenunciation ? metadata.hasRenunciation : s.hasRenunciation,
+      justiceContactId: s.justiceContactId ?? metadata.justiceDepartmentContactId,
       ordresDuJour:
         Object.keys(s.ordresDuJour).length > 0
           ? s.ordresDuJour
           : Object.fromEntries(metadata.ordresDuJour.map(({ id, comment }) => [id, comment])),
-      chairmanId: s.chairmanId ?? metadata.chairmanId,
-      date: s.date ?? metadata.date,
-      justiceContactId: s.justiceContactId ?? metadata.justiceDepartmentContactId,
+      presidentDeSeanceId: s.presidentDeSeanceId ?? metadata.presidentDeSeanceId,
+      secretaireDeSeanceId: s.secretaireDeSeanceId ?? metadata.secretaireDeSeanceId,
       time: s.time ?? metadata.time,
-      hasRenunciation: !metadata.hasRenunciation ? metadata.hasRenunciation : s.hasRenunciation,
     }));
   }, [metadata]);
 
@@ -84,15 +90,15 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
     (options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }) => {
       setState((s) => ({
         ...s,
-        step: 'METADATA',
-        formation: options.formation,
-        ordresDuJour: Object.fromEntries(options.ordreDuJourIds.map((id) => [id, null])),
         absentMemberIds: [],
-        chairmanId: null,
         date: null,
+        formation: options.formation,
         hasRenunciation: true,
         justiceContactId: null,
-        secretaryId: null,
+        ordresDuJour: Object.fromEntries(options.ordreDuJourIds.map((id) => [id, null])),
+        presidentDeSeanceId: null,
+        secretaireDeSeanceId: null,
+        step: 'METADATA',
         time: null,
       }));
       navigate(generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW));
@@ -102,13 +108,13 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
 
   const setMetadata = useCallback(
     (options: {
-      chairmanId: string;
-      secretaryId: string;
-      justiceContactId: string;
-      date: { day: number; month: number; year: number };
-      time: { hours: number; minutes: number };
       absentMemberIds: readonly string[];
+      date: { day: number; month: number; year: number };
       hasRenunciation: boolean;
+      justiceContactId: string;
+      presidentDeSeanceId: string;
+      secretaireDeSeanceId: string;
+      time: { hours: number; minutes: number };
     }) => {
       setState((s) => ({
         ...s,
@@ -123,12 +129,12 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       create(
         {
           absentMembers: [...options.absentMemberIds],
-          chairmanId: options.chairmanId,
           date: options.date,
           hasRenunciation: options.hasRenunciation,
           justiceContactId: options.justiceContactId,
           ordresDuJour: Object.entries(state.ordresDuJour).map(([id, comment]) => ({ comment, id })),
-          secretaryId: options.secretaryId,
+          presidentDeSeanceId: options.presidentDeSeanceId,
+          secretaireDeSeanceId: options.secretaireDeSeanceId,
           time: options.time,
         },
         {
@@ -167,8 +173,8 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       return (
         sameAbsences &&
         sameOrdresDuJour &&
-        state.chairmanId === metadata.chairmanId &&
-        state.secretaryId === metadata.secretaryId &&
+        state.presidentDeSeanceId === metadata.presidentDeSeanceId &&
+        state.secretaireDeSeanceId === metadata.secretaireDeSeanceId &&
         state.justiceContactId === metadata.justiceDepartmentContactId &&
         state.hasRenunciation === metadata.hasRenunciation &&
         state.date?.day === metadata.date.day &&
@@ -185,7 +191,13 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
     async (options: { ordresDuJour: Record<string, string | null> }) => {
       setState((s) => ({ ...s, ordresDuJour: options.ordresDuJour }));
 
-      if (!state.chairmanId || !state.secretaryId || !state.justiceContactId || !state.date || !state.time) {
+      if (
+        !state.presidentDeSeanceId ||
+        !state.secretaireDeSeanceId ||
+        !state.justiceContactId ||
+        !state.date ||
+        !state.time
+      ) {
         throw new Error(`Cannot create a presentation plan, missing ${missingMetadata.join(', ')}`);
       }
 
@@ -224,17 +236,17 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       }
 
       const payload = {
+        absentMembers: [...state.absentMemberIds],
         date: state.date,
-        time: state.time,
-        chairmanId: state.chairmanId,
-        secretaryId: state.secretaryId,
+        hasRenunciation: state.hasRenunciation,
         justiceContactId: state.justiceContactId,
         ordresDuJour: Object.entries(options.ordresDuJour).map(([id, comment]) => ({
           id,
           comment: comment?.trim() || null,
         })),
-        absentMembers: [...state.absentMemberIds],
-        hasRenunciation: state.hasRenunciation,
+        presidentDeSeanceId: state.presidentDeSeanceId,
+        secretaireDeSeanceId: state.secretaireDeSeanceId,
+        time: state.time,
       };
 
       function onSuccess(id: string) {
@@ -272,7 +284,12 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
 
   const recordedMemberIds = useMemo(
     () =>
-      metadata ? [...(metadata.chairmanId ? [metadata.chairmanId] : []), ...metadata.recordedMemberIds] : [],
+      metadata
+        ? [
+            ...(metadata.presidentDeSeanceId ? [metadata.presidentDeSeanceId] : []),
+            ...metadata.recordedMemberIds,
+          ]
+        : [],
     [metadata],
   );
 

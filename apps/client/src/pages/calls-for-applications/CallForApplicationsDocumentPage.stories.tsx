@@ -170,7 +170,7 @@ function courtOfCassationOf(
     signatories: [
       { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
       {
-        id: 'DEPUTY_PRESIDENT_SIEGE',
+        id: 'PRESIDENT_SUPPLEANT_SIEGE',
         label: 'Président suppléant de la formation du siège : Paul MARTIN',
       },
     ],

@@ -15,8 +15,8 @@ const updateOfficialReportDtoSchema = z.object({
   sessionMeetingEndingTime: timeOnlySchema,
   hasRenunciation: z.boolean(),
   justiceDepartmentContactId: z.string(),
-  chairmanId: z.uuid(),
-  secretaryId: z.uuid(),
+  presidentDeSeanceId: z.uuid(),
+  secretaireDeSeanceId: z.uuid(),
   absentMemberIds: z.array(z.uuid()),
 });
 

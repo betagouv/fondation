@@ -13,7 +13,7 @@ export class ObservationBlocksController {
   constructor(private readonly observations: ObservationService) {}
 
   @Put('/:magistratId/tracking')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateObservationBlockTracking(

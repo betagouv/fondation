@@ -39,12 +39,12 @@ test.describe('Générer un ordre du jour', () => {
     });
 
     // Et un membre du parquet pour présider la séance
-    const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
+    const presidentDeSeance = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
 
-    // Et un premier secrétaire, que le procès-verbal choisit de lui-même
-    const firstSecretary = await registerUser({ role: 'ADJOINT_SECRETAIRE_GENERAL' });
-    await http.http.put(`/api/administration/v1/users/${firstSecretary.id}/role`, {
-      data: { role: 'FIRST_SECRETARY' },
+    // Et le secrétaire général, que le procès-verbal choisit de lui-même
+    const secretaireGeneral = await registerUser({ role: 'SECRETARIAT_GENERAL' });
+    await http.http.put(`/api/administration/v1/users/${secretaireGeneral.id}/role`, {
+      data: { role: 'SECRETAIRE_GENERAL' },
     });
 
     // Quand j'ouvre la génération d'un ordre du jour
@@ -52,7 +52,10 @@ test.describe('Générer un ordre du jour', () => {
     const ordreDuJourPage = await app.pages.session.startOrdreDuJourGeneration();
 
     // Et que je renseigne les données de l'ordre du jour
-    await ordreDuJourPage.fillMetadata({ chairman: chairman.id, sessionMeetingDate: new Date() });
+    await ordreDuJourPage.fillMetadata({
+      presidentDeSeance: presidentDeSeance.id,
+      sessionMeetingDate: new Date(),
+    });
 
     // Et que je sélectionne les 3 dossiers, qu'un sursis exclut de la sélection par défaut
     await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
@@ -93,12 +96,15 @@ test.describe('Générer un ordre du jour', () => {
     });
 
     // Et un membre du parquet pour présider la séance
-    const chairman = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
+    const presidentDeSeance = await registerUser({ role: 'MEMBRE_DU_PARQUET' });
 
     // Quand je démarre la génération d'un ordre du jour et renseigne ses données
     await app.pages.session.goto(session.id);
     const ordreDuJourPage = await app.pages.session.startOrdreDuJourGeneration();
-    await ordreDuJourPage.fillMetadata({ chairman: chairman.id, sessionMeetingDate: new Date() });
+    await ordreDuJourPage.fillMetadata({
+      presidentDeSeance: presidentDeSeance.id,
+      sessionMeetingDate: new Date(),
+    });
 
     // Alors aucune proposition n'est présélectionnée
     await expect(ordreDuJourPage.selectedCount).toHaveText('Aucune proposition sélectionnée');

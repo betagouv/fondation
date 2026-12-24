@@ -9,7 +9,7 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { printedChairmanName } from '../../../official-report/infrastructure/recorded-signatories';
+import { printedPresidentDeSeanceName } from '../../../official-report/infrastructure/recorded-signatories';
 import {
   presentationPlanStatusOf,
   presentationPlanStatusSchema,
@@ -53,16 +53,16 @@ export class FindSessionDocsQuery {
           select: {
             plan: {
               select: {
-                id: true,
-                date: true,
-                time: true,
-                pdfId: true,
-                isPresented: true,
-                endTime: true,
-                presenter: { select: { firstName: true, id: true, lastName: true } },
-                chairmanFirstName: true,
-                chairmanLastName: true,
                 _count: { select: { ordresDuJour: true } },
+                date: true,
+                endTime: true,
+                id: true,
+                isPresented: true,
+                pdfId: true,
+                presenter: { select: { firstName: true, id: true, lastName: true } },
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
+                time: true,
               },
             },
           },
@@ -74,12 +74,12 @@ export class FindSessionDocsQuery {
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
-            chairmanFirstName: true,
-            chairmanLastName: true,
             createdAt: true,
             createdBy: true,
             editor: { select: { firstName: true, id: true, lastName: true } },
             outdated: true,
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceLastName: true,
             sessionMeetingDate: true,
             status: true,
             systemUpdatedAt: true,
@@ -131,13 +131,13 @@ export class FindSessionDocsQuery {
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
-            chairman: { select: { firstName: true, lastName: true } },
-            chairmanFirstName: true,
-            chairmanLastName: true,
             createdAt: true,
             createdBy: true,
             editor: { select: { firstName: true, id: true, lastName: true } },
             outdated: true,
+            presidentDeSeance: { select: { firstName: true, lastName: true } },
+            presidentDeSeanceFirstName: true,
+            presidentDeSeanceLastName: true,
             sessionMeetingDate: true,
             status: true,
             systemUpdatedAt: true,
@@ -187,7 +187,10 @@ export class FindSessionDocsQuery {
           id: plan.id,
           date: DateOnly.fromUtcDate(plan.date).toJson(),
           time: dateToTimeOnly(plan.time),
-          chairman: { firstName: plan.chairmanFirstName, lastName: plan.chairmanLastName },
+          presidentDeSeance: {
+            firstName: plan.presidentDeSeanceFirstName,
+            lastName: plan.presidentDeSeanceLastName,
+          },
           status: presentationPlanStatusOf(plan),
           isPresented: plan.isPresented,
           otherOrdresDuJourCount: plan._count.ordresDuJour - 1,
@@ -209,12 +212,15 @@ export class FindSessionDocsQuery {
         validatedAt: file.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(file.validator),
         name: docFileName({
-          formation: null,
-          type: 'ORDRE_DU_JOUR',
-          sessionName: null,
           date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          formation: null,
+          presidentDeSeance: {
+            firstName: file.presidentDeSeanceFirstName,
+            lastName: file.presidentDeSeanceLastName,
+          },
+          sessionName: null,
+          type: 'ORDRE_DU_JOUR',
           typeDeSaisine,
-          chairman: { firstName: file.chairmanFirstName, lastName: file.chairmanLastName },
         }),
       })),
       ...officialReportFiles.map((file) => ({
@@ -238,12 +244,12 @@ export class FindSessionDocsQuery {
         validatedAt: file.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(file.validator),
         name: docFileName({
-          formation: null,
-          sessionName: null,
           date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          formation: null,
+          presidentDeSeance: printedPresidentDeSeanceName(file),
+          sessionName: null,
           type: 'OFFICIAL_REPORT',
           typeDeSaisine,
-          chairman: printedChairmanName(file),
         }),
       })),
     ];
@@ -302,7 +308,7 @@ export class FoundSessionDocsDto extends createZodDto(
               id: z.string(),
               date: dateOnlyJsonSchema,
               time: timeOnlySchema,
-              chairman: z.object({ firstName: z.string(), lastName: z.string() }),
+              presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
               status: presentationPlanStatusSchema,
               isPresented: z.boolean(),
               otherOrdresDuJourCount: z.number(),

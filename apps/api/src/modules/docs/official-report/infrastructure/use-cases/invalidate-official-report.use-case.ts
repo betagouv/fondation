@@ -207,8 +207,8 @@ export class InvalidateOfficialReportUseCase {
       for (const item of items) files.set(item.id, item);
     }
 
-    // a draft naming the member as its chairman, its secretary or present is printed again under their
-    // new name, propositions aside; the title they get once recused is printed in the propositions only
+    // a draft naming the member as its président de séance, its secrétaire de séance or present is printed again under their
+    // new name, propositions aside; the titre de déport is printed in the propositions only
     const drafts =
       change === 'NAME'
         ? await this.db.tx.officialReportVersion.findMany({
@@ -216,8 +216,8 @@ export class InvalidateOfficialReportUseCase {
             select: { officialReportId: true } satisfies Prisma.OfficialReportVersionSelect,
             where: {
               OR: [
-                { chairmanId: userId },
-                { secretaryId: userId },
+                { presidentDeSeanceId: userId },
+                { secretaireDeSeanceId: userId },
                 { members: { some: { isAbsent: false, memberId: userId } } },
               ],
               status: 'DRAFT',

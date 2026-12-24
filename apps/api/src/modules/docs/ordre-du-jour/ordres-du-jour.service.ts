@@ -66,14 +66,14 @@ export class OrdresDuJourService {
   @Transactional()
   async createOrdreDuJour(command: {
     authorId: string;
-    chairmanId: string;
     date: DateOnlyJson;
     nominationFileIds: readonly string[];
+    presidentDeSeanceId: string;
     sessionId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<CreatedOrdreDuJourDto> {
-    const chairman = await this.members.internalGetMember({
-      id: command.chairmanId,
+    const presidentDeSeance = await this.members.internalGetMember({
+      id: command.presidentDeSeanceId,
     });
 
     const sessionNominationFileIds = await this.sessions.internalFindSessionNominationFileIds({
@@ -92,7 +92,6 @@ export class OrdresDuJourService {
     const ordreDuJour = OrdreDuJour.create({
       actedNominationFileIds,
       authorId: command.authorId,
-      chairman,
       date: DateOnly.fromJson(command.date),
       nominationFileIds: new Set(command.nominationFileIds),
       nominationFiles: nominationFiles.map((f) => ({
@@ -106,6 +105,7 @@ export class OrdresDuJourService {
         targetedGrade: f.targetPosition.grade,
         targetedPosition: f.targetPosition.label,
       })),
+      presidentDeSeance,
       sessionId: command.sessionId,
       sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
       sessionNominationFileIds,
@@ -119,9 +119,9 @@ export class OrdresDuJourService {
   @Transactional()
   async updateOrdreDuJourMetadata(command: {
     authorId: string;
-    chairmanId: string;
     date: DateOnlyJson;
     ordreDuJourId: string;
+    presidentDeSeanceId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
@@ -132,8 +132,8 @@ export class OrdresDuJourService {
     });
     const diff = ordreDuJour.updateMetadata({
       authorId: command.authorId,
-      chairmanId: command.chairmanId,
       date: DateOnly.fromJson(command.date),
+      presidentDeSeanceId: command.presidentDeSeanceId,
       sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
     });
 

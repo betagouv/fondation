@@ -19,8 +19,8 @@ import {
   JusticePresentationPlanNotPresented,
   JusticePresentationPlanNotValidated,
   PresentationPlanOrdreDuJourAlreadyReported,
-  UnknownPresentationPlanChairman,
-  UnknownPresentationPlanSecretary,
+  UnknownPresentationPlanPresidentDeSeance,
+  UnknownPresentationPlanSecretaireDeSeance,
 } from '../domain/justice-presentation-plan';
 
 @Injectable()
@@ -29,13 +29,13 @@ export class PresentationPlansFilter implements NestInterceptor {
     return next.handle().pipe(
       catchError((err) =>
         throwError(() => {
-          if (err instanceof UnknownPresentationPlanChairman) {
+          if (err instanceof UnknownPresentationPlanPresidentDeSeance) {
             return new BadRequestException({
               validationError: `Le président n'est pas un membre`,
             });
           }
 
-          if (err instanceof UnknownPresentationPlanSecretary) {
+          if (err instanceof UnknownPresentationPlanSecretaireDeSeance) {
             return new BadRequestException({
               validationError: `Le secrétaire n'existe pas`,
             });

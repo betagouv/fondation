@@ -4,15 +4,15 @@ import type { PlainDateOnly } from '@/utils/date-only.util';
 import type { PlainTimeOnly } from '@/utils/time-only.util';
 
 export type OfficialReport = {
-  sessionMeetingDate: PlainDateOnly;
-  sessionMeetingStartingTime: PlainTimeOnly;
-  sessionMeetingEndingTime: PlainTimeOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  chairmanId: string;
-  secretaryId: string;
   memberIds: string[];
   ordreDuJourId: string;
+  presidentDeSeanceId: string;
+  secretaireDeSeanceId: string;
+  sessionMeetingDate: PlainDateOnly;
+  sessionMeetingEndingTime: PlainTimeOnly;
+  sessionMeetingStartingTime: PlainTimeOnly;
 };
 
 export type OfficialReportContextType = {

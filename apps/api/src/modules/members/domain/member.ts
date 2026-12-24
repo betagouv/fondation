@@ -46,8 +46,8 @@ export class Member {
     this.#messages.push(new MemberMagistratsExcluded(this.id, [...new Set(command.magistratIds)]));
   }
 
-  updateDisplayTitle(displayTitle: string | null): void {
-    this.#messages.push(new MemberDisplayTitleUpdated(this.id, displayTitle));
+  updateTitre(titre: string | null): void {
+    this.#messages.push(new MemberTitreUpdated(this.id, titre));
   }
 
   readonly #messages: MemberEvent[] = [];
@@ -56,7 +56,7 @@ export class Member {
   }
 }
 
-export type MemberEvent = ExcludedMemberJurisdictions | MemberDisplayTitleUpdated | MemberMagistratsExcluded;
+export type MemberEvent = ExcludedMemberJurisdictions | MemberTitreUpdated | MemberMagistratsExcluded;
 
 export class MemberMagistratsExcluded {
   constructor(
@@ -75,9 +75,9 @@ export class ExcludedMemberJurisdictions {
   }
 }
 
-export class MemberDisplayTitleUpdated {
+export class MemberTitreUpdated {
   constructor(
     readonly userId: string,
-    readonly displayTitle: string | null,
+    readonly titre: string | null,
   ) {}
 }

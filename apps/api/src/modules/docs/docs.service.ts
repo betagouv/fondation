@@ -5,6 +5,7 @@ import { Db } from '../framework/database';
 import { MembersService } from '../members';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../shared/formation.enum';
+import { isPresidence } from '../shared/user-fonction-au-csm.enum';
 
 import { OfficialReportsService } from './official-report/official-reports.service';
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
@@ -34,9 +35,9 @@ import {
   IsSessionReadyForDocGenerationQuery,
 } from './shared/infrastructure/queries/is-session-ready-for-doc-generation.query';
 import {
-  ListedSecretariesGeneralDto,
-  ListSecretariesGeneralQuery,
-} from './shared/infrastructure/queries/list-secretaries-general.query';
+  ListedSecretairesDeSeanceDto,
+  ListSecretairesDeSeanceQuery,
+} from './shared/infrastructure/queries/list-secretaires-de-seance.query';
 import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalidate-docs.use-case';
 
 @Injectable()
@@ -57,7 +58,7 @@ export class DocsService {
     private readonly isSessionReadyForDocGenerationQuery: IsSessionReadyForDocGenerationQuery,
     private readonly nominationFilesLinkedDocsFinder: NominationFilesLinkedDocsFinder,
     private readonly reportedNominationFilesFinder: ReportedNominationFilesFinder,
-    private readonly listSecretariesGeneralQuery: ListSecretariesGeneralQuery,
+    private readonly listSecretairesDeSeanceQuery: ListSecretairesDeSeanceQuery,
     private readonly db: Db,
 
     private readonly members: MembersService,
@@ -73,8 +74,8 @@ export class DocsService {
     return this.isSessionReadyForDocGenerationQuery.handle(query);
   }
 
-  listSecretariesGeneral(): Promise<ListedSecretariesGeneralDto> {
-    return this.listSecretariesGeneralQuery.handle();
+  listSecretairesDeSeance(): Promise<ListedSecretairesDeSeanceDto> {
+    return this.listSecretairesDeSeanceQuery.handle();
   }
 
   searchJusticeContacts(query: { search: string }): Promise<FoundJusticeContactsDto> {
@@ -97,7 +98,12 @@ export class DocsService {
     includeIds?: readonly string[];
   }): Promise<FoundDocsMembersDto> {
     const items = await this.members.internalFindMembersByFormation(query);
-    return { items: items.map(({ role: _r, ...m }) => m) };
+    return {
+      items: items.map(({ fonctionAuCsm, role: _r, ...m }) => ({
+        ...m,
+        fonctionAuCsm: isPresidence(fonctionAuCsm) ? fonctionAuCsm : null,
+      })),
+    };
   }
 
   findDocsNominationFiles(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
@@ -116,11 +122,14 @@ export class DocsService {
   }
 
   /**
-   * a draft official report or ordre du jour prints the member's new name, or recusal title, at once; a validated one
+   * a draft official report or ordre du jour prints the member's new name, or titre de déport, at once; a validated one
    * keeps the one it was sent with. The presentation plan still keeps the name it was given.
    */
   @Transactional(Propagation.Mandatory)
-  internalFollowRenamedMember(command: { change: 'NAME' | 'RECUSAL_TITLE'; userId: string }): Promise<void> {
+  internalFollowRenamedMember(command: {
+    change: 'NAME' | 'TITRE_DE_DEPORT';
+    userId: string;
+  }): Promise<void> {
     return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MemberRenamed' }]);
   }
 

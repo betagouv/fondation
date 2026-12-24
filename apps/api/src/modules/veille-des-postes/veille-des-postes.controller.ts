@@ -125,7 +125,7 @@ export class VeilleDesPostesController {
   }
 
   @Put('/titulaires/:magistratId/vacance')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) =>
       `veille-des-postes/${request.params.magistratId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
@@ -225,7 +225,7 @@ export class VeilleDesPostesController {
 
   /** @warning this is a mutation: it signs a URL */
   @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedPositionVacancyAttachmentDto })
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
@@ -235,7 +235,7 @@ export class VeilleDesPostesController {
   }
 
   @Delete('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removePositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
@@ -245,7 +245,7 @@ export class VeilleDesPostesController {
   }
 
   @Patch('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async renamePositionVacancyAttachment(
@@ -257,14 +257,14 @@ export class VeilleDesPostesController {
   }
 
   @Delete('/titulaires/:magistratId/vacance')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async withdrawPositionVacancy(@Param('magistratId', ParseUUIDPipe) magistratId: string): Promise<void> {
     await this.veilleDesPostes.withdrawPositionVacancy({ magistratId });
   }
 
   @Put('/juridictions/:courtId/commentaire')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async writeCourtComment(
@@ -276,7 +276,7 @@ export class VeilleDesPostesController {
   }
 
   @Put('/titulaires/:magistratId/commentaire')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async writePositionComment(

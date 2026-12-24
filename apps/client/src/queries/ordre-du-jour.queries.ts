@@ -29,18 +29,18 @@ export function useCreateOrdreDuJourMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: {
-      chairmanId: string;
       date: PlainDateOnly;
       nominationFileIds: string[];
+      presidentDeSeanceId: string;
       sessionId: string;
       sessionMeetingDate: PlainDateOnly;
     }) =>
       $api.docs
         .createOrdreDuJour({
           body: {
-            chairmanId: command.chairmanId,
             date: command.date,
             nominationFileIds: command.nominationFileIds,
+            presidentDeSeanceId: command.presidentDeSeanceId,
             sessionMeetingDate: command.sessionMeetingDate,
           },
           path: { sessionId: command.sessionId },
@@ -89,11 +89,15 @@ export const useDetailsOrdreDuJourFilesQuery = (query: { ordreDuJourId: string |
 export function useUpdateOrdreDuJourMetadataMutation(sessionId: string, ordreDuJourId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: { chairmanId: string; date: PlainDateOnly; sessionMeetingDate: PlainDateOnly }) =>
+    mutationFn: (command: {
+      date: PlainDateOnly;
+      presidentDeSeanceId: string;
+      sessionMeetingDate: PlainDateOnly;
+    }) =>
       $api.docs.updateOrdreDuJourMetadata({
         body: {
-          chairmanId: command.chairmanId,
           date: command.date,
+          presidentDeSeanceId: command.presidentDeSeanceId,
           sessionMeetingDate: command.sessionMeetingDate,
         },
         path: { ordreDuJourId },
@@ -291,7 +295,7 @@ export const officialReportKeys = {
   listOrdresDuJour: (query: { ignoreOfficialReportId?: string; sessionId: string }) =>
     officialReportKeys.all('listOrdresDuJour', query.sessionId, query.ignoreOfficialReportId),
 
-  listSecretaries: () => officialReportKeys.all('listSecretaries'),
+  listSecretairesDeSeance: () => officialReportKeys.all('listSecretairesDeSeance'),
 };
 
 export const useListOrdresDuJourForNewOfficialReportQuery = (query: {
@@ -309,10 +313,10 @@ export const useListOrdresDuJourForNewOfficialReportQuery = (query: {
     queryKey: officialReportKeys.listOrdresDuJour(query),
   });
 
-export const useListSecretariesGeneralQuery = () =>
+export const useListSecretairesDeSeanceQuery = () =>
   useQuery({
-    queryFn: () => $api.docs.listSecretariesGeneral().then(({ data = null }) => data),
-    queryKey: officialReportKeys.listSecretaries(),
+    queryFn: () => $api.docs.listSecretairesDeSeance().then(({ data = null }) => data),
+    queryKey: officialReportKeys.listSecretairesDeSeance(),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
@@ -321,12 +325,12 @@ export function useCreateOfficialReportMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: {
-      chairmanId: string;
       hasRenunciation: boolean;
       justiceDepartmentContactId: string;
       members: string[];
       ordreDuJourId: string;
-      secretaryId: string;
+      presidentDeSeanceId: string;
+      secretaireDeSeanceId: string;
       sessionId: string;
       sessionMeetingDate: { year: number; month: number; day: number };
       sessionMeetingEndingTime: { hours: number; minutes: number };
@@ -336,11 +340,11 @@ export function useCreateOfficialReportMutation() {
         .createOfficialReport({
           body: {
             absentMemberIds: command.members as [string, ...string[]],
-            chairmanId: command.chairmanId,
             hasRenunciation: command.hasRenunciation,
             justiceDepartmentContactId: command.justiceDepartmentContactId,
             ordreDuJourId: command.ordreDuJourId,
-            secretaryId: command.secretaryId,
+            presidentDeSeanceId: command.presidentDeSeanceId,
+            secretaireDeSeanceId: command.secretaireDeSeanceId,
             sessionMeetingDate: command.sessionMeetingDate,
             sessionMeetingEndingTime: command.sessionMeetingEndingTime,
             sessionMeetingTime: command.sessionMeetingTime,
@@ -509,12 +513,12 @@ export function useUpdateOfficialReportMutation(sessionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: {
-      chairmanId: string;
       hasRenunciation: boolean;
       justiceDepartmentContactId: string;
       members: string[];
       officialReportId: string;
-      secretaryId: string;
+      presidentDeSeanceId: string;
+      secretaireDeSeanceId: string;
       sessionMeetingDate: { year: number; month: number; day: number };
       sessionMeetingEndingTime: { hours: number; minutes?: number };
       sessionMeetingTime: { hours: number; minutes?: number };
@@ -523,10 +527,10 @@ export function useUpdateOfficialReportMutation(sessionId: string) {
         .updateOfficialReport({
           body: {
             absentMemberIds: command.members as [string, ...string[]],
-            chairmanId: command.chairmanId,
             hasRenunciation: command.hasRenunciation,
             justiceDepartmentContactId: command.justiceDepartmentContactId,
-            secretaryId: command.secretaryId,
+            presidentDeSeanceId: command.presidentDeSeanceId,
+            secretaireDeSeanceId: command.secretaireDeSeanceId,
             sessionMeetingDate: command.sessionMeetingDate,
             sessionMeetingEndingTime: command.sessionMeetingEndingTime,
             sessionMeetingTime: command.sessionMeetingTime,
@@ -575,12 +579,12 @@ export function useCreateJusticePresentationPlanMutation() {
   return useMutation({
     mutationFn: (body: {
       absentMembers: string[];
-      chairmanId: string;
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
       justiceContactId: string;
       ordresDuJour: { comment: string | null; id: string }[];
-      secretaryId: string;
+      presidentDeSeanceId: string;
+      secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
       $api.docs.createJusticePresentationPlan({
@@ -602,13 +606,13 @@ export function useUpdateJusticePresentationPlanMutation() {
   return useMutation({
     mutationFn: (body: {
       absentMembers: string[];
-      chairmanId: string;
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
       id: string;
       justiceContactId: string;
       ordresDuJour: { comment: string | null; id: string }[];
-      secretaryId: string;
+      presidentDeSeanceId: string;
+      secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
       $api.docs.updateJusticePresentationPlan({

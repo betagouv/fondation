@@ -7,12 +7,6 @@ import { ordreDuJourBlocks, OrdreDuJourRenderContext, ordreDuJourTemplate } from
 
 describe('ordreDuJourTemplate', () => {
   const baseContext = {
-    chairman: {
-      firstName: `barbara`,
-      gender: GenderEnum.FEMALE,
-      lastName: 'mcclintock',
-      title: 'PRESIDENT_SIEGE',
-    },
     date: new DateOnly(2026, 7, 1),
     formation: 'SIEGE',
     nominationFiles: [
@@ -28,6 +22,12 @@ describe('ordreDuJourTemplate', () => {
         targetedPosition: "présidente à la cour d'appel de Grenoble",
       },
     ],
+    presidentDeSeance: {
+      firstName: `barbara`,
+      fonctionAuCsm: 'PRESIDENT_SIEGE',
+      gender: GenderEnum.FEMALE,
+      lastName: 'mcclintock',
+    },
     sessionMeetingDate: new DateOnly(2026, 7, 1),
     userDefinedBlocks: { files: new Map() },
   } satisfies OrdreDuJourRenderContext;

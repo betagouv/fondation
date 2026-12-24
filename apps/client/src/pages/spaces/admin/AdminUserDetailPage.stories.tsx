@@ -4,7 +4,11 @@ import { generatePath } from 'react-router';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { DetailedAdminUserDto, ListedAdminUserRolesDto, ListedTitleHoldersDto } from '@api/types';
+import type {
+  DetailedAdminUserDto,
+  ListedAdminUserRolesDto,
+  ListedFonctionAuCsmHoldersDto,
+} from '@api/types';
 
 import { AdminUserDetailPage } from './AdminUserDetailPage';
 
@@ -16,7 +20,6 @@ const AUTHOR = { id: 'admin-1', name: 'Claire MARTIN' };
 
 const USERS = {
   member: {
-    displayTitle: 'Mme la conseillère',
     email: 'helene.garnier@csm.justice.fr',
     firstName: 'Hélène',
     gender: 'FEMALE',
@@ -24,11 +27,11 @@ const USERS = {
     isAdmin: false,
     isTechnical: false,
     lastName: 'Garnier',
-    recusalTitle: 'la Première présidente',
     role: { group: 'MEMBER', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
+    titre: 'Mme la conseillère',
+    titreDeDeport: 'la Première présidente',
   },
   secretariat: {
-    displayTitle: null,
     email: 'marc.dupont@csm.justice.fr',
     firstName: 'Marc',
     gender: 'MALE',
@@ -36,8 +39,9 @@ const USERS = {
     isAdmin: true,
     isTechnical: false,
     lastName: 'Dupont',
-    recusalTitle: null,
-    role: { group: 'SECRETARIAT', id: 'SECRETARY', label: 'Secrétaire général adjoint' },
+    role: { group: 'SECRETARIAT', id: 'SECRETAIRE_GENERAL_ADJOINT', label: 'Secrétaire général adjoint' },
+    titre: null,
+    titreDeDeport: null,
   },
 } satisfies Record<
   Account,
@@ -63,8 +67,8 @@ const ROLE_GROUPS: ListedAdminUserRolesDto['items'] = [
     roles: [
       { id: 'PRESIDENT_PARQUET', label: 'Président(e) de la formation du parquet' },
       { id: 'PRESIDENT_SIEGE', label: 'Président(e) de la formation du siège' },
-      { id: 'DEPUTY_PRESIDENT_PARQUET', label: 'Président(e) suppléant(e) de la formation du parquet' },
-      { id: 'DEPUTY_PRESIDENT_SIEGE', label: 'Président(e) suppléant(e) de la formation du siège' },
+      { id: 'PRESIDENT_SUPPLEANT_PARQUET', label: 'Président(e) suppléant(e) de la formation du parquet' },
+      { id: 'PRESIDENT_SUPPLEANT_SIEGE', label: 'Président(e) suppléant(e) de la formation du siège' },
     ],
   },
   {
@@ -80,9 +84,9 @@ const ROLE_GROUPS: ListedAdminUserRolesDto['items'] = [
     id: 'SECRETARIAT',
     label: 'Secrétariat général',
     roles: [
-      { id: 'FIRST_SECRETARY', label: 'Secrétaire général(e)' },
-      { id: 'SECRETARY', label: 'Secrétaire général(e) adjoint(e)' },
-      { id: 'OFFICER', label: 'Agent(e) du pôle nomination' },
+      { id: 'SECRETAIRE_GENERAL', label: 'Secrétaire général(e)' },
+      { id: 'SECRETAIRE_GENERAL_ADJOINT', label: 'Secrétaire général(e) adjoint(e)' },
+      { id: 'AGENT_DU_POLE_NOMINATION', label: 'Agent(e) du pôle nomination' },
     ],
   },
 ];
@@ -107,8 +111,8 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get('*/api/administration/v1/title-holders', () =>
-        HttpResponse.json<ListedTitleHoldersDto>({
+      http.get('*/api/administration/v1/fonction-au-csm-holders', () =>
+        HttpResponse.json<ListedFonctionAuCsmHoldersDto>({
           items: [
             {
               holder: {

@@ -35,8 +35,8 @@ export class DetailsMemberQuery {
       firstName: user.firstName,
       lastName: user.lastName,
       gender: user.gender,
-      displayTitle: user.displayTitle ?? null,
-      recusalTitle: user.recusalTitle ?? null,
+      titre: user.titre ?? null,
+      titreDeDeport: user.titreDeDeport ?? null,
       excludedJurisdictions: ExcludedJurisdictionsSchema.parse(user.excludedJurisdictions),
       excludedMagistrats: excludedMagistrats.map((magistrat) => ({
         id: magistrat.id,
@@ -73,8 +73,8 @@ export class DetailedMemberDto extends createZodDto(
     lastName: z.string(),
     formation: MemberFormationSchema,
     gender: z.string(),
-    displayTitle: z.string().nullable(),
-    recusalTitle: z.string().nullable(),
+    titre: z.string().nullable(),
+    titreDeDeport: z.string().nullable(),
 
     excludedJurisdictions: ExcludedJurisdictionsSchema,
     excludedMagistrats: z.array(

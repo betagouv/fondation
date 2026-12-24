@@ -14,7 +14,7 @@ import type { CommentedPosition } from '@queries/veille-des-postes.queries';
 
 import { PositionCommentSection } from './PositionCommentSection';
 
-const ME = { firstName: 'Anne', id: 'me', lastName: 'Roy', role: 'ADJOINT_SECRETAIRE_GENERAL' };
+const ME = { firstName: 'Anne', id: 'me', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
 
 /** what the client of the API answers as the component reads it */
 function found(comment: string | null): never {
