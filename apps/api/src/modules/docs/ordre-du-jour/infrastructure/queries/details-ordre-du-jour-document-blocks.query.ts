@@ -6,18 +6,18 @@ import { writerSchema } from '../../../../../utils/user.util';
 import { OrdreDuJourRenderer } from '../services/renderers/ordre-du-jour.renderer';
 
 const OrdreDuJourBlockFileDtoSchema = z.object({
+  kind: z.literal('file'),
+  weight: z.number().int().gte(0),
+  /** the nomination file the block stands for: removing the block drops that proposition */
+  nominationFileId: z.string().nullable(),
   edited: z.boolean(),
   editedAt: z.iso.datetime().nullable(),
   editedBy: writerSchema,
+  outdated: z.boolean(),
   generatedHtml: z.string().optional(),
   html: z.string(),
   id: z.string(),
-  kind: z.literal('file'),
-  /** the nomination file the block stands for: removing the block drops that proposition */
-  nominationFileId: z.string().nullable(),
-  outdated: z.boolean(),
   reporters: z.array(z.string()),
-  weight: z.number().int().gte(0),
 });
 
 @Injectable()
@@ -30,9 +30,9 @@ export class DetailsOrdreDuJourDocumentBlocksQuery {
     return {
       blocks: blocks.map((block) => ({
         ...block,
+        id: block.id.toString(),
         editedAt: block.editedAt?.toISOString() ?? null,
         editedBy: block.editedBy,
-        id: block.id.toString(),
         reporters: [...block.reporters],
       })),
     };

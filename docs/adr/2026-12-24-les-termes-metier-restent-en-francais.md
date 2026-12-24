@@ -55,6 +55,9 @@ Les autres termes métier traduits suivront (`Report`, `Summary`, `Jurisdiction`
 
 - **Garder l'anglais et tenir un glossaire**. Le glossaire ne se lit pas en lisant le code. La
   traduction revient à chaque lecture.
+- **Ne garder le français que quand l'anglais trompe** (faux ami, confusion avec un autre terme,
+  deux noms pour un même concept). Il y aurait moins de renommages. En revanche chaque terme se jugerait
+  au cas par cas et la frontière se rediscuterait à chaque nouveau terme.
 - **Tout renommer en une fois**. La PR toucherait presque tout le code et entrerait en conflit avec
   toutes les autres.
 

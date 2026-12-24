@@ -159,7 +159,7 @@ export function PresentationOrdreDuJourSelectionTable(props: { items: readonly O
                   </span>
                 ) : (
                   <LinkButton
-                    data-ordreDuJour-id={item.id}
+                    data-ordre-du-jour-id={item.id}
                     disabled={isOpeningOrdreDuJour}
                     iconId="fr-icon-file-text-line"
                     onClick={onClickOnOrdreDuJour}

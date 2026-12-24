@@ -10,8 +10,8 @@ Au fil des changements d'équipe, le code est passé de l'anglais au français, 
 l'anglais.
 
 > [!IMPORTANT]
-> **En résumé :** l'anglais est la langue principale du code, sauf pour les termes métier qui
-> n'ont pas d'équivalent.
+> **En résumé :** l'anglais est la langue principale du code. Les termes métier gardent leur nom
+> français.
 
 ## Pourquoi
 

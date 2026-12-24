@@ -6,18 +6,18 @@ import { editedHtml } from '../../shared/infrastructure/edited-html';
 
 export class CreateOrUpdateOrdreDuJourDto extends createZodDto(
   z.object({
-    chairmanId: z.string(),
-    date: dateOnlyJsonSchema,
-    nominationFileIds: z.array(z.string()).nonempty(),
     sessionMeetingDate: dateOnlyJsonSchema,
+    date: dateOnlyJsonSchema,
+    chairmanId: z.string(),
+    nominationFileIds: z.array(z.string()).nonempty(),
   }),
 ) {}
 
 export class UpdateOrdreDuJourMetadataDto extends createZodDto(
   z.object({
-    chairmanId: z.string(),
-    date: dateOnlyJsonSchema,
     sessionMeetingDate: dateOnlyJsonSchema,
+    date: dateOnlyJsonSchema,
+    chairmanId: z.string(),
   }),
 ) {}
 

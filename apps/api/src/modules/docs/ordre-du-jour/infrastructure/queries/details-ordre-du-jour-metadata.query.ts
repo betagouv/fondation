@@ -63,43 +63,43 @@ export class DetailsOrdreDuJourMetadataQuery {
     const hasValidatedVersion = isDefined(publishedId);
 
     return {
-      canDiscardDraft: canDiscardDraft({ ...changes, hasValidatedVersion }),
-      canValidate: canValidateDocument({ isValidated: version.status === 'VALIDATED' }),
-      chairmanId: version.chairmanId,
-      date: DateOnly.fromUtcDate(version.date).toJson(),
-      draft: draftTrace(version),
-      draftChangesBy: changes.changesBy,
-      hasValidatedVersion,
       id: version.ordreDuJourId,
-      isManuallyEdited: version.isManuallyEdited,
+      session: { id: version.ordreDuJour.sessionId },
+      status: version.status,
       outdated: version.outdated,
       outdatedPropositions: version._count.nominationFiles,
-      session: { id: version.ordreDuJour.sessionId },
-      sessionMeetingDate: DateOnly.fromUtcDate(version.sessionMeetingDate).toJson(),
-      status: version.status,
+      hasValidatedVersion,
+      canDiscardDraft: canDiscardDraft({ ...changes, hasValidatedVersion }),
+      canValidate: canValidateDocument({ isValidated: version.status === 'VALIDATED' }),
+      draftChangesBy: changes.changesBy,
+      draft: draftTrace(version),
       validation: traceOf(published?.validatedAt, published?.validator),
+      chairmanId: version.chairmanId,
+      isManuallyEdited: version.isManuallyEdited,
+      date: DateOnly.fromUtcDate(version.date).toJson(),
+      sessionMeetingDate: DateOnly.fromUtcDate(version.sessionMeetingDate).toJson(),
     };
   }
 }
 
 export class DetailedOrdreDuJourMetadata extends createZodDto(
   z.object({
-    canDiscardDraft: z.boolean(),
-    canValidate: z.boolean(),
-    chairmanId: z.string().nullable(),
-    date: dateOnlyJsonSchema,
-    draft: draftTraceSchema,
-    draftChangesBy: draftChangesBySchema,
-    hasValidatedVersion: z.boolean(),
     id: z.string(),
-    isManuallyEdited: z.boolean(),
+    session: z.object({ id: z.string() }),
+    status: z.enum(['DRAFT', 'VALIDATED']),
     /** another text is proposed for at least one of its blocks, and waits for the reader's call */
     outdated: z.boolean(),
     /** zero while the introduction or the conclusion is the one waiting */
     outdatedPropositions: z.number().int(),
-    session: z.object({ id: z.string() }),
-    sessionMeetingDate: dateOnlyJsonSchema,
-    status: z.enum(['DRAFT', 'VALIDATED']),
+    hasValidatedVersion: z.boolean(),
+    canDiscardDraft: z.boolean(),
+    canValidate: z.boolean(),
+    draftChangesBy: draftChangesBySchema,
+    draft: draftTraceSchema,
     validation: traceSchema,
+    chairmanId: z.string().nullable(),
+    isManuallyEdited: z.boolean(),
+    date: dateOnlyJsonSchema,
+    sessionMeetingDate: dateOnlyJsonSchema,
   }),
 ) {}
