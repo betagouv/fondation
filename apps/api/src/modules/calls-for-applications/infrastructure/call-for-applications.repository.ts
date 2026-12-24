@@ -127,7 +127,7 @@ export class CallForApplicationsRepository {
         },
       },
     });
-    await this.profiledPosts.link(message, message.metadata.targetPositions);
+    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
     await this.journal('CREATED', message);
   }
 
@@ -217,7 +217,7 @@ export class CallForApplicationsRepository {
         rank,
       })),
     });
-    await this.profiledPosts.link(message, message.metadata.targetPositions);
+    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
     await this.journal('UPDATED', message, {
       changedCourts: {
         create: [

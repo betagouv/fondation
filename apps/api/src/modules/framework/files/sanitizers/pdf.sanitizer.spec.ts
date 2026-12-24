@@ -32,7 +32,6 @@ describe('PdfSanitizer', () => {
 
     const sanitizer = new PdfSanitizer();
     await sanitizer.onApplicationBootstrap();
-    await vi.waitFor(() => expect(sanitizer.handles(FILE_MIME_TYPES.pdf)).toBe(true));
     return sanitizer;
   }
 
@@ -40,6 +39,12 @@ describe('PdfSanitizer', () => {
     const chunks = await Array.fromAsync(Readable.from([Buffer.from(content)]).pipe(sanitizer.sanitize()));
     return Buffer.concat(chunks).toString();
   }
+
+  it('handles a PDF as soon as it has started', async () => {
+    const sanitizer = await sanitizerWithGhostscript('cat');
+
+    expect(sanitizer.handles(FILE_MIME_TYPES.pdf)).toBe(true);
+  });
 
   it('keeps the printed file when ghostscript only warns', async () => {
     const sanitizer = await sanitizerWithGhostscript(

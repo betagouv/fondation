@@ -177,6 +177,16 @@ export class CallsForApplicationsService {
   }
 
   @Transactional()
+  withdrawProfiledPost(command: { authorId: string; id: string }): Promise<void> {
+    return this.profiledPosts.withdraw(command);
+  }
+
+  @Transactional()
+  restoreProfiledPost(command: { id: string }): Promise<void> {
+    return this.profiledPosts.restore(command);
+  }
+
+  @Transactional()
   async deleteCallForApplications(command: {
     actor: { id: string; isAdmin: boolean };
     id: string;
@@ -284,6 +294,7 @@ export class CallsForApplicationsService {
     return (await this.html.find(query)).html;
   }
 
+  @Transactional()
   findCallForApplicationsForm(): Promise<FoundCallForApplicationsFormDto> {
     return this.findCallForApplicationsFormQuery.handle();
   }

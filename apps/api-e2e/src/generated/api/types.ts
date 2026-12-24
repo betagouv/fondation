@@ -3463,9 +3463,17 @@ export type FoundCallForApplicationsFormDto = {
         profiled: boolean;
         profiledPosts: Array<{
             id: string;
+            lastCall: {
+                publishedOn: {
+                    year: number;
+                    month: number;
+                    day: number;
+                };
+            } | null;
             precision: string;
         }>;
         repeatable: boolean;
+        titleInSentence: string;
     }>;
     types: Array<{
         scope: string;
@@ -8177,6 +8185,36 @@ export type CreateCallForApplicationsResponses = {
 };
 
 export type CreateCallForApplicationsResponse = CreateCallForApplicationsResponses[keyof CreateCallForApplicationsResponses];
+
+export type RestoreProfiledPostData = {
+    body?: never;
+    path: {
+        profiledPostId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+};
+
+export type RestoreProfiledPostResponses = {
+    204: void;
+};
+
+export type RestoreProfiledPostResponse = RestoreProfiledPostResponses[keyof RestoreProfiledPostResponses];
+
+export type WithdrawProfiledPostData = {
+    body?: never;
+    path: {
+        profiledPostId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+};
+
+export type WithdrawProfiledPostResponses = {
+    204: void;
+};
+
+export type WithdrawProfiledPostResponse = WithdrawProfiledPostResponses[keyof WithdrawProfiledPostResponses];
 
 export type DeleteCallForApplicationsData = {
     body?: never;

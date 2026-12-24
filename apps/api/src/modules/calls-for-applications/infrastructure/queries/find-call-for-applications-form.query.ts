@@ -4,7 +4,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
-import { TYPED_DATE_RANGE } from '../../../../utils/date-only';
+import { dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
@@ -49,7 +49,7 @@ export class FindCallForApplicationsFormQuery {
       } satisfies Prisma.JurisdictionSelect,
       where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
     });
-    const profiledPosts = await this.profiledPosts.offered();
+    const profiledPosts = await this.profiledPosts.suggested();
     const now = this.clock.now();
     const targetable = sortedCourts(courts.filter((court) => isOpenCourtHeadedByCsm(court, now))).map(
       targetCourtOf,
@@ -70,7 +70,11 @@ export class FindCallForApplicationsFormQuery {
         profiledPosts: option.profiled
           ? profiledPosts
               .filter(({ position }) => position === option.position.id)
-              .map(({ id, precision }) => ({ id, precision }))
+              .map(({ id, lastCallPublishedOn, precision }) => ({
+                id,
+                lastCall: lastCallPublishedOn && { publishedOn: lastCallPublishedOn.toJson() },
+                precision,
+              }))
           : [],
       })),
       types: CALL_FOR_APPLICATIONS_TYPES.map(callForApplicationsTypeOptionOf),
@@ -101,10 +105,19 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
         label: z.string(),
         position: targetPositionSchema,
         profiled: z.boolean(),
-        /** the profiled posts of the position a line may pick again: those a call or an application still names from the oldest */
-        profiledPosts: z.array(z.object({ id: z.uuid(), precision: z.string() })),
+        /** the profiled posts a call or an application still names from the call published last and without those withdrawn */
+        profiledPosts: z.array(
+          z.object({
+            id: z.uuid(),
+            /** null while no published call names the post */
+            lastCall: z.object({ publishedOn: dateOnlyJsonSchema }).nullable(),
+            precision: z.string(),
+          }),
+        ),
         /** a call may target the post several times with a precision each: only a profiled post */
         repeatable: z.boolean(),
+        /** "conseiller" in "L'appel vise un conseiller chargé de mission" */
+        titleInSentence: z.string(),
       }),
     ),
     /** each type with the hint shown under the field and what the agent picks as its target */

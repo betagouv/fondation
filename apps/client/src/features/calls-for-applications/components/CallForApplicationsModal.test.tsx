@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type UserEvent, userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +68,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'premier président',
     },
     {
       chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
@@ -76,6 +77,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre sociale',
     },
     {
       chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
@@ -84,6 +86,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'président de la chambre criminelle',
     },
     {
       chamber: null,
@@ -92,6 +95,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -100,6 +104,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'conseiller',
     },
     {
       chamber: null,
@@ -108,6 +113,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: false,
       profiledPosts: [],
       repeatable: false,
+      titleInSentence: 'auditeur 1er grade',
     },
     {
       chamber: null,
@@ -116,6 +122,7 @@ const FORM: FoundCallForApplicationsFormDto = {
       profiled: true,
       profiledPosts: [],
       repeatable: true,
+      titleInSentence: 'auditeur 1er grade',
     },
   ],
   types: [
@@ -217,7 +224,34 @@ async function addPost(user: UserEvent, post: string) {
 }
 
 function postList(name: string): HTMLSelectElement {
-  return within(screen.getByRole('group', { name })).getByRole('combobox');
+  return within(screen.getByRole('group', { name })).getByRole('combobox', { name: 'Intitulé du poste' });
+}
+
+function profiledField(): HTMLInputElement {
+  return screen.getByRole('combobox', { name: /^Intitulé du poste profilé/ });
+}
+
+const KNOWN_POST = {
+  id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
+  lastCall: { publishedOn: { day: 1, month: 11, year: 2026 } },
+  precision: 'chargé de mission auprès du SDER',
+};
+
+const OTHER_POST = {
+  ...KNOWN_POST,
+  id: 'c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e7f',
+  precision: 'chargé de mission auprès du SDER et du rapport',
+};
+
+function suggesting(...profiledPosts: (typeof KNOWN_POST)[]) {
+  return {
+    data: {
+      ...FORM,
+      targetPositions: FORM.targetPositions.map((option) =>
+        option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts } : option,
+      ),
+    },
+  } as never;
 }
 
 function adaptationOf(court: string): string {
@@ -586,10 +620,8 @@ describe('CallForApplicationsModal', () => {
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
     await addPost(user, 'Conseiller (profilé)');
-    await user.type(
-      screen.getByRole('textbox', { name: /^Précision du poste profilé/ }),
-      'chargé de mission',
-    );
+    await user.type(profiledField(), 'chargé de mission');
+    await user.tab();
     await user.selectOptions(postList('Conseiller (profilé)'), 'Premier président');
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
@@ -897,7 +929,7 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('profiles a post added as such with the precision of its duties', async () => {
+  it('profiles a post added as such with the precision typed for a new post', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -909,14 +941,11 @@ describe('CallForApplicationsModal', () => {
     await addPost(user, 'Conseiller');
 
     expect(
-      within(screen.getByRole('group', { name: 'Conseiller' })).queryByRole('textbox'),
-    ).not.toBeInTheDocument();
-    await user.type(
-      within(screen.getByRole('group', { name: 'Conseiller (profilé)' })).getByRole('textbox', {
-        name: /^Précision du poste profilé/,
+      within(screen.getByRole('group', { name: 'Conseiller' })).queryByRole('combobox', {
+        name: /^Intitulé du poste profilé/,
       }),
-      '  chargé de mission à la première présidence ',
-    );
+    ).not.toBeInTheDocument();
+    await user.type(profiledField(), '  chargé de mission à la première présidence {Enter}');
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -935,19 +964,10 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('picks again a profiled post another call added with its precision to correct', async () => {
-    const known = {
-      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
-      precision: 'chargé de mission auprès du SDER',
-    };
-    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
-      data: {
-        ...FORM,
-        targetPositions: FORM.targetPositions.map((option) =>
-          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
-        ),
-      },
-    } as never);
+  it('picks again a profiled post another call added from the list that gives the date of its last call', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -956,10 +976,75 @@ describe('CallForApplicationsModal', () => {
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
     await addPost(user, 'Conseiller (profilé)');
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), known.precision);
-    const precision = screen.getByRole('textbox', { name: /^Précision du poste profilé/ });
-    expect(precision).toHaveValue(known.precision);
-    await user.type(precision, ' et du rapport');
+    await user.type(profiledField(), 'sder');
+    expect(screen.getByText('Dernier appel : 1er novembre 2026')).toBeInTheDocument();
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({
+              position: 'COUNSELLOR',
+              precision: KNOWN_POST.precision,
+              profiled: true,
+              profiledPostId: KNOWN_POST.id,
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('names the known post its precision names once the field is left whatever its case', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'Chargé de mission auprès du SDER');
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({
+              position: 'COUNSELLOR',
+              precision: KNOWN_POST.precision,
+              profiled: true,
+              profiledPostId: KNOWN_POST.id,
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('corrects the precision of a profiled post picked again and keeps its post', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Corriger l'intitulé/ }));
+    await user.keyboard(' et du rapport{Enter}');
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -970,7 +1055,7 @@ describe('CallForApplicationsModal', () => {
               position: 'COUNSELLOR',
               precision: 'chargé de mission auprès du SDER et du rapport',
               profiled: true,
-              profiledPostId: known.id,
+              profiledPostId: KNOWN_POST.id,
             }),
           ],
         }),
@@ -978,19 +1063,17 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('leaves a profiled post picked for a new one without its precision', async () => {
-    const known = {
-      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
-      precision: 'chargé de mission auprès du SDER',
-    };
-    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
-      data: {
-        ...FORM,
-        targetPositions: FORM.targetPositions.map((option) =>
-          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
-        ),
-      },
-    } as never);
+  it.each([
+    ['saves a correction left open', [], 'chargé de mission auprès du SDER et du rapport'],
+    [
+      'gives back the precision once a correction is cancelled',
+      ['Annuler la correction'],
+      KNOWN_POST.precision,
+    ],
+  ])('%s', async (_, clicked, precision) => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -999,9 +1082,317 @@ describe('CallForApplicationsModal', () => {
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
     await addPost(user, 'Conseiller (profilé)');
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), known.precision);
-    await user.selectOptions(screen.getByRole('combobox', { name: /^Poste profilé/ }), 'Nouveau poste');
-    expect(screen.getByRole('textbox', { name: /^Précision du poste profilé/ })).toHaveValue('');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Corriger l'intitulé/ }));
+    await user.keyboard(' et du rapport');
+    for (const name of clicked) await user.click(screen.getByRole('button', { name }));
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({ position: 'COUNSELLOR', precision, profiled: true, profiledPostId: KNOWN_POST.id }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('keeps the field and its text once it is left without a choice', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'chef du SRI');
+    await user.tab();
+
+    expect(profiledField()).toHaveValue('chef du SRI');
+    expect(screen.queryByText(/^L'appel vise un conseiller/)).toBeNull();
+  });
+
+  it('changes only the case of a new precision', async () => {
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'chef du sri{Enter}');
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.keyboard('chef du SRI{Enter}');
+
+    expect(screen.getByText(/^L'appel vise un conseiller/)).toHaveTextContent(
+      "L'appel vise un conseiller chef du SRI.",
+    );
+  });
+
+  it('withdraws a profiled post from the list and undoes it from the message under the field', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    const withdraw = vi
+      .spyOn($api.callsForApplications, 'withdrawProfiledPost')
+      .mockResolvedValue({} as never);
+    const restore = vi.spyOn($api.callsForApplications, 'restoreProfiledPost').mockResolvedValue({} as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    const field = profiledField();
+    await user.type(field, 'sder');
+    await user.click(screen.getByRole('gridcell', { name: `Ne plus proposer "${KNOWN_POST.precision}"` }));
+    const status = screen.getByRole('status');
+    await waitFor(() =>
+      expect(status).toHaveTextContent(`"${KNOWN_POST.precision}" n'est plus proposé aux prochains appels`),
+    );
+    await user.click(within(status).getByRole('button', { name: 'Annuler' }));
+
+    await waitFor(() =>
+      expect(status).toHaveTextContent(
+        new RegExp(`^"${KNOWN_POST.precision}" est de nouveau proposé aux prochains appels$`),
+      ),
+    );
+    expect(field).toHaveFocus();
+    expect({
+      restored: restore.mock.calls[0]?.[0].path,
+      withdrawn: withdraw.mock.calls[0]?.[0].path,
+    }).toEqual({ restored: { profiledPostId: KNOWN_POST.id }, withdrawn: { profiledPostId: KNOWN_POST.id } });
+  });
+
+  it('says the post a line picks and gives the focus to the link that picks another one', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+
+    expect(screen.getByText(/^L'appel vise un conseiller/)).toHaveTextContent(
+      "L'appel vise un conseiller chargé de mission auprès du SDER.",
+    );
+    expect(screen.getByRole('button', { name: /^Choisir un autre poste/ })).toHaveFocus();
+  });
+
+  it('picks another post from the field filled with the precision and selected', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+
+    const field = profiledField();
+    expect(field).toHaveValue(KNOWN_POST.precision);
+    expect(field).toHaveFocus();
+    await user.keyboard('chargé de mission à la première présidence{Enter}');
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({
+              position: 'COUNSELLOR',
+              precision: 'chargé de mission à la première présidence',
+              profiled: true,
+              profiledPostId: null,
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it.each([
+    ['names it the same', [KNOWN_POST]],
+    [
+      'names it otherwise',
+      [{ ...KNOWN_POST, precision: 'chargé de mission auprès du service de documentation' }],
+    ],
+    ['no longer offers it', []],
+  ])('keeps the post of a line left unchanged whose suggestion %s', async (_, profiledPosts) => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(...profiledPosts),
+    );
+    renderModal({
+      ...SAVED,
+      targetLabel: 'Conseiller (profilé)',
+      targetPositions: [
+        savedPost({
+          id: 'post-1',
+          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          precision: KNOWN_POST.precision,
+          profiled: true,
+          profiledPostId: KNOWN_POST.id,
+        }),
+      ],
+      type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
+    });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: /^Corriger l'intitulé/ })).toBeInTheDocument();
+  });
+
+  it('gives back its post to a line once Escape cancels the choice of another one and keeps the modal open', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+
+    // jsdom does not close a dialog on Escape: a key let through would close the modal in a browser
+    expect(fireEvent.keyDown(profiledField(), { key: 'Escape' })).toBe(false);
+    expect(screen.getByRole('button', { name: /^Corriger l'intitulé/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Choisir un autre poste/ })).toHaveFocus();
+  });
+
+  it('gives back its precision to a post once Escape cancels its correction and keeps the modal open', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Corriger l'intitulé/ }));
+    await user.keyboard(' et du rapport');
+
+    expect(fireEvent.keyDown(screen.getByLabelText('Intitulé corrigé'), { key: 'Escape' })).toBe(false);
+    expect(screen.getByText(/^L'appel vise un conseiller/)).toHaveTextContent(
+      "L'appel vise un conseiller chargé de mission auprès du SDER.",
+    );
+    expect(screen.getByRole('button', { name: /^Corriger l'intitulé/ })).toHaveFocus();
+  });
+
+  it('keeps the text typed to pick another post once Escape closes the list', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.keyboard('sder');
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('grid')).toBeNull();
+    expect(profiledField()).toHaveValue('sder');
+  });
+
+  it('keeps the post of a line that withdraws another one from the list while picking', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST, OTHER_POST),
+    );
+    vi.spyOn($api.callsForApplications, 'withdrawProfiledPost').mockResolvedValue({} as never);
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(
+      screen.getAllByRole('gridcell', { name: /^chargé de mission auprès du SDER/ })[0] as HTMLElement,
+    );
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.keyboard(KNOWN_POST.precision);
+    await user.click(screen.getByRole('gridcell', { name: `Ne plus proposer "${OTHER_POST.precision}"` }));
+    await screen.findByText(`"${OTHER_POST.precision}" n'est plus proposé aux prochains appels`);
+    await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          targetPositions: [
+            sentPost({
+              position: 'COUNSELLOR',
+              precision: KNOWN_POST.precision,
+              profiled: true,
+              profiledPostId: KNOWN_POST.id,
+            }),
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('reaches with the arrows every suggestion and the precision typed', async () => {
+    const other = {
+      ...KNOWN_POST,
+      id: 'c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e7f',
+      precision: 'chargé de mission auprès du SRI',
+    };
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST, other),
+    );
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'mission');
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(screen.getByRole('gridcell', { name: /^Utiliser l'intitulé "mission"/ })).toHaveAttribute(
+      'data-highlighted',
+    );
+    await user.keyboard('{ArrowUp}{Enter}');
+
+    expect(screen.getByText(/^L'appel vise un conseiller/)).toHaveTextContent(
+      "L'appel vise un conseiller chargé de mission auprès du SRI.",
+    );
+  });
+
+  it('drops the post of a line whose field is left empty', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
+    const create = vi
+      .spyOn($api.callsForApplications, 'createCallForApplications')
+      .mockResolvedValue({ data: { id: 'call-1' } } as never);
+    renderModal();
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
+    await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
+    await user.click(screen.getByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.clear(profiledField());
+    await user.tab();
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
@@ -1013,30 +1404,49 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('greys out for a line the profiled post another line of the call picks', async () => {
-    const known = {
-      id: 'b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e',
-      precision: 'chargé de mission auprès du SDER',
-    };
-    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue({
-      data: {
-        ...FORM,
-        targetPositions: FORM.targetPositions.map((option) =>
-          option.label === 'Conseiller (profilé)' ? { ...option, profiledPosts: [known] } : option,
-        ),
-      },
-    } as never);
+  it('keeps the post of a line whose document prints the precision once its field is emptied', async () => {
+    renderModal({
+      ...SAVED,
+      documentMetadataRequired: true,
+      targetLabel: 'Conseiller (profilé)',
+      targetPositions: [
+        savedPost({
+          id: 'post-1',
+          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          precision: KNOWN_POST.precision,
+          profiled: true,
+          profiledPostId: KNOWN_POST.id,
+        }),
+      ],
+      type: { id: 'CCASS', label: 'Cour de cassation' },
+      typeInSentence: 'de la Cour de cassation',
+    });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /^Choisir un autre poste/ }));
+    await user.clear(profiledField());
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText(/^L'appel vise un conseiller/)).toHaveTextContent(KNOWN_POST.precision);
+  });
+
+  it('leaves out of the list of a line the profiled post another line of the call picks', async () => {
+    vi.spyOn($api.callsForApplications, 'findCallForApplicationsForm').mockResolvedValue(
+      suggesting(KNOWN_POST),
+    );
     renderModal();
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByRole('combobox', { name: /Type d'appel/ }), 'CCASS');
     await addPost(user, 'Conseiller (profilé)');
+    await user.type(profiledField(), 'sder');
+    await user.click(screen.getByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }));
     await addPost(user, 'Conseiller (profilé)');
-    const [first, second] = screen.getAllByRole('combobox', { name: /^Poste profilé/ });
-    await user.selectOptions(first!, known.precision);
+    await user.type(profiledField(), 'sder');
 
-    expect(within(first!).getByRole('option', { name: known.precision })).toBeEnabled();
-    expect(within(second!).getByRole('option', { name: known.precision })).toBeDisabled();
+    expect(
+      screen.queryByRole('gridcell', { name: /^chargé de mission auprès du SDER/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('adapts the guidelines for a post and drops a post removed', async () => {
@@ -1112,7 +1522,7 @@ describe('CallForApplicationsModal', () => {
         typeInSentence: 'de la Cour de cassation',
       });
       const fields = [
-        await screen.findByRole('textbox', { name: /^Précision du poste profilé/ }),
+        await screen.findByRole('combobox', { name: /^Intitulé du poste profilé/ }),
         screen.getByLabelText(/Date de publication/),
         screen.getByLabelText(/Date limite/),
       ];
