@@ -4,7 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { CommentLastChange } from '@/shared/components/comment-last-change';
 import { CommentEditor } from '@/shared/ui/comment-editor';
-import { HttpException } from '@/utils/http-exception';
+import { isNotFound } from '@/utils/http-exception';
 import {
   type CommentedPosition,
   usePositionCommentQuery,
@@ -27,7 +27,7 @@ export function PositionCommentSection(props: {
   const write = useWritePositionCommentMutation();
 
   // the side panel already says that the magistrat no longer holds the position or that the court left the veille
-  const isGone = error instanceof HttpException && error.statusCode === 404;
+  const isGone = isNotFound(error);
 
   const [isDirty, setIsDirty] = useState(false);
   const [isFocused, setIsFocused] = useState(false);

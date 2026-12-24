@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { type UserEvent, userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
@@ -185,6 +185,18 @@ describe('PositionVacancySidePanel', () => {
     expect(hasAlerted).toBe(false);
     // the same block rather than a new one: it keeps a comment being typed
     expect(screen.getByRole('heading', { name: 'Commentaire' })).toBe(comment);
+  });
+
+  it('announces the reset and keeps the focus in the panel once its button is gone', async () => {
+    const user = userEvent.setup();
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, FORMER_HOLDER);
+
+    await withdrawVacancy(user);
+
+    const announcement = await screen.findByText('Le statut a été réinitialisé');
+    expect(announcement.closest('[aria-live="polite"]')).toBeInTheDocument();
+    const panel = await screen.findByRole('dialog', { name: "Cour d'appel d'Amiens" });
+    await waitFor(() => expect(panel).toHaveFocus());
   });
 
   it('shows the court as vacant again when the panel comes back to it', async () => {
