@@ -572,6 +572,63 @@ test.describe('Veille des postes E2E', () => {
       .toHaveLength(0);
   });
 
+  test('should keep the comment of a magistrat a failed import moved by mistake when the vacancy of another is reset', async ({
+    agent,
+    expect,
+    lolfi,
+    sql,
+  }) => {
+    const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
+    const counsellor = {
+      function: seed.functions.C,
+      grade: 'G3sup' as const,
+      jurisdiction: seed.jurisdictions['CC  PARIS'],
+    };
+    const elsewhere = { ...counsellor, grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'] };
+    const [bruno, zoe] = ['BRUNO', 'ZOE'].map((firstName) => ({
+      birthDate: YOUNG_BIRTH_DATE,
+      firstName,
+      id: crypto.randomInt(1e6, 1e7),
+      lastName,
+      position: counsellor,
+      targetPosition: elsewhere,
+    }));
+    await lolfi.ingest([{ candidates: [bruno!, zoe!], createdAt: '22/04/2026' }]);
+    const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({
+      query: { search: lastName },
+      throwOnError: true,
+    });
+    const [ofBruno, ofZoe] = holders.items.map(vacancyPathOf);
+    await agent.veilleDesPostes.declarePositionVacancy({
+      body: { form: vacancyForm({ reason: 'RETIREMENT', startDate: '2026-01-05' }) },
+      path: ofBruno!,
+      throwOnError: true,
+    });
+    await agent.veilleDesPostes.writePositionComment({
+      body: { comment: 'Souhaite partir en 2027' },
+      path: ofZoe!,
+      throwOnError: true,
+    });
+
+    // the magistrats are saved before the wishes, whose invalid line fails the import
+    const failed = await lolfi.ingest([
+      { candidates: [bruno!, { ...zoe!, desiderataId: 0, position: elsewhere }], createdAt: '22/04/2026' },
+    ]);
+    expect(failed.status).toBe('FAILED');
+    const moved = await agent.veilleDesPostes.findPositionComment({ path: ofZoe! });
+    expect(moved.response?.status).toBe(404);
+    await agent.veilleDesPostes.withdrawPositionVacancy({ path: ofBruno!, throwOnError: true });
+
+    // written as the corrected import would: the archives of the tests draw another number for each position
+    await sql`
+      update data_administration_context.magistrat
+      set current_position_id = ${String(ofZoe!.positionId)}
+      where id = ${ofZoe!.magistratId}
+    `;
+    const { data: kept } = await agent.veilleDesPostes.findPositionComment({ path: ofZoe!, throwOnError: true });
+    expect(kept.comment).toBe('Souhaite partir en 2027');
+  });
+
   test('should edit the vacancy of a first president who left, open its attachment, then reset it', async ({
     agent,
     expect,

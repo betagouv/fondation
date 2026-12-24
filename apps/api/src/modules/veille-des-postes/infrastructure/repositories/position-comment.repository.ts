@@ -23,15 +23,35 @@ export class PositionCommentRepository {
     private readonly declaredVacancies: DeclaredVacancyFinder,
   ) {}
 
-  /** the comments that a move in LOLFI or the withdrawal of a vacancy made lapse: no route reaches them any more */
+  /**
+   * every comment that has lapsed: only once a whole import succeeded, since a failed one may have moved magistrats
+   * by mistake
+   */
   @Transactional(Propagation.Mandatory)
   async deleteLapsed(): Promise<number> {
+    return this.deleteLapsedAmong({});
+  }
+
+  /** the comment on one magistrat, which the withdrawal of their vacancy may have made lapse */
+  @Transactional(Propagation.Mandatory)
+  async deleteLapsedOfHolder({
+    magistratId,
+    positionId,
+  }: {
+    magistratId: string;
+    positionId: number;
+  }): Promise<void> {
+    await this.deleteLapsedAmong({ magistratId, positionId });
+  }
+
+  private async deleteLapsedAmong(where: Prisma.PositionCommentWhereInput): Promise<number> {
     const comments = await this.db.tx.positionComment.findMany({
       select: {
         magistrat: { select: { currentPositionId: true, status: true } },
         magistratId: true,
         positionId: true,
       } satisfies Prisma.PositionCommentSelect,
+      where,
     });
 
     const vacancies = await this.declaredVacancies.all();

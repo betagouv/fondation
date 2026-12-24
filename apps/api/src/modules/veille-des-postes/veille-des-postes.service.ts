@@ -192,7 +192,7 @@ export class VeilleDesPostesService {
     vacancy.withdraw();
     await this.vacancies.persist(vacancy);
     // the comment on a former holder of the Cour de cassation was kept for as long as their vacancy
-    await this.comments.deleteLapsed();
+    await this.comments.deleteLapsedOfHolder(command);
   }
 
   @Transactional()
