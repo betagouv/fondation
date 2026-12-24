@@ -46,7 +46,6 @@ export class JusticePresentationPlanRepository {
     const found = await this.db.tx.justicePresentationPlan.findUnique({
       where: { id: query.id },
       select: {
-        presidentDeSeanceId: true,
         date: true,
         hasRenunciation: true,
         id: true,
@@ -69,6 +68,7 @@ export class JusticePresentationPlanRepository {
         },
         outdated: true,
         pdfId: true,
+        presidentDeSeanceId: true,
         secretaireDeSeanceId: true,
         time: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
@@ -90,7 +90,6 @@ export class JusticePresentationPlanRepository {
       ordreDuJourIds: found.ordresDuJour.map(({ ordreDuJourId }) => ordreDuJourId),
       outdated: found.outdated,
       settings: JusticePresentationPlanSettings.from({
-        presidentDeSeanceId: found.presidentDeSeanceId,
         date: DateOnly.fromUtcDate(found.date),
         hasRenunciation: found.hasRenunciation,
         justiceContactId: String(found.justiceDepartmentContactId),
@@ -99,6 +98,7 @@ export class JusticePresentationPlanRepository {
           comment: comment || null,
           id: ordreDuJourId,
         })),
+        presidentDeSeanceId: found.presidentDeSeanceId,
         secretaireDeSeanceId: found.secretaireDeSeanceId,
         time: dateToTimeOnly(found.time),
       }),
@@ -196,28 +196,28 @@ export class JusticePresentationPlanRepository {
     }));
 
     const data = {
-      outdated: false,
-      isManuallyEdited: false,
       date: message.state.date.toDate(),
-      time: timeOnlyToDate(message.state.time),
       hasRenunciation: message.state.hasRenunciation,
-
-      presidentDeSeanceId: message.state.presidentDeSeance.id,
-      presidentDeSeanceFirstName: message.state.presidentDeSeance.firstName,
-      presidentDeSeanceLastName: message.state.presidentDeSeance.lastName,
-      presidentDeSeanceGender: message.state.presidentDeSeance.gender,
-      presidentDeSeanceFonctionAuCsm: message.state.presidentDeSeance.fonctionAuCsm,
-      presidentDeSeanceTitre: message.state.presidentDeSeance.titre,
-
-      secretaireDeSeanceId: message.state.secretaireDeSeance.id,
-      secretaireDeSeanceFirstName: message.state.secretaireDeSeance.firstName,
-      secretaireDeSeanceLastName: message.state.secretaireDeSeance.lastName,
-      secretaireDeSeanceGender: message.state.secretaireDeSeance.gender,
-      secretaireDeSeanceFonctionAuCsm: message.state.secretaireDeSeance.fonctionAuCsm,
-      secretaireDeSeanceTitre: message.state.secretaireDeSeance.titre,
-
+      isManuallyEdited: false,
       justiceDepartmentContactId: justiceContact.id,
       justiceDepartmentContactName: justiceContact.name,
+
+      outdated: false,
+      presidentDeSeanceFirstName: message.state.presidentDeSeance.firstName,
+      presidentDeSeanceFonctionAuCsm: message.state.presidentDeSeance.fonctionAuCsm,
+      presidentDeSeanceGender: message.state.presidentDeSeance.gender,
+      presidentDeSeanceId: message.state.presidentDeSeance.id,
+      presidentDeSeanceLastName: message.state.presidentDeSeance.lastName,
+
+      presidentDeSeanceTitre: message.state.presidentDeSeance.titre,
+      secretaireDeSeanceFirstName: message.state.secretaireDeSeance.firstName,
+      secretaireDeSeanceFonctionAuCsm: message.state.secretaireDeSeance.fonctionAuCsm,
+      secretaireDeSeanceGender: message.state.secretaireDeSeance.gender,
+      secretaireDeSeanceId: message.state.secretaireDeSeance.id,
+      secretaireDeSeanceLastName: message.state.secretaireDeSeance.lastName,
+
+      secretaireDeSeanceTitre: message.state.secretaireDeSeance.titre,
+      time: timeOnlyToDate(message.state.time),
     } satisfies Prisma.JusticePresentationPlanUncheckedUpdateInput;
 
     await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({

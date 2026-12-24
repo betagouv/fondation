@@ -37,11 +37,9 @@ export class FindPresentationPlanDocumentQuery {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       where: { id: query.id },
       select: {
-        id: true,
         date: true,
-        time: true,
         hasRenunciation: true,
-
+        id: true,
         justiceDepartmentContactName: true,
 
         nominationFiles: {
@@ -83,7 +81,9 @@ export class FindPresentationPlanDocumentQuery {
         },
 
         secretaireDeSeanceFirstName: true,
+
         secretaireDeSeanceLastName: true,
+        time: true,
       } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
@@ -144,17 +144,17 @@ export class FindPresentationPlanDocumentQuery {
       .toArray();
 
     const html = this.presentationPlanRenderer.html({
-      sessions,
       date: DateOnly.fromUtcDate(plan.date),
-      time: dateToTimeOnly(plan.time),
+      formation: sessions[0]!.formation,
       hasRenunciation: plan.hasRenunciation,
       justiceContactName: plan.justiceDepartmentContactName,
-      typeDeSaisine: sessions[0]!.typeDeSaisine,
-      formation: sessions[0]!.formation,
       secretaireDeSeance: {
         firstName: plan.secretaireDeSeanceFirstName,
         lastName: plan.secretaireDeSeanceLastName,
       },
+      sessions,
+      time: dateToTimeOnly(plan.time),
+      typeDeSaisine: sessions[0]!.typeDeSaisine,
     });
 
     await this.db.tx.justicePresentationPlan.update({

@@ -24,7 +24,7 @@ describe('OfficialReportPresidentDeSeance', () => {
     `should prevent creating a presidentDeSeance with role $role when formation is $formation`,
     ({ role, expectedFormation }) => {
       expect(() =>
-        OfficialReportPresidentDeSeance.from(makePresidentDeSeance({ role, expectedFormation })),
+        OfficialReportPresidentDeSeance.from(makePresidentDeSeance({ expectedFormation, role })),
       ).toThrow(InvalidPresidentDeSeanceFormation);
     },
   );
@@ -39,7 +39,7 @@ describe('OfficialReportPresidentDeSeance', () => {
     `should allow creating a presidentDeSeance with role $role when formation is $formation`,
     ({ role, expectedFormation }) => {
       expect(() =>
-        OfficialReportPresidentDeSeance.from(makePresidentDeSeance({ role, expectedFormation })),
+        OfficialReportPresidentDeSeance.from(makePresidentDeSeance({ expectedFormation, role })),
       ).not.toThrow(InvalidPresidentDeSeanceFormation);
     },
   );

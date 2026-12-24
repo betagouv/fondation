@@ -41,14 +41,6 @@ describe('OrdreDuJour', () => {
   const props = Object.freeze({
     actedNominationFileIds: NO_PRESENTED_FILE,
     authorId: 'author-1',
-    presidentDeSeance: {
-      titre: null,
-      firstName: faker.person.firstName(),
-      gender: GenderEnum.MALE,
-      id: 'presidentDeSeance-1',
-      lastName: faker.person.lastName(),
-      fonctionAuCsm: null,
-    },
     date: DateOnly.fromJson({ day: 2, month: 2, year: 2026 }),
     nominationFileIds: new Set(['nf-1']),
     nominationFiles: [
@@ -64,6 +56,14 @@ describe('OrdreDuJour', () => {
         targetedPosition: faker.lorem.sentence(10),
       },
     ],
+    presidentDeSeance: {
+      firstName: faker.person.firstName(),
+      fonctionAuCsm: null,
+      gender: GenderEnum.MALE,
+      id: 'presidentDeSeance-1',
+      lastName: faker.person.lastName(),
+      titre: null,
+    },
     sessionId: 'session-1',
     sessionMeetingDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
     sessionNominationFileIds: new Set(['nf-1']),
@@ -84,7 +84,6 @@ describe('OrdreDuJour', () => {
       officialReportId: null,
       sessionId: makeId('SessionId'),
       snapshot: OrdreDuJourSnapshot.from({
-        presidentDeSeance: props.presidentDeSeance,
         date: props.date,
         nominationFiles: [
           {
@@ -95,6 +94,7 @@ describe('OrdreDuJour', () => {
           },
         ],
         ordreDuJourId: id,
+        presidentDeSeance: props.presidentDeSeance,
         sessionMeetingDate: props.sessionMeetingDate,
         ...snapshot,
       }),
@@ -235,8 +235,8 @@ describe('OrdreDuJour', () => {
 
     ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      presidentDeSeanceId: props.presidentDeSeance.id,
       date: props.date,
+      presidentDeSeanceId: props.presidentDeSeance.id,
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -249,8 +249,8 @@ describe('OrdreDuJour', () => {
 
     const diff = ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      presidentDeSeanceId: props.presidentDeSeance.id,
       date,
+      presidentDeSeanceId: props.presidentDeSeance.id,
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -274,8 +274,8 @@ describe('OrdreDuJour', () => {
 
     const diff = ordreDuJour.updateMetadata({
       authorId: props.authorId,
-      presidentDeSeanceId: 'presidentDeSeance-2',
       date: props.date,
+      presidentDeSeanceId: 'presidentDeSeance-2',
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
@@ -348,8 +348,8 @@ describe('OrdreDuJour', () => {
 
       ordreDuJour.updateMetadata({
         authorId: props.authorId,
-        presidentDeSeanceId: props.presidentDeSeance.id,
         date: props.date,
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 
@@ -503,8 +503,8 @@ describe('OrdreDuJour', () => {
 
       ordreDuJour.updateMetadata({
         authorId: AUTHOR,
-        presidentDeSeanceId: props.presidentDeSeance.id,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 
@@ -576,8 +576,8 @@ describe('OrdreDuJour', () => {
 
       ordreDuJour.updateMetadata({
         authorId: AUTHOR,
-        presidentDeSeanceId: props.presidentDeSeance.id,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
+        presidentDeSeanceId: props.presidentDeSeance.id,
         sessionMeetingDate: props.sessionMeetingDate,
       });
 

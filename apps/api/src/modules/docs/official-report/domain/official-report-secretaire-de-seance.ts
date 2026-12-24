@@ -23,12 +23,12 @@ export class OfficialReportSecretaireDeSeance {
 
   /** as the version recorded it: the checks ran when the secrétaire de séance was chosen */
   static recorded(props: {
-    titre: string | null;
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     id: string | null;
     lastName: string;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
+    titre: string | null;
   }): OfficialReportSecretaireDeSeance {
     return new OfficialReportSecretaireDeSeance(
       props.id,
@@ -41,13 +41,13 @@ export class OfficialReportSecretaireDeSeance {
   }
 
   static from(props: {
-    id: string | null;
     firstName: string;
-    lastName: string;
-    gender: GenderEnum;
-    titre: string | null;
-    role: RoleEnum;
     fonctionAuCsm: UserFonctionAuCsmEnum | null;
+    gender: GenderEnum;
+    id: string | null;
+    lastName: string;
+    role: RoleEnum;
+    titre: string | null;
   }): OfficialReportSecretaireDeSeance {
     if (
       props.role === 'MEMBRE_COMMUN' ||

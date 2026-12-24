@@ -25,14 +25,14 @@ export class InternalFindMembersByFormationQuery {
     const roles = formationToMemberRole(query.formation);
     const users = await this.db.tx.user.findMany({
       select: {
-        titre: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
         sort: true,
-        fonctionAuCsm: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
       where: {
         // the members a document recorded stay offered for it, even deactivated since

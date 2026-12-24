@@ -2,12 +2,12 @@ import { DateOnly } from '../../../../utils/date-only';
 import { TimeOnly } from '../../../../utils/time-only';
 
 export type PlainJusticePresentationPlanSettings = {
-  presidentDeSeanceId: string | null;
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
   members: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly { comment: string | null; id: string }[];
+  presidentDeSeanceId: string | null;
   secretaireDeSeanceId: string | null;
   time: TimeOnly;
 };

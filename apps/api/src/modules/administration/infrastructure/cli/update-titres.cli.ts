@@ -40,9 +40,9 @@ export class UpdateTitresCliCommand extends CommandRunner {
   }
 
   @Option({
-    name: 'file',
-    flags: '-f, --file <file>',
     description: `the CSV file in the "<last_name>,<titre>" format`,
+    flags: '-f, --file <file>',
+    name: 'file',
   })
   parseFile(file: string): string {
     return file;

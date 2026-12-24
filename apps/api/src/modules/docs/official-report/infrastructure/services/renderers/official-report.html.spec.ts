@@ -18,69 +18,7 @@ const EMPTY_NOTE = { editedAt: null, editedBy: null, generatedHtml: null, html: 
 
 describe('officialReportTemplate', () => {
   const baseContext = {
-    session: { id: makeId('SessionId'), date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }) },
-    ordreDuJour: {
-      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
-      formation: 'SIEGE',
-      id: makeId('OrdreDuJourId'),
-      propositionCount: 5,
-    },
-
-    hasRenouncement: true,
-    justiceDepartmentContact: 'MME Marie CURIE, représentante de la DSJ',
-    sessionMeeting: OfficialReportSessionMeeting.from({
-      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
-      startTime: { hours: 18, minutes: 0, seconds: 0 },
-      endTime: { hours: 18, minutes: 10, seconds: 0 },
-    }),
-
-    secretaireDeSeance: OfficialReportSecretaireDeSeance.from({
-      id: 's1',
-      role: 'SECRETARIAT_GENERAL',
-      gender: 'FEMALE',
-      titre: null,
-      fonctionAuCsm: 'SECRETAIRE_GENERAL',
-      firstName: 'ada',
-      lastName: 'lovelace',
-    }),
-    presidentDeSeance: OfficialReportPresidentDeSeance.from({
-      id: 'm1',
-      firstName: 'irène',
-      lastName: 'joliot-curie',
-      titre: 'co-fondatrice du réseau Action PTT',
-      gender: 'FEMALE',
-      fonctionAuCsm: 'PRESIDENT_SIEGE',
-      sort: 0,
-      expectedFormation: 'SIEGE',
-      role: 'MEMBRE_DU_SIEGE',
-    }),
-    members: OfficialReportMembersList.from([
-      OfficialReportMember.from({
-        id: 'm2',
-        sort: 1,
-        firstName: 'marguerite',
-        lastName: 'perey',
-        titre: 'conservatrice du musée du Jeu de Paume',
-        gender: 'FEMALE',
-        isAbsent: false,
-        fonctionAuCsm: null,
-        expectedFormation: 'SIEGE',
-        role: 'MEMBRE_DU_SIEGE',
-      }),
-      OfficialReportMember.from({
-        id: 'm3',
-        sort: 2,
-        firstName: 'sophie',
-        lastName: 'germain',
-        titre: null,
-        gender: 'FEMALE',
-        isAbsent: false,
-        fonctionAuCsm: null,
-        expectedFormation: 'SIEGE',
-        role: 'MEMBRE_DU_SIEGE',
-      }),
-    ]),
-
+    fileOrdresDuJour: new Map<string, string>(),
     files: [
       {
         currentGrade: 'G3',
@@ -149,11 +87,73 @@ describe('officialReportTemplate', () => {
       },
     ],
 
+    hasRenouncement: true,
+    justiceDepartmentContact: 'MME Marie CURIE, représentante de la DSJ',
+    members: OfficialReportMembersList.from([
+      OfficialReportMember.from({
+        expectedFormation: 'SIEGE',
+        firstName: 'marguerite',
+        fonctionAuCsm: null,
+        gender: 'FEMALE',
+        id: 'm2',
+        isAbsent: false,
+        lastName: 'perey',
+        role: 'MEMBRE_DU_SIEGE',
+        sort: 1,
+        titre: 'conservatrice du musée du Jeu de Paume',
+      }),
+      OfficialReportMember.from({
+        expectedFormation: 'SIEGE',
+        firstName: 'sophie',
+        fonctionAuCsm: null,
+        gender: 'FEMALE',
+        id: 'm3',
+        isAbsent: false,
+        lastName: 'germain',
+        role: 'MEMBRE_DU_SIEGE',
+        sort: 2,
+        titre: null,
+      }),
+    ]),
+
+    ordreDuJour: {
+      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
+      formation: 'SIEGE',
+      id: makeId('OrdreDuJourId'),
+      propositionCount: 5,
+    },
     ordreDuJourProposals: new Map<
       string,
       { at: Date | null; by: { id: string; name: string } | null; html: string }
     >(),
-    fileOrdresDuJour: new Map<string, string>(),
+    presidentDeSeance: OfficialReportPresidentDeSeance.from({
+      expectedFormation: 'SIEGE',
+      firstName: 'irène',
+      fonctionAuCsm: 'PRESIDENT_SIEGE',
+      gender: 'FEMALE',
+      id: 'm1',
+      lastName: 'joliot-curie',
+      role: 'MEMBRE_DU_SIEGE',
+      sort: 0,
+      titre: 'co-fondatrice du réseau Action PTT',
+    }),
+
+    secretaireDeSeance: OfficialReportSecretaireDeSeance.from({
+      firstName: 'ada',
+      fonctionAuCsm: 'SECRETAIRE_GENERAL',
+      gender: 'FEMALE',
+      id: 's1',
+      lastName: 'lovelace',
+      role: 'SECRETARIAT_GENERAL',
+      titre: null,
+    }),
+
+    session: { id: makeId('SessionId'), date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }) },
+    sessionMeeting: OfficialReportSessionMeeting.from({
+      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
+      startTime: { hours: 18, minutes: 0, seconds: 0 },
+      endTime: { hours: 18, minutes: 10, seconds: 0 },
+    }),
 
     userDefinedBlocks: {
       files: {},

@@ -28,15 +28,15 @@ import {
 
 const OfficialReportMetadataSchema = z
   .object({
-    sessionMeetingDate: dateOnlyCodec,
-    sessionMeetingStartingTime: formTimeOnlyCodec,
-    sessionMeetingEndingTime: formTimeOnlyCodec,
     hasRenunciation: z.boolean(),
     justiceContactId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
-    presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
-    secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
     memberIds: z.array(z.uuid()),
     ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
+    presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+    secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+    sessionMeetingDate: dateOnlyCodec,
+    sessionMeetingEndingTime: formTimeOnlyCodec,
+    sessionMeetingStartingTime: formTimeOnlyCodec,
   })
   .superRefine(({ sessionMeetingStartingTime, sessionMeetingEndingTime }, ctx) => {
     const start = timeOnlyToDate(sessionMeetingStartingTime);
@@ -110,19 +110,19 @@ export function OfficialReportForm() {
 
   const defaultValues = useMemo(
     () => ({
+      hasRenunciation: metadata?.hasRenunciation ?? true,
+      justiceContactId: metadata?.justiceContactId ?? '',
+      memberIds: metadata?.memberIds ?? ([] as string[]),
+      ordreDuJourId: metadata?.ordreDuJourId ?? '',
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
       sessionMeetingDate: dateOnlyToIso(metadata?.sessionMeetingDate) ?? format(new Date(), 'yyyy-MM-dd'),
-      sessionMeetingStartingTime: metadata?.sessionMeetingStartingTime
-        ? (timeOnlyToString(metadata.sessionMeetingStartingTime, 'HH:mm') ?? '')
-        : '',
       sessionMeetingEndingTime: metadata?.sessionMeetingEndingTime
         ? (timeOnlyToString(metadata.sessionMeetingEndingTime, 'HH:mm') ?? '')
         : '',
-      hasRenunciation: metadata?.hasRenunciation ?? true,
-      justiceContactId: metadata?.justiceContactId ?? '',
-      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
-      secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
-      memberIds: metadata?.memberIds ?? ([] as string[]),
-      ordreDuJourId: metadata?.ordreDuJourId ?? '',
+      sessionMeetingStartingTime: metadata?.sessionMeetingStartingTime
+        ? (timeOnlyToString(metadata.sessionMeetingStartingTime, 'HH:mm') ?? '')
+        : '',
     }),
     [metadata],
   );
@@ -264,9 +264,9 @@ export function OfficialReportForm() {
                   defaultMessage={`ODJ {date} - {name} - {initials} - {formation}`}
                   values={{
                     date: formatDateOnly(ordreDuJour.sessionMeetingDate),
+                    formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
                     initials: toInitials(ordreDuJour.presidentDeSeance),
                     name: normalizeSessionName(ordreDuJour.session),
-                    formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
                   }}
                 />
               </option>
@@ -328,9 +328,9 @@ export function OfficialReportForm() {
       />
 
       <PresidentDeSeanceSelector
-        formation={session.formation}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
+        formation={session.formation}
         includeIds={recordedMemberIds}
         name="presidentDeSeanceId"
       />

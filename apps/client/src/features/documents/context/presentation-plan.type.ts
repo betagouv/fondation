@@ -8,16 +8,16 @@ export type PresentationPlanContextType = {
   hasFailed: boolean;
   recordedMemberIds: readonly string[];
   state: {
-    step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
+    absentMemberIds: string[];
+    date: { day: number; month: number; year: number } | null;
     formation: FormationEnum | null;
+    hasRenunciation: boolean;
+    justiceContactId: string | null;
     ordresDuJour: Record<string, string | null>;
     presidentDeSeanceId: string | null;
     secretaireDeSeanceId: string | null;
-    justiceContactId: string | null;
-    date: { day: number; month: number; year: number } | null;
+    step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
     time: { hours: number; minutes: number } | null;
-    absentMemberIds: string[];
-    hasRenunciation: boolean;
   };
 
   goToMetadata(): void;
@@ -25,12 +25,12 @@ export type PresentationPlanContextType = {
   initPlanCreation(options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }): void;
   isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
+    absentMemberIds: readonly string[];
+    date: { day: number; month: number; year: number };
+    hasRenunciation: boolean;
+    justiceContactId: string;
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    justiceContactId: string;
-    date: { day: number; month: number; year: number };
     time: { hours: number; minutes: number };
-    absentMemberIds: readonly string[];
-    hasRenunciation: boolean;
   }): void;
 };

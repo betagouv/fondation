@@ -43,11 +43,11 @@ export class CallForApplicationsDocumentHtmlFinder {
     const fonctionAuCsm = signatoryOf(call.type, row.document.signatory);
     const holders = await this.db.tx.user.findMany({
       select: {
-        titre: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         lastName: true,
-        fonctionAuCsm: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
       where: { fonctionAuCsm: { in: [fonctionAuCsm, 'PRESIDENT_SIEGE'] } },
     });

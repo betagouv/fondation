@@ -79,15 +79,15 @@ export class PresentationPlansService {
 
   @Transactional()
   async createPresentationPlan(command: {
-    date: DateOnlyJson;
-    time: TimeOnly;
+    absentMembers: readonly string[];
     authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    ordresDuJour: { id: string; comment: string | null }[];
-    absentMembers: readonly string[];
+    time: TimeOnly;
   }): Promise<{ id: string }> {
     const commentByOrdreDuJourId = new Map(command.ordresDuJour.map((a) => [a.id, a] as const));
     const ordreDuJourIds = new Set(commentByOrdreDuJourId.keys());
@@ -124,12 +124,12 @@ export class PresentationPlansService {
 
     const plan = JusticePresentationPlan.create({
       authorId: command.authorId,
-      presidentDeSeance,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
@@ -142,16 +142,16 @@ export class PresentationPlansService {
 
   @Transactional()
   async updatePresentationPlan(command: {
-    id: string;
-    date: DateOnlyJson;
-    time: TimeOnly;
+    absentMembers: readonly string[];
     authorId: string;
+    date: DateOnlyJson;
+    hasRenunciation: boolean;
+    id: string;
+    justiceContactId: string;
+    ordresDuJour: { id: string; comment: string | null }[];
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    justiceContactId: string;
-    hasRenunciation: boolean;
-    ordresDuJour: { id: string; comment: string | null }[];
-    absentMembers: readonly string[];
+    time: TimeOnly;
   }): Promise<void> {
     const plan = await this.justicePresentationPlanRepository.find({ id: command.id });
 
@@ -192,12 +192,12 @@ export class PresentationPlansService {
 
     plan.update({
       authorId: command.authorId,
-      presidentDeSeance,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
       members: planMembers,
       ordresDuJour,
+      presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,

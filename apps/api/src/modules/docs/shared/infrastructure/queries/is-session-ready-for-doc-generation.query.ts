@@ -136,9 +136,9 @@ export class IsSessionReadyForDocGenerationQuery {
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
+            nominationFiles: { select: { nominationFileId: true } },
             presidentDeSeanceFirstName: true,
             presidentDeSeanceLastName: true,
-            nominationFiles: { select: { nominationFileId: true } },
             sessionMeetingDate: true,
             status: true,
           },

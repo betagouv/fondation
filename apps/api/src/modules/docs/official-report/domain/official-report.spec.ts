@@ -63,7 +63,6 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
   const { meta } = report.snapshot;
 
   return {
-    presidentDeSeance: meta.presidentDeSeance,
     files: [
       {
         nominationFileId: 'file-1',
@@ -76,6 +75,7 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
     justiceDepartmentContactId: meta.justiceDepartmentContactId,
     members: meta.members,
     ordreDuJour: meta.ordreDuJour,
+    presidentDeSeance: meta.presidentDeSeance,
     secretaireDeSeance: meta.secretaireDeSeance,
     sessionMeeting: meta.sessionMeeting,
   };

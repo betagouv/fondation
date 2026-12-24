@@ -13,7 +13,7 @@ import { authKeys } from '@queries/auth.queries';
 
 import { SgComment } from './SgComment';
 
-const SG = { id: 'sg-1', firstName: 'Anne', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
+const SG = { firstName: 'Anne', id: 'sg-1', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
 const MEMBER = { id: 'm-1', firstName: 'Jean', lastName: 'Petit', role: 'MEMBRE_COMMUN' };
 
 function renderComment(options: {

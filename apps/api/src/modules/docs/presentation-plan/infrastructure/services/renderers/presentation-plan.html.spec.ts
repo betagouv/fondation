@@ -18,8 +18,6 @@ const baseCtx = {
     firstName: 'ada',
     lastName: 'lovelace',
   },
-  time: { hours: 18, minutes: 0, seconds: 0 },
-  typeDeSaisine: 'TRANSPARENCE_GDS',
   sessions: [
     {
       id: 'session-1',
@@ -28,10 +26,6 @@ const baseCtx = {
       typeDeSaisine: 'TRANSPARENCE_GDS',
       ordresDuJour: [
         {
-          presidentDeSeance: {
-            firstName: 'irène',
-            lastName: 'joliot-curie',
-          },
           comments: [
             `Le Conseil regrette de n'avoir été saisi que trop tard de la situation, ` +
               `particulièrement pour MME Barbara McCLINTOCK dont l'évaluation ne nous a pas été fournie.`,
@@ -83,10 +77,16 @@ const baseCtx = {
               outcome: 'WITHDRAWN',
             },
           ],
+          presidentDeSeance: {
+            firstName: 'irène',
+            lastName: 'joliot-curie',
+          },
         },
       ],
     },
   ],
+  time: { hours: 18, minutes: 0, seconds: 0 },
+  typeDeSaisine: 'TRANSPARENCE_GDS',
 } as const;
 
 describe('presentationPlanTemplate', () => {

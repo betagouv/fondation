@@ -38,15 +38,15 @@ export function OfficialReportProvider(props: PropsWithChildren) {
 
     setState((s) => ({
       ...s,
-      ordreDuJourId: officialReportMetadata.ordreDuJourId,
-      sessionMeetingDate: officialReportMetadata.sessionMeetingDate,
-      sessionMeetingStartingTime: officialReportMetadata.sessionMeetingStartingTime,
-      sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
       hasRenunciation: officialReportMetadata.hasRenunciation,
       justiceContactId: officialReportMetadata.justiceDepartmentContactId ?? '',
+      memberIds: officialReportMetadata.absentMembers,
+      ordreDuJourId: officialReportMetadata.ordreDuJourId,
       presidentDeSeanceId: officialReportMetadata.presidentDeSeanceId ?? '',
       secretaireDeSeanceId: officialReportMetadata.secretaireDeSeanceId ?? '',
-      memberIds: officialReportMetadata.absentMembers,
+      sessionMeetingDate: officialReportMetadata.sessionMeetingDate,
+      sessionMeetingEndingTime: officialReportMetadata.sessionMeetingEndingTime,
+      sessionMeetingStartingTime: officialReportMetadata.sessionMeetingStartingTime,
     }));
   }, [officialReportMetadata]);
 
@@ -86,15 +86,15 @@ export function OfficialReportProvider(props: PropsWithChildren) {
   const submit = useCallback(
     async (metadata: OfficialReport) => {
       const payload = {
-        sessionMeetingDate: metadata.sessionMeetingDate,
-        sessionMeetingTime: metadata.sessionMeetingStartingTime,
-        sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
         hasRenunciation: metadata.hasRenunciation,
         justiceDepartmentContactId: metadata.justiceContactId,
+        members: metadata.memberIds,
+        ordreDuJourId: metadata.ordreDuJourId,
         presidentDeSeanceId: metadata.presidentDeSeanceId,
         secretaireDeSeanceId: metadata.secretaireDeSeanceId,
-        ordreDuJourId: metadata.ordreDuJourId,
-        members: metadata.memberIds,
+        sessionMeetingDate: metadata.sessionMeetingDate,
+        sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
+        sessionMeetingTime: metadata.sessionMeetingStartingTime,
       };
 
       function onSuccess(result: { id: string } | undefined) {

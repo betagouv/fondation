@@ -56,9 +56,9 @@ export class FindCallForApplicationsQuery {
         : await this.db.tx.user.findMany({
             select: {
               firstName: true,
+              fonctionAuCsm: true,
               gender: true,
               lastName: true,
-              fonctionAuCsm: true,
             } satisfies Prisma.UserSelect,
             where: { fonctionAuCsm: { in: [...signatories] } },
           });

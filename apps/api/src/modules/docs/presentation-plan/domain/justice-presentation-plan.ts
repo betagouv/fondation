@@ -171,12 +171,12 @@ export class JusticePresentationPlan {
 
   private settingsOf(state: JusticePresentationPlanState): PlainJusticePresentationPlanSettings {
     return {
-      presidentDeSeanceId: state.presidentDeSeance.id,
       date: state.date,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId,
       members: state.members,
       ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
+      presidentDeSeanceId: state.presidentDeSeance.id,
       secretaireDeSeanceId: state.secretaireDeSeance.id,
       time: state.time,
     };
@@ -244,12 +244,12 @@ export class JusticePresentationPlan {
     const membersList = this.assertsMemberList(members, presidentDeSeance);
 
     return {
-      presidentDeSeance,
       members: membersList,
       ordresDuJour: ordresDuJour.map((ordreDuJour) => ({
         ...ordreDuJour,
         comment: ordreDuJour.comment?.trim() || null,
       })),
+      presidentDeSeance,
       secretaireDeSeance,
       ...state,
     };
@@ -320,12 +320,12 @@ export class JusticePresentationPlan {
 }
 
 type PlanUser = {
-  id: string;
   firstName: string;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
+  gender: GenderEnum;
+  id: string;
   lastName: string;
   role: RoleEnum;
-  gender: GenderEnum;
-  fonctionAuCsm: UserFonctionAuCsmEnum | null;
   titre: string | null;
 };
 
@@ -334,29 +334,27 @@ type SecretaireDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: Sec
 type PresidentDeSeance = Omit<PlanUser, 'fonctionAuCsm'> & { fonctionAuCsm: Presidence | null };
 
 export type JusticePresentationPlanState = {
-  presidentDeSeance: PresidentDeSeance;
-  secretaireDeSeance: SecretaireDeSeance;
-  justiceContactId: string;
-  date: DateOnly;
-  time: TimeOnly;
   authorId: string;
+  date: DateOnly;
   hasRenunciation: boolean;
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
     comment: string | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PresidentDeSeance;
+  secretaireDeSeance: SecretaireDeSeance;
+  time: TimeOnly;
 };
 
 export type CreateJusticePresentationPlanCommand = {
-  presidentDeSeance: PlanUser;
-  secretaireDeSeance: PlanUser;
-  justiceContactId: string;
-  date: DateOnly;
-  time: TimeOnly;
   authorId: string;
+  date: DateOnly;
   hasRenunciation: boolean;
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
@@ -364,17 +362,17 @@ export type CreateJusticePresentationPlanCommand = {
     session: { id: string; name: string };
     presentationPlan: { id: string } | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
+  time: TimeOnly;
 };
 
 export type UpdateJusticePresentationPlanCommand = {
   authorId: string;
-  presidentDeSeance: PlanUser;
-  secretaireDeSeance: PlanUser;
-  justiceContactId: string;
   date: DateOnly;
-  time: TimeOnly;
   hasRenunciation: boolean;
+  justiceContactId: string;
+  members: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
@@ -382,7 +380,9 @@ export type UpdateJusticePresentationPlanCommand = {
     session: { id: string; name: string };
     presentationPlan: { id: string } | null;
   }[];
-  members: readonly { id: string; isAbsent: boolean }[];
+  presidentDeSeance: PlanUser;
+  secretaireDeSeance: PlanUser;
+  time: TimeOnly;
 };
 
 /** a member recorded for the meeting stays once no longer offered (deactivated since, or moved to another formation) */

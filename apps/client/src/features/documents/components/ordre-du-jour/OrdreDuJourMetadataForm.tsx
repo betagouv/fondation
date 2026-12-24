@@ -17,14 +17,14 @@ import { RequiredLabel } from '@/shared/ui/required-label';
 import { dateOnlyCodec, dateOnlyToIso, type PlainDateOnly } from '@/utils/date-only.util';
 
 type OrdreDuJourMetadataFormValues = {
-  presidentDeSeanceId?: string | null;
   date?: PlainDateOnly | null;
+  presidentDeSeanceId?: string | null;
   sessionMeetingDate?: PlainDateOnly | null;
 };
 
 const OrdreDuJourMetadataSchema = z.object({
-  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
   date: dateOnlyCodec,
+  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
   sessionMeetingDate: dateOnlyCodec,
 });
 
@@ -48,8 +48,8 @@ export function OrdreDuJourMetadataForm(props: {
   );
   const defaultValues = useMemo(
     () => ({
-      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
       date: dateOnlyToIso(metadata?.date) ?? format(new Date(), 'yyyy-MM-dd'),
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
       sessionMeetingDate: metadata?.sessionMeetingDate ? dateOnlyToIso(metadata.sessionMeetingDate) : '',
     }),
     [metadata],

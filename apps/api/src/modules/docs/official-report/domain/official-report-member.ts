@@ -39,16 +39,16 @@ export class OfficialReportMember {
   }
 
   static from(props: {
-    titre: string | null;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     expectedFormation: FormationEnum;
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     id: string;
     isAbsent: boolean;
     lastName: string;
     role: RoleEnum;
     sort: number;
+    titre: string | null;
   }): OfficialReportMember {
     if (isSecretariat(props.role)) {
       throw new InvalidMemberRole();

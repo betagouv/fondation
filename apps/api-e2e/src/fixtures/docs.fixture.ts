@@ -90,9 +90,9 @@ export async function makeDocsFixture({
   ): Promise<CreatedOrdreDuJour> {
     const { data } = await agent.docs.createOrdreDuJour({
       body: {
-        presidentDeSeanceId: presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: listed.map(({ id }) => id),
+        presidentDeSeanceId: presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         ...body,
       },
@@ -115,10 +115,10 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        presidentDeSeanceId: presidentDeSeance.id,
         hasRenunciation: true,
         justiceDepartmentContactId: justiceContact.id,
         ordreDuJourId,
+        presidentDeSeanceId: presidentDeSeance.id,
         secretaireDeSeanceId: secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -151,11 +151,11 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        presidentDeSeanceId: presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: justiceContact.id,
         ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
+        presidentDeSeanceId: presidentDeSeance.id,
         secretaireDeSeanceId: secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
@@ -181,11 +181,11 @@ export async function makeDocsFixture({
   }
 
   return {
-    presidentDeSeance: { id: presidentDeSeance.id },
     justiceContact,
     notice,
     officialReport,
     ordreDuJour,
+    presidentDeSeance: { id: presidentDeSeance.id },
     secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };

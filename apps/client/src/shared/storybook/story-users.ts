@@ -25,8 +25,8 @@ export const STORY_USERS = {
   },
   sg: {
     canListDeactivatedMembers: false,
-    canManageMagistratEmails: false,
     canManageApiClients: false,
+    canManageMagistratEmails: false,
     canManageTechnicalAccounts: false,
     civility: 'Madame BERNARD',
     displayedRole: {

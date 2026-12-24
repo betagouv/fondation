@@ -38,11 +38,11 @@ export class UserRepository {
     const user = await this.db.tx.user.findUnique({
       select: {
         deactivatedAt: true,
+        fonctionAuCsm: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         role: true,
-        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: { id: userId },
     });
@@ -82,12 +82,12 @@ export class UserRepository {
     const users = await this.db.tx.user.findMany({
       select: {
         deactivatedAt: true,
+        fonctionAuCsm: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
         role: true,
-        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: { lastName: { in: lastNames as string[], mode: 'insensitive' } },
     });
@@ -216,8 +216,8 @@ export class UserRepository {
     return this.db.tx.user
       .update({
         data: {
-          role: roleEnumToPrismaRoleEnum(message.role.role),
           fonctionAuCsm: message.role.fonctionAuCsm,
+          role: roleEnumToPrismaRoleEnum(message.role.role),
         },
         where: { id: message.userId },
       })

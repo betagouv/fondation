@@ -30,15 +30,15 @@ type OrdreDuJourRenderContextNominationFile = {
 };
 
 export type OrdreDuJourRenderContext = {
-  presidentDeSeance: {
-    firstName: string;
-    gender: GenderEnum;
-    lastName: string;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
-  };
   date: DateOnly;
   formation: FormationEnum;
   nominationFiles: readonly OrdreDuJourRenderContextNominationFile[];
+  presidentDeSeance: {
+    firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
+    gender: GenderEnum;
+    lastName: string;
+  };
   sessionMeetingDate: DateOnly;
   userDefinedBlocks: {
     files: Map<

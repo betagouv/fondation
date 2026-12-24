@@ -85,6 +85,6 @@ export class MembersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   updateTitre(@Param('userId') userId: string, @Body() { titre }: UpdateMemberTitreDto): Promise<void> {
-    return this.members.updateTitre({ userId, titre });
+    return this.members.updateTitre({ titre, userId });
   }
 }

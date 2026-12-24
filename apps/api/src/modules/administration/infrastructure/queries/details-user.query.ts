@@ -23,15 +23,14 @@ export class DetailsUserQuery {
     const user = await this.db.tx.user.findUnique({
       select: {
         deactivatedAt: true,
-        titre: true,
         email: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
-        titreDeDeport: true,
         role: true,
         statusChanges: {
           orderBy: { changedAt: 'desc' },
@@ -41,7 +40,8 @@ export class DetailsUserQuery {
             status: true,
           },
         },
-        fonctionAuCsm: true,
+        titre: true,
+        titreDeDeport: true,
       } satisfies Prisma.UserSelect,
       where: { id: query.userId },
     });

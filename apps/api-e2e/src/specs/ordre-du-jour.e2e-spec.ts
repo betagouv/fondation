@@ -39,9 +39,9 @@ test.describe('OrdreDuJour', () => {
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [plannedFile!.id],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: { day: 10, month: 2, year: 2026 },
       },
       path: { sessionId },
@@ -139,9 +139,9 @@ test.describe('OrdreDuJour', () => {
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [file!.id],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: { day: 10, month: 2, year: 2026 },
       },
       path: { sessionId },
@@ -522,8 +522,8 @@ test.describe('OrdreDuJour', () => {
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
     const edited = await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 2, month: 2, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId },
@@ -578,8 +578,8 @@ test.describe('OrdreDuJour', () => {
 
     await otherAgent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 2, month: 2, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId },
@@ -638,8 +638,8 @@ test.describe('OrdreDuJour', () => {
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 2, month: 2, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
@@ -657,9 +657,9 @@ test.describe('OrdreDuJour', () => {
 
     const created = await agent.docs.createOrdreDuJour({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 1, month: 2, year: 2026 },
         nominationFileIds: [session.files[0]!.id, otherFile!.id],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { sessionId: session.id },

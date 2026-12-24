@@ -73,12 +73,12 @@ export class GenerateOfficialReportPage {
   }
 
   async fill(options: {
-    ordreDuJourId: string;
-    sessionMeetingDate?: Date;
-    startTime: string;
     endTime: string;
+    ordreDuJourId: string;
     presidentDeSeance?: string;
     secretaireDeSeance?: string;
+    sessionMeetingDate?: Date;
+    startTime: string;
   }): Promise<JusticeContactCombobox> {
     await this.ordreDuJourSelect.selectOption(options.ordreDuJourId);
     await this.startTimeInput.fill(options.startTime);

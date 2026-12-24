@@ -27,10 +27,6 @@ export class OrdreDuJourRenderContextFinder {
 
     const ordreDuJour = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceGender: true,
-        presidentDeSeanceLastName: true,
-        presidentDeSeanceFonctionAuCsm: true,
         date: true,
         nominationFiles: {
           orderBy: { number: 'asc' },
@@ -51,6 +47,10 @@ export class OrdreDuJourRenderContextFinder {
           },
         },
         ordreDuJour: { select: { formation: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceFonctionAuCsm: true,
+        presidentDeSeanceGender: true,
+        presidentDeSeanceLastName: true,
         sessionMeetingDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
@@ -76,16 +76,6 @@ export class OrdreDuJourRenderContextFinder {
     );
 
     return {
-      presidentDeSeance: {
-        firstName: ordreDuJour.presidentDeSeanceFirstName,
-        gender: prismaGenderEnumToGenderEnum(ordreDuJour.presidentDeSeanceGender),
-        lastName: ordreDuJour.presidentDeSeanceLastName,
-        fonctionAuCsm: z
-          .enum(USER_FONCTIONS_AU_CSM)
-          .nullable()
-          .catch(null)
-          .parse(ordreDuJour.presidentDeSeanceFonctionAuCsm),
-      },
       date: DateOnly.fromUtcDate(ordreDuJour.date),
       formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
       nominationFiles: ordreDuJour.nominationFiles.map((f) => ({
@@ -99,6 +89,16 @@ export class OrdreDuJourRenderContextFinder {
         targetedGrade: f.targetedGrade,
         targetedPosition: f.targetedPosition,
       })),
+      presidentDeSeance: {
+        firstName: ordreDuJour.presidentDeSeanceFirstName,
+        fonctionAuCsm: z
+          .enum(USER_FONCTIONS_AU_CSM)
+          .nullable()
+          .catch(null)
+          .parse(ordreDuJour.presidentDeSeanceFonctionAuCsm),
+        gender: prismaGenderEnumToGenderEnum(ordreDuJour.presidentDeSeanceGender),
+        lastName: ordreDuJour.presidentDeSeanceLastName,
+      },
       sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
       userDefinedBlocks: { files: userDefinedFiles },
     };

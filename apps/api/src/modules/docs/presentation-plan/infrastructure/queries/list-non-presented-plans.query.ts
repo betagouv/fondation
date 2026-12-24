@@ -21,8 +21,6 @@ export class ListNonPresentedPlansQuery {
     const plans = await this.db.tx.justicePresentationPlan.findMany({
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceLastName: true,
         createdAt: true,
         date: true,
         editor: { select: { firstName: true, id: true, lastName: true } },
@@ -34,6 +32,8 @@ export class ListNonPresentedPlansQuery {
         },
         outdated: true,
         pdfId: true,
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
         removedOrdresDuJour: { select: { ordreDuJourId: true }, take: 1 },
         time: true,
         updatedAt: true,

@@ -29,13 +29,13 @@ import type { OfficialReportRenderContext } from '../services/renderers/official
 import { OfficialReportVersionFinder } from './official-report-version.finder';
 
 const SIGNATORY_ACCOUNT = {
-  titre: true,
   firstName: true,
+  fonctionAuCsm: true,
   gender: true,
   id: true,
   lastName: true,
   role: true,
-  fonctionAuCsm: true,
+  titre: true,
 } as const satisfies Prisma.UserSelect;
 
 type SignatoryAccount = Prisma.UserGetPayload<{ select: typeof SIGNATORY_ACCOUNT }>;
@@ -56,7 +56,6 @@ export class OfficialReportRenderContextFinder {
       select: {
         ...RECORDED_PRINT,
         ...RECORDED_SIGNATORIES,
-        presidentDeSeance: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
         conclusionHtml: true,
         conclusionOutdated: true,
         hasRenunciation: true,
@@ -129,6 +128,7 @@ export class OfficialReportRenderContextFinder {
             },
           },
         },
+        presidentDeSeance: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
         secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
         sectionIntros: { select: { html: true, outcome: true } },
         sectionTitles: { select: { outcome: true, title: true } },
@@ -271,7 +271,6 @@ export class OfficialReportRenderContextFinder {
     });
 
     return {
-      presidentDeSeance,
       fileOrdresDuJour,
       files: report.nominationFiles.map((f) => ({
         currentGrade: f.grade,
@@ -298,6 +297,7 @@ export class OfficialReportRenderContextFinder {
         propositionCount: printed.propositionCount,
       },
       ordreDuJourProposals,
+      presidentDeSeance,
       secretaireDeSeance,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,

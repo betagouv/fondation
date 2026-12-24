@@ -18,6 +18,24 @@ export type AdminUserRoleEnum = (typeof ADMIN_USER_ROLES_ENUM)[number];
 
 /** the wording of the official documents, agreed with the CSM on 2026-10-28 */
 const ADMIN_USER_ROLE_LABELS = {
+  AGENT_DU_POLE_NOMINATION: {
+    FEMALE: 'Agente du pôle nomination',
+    MALE: 'Agent du pôle nomination',
+    neutral: 'Agent(e) du pôle nomination',
+  },
+  MEMBRE_COMMUN: { FEMALE: 'Membre commun', MALE: 'Membre commun', neutral: 'Membre commun' },
+  MEMBRE_PARQUET: { FEMALE: 'Membre du parquet', MALE: 'Membre du parquet', neutral: 'Membre du parquet' },
+  MEMBRE_SIEGE: { FEMALE: 'Membre du siège', MALE: 'Membre du siège', neutral: 'Membre du siège' },
+  PRESIDENT_PARQUET: {
+    FEMALE: 'Présidente de la formation du parquet',
+    MALE: 'Président de la formation du parquet',
+    neutral: 'Président(e) de la formation du parquet',
+  },
+  PRESIDENT_SIEGE: {
+    FEMALE: 'Présidente de la formation du siège',
+    MALE: 'Président de la formation du siège',
+    neutral: 'Président(e) de la formation du siège',
+  },
   PRESIDENT_SUPPLEANT_PARQUET: {
     FEMALE: 'Présidente suppléante de la formation du parquet',
     MALE: 'Président suppléant de la formation du parquet',
@@ -33,24 +51,6 @@ const ADMIN_USER_ROLE_LABELS = {
     MALE: 'Secrétaire général',
     neutral: 'Secrétaire général(e)',
   },
-  MEMBRE_COMMUN: { FEMALE: 'Membre commun', MALE: 'Membre commun', neutral: 'Membre commun' },
-  MEMBRE_PARQUET: { FEMALE: 'Membre du parquet', MALE: 'Membre du parquet', neutral: 'Membre du parquet' },
-  MEMBRE_SIEGE: { FEMALE: 'Membre du siège', MALE: 'Membre du siège', neutral: 'Membre du siège' },
-  AGENT_DU_POLE_NOMINATION: {
-    FEMALE: 'Agente du pôle nomination',
-    MALE: 'Agent du pôle nomination',
-    neutral: 'Agent(e) du pôle nomination',
-  },
-  PRESIDENT_PARQUET: {
-    FEMALE: 'Présidente de la formation du parquet',
-    MALE: 'Président de la formation du parquet',
-    neutral: 'Président(e) de la formation du parquet',
-  },
-  PRESIDENT_SIEGE: {
-    FEMALE: 'Présidente de la formation du siège',
-    MALE: 'Président de la formation du siège',
-    neutral: 'Président(e) de la formation du siège',
-  },
   SECRETAIRE_GENERAL_ADJOINT: {
     FEMALE: 'Secrétaire générale adjointe',
     MALE: 'Secrétaire général adjoint',
@@ -65,11 +65,11 @@ export function adminUserRoleLabel(role: AdminUserRoleEnum, gender: GenderEnum |
 
 /** the introduction of the official report names the président de séance without the formation, asked by the CSM on 2026-10-30 */
 const PRESIDENT_DE_SEANCE_ROLE_LABELS = {
+  PRESIDENT: { FEMALE: 'présidente de la formation', MALE: 'président de la formation' },
   PRESIDENT_SUPPLEANT: {
     FEMALE: 'présidente suppléante de la formation',
     MALE: 'président suppléant de la formation',
   },
-  PRESIDENT: { FEMALE: 'présidente de la formation', MALE: 'président de la formation' },
 } as const satisfies Record<string, Record<GenderEnum, string>>;
 export type PresidentDeSeanceRole = keyof typeof PRESIDENT_DE_SEANCE_ROLE_LABELS;
 
@@ -79,11 +79,11 @@ export function presidentDeSeanceRoleLabel(role: PresidentDeSeanceRole, gender: 
 
 /** the signatures of the official report keep their article and drop the formation */
 const SIGNATORY_ROLE_LABELS = {
+  PRESIDENT_PARQUET: { FEMALE: 'la présidente', MALE: 'le président' },
+  PRESIDENT_SIEGE: { FEMALE: 'la présidente', MALE: 'le président' },
   PRESIDENT_SUPPLEANT_PARQUET: { FEMALE: 'la présidente suppléante', MALE: 'le président suppléant' },
   PRESIDENT_SUPPLEANT_SIEGE: { FEMALE: 'la présidente suppléante', MALE: 'le président suppléant' },
   SECRETAIRE_GENERAL: { FEMALE: 'la secrétaire générale', MALE: 'le secrétaire général' },
-  PRESIDENT_PARQUET: { FEMALE: 'la présidente', MALE: 'le président' },
-  PRESIDENT_SIEGE: { FEMALE: 'la présidente', MALE: 'le président' },
   SECRETAIRE_GENERAL_ADJOINT: {
     FEMALE: 'la secrétaire générale adjointe',
     MALE: 'le secrétaire général adjoint',

@@ -18,12 +18,12 @@ import {
 } from './ordre-du-jour-snapshot';
 
 export type OrdreDuJourPresidentDeSeance = {
-  titre: string | null;
   firstName: string;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
   gender: GenderEnum;
   id: string;
   lastName: string;
-  fonctionAuCsm: UserFonctionAuCsmEnum | null;
+  titre: string | null;
 };
 
 export class OrdreDuJourCreated {
@@ -32,12 +32,12 @@ export class OrdreDuJourCreated {
     readonly sessionId: Id<'SessionId'>,
     readonly authorId: Id<'AuthorId'>,
     readonly presidentDeSeance: {
-      titre: string | null;
       firstName: string;
+      fonctionAuCsm: UserFonctionAuCsmEnum | null;
       gender: GenderEnum;
       id: Id<'PresidentDeSeanceId'>;
       lastName: string;
-      fonctionAuCsm: UserFonctionAuCsmEnum | null;
+      titre: string | null;
     },
     readonly date: Date,
     readonly sessionMeetingDate: Date,
@@ -213,13 +213,13 @@ export class OrdreDuJour {
   static from(props: {
     /** whoever is acting on the ordre du jour: the draft a change opens is theirs, not the previous author's */
     actorId?: string | null;
+    /** how its reporters are printed today: a draft opened on the validated ordre du jour starts from these names */
+    currentNames?: CurrentNames;
     /**
      * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
      * TODO: see FON-805, for the official report to follow the name of its président de séance the same way
      */
     currentPresidentDeSeance?: OrdreDuJourPresidentDeSeanceName | null;
-    /** how its reporters are printed today: a draft opened on the validated ordre du jour starts from these names */
-    currentNames?: CurrentNames;
     id: Id<'OrdreDuJourId'>;
     isDocumentStored?: boolean;
     isValidated?: boolean;
@@ -275,8 +275,8 @@ export class OrdreDuJour {
 
   updateMetadata(command: {
     authorId: string;
-    presidentDeSeanceId: string;
     date: DateOnly;
+    presidentDeSeanceId: string;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const diff = assertIsDefined(this.snapshot).diffMetadata(command);
@@ -419,18 +419,18 @@ export class OrdreDuJour {
   static create(props: {
     actedNominationFileIds: ReadonlySet<string>;
     authorId: string;
-    presidentDeSeance: {
-      titre: string | null;
-      firstName: string;
-      gender: GenderEnum;
-      id: string;
-      lastName: string;
-      fonctionAuCsm: UserFonctionAuCsmEnum | null;
-    };
     date: DateOnly;
     /** the requested files: nominationFiles holds only those of the session */
     nominationFileIds: ReadonlySet<string>;
     nominationFiles: readonly OrdreDuJourNominationFile[];
+    presidentDeSeance: {
+      firstName: string;
+      fonctionAuCsm: UserFonctionAuCsmEnum | null;
+      gender: GenderEnum;
+      id: string;
+      lastName: string;
+      titre: string | null;
+    };
     sessionId: string;
     sessionMeetingDate: DateOnly;
     sessionNominationFileIds: ReadonlySet<string>;

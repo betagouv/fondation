@@ -196,8 +196,6 @@ export class OrdreDuJourFinder {
           select: {
             plan: {
               select: {
-                presidentDeSeanceFirstName: true,
-                presidentDeSeanceLastName: true,
                 date: true,
                 endTime: true,
                 hasRenunciation: true,
@@ -205,6 +203,8 @@ export class OrdreDuJourFinder {
                 justiceDepartmentContactId: true,
                 members: { select: { isAbsent: true, memberId: true } },
                 pdfId: true,
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
                 secretaireDeSeanceId: true,
                 time: true,
               },
@@ -218,11 +218,11 @@ export class OrdreDuJourFinder {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
+            createdAt: true,
+            date: true,
             presidentDeSeanceFirstName: true,
             presidentDeSeanceId: true,
             presidentDeSeanceLastName: true,
-            createdAt: true,
-            date: true,
             sessionMeetingDate: true,
             status: true,
             validatedAt: true,

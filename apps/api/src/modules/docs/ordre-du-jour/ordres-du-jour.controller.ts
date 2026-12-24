@@ -56,9 +56,9 @@ export class OrdresDuJourController {
   ): Promise<CreatedOrdreDuJourDto> {
     return this.ordresDuJour.createOrdreDuJour({
       authorId: authUser.id,
-      presidentDeSeanceId: body.presidentDeSeanceId,
       date: body.date,
       nominationFileIds: body.nominationFileIds,
+      presidentDeSeanceId: body.presidentDeSeanceId,
       sessionId,
       sessionMeetingDate: body.sessionMeetingDate,
     });
@@ -76,9 +76,9 @@ export class OrdresDuJourController {
   ): Promise<void> {
     return this.ordresDuJour.updateOrdreDuJourMetadata({
       authorId: authUser.id,
-      presidentDeSeanceId: body.presidentDeSeanceId,
       date: body.date,
       ordreDuJourId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
       sessionMeetingDate: body.sessionMeetingDate,
     });
   }

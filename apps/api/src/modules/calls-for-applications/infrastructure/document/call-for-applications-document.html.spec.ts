@@ -21,13 +21,13 @@ const GENERAL = {
     { gender: 'MALE', office: 'ENG_DIRECTOR' },
   ],
   signatory: {
+    fonctionAuCsm: 'PRESIDENT_SIEGE',
     holder: {
-      titre: 'première présidente de la Cour de cassation',
       firstName: 'Claire',
       gender: 'FEMALE',
       lastName: 'Dupont',
+      titre: 'première présidente de la Cour de cassation',
     },
-    fonctionAuCsm: 'PRESIDENT_SIEGE',
   },
   targetCourts: [],
   targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],

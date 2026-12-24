@@ -19,11 +19,11 @@ export class ListFonctionAuCsmHoldersQuery {
     const holders = await this.db.tx.user.findMany({
       select: {
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
-        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: { fonctionAuCsm: { in: [...EXCLUSIVE_FONCTIONS_AU_CSM] } },
     });

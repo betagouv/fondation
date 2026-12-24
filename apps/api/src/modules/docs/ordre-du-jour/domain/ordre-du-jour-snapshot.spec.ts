@@ -19,10 +19,10 @@ function makeSnapshot(
   presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance = BERGER,
 ): OrdreDuJourSnapshot {
   return OrdreDuJourSnapshot.from({
-    presidentDeSeance,
     date: DateOnly.fromJson({ year: 2026, month: 8, day: 1 }),
     nominationFiles,
     ordreDuJourId: makeId('OrdreDuJourId'),
+    presidentDeSeance,
     sessionMeetingDate: DateOnly.fromJson({ year: 2026, month: 8, day: 1 }),
   });
 }

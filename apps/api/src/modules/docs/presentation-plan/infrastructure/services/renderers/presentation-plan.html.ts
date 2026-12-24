@@ -188,8 +188,8 @@ function pluralCount<T>(items: Iterable<T>, predicate: (value: T) => boolean): 0
 
 function presidentDeSeanceBlock(ctx: {
   formation: FormationEnum;
-  presidentDeSeance: { firstName: string; lastName: string };
   nominationFiles: readonly OrdreDuJourNominationFile[];
+  presidentDeSeance: { firstName: string; lastName: string };
 }): SafeHtml {
   const nonValidated = nonValidatedParagraph(ctx);
 
@@ -241,8 +241,8 @@ function presentationPlanSessionSection(ctx: {
   formation: FormationEnum;
   ordresDuJour: readonly {
     comments: readonly string[];
-    presidentDeSeance: { firstName: string; lastName: string };
     nominationFiles: readonly OrdreDuJourNominationFile[];
+    presidentDeSeance: { firstName: string; lastName: string };
   }[];
 }): SafeHtml {
   const allComments = ctx.ordresDuJour.flatMap(({ comments }) =>
@@ -268,7 +268,7 @@ function presentationPlanSessionSection(ctx: {
     <h3>${ctx.name}</h3>
     ${SafeHtml.join(
       ctx.ordresDuJour.map(({ presidentDeSeance, nominationFiles }) =>
-        presidentDeSeanceBlock({ formation: ctx.formation, presidentDeSeance, nominationFiles }),
+        presidentDeSeanceBlock({ formation: ctx.formation, nominationFiles, presidentDeSeance }),
       ),
       '\n',
     )}
@@ -282,7 +282,6 @@ function endingTime(time: TimeOnly): SafeHtml {
 
 function content(ctx: {
   hasRenunciation: boolean;
-  time: TimeOnly;
   justiceContactName: string;
   secretaireDeSeance: { firstName: string; lastName: string };
   sessions: readonly {
@@ -292,10 +291,11 @@ function content(ctx: {
     formation: FormationEnum;
     ordresDuJour: readonly {
       comments: readonly string[];
-      presidentDeSeance: { firstName: string; lastName: string };
       nominationFiles: readonly OrdreDuJourNominationFile[];
+      presidentDeSeance: { firstName: string; lastName: string };
     }[];
   }[];
+  time: TimeOnly;
 }): SafeHtml {
   return html`
     ${

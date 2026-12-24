@@ -105,8 +105,8 @@ export class MemberRepository {
 
   private persistMemberTitreUpdated(message: MemberTitreUpdated) {
     return this.db.tx.user.update({
-      where: { id: message.userId },
       data: { titre: message.titre },
+      where: { id: message.userId },
     });
   }
 }

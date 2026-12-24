@@ -80,11 +80,11 @@ test.describe('Notice', () => {
     const rewritten = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: ordreDuJourId }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
@@ -180,11 +180,11 @@ test.describe('Notice', () => {
     const updated = await agent.docs.updateJusticePresentationPlan({
       body: {
         absentMembers: [],
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },
@@ -200,10 +200,10 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
@@ -231,10 +231,10 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
@@ -259,10 +259,10 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembers: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
@@ -365,11 +365,11 @@ test.describe('Notice', () => {
     const taken = await agent.docs.createJusticePresentationPlan({
       body: {
         absentMembers: [],
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
         ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
       },

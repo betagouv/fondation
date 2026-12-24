@@ -39,10 +39,10 @@ export class FindOrdreDuJourDocumentPdfQuery {
 
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceLastName: true,
         ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } },
         pdf: { select: { id: true, name: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
         sessionMeetingDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
@@ -67,12 +67,12 @@ export class FindOrdreDuJourDocumentPdfQuery {
     const buffer = await this.pdfRenderer.render(html);
 
     const name = docFileName({
+      date: DateOnly.fromUtcDate(version.sessionMeetingDate),
+      formation: ordreDuJour.formation,
       presidentDeSeance: {
         firstName: version.presidentDeSeanceFirstName,
         lastName: version.presidentDeSeanceLastName,
       },
-      date: DateOnly.fromUtcDate(version.sessionMeetingDate),
-      formation: ordreDuJour.formation,
       sessionName: ordreDuJour.sessionName,
       type: 'ORDRE_DU_JOUR',
       typeDeSaisine: 'TRANSPARENCE_GDS',

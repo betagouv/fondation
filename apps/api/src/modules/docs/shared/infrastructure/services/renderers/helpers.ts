@@ -9,9 +9,9 @@ import { SafeHtml } from './safe-html';
 
 export function titled(props: {
   firstName: string;
+  fonctionAuCsm: UserFonctionAuCsmEnum | null;
   gender: GenderEnum;
   lastName: string;
-  fonctionAuCsm: UserFonctionAuCsmEnum | null;
 }): string {
   if (!isPresidence(props.fonctionAuCsm)) return fullname(props);
 
@@ -27,10 +27,10 @@ export function titled(props: {
 }
 
 export function nameWithTitre(props: {
-  titre: string | null;
   firstName: string;
   gender: GenderEnum;
   lastName: string;
+  titre: string | null;
 }): string {
   const title = props.titre?.trim() || null;
   const civility = props.gender === GenderEnum.MALE ? 'M.' : 'Mme';

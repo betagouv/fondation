@@ -22,14 +22,14 @@ export class InternalGetMemberQuery {
     const member = await this.db.tx.user.findUnique({
       where: { id: query.id, role: { in: MEMBER_ROLES } },
       select: {
-        id: true,
         firstName: true,
-        lastName: true,
-        gender: true,
-        role: true,
-        titre: true,
         fonctionAuCsm: true,
+        gender: true,
+        id: true,
+        lastName: true,
+        role: true,
         sort: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
     });
 

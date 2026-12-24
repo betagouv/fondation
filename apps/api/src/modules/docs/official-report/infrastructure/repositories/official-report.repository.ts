@@ -189,7 +189,6 @@ export class OfficialReportRepository {
     const printed = published && recordedPrint(published);
 
     const snapshot = OfficialReportSnapshot.from({
-      presidentDeSeance,
       files,
       hasRenunciation: officialReport.hasRenunciation,
       justiceDepartmentContactId: officialReport.justiceDepartmentContactId,
@@ -199,6 +198,7 @@ export class OfficialReportRepository {
       },
       members,
       ordreDuJour,
+      presidentDeSeance,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
       secretaireDeSeance,
       sessionMeeting,
@@ -619,21 +619,21 @@ export class OfficialReportRepository {
     const { justiceContact, snapshot } = props;
 
     return {
-      presidentDeSeanceTitre: snapshot.presidentDeSeance.titre,
-      presidentDeSeanceFirstName: snapshot.presidentDeSeance.firstName,
-      presidentDeSeanceGender: snapshot.presidentDeSeance.gender,
-      presidentDeSeanceId: snapshot.presidentDeSeance.id,
-      presidentDeSeanceLastName: snapshot.presidentDeSeance.lastName,
-      presidentDeSeanceFonctionAuCsm: snapshot.presidentDeSeance.fonctionAuCsm,
       hasRenunciation: snapshot.hasRenunciation,
       justiceDepartmentContactId: justiceContact.id,
       justiceDepartmentContactName: justiceContact.name,
-      secretaireDeSeanceTitre: snapshot.secretaireDeSeance.titre,
+      presidentDeSeanceFirstName: snapshot.presidentDeSeance.firstName,
+      presidentDeSeanceFonctionAuCsm: snapshot.presidentDeSeance.fonctionAuCsm,
+      presidentDeSeanceGender: snapshot.presidentDeSeance.gender,
+      presidentDeSeanceId: snapshot.presidentDeSeance.id,
+      presidentDeSeanceLastName: snapshot.presidentDeSeance.lastName,
+      presidentDeSeanceTitre: snapshot.presidentDeSeance.titre,
       secretaireDeSeanceFirstName: snapshot.secretaireDeSeance.firstName,
+      secretaireDeSeanceFonctionAuCsm: snapshot.secretaireDeSeance.fonctionAuCsm,
       secretaireDeSeanceGender: snapshot.secretaireDeSeance.gender,
       secretaireDeSeanceId: snapshot.secretaireDeSeance.id,
       secretaireDeSeanceLastName: snapshot.secretaireDeSeance.lastName,
-      secretaireDeSeanceFonctionAuCsm: snapshot.secretaireDeSeance.fonctionAuCsm,
+      secretaireDeSeanceTitre: snapshot.secretaireDeSeance.titre,
       sessionMeetingDate: snapshot.sessionMeeting.date.toDate(),
       sessionMeetingEndingTime: timeOnlyToDate(snapshot.sessionMeeting.end),
       sessionMeetingStartingTime: timeOnlyToDate(snapshot.sessionMeeting.start),
@@ -859,16 +859,16 @@ export class OfficialReportRepository {
    */
   private async recordPrintedNames(versionId: string): Promise<void> {
     const signatory = {
-      titre: true,
       firstName: true,
-      gender: true,
       fonctionAuCsm: true,
+      gender: true,
       lastName: true,
+      titre: true,
     } as const;
     const version = await this.db.tx.officialReportVersion.findUniqueOrThrow({
       select: {
-        presidentDeSeance: { select: signatory },
         members: { omit: { id: true, versionId: true } },
+        presidentDeSeance: { select: signatory },
         secretaireDeSeance: { select: signatory },
       } satisfies Prisma.OfficialReportVersionSelect,
       where: { id: versionId },
@@ -878,18 +878,18 @@ export class OfficialReportRepository {
     await this.db.tx.officialReportVersion.update({
       data: {
         ...(presidentDeSeance && {
-          presidentDeSeanceTitre: presidentDeSeance.titre,
           presidentDeSeanceFirstName: presidentDeSeance.firstName,
+          presidentDeSeanceFonctionAuCsm: presidentDeSeance.fonctionAuCsm,
           presidentDeSeanceGender: presidentDeSeance.gender,
           presidentDeSeanceLastName: presidentDeSeance.lastName,
-          presidentDeSeanceFonctionAuCsm: presidentDeSeance.fonctionAuCsm,
+          presidentDeSeanceTitre: presidentDeSeance.titre,
         }),
         ...(secretaireDeSeance && {
-          secretaireDeSeanceTitre: secretaireDeSeance.titre,
           secretaireDeSeanceFirstName: secretaireDeSeance.firstName,
+          secretaireDeSeanceFonctionAuCsm: secretaireDeSeance.fonctionAuCsm,
           secretaireDeSeanceGender: secretaireDeSeance.gender,
           secretaireDeSeanceLastName: secretaireDeSeance.lastName,
-          secretaireDeSeanceFonctionAuCsm: secretaireDeSeance.fonctionAuCsm,
+          secretaireDeSeanceTitre: secretaireDeSeance.titre,
         }),
       },
       where: { id: versionId },

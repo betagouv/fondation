@@ -19,12 +19,12 @@ export class OfficialReportPresidentDeSeance {
 
   /** as the version recorded it: the checks ran when the président de séance was chosen */
   static recorded(props: {
-    titre: string | null;
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     id: string | null;
     lastName: string;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
+    titre: string | null;
   }): OfficialReportPresidentDeSeance {
     return new OfficialReportPresidentDeSeance(
       props.id,
@@ -37,15 +37,15 @@ export class OfficialReportPresidentDeSeance {
   }
 
   static from(props: {
-    titre: string | null;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     expectedFormation: FormationEnum;
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     id: string | null;
     lastName: string;
     role: RoleEnum;
     sort: number;
+    titre: string | null;
   }): OfficialReportPresidentDeSeance {
     if (isSecretariat(props.role)) {
       throw new InvalidPresidentDeSeanceRole();

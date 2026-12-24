@@ -73,9 +73,9 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
 
       createOrdreDuJour.mutate(
         {
-          presidentDeSeanceId: metadata.presidentDeSeanceId,
           date: metadata.date,
           nominationFileIds: [...selectedFileIds],
+          presidentDeSeanceId: metadata.presidentDeSeanceId,
           sessionId,
           sessionMeetingDate: metadata.sessionMeetingDate,
         },

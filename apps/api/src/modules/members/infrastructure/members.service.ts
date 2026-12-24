@@ -72,7 +72,7 @@ export class MembersService {
   }
 
   @Transactional()
-  async updateTitre(command: { userId: string; titre: string | null }): Promise<void> {
+  async updateTitre(command: { titre: string | null; userId: string }): Promise<void> {
     const member = await this.memberRepository.find(command.userId);
     member.updateTitre(command.titre);
     await this.memberRepository.persist(member);

@@ -220,13 +220,13 @@ export type OfficialReportPrintedDates = { ordreDuJour: DateOnly; session: DateO
 
 export type PlainOfficialReportSnapshotManuallyEditedParts = { conclusion: boolean; intro: boolean };
 export type PlainOfficialReportSnapshot = {
-  presidentDeSeance: OfficialReportPresidentDeSeance;
   files: ReadonlyMap<string, OfficialReportSnapshotFile>;
   hasRenunciation: boolean;
   justiceDepartmentContactId: bigint | null;
   manuallyEditedPart: PlainOfficialReportSnapshotManuallyEditedParts;
   members: OfficialReportMembersList;
   ordreDuJour: OfficialReportOrdreDuJour;
+  presidentDeSeance: OfficialReportPresidentDeSeance;
   printedDates?: OfficialReportPrintedDates | null;
   secretaireDeSeance: OfficialReportSecretaireDeSeance;
   sessionMeeting: OfficialReportSessionMeeting;

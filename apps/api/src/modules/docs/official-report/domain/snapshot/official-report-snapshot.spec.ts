@@ -489,14 +489,14 @@ function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}) {
   );
 
   const update: UpdateOfficialReportCommand['officialReport'] = {
-    ordreDuJour: snapshot.meta.ordreDuJour,
-    presidentDeSeance: snapshot.meta.presidentDeSeance,
-    secretaireDeSeance: snapshot.meta.secretaireDeSeance,
+    files: [file],
     hasRenunciation: snapshot.meta.hasRenunciation,
     justiceDepartmentContactId: snapshot.meta.justiceDepartmentContactId,
     members: snapshot.meta.members,
+    ordreDuJour: snapshot.meta.ordreDuJour,
+    presidentDeSeance: snapshot.meta.presidentDeSeance,
+    secretaireDeSeance: snapshot.meta.secretaireDeSeance,
     sessionMeeting: snapshot.meta.sessionMeeting,
-    files: [file],
   };
 
   return { file, snapshot, update };

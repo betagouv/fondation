@@ -34,8 +34,8 @@ export type AdminUsersSorting =
 const adminKeys = {
   all: () => ['admin'] as const,
   allUsers: () => ['admin', 'users'] as const,
-  roles: (gender: CreateUserDto['gender'] | undefined) => ['admin', 'roles', gender] as const,
   fonctionAuCsmHolders: () => ['admin', 'fonction-au-csm-holders'] as const,
+  roles: (gender: CreateUserDto['gender'] | undefined) => ['admin', 'roles', gender] as const,
   user: (userId: string | undefined) => ['admin', 'user', userId] as const,
   users: (params: { filters: AdminUsersFilters; sorting: AdminUsersSorting }) =>
     ['admin', 'users', params] as const,

@@ -4,18 +4,18 @@ import { OfficialReportPresidentDeSeance } from '../domain/official-report-presi
 import { OfficialReportSecretaireDeSeance } from '../domain/official-report-secretaire-de-seance';
 
 export const RECORDED_SIGNATORIES = {
-  presidentDeSeanceTitre: true,
   presidentDeSeanceFirstName: true,
+  presidentDeSeanceFonctionAuCsm: true,
   presidentDeSeanceGender: true,
   presidentDeSeanceId: true,
   presidentDeSeanceLastName: true,
-  presidentDeSeanceFonctionAuCsm: true,
-  secretaireDeSeanceTitre: true,
+  presidentDeSeanceTitre: true,
   secretaireDeSeanceFirstName: true,
+  secretaireDeSeanceFonctionAuCsm: true,
   secretaireDeSeanceGender: true,
   secretaireDeSeanceId: true,
   secretaireDeSeanceLastName: true,
-  secretaireDeSeanceFonctionAuCsm: true,
+  secretaireDeSeanceTitre: true,
 } as const satisfies Prisma.OfficialReportVersionSelect;
 
 /**
@@ -44,20 +44,20 @@ export function recordedSignatories(
 } {
   return {
     presidentDeSeance: OfficialReportPresidentDeSeance.recorded({
-      titre: version.presidentDeSeanceTitre,
       firstName: version.presidentDeSeanceFirstName,
+      fonctionAuCsm: version.presidentDeSeanceFonctionAuCsm,
       gender: prismaGenderEnumToGenderEnum(version.presidentDeSeanceGender),
       id: version.presidentDeSeanceId,
       lastName: version.presidentDeSeanceLastName,
-      fonctionAuCsm: version.presidentDeSeanceFonctionAuCsm,
+      titre: version.presidentDeSeanceTitre,
     }),
     secretaireDeSeance: OfficialReportSecretaireDeSeance.recorded({
-      titre: version.secretaireDeSeanceTitre,
       firstName: version.secretaireDeSeanceFirstName,
+      fonctionAuCsm: version.secretaireDeSeanceFonctionAuCsm,
       gender: prismaGenderEnumToGenderEnum(version.secretaireDeSeanceGender),
       id: version.secretaireDeSeanceId,
       lastName: version.secretaireDeSeanceLastName,
-      fonctionAuCsm: version.secretaireDeSeanceFonctionAuCsm,
+      titre: version.secretaireDeSeanceTitre,
     }),
   };
 }

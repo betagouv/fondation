@@ -18,19 +18,19 @@ export type OfficialReportNoteOutdatedBy = (typeof OFFICIAL_REPORT_NOTE_OUTDATED
 export type UpdateOfficialReportCommand = {
   authorId: string;
   officialReport: {
-    hasRenunciation: boolean;
-    justiceDepartmentContactId: bigint;
-    ordreDuJour: OfficialReportOrdreDuJour;
-    sessionMeeting: OfficialReportSessionMeeting;
-    presidentDeSeance: OfficialReportPresidentDeSeance;
-    secretaireDeSeance: OfficialReportSecretaireDeSeance;
-    members: OfficialReportMembersList;
     files: readonly {
       nominationFileId: string;
+      outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
       recusedMembers: readonly NamedMember[];
       reporters: readonly NamedMember[];
-      outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
     }[];
+    hasRenunciation: boolean;
+    justiceDepartmentContactId: bigint;
+    members: OfficialReportMembersList;
+    ordreDuJour: OfficialReportOrdreDuJour;
+    presidentDeSeance: OfficialReportPresidentDeSeance;
+    secretaireDeSeance: OfficialReportSecretaireDeSeance;
+    sessionMeeting: OfficialReportSessionMeeting;
   };
 };
 
@@ -66,12 +66,12 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       /** how a member is printed changed: their name, or the title they get once recused */
       type: 'MemberRenamed';
       payload: {
+        change: 'NAME' | 'TITRE_DE_DEPORT';
         files: readonly {
           nominationFileId: string;
           recusedMembers: readonly NamedMember[];
           reporters: readonly NamedMember[];
         }[];
-        change: 'NAME' | 'TITRE_DE_DEPORT';
         userId: string;
       };
     }

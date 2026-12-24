@@ -77,17 +77,17 @@ export class OfficialReportsController {
     @Body() body: CreateOfficialReportDto,
   ): Promise<CreatedOfficialReportDto> {
     return this.officialReports.createOfficialReport({
-      sessionId,
+      absentMemberIds: body.absentMemberIds,
       authorId: authUser.id,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingTime: body.sessionMeetingTime,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
       hasRenunciation: body.hasRenunciation,
       justiceDepartmentContactId: body.justiceDepartmentContactId,
+      ordreDuJourId: body.ordreDuJourId,
       presidentDeSeanceId: body.presidentDeSeanceId,
       secretaireDeSeanceId: body.secretaireDeSeanceId,
-      ordreDuJourId: body.ordreDuJourId,
-      absentMemberIds: body.absentMemberIds,
+      sessionId,
+      sessionMeetingDate: body.sessionMeetingDate,
+      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
+      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 
@@ -147,16 +147,16 @@ export class OfficialReportsController {
     @Body() body: UpdateOfficialReportDto,
   ): Promise<void> {
     await this.officialReports.updateOfficialReport({
-      id: officialReportId,
+      absentMemberIds: body.absentMemberIds,
       authorId: authUser.id,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingTime: body.sessionMeetingTime,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
       hasRenunciation: body.hasRenunciation,
+      id: officialReportId,
       justiceDepartmentContactId: body.justiceDepartmentContactId,
       presidentDeSeanceId: body.presidentDeSeanceId,
       secretaireDeSeanceId: body.secretaireDeSeanceId,
-      absentMemberIds: body.absentMemberIds,
+      sessionMeetingDate: body.sessionMeetingDate,
+      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
+      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 

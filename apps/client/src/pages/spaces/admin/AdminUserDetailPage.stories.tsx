@@ -20,7 +20,6 @@ const AUTHOR = { id: 'admin-1', name: 'Claire MARTIN' };
 
 const USERS = {
   member: {
-    titre: 'Mme la conseillère',
     email: 'helene.garnier@csm.justice.fr',
     firstName: 'Hélène',
     gender: 'FEMALE',
@@ -28,11 +27,11 @@ const USERS = {
     isAdmin: false,
     isTechnical: false,
     lastName: 'Garnier',
-    titreDeDeport: 'la Première présidente',
     role: { group: 'MEMBER', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
+    titre: 'Mme la conseillère',
+    titreDeDeport: 'la Première présidente',
   },
   secretariat: {
-    titre: null,
     email: 'marc.dupont@csm.justice.fr',
     firstName: 'Marc',
     gender: 'MALE',
@@ -40,8 +39,9 @@ const USERS = {
     isAdmin: true,
     isTechnical: false,
     lastName: 'Dupont',
-    titreDeDeport: null,
     role: { group: 'SECRETARIAT', id: 'SECRETAIRE_GENERAL_ADJOINT', label: 'Secrétaire général adjoint' },
+    titre: null,
+    titreDeDeport: null,
   },
 } satisfies Record<
   Account,

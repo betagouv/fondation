@@ -30,7 +30,7 @@ import {
 import { type Recipient, recipientLinesOf } from '../../domain/call-for-applications-recipients';
 import type { TargetPosition } from '../../domain/target-position';
 
-type Holder = { titre: string | null; firstName: string; gender: GenderEnum; lastName: string };
+type Holder = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
 
 /** the fonction au CSM picked for the call even while no account holds it */
 type Signatory = { fonctionAuCsm: CallForApplicationsSignatory; holder: Holder | null };

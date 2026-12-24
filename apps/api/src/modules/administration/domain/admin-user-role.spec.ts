@@ -14,14 +14,14 @@ describe('AdminUserRole', () => {
         const x = AdminUserRole.from({ fonctionAuCsm, role });
         const result = {
           asString: x.toString(),
-          role: x.role,
           fonctionAuCsm: x.fonctionAuCsm,
+          role: x.role,
         };
 
         return {
-          role,
           fonctionAuCsm,
           result,
+          role,
         };
       }),
     );
@@ -57,16 +57,16 @@ describe('AdminUserRole', () => {
           const result = x
             ? {
                 asString: x.toString(),
-                role: x.role,
                 fonctionAuCsm: x.fonctionAuCsm,
+                role: x.role,
               }
             : null;
 
           return {
-            role,
             fonctionAuCsm,
             nextRole,
             result,
+            role,
           };
         });
       }),
@@ -77,8 +77,8 @@ describe('AdminUserRole', () => {
 
   it('should change the COMMUN PRESIDENT_SIEGE into MEMBRE_COMMUN', () => {
     const changed = AdminUserRole.from({
-      role: 'MEMBRE_COMMUN',
       fonctionAuCsm: 'PRESIDENT_SIEGE',
+      role: 'MEMBRE_COMMUN',
     }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('MEMBRE_COMMUN'));
 
     expect(changed).not.toBeNull();
@@ -88,8 +88,8 @@ describe('AdminUserRole', () => {
 
   it('should change the secretariat SECRETAIRE_GENERAL into SECRETAIRE_GENERAL_ADJOINT', () => {
     const changed = AdminUserRole.from({
-      role: 'SECRETARIAT_GENERAL',
       fonctionAuCsm: 'SECRETAIRE_GENERAL',
+      role: 'SECRETARIAT_GENERAL',
     }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'));
 
     expect(changed).not.toBeNull();
@@ -99,8 +99,8 @@ describe('AdminUserRole', () => {
 
   it('should change the secretariat SECRETAIRE_GENERAL into MEMBRE SIEGE', () => {
     const changed = AdminUserRole.from({
-      role: 'SECRETARIAT_GENERAL',
       fonctionAuCsm: 'SECRETAIRE_GENERAL',
+      role: 'SECRETARIAT_GENERAL',
     }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('MEMBRE_SIEGE'));
 
     expect(changed).not.toBeNull();
@@ -110,8 +110,8 @@ describe('AdminUserRole', () => {
 
   it('should NOT change the secretariat SECRETAIRE_GENERAL_ADJOINT into SECRETAIRE_GENERAL_ADJOINT', () => {
     const changed = AdminUserRole.from({
-      role: 'SECRETARIAT_GENERAL',
       fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT',
+      role: 'SECRETARIAT_GENERAL',
     }).withFonctionAuCsm(AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'));
 
     expect(changed).toBeNull();

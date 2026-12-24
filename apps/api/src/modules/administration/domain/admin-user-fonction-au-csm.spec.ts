@@ -6,7 +6,7 @@ describe('AdminUserFonctionAuCsm', () => {
   it('should always map to the same values', () => {
     const fixtures = ADMIN_USER_ROLES_ENUM.map((input) => {
       const { fonctionAuCsm } = AdminUserFonctionAuCsm.from(input);
-      return { input, fonctionAuCsm };
+      return { fonctionAuCsm, input };
     });
 
     expect(fixtures).toMatchSnapshot();
@@ -21,7 +21,7 @@ describe('AdminUserFonctionAuCsm', () => {
     ${'SECRETAIRE_GENERAL' satisfies AdminUserRoleEnum}          | ${'SECRETAIRE_GENERAL_ADJOINT' satisfies AdminUserRoleEnum}
   `(
     `should take the fonction au CSM back from $source -> $expected`,
-    ({ source, expected }: { source: AdminUserRoleEnum; expected: AdminUserRoleEnum }) => {
+    ({ source, expected }: { expected: AdminUserRoleEnum; source: AdminUserRoleEnum }) => {
       expect(AdminUserFonctionAuCsm.from(source).takenBack().toString()).toBe(expected);
     },
   );

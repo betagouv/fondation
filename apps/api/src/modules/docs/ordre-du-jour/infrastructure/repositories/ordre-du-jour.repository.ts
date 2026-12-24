@@ -98,10 +98,6 @@ export class OrdreDuJourRepository {
 
     const foundVersion = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
-        presidentDeSeance: { select: { firstName: true, id: true, lastName: true } },
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceId: true,
-        presidentDeSeanceLastName: true,
         date: true,
         nominationFiles: {
           select: { htmlEdited: true, id: true, nominationFileId: true, reporters: true },
@@ -109,6 +105,10 @@ export class OrdreDuJourRepository {
         },
         ordreDuJour: { select: { id: true, officialReportId: true, sessionId: true } },
         pdfFileId: true,
+        presidentDeSeance: { select: { firstName: true, id: true, lastName: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceId: true,
+        presidentDeSeanceLastName: true,
         sessionMeetingDate: true,
         status: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
@@ -119,11 +119,6 @@ export class OrdreDuJourRepository {
     const foundOrdreDuJour = foundVersion.ordreDuJour;
 
     const snapshot = OrdreDuJourSnapshot.from({
-      presidentDeSeance: {
-        firstName: foundVersion.presidentDeSeanceFirstName,
-        id: foundVersion.presidentDeSeanceId,
-        lastName: foundVersion.presidentDeSeanceLastName,
-      },
       date: DateOnly.fromUtcDate(foundVersion.date),
       nominationFiles: foundVersion.nominationFiles.flatMap((f) =>
         f.nominationFileId
@@ -138,6 +133,11 @@ export class OrdreDuJourRepository {
           : [],
       ),
       ordreDuJourId: makeId('OrdreDuJourId', foundOrdreDuJour.id),
+      presidentDeSeance: {
+        firstName: foundVersion.presidentDeSeanceFirstName,
+        id: foundVersion.presidentDeSeanceId,
+        lastName: foundVersion.presidentDeSeanceLastName,
+      },
       sessionMeetingDate: DateOnly.fromUtcDate(foundVersion.sessionMeetingDate),
     });
 
@@ -156,8 +156,8 @@ export class OrdreDuJourRepository {
 
     return OrdreDuJour.from({
       actorId: query.actorId ?? null,
-      currentPresidentDeSeance: isValidated ? foundVersion.presidentDeSeance : null,
       currentNames,
+      currentPresidentDeSeance: isValidated ? foundVersion.presidentDeSeance : null,
       id: makeId('OrdreDuJourId', foundOrdreDuJour.id),
       isDocumentStored: isDefined(foundVersion.pdfFileId),
       isValidated,
@@ -186,12 +186,6 @@ export class OrdreDuJourRepository {
         sessionName: name.trim(),
         versions: {
           create: {
-            presidentDeSeanceTitre: message.presidentDeSeance.titre,
-            presidentDeSeanceFirstName: message.presidentDeSeance.firstName,
-            presidentDeSeanceGender: message.presidentDeSeance.gender,
-            presidentDeSeanceId: message.presidentDeSeance.id,
-            presidentDeSeanceLastName: message.presidentDeSeance.lastName,
-            presidentDeSeanceFonctionAuCsm: message.presidentDeSeance.fonctionAuCsm,
             createdBy: message.authorId,
             date: message.date,
             id: makeId('OrdreDuJourVersionId'),
@@ -211,6 +205,12 @@ export class OrdreDuJourRepository {
                 })),
               },
             },
+            presidentDeSeanceFirstName: message.presidentDeSeance.firstName,
+            presidentDeSeanceFonctionAuCsm: message.presidentDeSeance.fonctionAuCsm,
+            presidentDeSeanceGender: message.presidentDeSeance.gender,
+            presidentDeSeanceId: message.presidentDeSeance.id,
+            presidentDeSeanceLastName: message.presidentDeSeance.lastName,
+            presidentDeSeanceTitre: message.presidentDeSeance.titre,
             sessionMeetingDate: message.sessionMeetingDate,
             version: 1,
           },
@@ -227,14 +227,14 @@ export class OrdreDuJourRepository {
 
     await this.db.tx.ordreDuJourVersion.update({
       data: {
-        presidentDeSeanceTitre: presidentDeSeance.titre,
+        date: message.update.date.toDate(),
         presidentDeSeanceFirstName: presidentDeSeance.firstName,
 
+        presidentDeSeanceFonctionAuCsm: presidentDeSeance.fonctionAuCsm,
         presidentDeSeanceGender: presidentDeSeance.gender,
         presidentDeSeanceId: presidentDeSeance.id,
         presidentDeSeanceLastName: presidentDeSeance.lastName,
-        presidentDeSeanceFonctionAuCsm: presidentDeSeance.fonctionAuCsm,
-        date: message.update.date.toDate(),
+        presidentDeSeanceTitre: presidentDeSeance.titre,
         sessionMeetingDate: message.update.sessionMeetingDate.toDate(),
       },
       where: { id: versionId },
@@ -360,12 +360,6 @@ export class OrdreDuJourRepository {
     const validated = await this.db.tx.ordreDuJourVersion.findFirst({
       orderBy: { version: 'desc' },
       select: {
-        presidentDeSeanceTitre: true,
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceGender: true,
-        presidentDeSeanceId: true,
-        presidentDeSeanceLastName: true,
-        presidentDeSeanceFonctionAuCsm: true,
         date: true,
         isManuallyEdited: true,
         nominationFiles: {
@@ -388,6 +382,12 @@ export class OrdreDuJourRepository {
         },
         ordreDuJour: { select: { sessionId: true } },
         outdated: true,
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceFonctionAuCsm: true,
+        presidentDeSeanceGender: true,
+        presidentDeSeanceId: true,
+        presidentDeSeanceLastName: true,
+        presidentDeSeanceTitre: true,
         sessionMeetingDate: true,
         version: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,

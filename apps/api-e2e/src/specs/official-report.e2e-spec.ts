@@ -849,8 +849,8 @@ test.describe('Official report', () => {
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 3, month: 3, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
@@ -887,8 +887,8 @@ test.describe('Official report', () => {
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 3, month: 3, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
@@ -921,8 +921,8 @@ test.describe('Official report', () => {
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 3, month: 3, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
@@ -1091,10 +1091,10 @@ test.describe('Official report', () => {
     const second = await agent.docs.createOfficialReport({
       body: {
         absentMemberIds: [],
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         hasRenunciation: true,
         justiceDepartmentContactId: docs.justiceContact.id,
         ordreDuJourId: ordreDuJour.id,
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1149,9 +1149,9 @@ test.describe('Official report', () => {
     const ordreDuJour = await docs.ordreDuJour(session);
     const metadata = {
       absentMemberIds: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1172,8 +1172,8 @@ test.describe('Official report', () => {
     await agent.docs.validateOfficialReport({ path: { officialReportId } });
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
-        presidentDeSeanceId: docs.presidentDeSeance.id,
         date: { day: 3, month: 2, year: 2026 },
+        presidentDeSeanceId: docs.presidentDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
@@ -1204,9 +1204,9 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1243,9 +1243,9 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1285,9 +1285,9 @@ test.describe('Official report', () => {
     const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
     const metadata = {
       absentMemberIds: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1323,9 +1323,9 @@ test.describe('Official report', () => {
     });
     const metadata = {
       absentMemberIds: [],
-      presidentDeSeanceId: docs.presidentDeSeance.id,
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
+      presidentDeSeanceId: docs.presidentDeSeance.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },

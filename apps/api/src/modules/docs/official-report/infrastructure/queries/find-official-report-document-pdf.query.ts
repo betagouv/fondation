@@ -40,14 +40,14 @@ export class FindOfficialReportDocumentPdfQuery {
     const officialReport = await this.db.tx.officialReportVersion.findUnique({
       where: { id: versionId },
       select: {
-        sessionMeetingDate: true,
-        presidentDeSeance: { select: { firstName: true, lastName: true } },
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceLastName: true,
         officialReport: {
           select: { ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } } },
         },
         pdf: { select: { id: true, name: true } },
+        presidentDeSeance: { select: { firstName: true, lastName: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceLastName: true,
+        sessionMeetingDate: true,
         status: true,
       } satisfies Prisma.OfficialReportVersionSelect,
     });
@@ -73,12 +73,12 @@ export class FindOfficialReportDocumentPdfQuery {
     if (!ordreDuJour) throw new NotFoundException();
 
     const name = docFileName({
-      type: 'OFFICIAL_REPORT',
-      formation: ordreDuJour.formation,
       date: DateOnly.fromUtcDate(officialReport.sessionMeetingDate),
-      sessionName: ordreDuJour.sessionName,
-      typeDeSaisine: 'TRANSPARENCE_GDS',
+      formation: ordreDuJour.formation,
       presidentDeSeance: printedPresidentDeSeanceName(officialReport),
+      sessionName: ordreDuJour.sessionName,
+      type: 'OFFICIAL_REPORT',
+      typeDeSaisine: 'TRANSPARENCE_GDS',
     });
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces

@@ -30,8 +30,8 @@ export class GenerateOrdreDuJourPage {
   }
 
   async fillMetadata(options: {
-    presidentDeSeance: string;
     date?: Date;
+    presidentDeSeance: string;
     sessionMeetingDate: Date;
   }): Promise<void> {
     await this.app.page

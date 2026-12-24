@@ -35,9 +35,6 @@ function OfficialReportPreviewPageStory(props: {
   const metadata: DetailedOfficialReportMetadataDto = {
     ...lifecycle,
     absentMembers: [],
-    recordedMembers: [],
-    ordreDuJourId: 'ordreDuJour-1',
-    presidentDeSeanceId: null,
     // the API only tells what the validated version did not follow
     changedSinceValidation:
       props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'REPORTERS'] : [],
@@ -45,8 +42,11 @@ function OfficialReportPreviewPageStory(props: {
     id: OFFICIAL_REPORT_ID,
     isManuallyEdited: blocks.some((block) => block.edited),
     justiceDepartmentContactId: null,
+    ordreDuJourId: 'ordreDuJour-1',
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.kind === 'file' && block.outdated).length,
+    presidentDeSeanceId: null,
+    recordedMembers: [],
     secretaireDeSeanceId: null,
     session: { id: STORY_SESSION_ID },
     sessionMeetingDate: { day: 3, month: 3, year: 2026 },

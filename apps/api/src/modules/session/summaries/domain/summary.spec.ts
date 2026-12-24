@@ -128,12 +128,12 @@ describe('Summary', () => {
 
   describe('reading order', () => {
     const readers = [
-      { firstName: 'Anne', lastName: 'Abel', fonctionAuCsm: null },
-      { firstName: 'Xavier', lastName: 'Serrier', fonctionAuCsm: 'SECRETAIRE_GENERAL' },
-      { firstName: 'Rémy', lastName: 'Heitz', fonctionAuCsm: 'PRESIDENT_PARQUET' },
-      { firstName: 'Christophe', lastName: 'Soulard', fonctionAuCsm: 'PRESIDENT_SIEGE' },
-      { firstName: 'Éric', lastName: 'Émile', fonctionAuCsm: null },
-      { firstName: 'Pascal', lastName: 'Chauvin', fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE' },
+      { firstName: 'Anne', fonctionAuCsm: null, lastName: 'Abel' },
+      { firstName: 'Xavier', fonctionAuCsm: 'SECRETAIRE_GENERAL', lastName: 'Serrier' },
+      { firstName: 'Rémy', fonctionAuCsm: 'PRESIDENT_PARQUET', lastName: 'Heitz' },
+      { firstName: 'Christophe', fonctionAuCsm: 'PRESIDENT_SIEGE', lastName: 'Soulard' },
+      { firstName: 'Éric', fonctionAuCsm: null, lastName: 'Émile' },
+      { firstName: 'Pascal', fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', lastName: 'Chauvin' },
     ] as const;
 
     it('should put the president of the formation first, then the secrétaire général, then the others by name', () => {

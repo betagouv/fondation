@@ -514,7 +514,7 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
-    const ordreDuJour = await docs.ordreDuJour(session, { presidentDeSeanceId, files: [session.files[0]!] });
+    const ordreDuJour = await docs.ordreDuJour(session, { files: [session.files[0]!], presidentDeSeanceId });
     await docs.officialReport(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({

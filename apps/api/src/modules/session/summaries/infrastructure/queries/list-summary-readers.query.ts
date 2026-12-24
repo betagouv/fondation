@@ -47,11 +47,11 @@ export class ListSummaryReadersQuery {
     const users = await this.db.tx.user.findMany({
       select: {
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         lastName: true,
         role: true,
-        fonctionAuCsm: true,
       } satisfies Prisma.UserSelect,
       where: {
         id: { not: query.userId },

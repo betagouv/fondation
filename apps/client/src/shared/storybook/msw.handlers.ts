@@ -23,14 +23,13 @@ const FILE_URL = 'about:blank';
 
 const STORY_USER: DetailedUserResponseDto = {
   canListDeactivatedMembers: false,
-  canManageMagistratEmails: false,
   canManageApiClients: false,
+  canManageMagistratEmails: false,
   canManageTechnicalAccounts: false,
   displayedRole: { group: 'MEMBER', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
-  fonctionAuCsm: null,
-  titre: null,
   email: 'nadia.lemoine@justice.fr',
   firstName: 'Nadia',
+  fonctionAuCsm: null,
   formation: null,
   gender: 'FEMALE',
   hasUnreadNews: false,
@@ -39,6 +38,7 @@ const STORY_USER: DetailedUserResponseDto = {
   lastName: 'Lemoine',
   passwordChange: 'ALLOWED',
   role: 'MEMBRE_COMMUN',
+  titre: null,
   userId: 'user-1',
 };
 

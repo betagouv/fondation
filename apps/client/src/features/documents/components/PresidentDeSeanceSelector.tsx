@@ -63,12 +63,12 @@ export function PresidentDeSeanceSelector(
   return (
     <>
       <Select
+        disabled={isMembersFetching || field.disabled}
         label={
           <RequiredLabel>
             <FormattedMessage defaultMessage={`Président de séance`} />
           </RequiredLabel>
         }
-        disabled={isMembersFetching || field.disabled}
         nativeSelectProps={{
           onChange,
           value: field.value ?? '',
@@ -76,7 +76,7 @@ export function PresidentDeSeanceSelector(
         state={fieldState.error ? 'error' : 'default'}
         stateRelatedMessage={fieldState.error?.message}
       >
-        <option value="" disabled>
+        <option disabled value="">
           <FormattedMessage defaultMessage="Sélectionner un président" />
         </option>
         {presidentsDeSeance.length > 0 && (

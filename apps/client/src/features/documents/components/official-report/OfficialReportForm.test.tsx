@@ -32,7 +32,6 @@ function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourD
   return {
     items: [
       {
-        presidentDeSeance: { firstName: 'Anne', id: 'presidentDeSeance-1', lastName: 'Martin' },
         createdAt: '2026-03-01T09:00:00.000Z',
         createdBy: null,
         date: { day: 1, month: 3, year: 2026 },
@@ -41,6 +40,7 @@ function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourD
         id: 'ordreDuJour-1',
         officialReportId: null,
         presentationPlan,
+        presidentDeSeance: { firstName: 'Anne', id: 'presidentDeSeance-1', lastName: 'Martin' },
         session: {
           comment: null,
           date: { day: 1, month: 2, year: 2026 },
@@ -57,11 +57,11 @@ function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourD
 }
 
 const EXISTING_REPORT: OfficialReportContextType['report'] = {
-  presidentDeSeanceId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   hasRenunciation: true,
   justiceContactId: '12',
   memberIds: [],
   ordreDuJourId: 'ordreDuJour-1',
+  presidentDeSeanceId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   secretaireDeSeanceId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   sessionMeetingDate: { day: 12, month: 3, year: 2026 },
   sessionMeetingEndingTime: { hours: 12, minutes: 15, seconds: 0 },

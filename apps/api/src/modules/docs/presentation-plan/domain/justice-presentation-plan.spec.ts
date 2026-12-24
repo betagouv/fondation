@@ -17,28 +17,27 @@ describe('JusticePresentationPlan', () => {
   describe('create', () => {
     it('should refuse a notice where no member other than the président de séance is present', () => {
       const presidentDeSeance = {
-        titre: null,
         firstName: 'Marie',
+        fonctionAuCsm: 'PRESIDENT_PARQUET',
         gender: 'FEMALE',
         id: 'presidentDeSeance-1',
         lastName: 'Curie',
         role: 'MEMBRE_DU_PARQUET',
-        fonctionAuCsm: 'PRESIDENT_PARQUET',
+        titre: null,
       } as const;
       const secretaireDeSeance = {
-        titre: null,
         firstName: 'Louis',
+        fonctionAuCsm: 'SECRETAIRE_GENERAL',
         gender: 'MALE',
         id: 'secretaireDeSeance-1',
         lastName: 'Pasteur',
         role: 'SECRETARIAT_GENERAL',
-        fonctionAuCsm: 'SECRETAIRE_GENERAL',
+        titre: null,
       } as const;
 
       expect(() =>
         JusticePresentationPlan.create({
           authorId: 'user-1',
-          presidentDeSeance,
           date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
           hasRenunciation: false,
           justiceContactId: 'contact-1',
@@ -55,6 +54,7 @@ describe('JusticePresentationPlan', () => {
               session: { id: 'session-1', name: 'Session' },
             },
           ],
+          presidentDeSeance,
           secretaireDeSeance,
           time: { hours: 9, minutes: 30, seconds: 0 },
         }),
@@ -110,7 +110,6 @@ describe('JusticePresentationPlan', () => {
     });
     const command: UpdateJusticePresentationPlanCommand = {
       authorId: 'user-1',
-      presidentDeSeance,
       date: new DateOnly(2026, 2, 10),
       hasRenunciation: true,
       justiceContactId: '12',
@@ -128,6 +127,7 @@ describe('JusticePresentationPlan', () => {
           session: { id: 'session-1', name: 'T1' },
         },
       ],
+      presidentDeSeance,
       secretaireDeSeance,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
@@ -204,7 +204,6 @@ describe('JusticePresentationPlan', () => {
 });
 
 const STORED_SETTINGS = JusticePresentationPlanSettings.from({
-  presidentDeSeanceId: 'presidentDeSeance-1',
   date: new DateOnly(2026, 2, 10),
   hasRenunciation: true,
   justiceContactId: '12',
@@ -213,6 +212,7 @@ const STORED_SETTINGS = JusticePresentationPlanSettings.from({
     { id: 'member-2', isAbsent: true },
   ],
   ordresDuJour: [{ comment: 'hors délai', id: 'ordreDuJour-1' }],
+  presidentDeSeanceId: 'presidentDeSeance-1',
   secretaireDeSeanceId: 'secretaireDeSeance-1',
   time: { hours: 9, minutes: 30, seconds: 0 },
 });
@@ -235,13 +235,13 @@ function aUser(
   props: Partial<UpdateJusticePresentationPlanCommand['presidentDeSeance']>,
 ): UpdateJusticePresentationPlanCommand['presidentDeSeance'] {
   return {
-    titre: null,
     firstName: 'Jeanne',
+    fonctionAuCsm: null,
     gender: 'FEMALE',
     id: 'user-1',
     lastName: 'Dupont',
     role: 'MEMBRE_DU_SIEGE',
-    fonctionAuCsm: null,
+    titre: null,
     ...props,
   };
 }

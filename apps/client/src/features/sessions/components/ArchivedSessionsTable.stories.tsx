@@ -58,10 +58,10 @@ const ROLES = [
 type Role = (typeof ROLES)[number];
 
 const FORMATIONS = {
-  SECRETARIAT_GENERAL: undefined,
   MEMBRE_COMMUN: undefined,
   MEMBRE_DU_PARQUET: 'PARQUET',
   MEMBRE_DU_SIEGE: 'SIEGE',
+  SECRETARIAT_GENERAL: undefined,
 } satisfies Record<Role, ArchivedSession['formation'] | undefined>;
 
 // the API keeps a member of a single formation to that formation: the handler reads the role of the

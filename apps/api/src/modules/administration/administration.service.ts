@@ -165,7 +165,7 @@ export class AdministrationService {
     await this.userRepository.persist(user);
   }
 
-  async updateTitre(command: { userId: string; titre: string | null }): Promise<void> {
+  async updateTitre(command: { titre: string | null; userId: string }): Promise<void> {
     const user = await this.userRepository.findById(command.userId);
     user.updateTitre(command.titre);
     await this.userRepository.persist(user);

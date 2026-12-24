@@ -37,7 +37,6 @@ export class DetailsPresentationPlanMetadataQuery {
     const plan = await this.db.tx.justicePresentationPlan.findUnique({
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
-        presidentDeSeanceId: true,
         createdAt: true,
         date: true,
         editor: { select: { firstName: true, id: true, lastName: true } },
@@ -58,6 +57,7 @@ export class DetailsPresentationPlanMetadataQuery {
         outdated: true,
         pdfId: true,
         presenter: { select: { firstName: true, id: true, lastName: true } },
+        presidentDeSeanceId: true,
         removedOrdresDuJour: {
           orderBy: { removedAt: 'asc' },
           select: {
@@ -79,10 +79,10 @@ export class DetailsPresentationPlanMetadataQuery {
             remover: { select: { firstName: true, id: true, lastName: true } },
             takenBy: {
               select: {
-                presidentDeSeanceFirstName: true,
-                presidentDeSeanceLastName: true,
                 date: true,
                 id: true,
+                presidentDeSeanceFirstName: true,
+                presidentDeSeanceLastName: true,
                 time: true,
               },
             },

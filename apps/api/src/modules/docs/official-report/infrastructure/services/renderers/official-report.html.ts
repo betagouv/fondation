@@ -49,7 +49,6 @@ type OfficialReportRenderContextNominationFile = {
 };
 
 export type OfficialReportRenderContext = {
-  presidentDeSeance: OfficialReportPresidentDeSeance;
   /** the ordre du jour each proposition comes from, where its sentence is written */
   fileOrdresDuJour: ReadonlyMap<string, string>;
   files: readonly OfficialReportRenderContextNominationFile[];
@@ -62,6 +61,7 @@ export type OfficialReportRenderContext = {
     string,
     { at: Date | null; by: { id: string; name: string } | null; html: string }
   >;
+  presidentDeSeance: OfficialReportPresidentDeSeance;
   secretaireDeSeance: OfficialReportSecretaireDeSeance;
   session: { date: DateOnly; id: string };
   sessionMeeting: OfficialReportSessionMeeting;

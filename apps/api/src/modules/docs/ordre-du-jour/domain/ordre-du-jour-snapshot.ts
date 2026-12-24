@@ -33,10 +33,10 @@ export class OrdreDuJourSnapshot {
   ) {}
 
   static from(plain: {
-    presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance;
     date: DateOnly;
     nominationFiles: readonly OrdreDuJourSnapshotFile[];
     ordreDuJourId: Id<'OrdreDuJourId'>;
+    presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourSnapshot {
     return new OrdreDuJourSnapshot(
@@ -57,8 +57,8 @@ export class OrdreDuJourSnapshot {
   }
 
   diffMetadata(next: {
-    presidentDeSeanceId: string;
     date: DateOnly;
+    presidentDeSeanceId: string;
     sessionMeetingDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const dateChanged = !this.date.equals(next.date);
@@ -144,7 +144,7 @@ export type OrdreDuJourMetadataDiff =
   | { hasAny: false }
   | {
       hasAny: true;
-      metadata: { presidentDeSeanceId: string; date: DateOnly; sessionMeetingDate: DateOnly };
+      metadata: { date: DateOnly; presidentDeSeanceId: string; sessionMeetingDate: DateOnly };
       officialReportInvalidations: readonly DocInvalidation[];
     };
 

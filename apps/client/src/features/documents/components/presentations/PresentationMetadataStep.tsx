@@ -26,12 +26,12 @@ import {
 
 const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
-  time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
-  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
-  secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+  hasRenunciation: z.boolean(),
   justiceContactId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
   memberIds: z.array(z.string()),
-  hasRenunciation: z.boolean(),
+  presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+  secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+  time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
 });
 
 export function PresentationMetadataStep(props: { className?: string }) {
@@ -62,12 +62,12 @@ export function PresentationMetadataStep(props: { className?: string }) {
     resolver: zodResolver(MetadataSchema),
     defaultValues: {
       date: defaultDate,
-      time: defaultTime,
-      presidentDeSeanceId: state.presidentDeSeanceId ?? '',
-      secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
+      hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId ?? '',
       memberIds: state.absentMemberIds,
-      hasRenunciation: state.hasRenunciation,
+      presidentDeSeanceId: state.presidentDeSeanceId ?? '',
+      secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
+      time: defaultTime,
     },
   });
 
@@ -100,8 +100,8 @@ export function PresentationMetadataStep(props: { className?: string }) {
     setValues(
       (form) => ({
         ...form,
-        presidentDeSeanceId: ordreDuJour?.presidentDeSeanceId ?? form.presidentDeSeanceId,
         date: ordreDuJour?.sessionMeetingDate ? dateOnlyToIso(ordreDuJour.sessionMeetingDate) : form.date,
+        presidentDeSeanceId: ordreDuJour?.presidentDeSeanceId ?? form.presidentDeSeanceId,
       }),
       { shouldDirty: true, shouldTouch: true, shouldValidate: true },
     );
@@ -112,13 +112,13 @@ export function PresentationMetadataStep(props: { className?: string }) {
     const [hours, minutes] = values.time.split(':').map(Number) as [number, number];
 
     setMetadata({
+      absentMemberIds: values.memberIds,
+      date: { year, month, day },
+      hasRenunciation: values.hasRenunciation,
+      justiceContactId: values.justiceContactId,
       presidentDeSeanceId: values.presidentDeSeanceId,
       secretaireDeSeanceId: values.secretaireDeSeanceId,
-      justiceContactId: values.justiceContactId,
-      date: { year, month, day },
       time: { hours, minutes },
-      absentMemberIds: values.memberIds,
-      hasRenunciation: values.hasRenunciation,
     });
   });
 
@@ -152,16 +152,16 @@ export function PresentationMetadataStep(props: { className?: string }) {
       />
 
       <PresidentDeSeanceSelector
-        formation={state.formation ?? undefined}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
+        formation={state.formation ?? undefined}
         includeIds={recordedMemberIds}
         name="presidentDeSeanceId"
       />
 
       <Controller
-        name="secretaireDeSeanceId"
         control={control}
+        name="secretaireDeSeanceId"
         render={({ field }) => (
           <Select
             disabled={isDisabled || isFetchingSecretairesDeSeance}

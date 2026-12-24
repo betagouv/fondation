@@ -37,16 +37,16 @@ export class DetailsUserQuery {
   }): Promise<DetailedUserResponseDto> {
     const maybeUser = await this.db.tx.user.findUnique({
       select: {
-        titre: true,
         email: true,
         firstName: true,
+        fonctionAuCsm: true,
         gender: true,
         id: true,
         isAdmin: true,
         isTechnical: true,
         lastName: true,
         role: true,
-        fonctionAuCsm: true,
+        titre: true,
       } satisfies Prisma.UserSelect,
       where: { id: query.userId },
     });

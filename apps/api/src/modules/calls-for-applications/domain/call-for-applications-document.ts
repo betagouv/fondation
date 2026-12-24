@@ -251,9 +251,9 @@ export function signatoryChoicesOf(
   type: CallForApplicationsType,
   holders: readonly {
     firstName: string;
+    fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     lastName: string;
-    fonctionAuCsm: UserFonctionAuCsmEnum | null;
   }[],
 ): { id: CallForApplicationsSignatory; label: string }[] {
   return signatoriesOf(type).map((id) => {
