@@ -10,15 +10,11 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/position-alert';
 import { positionStatusOf } from '../../domain/position-status';
-import {
-  REASON_DETAIL_MAX_LENGTH,
-  VACANCY_REASONS,
-  vacancyReasonOf,
-  vacancyReasons,
-} from '../../domain/position-vacancy';
+import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/position-vacancy';
+import { readsAuthorship, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPositionFinder } from '../finders/held-position.finder';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
-import { alertJson, holderAlertSchema, positionStatusSchema } from '../holder-alerts';
+import { alertJson, holderAlertSchema, positionStatusSchema, vacancyReasonSchema } from '../holder-alerts';
 
 @Injectable()
 export class FindPositionVacancyQuery {
@@ -30,7 +26,14 @@ export class FindPositionVacancyQuery {
   ) {}
 
   @Transactional()
-  async handle({ magistratId }: { magistratId: string }): Promise<FoundPositionVacancyDto> {
+  async handle({
+    magistratId,
+    reader,
+  }: {
+    magistratId: string;
+    reader: VeilleReader;
+  }): Promise<FoundPositionVacancyDto> {
+    const withAuthorship = readsAuthorship(reader);
     const held = await this.heldPositions.byHolder({ magistratId });
     const vacancy = await this.db.tx.positionVacancy.findUnique({
       select: {
@@ -89,8 +92,8 @@ export class FindPositionVacancyQuery {
       ),
       vacancy: vacancy && {
         attachments: vacancy.attachments.map(({ file }) => ({
-          addedAt: file.createdAt.toISOString(),
-          addedBy: writerOf(file.createdBy),
+          addedAt: withAuthorship ? file.createdAt.toISOString() : null,
+          addedBy: withAuthorship ? writerOf(file.createdBy) : null,
           id: file.id,
           name: file.name,
           size: file.sizeInBytes,
@@ -98,14 +101,12 @@ export class FindPositionVacancyQuery {
         reason: vacancyReasonOf(vacancy.reason),
         reasonDetail: vacancy.reasonDetail,
         startDate: DateOnly.fromUtcDate(vacancy.startDate).toJson(),
-        updatedAt: vacancy.updatedAt.toISOString(),
-        updatedBy: writerOf(vacancy.author),
+        updatedAt: withAuthorship ? vacancy.updatedAt.toISOString() : null,
+        updatedBy: withAuthorship ? writerOf(vacancy.author) : null,
       },
     };
   }
 }
-
-const vacancyReasonSchema = z.object({ id: z.enum(VACANCY_REASONS), label: z.string() });
 
 export class FoundPositionVacancyDto extends createZodDto(
   z.object({
@@ -119,7 +120,8 @@ export class FoundPositionVacancyDto extends createZodDto(
       .object({
         attachments: z.array(
           z.object({
-            addedAt: z.iso.datetime(),
+            /** null for a member like the other authors and dates of the changes */
+            addedAt: z.iso.datetime().nullable(),
             addedBy: writerSchema,
             id: z.string(),
             name: z.string(),
@@ -129,7 +131,7 @@ export class FoundPositionVacancyDto extends createZodDto(
         reason: vacancyReasonSchema,
         reasonDetail: z.string().nullable(),
         startDate: dateOnlyJsonSchema,
-        updatedAt: z.iso.datetime(),
+        updatedAt: z.iso.datetime().nullable(),
         updatedBy: writerSchema,
       })
       .nullable(),

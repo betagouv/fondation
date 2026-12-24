@@ -16,7 +16,7 @@ function Detail(props: { date: PlainDateOnly | null | undefined; label: ReactNod
 }
 
 export const TableauDeBordResumeDetails = (transparence: DetailedNominationSessionDto) => {
-  const { dueDate, observationsClosingDate, positionStartDate } = transparence;
+  const { dsjPresentationDate, dueDate, observationsClosingDate, positionStartDate } = transparence;
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
@@ -25,6 +25,9 @@ export const TableauDeBordResumeDetails = (transparence: DetailedNominationSessi
         label={<FormattedMessage defaultMessage="Délai d'observation" />}
       />
       <Detail date={dueDate} label={<FormattedMessage defaultMessage="Échéance" />} />
+      {dsjPresentationDate && (
+        <Detail date={dsjPresentationDate} label={<FormattedMessage defaultMessage="Présentation DSJ" />} />
+      )}
       <Detail date={positionStartDate} label={<FormattedMessage defaultMessage="Prise de poste" />} />
     </div>
   );

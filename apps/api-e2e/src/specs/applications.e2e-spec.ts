@@ -2,6 +2,7 @@ import * as crypto from 'node:crypto';
 
 import { sendAttachment, targetPost, test, uniquePrecision } from '../fixtures.ts';
 import * as seed from '../utils/seed.ts';
+import { sheetsOf } from '../utils/spreadsheet.ts';
 
 test.describe('Applications E2E', () => {
   test('should show the last version of an application of the call, with what the magistrat typed', async ({
@@ -34,6 +35,7 @@ test.describe('Applications E2E', () => {
       applicationId,
       attachment: { id: attachmentId, name: 'CV.pdf' },
       callForApplications: { id: callId },
+      comment: 'Disponible dès le 1er septembre',
       contact: { email: 'emile.zola@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: zola.id },
       priorProfession: { endedOn: '2019-01-01', profession: 'Avocat', workplace: 'Barreau de Nice' },
@@ -50,6 +52,7 @@ test.describe('Applications E2E', () => {
       ...deposit,
       attachment: { id: attachmentId, name: 'Curriculum vitæ.pdf' },
       changedAt: '2026-12-05T18:42:00+01:00',
+      comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
     });
 
@@ -66,6 +69,7 @@ test.describe('Applications E2E', () => {
         publishedOn: { day: 6, month: 1, year: 2020 },
       },
       closedOn: null,
+      comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: { name: 'ZOLA Emile' },
       magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
@@ -87,7 +91,7 @@ test.describe('Applications E2E', () => {
     });
   });
 
-  test('should show an application where the magistrat declared nothing, without spouse, prior profession nor attachment', async ({
+  test('should show an application where the magistrat declared nothing', async ({
     agent,
     expect,
     magistratId,
@@ -114,6 +118,7 @@ test.describe('Applications E2E', () => {
     });
     expect(data).toMatchObject({
       attachment: null,
+      comment: null,
       modifiedOn: null,
       priorProfession: null,
       relatedMagistrats: [],
@@ -280,7 +285,7 @@ test.describe('Applications E2E', () => {
       query: { postId: 'TJ  GRASSE' },
       throwOnError: true,
     });
-    expect({ items: data.items, totalCount: data.totalCount }).toEqual({
+    expect({ items: data.items, statuses: data.statuses, totalCount: data.totalCount }).toEqual({
       items: [
         {
           closedOn: null,
@@ -313,7 +318,59 @@ test.describe('Applications E2E', () => {
           withdrawnOn: null,
         },
       ],
+      statuses: [
+        { count: 2, id: 'ACTIVE' },
+        { count: 1, id: 'INACTIVE' },
+        { count: 0, id: 'CLOSED' },
+      ],
       totalCount: 3,
+    });
+  });
+
+  test('should list the applications of a post in the status asked and still count the others', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const [zola, nominated] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
+    );
+    const [active, closed] = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const [applicationId, magistrat] of [
+      [active, zola],
+      [closed, nominated],
+    ] as const) {
+      await sendApplication({
+        applicationId,
+        callForApplications: { id: callId },
+        magistrat: { id: magistrat.id },
+        submittedAt: '2026-12-03T10:00:00+01:00',
+        target: { id: 'TJ  GRASSE' },
+      });
+    }
+
+    const { data } = await agent.callsForApplications.listApplications({
+      path: { callId },
+      query: { postId: 'TJ  GRASSE', status: 'CLOSED' },
+      throwOnError: true,
+    });
+    expect({ ids: data.items.map(({ id }) => id), statuses: data.statuses, totalCount: data.totalCount }).toEqual({
+      ids: [closed],
+      statuses: [
+        { count: 1, id: 'ACTIVE' },
+        { count: 0, id: 'INACTIVE' },
+        { count: 1, id: 'CLOSED' },
+      ],
+      totalCount: 1,
     });
   });
 
@@ -447,7 +504,7 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call with an active application first, a court removed from the call since included', async ({
+  test('should list the posts of a specific call by function with an active application first, a court removed from the call since included', async ({
     admin,
     agent,
     expect,
@@ -513,16 +570,109 @@ test.describe('Applications E2E', () => {
     });
     expect(data.groups).toEqual([
       {
-        id: 'ALL',
-        label: 'Poste',
+        id: 'FIRST_PRESIDENT',
+        label: "Premier président de cour d'appel",
+        posts: [
+          {
+            activeApplicationCount: 1,
+            hasApplications: true,
+            id: 'CA  LYON',
+            label: "Premier président - Cour d'appel de Lyon",
+            shortLabel: "Cour d'appel de Lyon",
+          },
+        ],
+      },
+      {
+        id: 'PRESIDENT',
+        label: 'Président de tribunal',
         // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is counted
         posts: [
-          { activeApplicationCount: 1, id: 'TJ  GRASSE', label: 'Président – Tribunal judiciaire de Grasse' },
-          { activeApplicationCount: 1, id: 'CA  LYON', label: "Premier président – Cour d'appel de Lyon" },
-          { activeApplicationCount: 0, id: 'TJ  TOULON', label: 'Président – Tribunal judiciaire de Toulon' },
+          {
+            activeApplicationCount: 1,
+            hasApplications: true,
+            id: 'TJ  GRASSE',
+            label: 'Président - Tribunal judiciaire de Grasse',
+            shortLabel: 'Tribunal judiciaire de Grasse',
+          },
+          {
+            activeApplicationCount: 0,
+            hasApplications: false,
+            id: 'TJ  TOULON',
+            label: 'Président - Tribunal judiciaire de Toulon',
+            shortLabel: 'Tribunal judiciaire de Toulon',
+          },
         ],
       },
     ]);
+  });
+
+  test('should count the active applications of a call in the list and on its page with all it received', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2085-03-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC',
+    });
+    const [zola, abel, martin, nominated] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
+    );
+    const withdrawn = crypto.randomUUID();
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: zola.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'CA  LYON' },
+    });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: nominated.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      magistrat: { id: abel.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      applicationId: withdrawn,
+      callForApplications: { id: callId },
+      changedAt: '2026-12-04T10:00:00+01:00',
+      magistrat: { id: abel.id },
+      status: 'WITHDRAWN',
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data: listed } = await agent.callsForApplications.listCallsForApplications({
+      query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2085'] },
+      throwOnError: true,
+    });
+    const { data: found } = await agent.callsForApplications.findCallForApplications({
+      path: { callId },
+      throwOnError: true,
+    });
+    // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is active
+    expect({
+      found: { active: found.call.activeApplicationCount, received: found.applicationCount },
+      listed: listed.items.find(({ id }) => id === callId)?.activeApplicationCount,
+    }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
   test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
@@ -548,13 +698,17 @@ test.describe('Applications E2E', () => {
     expect(data.groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
     expect(firstPresidents!.posts[0]).toEqual({
       activeApplicationCount: 1,
+      hasApplications: true,
       id: 'CA  LYON',
-      label: "Premier président – Cour d'appel de Lyon",
+      label: "Premier président - Cour d'appel de Lyon",
+      shortLabel: "Cour d'appel de Lyon",
     });
     expect(presidents!.posts).toContainEqual({
       activeApplicationCount: 0,
+      hasApplications: false,
       id: 'TJ  GRASSE',
-      label: 'Président – Tribunal judiciaire de Grasse',
+      label: 'Président - Tribunal judiciaire de Grasse',
+      shortLabel: 'Tribunal judiciaire de Grasse',
     });
     expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
@@ -607,12 +761,14 @@ test.describe('Applications E2E', () => {
     });
     expect({
       applications: applications.data.items.map(({ id }) => id).toSorted(),
-      posts: posts.data.groups.flatMap((group) => group.posts),
+      posts: posts.data.groups.flatMap((group) =>
+        group.posts.map(({ activeApplicationCount, id, label }) => ({ activeApplicationCount, id, label })),
+      ),
     }).toEqual({
       applications: counsellor.toSorted(),
       posts: [
         { activeApplicationCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) – ${precision}` },
+        { activeApplicationCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) - ${precision}` },
       ],
     });
   });
@@ -694,9 +850,264 @@ test.describe('Applications E2E', () => {
       path: { callId },
       throwOnError: true,
     });
-    expect(data.groups.flatMap(({ posts }) => posts)).toEqual([
-      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) – ${precision}` },
+    expect(
+      data.groups.flatMap(({ posts }) =>
+        posts.map(({ activeApplicationCount, id, label }) => ({ activeApplicationCount, id, label })),
+      ),
+    ).toEqual([
+      { activeApplicationCount: 1, id: profiled.id, label: `Conseiller (profilé) - ${precision}` },
       { activeApplicationCount: 0, id: expect.not.stringMatching(profiled.id), label: 'Conseiller' },
+    ]);
+  });
+
+  test('should export the applications of a general call, a sheet per head function, withdrawn and changed ones dated', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const [zola, abel, martin] = await knownMagistrats(
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'ANNE', lastName: 'ABEL' },
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+    );
+    const call = { callForApplications: { id: callId } };
+    const [changed, withdrawn] = [crypto.randomUUID(), crypto.randomUUID()];
+    const lyon = {
+      ...call,
+      magistrat: { id: zola.id },
+      submittedAt: '2026-12-03T15:00:00+01:00',
+      target: { id: 'CA  LYON' },
+    };
+    await sendApplication({ ...lyon, applicationId: changed });
+    await sendApplication({ ...lyon, applicationId: changed, changedAt: '2026-12-05T18:42:00+01:00' });
+    const grasse = { ...call, target: { id: 'TJ  GRASSE' } };
+    const abelInGrasse = { ...grasse, magistrat: { id: abel.id }, submittedAt: '2026-12-04T09:00:00+01:00' };
+    await sendApplication({ ...abelInGrasse, applicationId: withdrawn });
+    await sendApplication({
+      ...abelInGrasse,
+      applicationId: withdrawn,
+      changedAt: '2026-12-06T00:30:00+01:00',
+      status: 'WITHDRAWN',
+    });
+    await sendApplication({
+      ...grasse,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: martin.id },
+      magistratStatus: 'UNVERIFIED',
+      submittedAt: '2026-12-03T10:00:00+01:00',
+    });
+
+    const { data, response } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"TEST-candidatures-aac-general-du-2020-01-06-exporte-le-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const sheets = sheetsOf(data);
+    expect(
+      sheets.map(({ name, rows, subtitle, title }) => ({ count: subtitle.split(' · ')[0], name, rows, title })),
+    ).toEqual([
+      {
+        count: '1 candidature',
+        name: 'Premiers présidents',
+        rows: [
+          {
+            'Date de candidature': '03/12/2026',
+            Identifiant: zola.externalId,
+            Magistrat: 'ZOLA Emile',
+            'Modifiée le': '05/12/2026',
+            Poste: "Premier président - Cour d'appel de Lyon",
+            'Retirée ou close le': '',
+            Statut: 'Active',
+            'Statut du magistrat': 'Statut vérifié',
+          },
+        ],
+        title: 'Candidatures · Appel à candidatures général publié le 06/01/2020',
+      },
+      {
+        count: '2 candidatures',
+        name: 'Présidents',
+        rows: [
+          {
+            'Date de candidature': '04/12/2026',
+            Identifiant: abel.externalId,
+            Magistrat: 'ABEL Anne',
+            'Modifiée le': '',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
+            'Retirée ou close le': '06/12/2026',
+            Statut: 'Retirée',
+            'Statut du magistrat': 'Statut vérifié',
+          },
+          {
+            'Date de candidature': '03/12/2026',
+            Identifiant: martin.externalId,
+            Magistrat: 'MARTIN Claire',
+            'Modifiée le': '',
+            Poste: 'Président - Tribunal judiciaire de Grasse',
+            'Retirée ou close le': '',
+            Statut: 'Active',
+            'Statut du magistrat': 'Statut non vérifié',
+          },
+        ],
+        title: 'Candidatures · Appel à candidatures général publié le 06/01/2020',
+      },
+    ]);
+    expect(Object.keys(sheets[0]!.rows[0]!)).toEqual([
+      'Poste',
+      'Identifiant',
+      'Magistrat',
+      'Date de candidature',
+      'Modifiée le',
+      'Statut',
+      'Retirée ou close le',
+      'Statut du magistrat',
+    ]);
+  });
+
+  test('should export the applications of a specific call in one sheet, the posts with an active application first, a court removed since included', async ({
+    admin,
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const form = {
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      type: 'SPECIFIC' as const,
+    };
+    const callId = await publishedCall(form);
+    const [martin, nominated] = await knownMagistrats(
+      { firstName: 'CLAIRE', lastName: 'MARTIN' },
+      { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
+    );
+    const call = { callForApplications: { id: callId }, submittedAt: '2026-12-03T10:00:00+01:00' };
+    await sendApplication({
+      ...call,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: nominated.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await sendApplication({
+      ...call,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: martin.id },
+      target: { id: 'CA  LYON' },
+    });
+    await admin.callsForApplications.updateCallForApplications({
+      body: { ...form, targetCourts: ['TJ  GRASSE'] },
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const sheets = sheetsOf(data);
+    expect(sheets.map(({ name }) => name)).toEqual(['Candidatures']);
+    // the application the nomination of VALERY closed leaves Grasse without any active one
+    expect(sheets[0]!.rows.map((row) => [row.Poste, row.Magistrat, row.Statut, row['Retirée ou close le']])).toEqual([
+      ["Premier président - Cour d'appel de Lyon", 'MARTIN Claire', 'Active', ''],
+      ['Président - Tribunal judiciaire de Grasse', 'VALERY Paul', 'Close', '05/12/2026'],
+    ]);
+  });
+
+  test('should export the applications to a post of the Cour de cassation', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
+      type: 'CCASS',
+    });
+    const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: (await postsOf(callId)).get('Président de la chambre sociale')!.id },
+    });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => [row.Poste, row.Magistrat]) })),
+    ).toEqual([{ name: 'Candidatures', rows: [['Président de la chambre sociale', 'MARTIN Claire']] }]);
+  });
+
+  test('should export a general call without any application, each sheet telling the call received none', async ({
+    agent,
+    expect,
+    publishedCall,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    const emptyRows = [['L’appel n’a reçu aucune candidature']];
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => Object.values(row).filter(Boolean)) })),
+    ).toEqual([
+      { name: 'Premiers présidents', rows: emptyRows },
+      { name: 'Présidents', rows: emptyRows },
+    ]);
+  });
+
+  test('should export a general call applied to a tribunal only, the sheet of the first presidents telling its posts received none', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
+    await sendApplication({
+      applicationId: crypto.randomUUID(),
+      callForApplications: { id: callId },
+      magistrat: { id: martin.id },
+      target: { id: 'TJ  GRASSE' },
+    });
+
+    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { callId },
+      throwOnError: true,
+    });
+
+    expect(
+      sheetsOf(data).map(({ name, rows }) => ({ name, rows: rows.map((row) => Object.values(row).filter(Boolean)) })),
+    ).toEqual([
+      { name: 'Premiers présidents', rows: [['Aucune candidature à ces postes']] },
+      {
+        name: 'Présidents',
+        rows: [expect.arrayContaining(['Président - Tribunal judiciaire de Grasse', 'MARTIN Claire'])],
+      },
     ]);
   });
 });

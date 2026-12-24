@@ -67,11 +67,11 @@ function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
 
 function useCourtOfCassationHoldersColumns(props: {
   onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
-  onPositionEdited: (row: CourtOfCassationHolder) => void;
+  onPositionOpened: (row: CourtOfCassationHolder) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionEdited, statusAndAlertCounts } = props;
+  const { onMagistratOpened, onPositionOpened, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -83,6 +83,7 @@ function useCourtOfCassationHoldersColumns(props: {
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
               onClick={onMagistratOpened}
+              onCommentOpened={() => onPositionOpened(row.original)}
             />
             {row.original.service.id === 'EXTRAORDINARY' && (
               <span className="text-xs leading-6">{row.original.service.label}</span>
@@ -108,10 +109,10 @@ function useCourtOfCassationHoldersColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            edit={{
-              label: formatMessage({ defaultMessage: 'Modifier le statut' }),
-              onClick: () => onPositionEdited(row.original),
-            }}
+            attachmentCount={row.original.attachmentCount}
+            editLabel={formatMessage({ defaultMessage: 'Modifier le statut' })}
+            holderName={row.original.magistrat.name}
+            onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />
         ),
@@ -122,7 +123,7 @@ function useCourtOfCassationHoldersColumns(props: {
         sortDescFirst: false,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPositionEdited, statusAndAlertCounts],
+    [formatMessage, onMagistratOpened, onPositionOpened, statusAndAlertCounts],
   );
 }
 
@@ -224,7 +225,7 @@ export function CourtOfCassationHoldersTable(props: {
   const table = useReactTable({
     columns: useCourtOfCassationHoldersColumns({
       onMagistratOpened: remember,
-      onPositionEdited: editing.open,
+      onPositionOpened: editing.open,
       statusAndAlertCounts,
     }),
     data: items,

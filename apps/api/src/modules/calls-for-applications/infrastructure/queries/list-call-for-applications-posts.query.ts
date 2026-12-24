@@ -8,8 +8,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { stateOf } from '../../domain/listed-application';
-import { CALL_POST_GROUPS, callPostGroupsOf } from '../../domain/targeted-posts';
+import { appliedPostsOf, CALL_POST_GROUPS, callPostGroupsOf } from '../../domain/targeted-posts';
 
 const COURT_SELECT = {
   codejur: true,
@@ -75,39 +74,10 @@ export class ListCallForApplicationsPostsQuery {
       } satisfies Prisma.ApplicationSelect,
       where: { callId: query.callId },
     });
-    // a post whose applications were all withdrawn or closed still lists, with no active application
-    const activeApplicationCounts = new Map<string, number>();
-    const today = DateOnly.fromInstantInParis(now);
-    for (const application of applications) {
-      const post = application.courtId ?? application.targetPositionId;
-      const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
-      if (!post || stateOf(application, nominatedOn, today) !== 'ACTIVE') continue;
-      activeApplicationCounts.set(post, (activeApplicationCounts.get(post) ?? 0) + 1);
-    }
-    const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
     const appliedCourts = await this.db.tx.jurisdiction.findMany({
       select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
       where: { codejur: { in: applications.flatMap(({ courtId }) => courtId ?? []) } },
     });
-    // what an application recorded of its post: the call may have removed it since
-    const appliedPositions = new Map(
-      applications.flatMap(
-        ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
-          position && targetPositionId
-            ? [
-                [
-                  targetPositionId,
-                  {
-                    chamber: positionChamber,
-                    position,
-                    precision: positionPrecision,
-                    profiled: positionProfiled === true,
-                  },
-                ] as const,
-              ]
-            : [],
-      ),
-    );
 
     return {
       groups: callPostGroupsOf(
@@ -121,55 +91,47 @@ export class ListCallForApplicationsPostsQuery {
           type: call.type,
         },
         openCourts,
-        {
-          courts: appliedCourts.map((court) => ({
-            ...court,
-            activeApplicationCount: activeApplicationCount(court.codejur),
-          })),
-          positions: [...appliedPositions].map(([id, post]) => ({
-            ...post,
-            activeApplicationCount: activeApplicationCount(id),
-            id,
-          })),
-        },
+        appliedPostsOf(applications, appliedCourts, DateOnly.fromInstantInParis(now)),
       ),
     };
   }
 }
 
-/** the options of the selectors, one per group: every post of the call, unpaginated */
+/** every post of the call by group and without pages: the selector searches among them */
 export class ListedCallForApplicationsPostsDto extends createZodDto(
   z.object({
     groups: z
       .array(
         z.object({
           id: z.enum(CALL_POST_GROUPS),
-          /** the label of its selector: « Premier président de cour d'appel » for a general call, « Poste » for another */
+          /** "Premier président de cour d'appel" for the heads of courts or "Poste" for the Cour de cassation */
           label: z.string(),
           posts: z
             .array(
               z.object({
-                /** a withdrawn or closed application excluded: the list of the post still shows it */
+                /** without the withdrawn and closed applications */
                 activeApplicationCount: z.number().int(),
-                /** the code of a court or the id of a post of the Cour de cassation: the post of the list of its applications */
+                /** withdrawn and closed applications included */
+                hasApplications: z.boolean(),
+                /** the code of a court or the id of a post of the Cour de cassation */
                 id: z.string(),
-                /** as displayed: "Président – Tribunal judiciaire de Grasse" for the head of a court or "Conseiller (profilé)" for a post of the Cour de cassation */
+                /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
                 label: z.string(),
+                /** under the label of its group: "Tribunal judiciaire de Grasse" */
+                shortLabel: z.string(),
               }),
             )
             .meta({
               description:
-                'the posts with an active application first, then the others; each part lists the posts the call ' +
-                'targets, then those it no longer targets that received applications (a court closed since, a ' +
-                'court removed from the call, or a post removed from a call of the Cour de cassation)',
+                'The posts with an active application come first. ' +
+                'A post the call no longer targets stays listed when it received applications.',
             }),
         }),
       )
       .meta({
         description:
-          'a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts ' +
-          '(PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without ' +
-          'any post has none',
+          'FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ' +
+          'ALL groups the posts of the Cour de cassation. A group without posts is left out.',
       }),
   }),
 ) {}

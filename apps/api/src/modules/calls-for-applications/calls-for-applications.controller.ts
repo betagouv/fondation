@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -186,7 +187,21 @@ export class CallsForApplicationsController {
     @Query() query: ListApplicationsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedApplicationsDto> {
-    return this.callsForApplications.listApplications({ callId, pagination, postId: query.postId });
+    return this.callsForApplications.listApplications({
+      callId,
+      pagination,
+      postId: query.postId,
+      status: query.status,
+    });
+  }
+
+  @Get('/:callId/applications.xlsx')
+  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listApplicationsAsExcel(
+    @Param('callId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) callId: string,
+  ): Promise<StreamableFile> {
+    return this.callsForApplications.listApplicationsAsExcel({ callId });
   }
 
   @Get('/:callId/applications/:applicationId')

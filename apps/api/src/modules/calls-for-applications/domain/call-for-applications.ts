@@ -10,7 +10,7 @@ import {
 } from '../../shared/court-of-cassation-position.enum';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
-import { isVisibleToCandidates } from './call-for-applications-period';
+import { expiredBeforePublication, isVisibleToCandidates } from './call-for-applications-period';
 import { generalCallHeadOfCourtTitlesOf, headOfCourtTitlesOf } from './call-for-applications-posts';
 import {
   headsChamber,
@@ -393,6 +393,12 @@ export class ChamberRequired extends Error {}
 export class TargetPositionRepeated extends Error {}
 export class OnlineCallPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
+/** carries the refusal the call shows: the mutation tells what the query told */
+export class PublicationRefused extends Error {
+  constructor(readonly refusal: string) {
+    super();
+  }
+}
 export class PublishedCallLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
 export class SignedDocumentRequired extends Error {}
@@ -536,13 +542,30 @@ type PublishableCall = {
   deadline: DateOnly | null;
   documentStatus: CallForApplicationsDocumentStatus | null;
   publishedOn: DateOnly | null;
+  status: CallForApplicationsStatus;
 };
+
+export const PUBLICATION_DEADLINE_PASSED =
+  "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel";
+
+/** its deadline stays locked while the signed version prints it */
+export function publicationRefusalOf(call: PublishableCall, today: DateOnly): string | null {
+  return call.documentStatus === 'SIGNED' && expiredBeforePublication(call, today)
+    ? PUBLICATION_DEADLINE_PASSED
+    : null;
+}
 
 export function canPublish<T extends PublishableCall>(
   call: T,
+  today: DateOnly,
 ): call is T & { deadline: DateOnly; publishedOn: DateOnly } {
   // a published call has its document published rather than signed
-  return call.documentStatus === 'SIGNED' && call.deadline !== null && call.publishedOn !== null;
+  return (
+    call.documentStatus === 'SIGNED' &&
+    call.deadline !== null &&
+    call.publishedOn !== null &&
+    publicationRefusalOf(call, today) === null
+  );
 }
 
 export function canDelete(call: DeletableCall, actor: { isAdmin: boolean }): boolean {
@@ -1014,13 +1037,25 @@ export class CallForApplications {
   }
 
   /** the dates the user confirmed: the publication date stays editable once the document is signed */
-  publish(command: { actor: { id: string }; deadline: DateOnly; publishedOn: DateOnly }): void {
+  publish(command: {
+    actor: { id: string };
+    deadline: DateOnly;
+    publishedOn: DateOnly;
+    today: DateOnly;
+  }): void {
     if (this.status === 'PUBLISHED') throw new CallAlreadyPublished();
     const { deadline, publishedOn } = this.metadata;
     if (!deadline?.equals(command.deadline) || !publishedOn?.equals(command.publishedOn))
       throw new PublicationDatesChanged();
-    if (!canPublish({ deadline, documentStatus: this.document?.status ?? null, publishedOn }))
-      throw new SignedDocumentRequired();
+    const call = {
+      deadline,
+      documentStatus: this.document?.status ?? null,
+      publishedOn,
+      status: this.status,
+    };
+    const refusal = publicationRefusalOf(call, command.today);
+    if (refusal) throw new PublicationRefused(refusal);
+    if (!canPublish(call, command.today)) throw new SignedDocumentRequired();
     this.#messages.push(new CallForApplicationsPublished(command.actor.id, this.id));
   }
 

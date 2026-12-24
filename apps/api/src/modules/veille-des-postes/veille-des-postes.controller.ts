@@ -29,8 +29,10 @@ import {
   COURT_OF_CASSATION_POSITIONS,
   type CourtOfCassationPosition,
 } from '../shared/court-of-cassation-position.enum';
-import { AuthedUserId, HasRole } from '../simple-auth';
+import { CSM_READER_ROLES } from '../shared/role.enum';
+import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
+import type { VeilleReader } from './domain/veille-reader';
 import { WritePositionCommentDto } from './infrastructure/dtos/position-comment.dto';
 import { DeclarePositionVacancyDto } from './infrastructure/dtos/position-vacancy.dto';
 import {
@@ -58,7 +60,7 @@ export class VeilleDesPostesController {
   constructor(private readonly veilleDesPostes: VeilleDesPostesService) {}
 
   @Get('/cours-d-appel')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedCourtOfAppealFirstPresidentsDto })
@@ -77,7 +79,7 @@ export class VeilleDesPostesController {
   }
 
   @Get('/cour-de-cassation')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedCourtOfCassationHoldersDto })
@@ -97,7 +99,7 @@ export class VeilleDesPostesController {
   }
 
   @Get('/tribunaux-judiciaires')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedJudicialCourtPresidentsDto })
@@ -141,7 +143,7 @@ export class VeilleDesPostesController {
   }
 
   @Get('/juridictions/:courtId/candidatures')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedPoolApplicationsDto })
@@ -160,7 +162,7 @@ export class VeilleDesPostesController {
   }
 
   @Get('/cour-de-cassation/:position/candidatures')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
@@ -186,33 +188,38 @@ export class VeilleDesPostesController {
   }
 
   @Get('/juridictions/:courtId/commentaire')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionCommentDto })
-  findCourtComment(@Param('courtId') courtId: string): Promise<FoundPositionCommentDto> {
-    return this.veilleDesPostes.findCourtComment({ courtId });
+  findCourtComment(
+    @AuthedUser() reader: VeilleReader,
+    @Param('courtId') courtId: string,
+  ): Promise<FoundPositionCommentDto> {
+    return this.veilleDesPostes.findCourtComment({ courtId, reader });
   }
 
   @Get('/titulaires/:magistratId/commentaire')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionCommentDto })
   findPositionComment(
+    @AuthedUser() reader: VeilleReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
   ): Promise<FoundPositionCommentDto> {
-    return this.veilleDesPostes.findPositionComment({ magistratId });
+    return this.veilleDesPostes.findPositionComment({ magistratId, reader });
   }
 
   @Get('/titulaires/:magistratId/vacance')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionVacancyDto })
   findPositionVacancy(
+    @AuthedUser() reader: VeilleReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
   ): Promise<FoundPositionVacancyDto> {
-    return this.veilleDesPostes.findPositionVacancy({ magistratId });
+    return this.veilleDesPostes.findPositionVacancy({ magistratId, reader });
   }
 
   /** @warning this is a mutation: it signs a URL */
   @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
-  @HasRole('ADJOINT_SECRETAIRE_GENERAL')
+  @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: OpenedPositionVacancyAttachmentDto })
   openPositionVacancyAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,

@@ -68,24 +68,27 @@ function PositionVacancySidePanelStory(props: {
   );
 }
 
+const ROWS = [
+  { ...EDITED, attachmentCount: 1 },
+  {
+    ...VACANT,
+    attachmentCount: 0,
+    commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
+    court: { id: 'CA  REIMS' },
+  },
+];
+
 const meta = {
+  args: { answer: 'FOUND', position: 'HELD' },
   argTypes: {
     answer: { control: 'inline-radio', options: ANSWERS },
     position: { control: 'inline-radio', options: Object.keys(POSITIONS) },
   },
-  args: { answer: 'FOUND', position: 'HELD' },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get(VACANCY_PATH, () => answerOf(args.answer)),
       http.get(COURT_COMMENT_PATH, () => answerOf(args.answer)),
-      ...positionVacancyHandlers([
-        EDITED,
-        {
-          ...VACANT,
-          commentPreview: 'Intérim assuré par le président de chambre le plus ancien',
-          court: { id: 'CA  REIMS' },
-        },
-      ]),
+      ...positionVacancyHandlers(ROWS),
     );
   },
   component: PositionVacancySidePanelStory,
@@ -93,10 +96,11 @@ const meta = {
     docs: {
       description: {
         component:
-          "Le panneau ouvert par le stylo de la colonne \"Alerte / statut\". Le motif, la date et les justificatifs s'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu'elle tourne. Le statut affiché reste celui de la ligne puisque c'est l'API qui le calcule. Une juridiction vacante s'ouvre par \"Commenter le poste\" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n'est plus suivie. Une autre erreur propose de réessayer.",
+          'Le panneau ouvert par le stylo de la colonne "Alerte / statut". Le motif, la date et les justificatifs s\'enregistrent à chaque changement dès que le motif et la date sont connus. La story garde ce qui est déclaré tant qu\'elle tourne. Le statut affiché reste celui de la ligne puisque c\'est l\'API qui le calcule. Une juridiction vacante s\'ouvre par "Commenter le poste" et ne propose que le commentaire. Une réponse 404 dit que le magistrat a quitté le poste ou que la juridiction n\'est plus suivie. Une autre erreur propose de réessayer. Un membre ouvre le panneau par "Voir le justificatif" ou "Lire le commentaire" et ne peut rien y modifier.',
       },
     },
     layout: 'fullscreen',
+    router: { initialEntries: ['/secretariat-general/csm/veille-des-postes'] },
   },
   title: 'Session/CSM/VeilleDesPostes/PositionVacancySidePanel',
 } satisfies Meta<typeof PositionVacancySidePanelStory>;
@@ -104,3 +108,12 @@ const meta = {
 export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
+
+export const Member: StoryObj<typeof meta> = {
+  beforeEach: ({ args, msw }) => {
+    if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { withAuthorship: false }));
+  },
+  parameters: {
+    router: { initialEntries: ['/transparences/pouvoir-de-proposition-du-csm/veille-des-postes'] },
+  },
+};

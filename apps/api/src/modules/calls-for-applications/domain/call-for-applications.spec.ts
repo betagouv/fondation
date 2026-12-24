@@ -32,6 +32,9 @@ import {
   PrecisionRequired,
   ProfiledPostRepeated,
   PublicationDatesChanged,
+  PUBLICATION_DEADLINE_PASSED,
+  PublicationRefused,
+  publicationRefusalOf,
   PUBLISHED_CALL_KEPT,
   PublishedCallLocked,
   SignedDocumentLocked,
@@ -671,7 +674,7 @@ describe('CallForApplications', () => {
         publishedOn: PUBLISHED_ON,
         status,
       });
-    const confirmed = { actor: AGENT, deadline: DEADLINE, publishedOn: PUBLISHED_ON };
+    const confirmed = { actor: AGENT, deadline: DEADLINE, publishedOn: PUBLISHED_ON, today: TODAY };
 
     it('publishes a call whose document the president signed', () => {
       const call = dated('UNPUBLISHED', 'SIGNED');
@@ -686,13 +689,60 @@ describe('CallForApplications', () => {
       ['its deadline', { deadline: null }],
     ] as const)('cannot be published without %s that the user checks', (_date, missing) => {
       expect(
-        canPublish({
-          deadline: DEADLINE,
-          documentStatus: 'SIGNED',
-          publishedOn: PUBLISHED_ON,
-          ...missing,
-        }),
+        canPublish(
+          {
+            deadline: DEADLINE,
+            documentStatus: 'SIGNED',
+            publishedOn: PUBLISHED_ON,
+            status: 'UNPUBLISHED',
+            ...missing,
+          },
+          TODAY,
+        ),
       ).toBe(false);
+    });
+
+    it.each([
+      ['on its deadline', DEADLINE, true],
+      ['the day after its deadline', DateOnly.fromString('2027-02-02', 'yyyy-MM-dd'), false],
+    ] as const)('tells whether a signed call can be published %s', (_day, today, allowed) => {
+      expect(
+        canPublish(
+          { deadline: DEADLINE, documentStatus: 'SIGNED', publishedOn: PUBLISHED_ON, status: 'UNPUBLISHED' },
+          today,
+        ),
+      ).toBe(allowed);
+    });
+
+    it.each([
+      ['a signed call on its deadline', 'SIGNED', DEADLINE, null],
+      [
+        'a signed call the day after its deadline',
+        'SIGNED',
+        DateOnly.fromString('2027-02-02', 'yyyy-MM-dd'),
+        PUBLICATION_DEADLINE_PASSED,
+      ],
+      [
+        'a validated call the day after its deadline',
+        'VALIDATED',
+        DateOnly.fromString('2027-02-02', 'yyyy-MM-dd'),
+        null,
+      ],
+    ] as const)('explains why %s cannot be published', (_call, documentStatus, today, refusal) => {
+      expect(
+        publicationRefusalOf(
+          { deadline: DEADLINE, documentStatus, publishedOn: PUBLISHED_ON, status: 'UNPUBLISHED' },
+          today,
+        ),
+      ).toBe(refusal);
+    });
+
+    it('refuses a signed call past its deadline since it could no longer receive applications', () => {
+      const today = DateOnly.fromString('2027-02-02', 'yyyy-MM-dd');
+
+      expect(() => dated('UNPUBLISHED', 'SIGNED').publish({ ...confirmed, today })).toThrow(
+        new PublicationRefused(PUBLICATION_DEADLINE_PASSED),
+      );
     });
 
     it('refuses a call already published', () => {

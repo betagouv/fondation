@@ -35,6 +35,28 @@ export function stateOf(
   return closedOn(application, nominatedOn, on) ? 'CLOSED' : 'ACTIVE';
 }
 
+type CountedApplication = StoredStatus & { magistrat: { nominationDate: Date | null } };
+
+/**
+ * an application without key left out
+ *
+ * @param on the day the state is read, today in Paris
+ */
+export function activeApplicationCountsBy<Application extends CountedApplication>(
+  applications: readonly Application[],
+  keyOf: (application: Application) => string | null,
+  on: DateOnly,
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const application of applications) {
+    const key = keyOf(application);
+    const nominatedOn = DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate);
+    if (!key || stateOf(application, nominatedOn, on) !== 'ACTIVE') continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
 type StoredDates = StoredStatus & { changedAt: Date; replacedAt: Date | null };
 
 /**
@@ -76,7 +98,7 @@ export function magistratStatusOf(id: ApplicationMagistratStatus) {
 
 const NAMES = new Intl.Collator('fr', { sensitivity: 'base' });
 
-type SortedApplication = {
+export type SortedApplication = {
   id: string;
   magistrat: { firstName: string; lastName: string };
   submittedAt: Date;

@@ -5,6 +5,17 @@ import { FormattedMessage } from 'react-intl';
 
 import { FOCUSABLE_SELECTOR } from '../focusable';
 
+function openersOf(panelId: string): string {
+  return `[aria-controls="${panelId}"]`;
+}
+
+/** a click beside the panel can have moved the focus to a field: closing must not take it back */
+export function hasFocusLeftFor(panel: HTMLElement | null) {
+  const active = document.activeElement;
+  if (!active || active === document.body || panel?.contains(active)) return false;
+  return !(panel?.id && active.matches(openersOf(panel.id)));
+}
+
 export function SidePanel(props: {
   ariaLabel?: string;
   ariaLabelledBy?: string;
@@ -18,6 +29,8 @@ export function SidePanel(props: {
   const { ariaLabel, ariaLabelledBy, children, disableClose, header, id, onClose, open } = props;
   const panelRef = useRef<HTMLElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const isPressedOutside = useRef(false);
+  const openerInRow = useRef<{ index: number; row: Element } | null>(null);
 
   function trapTab(event: KeyboardEvent<HTMLElement>) {
     const panel = panelRef.current;
@@ -39,31 +52,72 @@ export function SidePanel(props: {
     }
   }
 
+  // a table hides the column of the opener beside the panel: on close the row holds another button in its place
+  useEffect(() => {
+    if (!id) return;
+
+    function rememberOpener(event: MouseEvent) {
+      const opener = event.target instanceof Element ? event.target.closest(openersOf(id!)) : null;
+      if (!opener) return;
+
+      const row = opener.closest('[role="row"]');
+      openerInRow.current = row && {
+        index: [...row.querySelectorAll(openersOf(id!))].indexOf(opener),
+        row,
+      };
+    }
+
+    document.addEventListener('click', rememberOpener, { capture: true });
+    return () => document.removeEventListener('click', rememberOpener, { capture: true });
+  }, [id]);
+
   useEffect(() => {
     if (open) {
       previouslyFocused.current = document.activeElement as HTMLElement | null;
       panelRef.current?.focus();
-    } else {
-      // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
-      previouslyFocused.current?.focus({ preventScroll: true });
-      previouslyFocused.current = null;
+      return;
     }
-  }, [open]);
+
+    const { index = 0, row } = openerInRow.current ?? {};
+    const isOpenerHidden = previouslyFocused.current === document.body;
+    const opener =
+      isOpenerHidden && id
+        ? row?.querySelectorAll<HTMLElement>(openersOf(id))[index]
+        : previouslyFocused.current;
+    // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
+    if (!hasFocusLeftFor(panelRef.current)) opener?.focus({ preventScroll: true });
+    openerInRow.current = null;
+    previouslyFocused.current = null;
+  }, [id, open]);
 
   useEffect(() => {
     if (!open) return;
 
+    function isOutside(target: EventTarget | null) {
+      if (!(target instanceof Element) || panelRef.current?.contains(target)) return false;
+      if (target.closest('dialog, [role="dialog"], .fr-modal, [data-side-panel-companion]')) return false;
+      return !(id && target.closest(openersOf(id)));
+    }
+
     function onPointerDown(event: PointerEvent) {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      if (panelRef.current?.contains(target)) return;
-      if (target.closest('dialog, [role="dialog"], .fr-modal, [data-side-panel-companion]')) return;
-      if (id && target.closest(`[aria-controls="${id}"]`)) return;
+      isPressedOutside.current = isOutside(event.target);
+    }
+
+    // closing on the press would move the page before the click reaches the link under the pointer
+    function onClick(event: MouseEvent) {
+      const isFromKeyboard = event.detail === 0;
+      if (!isPressedOutside.current || isFromKeyboard) return;
+
+      isPressedOutside.current = false;
       onClose();
     }
 
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onClick, { capture: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('click', onClick, { capture: true });
+    };
   }, [id, onClose, open]);
 
   useEffect(() => {

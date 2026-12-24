@@ -2,7 +2,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { COMMENT_MAX_LENGTH } from '../../../../../utils/comment';
-import { DateOnly } from '../../../../../utils/date-only';
+import { DateOnly, typedDateSchema } from '../../../../../utils/date-only';
 import { isDefined } from '../../../../../utils/is-defined';
 import { attachmentFiles, FILE_MIME_TYPES } from '../../../../framework/files';
 import { createSortableDto } from '../../../../framework/sorting';
@@ -49,10 +49,11 @@ export class UpdateNominationSessionFilesObserversDto extends createZodDto(
 export class UpdateNominationSessionDto extends createZodDto(
   z.object({
     name: z.string(),
-    date: z.iso.date(),
-    observationsClosingDate: z.iso.date(),
-    dueDate: z.iso.date().nullable(),
-    positionStartDate: z.iso.date().nullable(),
+    date: typedDateSchema,
+    observationsClosingDate: typedDateSchema,
+    dueDate: typedDateSchema.nullable(),
+    dsjPresentationDate: typedDateSchema.nullable(),
+    positionStartDate: typedDateSchema.nullable(),
   }),
 ) {}
 

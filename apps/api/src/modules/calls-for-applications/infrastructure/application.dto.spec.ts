@@ -33,4 +33,39 @@ describe('SendApplicationDto', () => {
       expect(SendApplicationDto.schema.safeParse(body).error).toBeUndefined();
     },
   );
+
+  it.each([
+    ['a contact', { contact: { ...DEPOSIT.contact, phone: '06 12\u0000 34' } }],
+    ['a target', { target: { id: 'TJ  LY\u0000ON' } }],
+  ])('should refuse %s with a NUL byte', (_, field) => {
+    expect(SendApplicationDto.schema.safeParse({ ...DEPOSIT, ...field }).success).toBe(false);
+  });
+
+  it.each([
+    ['left out', {}],
+    ['null', { comment: null }],
+    ['blank', { comment: '  ' }],
+  ])('should take a comment %s as none', (_, comment) => {
+    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, ...comment }).comment).toBeNull();
+  });
+
+  it('should count a line break sent as CRLF as one character', () => {
+    const comment = `${'a'.repeat(1_985)}${'\r\n'.repeat(10)}a`;
+
+    expect(SendApplicationDto.schema.parse({ ...DEPOSIT, comment }).comment).toBe(
+      `${'a'.repeat(1_985)}${'\n'.repeat(10)}a`,
+    );
+  });
+
+  it('should take a comment of 2000 characters once trimmed', () => {
+    const body = { ...DEPOSIT, comment: ` ${'a'.repeat(2_000)} ` };
+
+    expect(SendApplicationDto.schema.parse(body).comment).toBe('a'.repeat(2_000));
+  });
+
+  it('should refuse a comment of 2001 characters', () => {
+    const body = { ...DEPOSIT, comment: 'a'.repeat(2_001) };
+
+    expect(SendApplicationDto.schema.safeParse(body).success).toBe(false);
+  });
 });

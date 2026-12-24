@@ -31,7 +31,7 @@ import {
   valueChangeOf,
 } from './call-for-applications';
 import { type CallForApplicationsAttachmentType, signsDocument } from './call-for-applications-attachments';
-import { periodOf } from './call-for-applications-period';
+import { expiredBeforePublication } from './call-for-applications-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './call-for-applications-recipients';
 import {
   type KnownProfiledPost,
@@ -204,7 +204,7 @@ export function canGenerateDocument(
   document: DocumentState,
   today: DateOnly,
 ): boolean {
-  return document === null && call.status === 'UNPUBLISHED' && periodOf(call, today) === 'ONGOING';
+  return document === null && call.status === 'UNPUBLISHED' && !expiredBeforePublication(call, today);
 }
 
 /**

@@ -37,6 +37,18 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
   >;
   summaries: Pick<TestSteps['summaries'], 'detailSummary' | 'generateAttachmentPublicUrl'>;
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
+  veilleDesPostes: Pick<
+    TestSteps['veilleDesPostes'],
+    | 'findCourtComment'
+    | 'findPositionComment'
+    | 'findPositionVacancy'
+    | 'listCourtOfAppealFirstPresidents'
+    | 'listCourtOfCassationHolders'
+    | 'listCourtOfCassationPoolApplications'
+    | 'listCourtPoolApplications'
+    | 'listJudicialCourtPresidents'
+    | 'openPositionVacancyAttachment'
+  >;
 };
 
 export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
@@ -49,7 +61,7 @@ export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
 // an intersection merges the keys of a namespace: one narrowed below must first leave the complement
 export type TestStepsAgent = Omit<
   Complement<TestSteps, TestStepsMember>,
-  'actionLogs' | 'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'surveys'
+  'actionLogs' | 'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'magistrats' | 'surveys'
 > & {
   archivedSessions: TestSteps['archivedSessions'];
   auth: Omit<
@@ -60,12 +72,21 @@ export type TestStepsAgent = Omit<
   // the secretariat also opens the attachments it serves
   files: TestSteps['files'];
   help: TestStepsMember['help'];
+  magistrats: Omit<
+    TestSteps['magistrats'],
+    | 'attachUnrecognisedMagistratEmail'
+    | 'detachMagistratEmail'
+    | 'dismissUnrecognisedMagistratEmail'
+    | 'listUnrecognisedMagistratEmails'
+  >;
   news: TestStepsMember['news'];
   // the secretariat also reads the observations it receives
   observations: TestSteps['observations'];
   // the secretariat also reads the summaries it writes
   summaries: Pick<TestSteps['summaries'], 'detailSummary'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
+  // the secretariat also reads the veille it edits
+  veilleDesPostes: TestSteps['veilleDesPostes'];
   ['@user']: TestSteps['@user'];
 };
 

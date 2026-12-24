@@ -35,7 +35,7 @@ describe('preciseTargetPositionLabelOf', () => {
     ];
 
     expect(lines.map(preciseTargetPositionLabelOf)).toEqual([
-      'Conseiller (profilé) – chargé de mission',
+      'Conseiller (profilé) - chargé de mission',
       'Président de la chambre sociale',
     ]);
   });

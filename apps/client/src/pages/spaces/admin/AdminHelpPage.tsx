@@ -1,4 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
+import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
@@ -12,7 +13,13 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { useToasts } from '@/shared/ui/toast';
-import { type HelpPageEnum, useHelpPageQuery, useWriteHelpPageContentMutation } from '@queries/help.queries';
+import {
+  helpKeys,
+  helpMutationKeys,
+  type HelpPageEnum,
+  useHelpPageQuery,
+  useWriteHelpPageContentMutation,
+} from '@queries/help.queries';
 
 const TITLE_ID = 'admin-help-title';
 
@@ -24,6 +31,7 @@ const HELP_TABS: readonly { label: { defaultMessage: string }; page: HelpPageEnu
 export function AdminHelpPage() {
   const { formatMessage } = useIntl();
   const breadcrumbRoot = useBreadcrumbRoot();
+  const queryClient = useQueryClient();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
   const [page, setPage] = useState<HelpPageEnum>('SECRETARIAT_GENERAL');
@@ -49,26 +57,65 @@ export function AdminHelpPage() {
     [setDirty],
   );
 
+  const discard = useCallback(() => {
+    setDraft(null);
+    setEditorKey((key) => key + 1);
+  }, [setDraft]);
+
+  const write = useCallback(
+    async (content: string) => {
+      let removedMediaCount: number;
+      try {
+        ({ removedMediaCount } = await writeContent({ content, page }));
+      } catch (error) {
+        toasts.error({ title: formatMessage({ defaultMessage: "La page n'a pas pu être enregistrée" }) });
+        throw error;
+      }
+      toasts.success({ title: formatMessage({ defaultMessage: 'Page enregistrée' }) });
+      // a file whose upload ended during the request is still to save
+      const isUnchanged = draftRef.current === content;
+      if (isUnchanged) setDraft(null);
+      if (removedMediaCount === 0) return;
+
+      toasts.error({
+        description: formatMessage(
+          {
+            defaultMessage:
+              '{count, plural, one {Ajoutez-la} other {Ajoutez-les}} en collant ou en glissant le fichier lui-même.',
+          },
+          { count: removedMediaCount },
+        ),
+        title: formatMessage(
+          {
+            defaultMessage:
+              "{count, plural, one {Une image ou une vidéo ne vient pas du centre d'aide et a été retirée} other {# images ou vidéos ne viennent pas du centre d'aide et ont été retirées}}",
+          },
+          { count: removedMediaCount },
+        ),
+      });
+      // a page that could not be read again is still the former one; a file on its way would lose its place
+      const isReread = !queryClient.getQueryState(helpKeys.detailHelpPage({ page }))?.isInvalidated;
+      const isUploading = queryClient.isMutating({ mutationKey: helpMutationKeys.includeFiles() }) > 0;
+      if (isUnchanged && isReread && !isUploading) discard();
+
+      // the guard holds the departure on an error: leaving could reload the application, and the toast with it
+      throw new Error('Images or videos were removed from the saved help page');
+    },
+    [discard, formatMessage, page, queryClient, setDraft, toasts, writeContent],
+  );
+
+  const lastWrite = useRef<Promise<void>>(undefined);
   const save = useCallback(async () => {
-    if (draft === null) return;
-    try {
-      await writeContent({ content: draft, page });
-    } catch (error) {
-      toasts.error({ title: formatMessage({ defaultMessage: "La page n'a pas pu être enregistrée" }) });
-      throw error;
-    }
-    // what was typed during the request is still to save
-    if (draftRef.current === draft) setDraft(null);
-    toasts.success({ title: formatMessage({ defaultMessage: 'Page enregistrée' }) });
-  }, [draft, formatMessage, page, setDraft, toasts, writeContent]);
+    // a departure asked during a save takes its outcome, even once the save is over
+    if (isSaving || draft === null) await lastWrite.current;
+    if (draftRef.current === null) return;
+
+    lastWrite.current = write(draftRef.current);
+    await lastWrite.current;
+  }, [draft, isSaving, write]);
   useEffect(() => {
     saveRef.current = save;
   }, [save]);
-
-  const discard = () => {
-    setDraft(null);
-    setEditorKey((key) => key + 1);
-  };
 
   // a draft belongs to its page: the other one opens once it is saved or thrown away
   const onTabChange = async (next: HelpPageEnum) => {
@@ -112,7 +159,7 @@ export function AdminHelpPage() {
               </p>
               {!isPreviewing && (
                 <div className="ml-auto flex flex-wrap items-center gap-4">
-                  <Button disabled={draft === null} onClick={discard} priority="secondary">
+                  <Button disabled={draft === null || isSaving} onClick={discard} priority="secondary">
                     <FormattedMessage defaultMessage="Abandonner" />
                   </Button>
                   <Button disabled={draft === null || isSaving} onClick={() => void save().catch(() => {})}>
@@ -123,7 +170,7 @@ export function AdminHelpPage() {
             </div>
             {/* the tabs of the DSFR carry their panel along: here the panel stays with the page while the tabs pin */}
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-(--border-default-grey)">
-              <ul className="fr-tabs__list fr-p-0 order-first! my-0! w-auto!" role="tablist">
+              <ul className="fr-tabs__list fr-p-0 order-first! my-0! w-auto!" inert={isSaving} role="tablist">
                 {HELP_TABS.map((tab) => (
                   <li key={tab.page} role="presentation">
                     <button
@@ -150,6 +197,8 @@ export function AdminHelpPage() {
         <div
           aria-labelledby={TITLE_ID}
           className="border-x border-b border-(--border-default-grey)"
+          // the end of a save may remount the editor: what is typed meanwhile would be lost
+          inert={isSaving}
           role="tabpanel"
         >
           {data && (

@@ -162,7 +162,7 @@ class SheetWriter<T> {
     const count = this.sheet.rows.length;
     const noun =
       new Intl.PluralRules('fr').select(count) === 'one' ? this.sheet.count.one : this.sheet.count.other;
-    const exportedAt = `Exporté le ${frenchDate(today)} à ${parisTime.format(now).replace(':', ' h ')}`;
+    const exportedAt = `Exporté le ${frenchDate(today)} à ${parisTime.format(now).replace(':', ' h ')} (heure de Paris)`;
     const filters = (this.sheet.filters ?? []).map(({ label, value }) => `${label} : ${value}`);
 
     const cell = this.mergedCell(SUBTITLE_ROW);

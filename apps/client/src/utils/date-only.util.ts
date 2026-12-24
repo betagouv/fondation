@@ -1,6 +1,8 @@
 import z from 'zod';
 
 export type PlainDateOnly = { day: number; month: number; year: number };
+/** the first and the last ISO dates a field takes */
+export type DateRange = { max: string; min: string };
 
 const isoDatePattern = /^(\d{4})-(\d{2})-(\d{2})/;
 
@@ -53,6 +55,10 @@ export function dateOnlyFromIso(value: string): PlainDateOnly {
 
 export function compareDateOnly(a: PlainDateOnly, b: PlainDateOnly): number {
   return a.year - b.year || a.month - b.month || a.day - b.day;
+}
+
+export function isInDateRange(isoDate: string, range: DateRange): boolean {
+  return isoDate >= range.min && isoDate <= range.max;
 }
 
 export function dateOnlyToLocalStartOfDay(dateOnly: PlainDateOnly): Date {

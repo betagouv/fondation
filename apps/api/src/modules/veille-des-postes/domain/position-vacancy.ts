@@ -1,12 +1,14 @@
 import type { DateOnly } from '../../../utils/date-only';
 
-/** in the order of the specification: the form follows it */
+/** in the order of the form */
 export const VACANCY_REASONS = [
   'DISCHARGE',
   'DEATH',
   'DISCIPLINARY_DISMISSAL',
   'RETIREMENT',
   'STRIKING_OFF',
+  'TRANSPARENCE_GDS_NOMINATION',
+  'TRANSFER',
   'OTHER',
 ] as const;
 export type VacancyReason = (typeof VACANCY_REASONS)[number];
@@ -21,6 +23,8 @@ const REASON_LABELS: Record<VacancyReason, string> = {
   OTHER: 'Autre',
   RETIREMENT: 'Retraite',
   STRIKING_OFF: 'Radiation',
+  TRANSFER: 'Mutation',
+  TRANSPARENCE_GDS_NOMINATION: 'Nomination transparence GDS',
 };
 
 export function vacancyReasonOf(id: VacancyReason): { id: VacancyReason; label: string } {

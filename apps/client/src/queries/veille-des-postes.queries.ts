@@ -53,6 +53,7 @@ export type PositionAlert = HolderAlert['id'];
 export type PositionAlertCount = ListedCourtOfCassationHoldersDto['alerts'][number];
 export type PositionStatus = CourtOfCassationHolder['status']['id'];
 export type PositionStatusCount = ListedCourtOfCassationHoldersDto['statuses'][number];
+export type CommentPreview = NonNullable<CourtOfCassationHolder['magistrat']['commentPreview']>;
 export type CourtOfCassationHoldersSorting =
   | []
   | [{ desc: boolean; id: NonNullable<CourtOfCassationHoldersQuery['sortBy']> }];
@@ -154,15 +155,14 @@ function selectCourtOfCassationHolders(data: InfiniteData<ListedCourtOfCassation
 }
 
 /** the same as the unfiltered table, so that both share one request */
-export function useCourtOfAppealFirstPresidentsCountQuery() {
-  const { data } = useCourtOfAppealFirstPresidentsQuery({
+export function useUnfilteredCourtOfAppealFirstPresidentsQuery() {
+  return useCourtOfAppealFirstPresidentsQuery({
     alerts: [],
     deadlines: [],
     search: '',
     sorting: COURT_OF_APPEAL_FIRST_PRESIDENTS_DEFAULT_SORTING,
     statuses: [],
   });
-  return data?.totalCount;
 }
 
 export function useCourtOfAppealFirstPresidentsQuery(props: CourtOfAppealFirstPresidentsList) {
@@ -192,9 +192,9 @@ export function useCourtOfAppealFirstPresidentsQuery(props: CourtOfAppealFirstPr
   });
 }
 
-/** every position at once, for the count of the tab: the table asks one position at a time */
-export function useCourtOfCassationHoldersCountQuery() {
-  const { data } = useCourtOfCassationHoldersQuery({
+/** every position at once, for the counts: the table asks one position at a time */
+export function useUnfilteredCourtOfCassationHoldersQuery() {
+  return useCourtOfCassationHoldersQuery({
     alerts: [],
     deadlines: [],
     positions: [],
@@ -202,7 +202,6 @@ export function useCourtOfCassationHoldersCountQuery() {
     sorting: COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING,
     statuses: [],
   });
-  return data?.totalCount;
 }
 
 export function useCourtOfCassationHoldersQuery(props: CourtOfCassationHoldersList) {
@@ -246,8 +245,8 @@ function selectJudicialCourtPresidents(data: InfiniteData<ListedJudicialCourtPre
 }
 
 /** the same as the unfiltered table, so that both share one request */
-export function useJudicialCourtPresidentsCountQuery() {
-  const { data } = useJudicialCourtPresidentsQuery({
+export function useUnfilteredJudicialCourtPresidentsQuery() {
+  return useJudicialCourtPresidentsQuery({
     alerts: [],
     deadlines: [],
     ressorts: [],
@@ -255,7 +254,6 @@ export function useJudicialCourtPresidentsCountQuery() {
     sorting: JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING,
     statuses: [],
   });
-  return data?.totalCount;
 }
 
 export function useJudicialCourtPresidentsQuery(props: JudicialCourtPresidentsList) {

@@ -7,29 +7,25 @@ import { FormattedMessage } from 'react-intl';
 import { useIsSg } from '@/features/auth/hooks/roles.hook';
 import { SummaryContext } from '@/features/summary/context/SummaryContext';
 import { ErrorPageLayout } from '@/shared/ui/error-page';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 
 export function SummaryNotFound() {
   const { sessionId } = useContext(SummaryContext);
   const isSg = useIsSg();
+  const sessionPath = getSessionPath({ context: isSg ? 'sg' : 'membre', sessionId });
 
   const buttons: ButtonProps[] = [];
 
   if (isSg) {
     buttons.push({
       children: <FormattedMessage defaultMessage="Liste des propositions" />,
-      linkProps: { to: ROUTE_PATHS.SG.GDS.SESSION_ID.replace(':sessionId', sessionId) },
+      linkProps: { to: sessionPath },
       priority: 'primary',
     });
   } else {
     buttons.push({
       children: <FormattedMessage defaultMessage="Liste des dossiers" />,
-      linkProps: {
-        to: {
-          pathname: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS.replace(':sessionId', sessionId),
-          search: '?focus=general',
-        },
-      },
+      linkProps: { to: { pathname: sessionPath, search: '?focus=general' } },
       priority: 'primary',
     });
   }

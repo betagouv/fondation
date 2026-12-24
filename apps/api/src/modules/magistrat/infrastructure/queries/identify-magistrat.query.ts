@@ -40,7 +40,7 @@ const identifiedMagistratSchema = z
     z.object({
       status: z.literal('ACTIVE').meta({
         description:
-          'The professional address of a single active _Magistrat_ or an address the nominations pole attached to an active _Magistrat_',
+          'The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_',
       }),
       magistrat: z.object({
         id: z.uuid().meta({ description: 'The Fondation identifier, to read the status again later' }),

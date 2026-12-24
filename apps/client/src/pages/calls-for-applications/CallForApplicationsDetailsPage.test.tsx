@@ -50,7 +50,9 @@ vi.stubGlobal('IntersectionObserver', NoopObserver);
 vi.stubGlobal('ResizeObserver', NoopObserver);
 
 const FOUND: FoundCallForApplicationsDto = {
+  applicationCount: 0,
   call: {
+    activeApplicationCount: 0,
     canChange: true,
     canChangeType: true,
     canDelete: true,
@@ -68,6 +70,7 @@ const FOUND: FoundCallForApplicationsDto = {
     history: [CREATION],
     id: 'call-1',
     lastUpdate: null,
+    publicationRefusal: null,
     published: null,
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
@@ -174,9 +177,6 @@ function found(data: FoundCallForApplicationsDto = FOUND) {
 
 function emptyLists() {
   vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue({
-    data: { items: [], total: 0 },
-  } as never);
-  vi.spyOn($api.magistrats, 'listUnrecognisedMagistratEmails').mockResolvedValue({
     data: { items: [], total: 0 },
   } as never);
 }
@@ -632,6 +632,26 @@ describe('CallForApplicationsDetailsPage', () => {
     expect((await screen.findByText('Dernière mise à jour')).nextElementSibling).toHaveTextContent('Aucune');
   });
 
+  it('shows no period for a call without deadline', async () => {
+    found({ ...FOUND, period: { id: 'ONGOING', label: 'En cours' } });
+    renderPage();
+
+    expect((await screen.findByText('Date limite')).nextElementSibling).toHaveTextContent(/^Non renseignée$/);
+  });
+
+  it('shows the period of a call beside its deadline', async () => {
+    found({
+      ...FOUND,
+      call: { ...FOUND.call, deadline: { day: 15, month: 1, year: 2027 } },
+      period: { id: 'ONGOING', label: 'En cours' },
+    });
+    renderPage();
+
+    const deadline = (await screen.findByText('Date limite')).nextElementSibling;
+    expect(deadline).toHaveTextContent('15/01/2027');
+    expect(deadline).toHaveTextContent('En cours');
+  });
+
   it('says a call that cannot list applications has none without asking for its posts', async () => {
     found();
     const listPosts = vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts');
@@ -640,7 +660,28 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(
       await screen.findByText("Aucune candidature : l'appel n'est pas encore publié"),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Candidatures reçues' })).toBeInTheDocument();
     expect(listPosts).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { active: 5, title: 'Candidatures reçues (5 actives sur 8)', total: 8 },
+    { active: 5, title: 'Candidatures reçues (5 actives)', total: 5 },
+    { active: 1, title: 'Candidatures reçues (1 active sur 3)', total: 3 },
+    { active: 0, title: 'Candidatures reçues (0 active sur 3)', total: 3 },
+    { active: 0, title: 'Candidatures reçues (0)', total: 0 },
+  ])('titles the card of the applications "$title"', async ({ active, title, total }) => {
+    found({
+      ...FOUND,
+      applicationCount: total,
+      call: { ...FOUND.call, activeApplicationCount: active, canListApplications: true },
+    });
+    vi.spyOn($api.callsForApplications, 'listCallForApplicationsPosts').mockResolvedValue({
+      data: { groups: [] },
+    } as never);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
   });
 
   it('asks for the posts of a call that lists its applications', async () => {
@@ -912,6 +953,31 @@ describe('CallForApplicationsDetailsPage', () => {
         "La version signée en ligne sur le site du CSM ne correspond plus à l'appel. Elle y reste jusqu'à l'ajout de la nouvelle version signée",
       ),
     ).toBeInTheDocument();
+  });
+
+  it('tells why a signed call past its deadline offers no publication', async () => {
+    const refusal =
+      "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel";
+    found({
+      ...FOUND,
+      call: {
+        ...FOUND.call,
+        canPublish: false,
+        document: {
+          editNeedsConfirmation: false,
+          isGenerated: false,
+          signedVersionOutdated: false,
+          status: { id: 'SIGNED', label: 'Validé Pdt' },
+          summary: "Document de l'appel validé par le président",
+          typeChangeDiscardsText: false,
+        },
+        publicationRefusal: refusal,
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText(refusal)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
   });
 
   it('opens the pdf of a validated document from its name beside its state and who created and validated it', async () => {

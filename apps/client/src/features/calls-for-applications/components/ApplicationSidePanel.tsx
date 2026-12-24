@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { applicationCallNameOf } from '../utils/application-call-name.utils';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
-import { SidePanel } from '@/shared/ui/side-panel';
+import { hasFocusLeftFor, SidePanel } from '@/shared/ui/side-panel';
 import { useToasts } from '@/shared/ui/toast';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { isNotFound } from '@/utils/http-exception';
@@ -33,7 +33,8 @@ export function useFocusOpenButtonOnClose(openedId: string | null) {
       shownId.current = openedId;
       return;
     }
-    if (shownId.current) document.getElementById(openApplicationButtonIdOf(shownId.current))?.focus();
+    if (shownId.current && !hasFocusLeftFor(document.getElementById(APPLICATION_SIDE_PANEL_ID)))
+      document.getElementById(openApplicationButtonIdOf(shownId.current))?.focus();
     shownId.current = null;
   }, [openedId]);
 }
@@ -244,6 +245,16 @@ function ApplicationSidePanelContent(props: { applicationId: string; callId: str
         ) : (
           <NothingDeclared>
             <FormattedMessage defaultMessage="Aucune profession antérieure déclarée" />
+          </NothingDeclared>
+        )}
+      </ApplicationSection>
+
+      <ApplicationSection title={<FormattedMessage defaultMessage="Commentaire du magistrat" />}>
+        {data.comment ? (
+          <p className="fr-mb-0 leading-6 wrap-break-word whitespace-pre-line">{data.comment}</p>
+        ) : (
+          <NothingDeclared>
+            <FormattedMessage defaultMessage="Aucun commentaire" />
           </NothingDeclared>
         )}
       </ApplicationSection>

@@ -224,4 +224,10 @@ test.describe('Simple Auth E2E', () => {
 
     expect(data.displayedRole).toEqual({ group: 'SECRETARIAT', id: 'OFFICER', label: 'Agente du pôle nomination' });
   });
+
+  test('should let an admin manage the addresses of the magistrats', async ({ admin, expect }) => {
+    const { data } = await admin.auth.introspectSession({ throwOnError: true });
+
+    expect(data.canManageMagistratEmails).toBe(true);
+  });
 });

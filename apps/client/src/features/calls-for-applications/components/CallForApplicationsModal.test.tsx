@@ -138,6 +138,7 @@ const FORM: FoundCallForApplicationsFormDto = {
 };
 
 const SAVED = {
+  activeApplicationCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,
@@ -155,6 +156,7 @@ const SAVED = {
   history: [],
   id: 'call-1',
   lastUpdate: null,
+  publicationRefusal: null,
   published: null,
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,

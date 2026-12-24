@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
 import { useEditedPosition } from '../hooks/useEditedPosition';
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { KNOWN_ALERTS, KNOWN_DEADLINES, KNOWN_STATUSES } from '../utils/known-values.utils';
 import { rowsInsideRessortGroups } from '../utils/ressort-groups.utils';
 import {
@@ -13,7 +14,6 @@ import {
   statusAndAlertFilters,
 } from '../utils/status-and-alert-filters.utils';
 import { VEILLE_ROW_CLASS } from '../utils/veille-row.utils';
-import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { useRowRevealedOnReturn } from '@/shared/hooks/useRowRevealedOnReturn';
 import {
   DataTable,
@@ -26,7 +26,6 @@ import {
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
-import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   type AlertDeadline,
   type JudicialCourtPresident,
@@ -42,6 +41,7 @@ import {
 import { CenteredRessortLabel } from './CenteredRessortLabel';
 import { CourtApplicationsLink } from './CourtApplicationsLink';
 import { MagistratLink } from './MagistratLink';
+import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
@@ -80,7 +80,7 @@ function useJudicialCourtPresidentsColumns(props: {
   groupedRows: Set<string> | null;
   /** the ressort of the highlighted row: its merged cell is highlighted whole */
   highlightedRessortId: string | undefined;
-  onPositionEdited: (row: JudicialCourtPresident) => void;
+  onPositionOpened: (row: JudicialCourtPresident) => void;
   /** a link of a row leaves the page: the row comes back into view on return */
   onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   ressorts: RessortCount[];
@@ -90,11 +90,12 @@ function useJudicialCourtPresidentsColumns(props: {
   const {
     groupedRows,
     highlightedRessortId,
-    onPositionEdited,
+    onPositionOpened,
     onRowLinkClick,
     ressorts,
     statusAndAlertCounts,
   } = props;
+  const { paths } = useVeilleDesPostesSpace();
 
   return useMemo(() => {
     const counted = (values: { count: number; id: string; label: string }[]) =>
@@ -152,7 +153,14 @@ function useJudicialCourtPresidentsColumns(props: {
             return row.original.commentPreview === null ? (
               '-'
             ) : (
-              <CommentPreviewIcon commentPreview={row.original.commentPreview} />
+              <PositionCommentPreview
+                commentPreview={row.original.commentPreview}
+                onOpen={() => onPositionOpened(row.original)}
+                openLabel={formatMessage(
+                  { defaultMessage: 'Lire le commentaire de la juridiction {court}' },
+                  { court: row.original.court.label },
+                )}
+              />
             );
           }
           return (
@@ -161,6 +169,7 @@ function useJudicialCourtPresidentsColumns(props: {
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}
+              onCommentOpened={() => onPositionOpened(row.original)}
             />
           );
         },
@@ -183,12 +192,14 @@ function useJudicialCourtPresidentsColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            edit={{
-              label: row.original.magistrat
+            attachmentCount={row.original.attachmentCount}
+            editLabel={
+              row.original.magistrat
                 ? formatMessage({ defaultMessage: 'Modifier le statut' })
-                : formatMessage({ defaultMessage: 'Commenter le poste' }),
-              onClick: () => onPositionEdited(row.original),
-            }}
+                : formatMessage({ defaultMessage: 'Commenter le poste' })
+            }
+            holderName={row.original.magistrat?.name}
+            onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />
         ),
@@ -204,7 +215,7 @@ function useJudicialCourtPresidentsColumns(props: {
             applicationCount={getValue()}
             court={row.original.court}
             onClick={onRowLinkClick}
-            poolPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL}
+            poolPath={paths.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL}
             rowId={rowIdOf(row.original)}
           />
         ),
@@ -218,8 +229,9 @@ function useJudicialCourtPresidentsColumns(props: {
     formatMessage,
     groupedRows,
     highlightedRessortId,
-    onPositionEdited,
+    onPositionOpened,
     onRowLinkClick,
+    paths,
     ressorts,
     statusAndAlertCounts,
   ]);
@@ -327,7 +339,7 @@ export function JudicialCourtPresidentsTable(props: {
       groupedRows,
       highlightedRessortId: presidents.find((president) => rowIdOf(president) === highlightedRowId)?.ressort
         .id,
-      onPositionEdited: editing.open,
+      onPositionOpened: editing.open,
       onRowLinkClick: remember,
       ressorts: data?.ressorts ?? NO_RESSORTS,
       statusAndAlertCounts,

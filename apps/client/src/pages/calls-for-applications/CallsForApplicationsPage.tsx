@@ -8,6 +8,7 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
+import { useUser } from '@queries/auth.queries';
 import { useCallsForApplicationsCountQuery } from '@queries/calls-for-applications.queries';
 import { useUnrecognisedMagistratEmailsCountQuery } from '@queries/magistrats.queries';
 
@@ -25,7 +26,10 @@ export function CallsForApplicationsPage() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const ongoingCount = useCallsForApplicationsCountQuery('ONGOING');
   const pastCount = useCallsForApplicationsCountQuery('PAST');
-  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery();
+  const canManageMagistratEmails = !!useUser().user?.canManageMagistratEmails;
+  const unrecognisedEmailsCount = useUnrecognisedMagistratEmailsCountQuery({
+    enabled: canManageMagistratEmails,
+  });
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // a call deleted from its page sends the focus back to this title
@@ -76,12 +80,14 @@ export function CallsForApplicationsPage() {
                 label={formatMessage({ defaultMessage: 'Passés' })}
                 to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST}
               />
-              <LinkTab
-                className="ml-auto"
-                count={unrecognisedEmailsCount}
-                label={formatMessage({ defaultMessage: 'Adresses à rattacher' })}
-                to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS}
-              />
+              {canManageMagistratEmails ? (
+                <LinkTab
+                  className="ml-auto"
+                  count={unrecognisedEmailsCount}
+                  label={formatMessage({ defaultMessage: 'Adresses à rattacher' })}
+                  to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS}
+                />
+              ) : null}
             </LinkTabs>
           </div>
         )}

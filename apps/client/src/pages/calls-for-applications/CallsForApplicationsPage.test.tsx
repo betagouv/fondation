@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { ListedCallsForApplicationsDto, ListedUnrecognisedMagistratEmailsDto } from '@api/types';
+import { authKeys } from '@queries/auth.queries';
 
 import { CallsForApplicationsPage } from './CallsForApplicationsPage';
 import {
@@ -25,7 +26,7 @@ class NoopObserver {
 vi.stubGlobal('IntersectionObserver', NoopObserver);
 vi.stubGlobal('ResizeObserver', NoopObserver);
 
-function renderPage() {
+function renderPage(props: { canManageMagistratEmails: boolean }) {
   const router = createMemoryRouter(
     [
       {
@@ -47,6 +48,10 @@ function renderPage() {
     { initialEntries: [ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING] },
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(authKeys.introspectSession(), {
+    canManageMagistratEmails: props.canManageMagistratEmails,
+    role: 'ADJOINT_SECRETAIRE_GENERAL',
+  });
 
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
@@ -59,24 +64,28 @@ function renderPage() {
   );
 }
 
+function stubLists() {
+  vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue({
+    data: {
+      currentPageIndex: 1,
+      items: [],
+      statuses: [],
+      totalCount: 0,
+      types: [],
+      years: [2026],
+    } satisfies ListedCallsForApplicationsDto,
+  } as never);
+  return vi.spyOn($api.magistrats, 'listUnrecognisedMagistratEmails').mockResolvedValue({
+    data: { currentPageIndex: 1, items: [], totalCount: 0 } satisfies ListedUnrecognisedMagistratEmailsDto,
+  } as never);
+}
+
 describe('CallsForApplicationsPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('keeps the title in place and the focus on the tab picked, the filters or the explanation in the header', async () => {
-    vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue({
-      data: {
-        currentPageIndex: 1,
-        items: [],
-        statuses: [],
-        totalCount: 0,
-        types: [],
-        years: [2026],
-      } satisfies ListedCallsForApplicationsDto,
-    } as never);
-    vi.spyOn($api.magistrats, 'listUnrecognisedMagistratEmails').mockResolvedValue({
-      data: { currentPageIndex: 1, items: [], totalCount: 0 } satisfies ListedUnrecognisedMagistratEmailsDto,
-    } as never);
-    renderPage();
+    stubLists();
+    renderPage({ canManageMagistratEmails: true });
     const user = userEvent.setup();
     await screen.findByRole('region', { name: 'Appels à candidatures en cours' });
     const title = screen.getByRole('heading', { level: 1, name: 'Appels à candidatures' });
@@ -96,5 +105,17 @@ describe('CallsForApplicationsPage', () => {
 
     await screen.findByRole('region', { name: 'Appels à candidatures en cours' });
     expect(await screen.findByText('Filtrer par')).toBeInTheDocument();
+  });
+
+  it('offers the addresses to attach only to whoever can manage them', async () => {
+    const listUnrecognisedMagistratEmails = stubLists();
+    renderPage({ canManageMagistratEmails: false });
+
+    await screen.findByRole('region', { name: 'Appels à candidatures en cours' });
+
+    expect({
+      called: listUnrecognisedMagistratEmails.mock.calls.length,
+      tab: screen.queryByRole('link', { name: /Adresses à rattacher/ }),
+    }).toEqual({ called: 0, tab: null });
   });
 });

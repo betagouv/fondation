@@ -3,7 +3,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
 import { PrismaSeverityEnum } from '../../../../generated/prisma/enums';
-import { insertCandidateWishesRawQuery } from '../../../../generated/prisma/sql';
+import {
+  insertCandidateWishesRawQuery,
+  updateCandidateWishAbsencesRawQuery,
+} from '../../../../generated/prisma/sql';
+import { DateOnly } from '../../../../utils/date-only';
+import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { LolfiJob } from '../lolfi-job.type';
 
@@ -17,6 +22,7 @@ export class LolfiDesiderataIngestor {
   constructor(
     private readonly ingestor: JobFileIngestor,
     private readonly db: Db,
+    private readonly clock: Clock,
   ) {}
 
   handles(file: LolfiJob['files'][number]): boolean {
@@ -29,6 +35,8 @@ export class LolfiDesiderataIngestor {
   }): Promise<{ success: boolean }> {
     const self = this; // oxlint-disable-line @typescript-eslint/no-this-alias
     const mappingResult = { success: true };
+    // Read from the file rather than from the inserted rows: a wish rejected for an unknown candidate or position is not absent
+    let presentIds: number[] = [];
 
     // oxlint-disable-next-line require-yield
     async function* mapper(source: AsyncIterable<{ data: RawCandidateWish; success: boolean }>) {
@@ -71,6 +79,7 @@ export class LolfiDesiderataIngestor {
         });
       }
 
+      presentIds = [...ids];
       ids.clear();
     }
 
@@ -80,9 +89,21 @@ export class LolfiDesiderataIngestor {
       schema: RawCandidateWishSchema,
       job: options.job,
       file: options.file,
+      beforeSucceeding: async () => {
+        // A file without a single wish is a truncated extraction, not the absence of them all
+        if (presentIds.length === 0) this.logger.warn('DESIDERATA.xml holds no wish: no absence is dated');
+        else if (mappingResult.success) await this.updateAbsences(presentIds);
+
+        return undefined;
+      },
     });
 
     return { success: success && mappingResult.success };
+  }
+
+  private async updateAbsences(presentIds: number[]): Promise<void> {
+    const today = DateOnly.fromInstantInParis(this.clock.now()).toDate();
+    await this.db.tx.$queryRawTyped(updateCandidateWishAbsencesRawQuery(presentIds, today));
   }
 
   @Transactional(Propagation.RequiresNew)

@@ -23,6 +23,7 @@ const FILE_URL = 'about:blank';
 
 const STORY_USER: DetailedUserResponseDto = {
   canListDeactivatedMembers: false,
+  canManageMagistratEmails: false,
   canManageApiClients: false,
   canManageTechnicalAccounts: false,
   displayedRole: { group: 'MEMBER', id: 'MEMBRE_COMMUN', label: 'Membre commun' },

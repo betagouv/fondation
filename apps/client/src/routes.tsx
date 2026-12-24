@@ -17,7 +17,88 @@ import {
   redirectToGdsPath,
   redirectToMemberMagistratDetails,
   ROUTE_PATHS,
+  type VeilleDesPostesPaths,
 } from '@/utils/route-path.utils';
+
+function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
+  return [
+    {
+      children: [
+        {
+          index: true,
+          loader: () => redirect(paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL),
+        },
+        {
+          lazy: () =>
+            import('@/pages/veille-des-postes/CourtsOfAppealTab').then(({ CourtsOfAppealTab }) => ({
+              Component: CourtsOfAppealTab,
+            })),
+          path: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+        },
+        {
+          lazy: () =>
+            import('@/pages/veille-des-postes/JudicialCourtsTab').then(({ JudicialCourtsTab }) => ({
+              Component: JudicialCourtsTab,
+            })),
+          path: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+        },
+        {
+          loader: () => redirect(courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION, paths)),
+          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION,
+        },
+        {
+          lazy: () =>
+            import('@/pages/veille-des-postes/CourtOfCassationTab').then(({ CourtOfCassationTab }) => ({
+              Component: CourtOfCassationTab,
+            })),
+          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION,
+        },
+      ],
+      lazy: () =>
+        import('@/pages/veille-des-postes/VeilleDesPostesPage').then(({ VeilleDesPostesPage }) => ({
+          Component: VeilleDesPostesPage,
+        })),
+      path: paths.VEILLE_DES_POSTES,
+    },
+    {
+      lazy: () =>
+        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfAppealPoolPage }) => ({
+          Component: CourtOfAppealPoolPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL,
+    },
+    {
+      lazy: () =>
+        import('@/pages/veille-des-postes/CourtPoolPage').then(({ JudicialCourtPoolPage }) => ({
+          Component: JudicialCourtPoolPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
+    },
+    {
+      lazy: () =>
+        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationPoolPage }) => ({
+          Component: CourtOfCassationPoolPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL,
+    },
+    {
+      lazy: () =>
+        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationChamberPoolPage }) => ({
+          Component: CourtOfCassationChamberPoolPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL,
+    },
+    {
+      lazy: () =>
+        import('@/pages/veille-des-postes/CourtPoolPage').then(
+          ({ CourtOfCassationProfiledPostPoolPage }) => ({
+            Component: CourtOfCassationProfiledPostPoolPage,
+          }),
+        ),
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL,
+    },
+  ];
+}
 
 export const routes: RouteObject[] = [
   {
@@ -164,6 +245,10 @@ export const routes: RouteObject[] = [
             loader: redirectToMemberMagistratDetails,
             path: ROUTE_PATHS.TRANSPARENCES.MAGISTRAT_DETAILS,
           },
+          {
+            children: veilleDesPostesRoutes(ROUTE_PATHS.TRANSPARENCES.CSM),
+            loader: roleGuard(AUTHORIZED_ROLES.CSM_MEMBER),
+          },
         ],
         loader: roleGuard(AUTHORIZED_ROLES.MEMBER),
       },
@@ -186,83 +271,7 @@ export const routes: RouteObject[] = [
           },
           ...LEGACY_GDS_PATHS.map((path) => ({ loader: redirectToGdsPath, path })),
           { loader: redirectFromGdsPath, path: LEGACY_GDS_MEMBERS_PATH },
-          {
-            children: [
-              {
-                index: true,
-                loader: () => redirect(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL),
-              },
-              {
-                lazy: () =>
-                  import('@/pages/veille-des-postes/CourtsOfAppealTab').then(({ CourtsOfAppealTab }) => ({
-                    Component: CourtsOfAppealTab,
-                  })),
-                path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
-              },
-              {
-                lazy: () =>
-                  import('@/pages/veille-des-postes/JudicialCourtsTab').then(({ JudicialCourtsTab }) => ({
-                    Component: JudicialCourtsTab,
-                  })),
-                path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURTS,
-              },
-              {
-                loader: () => redirect(courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION)),
-                path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION,
-              },
-              {
-                lazy: () =>
-                  import('@/pages/veille-des-postes/CourtOfCassationTab').then(({ CourtOfCassationTab }) => ({
-                    Component: CourtOfCassationTab,
-                  })),
-                path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION,
-              },
-            ],
-            lazy: () =>
-              import('@/pages/veille-des-postes/VeilleDesPostesPage').then(({ VeilleDesPostesPage }) => ({
-                Component: VeilleDesPostesPage,
-              })),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
-          },
-          {
-            lazy: () =>
-              import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfAppealPoolPage }) => ({
-                Component: CourtOfAppealPoolPage,
-              })),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL,
-          },
-          {
-            lazy: () =>
-              import('@/pages/veille-des-postes/CourtPoolPage').then(({ JudicialCourtPoolPage }) => ({
-                Component: JudicialCourtPoolPage,
-              })),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
-          },
-          {
-            lazy: () =>
-              import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationPoolPage }) => ({
-                Component: CourtOfCassationPoolPage,
-              })),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL,
-          },
-          {
-            lazy: () =>
-              import('@/pages/veille-des-postes/CourtPoolPage').then(
-                ({ CourtOfCassationChamberPoolPage }) => ({
-                  Component: CourtOfCassationChamberPoolPage,
-                }),
-              ),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL,
-          },
-          {
-            lazy: () =>
-              import('@/pages/veille-des-postes/CourtPoolPage').then(
-                ({ CourtOfCassationProfiledPostPoolPage }) => ({
-                  Component: CourtOfCassationProfiledPostPoolPage,
-                }),
-              ),
-            path: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL,
-          },
+          ...veilleDesPostesRoutes(ROUTE_PATHS.SG.CSM),
           {
             loader: () => redirect(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES),
             path: ROUTE_PATHS.SG.CSM.ROOT,
@@ -298,6 +307,7 @@ export const routes: RouteObject[] = [
                       Component: UnrecognisedEmailsCallsForApplicationsTab,
                     }),
                   ),
+                loader: roleGuard(AUTHORIZED_ROLES.NONE),
                 path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
               },
             ],

@@ -573,6 +573,7 @@ test.describe('Session E2E', () => {
         await agent.sessions.updateNominationSession({
           body: {
             date: isoDate(date),
+            dsjPresentationDate: null,
             dueDate,
             name,
             observationsClosingDate: isoDate(observationsClosingDate),
@@ -588,6 +589,70 @@ test.describe('Session E2E', () => {
       });
 
       expect(listed.data!.items.map(({ id }) => id)).toEqual([sooner!.id, later!.id]);
+    });
+
+    test('should keep the DSJ presentation date until it is cleared', async ({ agent, sessions, expect }) => {
+      const session = await sessions.createOne(TREVOUX_SESSION);
+      const path = { sessionId: session.id };
+      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      expect(created.dsjPresentationDate).toBeNull();
+
+      const body = {
+        date: isoDate(created.date),
+        dueDate: null,
+        name: created.name,
+        observationsClosingDate: isoDate(created.observationsClosingDate),
+        positionStartDate: null,
+      };
+      await agent.sessions.updateNominationSession({
+        body: { ...body, dsjPresentationDate: '2027-01-15' },
+        path,
+        throwOnError: true,
+      });
+      const { data: presented } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      expect(presented.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
+
+      await agent.sessions.updateNominationSession({
+        body: { ...body, dsjPresentationDate: null },
+        path,
+        throwOnError: true,
+      });
+      const { data: cleared } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      expect(cleared.dsjPresentationDate).toBeNull();
+    });
+
+    test('should keep from the members the dates only the Secrétariat général sees', async ({
+      agent,
+      logIn,
+      sessions,
+      expect,
+    }) => {
+      const session = await sessions.createOne(TREVOUX_SESSION);
+      const path = { sessionId: session.id };
+      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      await agent.sessions.updateNominationSession({
+        body: {
+          date: isoDate(created.date),
+          dsjPresentationDate: '2027-01-15',
+          dueDate: '2027-03-01',
+          name: created.name,
+          observationsClosingDate: isoDate(created.observationsClosingDate),
+          positionStartDate: '2027-09-01',
+        },
+        path,
+        throwOnError: true,
+      });
+
+      const { data: managed } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
+      expect(managed.positionStartDate).toEqual({ day: 1, month: 9, year: 2027 });
+
+      const member = await logIn('MEMBRE_COMMUN');
+      const { data: read } = await member.sessions.detailsNominationSession({ path, throwOnError: true });
+
+      expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
+      expect(read.dsjPresentationDate).toBeNull();
+      expect(read.positionStartDate).toBeNull();
     });
 
     test('should list the nomination files it is asked for', async ({ agent, sessions, expect }) => {

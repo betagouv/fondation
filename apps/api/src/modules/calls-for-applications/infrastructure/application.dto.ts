@@ -5,17 +5,28 @@ import { errorAnswerShape } from '../../framework/exception';
 import { FILE_NAME_MAX_LENGTH } from '../../framework/files';
 import { APPLICATION_MAGISTRAT_STATUSES, APPLICATION_STATUSES } from '../domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/application-attachment';
+import { APPLICATION_STATES } from '../domain/listed-application';
 
-// Trimmed and bounded, never checked for a format: the site already checked what the magistrat typed
-const text = (max: number) => z.string().trim().max(max);
+/**
+ * Trimmed and bounded. The site already checked the format of what the magistrat typed. A line break counts as one
+ * character as in a textarea of the site. Only the NUL byte is refused because Postgres cannot store it
+ */
+const text = (max: number) =>
+  z
+    .string()
+    .overwrite((value) => value.replaceAll('\r\n', '\n'))
+    .trim()
+    .max(max)
+    .regex(/^[^\0]*$/);
 const TEXT_MAX_LENGTH = 200;
+const APPLICATION_COMMENT_MAX_LENGTH = 2_000;
 // Any UUID, whatever its version, as ParseUUIDPipe takes one on the routes of the public API: z.uuid() would refuse
 // in a body an identifier a route took, as the `attachmentId` of a file
 const identifier = () => z.guid();
 // Replaced at each sending under the lock of the call: a bound keeps that short
 const RELATED_MAGISTRATS_MAX = 20;
 
-// The body of « Envoyer une candidature » in the SFD, field for field, in its order
+// The body of "Envoyer une candidature" in the SFD field for field and in its order
 export class SendApplicationDto extends createZodDto(
   z.object({
     callForApplications: z
@@ -24,7 +35,7 @@ export class SendApplicationDto extends createZodDto(
     magistrat: z.object({ id: identifier() }).meta({
       description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
     }),
-    target: z.object({ id: z.string() }).meta({
+    target: z.object({ id: text(100) }).meta({
       description:
         'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
         'that court, or of one of its `target.positions`',
@@ -97,6 +108,15 @@ export class SendApplicationDto extends createZodDto(
           'name comes with the application, not with the file: the last version of the application gives it. ' +
           'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
           '_Magistrat_: the site is trusted with it',
+      }),
+    comment: text(APPLICATION_COMMENT_MAX_LENGTH)
+      .nullish()
+      .transform((comment) => comment || null)
+      .meta({
+        description:
+          `What the magistrat typed in the "Commentaire" field of the form. ${APPLICATION_COMMENT_MAX_LENGTH} ` +
+          'characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the ' +
+          'previous one',
       }),
   }),
 ) {}
@@ -186,5 +206,7 @@ export class ListApplicationsDto extends createZodDto(
      * without applications lists none
      */
     postId: z.string().min(1).max(100),
+    /** every state when left out */
+    status: z.enum(APPLICATION_STATES).optional(),
   }),
 ) {}

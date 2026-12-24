@@ -104,6 +104,10 @@ function renderPage(
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
                 />
                 <Route
+                  element={<CourtOfAppealPoolPage />}
+                  path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                />
+                <Route
                   element={<CourtOfCassationPoolPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
                 />
@@ -238,7 +242,7 @@ describe('CourtPoolPage', () => {
   it('lists the pool of a profiled post of the Cour de cassation', async () => {
     const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
     const label =
-      'Conseiller (profilé) de la Cour de cassation – chef du service des relations internationales';
+      'Conseiller (profilé) de la Cour de cassation - chef du service des relations internationales';
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
         applicationCount: 1,
@@ -401,6 +405,20 @@ describe('CourtPoolPage', () => {
     );
   });
 
+  it('leaves the focus to the search clicked beside the panel', async () => {
+    pool([GAUTHIER]);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Voir la candidature/ }));
+    await screen.findByRole('dialog');
+
+    const search = screen.getByPlaceholderText('Rechercher un magistrat');
+    await user.click(search);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(search).toHaveFocus();
+  });
+
   it('moves from an application to the next one and back', async () => {
     const martin = {
       ...GAUTHIER,
@@ -526,6 +544,28 @@ describe('CourtPoolPage', () => {
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
+  it('keeps a member in their space without leading to the call or opening the application', async () => {
+    pool([GAUTHIER]);
+    renderPage(
+      '',
+      '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
+    );
+
+    expect(await screen.findByRole('link', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveAttribute(
+      'href',
+      '/magistrats/magistrat-1',
+    );
+    expect(screen.getByText('Appel à candidatures général')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Appel à candidatures général' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Voir la candidature/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+    );
+    expect(screen.getByRole('link', { name: 'CSM' })).toHaveAttribute('href', '/transparences?pouvoir=csm');
+  });
+
   it('says the court has no pool', async () => {
     vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockImplementation(
       async () => httpAssert(new Response(null, { status: 404 })) as never,
@@ -545,6 +585,7 @@ function application(): FoundApplicationDto {
     attachment: null,
     call: CALL,
     closedOn: null,
+    comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
     magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
     magistratStatus: GAUTHIER.magistratStatus,

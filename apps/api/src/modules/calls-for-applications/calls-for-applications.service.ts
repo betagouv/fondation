@@ -26,6 +26,7 @@ import type { CallForApplicationsSignatory } from './domain/call-for-application
 import type { CallForApplicationsPeriod } from './domain/call-for-applications-period';
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
+import type { ApplicationState } from './domain/listed-application';
 import type { CourtOfCassationPool } from './domain/pool';
 import type { RequestedTargetPosition } from './domain/target-position';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
@@ -56,6 +57,7 @@ import {
   FoundCallForApplicationsDto,
 } from './infrastructure/queries/find-call-for-applications.query';
 import { FindPublishedCallForApplicationsDocumentQuery } from './infrastructure/queries/find-published-call-for-applications-document.query';
+import { ListApplicationsAsExcelQuery } from './infrastructure/queries/list-applications-as-excel.query';
 import {
   ListApplicationsQuery,
   ListedApplicationsDto,
@@ -107,6 +109,7 @@ export class CallsForApplicationsService {
     private readonly findCallForApplicationsQuery: FindCallForApplicationsQuery,
     private readonly findPublishedCallForApplicationsDocumentQuery: FindPublishedCallForApplicationsDocumentQuery,
     private readonly html: CallForApplicationsDocumentHtmlFinder,
+    private readonly listApplicationsAsExcelQuery: ListApplicationsAsExcelQuery,
     private readonly listApplicationsQuery: ListApplicationsQuery,
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
@@ -206,7 +209,10 @@ export class CallsForApplicationsService {
     actor: { isAdmin: boolean };
     callId: string;
   }): Promise<ListedCallForApplicationsAttachmentsDto> {
-    return this.listCallForApplicationsAttachmentsQuery.handle(query);
+    return this.listCallForApplicationsAttachmentsQuery.handle({
+      ...query,
+      today: DateOnly.fromInstantInParis(this.clock.now()),
+    });
   }
 
   openCallForApplicationsAttachment(query: {
@@ -315,8 +321,13 @@ export class CallsForApplicationsService {
     callId: string;
     pagination: Pagination;
     postId: string;
+    status: ApplicationState | undefined;
   }): Promise<ListedApplicationsDto> {
     return this.listApplicationsQuery.handle(query);
+  }
+
+  listApplicationsAsExcel(query: { callId: string }): Promise<StreamableFile> {
+    return this.listApplicationsAsExcelQuery.handle(query);
   }
 
   listCallForApplicationsPosts(query: { callId: string }): Promise<ListedCallForApplicationsPostsDto> {
@@ -486,7 +497,7 @@ export class CallsForApplicationsService {
     publishedOn: DateOnly;
   }): Promise<void> {
     const call = await this.calls.find(command);
-    call.publish(command);
+    call.publish({ ...command, today: DateOnly.fromInstantInParis(this.clock.now()) });
     await this.calls.persist(call);
   }
 

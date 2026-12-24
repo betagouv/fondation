@@ -4,7 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { DateOnly, dateOnlyJsonSchema } from '../../../../../utils/date-only';
+import { DateOnly, dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../../utils/date-only';
 import { assertIsDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
@@ -12,7 +12,7 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { canReadSession } from '../../../../shared/policies/session.policies';
-import type { RoleEnum } from '../../../../shared/role.enum';
+import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { sessionLabel } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
@@ -42,6 +42,7 @@ export class DetailNominationSessionQuery {
           select: {
             observationsClosingDate: true,
             dueDate: true,
+            dsjPresentationDate: true,
             positionStartDate: true,
           },
         },
@@ -73,6 +74,7 @@ export class DetailNominationSessionQuery {
 
     const formation = prismaFormationEnumToFormationEnum(session.formation);
     const date = DateOnly.fromUtcDate(session.date);
+    const secretariatDates = isSecretariat(query.role) ? session.transparenceGds : null;
 
     return {
       id: session.id,
@@ -87,9 +89,11 @@ export class DetailNominationSessionQuery {
         ),
       ).toJson(),
       date: date.toJson(),
+      dateRange: TYPED_DATE_RANGE,
       dueDate: DateOnly.fromOptionalUtcDate(session.transparenceGds?.dueDate)?.toJson() ?? null,
-      positionStartDate:
-        DateOnly.fromOptionalUtcDate(session.transparenceGds?.positionStartDate)?.toJson() ?? null,
+      dsjPresentationDate:
+        DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
+      positionStartDate: DateOnly.fromOptionalUtcDate(secretariatDates?.positionStartDate)?.toJson() ?? null,
       typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(session.typeDeSaisine),
       isValidated: session.validatedAt !== null,
       isDeletable,
@@ -113,8 +117,10 @@ export class DetailedNominationSessionDto extends createZodDto(
       }),
     ),
     date: dateOnlyJsonSchema,
+    dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     observationsClosingDate: dateOnlyJsonSchema,
     dueDate: dateOnlyJsonSchema.nullable(),
+    dsjPresentationDate: dateOnlyJsonSchema.nullable(),
     positionStartDate: dateOnlyJsonSchema.nullable(),
     typeDeSaisine: z.enum(TypeDeSaisineEnum),
     isValidated: z.boolean(),

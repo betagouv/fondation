@@ -9,6 +9,7 @@ import type { DetailedUserResponseDto } from '@api/types';
 export type SessionUser = Pick<
   DetailedUserResponseDto,
   | 'canListDeactivatedMembers'
+  | 'canManageMagistratEmails'
   | 'canManageApiClients'
   | 'canManageTechnicalAccounts'
   | 'displayedRole'
@@ -37,6 +38,7 @@ function introspectSession(): Promise<SessionUser | null> {
       data
         ? {
             canListDeactivatedMembers: data.canListDeactivatedMembers,
+            canManageMagistratEmails: data.canManageMagistratEmails,
             canManageApiClients: data.canManageApiClients,
             canManageTechnicalAccounts: data.canManageTechnicalAccounts,
             civility: `${data.gender === 'FEMALE' ? 'Madame' : 'Monsieur'} ${data.lastName.toUpperCase()}`,
@@ -86,7 +88,7 @@ export function useLogout() {
       tabImpersonation.forget();
       // the texts not saved are kept for their writer only: the next account in the tab must neither see nor send them
       queryClient.getMutationCache().clear();
-      queryClient.removeQueries({ queryKey: authKeys.introspectSession() });
+      queryClient.getQueryCache().clear();
     },
   });
 }

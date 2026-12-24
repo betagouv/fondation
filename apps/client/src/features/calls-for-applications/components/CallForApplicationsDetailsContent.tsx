@@ -15,6 +15,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { FoundCallForApplicationsDto } from '@api/types';
 
 import { CallForApplicationsActions } from './CallForApplicationsActions';
+import { CallForApplicationsApplicationsExportButton } from './CallForApplicationsApplicationsExportButton';
 import {
   AddCallForApplicationsAttachmentButton,
   CallForApplicationsAttachments,
@@ -43,15 +44,17 @@ function CallForApplicationsSummary(props: { found: FoundCallForApplicationsDto 
       <FormattedMessage defaultMessage="Date limite" key="label" />,
       <span className="flex items-center gap-2" key="value">
         {call.deadline ? formatDateOnly(call.deadline) : unset}
-        <Badge
-          as="span"
-          className="h-6 whitespace-nowrap"
-          noIcon
-          severity={period.id === 'ONGOING' ? 'info' : undefined}
-          small
-        >
-          {period.label}
-        </Badge>
+        {call.deadline && (
+          <Badge
+            as="span"
+            className="h-6 whitespace-nowrap"
+            noIcon
+            severity={period.id === 'ONGOING' ? 'info' : undefined}
+            small
+          >
+            {period.label}
+          </Badge>
+        )}
       </span>,
     ],
     [<FormattedMessage defaultMessage="Créé le" key="label" />, formatDateOnly(call.createdOn)],
@@ -262,8 +265,22 @@ export function CallForApplicationsDetailsContent(props: { found: FoundCallForAp
           <CallForApplicationsAttachments call={call} />
         </CallForApplicationsCard>
         <CallForApplicationsCard
+          action={<CallForApplicationsApplicationsExportButton call={call} />}
           className="lg:col-span-2"
-          title={<FormattedMessage defaultMessage="Candidatures reçues" />}
+          title={
+            call.canListApplications ? (
+              <FormattedMessage
+                defaultMessage="Candidatures reçues ({total, plural, =0 {0} other {{active, plural, one {# active} other {# actives}}{inactive, plural, =0 {} other { sur {total, number}}}}})"
+                values={{
+                  active: call.activeApplicationCount,
+                  inactive: props.found.applicationCount - call.activeApplicationCount,
+                  total: props.found.applicationCount,
+                }}
+              />
+            ) : (
+              <FormattedMessage defaultMessage="Candidatures reçues" />
+            )
+          }
         >
           {call.canListApplications ? (
             <PostApplications callId={call.id} />

@@ -203,7 +203,7 @@ model ExcludedMagistrat {
   @@schema("identity_and_access_context")
 }
 
-// an address the website of the CSM could not identify until the pole attaches it or sets it aside
+// an address the website of the CSM could not identify until an administrator attaches it or sets it aside
 model UnrecognisedMagistratEmail {
   email         String   @unique
   id            String   @id @db.Uuid
@@ -213,7 +213,7 @@ model UnrecognisedMagistratEmail {
   @@schema("identity_and_access_context")
 }
 
-// an address the pole attached to a magistrat that the identification reads before the one of LOLFI
+// an address an administrator attached to a magistrat that the identification reads before the one of LOLFI
 model AttachedMagistratEmail {
   attachedAt  DateTime @map("attached_at") @db.Timestamp(3)
   authorId    String?  @map("author_id") @db.Uuid

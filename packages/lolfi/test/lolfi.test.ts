@@ -220,4 +220,32 @@ describe('lolfi', () => {
     assert.match(jurisdictions, /<codejur>TPR CANNES<\/codejur>[\s\S]*?<ressort>CA {2}CANNES<\/ressort>/);
     assert.doesNotMatch(jurisdictions, /<codejur>CA<\/codejur>/);
   });
+
+  it('should leave out of DESIDERATA.xml only the wish of a candidate without one', async () => {
+    const position = { jurisdiction: { id: 'TJ  LYON' } };
+    const candidate = { firstName: 'AMINATA', lastName: 'DIALLO', position, targetPosition: position };
+    const files = new Map<string, string>();
+
+    for await (const file of generateLolfiFiles(
+      {
+        sessions: [
+          {
+            candidates: [
+              { ...candidate, desiderataId: null, id: 1 },
+              { ...candidate, desiderataId: 42, id: 2 },
+            ],
+            createdAt: '22/04/2026',
+          },
+        ],
+      },
+      faker,
+    )) {
+      files.set(file.filename, file.buffer);
+    }
+
+    const wishes = files.get('DESIDERATA.xml');
+    assert.match(wishes!, /<num_candidat>2<\/num_candidat>\n<num_desiderata>42<\/num_desiderata>/);
+    assert.doesNotMatch(wishes!, /<num_candidat>1<\/num_candidat>/);
+    assert.match(files.get('CANDIDATS.xml')!, /<num_candidat>1<\/num_candidat>/);
+  });
 });

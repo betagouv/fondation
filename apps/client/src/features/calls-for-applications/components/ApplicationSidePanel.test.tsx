@@ -40,6 +40,7 @@ const COMPLETE: FoundApplicationDto = {
     endedOn: { day: 31, month: 8, year: 2010 },
   },
   attachment: { name: 'Curriculum vitae.pdf' },
+  comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
   call: {
     deadline: { day: 15, month: 1, year: 2027 },
     id: 'call-1',
@@ -97,12 +98,17 @@ describe('ApplicationSidePanel', () => {
     expect(section('Profession antérieure').getByText('Greffière')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('Tribunal judiciaire de Grasse')).toBeInTheDocument();
     expect(section('Profession antérieure').getByText('31/08/2010')).toBeInTheDocument();
+    expect(
+      section('Commentaire du magistrat').getByText(
+        'Disponible dès le 1er septembre. Mobilité géographique possible.',
+      ),
+    ).toBeInTheDocument();
     // a single call lists its own applications
     expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
   });
 
   it('says each section the magistrat left empty', async () => {
-    application({ ...COMPLETE, priorProfession: null, relatedMagistrats: [], spouse: null });
+    application({ ...COMPLETE, comment: null, priorProfession: null, relatedMagistrats: [], spouse: null });
     renderPanel();
 
     await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
@@ -113,6 +119,7 @@ describe('ApplicationSidePanel', () => {
     expect(
       section('Profession antérieure').getByText('Aucune profession antérieure déclarée'),
     ).toBeInTheDocument();
+    expect(section('Commentaire du magistrat').getByText('Aucun commentaire')).toBeInTheDocument();
   });
 
   it('gives the day of the last change and of the withdrawal of an application', async () => {

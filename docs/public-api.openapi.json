@@ -380,7 +380,7 @@
               "status": {
                 "type": "string",
                 "const": "ACTIVE",
-                "description": "The professional address of a single active _Magistrat_ or an address the nominations pole attached to an active _Magistrat_"
+                "description": "The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_"
               },
               "magistrat": {
                 "type": "object",
@@ -758,7 +758,7 @@
           },
           "target": {
             "type": "object",
-            "properties": { "id": { "type": "string" } },
+            "properties": { "id": { "type": "string", "maxLength": 100, "pattern": "^[^\\0]*$" } },
             "required": ["id"],
             "description": "The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`"
           },
@@ -787,8 +787,8 @@
           "contact": {
             "type": "object",
             "properties": {
-              "email": { "type": "string", "minLength": 1, "maxLength": 254 },
-              "phone": { "type": "string", "minLength": 1, "maxLength": 30 }
+              "email": { "type": "string", "minLength": 1, "maxLength": 254, "pattern": "^[^\\0]*$" },
+              "phone": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[^\\0]*$" }
             },
             "required": ["email", "phone"],
             "description": "Typed at the deposit: they can differ from those Fondation knows"
@@ -798,8 +798,8 @@
               {
                 "type": "object",
                 "properties": {
-                  "profession": { "type": "string", "maxLength": 200 },
-                  "workplace": { "type": "string", "maxLength": 200 }
+                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" }
                 },
                 "required": ["profession", "workplace"]
               },
@@ -813,9 +813,14 @@
             "items": {
               "type": "object",
               "properties": {
-                "lastName": { "type": "string", "maxLength": 200 },
-                "firstName": { "type": "string", "maxLength": 200 },
-                "relationship": { "type": "string", "maxLength": 200, "description": "Free text" }
+                "lastName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                "firstName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                "relationship": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^[^\\0]*$",
+                  "description": "Free text"
+                }
               },
               "required": ["lastName", "firstName", "relationship"]
             },
@@ -826,8 +831,8 @@
               {
                 "type": "object",
                 "properties": {
-                  "profession": { "type": "string", "maxLength": 200 },
-                  "workplace": { "type": "string", "maxLength": 200 },
+                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
                   "endedOn": {
                     "type": "string",
                     "format": "date",
@@ -864,6 +869,10 @@
               { "type": "null" }
             ],
             "description": "The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it"
+          },
+          "comment": {
+            "description": "What the magistrat typed in the \"Commentaire\" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one",
+            "anyOf": [{ "type": "string", "maxLength": 2000, "pattern": "^[^\\0]*$" }, { "type": "null" }]
           }
         },
         "required": [

@@ -2,20 +2,23 @@ import Badge from '@codegouvfr/react-dsfr/Badge';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Link } from 'react-router';
+import { Link } from 'react-router';
 
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
 import { ReporterTagList } from '@/shared/components/reporter-tag';
 import { DataTable } from '@/shared/ui/data-table';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
 import { formatDateOnly } from '@/utils/date-only.util';
-import { getDetailSessionGdsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getObservationDetailsPath, getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
 import { isPastSchedule, toScheduledDate } from '@/utils/time-only.util';
 import type { ListedMagistratNominationFilesDto } from '@api/types';
 
 export type MagistratNominationFile = ListedMagistratNominationFilesDto['items'][number];
 
-const columnHelper = createColumnHelper<MagistratNominationFile>();
+/** observationId: the observation the magistrat made on someone else's proposition, opened instead of it */
+type MagistratNominationFileRow = MagistratNominationFile & { observationId?: string };
+
+const columnHelper = createColumnHelper<MagistratNominationFileRow>();
 
 export function MagistratNominationFilesTable({
   context,
@@ -24,7 +27,7 @@ export function MagistratNominationFilesTable({
   showAuditionDate = true,
 }: {
   context: 'sg' | 'membre';
-  nominationFiles: MagistratNominationFile[];
+  nominationFiles: MagistratNominationFileRow[];
   onEndReached?: () => void;
   showAuditionDate?: boolean;
 }) {
@@ -37,10 +40,6 @@ export function MagistratNominationFilesTable({
           const { session } = info.row.original;
           // a new session, not validated yet, is already ongoing for the history of a magistrat
           const isOngoing = session.status === 'ONGOING' || session.status === 'TO_VALIDATE';
-          const sessionPath =
-            context === 'membre'
-              ? getDetailSessionGdsPath({ sessionId: session.id })
-              : generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: session.id });
           const words = session.name.split(' ');
           const lastWord = words.pop();
           const leadingWords = words.join(' ');
@@ -67,7 +66,10 @@ export function MagistratNominationFilesTable({
             <span className="flex min-w-0 flex-col items-start">
               <span className="w-full">
                 {session.canOpen ? (
-                  <Link className="fr-link fr-link--sm fr-reset-link underline-offset-4!" to={sessionPath}>
+                  <Link
+                    className="fr-link fr-link--sm fr-reset-link underline-offset-4!"
+                    to={getSessionPath({ context, sessionId: session.id })}
+                  >
                     {sessionName}
                   </Link>
                 ) : (
@@ -98,8 +100,31 @@ export function MagistratNominationFilesTable({
       }),
       columnHelper.accessor('targetedPosition', {
         cell: (info) => {
-          const { targetedGrade, targetedPosition } = info.row.original;
-          return [targetedGrade, targetedPosition].filter(Boolean).join(' - ') || '-';
+          const { id, observationId, session, targetedGrade, targetedPosition } = info.row.original;
+          const position = [targetedGrade, targetedPosition].filter(Boolean).join(' - ');
+          if (!position) return '-';
+          if (!session.canOpen) return position;
+
+          return (
+            <Link
+              className="fr-link fr-link--sm fr-reset-link underline-offset-4!"
+              to={
+                observationId
+                  ? getObservationDetailsPath({
+                      context,
+                      nominationFileId: id,
+                      observationId,
+                      sessionId: session.id,
+                    })
+                  : {
+                      pathname: getSessionPath({ context, sessionId: session.id }),
+                      search: openedDossierSearch(id),
+                    }
+              }
+            >
+              {position}
+            </Link>
+          );
         },
         header: formatMessage({ defaultMessage: 'Poste cible' }),
         size: 280,

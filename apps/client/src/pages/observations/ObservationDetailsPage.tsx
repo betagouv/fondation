@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
-import { generatePath, Navigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useParams, useSearchParams } from 'react-router';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ObservationDetailsContent } from '@/features/observations/components/ObservationDetailsContent';
@@ -13,7 +13,7 @@ import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
 import { HttpException } from '@/utils/http-exception';
-import { getDetailSessionGdsPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   observationMutationKeys,
@@ -105,9 +105,7 @@ export function ObservationDetailsPage() {
     );
   }
 
-  const fallbackPath = isSgContext
-    ? generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: sessionId ?? '' })
-    : getDetailSessionGdsPath({ sessionId: sessionId ?? '' });
+  const fallbackPath = getSessionPath({ context, sessionId: sessionId ?? '' });
 
   const isForbiddenOrMissing = error instanceof HttpException && [403, 404].includes(error.statusCode);
   // a failed reload keeps the observation loaded before: the page stays, with the comment being written
@@ -150,11 +148,10 @@ export function ObservationDetailsPage() {
 
   const openedSidePanel = openedDossierSearch(nominationFileId);
 
-  const backTo = isSgContext
-    ? `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId })}${openedSidePanel}`
-    : reportId
+  const backTo =
+    reportId && !isSgContext
       ? ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS.replace(':id', reportId)
-      : `${getDetailSessionGdsPath({ sessionId })}${openedSidePanel}`;
+      : `${getSessionPath({ context, sessionId })}${openedSidePanel}`;
 
   return (
     <ArchiveBannerPortal isArchived={observation.isArchived}>

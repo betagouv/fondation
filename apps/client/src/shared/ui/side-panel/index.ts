@@ -1,1 +1,1 @@
-export { SidePanel } from './SidePanel';
+export { hasFocusLeftFor, SidePanel } from './SidePanel';

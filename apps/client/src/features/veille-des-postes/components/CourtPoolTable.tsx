@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
 import { useCourtPoolFilters } from '../hooks/useCourtPoolFilters';
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import {
   ApplicationCall,
   ApplicationMagistratCell,
@@ -34,6 +35,7 @@ const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false };
 /** @warning onOpen must stay stable: the columns are built again when it changes */
 function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, facets: PoolFacets) {
   const { formatMessage } = useIntl();
+  const { opensApplications } = useVeilleDesPostesSpace();
 
   return useMemo(() => {
     const counted = (label: string, count: number) =>
@@ -76,21 +78,25 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
         id: 'call',
         size: 260,
       }),
-      h.display({
-        cell: ({ row }) => (
-          <OpenApplicationButton
-            applicationId={row.original.id}
-            call={row.original.call}
-            magistratName={row.original.magistrat.name}
-            onClick={() => onOpen(row.original)}
-          />
-        ),
-        header: formatMessage({ defaultMessage: 'Actions' }),
-        id: 'actions',
-        size: 180,
-      }),
+      ...(opensApplications
+        ? [
+            h.display({
+              cell: ({ row }) => (
+                <OpenApplicationButton
+                  applicationId={row.original.id}
+                  call={row.original.call}
+                  magistratName={row.original.magistrat.name}
+                  onClick={() => onOpen(row.original)}
+                />
+              ),
+              header: formatMessage({ defaultMessage: 'Actions' }),
+              id: 'actions',
+              size: 180,
+            }),
+          ]
+        : []),
     ];
-  }, [facets, formatMessage, onOpen]);
+  }, [facets, formatMessage, onOpen, opensApplications]);
 }
 
 export function CourtPoolTable(props: {

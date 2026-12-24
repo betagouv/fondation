@@ -7,6 +7,9 @@ type OpenApi = { paths: Record<string, Record<string, { 'x-roles'?: readonly str
 
 const MEMBER_ROLES = ['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'];
 
+/** the members of the parquet are left out of the pouvoir de proposition of the CSM */
+const CSM_MARK = '✓ si siège ou commun';
+
 const mark = (allowed: boolean) => (allowed ? '✓' : '—');
 
 function accessOf(endpoint: string, roles: readonly string[] | undefined): string {
@@ -22,13 +25,14 @@ function accessOf(endpoint: string, roles: readonly string[] | undefined): strin
   }
 
   const members = MEMBER_ROLES.filter((role) => roles.includes(role));
-  if (members.length > 0 && members.length < MEMBER_ROLES.length) {
-    throw new Error(`${endpoint} lets some members in but not all of them`);
+  const isCsm = members.join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE';
+  if (members.length > 0 && members.length < MEMBER_ROLES.length && !isCsm) {
+    throw new Error(`${endpoint} lets some members in but neither all of them nor those of the siège and commun`);
   }
 
-  const member = roles.length === 0 || members.length > 0;
+  const member = isCsm ? CSM_MARK : mark(roles.length === 0 || members.length > 0);
   const secretariat = roles.length === 0 || roles.includes('ADJOINT_SECRETAIRE_GENERAL');
-  return `Membre ${mark(member)}, Secrétariat général ${mark(secretariat)}`;
+  return `Membre ${member}, Secrétariat général ${mark(secretariat)}`;
 }
 
 function servedAccesses(spec: OpenApi): string[] {
@@ -61,9 +65,10 @@ function listedAccesses(listing: string): string[] {
 
     if (part === '## Accès sans utilisateur') accesses.push(`${endpoint} : ${cells[headers.indexOf('Qui')]}`);
     if (part === "## Actions de l'API") {
-      const member = cells[headers.indexOf('Membre')]!.startsWith('✓');
+      const memberCell = cells[headers.indexOf('Membre')]!;
+      const member = memberCell.startsWith(CSM_MARK) ? CSM_MARK : mark(memberCell.startsWith('✓'));
       const secretariat = cells[headers.indexOf('Secrétariat général')]!.startsWith('✓');
-      accesses.push(`${endpoint} : Membre ${mark(member)}, Secrétariat général ${mark(secretariat)}`);
+      accesses.push(`${endpoint} : Membre ${member}, Secrétariat général ${mark(secretariat)}`);
     }
   }
 

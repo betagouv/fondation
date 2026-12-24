@@ -47,7 +47,7 @@ const SRI_PRECISION =
 const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPosition']> = {
   COUNSELLOR: { label: 'Conseiller' },
   COURT_OF_APPEAL: null,
-  PROFILED_COUNSELLOR: { label: `Conseiller (profilé) – ${SRI_PRECISION}` },
+  PROFILED_COUNSELLOR: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
   SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
 };
 
@@ -181,7 +181,7 @@ const meta = {
             COURT_OF_APPEAL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
             PROFILED_COUNSELLOR: {
               id: SRI_PROFILED_POST_ID,
-              label: `Conseiller (profilé) de la Cour de cassation – ${SRI_PRECISION}`,
+              label: `Conseiller (profilé) de la Cour de cassation - ${SRI_PRECISION}`,
             },
             SOCIAL_CHAMBER: {
               id: 'SOCIAL',
@@ -198,6 +198,7 @@ const meta = {
           attachment: { name: 'Curriculum vitae.pdf' },
           call: application.call,
           closedOn: null,
+          comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },
           magistrat: { name: application.magistrat.name },
           magistratStatus: application.magistratStatus,

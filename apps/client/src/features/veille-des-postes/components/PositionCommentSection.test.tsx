@@ -2,9 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { httpAssert } from '@/utils/http-exception';
+import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundPositionCommentDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
@@ -29,7 +31,10 @@ function notFound(): unknown {
   }
 }
 
-function renderSection(position: CommentedPosition = { magistratId: 'magistrat' }) {
+function renderSection(
+  position: CommentedPosition = { magistratId: 'magistrat' },
+  page: string = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
+) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
@@ -39,7 +44,9 @@ function renderSection(position: CommentedPosition = { magistratId: 'magistrat' 
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
-        <PositionCommentSection onDirtyChange={onDirtyChange} position={position} />
+        <MemoryRouter initialEntries={[page]}>
+          <PositionCommentSection onDirtyChange={onDirtyChange} position={position} />
+        </MemoryRouter>
       </QueryClientProvider>
     </IntlProvider>,
   );
@@ -108,5 +115,22 @@ describe('PositionCommentSection', () => {
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Commentaire' })).toHaveValue(''));
+  });
+
+  it('warns the secretariat that the members read the comment', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(found(null));
+    renderSection();
+
+    expect(await screen.findByRole('textbox', { name: 'Commentaire' })).toBeInTheDocument();
+    expect(screen.getByText(/^Ce commentaire est visible par les membres/)).toBeInTheDocument();
+  });
+
+  it('shows the comment to a member without letting them change it', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(found('Souhaite partir'));
+    renderSection(undefined, ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
+
+    expect(await screen.findByText('Souhaite partir')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/visible par les membres/)).not.toBeInTheDocument();
   });
 });

@@ -104,6 +104,7 @@ export class ApplicationsPublicController {
       attachment: body.attachment,
       callId: body.callForApplications.id,
       changedAt: new Date(body.changedAt),
+      comment: body.comment,
       contact: body.contact,
       id: applicationId,
       magistratId: body.magistrat.id,

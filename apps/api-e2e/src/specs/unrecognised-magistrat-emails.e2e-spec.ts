@@ -6,7 +6,7 @@ import { test } from '../fixtures.ts';
 import type { ApiClientFixture } from '../fixtures/api-client.fixture.ts';
 import type { LolfiFixture } from '../fixtures/lolfi.fixture.ts';
 import { magistrats } from '../generated/api/sdk.ts';
-import type { TestStepsAgent } from '../steps.ts';
+import type { TestStepsAdmin } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 
 function randomEmail(): string {
@@ -55,15 +55,15 @@ function sharingCandidate(email: string, firstName: string, lastName: string) {
   };
 }
 
-/** Marie DUPONT and Jean MARTIN share an address in LOLFI that the pole attaches to Marie */
+/** Marie DUPONT and Jean MARTIN share an address in LOLFI that an administrator attaches to Marie */
 async function attachSharedAddressToMarie(props: {
-  agent: TestStepsAgent;
+  admin: TestStepsAdmin;
   apiClients: ApiClientFixture;
   email: string;
   lolfi: LolfiFixture;
   sql: Sql;
 }) {
-  const { agent, apiClients, email, lolfi, sql } = props;
+  const { admin, apiClients, email, lolfi, sql } = props;
   // LOLFI keeps the address as typed while Fondation attaches it in lower case
   const jeanCandidate = sharingCandidate(email.toUpperCase(), 'JEAN', 'MARTIN');
   await lolfi.ingest([
@@ -74,8 +74,8 @@ async function attachSharedAddressToMarie(props: {
   `;
   const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
   await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-  const listed = await agent.magistrats.listUnrecognisedMagistratEmails({ query: { limit: 200 }, throwOnError: true });
-  await agent.magistrats.attachUnrecognisedMagistratEmail({
+  const listed = await admin.magistrats.listUnrecognisedMagistratEmails({ query: { limit: 200 }, throwOnError: true });
+  await admin.magistrats.attachUnrecognisedMagistratEmail({
     body: { magistratId: marie!.id },
     path: { id: listed.data.items.find((item) => item.email === email)!.id },
     throwOnError: true,
@@ -84,13 +84,17 @@ async function attachSharedAddressToMarie(props: {
 }
 
 test.describe('unrecognised magistrat emails', () => {
-  test('should show the pole an address the website could not identify', async ({ agent, apiClients, expect }) => {
+  test('should show an administrator an address the website could not identify', async ({
+    admin,
+    apiClients,
+    expect,
+  }) => {
     const email = randomEmail();
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
 
     await magistrats.identifyMagistrat({ body: { email: email.toUpperCase() }, client: site.http });
 
-    const { data } = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const { data } = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
@@ -101,13 +105,13 @@ test.describe('unrecognised magistrat emails', () => {
     });
   });
 
-  test('should sort the addresses by the column picked', async ({ agent, apiClients, expect }) => {
+  test('should sort the addresses by the column picked', async ({ admin, apiClients, expect }) => {
     const prefix = crypto.randomUUID();
     const emails = [`${prefix}-a@exemple.fr`, `${prefix}-b@exemple.fr`];
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     for (const email of emails) await magistrats.identifyMagistrat({ body: { email }, client: site.http });
     const listed = (sortBy?: 'email' | 'lastAttemptAt', sortDesc?: 'true') =>
-      agent.magistrats
+      admin.magistrats
         .listUnrecognisedMagistratEmails({ query: { limit: 200, sortBy, sortDesc }, throwOnError: true })
         .then(({ data }) => data.items.map((item) => item.email).filter((email) => email.startsWith(prefix)));
 
@@ -117,14 +121,14 @@ test.describe('unrecognised magistrat emails', () => {
     });
   });
 
-  test('should no longer show an attempt older than 30 days', async ({ agent, expect, sql }) => {
+  test('should no longer show an attempt older than 30 days', async ({ admin, expect, sql }) => {
     const email = randomEmail();
     await sql`
       insert into identity_and_access_context.unrecognised_magistrat_email (email, id, last_attempt_at)
       values (${email}, ${crypto.randomUUID()}, now() - interval '31 days')
     `;
 
-    const { data } = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const { data } = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
@@ -132,8 +136,8 @@ test.describe('unrecognised magistrat emails', () => {
     expect(data.items.some((item) => item.email === email)).toBe(false);
   });
 
-  test('should identify a magistrat by the address the pole attached', async ({
-    agent,
+  test('should identify a magistrat by the address an administrator attached', async ({
+    admin,
     apiClients,
     expect,
     lolfi,
@@ -143,63 +147,63 @@ test.describe('unrecognised magistrat emails', () => {
     const magistratId = await ingestMagistrat(lolfi, sql);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const listed = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const listed = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
     const unrecognised = listed.data.items.find((item) => item.email === email)!;
 
-    await agent.magistrats.attachUnrecognisedMagistratEmail({
+    await admin.magistrats.attachUnrecognisedMagistratEmail({
       body: { magistratId: magistratId },
       path: { id: unrecognised.id },
       throwOnError: true,
     });
 
     const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const after = await agent.magistrats.listUnrecognisedMagistratEmails({ query: { limit: 200 }, throwOnError: true });
+    const after = await admin.magistrats.listUnrecognisedMagistratEmails({ query: { limit: 200 }, throwOnError: true });
     expect({
       identified: identified.data,
       listed: after.data.items.some((item) => item.email === email),
     }).toEqual({ identified: { magistrat: { id: magistratId }, status: 'ACTIVE' }, listed: false });
   });
 
-  test('should no longer show an address the pole set aside', async ({ agent, apiClients, expect }) => {
+  test('should no longer show an address an administrator set aside', async ({ admin, apiClients, expect }) => {
     const email = randomEmail();
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const listed = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const listed = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
 
-    await agent.magistrats.dismissUnrecognisedMagistratEmail({
+    await admin.magistrats.dismissUnrecognisedMagistratEmail({
       path: { id: listed.data.items.find((item) => item.email === email)!.id },
       throwOnError: true,
     });
 
-    const { data } = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const { data } = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
     expect(data.items.some((item) => item.email === email)).toBe(false);
   });
 
-  test('should tell a member of the pole that a colleague already handled the address', async ({
-    agent,
+  test('should tell an administrator that another one already handled the address', async ({
+    admin,
     apiClients,
     expect,
   }) => {
     const email = randomEmail();
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const listed = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const listed = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
     const path = { id: listed.data.items.find((item) => item.email === email)!.id };
-    await agent.magistrats.dismissUnrecognisedMagistratEmail({ path, throwOnError: true });
+    await admin.magistrats.dismissUnrecognisedMagistratEmail({ path, throwOnError: true });
 
-    const { error, response } = await agent.magistrats.dismissUnrecognisedMagistratEmail({ path });
+    const { error, response } = await admin.magistrats.dismissUnrecognisedMagistratEmail({ path });
 
     expect({ error, status: response?.status }).toEqual({
       error: expect.objectContaining({ validationError: 'Cette adresse a déjà été traitée' }),
@@ -207,7 +211,8 @@ test.describe('unrecognised magistrat emails', () => {
     });
   });
 
-  test('should no longer identify a magistrat by the address the pole detached', async ({
+  test('should no longer identify a magistrat by the address an administrator detached', async ({
+    admin,
     agent,
     apiClients,
     expect,
@@ -218,11 +223,11 @@ test.describe('unrecognised magistrat emails', () => {
     const magistratId = await ingestMagistrat(lolfi, sql);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const listed = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const listed = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
-    await agent.magistrats.attachUnrecognisedMagistratEmail({
+    await admin.magistrats.attachUnrecognisedMagistratEmail({
       body: { magistratId },
       path: { id: listed.data.items.find((item) => item.email === email)!.id },
       throwOnError: true,
@@ -230,7 +235,7 @@ test.describe('unrecognised magistrat emails', () => {
     const attached = await agent.magistrats.listMagistratEmails({ path: { magistratId }, throwOnError: true });
     const attachedEmail = attached.data.items.find((item) => item.source === 'FONDATION')!;
 
-    await agent.magistrats.detachMagistratEmail({
+    await admin.magistrats.detachMagistratEmail({
       path: { attachedEmailId: attachedEmail.id, magistratId },
       throwOnError: true,
     });
@@ -243,7 +248,7 @@ test.describe('unrecognised magistrat emails', () => {
         expect.objectContaining({ source: 'LOLFI' }),
         {
           attachedAt: expect.any(String),
-          attachedBy: { id: agent['@user']!.id, name: expect.any(String) },
+          attachedBy: { id: admin['@user']!.id, name: expect.any(String) },
           email,
           id: expect.any(String),
           source: 'FONDATION',
@@ -254,7 +259,7 @@ test.describe('unrecognised magistrat emails', () => {
   });
 
   test('should no longer offer an address the website now recognises', async ({
-    agent,
+    admin,
     apiClients,
     expect,
     lolfi,
@@ -267,7 +272,7 @@ test.describe('unrecognised magistrat emails', () => {
 
     const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
 
-    const { data } = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const { data } = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
@@ -278,7 +283,7 @@ test.describe('unrecognised magistrat emails', () => {
   });
 
   test('should no longer identify an attached magistrat who left the extraction', async ({
-    agent,
+    admin,
     apiClients,
     expect,
     lolfi,
@@ -288,11 +293,11 @@ test.describe('unrecognised magistrat emails', () => {
     const magistratId = await ingestMagistrat(lolfi, sql);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
     await magistrats.identifyMagistrat({ body: { email }, client: site.http });
-    const listed = await agent.magistrats.listUnrecognisedMagistratEmails({
+    const listed = await admin.magistrats.listUnrecognisedMagistratEmails({
       query: { limit: 200 },
       throwOnError: true,
     });
-    await agent.magistrats.attachUnrecognisedMagistratEmail({
+    await admin.magistrats.attachUnrecognisedMagistratEmail({
       body: { magistratId },
       path: { id: listed.data.items.find((item) => item.email === email)!.id },
       throwOnError: true,
@@ -305,6 +310,7 @@ test.describe('unrecognised magistrat emails', () => {
   });
 
   test('should show once an address shared in LOLFI and name its holder to the other magistrat', async ({
+    admin,
     agent,
     apiClients,
     expect,
@@ -312,7 +318,7 @@ test.describe('unrecognised magistrat emails', () => {
     sql,
   }) => {
     const email = randomEmail();
-    const { jean, marie } = await attachSharedAddressToMarie({ agent, apiClients, email, lolfi, sql });
+    const { jean, marie } = await attachSharedAddressToMarie({ admin, apiClients, email, lolfi, sql });
 
     const ofMarie = await agent.magistrats.listMagistratEmails({ path: { magistratId: marie }, throwOnError: true });
     const ofJean = await agent.magistrats.listMagistratEmails({ path: { magistratId: jean }, throwOnError: true });
@@ -323,9 +329,16 @@ test.describe('unrecognised magistrat emails', () => {
     });
   });
 
-  test('should no longer name a holder who left the extraction', async ({ agent, apiClients, expect, lolfi, sql }) => {
+  test('should no longer name a holder who left the extraction', async ({
+    admin,
+    agent,
+    apiClients,
+    expect,
+    lolfi,
+    sql,
+  }) => {
     const email = randomEmail();
-    const { jean, jeanCandidate, site } = await attachSharedAddressToMarie({ agent, apiClients, email, lolfi, sql });
+    const { jean, jeanCandidate, site } = await attachSharedAddressToMarie({ admin, apiClients, email, lolfi, sql });
     await lolfi.ingest([{ candidates: [jeanCandidate], createdAt: '22/04/2026' }]);
 
     const ofJean = await agent.magistrats.listMagistratEmails({ path: { magistratId: jean }, throwOnError: true });

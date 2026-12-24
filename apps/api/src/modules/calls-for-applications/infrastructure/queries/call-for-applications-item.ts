@@ -18,6 +18,7 @@ import {
   canPublish,
   changeNeedsConfirmation,
   deletionRefusalOf,
+  publicationRefusalOf,
   documentMetadataRequired,
   positionPrecisionLabelOf,
   publicationOf,
@@ -87,6 +88,13 @@ export const CALL_SELECT = {
   },
   type: true,
 } satisfies Prisma.CallForApplicationsSelect;
+
+export const COUNTED_APPLICATION_SELECT = {
+  callId: true,
+  magistrat: { select: { nominationDate: true } },
+  status: true,
+  submittedAt: true,
+} satisfies Prisma.ApplicationSelect;
 
 export const CHANGE_SELECT = {
   action: true,
@@ -203,6 +211,7 @@ function dayOf(change: { at: Date } | null): DateOnly | null {
 }
 
 export function callDtoOf(command: {
+  activeApplicationCount: number;
   actor: { isAdmin: boolean };
   call: ReturnType<typeof callOf>;
   /** its changes the latest first */
@@ -215,12 +224,13 @@ export function callDtoOf(command: {
   const published = publicationOf(command.changes);
   const withDocumentStatus = { ...call, documentStatus: call.document?.status ?? null };
   return {
+    activeApplicationCount: command.activeApplicationCount,
     canChange: canChange(call, command.actor),
     canChangeType: canChangeType(call),
     canDelete: canDelete(withDocumentStatus, command.actor),
     canGenerateDocument: canGenerateDocument(call, call.document, command.today),
     canListApplications: canListApplications(call),
-    canPublish: canPublish(withDocumentStatus),
+    canPublish: canPublish(withDocumentStatus, command.today),
     changeNeedsConfirmation: changeNeedsConfirmation(call),
     comment: call.comment,
     createdOn: call.createdOn.toJson(),
@@ -260,6 +270,7 @@ export function callDtoOf(command: {
     })),
     id: call.id,
     lastUpdate: lastUpdate && { at: lastUpdate.at.toISOString(), by: writerOf(lastUpdate.author) },
+    publicationRefusal: publicationRefusalOf(withDocumentStatus, command.today),
     published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: call.publishedOn?.toJson() ?? null,
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),

@@ -13,15 +13,11 @@ on:
       current:
         description: The current tagged version
         value: ${{ jobs.tags.outputs.current }}
-      previous:
-        description: The n-1 tagged version
-        value: ${{ jobs.tags.outputs.previous }}
 
 jobs:
   tags:
     outputs:
       current: ${{ steps.tag.outputs.current }}
-      previous: ${{ steps.tag.outputs.previous }}
 
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +32,5 @@ jobs:
         env:
           environment: ${{ inputs.environment }}
         run: |
-          tags=($(git tag --merged HEAD --sort=-creatordate | /usr/bin/head -n2))
-          echo "current=${tags[0]:-$environment}" >> $GITHUB_OUTPUT
-          echo "previous=${tags[1]}" >> $GITHUB_OUTPUT
+          tag=$(git tag --merged HEAD --sort=-creatordate | /usr/bin/head -n1)
+          echo "current=${tag:-$environment}" >> "$GITHUB_OUTPUT"

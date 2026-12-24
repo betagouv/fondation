@@ -48,10 +48,10 @@ export const ROUTE_PATHS = {
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
-        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
       VEILLE_DES_POSTES_JUDICIAL_COURTS: '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
       VEILLE_DES_POSTES_JUDICIAL_COURT_POOL:
         '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
@@ -104,6 +104,27 @@ export const ROUTE_PATHS = {
   SURVEY: '/avis',
   TRANSPARENCES: {
     ARCHIVED_SESSIONS: '/transparences/archives/sessions',
+    CSM: {
+      VEILLE_DES_POSTES: '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes',
+      VEILLE_DES_POSTES_COURTS_OF_APPEAL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel',
+      VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:courtId/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
+      VEILLE_DES_POSTES_JUDICIAL_COURTS:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
+      VEILLE_DES_POSTES_JUDICIAL_COURT_POOL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
+    },
     DASHBOARD: '/transparences',
     DETAILS_REPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',
     DETAIL_SESSION_GDS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId`,
@@ -125,6 +146,12 @@ export const SESSION_SPACES = {
 } as const;
 export type SessionSpace = keyof typeof SESSION_SPACES;
 
+/** the home of the members on its CSM tab */
+export const MEMBER_CSM_HOME_PATH = `${ROUTE_PATHS.TRANSPARENCES.DASHBOARD}?pouvoir=csm`;
+
+/** the veille des postes is read from both spaces too */
+export type VeilleDesPostesPaths = typeof ROUTE_PATHS.SG.CSM | typeof ROUTE_PATHS.TRANSPARENCES.CSM;
+
 type RoutePath = typeof ROUTE_PATHS;
 
 export type FondationPath<Node = RoutePath> = Node extends string ? Node : FondationPath<Node[keyof Node]>;
@@ -132,9 +159,10 @@ export type FondationPath<Node = RoutePath> = Node extends string ? Node : Fonda
 export const getNewAgendaPath = (sessionId: string): string =>
   generatePath(ROUTE_PATHS.SG.GDS.AGENDA_NEW, { sessionId });
 
-export function getDetailSessionGdsPath(props: { sessionId: string }): string {
-  return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS, { sessionId: props.sessionId });
-}
+export const getSessionPath = (props: { context: 'sg' | 'membre'; sessionId: string }) =>
+  generatePath(SESSION_SPACES[props.context === 'sg' ? 'SG' : 'TRANSPARENCES'].session, {
+    sessionId: props.sessionId,
+  });
 
 export const getGdsReportPath = (id: string) => {
   return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS, { id });

@@ -1,4 +1,9 @@
-import { fileIdsReferencedIn, sanitizeRichPageHtml, sanitizeRichTextHtml } from './rich-text-html';
+import {
+  fileIdsReferencedIn,
+  removeForeignMedia,
+  sanitizeRichPageHtml,
+  sanitizeRichTextHtml,
+} from './rich-text-html';
 
 describe('sanitizeRichTextHtml', () => {
   it('keeps what the editor writes as it is', () => {
@@ -109,5 +114,30 @@ describe('fileIdsReferencedIn', () => {
         '<p>Avis<img data-file-id="file-1" src="https://storage.test/a.png"></p><img data-file-id="file-2"><img data-file-id="file-1"><img src="x">',
       ),
     ).toEqual(new Set(['file-1', 'file-2']));
+  });
+});
+
+describe('removeForeignMedia', () => {
+  it('removes an image whose file is unknown, and leaves the known one and the text as they are', () => {
+    const known = `<img data-file-id="file-1" src="https://storage.test/a.png">`;
+
+    expect(
+      removeForeignMedia(
+        `<p>Avant${known}</p><p>Entre <img data-file-id="file-2" src="https://storage.test/b.png">deux</p>`,
+        new Set(['file-1']),
+      ),
+    ).toEqual({ html: `<p>Avant${known}</p><p>Entre deux</p>`, removedCount: 1 });
+  });
+
+  it('removes the videos of unknown files and the media without a file', () => {
+    const known = `<video controls="" src="https://storage.test/a.mp4" data-file-id="file-1"></video>`;
+
+    expect(
+      removeForeignMedia(
+        `${known}<p>Démo</p><video src="https://storage.test/b.mp4" data-file-id="file-2"></video>` +
+          `<video src="https://ailleurs.test/c.mp4"></video><img src="https://ailleurs.test/d.png">`,
+        new Set(['file-1']),
+      ),
+    ).toEqual({ html: `${known}<p>Démo</p>`, removedCount: 3 });
   });
 });

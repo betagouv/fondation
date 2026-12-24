@@ -150,6 +150,7 @@ export class SessionTransparenceUpdated {
     readonly sessionId: string,
     readonly data: {
       date: DateOnly;
+      dsjPresentationDate: DateOnly | null;
       dueDate: DateOnly | null;
       name: string;
       observationsClosingDate: DateOnly;
@@ -713,6 +714,7 @@ export class SessionTransparence {
 
   update(command: {
     date: DateOnly;
+    dsjPresentationDate: DateOnly | null;
     dueDate: DateOnly | null;
     name: string;
     observationsClosingDate: DateOnly;

@@ -30,6 +30,7 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
+import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourtOfCassationHoldersDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
@@ -102,6 +103,7 @@ export class ListCourtOfCassationHoldersQuery {
       );
       return {
         alerts,
+        attachmentCount: holder.attachmentCount ?? 0,
         installationDate: installationDate?.toJson() ?? null,
         magistrat: {
           commentPreview: commentPreviewOf(holder.comment),
@@ -139,8 +141,9 @@ export class ListCourtOfCassationHoldersQuery {
     return {
       ...paginate({
         items: pageOf(sorted, query.pagination).map(
-          ({ alerts, installationDate, magistrat, service, status }) => ({
+          ({ alerts, attachmentCount, installationDate, magistrat, service, status }) => ({
             alerts: alerts.map(alertJson),
+            attachmentCount,
             installationDate,
             magistrat,
             service,
@@ -163,9 +166,11 @@ export class ListCourtOfCassationHoldersQuery {
 export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
+    /** the attachments of the declared vacancy */
+    attachmentCount: z.number().int(),
     installationDate: dateOnlyJsonSchema.nullable(),
     magistrat: z.object({
-      commentPreview: z.string().nullable(),
+      commentPreview: commentPreviewSchema.nullable(),
       id: z.string(),
       name: z.string(),
       title: z.string(),

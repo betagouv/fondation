@@ -9,7 +9,12 @@ import { ToastProvider } from '@/shared/ui/toast';
 import type { ListedCourtOfAppealFirstPresidentsDto } from '@api/types';
 
 import { CourtOfAppealFirstPresidentsTable } from './CourtOfAppealFirstPresidentsTable';
-import { positionVacancyHandlers, storyCounts, storyHolderOf } from './veille-des-postes.story-fixtures';
+import {
+  positionVacancyHandlers,
+  storyCommentPreviewOf,
+  storyCounts,
+  storyHolderOf,
+} from './veille-des-postes.story-fixtures';
 
 type CourtOfAppeal = ListedCourtOfAppealFirstPresidentsDto['items'][number];
 
@@ -71,7 +76,7 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
         applicationCount: index % 4,
-        commentPreview: 'Intérim assuré par le président de chambre le plus ancien',
+        commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
         court: { id: `${index}`, label },
         installationDate: null,
         magistrat: null,
@@ -79,7 +84,7 @@ const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
         applicationCount: index % 4,
-        commentPreview: index % 5 === 1 ? 'Souhaite partir en 2027' : null,
+        commentPreview: storyCommentPreviewOf(index),
         court: { id: `${index}`, label },
         installationDate:
           index % 11 === 4
@@ -159,6 +164,7 @@ const meta = {
       },
     },
     layout: 'fullscreen',
+    router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cours-d-appel'] },
   },
   title: 'Session/CSM/VeilleDesPostes/CourtOfAppealFirstPresidentsTable',
 } satisfies Meta<typeof CourtOfAppealFirstPresidentsStory>;
@@ -166,3 +172,14 @@ const meta = {
 export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
+
+export const Member: StoryObj<typeof meta> = {
+  beforeEach: ({ msw }) => {
+    msw.use(...positionVacancyHandlers(COURTS_OF_APPEAL, { withAuthorship: false }));
+  },
+  parameters: {
+    router: {
+      initialEntries: ['/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel'],
+    },
+  },
+};

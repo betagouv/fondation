@@ -731,6 +731,7 @@ export class TransparenceService {
   async update(command: {
     data: {
       date: DateOnly;
+      dsjPresentationDate: DateOnly | null;
       dueDate: DateOnly | null;
       name: string;
       observationsClosingDate: DateOnly;

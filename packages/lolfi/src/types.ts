@@ -50,6 +50,8 @@ export type LolfiCandidate = {
   birthDate?: string;
   careerHistory?: string;
   civilite?: 'M.' | 'MME';
+  /* Left undefined, the generator numbers the wish. null leaves it out of DESIDERATA.xml */
+  desiderataId?: number | null;
   designated?: boolean;
   /* Left undefined, the generator draws one. null means the magistrat has no mailbox */
   email?: string | null;
@@ -75,7 +77,7 @@ export type LolfiCandidate = {
 
 export type LolfiMagistrat = Omit<
   LolfiCandidate,
-  'designated' | 'id' | 'nominationId' | 'positionSort' | 'rank' | 'targetPosition'
+  'desiderataId' | 'designated' | 'id' | 'nominationId' | 'positionSort' | 'rank' | 'targetPosition'
 > & { id: number };
 
 export type LolfiArchiveContent = {

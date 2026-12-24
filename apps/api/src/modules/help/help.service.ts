@@ -9,7 +9,7 @@ import { spaceOf } from '../shared/space';
 
 import type { HelpPageEnum } from './domain/help-page';
 import { HelpPageRepository } from './infrastructure/help-page.repository';
-import { IncludedFilesInHelpPageContentDto } from './infrastructure/help.dto';
+import { IncludedFilesInHelpPageContentDto, WrittenHelpPageContentDto } from './infrastructure/help.dto';
 import { DetailedHelpPageDto, DetailHelpPageQuery } from './infrastructure/queries/detail-help-page.query';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class HelpService {
     page: HelpPageEnum;
   }): Promise<IncludedFilesInHelpPageContentDto> {
     await this.db.withTransaction(async () => {
-      const helpPage = this.helpPageRepository.find(command);
+      const helpPage = await this.helpPageRepository.find(command);
       helpPage.includeFilesIntoContent({ fileIds: command.files.map(({ id }) => id) });
       await this.helpPageRepository.persist(helpPage);
     });
@@ -59,9 +59,15 @@ export class HelpService {
   }
 
   @Transactional()
-  async writeContent(command: { content: string; editorId: string; page: HelpPageEnum }): Promise<void> {
-    const helpPage = this.helpPageRepository.find(command);
-    helpPage.writeContent(command);
+  async writeContent(command: {
+    content: string;
+    editorId: string;
+    page: HelpPageEnum;
+  }): Promise<WrittenHelpPageContentDto> {
+    const helpPage = await this.helpPageRepository.find(command);
+    const { removedMediaCount } = helpPage.writeContent(command);
     await this.helpPageRepository.persist(helpPage);
+
+    return { removedMediaCount };
   }
 }

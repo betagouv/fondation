@@ -106,10 +106,10 @@ export function targetPositionLabelOf(line: Post): string {
   return line.profiled ? `${postTitleOf(line)} (profilé)` : postTitleOf(line);
 }
 
-/** "Conseiller (profilé) – chargé de mission": two profiled posts of a position differ only by their precision */
+/** "Conseiller (profilé) - chargé de mission": two profiled posts of a position differ only by their precision */
 export function preciseTargetPositionLabelOf(line: Post & Pick<TargetPosition, 'precision'>): string {
   const label = targetPositionLabelOf(line);
-  return line.precision ? `${label} – ${line.precision}` : label;
+  return line.precision ? `${label} - ${line.precision}` : label;
 }
 
 /**

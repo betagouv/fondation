@@ -31,6 +31,7 @@ export type DetailedUserResponseDto = {
     canManageTechnicalAccounts: boolean;
     canManageApiClients: boolean;
     canListDeactivatedMembers: boolean;
+    canManageMagistratEmails: boolean;
     duty: 'PRESIDENT' | 'DEPUTY_PRESIDENT' | 'SECRETARY' | 'OFFICER' | null;
     title: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'DEPUTY_PRESIDENT_SIEGE' | 'DEPUTY_PRESIDENT_PARQUET' | 'FIRST_SECRETARY' | null;
 };
@@ -1130,12 +1131,21 @@ export type DetailedNominationSessionDto = {
         month: number;
         day: number;
     };
+    dateRange: {
+        max: string;
+        min: string;
+    };
     observationsClosingDate: {
         year: number;
         month: number;
         day: number;
     };
     dueDate: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    dsjPresentationDate: {
         year: number;
         month: number;
         day: number;
@@ -1157,6 +1167,7 @@ export type UpdateNominationSessionDto = {
     date: string;
     observationsClosingDate: string;
     dueDate: string | null;
+    dsjPresentationDate: string | null;
     positionStartDate: string | null;
 };
 
@@ -2439,7 +2450,7 @@ export type IdentifyMagistratDto = {
 
 export type IdentifiedMagistratDto = {
     /**
-     * The professional address of a single active _Magistrat_ or an address the nominations pole attached to an active _Magistrat_
+     * The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_
      */
     status: 'ACTIVE';
     magistrat: {
@@ -2874,7 +2885,11 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        commentPreview: string | null;
+        attachmentCount: number;
+        commentPreview: {
+            isCut: boolean;
+            text: string;
+        } | null;
         court: {
             id: string;
             label: string;
@@ -2894,6 +2909,10 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -2928,13 +2947,17 @@ export type ListedCourtOfCassationHoldersDto = {
             label: string;
             shortLabel: string;
         }>;
+        attachmentCount: number;
         installationDate: {
             year: number;
             month: number;
             day: number;
         } | null;
         magistrat: {
-            commentPreview: string | null;
+            commentPreview: {
+                isCut: boolean;
+                text: string;
+            } | null;
             id: string;
             name: string;
             title: string;
@@ -2948,6 +2971,10 @@ export type ListedCourtOfCassationHoldersDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -2999,7 +3026,11 @@ export type ListedJudicialCourtPresidentsDto = {
             shortLabel: string;
         }>;
         applicationCount: number;
-        commentPreview: string | null;
+        attachmentCount: number;
+        commentPreview: {
+            isCut: boolean;
+            text: string;
+        } | null;
         court: {
             id: string;
             label: string;
@@ -3023,6 +3054,10 @@ export type ListedJudicialCourtPresidentsDto = {
             hint: string | null;
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
+            reason: {
+                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                label: string;
+            } | null;
         };
     }>;
     totalCount: number;
@@ -3058,7 +3093,7 @@ export type ListedJudicialCourtPresidentsDto = {
 export type DeclarePositionVacancyDto = {
     files?: Array<Blob | File>;
     form: {
-        reason: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'OTHER';
+        reason: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
         reasonDetail?: string | null;
         startDate: string;
     };
@@ -3143,7 +3178,7 @@ export type FoundPositionVacancyDto = {
     }>;
     detailMaxLength: number;
     reasons: Array<{
-        id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'OTHER';
+        id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
         label: string;
         detailRequired: boolean;
     }>;
@@ -3156,10 +3191,14 @@ export type FoundPositionVacancyDto = {
         hint: string | null;
         id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
         label: string;
+        reason: {
+            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+            label: string;
+        } | null;
     };
     vacancy: {
         attachments: Array<{
-            addedAt: string;
+            addedAt: string | null;
             addedBy: {
                 id: string;
                 name: string;
@@ -3169,7 +3208,7 @@ export type FoundPositionVacancyDto = {
             size: number | null;
         }>;
         reason: {
-            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'OTHER';
+            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
             label: string;
         };
         reasonDetail: string | null;
@@ -3178,7 +3217,7 @@ export type FoundPositionVacancyDto = {
             month: number;
             day: number;
         };
-        updatedAt: string;
+        updatedAt: string | null;
         updatedBy: {
             id: string;
             name: string;
@@ -3307,6 +3346,10 @@ export type SendApplicationDto = {
          */
         name: string;
     } | null;
+    /**
+     * What the magistrat typed in the "Commentaire" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one
+     */
+    comment?: string | null;
 };
 
 export type SendApplicationRefusedDto = {
@@ -3431,6 +3474,7 @@ export type FoundCallForApplicationsFormDto = {
 
 export type ListedCallsForApplicationsDto = {
     items: Array<{
+        activeApplicationCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;
@@ -3494,6 +3538,7 @@ export type ListedCallsForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
+        publicationRefusal: string | null;
         published: {
             at: string;
             by: {
@@ -3567,7 +3612,9 @@ export type ListedCallsForApplicationsDto = {
 };
 
 export type FoundCallForApplicationsDto = {
+    applicationCount: number;
     call: {
+        activeApplicationCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;
@@ -3631,6 +3678,7 @@ export type FoundCallForApplicationsDto = {
                 name: string;
             } | null;
         } | null;
+        publicationRefusal: string | null;
         published: {
             at: string;
             by: {
@@ -3741,6 +3789,10 @@ export type ListedApplicationsDto = {
         next?: string;
         previous?: string;
     };
+    statuses: Array<{
+        count: number;
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+    }>;
 };
 
 export type FoundApplicationDto = {
@@ -3800,6 +3852,7 @@ export type FoundApplicationDto = {
     attachment: {
         name: string;
     } | null;
+    comment: string | null;
     call: {
         deadline: {
             year: number;
@@ -3881,18 +3934,20 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * a general call splits the heads of the courts of appeal (FIRST_PRESIDENT) from those of the other courts (PRESIDENT), any other call has one group (ALL); a group without any post is left out, so a call without any post has none
+     * FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ALL groups the posts of the Cour de cassation. A group without posts is left out.
      */
     groups: Array<{
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
-         * the posts with an active application first, then the others; each part lists the posts the call targets, then those it no longer targets that received applications (a court closed since, a court removed from the call, or a post removed from a call of the Cour de cassation)
+         * The posts with an active application come first. A post the call no longer targets stays listed when it received applications.
          */
         posts: Array<{
             activeApplicationCount: number;
+            hasApplications: boolean;
             id: string;
             label: string;
+            shortLabel: string;
         }>;
     }>;
 };
@@ -4435,6 +4490,10 @@ export type IncludedFilesInHelpPageContentDto = {
 
 export type WriteHelpPageContentDto = {
     content: string;
+};
+
+export type WrittenHelpPageContentDto = {
+    removedMediaCount: number;
 };
 
 export type ListedFeedbacksDto = {
@@ -8168,6 +8227,7 @@ export type ListApplicationsData = {
     };
     query: {
         postId: string;
+        status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
         page?: number;
         limit?: number;
     };
@@ -8179,6 +8239,19 @@ export type ListApplicationsResponses = {
 };
 
 export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
+
+export type ListApplicationsAsExcelData = {
+    body?: never;
+    path: {
+        callId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{callId}/applications.xlsx';
+};
+
+export type ListApplicationsAsExcelResponses = {
+    200: unknown;
+};
 
 export type FindApplicationData = {
     body?: never;
@@ -8936,7 +9009,7 @@ export type WriteHelpPageContentData = {
 };
 
 export type WriteHelpPageContentResponses = {
-    204: void;
+    200: WrittenHelpPageContentDto;
 };
 
 export type WriteHelpPageContentResponse = WriteHelpPageContentResponses[keyof WriteHelpPageContentResponses];

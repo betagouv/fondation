@@ -340,6 +340,7 @@ model Application {
   callId                 String                               @map("call_id") @db.Uuid
   // the change on the website the application carries: the latest one wins, whatever the order it comes in
   changedAt              DateTime                             @map("changed_at") @db.Timestamp(3)
+  comment                String?
   contactEmail           String                               @map("contact_email")
   contactPhone           String                               @map("contact_phone")
   courtId                String?                              @map("court_id")

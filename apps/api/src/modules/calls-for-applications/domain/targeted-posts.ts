@@ -1,3 +1,6 @@
+import type { DateOnly } from '../../../utils/date-only';
+
+import type { ApplicationStatus } from './application';
 import {
   type CallForApplicationsType,
   type LolfiCourt,
@@ -10,6 +13,7 @@ import {
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
 import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
+import { activeApplicationCountsBy } from './listed-application';
 import {
   preciseTargetPositionLabelOf,
   sortedTargetPositions,
@@ -77,15 +81,81 @@ export type AppliedPosts = {
   })[];
 };
 
-/** the head of a court named with its function, as an agent reads it: « Président – Tribunal judiciaire de Grasse » */
-function headPostOf(head: { function: { label: string }; id: string; label: string }) {
-  return { id: head.id, label: `${head.function.label} – ${head.label}` };
+/** an application with what it recorded of its post */
+type PostedApplication = {
+  courtId: string | null;
+  magistrat: { nominationDate: Date | null };
+  position: TargetPosition['position'] | null;
+  positionChamber: TargetPosition['chamber'];
+  positionPrecision: string | null;
+  positionProfiled: boolean | null;
+  status: ApplicationStatus;
+  submittedAt: Date;
+  targetPositionId: string | null;
+};
+
+/**
+ * @param courts the courts the applications target, as LOLFI names them
+ * @param on the day the state is read, today in Paris
+ */
+export function appliedPostsOf(
+  applications: readonly PostedApplication[],
+  courts: readonly LolfiCourt[],
+  on: DateOnly,
+): AppliedPosts {
+  // a post whose applications were all withdrawn or closed still lists, with no active application
+  const activeApplicationCounts = activeApplicationCountsBy(
+    applications,
+    ({ courtId, targetPositionId }) => courtId ?? targetPositionId,
+    on,
+  );
+  const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
+  // what an application recorded of its post: the call may have removed it since
+  const positions = new Map(
+    applications.flatMap(
+      ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
+        position && targetPositionId
+          ? [
+              [
+                targetPositionId,
+                {
+                  chamber: positionChamber,
+                  position,
+                  precision: positionPrecision,
+                  profiled: positionProfiled === true,
+                },
+              ] as const,
+            ]
+          : [],
+    ),
+  );
+
+  return {
+    courts: courts.map((court) => ({
+      ...court,
+      activeApplicationCount: activeApplicationCount(court.codejur),
+    })),
+    positions: [...positions].map(([id, post]) => ({
+      ...post,
+      activeApplicationCount: activeApplicationCount(id),
+      id,
+    })),
+  };
+}
+
+/** the short label leaves out the function: the group of the post names it */
+type Post = { id: string; label: string; shortLabel: string };
+
+/** as an agent reads it: "Président - Tribunal judiciaire de Grasse" */
+function headPostOf(head: { function: { label: string }; id: string; label: string }): Post {
+  return { id: head.id, label: `${head.function.label} - ${head.label}`, shortLabel: head.label };
 }
 
 function positionPostOf(
   line: Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'>,
-) {
-  return { id: line.id, label: preciseTargetPositionLabelOf(line) };
+): Post {
+  const label = preciseTargetPositionLabelOf(line);
+  return { id: line.id, label, shortLabel: label };
 }
 
 export const CALL_POST_GROUPS = ['ALL', ...HEAD_FUNCTIONS] as const;
@@ -96,7 +166,7 @@ const CALL_POST_GROUP_LABELS = {
   ...HEAD_FUNCTION_GROUP_LABELS,
 } as const satisfies Record<CallPostGroup, string>;
 
-type CallPost = { activeApplicationCount: number; id: string; label: string };
+type CallPost = Post & { activeApplicationCount: number; hasApplications: boolean };
 
 /** the posts with an active application first, each part in its own order */
 function appliedFirst(posts: readonly CallPost[]): CallPost[] {
@@ -107,17 +177,33 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
 }
 
 /**
- * the posts whose applications an agent reads: those the call targets, then those it no longer targets that received
- * applications (a court closed since, a court or a post removed from the call), the posts with an active
- * application first. A general call splits the heads of the courts of appeal from those of the other courts, any other
- * call keeps one group; a group without any post is left out. A post of the Cour de cassation keeps its own label with its precision.
- * A general call lists no position: a call that received applications keeps its type (FON-941)
+ * A post the call no longer targets stays listed when it received applications.
+ * A call never mixes courts and positions: its type is locked by its first application (FON-941)
  */
 export function callPostGroupsOf(
   call: TargetingCall,
   openCourts: readonly LolfiCourt[],
   applied: AppliedPosts,
 ) {
+  const { heads, positions } = callPostsOf(call, openCourts, applied);
+  const groupOf = (id: CallPostGroup, posts: readonly CallPost[]) => ({
+    id,
+    label: CALL_POST_GROUP_LABELS[id],
+    posts: appliedFirst(posts),
+  });
+
+  return [
+    ...HEAD_FUNCTIONS.map((head) =>
+      groupOf(
+        head,
+        heads.filter((court) => court.function.id === head).map(({ post }) => post),
+      ),
+    ),
+    groupOf('ALL', positions),
+  ].filter(({ posts }) => posts.length > 0);
+}
+
+function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], applied: AppliedPosts) {
   const targeted = targetedPostsOf(call, openCourts);
   const targetedIds = new Set([...targeted.courts, ...targeted.positions].map(({ id }) => id));
   const counts = new Map<string, number>([
@@ -126,30 +212,31 @@ export function callPostGroupsOf(
     ),
     ...applied.positions.map(({ activeApplicationCount, id }) => [id, activeApplicationCount] as const),
   ]);
-  const counted = (post: { id: string; label: string }) => ({
+  const counted = (post: Post): CallPost => ({
     activeApplicationCount: counts.get(post.id) ?? 0,
+    hasApplications: counts.has(post.id),
     ...post,
   });
   const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
   const untargetedPositions = applied.positions.filter(({ id }) => !targetedIds.has(id));
   const heads = [...targeted.courts, ...sortedCourts(untargetedCourts).map(headOf)];
-  const groupOf = (id: CallPostGroup, posts: readonly { id: string; label: string }[]) => ({
-    id,
-    label: CALL_POST_GROUP_LABELS[id],
-    posts: appliedFirst(posts.map(counted)),
-  });
 
-  const groups =
-    call.type === 'GENERAL'
-      ? HEAD_FUNCTIONS.map((head) =>
-          groupOf(head, heads.filter((court) => court.function.id === head).map(headPostOf)),
-        )
-      : [
-          groupOf('ALL', [
-            ...heads.map(headPostOf),
-            ...sortedTargetPositions(call.targetPositions).map(positionPostOf),
-            ...sortedTargetPositions(untargetedPositions).map(positionPostOf),
-          ]),
-        ];
-  return groups.filter(({ posts }) => posts.length > 0);
+  return {
+    heads: heads.map((head) => ({ function: head.function, post: counted(headPostOf(head)) })),
+    positions: [
+      ...sortedTargetPositions(call.targetPositions),
+      ...sortedTargetPositions(untargetedPositions),
+    ].map((line) => counted(positionPostOf(line))),
+  };
+}
+
+/** a sheet per group: the few posts of a specific call fit in one whatever their function */
+export function callSheetGroupsOf(
+  call: TargetingCall,
+  openCourts: readonly LolfiCourt[],
+  applied: AppliedPosts,
+): { id: CallPostGroup; posts: CallPost[] }[] {
+  if (call.type !== 'SPECIFIC') return callPostGroupsOf(call, openCourts, applied);
+  const { heads } = callPostsOf(call, openCourts, applied);
+  return heads.length > 0 ? [{ id: 'ALL', posts: appliedFirst(heads.map(({ post }) => post)) }] : [];
 }

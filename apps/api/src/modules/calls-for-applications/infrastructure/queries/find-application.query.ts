@@ -29,6 +29,7 @@ export class FindApplicationQuery {
         attachmentName: true,
         call: { select: APPLICATION_CALL_SELECT },
         changedAt: true,
+        comment: true,
         contactEmail: true,
         contactPhone: true,
         magistrat: { select: { firstName: true, lastName: true, marriedName: true, nominationDate: true } },
@@ -83,6 +84,7 @@ export class FindApplicationQuery {
             }
           : null,
       attachment: application.attachmentName === null ? null : { name: application.attachmentName },
+      comment: application.comment,
       call: applicationCallOf(application.call),
       targetPosition: applicationTargetPositionOf(application),
     };
@@ -117,6 +119,7 @@ export class FoundApplicationDto extends createZodDto(
       .nullable(),
     /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
+    comment: z.string().nullable(),
     /** the pool of a post shows it: its applications come from several calls */
     call: applicationCallSchema,
     /** the pool of a position of the Cour de cassation shows it: its applications target several posts */

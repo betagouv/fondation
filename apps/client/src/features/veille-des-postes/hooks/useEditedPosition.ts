@@ -4,6 +4,8 @@ import type { EditedPosition } from '../components/PositionVacancySidePanel';
 import { type LoadedRows, useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { usePrefetchedPositionPanels } from '@queries/veille-des-postes.queries';
 
+import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
+
 /**
  * the position whose status or comment the side panel edits among the rows loaded: read again from them
  * once a change refreshed them or kept as it was once a filter left it out. toEdited must keep its identity:
@@ -37,8 +39,10 @@ export function useEditedPosition<Row>(
     onMove: leave,
     rows: editable,
   });
+  const { canEdit } = useVeilleDesPostesSpace();
   usePrefetchedPositionPanels(
-    navigation.neighbours.map((position) => ({
+    // a member has no way to the neighbours from the panel
+    (canEdit ? navigation.neighbours : []).map((position) => ({
       commented: position.commented,
       magistratId: position.magistrat?.id ?? null,
     })),
