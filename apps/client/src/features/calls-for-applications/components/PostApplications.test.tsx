@@ -103,7 +103,7 @@ function foundApplication(status: FoundApplicationDto['status'] = ACTIVE.status)
       closedOn: null,
       comment: null,
       contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-      magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+      magistrat: { currentPosition: null, grade: null, name: 'GAUTHIER Isabelle (ép. ROBERT)' },
       magistratStatus: ACTIVE.magistratStatus,
       modifiedOn: null,
       priorProfession: null,

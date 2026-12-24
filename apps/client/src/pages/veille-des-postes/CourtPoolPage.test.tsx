@@ -189,6 +189,28 @@ describe('CourtPoolPage', () => {
     expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
   });
 
+  it('names a court without label by its code only once', async () => {
+    pool([
+      {
+        ...GAUTHIER,
+        magistrat: {
+          ...GAUTHIER.magistrat,
+          currentPosition: {
+            ...GAUTHIER.magistrat.currentPosition!,
+            jurisdiction: { id: 'CA  LYON', label: null },
+          },
+        },
+      },
+    ]);
+    renderPage();
+
+    const [row] = within(await screen.findByRole('table'))
+      .getAllByRole('row')
+      .slice(1);
+    expect(within(row!).getByText('HH').parentElement).toHaveTextContent(/^HH - Premier président CA LYON$/);
+    expect(within(row!).getAllByText(/CA LYON/)).toHaveLength(1);
+  });
+
   it('lists the pool of a position of the Cour de cassation', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
       data: {
@@ -602,7 +624,11 @@ function application(): FoundApplicationDto {
     closedOn: null,
     comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-    magistrat: { name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+    magistrat: {
+      currentPosition: GAUTHIER.magistrat.currentPosition,
+      grade: GAUTHIER.magistrat.grade,
+      name: GAUTHIER.magistrat.name,
+    },
     magistratStatus: GAUTHIER.magistratStatus,
     modifiedOn: null,
     priorProfession: null,

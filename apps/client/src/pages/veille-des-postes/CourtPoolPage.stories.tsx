@@ -74,8 +74,10 @@ function poolOf(applicationCount: number): PoolApplication[] {
     magistrat: {
       // now and then a magistrat whose grade and position LOLFI does not give
       currentPosition:
-        index % 6 === 4 ? null : CURRENT_POSITIONS[Math.floor(index / 2) % CURRENT_POSITIONS.length]!,
-      grade: index % 6 === 4 ? null : 'HH',
+        Math.floor(index / 2) % 4 === 3
+          ? null
+          : CURRENT_POSITIONS[Math.floor(index / 2) % CURRENT_POSITIONS.length]!,
+      grade: Math.floor(index / 2) % 4 === 3 ? null : 'HH',
       id: `magistrat-${Math.floor(index / 2)}`,
       lolfiId: `${10_000 + Math.floor(index / 2)}`,
       name: `${NAMES[Math.floor(index / 2) % NAMES.length]} ${Math.floor(index / 2) + 1}`,
@@ -219,7 +221,11 @@ const meta = {
           closedOn: null,
           comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },
-          magistrat: { name: application.magistrat.name },
+          magistrat: {
+            currentPosition: application.magistrat.currentPosition,
+            grade: application.magistrat.grade,
+            name: application.magistrat.name,
+          },
           magistratStatus: application.magistratStatus,
           modifiedOn: application.modifiedOn,
           priorProfession: declared

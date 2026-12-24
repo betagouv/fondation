@@ -12,9 +12,7 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
-import { PositionSchema } from '../../../magistrat/infrastructure/queries/detail-magistrat.query';
 import { isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { currentPositionIdOf } from '../../../shared/current-position';
 import { APPLICATION_MAGISTRAT_STATUSES, type ApplicationMagistratStatus } from '../../domain/application';
 import { courtLabelOf } from '../../domain/call-for-applications';
 import { COURT_OF_CASSATION_CHAMBERS } from '../../domain/court-of-cassation-chamber';
@@ -37,11 +35,13 @@ import {
 import { APPLICATION_CALL_SELECT, applicationCallOf, applicationCallSchema } from '../application-call';
 import {
   APPLICATION_MAGISTRAT_SELECT,
+  applicationMagistratGradeAndPositionSchema,
   applicationMagistratOf,
   applicationMagistratSchema,
 } from '../application-magistrat';
 import { applicationMagistratStatusSchema } from '../application-status.dto';
 import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
+import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
 import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
@@ -49,6 +49,7 @@ export class ListPoolApplicationsQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
     private readonly profiledPosts: ProfiledPosts,
   ) {}
 
@@ -104,7 +105,7 @@ export class ListPoolApplicationsQuery {
     }));
 
     const page = pageOf(matching, query.pagination);
-    const currentPositionOf = await this.currentPositionOf(
+    const currentPositions = await this.magistratCurrentPositionFinder.among(
       page.map(({ magistrat }) => magistrat.currentPositionId),
     );
 
@@ -115,7 +116,7 @@ export class ListPoolApplicationsQuery {
           id: application.id,
           magistrat: {
             ...applicationMagistratOf(application.magistrat),
-            currentPosition: currentPositionOf(application.magistrat.currentPositionId),
+            currentPosition: currentPositions.get(application.magistrat.currentPositionId ?? '') ?? null,
             grade: application.magistrat.grade,
           },
           magistratStatus: magistratStatusOf(application.magistratStatus),
@@ -150,34 +151,6 @@ export class ListPoolApplicationsQuery {
     if (!court || !isOpenCourtHeadedByCsm(court, now)) throw new NotFoundException();
 
     return { id: court.codejur, label: courtLabelOf(court) };
-  }
-
-  private async currentPositionOf(
-    positionIds: (string | null)[],
-  ): Promise<(positionId: string | null) => z.infer<typeof poolPositionSchema> | null> {
-    const ids = positionIds.map(currentPositionIdOf).filter(Number.isFinite);
-    const positions =
-      ids.length === 0
-        ? []
-        : await this.db.tx.position.findMany({
-            select: {
-              function: { select: { id: true, label: true } },
-              id: true,
-              jurisdiction: { select: { codejur: true, libelle: true } },
-            } satisfies Prisma.PositionSelect,
-            where: { id: { in: ids } },
-          });
-    const positionsById = new Map(
-      positions.map((position) => [
-        position.id,
-        {
-          function: position.function,
-          jurisdiction: { id: position.jurisdiction.codejur, label: position.jurisdiction.libelle },
-        },
-      ]),
-    );
-
-    return (positionId) => positionsById.get(currentPositionIdOf(positionId)) ?? null;
   }
 
   /** a profiled post of the position as the veille lists it: none for a post that no call or application names anymore */
@@ -235,9 +208,6 @@ const poolFiltersSchema = z.object({
 
 export class ListPoolApplicationsDto extends createSortableDto(poolFiltersSchema) {}
 
-/** the current position as the card of the magistrat shows it */
-const poolPositionSchema = PositionSchema.pick({ function: true, jurisdiction: true });
-
 export const courtOfCassationPoolSchema = z.object({
   applicationCount: z.number().int(),
   chamber: courtOfCassationChamberSchema.nullable(),
@@ -260,8 +230,7 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     id: z.uuid(),
     magistrat: z.object({
       ...applicationMagistratSchema.shape,
-      currentPosition: poolPositionSchema.nullable(),
-      grade: z.string().nullable(),
+      ...applicationMagistratGradeAndPositionSchema.shape,
     }),
     magistratStatus: applicationMagistratStatusSchema,
     /** the day of the last change of the application, null while it is as Fondation first received it */

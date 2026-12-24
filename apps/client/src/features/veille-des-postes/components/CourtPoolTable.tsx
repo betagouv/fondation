@@ -39,7 +39,7 @@ function CurrentPositionCell(props: { magistrat: PoolApplication['magistrat'] })
   return (
     <span className="flex flex-col gap-1">
       <MagistratGradeAndPosition {...props.magistrat} />
-      {props.magistrat.currentPosition && (
+      {props.magistrat.currentPosition?.jurisdiction.label && (
         <span className="text-xs leading-4.5 text-(--text-mention-grey)">
           {props.magistrat.currentPosition.jurisdiction.id}
         </span>
@@ -92,7 +92,8 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
         cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Date de candidature' }),
         id: 'submittedOn',
-        size: 180,
+        minSize: 190,
+        size: 190,
       }),
       h.accessor('call', {
         cell: ({ getValue }) => <ApplicationCall call={getValue()} small />,
@@ -114,7 +115,8 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
               ),
               header: formatMessage({ defaultMessage: 'Actions' }),
               id: 'actions',
-              size: 180,
+              minSize: 190,
+              size: 190,
             }),
           ]
         : []),

@@ -3811,6 +3811,17 @@ export type ListedApplicationsDto = {
 
 export type FoundApplicationDto = {
     magistrat: {
+        currentPosition: {
+            function: {
+                id: string;
+                label: string;
+            } | null;
+            jurisdiction: {
+                id: string;
+                label: string | null;
+            };
+        } | null;
+        grade: string | null;
         name: string;
     };
     magistratStatus: {
