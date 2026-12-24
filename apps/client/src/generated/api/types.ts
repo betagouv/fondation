@@ -1512,10 +1512,10 @@ export type FoundSessionDocsDto = {
         } | {
             status: 'NEVER_PUBLISHED';
         } | {
-            filesWithUnpublishedReporter: number;
+            status: 'INCOMPLETE';
             filesWithoutOutcome: number;
             filesWithoutReporter: number;
-            status: 'INCOMPLETE';
+            filesWithUnpublishedReporter: number;
         } | null;
         presentationPlans: Array<{
             id: string;
@@ -1655,18 +1655,18 @@ export type FoundOrdreDuJourNominationFiles = {
 };
 
 export type CreateOrUpdateOrdreDuJourDto = {
-    presidentDeSeanceId: string;
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    nominationFileIds: Array<string>;
     sessionMeetingDate: {
         year: number;
         month: number;
         day: number;
     };
+    date: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    presidentDeSeanceId: string;
+    nominationFileIds: Array<string>;
 };
 
 export type CreatedOrdreDuJourDto = {
@@ -1674,17 +1674,17 @@ export type CreatedOrdreDuJourDto = {
 };
 
 export type UpdateOrdreDuJourMetadataDto = {
-    presidentDeSeanceId: string;
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
     sessionMeetingDate: {
         year: number;
         month: number;
         day: number;
     };
+    date: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    presidentDeSeanceId: string;
 };
 
 export type UpdateOrdreDuJourFilesDto = {
@@ -1697,14 +1697,17 @@ export type DetailedSessionOrdreDuJour = {
 };
 
 export type DetailedOrdreDuJourMetadata = {
+    id: string;
+    session: {
+        id: string;
+    };
+    status: 'DRAFT' | 'VALIDATED';
+    outdated: boolean;
+    outdatedPropositions: number;
+    hasValidatedVersion: boolean;
     canDiscardDraft: boolean;
     canValidate: boolean;
-    presidentDeSeanceId: string | null;
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
+    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
     draft: {
         openedAt: string;
         openedBy: {
@@ -1719,21 +1722,6 @@ export type DetailedOrdreDuJourMetadata = {
             name: string;
         } | null;
     } | null;
-    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
-    hasValidatedVersion: boolean;
-    id: string;
-    isManuallyEdited: boolean;
-    outdated: boolean;
-    outdatedPropositions: number;
-    session: {
-        id: string;
-    };
-    sessionMeetingDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    status: 'DRAFT' | 'VALIDATED';
     validation: {
         at: string;
         by: {
@@ -1741,6 +1729,18 @@ export type DetailedOrdreDuJourMetadata = {
             name: string;
         } | null;
     } | null;
+    presidentDeSeanceId: string | null;
+    isManuallyEdited: boolean;
+    date: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    sessionMeetingDate: {
+        year: number;
+        month: number;
+        day: number;
+    };
 };
 
 export type DetailedOrdreDuJourFilesDto = {
@@ -1749,20 +1749,20 @@ export type DetailedOrdreDuJourFilesDto = {
 
 export type DetailedOrdreDuJourDocumentBlocksDto = {
     blocks: Array<{
+        kind: 'file';
+        weight: number;
+        nominationFileId: string | null;
         edited: boolean;
         editedAt: string | null;
         editedBy: {
             id: string;
             name: string;
         } | null;
+        outdated: boolean;
         generatedHtml?: string;
         html: string;
         id: string;
-        kind: 'file';
-        nominationFileId: string | null;
-        outdated: boolean;
         reporters: Array<string>;
-        weight: number;
     }>;
 };
 
@@ -1806,9 +1806,21 @@ export type CreatedOfficialReportDto = {
 
 export type FoundOrdresDuJourDto = {
     items: Array<{
+        id: string;
+        date: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        sessionMeetingDate: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        formation: 'SIEGE' | 'PARQUET';
         presidentDeSeance: {
-            firstName: string;
             id: string | null;
+            firstName: string;
             lastName: string;
         };
         createdAt: string;
@@ -1816,37 +1828,51 @@ export type FoundOrdresDuJourDto = {
             id: string;
             name: string;
         } | null;
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        draftPresentationPlans: Array<{
-            presidentDeSeance: {
-                firstName: string;
-                lastName: string;
-            };
+        validatedAt: string | null;
+        validatedBy: {
+            id: string;
+            name: string;
+        } | null;
+        officialReportId: string | null;
+        session: {
+            id: string;
+            name: string;
+            typeDeSaisine: 'TRANSPARENCE_GDS';
             date: {
                 year: number;
                 month: number;
                 day: number;
             };
+            comment: string | null;
+        };
+        draftPresentationPlans: Array<{
             id: string;
+            date: {
+                year: number;
+                month: number;
+                day: number;
+            };
             startTime: {
                 hours: number;
                 minutes: number;
                 seconds: number;
             };
+            presidentDeSeance: {
+                firstName: string;
+                lastName: string;
+            };
         }>;
-        formation: 'SIEGE' | 'PARQUET';
-        id: string;
-        officialReportId: string | null;
         presentationPlan: {
-            absentMembers: Array<string>;
+            id: string;
             date: {
                 year: number;
                 month: number;
                 day: number;
+            };
+            startTime: {
+                hours: number;
+                minutes: number;
+                seconds: number;
             };
             endTime: {
                 hours: number;
@@ -1854,35 +1880,9 @@ export type FoundOrdresDuJourDto = {
                 seconds: number;
             } | null;
             hasRenunciation: boolean;
-            id: string;
-            justiceContactId: string | null;
             secretaireDeSeanceId: string | null;
-            startTime: {
-                hours: number;
-                minutes: number;
-                seconds: number;
-            };
-        } | null;
-        session: {
-            comment: string | null;
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            id: string;
-            name: string;
-            typeDeSaisine: 'TRANSPARENCE_GDS';
-        };
-        sessionMeetingDate: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        validatedAt: string | null;
-        validatedBy: {
-            id: string;
-            name: string;
+            justiceContactId: string | null;
+            absentMembers: Array<string>;
         } | null;
     }>;
 };
