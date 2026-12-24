@@ -3188,6 +3188,7 @@ export type FoundPositionVacancyDto = {
         shortLabel: string;
     }>;
     detailMaxLength: number;
+    holderStatus: 'CURRENT' | 'FORMER';
     reasons: Array<{
         id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
         label: string;

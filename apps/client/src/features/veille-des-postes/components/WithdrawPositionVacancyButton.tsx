@@ -5,6 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { onceModalsClosed } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
+import type { FoundPositionVacancyDto } from '@api/types';
 import { useWithdrawPositionVacancyMutation, type VacancyPosition } from '@queries/veille-des-postes.queries';
 
 import { POSITION_VACANCY_SIDE_PANEL_ID } from './PositionVacancySidePanel';
@@ -29,6 +30,7 @@ function useFocusPanelOnRemoval(button: RefObject<HTMLButtonElement | null>) {
 }
 
 export function WithdrawPositionVacancyButton(props: {
+  holderStatus: FoundPositionVacancyDto['holderStatus'];
   /** before the vacancy is read again, even if the button is gone by then */
   onWithdrawn: () => void;
   position: VacancyPosition;
@@ -48,10 +50,18 @@ export function WithdrawPositionVacancyButton(props: {
 
   const confirmAndWithdraw = async () => {
     const { isConfirmed } = await waitForConfirmation({
-      content: formatMessage({
-        defaultMessage:
-          'Le poste reprendra le statut déduit des données LOLFI. Le motif, la date et les justificatifs seront supprimés.',
-      }),
+      content: (
+        <>
+          <p>
+            <FormattedMessage defaultMessage="Le poste reprendra le statut déduit des données LOLFI. Le motif, la date et les justificatifs seront supprimés." />
+          </p>
+          {props.holderStatus === 'FORMER' && (
+            <p>
+              <FormattedMessage defaultMessage="Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée." />
+            </p>
+          )}
+        </>
+      ),
       i18n: {
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
         confirm: formatMessage({ defaultMessage: 'Réinitialiser le statut' }),

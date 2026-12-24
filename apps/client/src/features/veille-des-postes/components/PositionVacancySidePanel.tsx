@@ -285,6 +285,7 @@ function PositionVacancyContent({
           </h3>
           {canEdit && data?.vacancy && !isGone && (
             <WithdrawPositionVacancyButton
+              holderStatus={data.holderStatus}
               // a withdrawal still on its way keeps its own vacancy once the panel moves to another position
               key={`${position.magistratId} ${position.positionId}`}
               onWithdrawn={() => onWithdrawn(data.vacancy!)}

@@ -39,10 +39,10 @@ describe('HeldPositionFinder', () => {
     prisma.magistrat.findUnique.mockResolvedValue({ currentPositionId: '7', status: 'INACTIVE' } as never);
   });
 
-  it('gives nothing held on a court whose vacancy its former head keeps', async () => {
+  it('tells the former head of a court while their vacancy is kept', async () => {
     declaredVacancies.byHolder.mockResolvedValue(LEFT);
 
-    await expect(byHolder()).resolves.toBeNull();
+    await expect(byHolder()).resolves.toEqual({ holderStatus: 'FORMER' });
   });
 
   // an import deletes these vacancies in a later step: they can still be stored

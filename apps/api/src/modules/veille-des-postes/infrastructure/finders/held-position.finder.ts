@@ -18,10 +18,12 @@ export type HeldPosition = {
   birthDate: DateOnly | null;
   civility: Civility | null;
   courtId: string;
+  holderStatus: 'CURRENT';
   installationDate: DateOnly | null;
   positionId: number;
   watched: WatchedPosition;
 };
+type LeftPosition = { holderStatus: 'FORMER' };
 
 @Injectable()
 export class HeldPositionFinder {
@@ -32,10 +34,10 @@ export class HeldPositionFinder {
   ) {}
 
   /**
-   * what the magistrat holds where a vacancy is declared or can be: null once they left a court whose vacancy
-   * they keep. Not found on a position they left without such a vacancy
+   * the position where a vacancy is declared or can be, held or left by the magistrat. Not found once they left it
+   * without a vacancy to keep
    */
-  async byHolder(query: { magistratId: string; positionId: number }): Promise<HeldPosition | null> {
+  async byHolder(query: { magistratId: string; positionId: number }): Promise<HeldPosition | LeftPosition> {
     const current = await this.#findCurrentOf(query);
     if (current?.positionId === query.positionId) return current;
 
@@ -46,7 +48,7 @@ export class HeldPositionFinder {
     const vacancy = await this.declaredVacancies.byHolder(query);
     if (!vacancy?.headsOpenCourt || hasLapsed(vacancy)) throw new NotFoundException();
 
-    return null;
+    return { holderStatus: 'FORMER' };
   }
 
   /** the position LOLFI gives the magistrat today: not found unless a table of the veille lists it */
@@ -78,6 +80,7 @@ export class HeldPositionFinder {
       birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
       civility: civilityOf(magistrat.civilite),
       courtId: position.courtId,
+      holderStatus: 'CURRENT',
       installationDate: DateOnly.fromOptionalUtcDate(magistrat.installationDate),
       positionId,
       watched: position.watched,

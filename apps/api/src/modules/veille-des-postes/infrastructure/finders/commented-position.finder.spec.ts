@@ -12,6 +12,7 @@ const HELD: HeldPosition = {
   birthDate: null,
   civility: null,
   courtId: 'TJ  GRASSE',
+  holderStatus: 'CURRENT',
   installationDate: null,
   positionId: 7,
   watched: 'JUDICIAL_COURT_PRESIDENT',

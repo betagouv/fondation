@@ -43,7 +43,11 @@ const FORMER_HOLDER: EditedPosition = {
   id: 'CA  AMIENS',
 };
 
-function renderPanel(page: string, edited = EDITED) {
+function renderPanel(
+  page: string,
+  edited = EDITED,
+  holderStatus: FoundPositionVacancyDto['holderStatus'] = edited === FORMER_HOLDER ? 'FORMER' : 'CURRENT',
+) {
   // as the API serves a member. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
@@ -56,6 +60,7 @@ function renderPanel(page: string, edited = EDITED) {
     data: {
       alerts: [],
       detailMaxLength: 200,
+      holderStatus,
       reasons: [{ detailRequired: true, id: 'OTHER', label: 'Autre' }],
       startDateRange: { max: '2100-01-01', min: '1900-01-01' },
       status,
@@ -116,11 +121,15 @@ function answerNotFound() {
     httpAssert(new Response(null, { status: 404 }))) as never);
 }
 
+async function askToWithdraw(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Réinitialiser le statut' }));
+  return screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
+}
+
 async function withdrawVacancy(user: UserEvent) {
   vi.spyOn($api.veilleDesPostes, 'withdrawPositionVacancy').mockImplementation((async () =>
     answerNotFound()) as never);
-  await user.click(await screen.findByRole('button', { name: 'Réinitialiser le statut' }));
-  const confirmation = await screen.findByRole('dialog', { name: 'Réinitialiser le statut ?' });
+  const confirmation = await askToWithdraw(user);
   await user.click(within(confirmation).getByRole('button', { name: 'Réinitialiser le statut' }));
 }
 
@@ -164,6 +173,22 @@ describe('PositionVacancySidePanel', () => {
 
     expect(await screen.findByRole('heading', { name: 'CARON Hélène' })).toBeInTheDocument();
     expect(screen.getByText("N'occupe plus le poste")).toBeInTheDocument();
+  });
+
+  it.each([
+    ['warns that the name of a former holder goes with their vacancy', FORMER_HOLDER, 1],
+    ['leaves the warning about a former holder out for a magistrat still in post', EDITED, 0],
+  ])('%s', async (_, edited, count) => {
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, edited);
+
+    const confirmation = await askToWithdraw(userEvent.setup());
+
+    expect(confirmation).toHaveTextContent('Le motif, la date et les justificatifs seront supprimés.');
+    expect(
+      within(confirmation).queryAllByText(
+        "Le nom de l'ancien titulaire ne sera plus affiché et la vacance ne pourra plus être déclarée.",
+      ),
+    ).toHaveLength(count);
   });
 
   it('shows the court as vacant once the vacancy of its former holder is withdrawn', async () => {

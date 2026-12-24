@@ -43,6 +43,9 @@ export function vacancyReasons(): { detailRequired: boolean; id: VacancyReason; 
   return VACANCY_REASONS.map((id) => ({ ...vacancyReasonOf(id), detailRequired: isDetailRequired(id) }));
 }
 
+/** a former holder left the position and the vacancy declared on them is kept */
+export const HOLDER_STATUSES = ['CURRENT', 'FORMER'] as const;
+
 type LolfiMagistrat = { currentPositionId: string | null; status: string };
 
 export type DeclaredVacancy = {
