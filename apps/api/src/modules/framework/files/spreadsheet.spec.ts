@@ -15,7 +15,7 @@ type Row = {
   receivedOn: DateOnly | null;
 };
 
-function sheetOf(rows: Row[], props: { name?: string } = {}): Sheet {
+function sheetOf(rows: Row[], props: { context?: string; name?: string } = {}): Sheet {
   return Spreadsheet.sheet({
     columns: [
       { label: 'N°', type: 'number', valueOf: (row) => row.number, width: 8 },
@@ -29,7 +29,7 @@ function sheetOf(rows: Row[], props: { name?: string } = {}): Sheet {
     filters: [{ label: 'Formation', value: 'Siège' }],
     name: props.name ?? 'Dossiers de nomination',
     rows,
-    title: { context: "Transparence d'été", subject: 'Dossiers de nomination' },
+    title: { context: props.context ?? "Transparence d'été", subject: 'Dossiers de nomination' },
   });
 }
 
@@ -70,6 +70,15 @@ describe('Spreadsheet', () => {
     );
     expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 3 });
     expect(sheet.autoFilter).toBe('A3:E5');
+  });
+
+  it('gives a title longer than the sheet the height of its lines', async () => {
+    const short = await exportOf([sheetOf([])]);
+    // the columns are 68 characters wide in 11, about 48 in the size of the title
+    const long = await exportOf([sheetOf([], { context: 'a'.repeat(70) })]);
+
+    expect([short.sheet.getRow(1).height, long.sheet.getRow(1).height]).toEqual([24, 42]);
+    expect(long.sheet.getCell('A1').alignment.wrapText).toBe(true);
   });
 
   it('writes numbers, calendar dates, times of day and one value of a list per line', async () => {
