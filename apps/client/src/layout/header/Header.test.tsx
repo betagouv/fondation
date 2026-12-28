@@ -95,13 +95,13 @@ describe('AppHeader', () => {
   });
 
   it.each([
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL, { courtId: 'CA  REIMS' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL, { courtId: 'TJ  REIMS' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, { position: 'conseillers' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER, { courtId: 'CA  REIMS' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER, { courtId: 'TJ  REIMS' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER, { position: 'conseillers' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER, {
       chamber: 'chambre-sociale',
     }),
-  ])('highlights Veille des postes on the pool page %s', (pathname) => {
+  ])('highlights Veille des postes on the vivier page %s', (pathname) => {
     renderHeader(pathname);
 
     expect(screen.getByRole('link', { name: 'Veille des postes' })).toHaveAttribute('aria-current', 'page');

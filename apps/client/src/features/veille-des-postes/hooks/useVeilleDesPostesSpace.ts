@@ -9,9 +9,16 @@ export function useVeilleDesPostesSpace() {
   const isSg = useIsSgNavigation();
 
   return isSg
-    ? ({ canEdit: true, magistratContext: 'sg', opensApplications: true, paths: ROUTE_PATHS.SG.CSM } as const)
+    ? ({
+        canEdit: true,
+        canExport: true,
+        magistratContext: 'sg',
+        opensApplications: true,
+        paths: ROUTE_PATHS.SG.CSM,
+      } as const)
     : ({
         canEdit: false,
+        canExport: false,
         magistratContext: 'membre',
         opensApplications: false,
         paths: ROUTE_PATHS.TRANSPARENCES.CSM,

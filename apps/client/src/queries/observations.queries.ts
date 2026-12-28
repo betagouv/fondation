@@ -264,6 +264,7 @@ export const useListFollowedUpObservationsAsExcelMutation = () =>
     mutationFn: async (props: {
       filters: FollowedUpObservationsTableState | null;
       formation: FormationEnum | null;
+      signal: AbortSignal;
     }): Promise<void> => {
       const { data, response } = await $api.observations.listFollowedUpObservationsAsExcel({
         parseAs: 'blob',
@@ -272,6 +273,7 @@ export const useListFollowedUpObservationsAsExcelMutation = () =>
           formation: props.formation ?? undefined,
         },
       });
+      if (props.signal.aborted) return;
       saveBlob(data as Blob, fileNameFromResponse(response, 'suivi-des-observations.xlsx'));
     },
   });

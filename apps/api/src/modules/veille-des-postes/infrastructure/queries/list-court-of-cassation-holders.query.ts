@@ -7,7 +7,7 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
-import { courtOfCassationPoolSchema } from '../../../calls-for-applications/infrastructure/queries/list-pool-applications.query';
+import { courtOfCassationVivierSchema } from '../../../calls-for-applications/infrastructure/queries/list-vivier.query';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
@@ -138,7 +138,7 @@ export class ListCourtOfCassationHoldersQuery {
           )
         : matching;
 
-    const pools = await this.callsForApplications.internalCourtOfCassationPools({ on: today });
+    const viviers = await this.callsForApplications.internalCourtOfCassationViviers({ on: today });
 
     return {
       ...paginate({
@@ -158,7 +158,7 @@ export class ListCourtOfCassationHoldersQuery {
       positions: courtOfCassationPositions().map((position) => ({
         ...position,
         count: counts.position.get(position.id) ?? 0,
-        pools: pools.get(position.id) ?? [],
+        viviers: viviers.get(position.id) ?? [],
       })),
     };
   }
@@ -184,7 +184,7 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
         id: z.enum(COURT_OF_CASSATION_POSITIONS),
         label: z.string(),
         /** one per chamber for the chamber presidents: their applications still in the running whatever the filters */
-        pools: z.array(courtOfCassationPoolSchema),
+        viviers: z.array(courtOfCassationVivierSchema),
       }),
     ),
   }),

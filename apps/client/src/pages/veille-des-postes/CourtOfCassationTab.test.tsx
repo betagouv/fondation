@@ -86,13 +86,13 @@ describe('CourtOfCassationTab', () => {
             count: 1,
             id: 'FIRST_PRESIDENT',
             label: 'Premier président',
-            pools: [{ applicationCount: 3, chamber: null, profiledPost: null }],
+            viviers: [{ applicationCount: 3, chamber: null, profiledPost: null }],
           },
           {
             count: 6,
             id: 'CHAMBER_PRESIDENT',
             label: 'Présidents de chambre',
-            pools: [
+            viviers: [
               {
                 applicationCount: 0,
                 chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
@@ -109,7 +109,7 @@ describe('CourtOfCassationTab', () => {
             count: 28,
             id: 'COUNSELLOR',
             label: 'Conseillers',
-            pools: [
+            viviers: [
               { applicationCount: 12, chamber: null, profiledPost: null },
               {
                 applicationCount: 3,
@@ -128,41 +128,46 @@ describe('CourtOfCassationTab', () => {
     } as never);
   }
 
-  it('leads to the pool of the position of its tab with its count', async () => {
+  it('leads to the vivier of the position of its tab with its count', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
-    expect(await screen.findByText('12 candidatures en cours')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveClass('bg-(--background-alt-grey)!');
-    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(
+      'bg-(--background-alt-grey)!',
+    );
+    expect(
+      screen.getByRole('link', { name: '12 candidatures en cours pour les postes non profilés' }),
+    ).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
   });
 
-  it('leads to the pool of each chamber from the tab of the chamber presidents', async () => {
+  it('leads to the vivier of each chamber from the tab of the chamber presidents', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
 
-    const link = await screen.findByRole('link', { name: /^Chambre sociale/ });
-    expect(link).toHaveTextContent('Chambre sociale (2 candidatures)');
+    const link = await screen.findByRole('link', { name: /pour la chambre sociale$/ });
+    expect(link).toHaveTextContent('2 candidatures en cours');
     expect(link).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
     );
   });
 
-  it('leads to the pool of each profiled post from the tab of its position', async () => {
+  it('leads to the vivier of each profiled post from the tab of its position', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
-    expect(await screen.findByRole('link', { name: /^chef du service/ })).toHaveAttribute(
+    expect(
+      await screen.findByRole('link', { name: /pour le poste profilé chef du service/ }),
+    ).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f/vivier',
     );
   });
 
-  it('keeps a member in their space from a position to its pool', async () => {
+  it('keeps a member in their space from a position to its vivier', async () => {
     holders();
     renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
 
@@ -170,7 +175,9 @@ describe('CourtOfCassationTab', () => {
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
     );
-    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: '12 candidatures en cours pour les postes non profilés' }),
+    ).toHaveAttribute(
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );

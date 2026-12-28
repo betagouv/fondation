@@ -32,26 +32,26 @@ const CHAMBER_SLUGS: Record<CourtOfCassationChamber, string> = {
   THIRD_CIVIL: 'troisieme-chambre-civile',
 };
 
-export function courtOfCassationPoolPath(
+export function courtOfCassationVivierPath(
   position: CourtOfCassationPosition,
   chamber: CourtOfCassationChamber | null,
   paths: VeilleDesPostesPaths,
 ): string {
   return chamber
-    ? generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+    ? generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER, {
         chamber: CHAMBER_SLUGS[chamber],
       })
-    : generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+    : generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER, {
         position: SLUGS[position],
       });
 }
 
-export function courtOfCassationProfiledPostPoolPath(
+export function courtOfCassationProfiledPostVivierPath(
   position: CourtOfCassationPosition,
   profiledPostId: string,
   paths: VeilleDesPostesPaths,
 ): string {
-  return generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
+  return generatePath(paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER, {
     position: SLUGS[position],
     profiledPostId,
   });

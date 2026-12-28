@@ -62,40 +62,38 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfAppealPoolPage }) => ({
-          Component: CourtOfAppealPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfAppealVivierPage }) => ({
+          Component: CourtOfAppealVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL,
+      path: paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ JudicialCourtPoolPage }) => ({
-          Component: JudicialCourtPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ JudicialCourtVivierPage }) => ({
+          Component: JudicialCourtVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
+      path: paths.VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationPoolPage }) => ({
-          Component: CourtOfCassationPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationVivierPage }) => ({
+          Component: CourtOfCassationVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL,
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationChamberPoolPage }) => ({
-          Component: CourtOfCassationChamberPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationChamberVivierPage }) => ({
+          Component: CourtOfCassationChamberVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL,
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(
-          ({ CourtOfCassationProfiledPostPoolPage }) => ({
-            Component: CourtOfCassationProfiledPostPoolPage,
-          }),
-        ),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationProfiledPostVivierPage }) => ({
+          Component: CourtOfCassationProfiledPostVivierPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER,
     },
   ];
 }

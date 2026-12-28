@@ -138,9 +138,9 @@ export class FoundApplicationDto extends createZodDto(
     /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
     comment: z.string().nullable(),
-    /** the pool of a post shows it: its applications come from several calls */
+    /** the vivier of a post shows it: its applications come from several calls */
     call: applicationCallSchema,
-    /** the pool of a position of the Cour de cassation shows it: its applications target several posts */
+    /** the vivier of a position of the Cour de cassation shows it: its applications target several posts */
     targetPosition: applicationTargetPositionSchema,
   }),
 ) {}

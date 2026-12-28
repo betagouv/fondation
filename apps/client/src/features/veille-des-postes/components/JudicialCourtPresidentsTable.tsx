@@ -213,8 +213,8 @@ function useJudicialCourtPresidentsColumns(props: {
             applicationCount={getValue()}
             court={row.original.court}
             onClick={onRowLinkClick}
-            poolPath={paths.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL}
             rowId={rowIdOf(row.original)}
+            vivierPath={paths.VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER}
           />
         ),
         enableSorting: false,

@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -11,6 +12,7 @@ import {
   Patch,
   Put,
   Query,
+  type StreamableFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
@@ -19,11 +21,17 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../utils/date-only';
 import {
-  ListCourtOfCassationPoolApplicationsDto,
-  ListedPoolApplicationsDto,
-  ListPoolApplicationsDto,
-} from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
-import { FILE_EXTENSIONS, type Multipart, RenameAttachmentDto, UseMultipartBody } from '../framework/files';
+  ListedVivierDto,
+  ListVivierDto,
+  ListVivierOfCourtOfCassationDto,
+} from '../calls-for-applications/infrastructure/queries/list-vivier.query';
+import {
+  FILE_EXTENSIONS,
+  FILE_MIME_TYPES,
+  type Multipart,
+  RenameAttachmentDto,
+  UseMultipartBody,
+} from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import {
   COURT_OF_CASSATION_POSITIONS,
@@ -152,16 +160,32 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedPoolApplicationsDto })
-  listCourtPoolApplications(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedVivierDto })
+  listVivierOfCourt(
     @Param('courtId') courtId: string,
-    @Query() query: ListPoolApplicationsDto,
+    @Query() query: ListVivierDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.veilleDesPostes.listCourtPoolApplications({
+  ): Promise<ListedVivierDto> {
+    return this.veilleDesPostes.listVivierOfCourt({
       courtId,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
+    });
+  }
+
+  @Get('/juridictions/:courtId/candidatures.xlsx')
+  @HasRole('SECRETARIAT_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listVivierOfCourtAsExcel(
+    @Param('courtId') courtId: string,
+    @Query() query: ListVivierDto,
+  ): Promise<StreamableFile> {
+    return this.veilleDesPostes.listVivierOfCourtAsExcel({
+      courtId,
+      magistratStatuses: query.magistratStatuses ?? [],
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });
@@ -172,20 +196,43 @@ export class VeilleDesPostesController {
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
-  @ZodResponse({ status: HttpStatus.OK, type: ListedPoolApplicationsDto })
-  listCourtOfCassationPoolApplications(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedVivierDto })
+  listVivierOfCourtOfCassation(
     @Param(
       'position',
       new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
     position: CourtOfCassationPosition,
-    @Query() query: ListCourtOfCassationPoolApplicationsDto,
+    @Query() query: ListVivierOfCourtOfCassationDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.veilleDesPostes.listCourtOfCassationPoolApplications({
+  ): Promise<ListedVivierDto> {
+    return this.veilleDesPostes.listVivierOfCourtOfCassation({
       chamber: query.chamber ?? null,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
+      position,
+      profiledPostId: query.profiledPostId ?? null,
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
+    });
+  }
+
+  @Get('/cour-de-cassation/:position/candidatures.xlsx')
+  @HasRole('SECRETARIAT_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listVivierOfCourtOfCassationAsExcel(
+    @Param(
+      'position',
+      new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+    )
+    position: CourtOfCassationPosition,
+    @Query() query: ListVivierOfCourtOfCassationDto,
+  ): Promise<StreamableFile> {
+    return this.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
+      chamber: query.chamber ?? null,
+      magistratStatuses: query.magistratStatuses ?? [],
       position,
       profiledPostId: query.profiledPostId ?? null,
       search: query.search,

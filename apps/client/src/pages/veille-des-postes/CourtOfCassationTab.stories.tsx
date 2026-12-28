@@ -16,7 +16,7 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedCourtOfCassationHoldersDto } from '@api/types';
-import type { CourtOfCassationPool, CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
+import type { CourtOfCassationPosition, CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
 
 import { CourtOfCassationTab } from './CourtOfCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -109,8 +109,8 @@ const CHAMBERS = [
   { id: 'CRIMINAL', label: 'Chambre criminelle' },
 ] as const;
 
-/** the pools of profiled posts stay apart from the pool of their position */
-const PROFILED_POOLS: Partial<Record<CourtOfCassationPosition, CourtOfCassationPool[]>> = {
+/** the viviers of profiled posts stay apart from the vivier of their position */
+const PROFILED_VIVIERS: Partial<Record<CourtOfCassationPosition, CourtOfCassationVivier[]>> = {
   COUNSELLOR: [
     {
       applicationCount: 3,
@@ -151,13 +151,13 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     positions: POSITIONS.map((position, rank) => ({
       ...position,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
-      pools: [
+      viviers: [
         ...APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
           applicationCount,
           chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
           profiledPost: null,
         })),
-        ...(PROFILED_POOLS[position.id] ?? []),
+        ...(PROFILED_VIVIERS[position.id] ?? []),
       ],
     })),
     totalCount: searched.length,
@@ -220,7 +220,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Les postes profilés qui ont des candidatures en cours sont cités à part avec leur nombre : ils ne comptent pas dans celui du poste et chacun mène à son propre vivier d'un appel à l'autre.",
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Chaque poste profilé qui a des candidatures en cours est cité avec leur nombre et mène à son propre vivier d'un appel à l'autre, dans la même phrase s'il est seul et sur sa propre ligne sinon. Le reste du bandeau ne compte alors que les postes non profilés.",
       },
     },
     layout: 'fullscreen',

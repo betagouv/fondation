@@ -15,8 +15,8 @@ function renderLink(applicationCount: number) {
           applicationCount={applicationCount}
           court={{ id: 'CA  REIMS', label: "Cour d'appel de Reims" }}
           onClick={vi.fn()}
-          poolPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
           rowId="CA  REIMS"
+          vivierPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
         />
       </MemoryRouter>
     </IntlProvider>,
@@ -26,7 +26,7 @@ function renderLink(applicationCount: number) {
 describe('CourtApplicationsLink', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('leads to the pool of the court', () => {
+  it('leads to the vivier of the court', () => {
     renderLink(2);
 
     expect(
@@ -46,7 +46,7 @@ describe('CourtApplicationsLink', () => {
     expect(screen.getByText('0 candidature')).toBeInTheDocument();
   });
 
-  it('hides the pool while the calls for applications are not in production', () => {
+  it('hides the vivier while the calls for applications are not in production', () => {
     vi.stubEnv('VITE_DEPLOY_ENV', 'production');
     renderLink(2);
 

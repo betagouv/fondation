@@ -3,17 +3,18 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useParams } from 'react-router';
 import { z } from 'zod';
 
-import { CourtPoolNotFound } from '@/features/veille-des-postes/components/CourtPoolNotFound';
-import { CourtPoolTable } from '@/features/veille-des-postes/components/CourtPoolTable';
-import { useCourtPoolFilters } from '@/features/veille-des-postes/hooks/useCourtPoolFilters';
+import { VivierExportButton } from '@/features/veille-des-postes/components/VivierExportButton';
+import { VivierNotFound } from '@/features/veille-des-postes/components/VivierNotFound';
+import { VivierTable } from '@/features/veille-des-postes/components/VivierTable';
 import { useVeilleDesPostesBreadcrumbRoot } from '@/features/veille-des-postes/hooks/useVeilleDesPostesBreadcrumbRoot';
 import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
+import { useVivierFilters } from '@/features/veille-des-postes/hooks/useVivierFilters';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DataTableCount } from '@/shared/ui/data-table';
 import { isNotFound } from '@/utils/http-exception';
-import { isSamePoolPost, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { isSameVivierPost, useVivierQuery, type VivierPost } from '@queries/veille-des-postes.queries';
 
 import {
   courtOfCassationChamberOf,
@@ -21,19 +22,19 @@ import {
   courtOfCassationPositionPath,
 } from './court-of-cassation-position-paths';
 
-/** the tab of the veille the pool was reached from, which "Retour" and the breadcrumb lead back to */
+/** the tab of the veille the vivier was reached from, which "Retour" and the breadcrumb lead back to */
 type VeilleTab = { label: string; to: string };
 
-function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
+function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
   const { formatMessage } = useIntl();
-  const { filters } = useCourtPoolFilters();
-  const query = useCourtPoolQuery({ post: props.post, ...filters });
+  const { filters } = useVivierFilters();
+  const query = useVivierQuery({ post: props.post, ...filters });
   const { error, isPending } = query;
   // a failed search or filter drops the placeholder data
-  const lastReceived = useRef<{ data: typeof query.data; post: PoolPost }>(undefined);
+  const lastReceived = useRef<{ data: typeof query.data; post: VivierPost }>(undefined);
   if (query.data) lastReceived.current = { data: query.data, post: props.post };
   const data =
-    lastReceived.current && isSamePoolPost(lastReceived.current.post, props.post)
+    lastReceived.current && isSameVivierPost(lastReceived.current.post, props.post)
       ? (query.data ?? lastReceived.current.data)
       : query.data;
   const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
@@ -50,7 +51,7 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
     );
   }
   if (error && !isNotFound(error) && !data) throw error;
-  if (!data?.post) return <CourtPoolNotFound veilleTab={props.veilleTab.to} />;
+  if (!data?.post) return <VivierNotFound veilleTab={props.veilleTab.to} />;
 
   const title = formatMessage(
     { defaultMessage: 'Candidatures en cours - {post}' },
@@ -70,12 +71,12 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
             ],
           }}
           className="fr-mt-8v fr-mb-0"
-          id="court-pool-breadcrumb"
+          id="vivier-breadcrumb"
         />
       </div>
       <PinnedHeader
         bar={
-          <div className="fr-container flex flex-col gap-y-4">
+          <div className="fr-container flex flex-col gap-y-8">
             <div className="flex items-start">
               <div className="fr-pr-8v shrink-0">
                 <Link
@@ -87,10 +88,14 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
                 </Link>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="fr-text--lg fr-mb-2v font-medium text-(--text-title-blue-france)">
-                  {props.veilleTab.label}
-                </p>
-                <h1 className="fr-h3 fr-mb-0">
+                {/* above the title since it runs over several lines for a profiled post */}
+                <div className="fr-mb-2v flex items-center justify-between gap-4">
+                  <p className="fr-text--lg fr-mb-0 font-medium text-(--text-title-blue-france)">
+                    {props.veilleTab.label}
+                  </p>
+                  {data.applicationCount > 0 && <VivierExportButton filters={filters} post={props.post} />}
+                </div>
+                <h1 className="fr-h4 fr-mb-0">
                   {title}
                   <DataTableCount loaded={data.items.length} total={data.totalCount} />
                 </h1>
@@ -102,19 +107,19 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
         barClassName="fr-pt-6v"
         contentClassName="fr-container fr-mt-6v fr-mb-8v"
       >
-        <CourtPoolTable filtersSlot={filtersSlot} post={props.post} postLabel={data.post.label} />
+        <VivierTable filtersSlot={filtersSlot} post={props.post} postLabel={data.post.label} />
       </PinnedHeader>
     </>
   );
 }
 
-export function CourtOfAppealPoolPage() {
+export function CourtOfAppealVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
 
   return (
-    <CourtPoolPage
+    <VivierPage
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
@@ -124,13 +129,13 @@ export function CourtOfAppealPoolPage() {
   );
 }
 
-export function JudicialCourtPoolPage() {
+export function JudicialCourtVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
 
   return (
-    <CourtPoolPage
+    <VivierPage
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
@@ -140,14 +145,14 @@ export function JudicialCourtPoolPage() {
   );
 }
 
-export function CourtOfCassationPoolPage() {
+export function CourtOfCassationVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const position = courtOfCassationPositionOf(useParams().position);
-  if (!position) return <CourtPoolNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
 
   return (
-    <CourtPoolPage
+    <VivierPage
       post={{ chamber: null, position }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
@@ -157,18 +162,18 @@ export function CourtOfCassationPoolPage() {
   );
 }
 
-export function CourtOfCassationProfiledPostPoolPage() {
+export function CourtOfCassationProfiledPostVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { profiledPostId = '', ...params } = useParams();
   const position = courtOfCassationPositionOf(params.position);
-  if (!position) return <CourtPoolNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
   // the API answers 400 rather than 404 to an id typed by hand that is not a UUID
   if (!z.uuid().safeParse(profiledPostId).success)
-    return <CourtPoolNotFound veilleTab={courtOfCassationPositionPath(position, paths)} />;
+    return <VivierNotFound veilleTab={courtOfCassationPositionPath(position, paths)} />;
 
   return (
-    <CourtPoolPage
+    <VivierPage
       post={{ position, profiledPostId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
@@ -178,7 +183,7 @@ export function CourtOfCassationProfiledPostPoolPage() {
   );
 }
 
-export function CourtOfCassationChamberPoolPage() {
+export function CourtOfCassationChamberVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const chamber = courtOfCassationChamberOf(useParams().chamber);
@@ -186,7 +191,7 @@ export function CourtOfCassationChamberPoolPage() {
     label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
     to: courtOfCassationPositionPath('CHAMBER_PRESIDENT', paths),
   };
-  if (!chamber) return <CourtPoolNotFound veilleTab={veilleTab.to} />;
+  if (!chamber) return <VivierNotFound veilleTab={veilleTab.to} />;
 
-  return <CourtPoolPage post={{ chamber, position: 'CHAMBER_PRESIDENT' }} veilleTab={veilleTab} />;
+  return <VivierPage post={{ chamber, position: 'CHAMBER_PRESIDENT' }} veilleTab={veilleTab} />;
 }

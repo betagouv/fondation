@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode } from 'react';
@@ -9,17 +9,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
+import { failureWith } from '@/test-utils/http-failure';
+import { saveBlob } from '@/utils/file.utils';
 import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
+import type { FoundApplicationDto, ListedVivierDto } from '@api/types';
 
 import {
-  CourtOfAppealPoolPage,
-  CourtOfCassationChamberPoolPage,
-  CourtOfCassationPoolPage,
-  CourtOfCassationProfiledPostPoolPage,
-} from './CourtPoolPage';
+  CourtOfAppealVivierPage,
+  CourtOfCassationChamberVivierPage,
+  CourtOfCassationProfiledPostVivierPage,
+  CourtOfCassationVivierPage,
+} from './VivierPage';
 
 class NoopObserver {
   disconnect() {}
@@ -27,6 +29,13 @@ class NoopObserver {
   unobserve() {}
 }
 vi.stubGlobal('IntersectionObserver', NoopObserver);
+
+const { errorToast } = vi.hoisted(() => ({ errorToast: vi.fn() }));
+vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: errorToast }) }));
+vi.mock('@/utils/file.utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/file.utils')>()),
+  saveBlob: vi.fn(),
+}));
 
 const CALL: FoundApplicationDto['call'] = {
   deadline: { day: 15, month: 1, year: 2027 },
@@ -37,7 +46,7 @@ const CALL: FoundApplicationDto['call'] = {
 
 const COUNSELLOR = { label: 'Conseiller' };
 
-const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
+const GAUTHIER: ListedVivierDto['items'][number] = {
   call: CALL,
   id: 'application-1',
   magistrat: {
@@ -55,8 +64,8 @@ const GAUTHIER: ListedPoolApplicationsDto['items'][number] = {
   submittedOn: { day: 2, month: 12, year: 2026 },
 };
 
-function pool(items: ListedPoolApplicationsDto['items'], applicationCount = items.length) {
-  return vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockResolvedValue({
+function vivier(items: ListedVivierDto['items'], applicationCount = items.length) {
+  return vi.spyOn($api.veilleDesPostes, 'listVivierOfCourt').mockResolvedValue({
     data: {
       applicationCount,
       currentPageIndex: 1,
@@ -67,8 +76,20 @@ function pool(items: ListedPoolApplicationsDto['items'], applicationCount = item
       ],
       post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       totalCount: items.length,
-    } satisfies ListedPoolApplicationsDto,
+    } satisfies ListedVivierDto,
   } as never);
+}
+
+function exported() {
+  return {
+    data: new Blob(['PK']),
+    response: new Response(null, {
+      headers: {
+        'content-disposition':
+          'attachment; filename="candidatures-en-cours-cour-d-appel-de-reims-2026-12-28.xlsx"',
+      },
+    }),
+  } as never;
 }
 
 /** what the error page of the router shows */
@@ -97,7 +118,7 @@ function CallPage() {
 function renderPage(
   searchParams = '',
   entry = '/secretariat-general/csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
-  otherPool?: string,
+  otherVivier?: string,
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -105,28 +126,28 @@ function renderPage(
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory searchParams={searchParams}>
           <MemoryRouter initialEntries={[entry]}>
-            {otherPool && <Link to={otherPool}>Autre vivier</Link>}
+            {otherVivier && <Link to={otherVivier}>Autre vivier</Link>}
             <ErrorBoundary>
               <Routes>
                 <Route
-                  element={<CourtOfAppealPoolPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                  element={<CourtOfAppealVivierPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
                 />
                 <Route
-                  element={<CourtOfAppealPoolPage />}
-                  path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+                  element={<CourtOfAppealVivierPage />}
+                  path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
                 />
                 <Route
-                  element={<CourtOfCassationPoolPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
+                  element={<CourtOfCassationVivierPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER}
                 />
                 <Route
-                  element={<CourtOfCassationChamberPoolPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
+                  element={<CourtOfCassationChamberVivierPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER}
                 />
                 <Route
-                  element={<CourtOfCassationProfiledPostPoolPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL}
+                  element={<CourtOfCassationProfiledPostVivierPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER}
                 />
                 <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
               </Routes>
@@ -138,11 +159,11 @@ function renderPage(
   );
 }
 
-describe('CourtPoolPage', () => {
+describe('VivierPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists the pool of the court with the current position of each magistrat and the call they answer', async () => {
-    const list = pool(
+  it('lists the vivier of the court with the current position of each magistrat and the call they answer', async () => {
+    const list = vivier(
       [
         GAUTHIER,
         {
@@ -178,7 +199,7 @@ describe('CourtPoolPage', () => {
     expect(within(rows[0]!).getByText('HH').parentElement).toHaveTextContent(
       /^HH - Premier président Cour d'appel de Lyon$/,
     );
-    expect(within(rows[0]!).getByText('CA LYON')).toBeInTheDocument();
+    expect(within(rows[0]!).queryByText(/CA LYON/)).not.toBeInTheDocument();
     expect(within(rows[1]!).getByText('-')).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: /^Voir la candidature/ }).map((button) => button.ariaLabel),
@@ -189,8 +210,8 @@ describe('CourtPoolPage', () => {
     expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
   });
 
-  it('names a court without label by its code only once', async () => {
-    pool([
+  it('names a court without label by its code', async () => {
+    vivier([
       {
         ...GAUTHIER,
         magistrat: {
@@ -208,11 +229,10 @@ describe('CourtPoolPage', () => {
       .getAllByRole('row')
       .slice(1);
     expect(within(row!).getByText('HH').parentElement).toHaveTextContent(/^HH - Premier président CA LYON$/);
-    expect(within(row!).getAllByText(/CA LYON/)).toHaveLength(1);
   });
 
-  it('lists the pool of a position of the Cour de cassation', async () => {
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+  it('lists the vivier of a position of the Cour de cassation', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
@@ -220,7 +240,7 @@ describe('CourtPoolPage', () => {
         magistratStatuses: [],
         post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
-      } satisfies ListedPoolApplicationsDto,
+      } satisfies ListedVivierDto,
     } as never);
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
 
@@ -242,8 +262,8 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('lists the pool of a chamber of the Cour de cassation', async () => {
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+  it('lists the vivier of a chamber of the Cour de cassation', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
@@ -251,7 +271,7 @@ describe('CourtPoolPage', () => {
         magistratStatuses: [],
         post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
         totalCount: 1,
-      } satisfies ListedPoolApplicationsDto,
+      } satisfies ListedVivierDto,
     } as never);
     renderPage(
       '',
@@ -276,11 +296,11 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('lists the pool of a profiled post of the Cour de cassation', async () => {
+  it('lists the vivier of a profiled post of the Cour de cassation', async () => {
     const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
     const label =
       'Conseiller (profilé) de la Cour de cassation - chef du service des relations internationales';
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
@@ -288,7 +308,7 @@ describe('CourtPoolPage', () => {
         magistratStatuses: [],
         post: { id: profiledPostId, label },
         totalCount: 1,
-      } satisfies ListedPoolApplicationsDto,
+      } satisfies ListedVivierDto,
     } as never);
     renderPage(
       '',
@@ -310,8 +330,8 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('says a profiled post named by an address typed by hand has no pool', async () => {
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+  it('says a profiled post named by an address typed by hand has no vivier', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation');
     renderPage(
       '',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/abc/vivier',
@@ -322,7 +342,7 @@ describe('CourtPoolPage', () => {
   });
 
   it('names in the panel the post an application of the Cour de cassation targets', async () => {
-    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation').mockResolvedValue({
       data: {
         applicationCount: 1,
         currentPageIndex: 1,
@@ -330,7 +350,7 @@ describe('CourtPoolPage', () => {
         magistratStatuses: [],
         post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
-      } satisfies ListedPoolApplicationsDto,
+      } satisfies ListedVivierDto,
     } as never);
     vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
       data: { ...application(), targetPosition: COUNSELLOR },
@@ -345,16 +365,16 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('says an unknown position of the Cour de cassation has no pool', async () => {
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+  it('says an unknown position of the Cour de cassation has no vivier', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation');
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/greffiers/vivier');
 
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
     expect(list).not.toHaveBeenCalled();
   });
 
-  it('says an unknown chamber of the Cour de cassation has no pool', async () => {
-    const list = vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications');
+  it('says an unknown chamber of the Cour de cassation has no vivier', async () => {
+    const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation');
     renderPage(
       '',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-du-conseil/vivier',
@@ -364,8 +384,8 @@ describe('CourtPoolPage', () => {
     expect(list).not.toHaveBeenCalled();
   });
 
-  it('asks the pool under the filters and the search of the address, unknown values left out', async () => {
-    const list = pool([], 2);
+  it('asks the vivier under the filters and the search of the address, unknown values left out', async () => {
+    const list = vivier([], 2);
     renderPage('?filters=magistratStatus:["UNVERIFIED","UNKNOWN"]&q=gauthier');
 
     expect(
@@ -382,7 +402,7 @@ describe('CourtPoolPage', () => {
   });
 
   it('lists the latest deposits first, then asks the API to sort by the magistrat picked', async () => {
-    const list = pool([GAUTHIER]);
+    const list = vivier([GAUTHIER]);
     renderPage();
     const user = userEvent.setup();
 
@@ -406,17 +426,18 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('leaves out the filters of a court with no application in progress', async () => {
-    pool([]);
+  it('leaves out the filters and the export of a court with no application in progress', async () => {
+    vivier([]);
     renderPage();
 
     expect(await screen.findByText('Aucune candidature en cours pour ce poste')).toBeInTheDocument();
     expect(screen.queryByText('Filtrer par')).not.toBeInTheDocument();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exporter le fichier Excel' })).not.toBeInTheDocument();
   });
 
-  it('opens an application of the pool with its call', async () => {
-    pool([GAUTHIER]);
+  it('opens an application of the vivier with its call', async () => {
+    vivier([GAUTHIER]);
     const find = vi
       .spyOn($api.callsForApplications, 'findApplication')
       .mockResolvedValue({ data: application() } as never);
@@ -443,7 +464,7 @@ describe('CourtPoolPage', () => {
   });
 
   it('leaves the focus to the search clicked beside the panel', async () => {
-    pool([GAUTHIER]);
+    vivier([GAUTHIER]);
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: /^Voir la candidature/ }));
@@ -462,7 +483,7 @@ describe('CourtPoolPage', () => {
       id: 'application-2',
       magistrat: { ...GAUTHIER.magistrat, name: 'MARTIN Paul' },
     };
-    const list = pool([GAUTHIER]);
+    const list = vivier([GAUTHIER]);
     list.mockImplementation(
       async (options) =>
         ({
@@ -474,7 +495,7 @@ describe('CourtPoolPage', () => {
             nextPageIndex: options.query?.page === 2 ? undefined : 2,
             post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
             totalCount: 2,
-          } satisfies ListedPoolApplicationsDto,
+          } satisfies ListedVivierDto,
         }) as never,
     );
     vi.spyOn($api.callsForApplications, 'findApplication').mockImplementation(
@@ -513,8 +534,8 @@ describe('CourtPoolPage', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /MARTIN Paul/ })).toHaveFocus());
   });
 
-  it('comes back to the pool from the call of an application', async () => {
-    pool([GAUTHIER]);
+  it('comes back to the vivier from the call of an application', async () => {
+    vivier([GAUTHIER]);
     renderPage();
     const user = userEvent.setup();
 
@@ -526,17 +547,147 @@ describe('CourtPoolPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('exports the vivier at once in the sort in progress when the table has no filter', async () => {
+    vivier([GAUTHIER]);
+    const download = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtAsExcel').mockResolvedValue(exported());
+    renderPage('?sortBy=magistrat&desc=false');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+
+    await waitFor(() =>
+      expect(saveBlob).toHaveBeenLastCalledWith(
+        expect.any(Blob),
+        'candidatures-en-cours-cour-d-appel-de-reims-2026-12-28.xlsx',
+      ),
+    );
+    expect(download).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { courtId: 'CA  REIMS' },
+        query: { magistratStatuses: [], search: undefined, sortBy: 'magistrat', sortDesc: undefined },
+      }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each(['?filters=magistratStatus:["UNVERIFIED"]', '?q=gauthier'])(
+    'asks whether to keep the filters of %s and exports every line by default',
+    async (searchParams) => {
+      vivier([GAUTHIER], 2);
+      const download = vi
+        .spyOn($api.veilleDesPostes, 'listVivierOfCourtAsExcel')
+        .mockResolvedValue(exported());
+      renderPage(searchParams);
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+      expect(download).not.toHaveBeenCalled();
+      expect(await screen.findByRole('radio', { name: 'Toutes les lignes' })).toBeChecked();
+      await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+
+      await waitFor(() =>
+        expect(download).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ query: {} })),
+      );
+    },
+  );
+
+  it('exports the lines of the filters and the sort in progress of a chamber', async () => {
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation').mockResolvedValue({
+      data: {
+        applicationCount: 2,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedVivierDto,
+    } as never);
+    const download = vi
+      .spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassationAsExcel')
+      .mockResolvedValue(exported());
+    renderPage(
+      '?filters=magistratStatus:["VERIFIED"]&q=gauthier&sortBy=magistrat&desc=true',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(
+      await screen.findByRole('radio', { name: 'Prendre en compte les filtres et tris en cours' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+
+    await waitFor(() =>
+      expect(download).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          path: { position: 'CHAMBER_PRESIDENT' },
+          query: {
+            chamber: 'SOCIAL',
+            magistratStatuses: ['VERIFIED'],
+            search: 'gauthier',
+            sortBy: 'magistrat',
+            sortDesc: 'true',
+          },
+        }),
+      ),
+    );
+  });
+
+  it('gives no file when the modal closes before the end of the export', async () => {
+    vivier([GAUTHIER], 2);
+    vi.mocked(saveBlob).mockClear();
+    const { promise, resolve } = Promise.withResolvers<never>();
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtAsExcel').mockReturnValue(promise);
+    renderPage('?q=gauthier');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await act(async () => resolve(exported()));
+
+    expect(saveBlob).not.toHaveBeenCalled();
+  });
+
+  it('tells a failed export in a toast without a filter', async () => {
+    vivier([GAUTHIER]);
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtAsExcel').mockRejectedValue(new Error('500'));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ title: "L'export n'a pas pu être téléchargé" }),
+      ),
+    );
+  });
+
+  it('tells a failed export in the modal until another choice', async () => {
+    vivier([GAUTHIER], 2);
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtAsExcel').mockRejectedValue(failureWith(404));
+    renderPage('?q=gauthier');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "L'export n'a pas pu être téléchargé. Ce que vous exportez n'existe plus. Rechargez la page.",
+    );
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Prendre en compte les filtres et tris en cours' }),
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('leaves an error other than a missing court to the error page', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockRejectedValue(new Error('500'));
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourt').mockRejectedValue(new Error('500'));
     renderPage();
 
     expect(await screen.findByText('Erreur')).toBeInTheDocument();
   });
 
-  it('keeps the pool page and says in the table that a search failed', async () => {
+  it('keeps the vivier page and says in the table that a search failed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const list = pool([GAUTHIER]);
+    const list = vivier([GAUTHIER]);
     renderPage();
     await screen.findByRole('button', { name: /^Voir la candidature/ });
     list.mockRejectedValue(new Error('504'));
@@ -550,9 +701,9 @@ describe('CourtPoolPage', () => {
     expect(screen.queryByText('Erreur')).not.toBeInTheDocument();
   });
 
-  it('never shows the pool of a chamber while another loads or fails', async () => {
-    let failOtherPool: () => void = () => {};
-    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications')
+  it('never shows the vivier of a chamber while another loads or fails', async () => {
+    let failOtherVivier: () => void = () => {};
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourtOfCassation')
       .mockResolvedValueOnce({
         data: {
           applicationCount: 1,
@@ -561,28 +712,29 @@ describe('CourtPoolPage', () => {
           magistratStatuses: [],
           post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
           totalCount: 1,
-        } satisfies ListedPoolApplicationsDto,
+        } satisfies ListedVivierDto,
       } as never)
       .mockImplementationOnce(
         () =>
           new Promise<void>((resolve) => {
-            failOtherPool = resolve;
+            failOtherVivier = resolve;
           }).then(() => httpAssert(new Response(null, { status: 404 }))) as never,
       );
-    const chamberPool = '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre';
-    renderPage('', `${chamberPool}/chambre-sociale/vivier`, `${chamberPool}/chambre-criminelle/vivier`);
+    const chamberVivier =
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre';
+    renderPage('', `${chamberVivier}/chambre-sociale/vivier`, `${chamberVivier}/chambre-criminelle/vivier`);
     await screen.findByRole('link', { name: GAUTHIER.magistrat.name });
 
     await userEvent.click(screen.getByRole('link', { name: 'Autre vivier' }));
 
     expect(await screen.findByText('Chargement...')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: GAUTHIER.magistrat.name })).not.toBeInTheDocument();
-    failOtherPool();
+    failOtherVivier();
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
-  it('keeps a member in their space without leading to the call or opening the application', async () => {
-    pool([GAUTHIER]);
+  it('keeps a member in their space without leading to the call nor opening the application nor exporting the vivier', async () => {
+    vivier([GAUTHIER]);
     renderPage(
       '',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/CA%20%20REIMS/vivier',
@@ -595,6 +747,7 @@ describe('CourtPoolPage', () => {
     expect(screen.getByText('Appel à candidatures général')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Appel à candidatures général' })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exporter le fichier Excel' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Voir la candidature/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
       'href',
@@ -603,8 +756,8 @@ describe('CourtPoolPage', () => {
     expect(screen.getByRole('link', { name: 'CSM' })).toHaveAttribute('href', '/transparences?pouvoir=csm');
   });
 
-  it('says the court has no pool', async () => {
-    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockImplementation(
+  it('says the court has no vivier', async () => {
+    vi.spyOn($api.veilleDesPostes, 'listVivierOfCourt').mockImplementation(
       async () => httpAssert(new Response(null, { status: 404 })) as never,
     );
     renderPage();

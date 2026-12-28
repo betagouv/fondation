@@ -17,6 +17,7 @@ import { CourtApplicationsFinder } from './infrastructure/finders/court-applicat
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { MagistratCurrentPositionFinder } from './infrastructure/finders/magistrat-current-position.finder';
+import { VivierFinder } from './infrastructure/finders/vivier.finder';
 import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery } from './infrastructure/queries/find-application.query';
@@ -29,8 +30,9 @@ import { ListApplicationsQuery } from './infrastructure/queries/list-application
 import { ListCallForApplicationsAttachmentsQuery } from './infrastructure/queries/list-call-for-applications-attachments.query';
 import { ListCallForApplicationsPostsQuery } from './infrastructure/queries/list-call-for-applications-posts.query';
 import { ListCallsForApplicationsQuery } from './infrastructure/queries/list-calls-for-applications.query';
-import { ListPoolApplicationsQuery } from './infrastructure/queries/list-pool-applications.query';
 import { ListPublishedCallsForApplicationsQuery } from './infrastructure/queries/list-published-calls-for-applications.query';
+import { ListVivierAsExcelQuery } from './infrastructure/queries/list-vivier-as-excel.query';
+import { ListVivierQuery } from './infrastructure/queries/list-vivier.query';
 import { OpenCallForApplicationsAttachmentQuery } from './infrastructure/queries/open-call-for-applications-attachment.query';
 import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use-cases/validate-call-for-applications-document.use-case';
 
@@ -64,11 +66,13 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     ListCallForApplicationsAttachmentsQuery,
     ListCallForApplicationsPostsQuery,
     ListCallsForApplicationsQuery,
-    ListPoolApplicationsQuery,
     ListPublishedCallsForApplicationsQuery,
+    ListVivierAsExcelQuery,
+    ListVivierQuery,
     LoggedCallsFinder,
     MagistratCurrentPositionFinder,
     OpenCallForApplicationsAttachmentQuery,
+    VivierFinder,
     ProfiledPosts,
     ValidateCallForApplicationsDocumentUseCase,
   ],

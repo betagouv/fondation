@@ -70,3 +70,6 @@ _Quand ne pas utiliser l'anglais ?_
 3. **Veille des postes** : faute d'équivalent anglais, le module garde son nom (`veille-des-postes`).
 
 4. **Ordre du jour** (`OrdreDuJour`). `Agenda` se confondait avec l'agenda des événements du CSM.
+
+5. **Vivier** (`Vivier`) : les candidatures en cours pour un poste, tous appels confondus. `Pool` ne disait rien
+   au métier et désigne déjà les connexions à la base.

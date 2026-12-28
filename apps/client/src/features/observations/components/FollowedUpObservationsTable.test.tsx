@@ -157,9 +157,21 @@ describe('FollowedUpObservationsTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
 
     expect(exportAsExcel.mutate).toHaveBeenLastCalledWith(
-      { filters: null, formation: null },
+      { filters: null, formation: null, signal: expect.any(AbortSignal) },
       expect.anything(),
     );
+  });
+
+  it('should drop the export when the modal closes before its end', async () => {
+    renderTable('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+    const { signal } = exportAsExcel.mutate.mock.lastCall![0] as { signal: AbortSignal };
+    expect(signal.aborted).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+
+    expect(signal.aborted).toBe(true);
   });
 
   it('should tell a failed export inside the modal, where a toast would stay hidden', async () => {
@@ -193,6 +205,7 @@ describe('FollowedUpObservationsTable', () => {
           trackingStatuses: ['DONE'],
         },
         formation: 'PARQUET',
+        signal: expect.any(AbortSignal),
       },
       expect.anything(),
     );

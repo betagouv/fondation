@@ -6,16 +6,16 @@ import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { areCallsForApplicationsReleased } from '@/utils/release.utils';
 import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
 
-type CourtPoolPath = VeilleDesPostesPaths[
-  | 'VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL'
-  | 'VEILLE_DES_POSTES_JUDICIAL_COURT_POOL'];
+type VivierPath = VeilleDesPostesPaths[
+  | 'VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER'
+  | 'VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER'];
 
 export function CourtApplicationsLink(props: {
   applicationCount: number;
   court: { id: string; label: string };
   onClick: (event: MouseEvent, rowId: string) => void;
-  poolPath: CourtPoolPath;
   rowId: string;
+  vivierPath: VivierPath;
 }) {
   const { formatMessage } = useIntl();
   if (!areCallsForApplicationsReleased()) return '-';
@@ -36,7 +36,7 @@ export function CourtApplicationsLink(props: {
       className="fr-link fr-link--sm"
       onClick={(event) => props.onClick(event, props.rowId)}
       state={FROM_PARENT}
-      to={generatePath(props.poolPath, { courtId: props.court.id })}
+      to={generatePath(props.vivierPath, { courtId: props.court.id })}
     >
       {applications}
     </Link>

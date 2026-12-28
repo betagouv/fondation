@@ -156,8 +156,8 @@ function useCourtOfAppealFirstPresidentsColumns(props: {
             applicationCount={getValue()}
             court={row.original.court}
             onClick={onRowLinkClick}
-            poolPath={paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
             rowId={rowIdOf(row.original)}
+            vivierPath={paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
           />
         ),
         enableSorting: false,
