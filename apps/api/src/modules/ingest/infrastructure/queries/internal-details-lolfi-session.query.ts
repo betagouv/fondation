@@ -45,7 +45,7 @@ export class InternalDetailsLolfiSessionQuery {
           externalId: file.externalId,
           lastRankingDate: file.lastRankingDate,
           lastPositionDate: file.lastPositionDate,
-          detectedJurisdictionId: file.detectedJurisdictionId,
+          detectedJuridictionId: file.detectedJuridictionId,
           detectedTargetedFunctionId: file.detectedTargetedFunctionId,
           detectedTargetedPositionId: file.detectedTargetedPositionId,
           sortableTargetedGrade: file.sortableTargetedGrade,
@@ -86,7 +86,7 @@ export type DetailedLolfiSession = {
     sortableTargetedGrade: number;
     detectedTargetedPositionId: number | null;
     detectedTargetedFunctionId: string | null;
-    detectedJurisdictionId: string | null;
+    detectedJuridictionId: string | null;
     priorities: PriorityEnum[];
     magistrat: {
       id: string;

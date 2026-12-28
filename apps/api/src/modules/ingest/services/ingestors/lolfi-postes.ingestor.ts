@@ -95,10 +95,10 @@ export class LolfiPostesIngestor {
             ? `fonction "${u.unknownFunctionId}" inconnue`
             : u.unknownGradeId !== null
               ? `grade "${u.unknownGradeId}" inconnu`
-              : u.unknownJurisdictionId !== null
-                ? `juridiction "${u.unknownJurisdictionId}" inconnue`
-                : u.unknownJurisdictionTypeId !== null
-                  ? `type de juridiction "${u.unknownJurisdictionTypeId}" inconnu`
+              : u.unknownJuridictionId !== null
+                ? `juridiction "${u.unknownJuridictionId}" inconnue`
+                : u.unknownJuridictionTypeId !== null
+                  ? `type de juridiction "${u.unknownJuridictionTypeId}" inconnu`
                   : null;
         if (!error) continue;
 

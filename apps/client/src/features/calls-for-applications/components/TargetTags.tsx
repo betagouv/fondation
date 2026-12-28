@@ -20,15 +20,15 @@ type Target = {
   title?: string;
 };
 
-export function targetsShownOf(call: Pick<CallForApplications, 'targetCourts'>): number {
-  return call.targetCourts.length > 0 ? 10 : 5;
+export function targetsShownOf(call: Pick<CallForApplications, 'targetJuridictions'>): number {
+  return call.targetJuridictions.length > 0 ? 10 : 5;
 }
 
-/** a general call targets whole types of court: its label stands for them */
+/** a general call targets whole types of juridiction: its label stands for them */
 export function callTargetsOf(
   call: Pick<
     CallForApplications,
-    'guidelinesAdaptations' | 'targetCourts' | 'targetLabel' | 'targetPositions'
+    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel' | 'targetPositions'
   >,
   options: { precisionsInBadges: boolean },
 ): Target[] {
@@ -49,8 +49,8 @@ export function callTargetsOf(
       label,
       title,
     }));
-  if (call.targetCourts.length > 0)
-    return call.targetCourts.map(({ id, label, shortLabel }) => ({
+  if (call.targetJuridictions.length > 0)
+    return call.targetJuridictions.map(({ id, label, shortLabel }) => ({
       badge: call.guidelinesAdaptations.some((adaptation) => adaptation.id === id) && (
         <GuidelinesAdaptationBadge />
       ),

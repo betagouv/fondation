@@ -6,7 +6,7 @@ import { FormationEnum } from '../../shared/formation.enum';
 import { UserStatus } from '../../shared/user-status.enum';
 import { canListDeactivatedMembers } from '../domain/member-list.policy';
 
-import { ExcludedJurisdictionsFinder, ExcludingMember } from './finders/excluded-jurisdictions.finder';
+import { ExcludedJuridictionsFinder, ExcludingMember } from './finders/excluded-juridictions.finder';
 import { ExcludedMagistratsFinder } from './finders/excluded-magistrats.finder';
 import { MemberRepository } from './member-repository';
 import { MemberFormation } from './member.utils';
@@ -30,7 +30,7 @@ export class MembersService {
     private readonly internalFindMembersByFullName: InternalFindMembersByFullNameQuery,
     private readonly internalGetMemberQuery: InternalGetMemberQuery,
     private readonly internalFindMembersByFormationQuery: InternalFindMembersByFormationQuery,
-    private readonly excludedJurisdictionsFinder: ExcludedJurisdictionsFinder,
+    private readonly excludedJuridictionsFinder: ExcludedJuridictionsFinder,
     private readonly excludedMagistratsFinder: ExcludedMagistratsFinder,
   ) {}
 
@@ -55,9 +55,9 @@ export class MembersService {
   }
 
   @Transactional()
-  async excludeJurisdictions(command: { userId: string; jurisdictionIds: readonly string[] }) {
-    const member = await this.memberRepository.findWithJurisdictions(command);
-    member.excludeJurisdictions(command.jurisdictionIds);
+  async excludeJuridictions(command: { userId: string; juridictionIds: readonly string[] }) {
+    const member = await this.memberRepository.findWithJuridictions(command);
+    member.excludeJuridictions(command.juridictionIds);
     await this.memberRepository.persist(member);
   }
 
@@ -95,10 +95,10 @@ export class MembersService {
   }
 
   /** @internal */
-  internalFindExcludedJurisdictions(query: {
+  internalFindExcludedJuridictions(query: {
     memberIds: readonly string[];
   }): Promise<Map<string, Set<string>>> {
-    return this.excludedJurisdictionsFinder.find(query);
+    return this.excludedJuridictionsFinder.find(query);
   }
 
   /** @internal the members who excluded each magistrat */
@@ -111,9 +111,9 @@ export class MembersService {
   /** @internal */
   internalFindExcludingMembers(query: {
     formations: readonly MemberFormation[];
-    jurisdictionIds: readonly string[];
+    juridictionIds: readonly string[];
   }): Promise<Map<string, ExcludingMember[]>> {
-    return this.excludedJurisdictionsFinder.findExcludingMembers(query);
+    return this.excludedJuridictionsFinder.findExcludingMembers(query);
   }
 
   /** @internal */

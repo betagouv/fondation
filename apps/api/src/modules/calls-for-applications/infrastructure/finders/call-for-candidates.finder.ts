@@ -5,10 +5,10 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { isOpenCourtHeadedByCsm } from '../../../shared/court';
+import { isOpenJuridictionHeadedByCsm } from '../../../shared/juridiction';
 import type { CallForCandidates } from '../../domain/application';
 
-const COURT_SELECT = { codejur: true, libelle: true, typeJur: true, ville_jur: true } as const;
+const JURIDICTION_SELECT = { codejur: true, libelle: true, typeJur: true, ville_jur: true } as const;
 
 @Injectable()
 export class CallForCandidatesFinder {
@@ -17,7 +17,7 @@ export class CallForCandidatesFinder {
     private readonly db: Db,
   ) {}
 
-  /** the call an application names, with the court it targets for a general call, and whether its magistrat exists */
+  /** the call an application names, with the juridiction it targets for a general call, and whether its magistrat exists */
   @Transactional(Propagation.Mandatory)
   async find(application: {
     callId: string;
@@ -29,8 +29,10 @@ export class CallForCandidatesFinder {
         deadline: true,
         publishedOn: true,
         status: true,
-        targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
-        targetCourtTypes: { select: { type: true } },
+        targetJuridictions: {
+          select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+        },
+        targetJuridictionTypes: { select: { type: true } },
         targetPositions: {
           orderBy: { rank: 'asc' },
           select: {
@@ -47,15 +49,16 @@ export class CallForCandidatesFinder {
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: application.callId },
     });
-    // a general call targets every open court of the types it picks: only the one asked for is read
-    const court =
+    // a general call targets every open juridiction of the types it picks: only the one asked for is read
+    const juridiction =
       row?.type === 'GENERAL'
-        ? await this.db.tx.jurisdiction.findUnique({
-            select: { ...COURT_SELECT, dateSuppression: true } satisfies Prisma.JurisdictionSelect,
+        ? await this.db.tx.juridiction.findUnique({
+            select: { ...JURIDICTION_SELECT, dateSuppression: true } satisfies Prisma.JuridictionSelect,
             where: { codejur: application.targetId },
           })
         : null;
-    const openCourts = court && isOpenCourtHeadedByCsm(court, this.clock.now()) ? [court] : [];
+    const openJuridictions =
+      juridiction && isOpenJuridictionHeadedByCsm(juridiction, this.clock.now()) ? [juridiction] : [];
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: { id: true } satisfies Prisma.MagistratSelect,
       where: { id: application.magistratId },
@@ -65,10 +68,13 @@ export class CallForCandidatesFinder {
       call: row && {
         ...row,
         deadline: DateOnly.fromOptionalUtcDate(row.deadline),
-        openCourts,
+        openJuridictions,
         publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
-        targetCourts: row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
-        targetCourtTypes: row.targetCourtTypes.map(({ type }) => type),
+        targetJuridictions: row.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
+          ...juridiction,
+          adaptsGuidelines,
+        })),
+        targetJuridictionTypes: row.targetJuridictionTypes.map(({ type }) => type),
       },
       magistratKnown: magistrat !== null,
     };

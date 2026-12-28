@@ -56,7 +56,7 @@ import {
 } from '../../../../shared/policies/summary.policies';
 import { PriorityEnum } from '../../../../shared/priority.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
-import { excludedJurisdictionConflicts } from '../../domain/excluded-jurisdiction-conflicts';
+import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-conflicts';
 import {
   type FileReporters,
   NON_AFFECTABLE_REASONS,
@@ -75,7 +75,7 @@ import { AffectationVersionFinder, OptionalAffectationVersion } from '../finders
 import { AuditionsSeenFinder } from '../finders/auditions-seen.finder';
 import { MagistratExcludedMembersFinder } from '../finders/magistrat-excluded-members.finder';
 import { NominationFileCommentChangesFinder } from '../finders/nomination-file-comment-changes.finder';
-import { NominationFileJurisdictionsFinder } from '../finders/nomination-file-jurisdictions.finder';
+import { NominationFileJuridictionsFinder } from '../finders/nomination-file-juridictions.finder';
 import { RecusedMembersFinder } from '../finders/recused-members.finder';
 import { SessionReportedFilesFinder } from '../finders/session-reported-files.finder';
 
@@ -86,7 +86,7 @@ export class ListNominationFilesQuery {
     private readonly commentChanges: NominationFileCommentChangesFinder,
     private readonly db: Db,
     private readonly versionFinder: AffectationVersionFinder,
-    private readonly jurisdictionsFinder: NominationFileJurisdictionsFinder,
+    private readonly juridictionsFinder: NominationFileJuridictionsFinder,
     private readonly members: MembersService,
     private readonly recusedMembersFinder: RecusedMembersFinder,
     private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
@@ -251,7 +251,7 @@ export class ListNominationFilesQuery {
       sessionId: query.sessionId,
     });
 
-    const jurisdictions = await this.jurisdictionsFinder.find({
+    const juridictions = await this.juridictionsFinder.find({
       nominationFileIds: [...nominationFileIds],
     });
     const recusedMembers = await this.recusedMembersFinder.find({ nominationFileIds });
@@ -268,9 +268,9 @@ export class ListNominationFilesQuery {
     const excludingMembers = isSecretariat(query.user.role)
       ? await this.members.internalFindExcludingMembers({
           formations: ['COMMUN', query.session.formation],
-          jurisdictionIds: [
+          juridictionIds: [
             ...new Set(
-              [...jurisdictions.values()].flatMap(({ current, targeted }) =>
+              [...juridictions.values()].flatMap(({ current, targeted }) =>
                 [current?.id, targeted?.id].filter(isDefined),
               ),
             ),
@@ -282,7 +282,7 @@ export class ListNominationFilesQuery {
 
     const files = txFiles.map((file) => ({
       ...file,
-      jurisdictions: jurisdictions.get(file.id) ?? { current: null, targeted: null },
+      juridictions: juridictions.get(file.id) ?? { current: null, targeted: null },
       lockedReason: nominationFilesPolicies.nominationFileLock(
         { isReported: reportedFileIds.has(file.id) },
         { isArchived },
@@ -296,8 +296,8 @@ export class ListNominationFilesQuery {
         magistratExcludedIds: magistratExcludedMembers.get(x.id) ?? new Set<string>(),
       };
       const auditionedPosition = {
-        detectedJurisdictionId: x.detectedJurisdictionId ?? null,
-        detectedJurisdictionType: x.detectedJurisdictionType ?? null,
+        detectedJuridictionId: x.detectedJuridictionId ?? null,
+        detectedJuridictionType: x.detectedJuridictionType ?? null,
         detectedTargetedFunctionId: x.detectedTargetedFunctionId ?? null,
         targetedPosition: x.targetedPosition,
       };
@@ -325,7 +325,7 @@ export class ListNominationFilesQuery {
           gradeCible: x.targetedGrade as GradeEnum,
           historique: x.biography,
           informationCarrière: null,
-          jurisdictions: x.jurisdictions,
+          juridictions: x.juridictions,
           lockedReason: x.lockedReason,
           nomMagistrat: proposedMagistratName(x),
           numeroDeDossier: x.number,
@@ -348,12 +348,12 @@ export class ListNominationFilesQuery {
           },
           version: 2,
         },
-        excludedJurisdictionConflicts: excludedJurisdictionConflicts(x.jurisdictions, excludingMembers),
+        excludedJuridictionConflicts: excludedJuridictionConflicts(x.juridictions, excludingMembers),
         expectedReportersCount: expectedReportersCount(auditionedPosition),
         hasAttachment: x.hasAttachment,
         id: x.id,
         isArchived,
-        jurisdictionSheetRequired: nominationFilesPolicies.jurisdictionSheetRequired(x, query.user),
+        juridictionSheetRequired: nominationFilesPolicies.juridictionSheetRequired(x, query.user),
         memo: ListNominationFilesQuery.memoOf(
           nominationFilesPolicies.memberMemoVisibility(
             { reporterIds: x.reporters.map(({ user }) => user.id) },
@@ -459,7 +459,7 @@ type NominationFilesWhere = {
   versionId: string | undefined;
 };
 
-const JurisdictionSchema = z.object({ id: z.string(), label: z.string().nullable() });
+const JuridictionSchema = z.object({ id: z.string(), label: z.string().nullable() });
 
 const NominationFileContentSchema = z.object({
   // open api generator does not support z.literal (json schema const)
@@ -478,9 +478,9 @@ const NominationFileContentSchema = z.object({
   datePassageAuGrade: dateOnlyJsonSchema.nullable(),
   datePriseDeFonctionPosteActuel: dateOnlyJsonSchema.nullable(),
   informationCarrière: z.string().nullable(),
-  jurisdictions: z.object({
-    current: JurisdictionSchema.nullable(),
-    targeted: JurisdictionSchema.nullable(),
+  juridictions: z.object({
+    current: JuridictionSchema.nullable(),
+    targeted: JuridictionSchema.nullable(),
   }),
   detectedMagistratId: z.string().nullable(),
   outcome: z
@@ -520,15 +520,15 @@ const RawListedNominationFiles = z.array(
     alertHidden: z.boolean(),
     missingEvaluation: z.boolean(),
     missingEvaluationComment: z.string().nullable(),
-    detectedJurisdictionId: z.string().nullable(),
-    detectedJurisdictionType: z.string().nullable(),
+    detectedJuridictionId: z.string().nullable(),
+    detectedJuridictionType: z.string().nullable(),
     detectedTargetedFunctionId: z.string().nullable(),
     detectedMagistratId: z.string().nullable(),
     detectedMagistrat: z
       .object({ firstName: z.string(), lastName: z.string(), marriedName: z.string().nullable() })
       .nullable(),
     hasAttachment: z.boolean(),
-    hasJurisdictionSheet: z.boolean(),
+    hasJuridictionSheet: z.boolean(),
     queryRank: z.number().nullable(),
 
     memberMemo: z.string().nullable(),
@@ -573,22 +573,22 @@ const NominationFileAffectationItemSchema = z.object({
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
-      'recusing members, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the jurisdiction sheet alert',
+      'recusing members, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),
   auditionRequirement: z.enum(AUDITION_REQUIREMENTS).nullable(),
   auditionTime: timeOnlySchema.nullable(),
-  excludedJurisdictionConflicts: z
+  excludedJuridictionConflicts: z
     .array(
       z.object({
-        jurisdiction: JurisdictionSchema,
+        juridiction: JuridictionSchema,
         member: z.object({ id: z.string(), firstName: z.string(), lastName: z.string() }),
       }),
     )
     .meta({
       description:
-        'the members of the session formation, deactivated ones included, who excluded the current or the targeted jurisdiction; empty outside the secretariat',
+        'the members of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat',
     }),
   expectedReportersCount: z.number().nullable(),
   missingEvaluation: z.boolean(),
@@ -637,9 +637,9 @@ const NominationFileAffectationItemSchema = z.object({
     })
     .nullable(),
   hasAttachment: z.boolean(),
-  jurisdictionSheetRequired: z.boolean().meta({
+  juridictionSheetRequired: z.boolean().meta({
     description:
-      'the secretariat is asked for a jurisdiction sheet: the targeted position requires one, none is attached and the alert is not hidden',
+      'the secretariat is asked for a juridiction sheet: the targeted position requires one, none is attached and the alert is not hidden',
   }),
 });
 

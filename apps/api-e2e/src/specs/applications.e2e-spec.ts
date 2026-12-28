@@ -17,7 +17,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [zola] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA' });
@@ -74,7 +74,7 @@ test.describe('Applications E2E', () => {
       magistrat: {
         currentPosition: {
           function: { id: 'PR', label: 'Procureur de la République' },
-          jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+          juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         },
         grade: 'G3',
         name: 'ZOLA Emile',
@@ -108,7 +108,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const applicationId = crypto.randomUUID();
@@ -143,7 +143,7 @@ test.describe('Applications E2E', () => {
     const call = {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC' as const,
     };
     const [callId, otherCallId] = [await publishedCall(call), await publishedCall(call)];
@@ -173,7 +173,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [zola, abel] = await knownMagistrats(
@@ -233,7 +233,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
     const [zola, abel, martin] = await knownMagistrats(
@@ -344,7 +344,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [zola, nominated] = await knownMagistrats(
@@ -391,7 +391,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
@@ -432,7 +432,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
@@ -466,7 +466,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const name = { firstName: 'EMILE', lastName: 'ZOLA' };
@@ -491,7 +491,7 @@ test.describe('Applications E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     await lolfi.ingest([
       {
@@ -511,7 +511,7 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call by function with an active application first, a court removed from the call since included', async ({
+  test('should list the posts of a specific call by function with an active application first, a juridiction removed from the call since included', async ({
     admin,
     agent,
     expect,
@@ -522,7 +522,7 @@ test.describe('Applications E2E', () => {
     const form = {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'TJ  TOULON', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'TJ  TOULON', 'CA  LYON'],
       type: 'SPECIFIC' as const,
     };
     const callId = await publishedCall(form);
@@ -566,7 +566,7 @@ test.describe('Applications E2E', () => {
       target: { id: 'CA  LYON' },
     });
     await admin.callsForApplications.updateCallForApplications({
-      body: { ...form, targetCourts: ['TJ  GRASSE', 'TJ  TOULON'] },
+      body: { ...form, targetJuridictions: ['TJ  GRASSE', 'TJ  TOULON'] },
       path: { callId },
       throwOnError: true,
     });
@@ -623,7 +623,7 @@ test.describe('Applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2085-03-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
     const [zola, abel, martin, nominated] = await knownMagistrats(
@@ -682,7 +682,7 @@ test.describe('Applications E2E', () => {
     }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
-  test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
+  test("should list the head of every open cour d'appel and tribunal judiciaire as the posts of a general call", async ({
     agent,
     expect,
     magistratId,
@@ -817,7 +817,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200, profiledPostId: profiledPostId! },
       throwOnError: true,
@@ -977,7 +977,7 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
-  test('should export the applications of a specific call in one sheet, the posts with an active application first, a court removed since included', async ({
+  test('should export the applications of a specific call in one sheet, the posts with an active application first, a juridiction removed since included', async ({
     admin,
     agent,
     expect,
@@ -988,7 +988,7 @@ test.describe('Applications E2E', () => {
     const form = {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC' as const,
     };
     const callId = await publishedCall(form);
@@ -1010,7 +1010,7 @@ test.describe('Applications E2E', () => {
       target: { id: 'CA  LYON' },
     });
     await admin.callsForApplications.updateCallForApplications({
-      body: { ...form, targetCourts: ['TJ  GRASSE'] },
+      body: { ...form, targetJuridictions: ['TJ  GRASSE'] },
       path: { callId },
       throwOnError: true,
     });

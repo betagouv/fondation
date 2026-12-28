@@ -13,7 +13,7 @@ describe('parseAsFilters', () => {
   });
 
   it('keeps a comma written inside a value', () => {
-    const filters = [{ id: 'jurisdiction', value: ['TJ de Paris, chambre 2'] }];
+    const filters = [{ id: 'juridiction', value: ['TJ de Paris, chambre 2'] }];
 
     expect(parseAsFilters.parse(parseAsFilters.serialize(filters))).toEqual(filters);
   });

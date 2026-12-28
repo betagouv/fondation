@@ -23,8 +23,8 @@ const CALLS = [
   'GENERAL',
   'SPECIFIC_ONE_POST',
   'SPECIFIC_SEVERAL_POSTS',
-  'COURT_OF_CASSATION',
-  'COURT_OF_CASSATION_PROFILED',
+  'COUR_DE_CASSATION',
+  'COUR_DE_CASSATION_PROFILED',
 ] as const;
 const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
@@ -67,10 +67,10 @@ const GENERAL: FoundCallForApplicationsDto = {
     publishedOn: { day: 7, month: 12, year: 2026 },
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
-    targetCourts: [],
-    targetCourtTypes: [
-      { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-      { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    targetJuridictions: [],
+    targetJuridictionTypes: [
+      { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+      { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
     ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
@@ -84,43 +84,46 @@ const GENERAL: FoundCallForApplicationsDto = {
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
-type Courts = FoundCallForApplicationsDto['call']['targetCourts'];
+type Juridictions = FoundCallForApplicationsDto['call']['targetJuridictions'];
 
-const TARBES: Courts[number] = {
+const TARBES: Juridictions[number] = {
   id: 'TJ  TARBES',
   label: 'Tribunal judiciaire de Tarbes',
   shortLabel: 'TJ Tarbes',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 };
-const SEVERAL_POSTS: Courts = [
+const SEVERAL_POSTS: Juridictions = [
   {
     id: 'CA  GRENOBLE',
     label: "Cour d'appel de Grenoble",
     shortLabel: 'CA Grenoble',
-    type: 'COURT_OF_APPEAL',
+    type: 'COUR_D_APPEL',
   },
   {
     id: 'TJ  CARPENTRAS',
     label: 'Tribunal judiciaire de Carpentras',
     shortLabel: 'TJ Carpentras',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CHATEAUROUX',
     label: 'Tribunal judiciaire de Châteauroux',
     shortLabel: 'TJ Châteauroux',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  LIMOGES',
     label: 'Tribunal judiciaire de Limoges',
     shortLabel: 'TJ Limoges',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
 ];
 
 function specificOf(
-  call: Pick<FoundCallForApplicationsDto['call'], 'guidelinesAdaptations' | 'targetCourts' | 'targetLabel'>,
+  call: Pick<
+    FoundCallForApplicationsDto['call'],
+    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel'
+  >,
   title: string,
 ): FoundCallForApplicationsDto {
   return {
@@ -153,7 +156,7 @@ function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>)
   };
 }
 
-function courtOfCassationOf(
+function courDeCassationOf(
   targetPositions: FoundCallForApplicationsDto['call']['targetPositions'],
   title: string,
 ): FoundCallForApplicationsDto {
@@ -179,7 +182,7 @@ function courtOfCassationOf(
 }
 
 const FOUND = {
-  COURT_OF_CASSATION: courtOfCassationOf(
+  COUR_DE_CASSATION: courDeCassationOf(
     [
       post({
         adaptsGuidelines: true,
@@ -194,7 +197,7 @@ const FOUND = {
     ],
     'Auditeur 2e grade et auditeur 1er grade',
   ),
-  COURT_OF_CASSATION_PROFILED: courtOfCassationOf(
+  COUR_DE_CASSATION_PROFILED: courDeCassationOf(
     [
       post({
         id: 'post-1',
@@ -212,13 +215,13 @@ const FOUND = {
   ),
   GENERAL,
   SPECIFIC_ONE_POST: specificOf(
-    { guidelinesAdaptations: [], targetCourts: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
+    { guidelinesAdaptations: [], targetJuridictions: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
     'Président de tribunal judiciaire',
   ),
   SPECIFIC_SEVERAL_POSTS: specificOf(
     {
       guidelinesAdaptations: SEVERAL_POSTS.slice(1),
-      targetCourts: SEVERAL_POSTS,
+      targetJuridictions: SEVERAL_POSTS,
       targetLabel:
         "Cour d'appel de Grenoble, Tribunal judiciaire de Carpentras, Tribunal judiciaire de Châteauroux et Tribunal judiciaire de Limoges",
     },

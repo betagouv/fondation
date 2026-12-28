@@ -1,4 +1,4 @@
-model Jurisdiction {
+model Juridiction {
   codejur         String    @id
   typeJur         String    @map("type_jur")
   adr1            String?
@@ -12,18 +12,18 @@ model Jurisdiction {
   ville           String?
 
   applications              Application[]
-  comments                  CourtComment[]
-  targetedByCalls           CallForApplicationsTargetCourt[]
-  changedInCalls            CallForApplicationsChangedCourt[]
-  excludedByUserIds         ExcludedJurisdiction[]
+  comments                  JuridictionComment[]
+  targetedByCalls           CallForApplicationsTargetJuridiction[]
+  changedInCalls            CallForApplicationsChangedJuridiction[]
+  excludedByUserIds         ExcludedJuridiction[]
   positions                 Position[]
   detectedInNominationFiles DossierDeNomination[]
 
-  @@map("jurisdictions")
+  @@map("juridictions")
   @@schema("data_administration_context")
 }
 
-model JurisdictionType {
+model JuridictionType {
   id    String @id @db.Char(4)
   label String
   sort  Int
@@ -31,7 +31,7 @@ model JurisdictionType {
   positions Position[]
 
   @@index([sort])
-  @@map("jurisdiction_type")
+  @@map("juridiction_type")
   @@schema("data_administration_context")
 }
 
@@ -86,15 +86,15 @@ model Position {
   profileId String? @map("profile_id")
   bbis      Boolean @default(false)
 
-  gradeId            String  @map("grade_id")
-  functionId         String? @map("function_id")
-  jurisdictionId     String  @map("jurisdiction_id")
-  jurisdictionTypeId String  @map("jurisdiction_type_id")
+  gradeId           String  @map("grade_id")
+  functionId        String? @map("function_id")
+  juridictionId     String  @map("juridiction_id")
+  juridictionTypeId String  @map("juridiction_type_id")
 
-  grade            Grade            @relation(fields: [gradeId], references: [grade], onDelete: Cascade, onUpdate: Cascade)
-  function         Function?        @relation(fields: [functionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  jurisdictionType JurisdictionType @relation(fields: [jurisdictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  jurisdiction     Jurisdiction     @relation(fields: [jurisdictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+  grade           Grade           @relation(fields: [gradeId], references: [grade], onDelete: Cascade, onUpdate: Cascade)
+  function        Function?       @relation(fields: [functionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridictionType JuridictionType @relation(fields: [juridictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridiction     Juridiction     @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
   candidateWishes           CandidateWish[]
   nominationsTargeting      Nomination[]          @relation("targetPositionFk")

@@ -3,12 +3,12 @@ import { DateOnly } from '../../../utils/date-only';
 import type {
   CallForApplicationsStatus,
   CallForApplicationsType,
-  LolfiCourt,
-  TargetCourtType,
+  LolfiJuridiction,
+  TargetJuridictionType,
 } from './call-for-applications';
 import { isVisibleToCandidates, periodOf } from './call-for-applications-period';
 import type { TargetPosition } from './target-position';
-import { type TargetedCourt, targetedPostsOf } from './targeted-posts';
+import { type TargetedJuridiction, targetedPostsOf } from './targeted-posts';
 
 export const APPLICATION_STATUSES = ['SUBMITTED', 'WITHDRAWN'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
@@ -37,12 +37,12 @@ export type SentApplication = {
   spouse: { profession: string; workplace: string } | null;
   status: ApplicationStatus;
   submittedAt: Date;
-  /** the code of a court whose head the call targets or the id of a post of the Cour de cassation it targets */
+  /** the code of a juridiction whose head the call targets or the id of a post of the Cour de cassation it targets */
   targetId: string;
 };
 
 /**
- * the post of an application: the head of a court or a post of the Cour de cassation that keeps what it was should
+ * the post of an application: the head of a juridiction or a post of the Cour de cassation that keeps what it was should
  * the call remove it
  */
 export type ApplicationTarget =
@@ -51,17 +51,17 @@ export type ApplicationTarget =
       post: Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled' | 'profiledPostId'>;
       type: 'POSITION';
     }
-  | { id: string; type: 'COURT' };
+  | { id: string; type: 'JURIDICTION' };
 
 /** the call an application names, as the candidates see it */
 export type CallForCandidates = {
   deadline: DateOnly | null;
-  /** for a general call, the court the application targets while it is open, none otherwise */
-  openCourts: readonly LolfiCourt[];
+  /** for a general call, the juridiction the application targets while it is open, none otherwise */
+  openJuridictions: readonly LolfiJuridiction[];
   publishedOn: DateOnly | null;
   status: CallForApplicationsStatus;
-  targetCourts: readonly TargetedCourt[];
-  targetCourtTypes: readonly TargetCourtType[];
+  targetJuridictions: readonly TargetedJuridiction[];
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
@@ -199,8 +199,8 @@ export function closedOn(
 
 /** the post among those the call targets (none when it targets no such post) */
 function targetOf(targetId: string, call: CallForCandidates): ApplicationTarget | undefined {
-  const posts = targetedPostsOf(call, call.openCourts);
-  if (posts.courts.some(({ id }) => id === targetId)) return { id: targetId, type: 'COURT' };
+  const posts = targetedPostsOf(call, call.openJuridictions);
+  if (posts.juridictions.some(({ id }) => id === targetId)) return { id: targetId, type: 'JURIDICTION' };
 
   if (!posts.positions.some(({ id }) => id === targetId)) return undefined;
   const { chamber, position, precision, profiled, profiledPostId } = call.targetPositions.find(

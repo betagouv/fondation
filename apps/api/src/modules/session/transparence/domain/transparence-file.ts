@@ -28,7 +28,7 @@ export type TransparenceFile = InternalTransparenceFile & {
   priorities: PriorityEnum[];
   sortableTargetedGrade: number;
   detectedMagistratId: string | null;
-  detectedJurisdictionId: string | null;
+  detectedJuridictionId: string | null;
   detectedTargetedFunctionId: string | null;
   detectedTargetedPositionId: number | null;
 };

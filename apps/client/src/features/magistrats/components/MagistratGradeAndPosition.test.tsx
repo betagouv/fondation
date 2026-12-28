@@ -9,14 +9,14 @@ describe('MagistratGradeAndPosition', () => {
   it.each([
     [
       'his grade and his position',
-      { function: { id: 'JUGE', label: 'Juge' }, jurisdiction: LYON },
+      { function: { id: 'JUGE', label: 'Juge' }, juridiction: LYON },
       'G1',
       'G1 - Juge Tribunal judiciaire de Lyon',
     ],
     ['his grade alone without a position', null, 'HH', 'HH'],
     [
-      'the code of a court without a label',
-      { function: null, jurisdiction: { id: 'TJ  X', label: null } },
+      'the code of a juridiction without a label',
+      { function: null, juridiction: { id: 'TJ  X', label: null } },
       'G2',
       'G2 - TJ  X',
     ],

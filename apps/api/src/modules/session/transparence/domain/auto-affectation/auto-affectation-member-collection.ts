@@ -42,7 +42,7 @@ export class AutoAffectationMemberCollection {
         continue;
       }
 
-      this.logger.warn(`Jurisdiction exclusion`);
+      this.logger.warn(`Juridiction exclusion`);
       const otherMembers = ([] as AffectableMember[]).concat(
         members.slice(0, i),
         members.slice(i + 1, members.length),

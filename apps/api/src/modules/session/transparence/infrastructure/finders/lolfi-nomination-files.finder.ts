@@ -43,7 +43,7 @@ export class LolfiTransparenceFilesFinder {
         sortableTargetedGrade: file.sortableTargetedGrade,
         detectedTargetedFunctionId: file.detectedTargetedFunctionId,
         detectedTargetedPositionId: file.detectedTargetedPositionId,
-        detectedJurisdictionId: file.detectedJurisdictionId,
+        detectedJuridictionId: file.detectedJuridictionId,
       };
 
       if (file.formation === 'PARQUET') {

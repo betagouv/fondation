@@ -11,13 +11,13 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type {
-  ListedCourtOfAppealFirstPresidentsDto,
-  ListedCourtOfCassationHoldersDto,
-  ListedJudicialCourtPresidentsDto,
+  ListedCourDAppelFirstPresidentsDto,
+  ListedCourDeCassationHoldersDto,
+  ListedTribunalJudiciairePresidentsDto,
 } from '@api/types';
 
-import { CourtsOfAppealTab } from './CourtsOfAppealTab';
-import { JudicialCourtsTab } from './JudicialCourtsTab';
+import { CoursDAppelTab } from './CoursDAppelTab';
+import { TribunauxJudiciairesTab } from './TribunauxJudiciairesTab';
 import { VeilleDesPostesPage } from './VeilleDesPostesPage';
 
 class NoopObserver {
@@ -47,31 +47,31 @@ const ROW = {
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;
 
-type Row = Omit<ListedCourtOfAppealFirstPresidentsDto['items'][number], 'court'>;
+type Row = Omit<ListedCourDAppelFirstPresidentsDto['items'][number], 'juridiction'>;
 
 function renderPage(path: string, rows: Row[] = [ROW]) {
-  vi.spyOn($api.veilleDesPostes, 'listCourtOfAppealFirstPresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listCourDAppelFirstPresidents').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
+        juridiction: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
       })),
-    } satisfies ListedCourtOfAppealFirstPresidentsDto,
+    } satisfies ListedCourDAppelFirstPresidentsDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
-    data: { ...PAGE, items: [], positions: [] } satisfies ListedCourtOfCassationHoldersDto,
+  vi.spyOn($api.veilleDesPostes, 'listCourDeCassationHolders').mockResolvedValue({
+    data: { ...PAGE, items: [], positions: [] } satisfies ListedCourDeCassationHoldersDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listJudicialCourtPresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listTribunalJudiciairePresidents').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
+        juridiction: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
-    } satisfies ListedJudicialCourtPresidentsDto,
+    } satisfies ListedTribunalJudiciairePresidentsDto,
   } as never);
 
   render(
@@ -83,8 +83,11 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
               <MemoryRouter initialEntries={[path]}>
                 <Routes>
                   <Route element={<VeilleDesPostesPage />} path={PATHS.VEILLE_DES_POSTES}>
-                    <Route element={<CourtsOfAppealTab />} path={PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL} />
-                    <Route element={<JudicialCourtsTab />} path={PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS} />
+                    <Route element={<CoursDAppelTab />} path={PATHS.VEILLE_DES_POSTES_COURS_D_APPEL} />
+                    <Route
+                      element={<TribunauxJudiciairesTab />}
+                      path={PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES}
+                    />
                   </Route>
                 </Routes>
               </MemoryRouter>
@@ -100,8 +103,8 @@ describe('VeilleDesPostesPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, '/cours-d-appel/CA-LYON/vivier'],
-    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, '/tribunaux-judiciaires/TJ-LYON/vivier'],
+    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, '/cours-d-appel/CA-LYON/vivier'],
+    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, '/tribunaux-judiciaires/TJ-LYON/vivier'],
   ])('keeps a member in their space from %s', async (path, vivier) => {
     renderPage(path);
 
@@ -113,18 +116,18 @@ describe('VeilleDesPostesPage', () => {
     expect(links).toEqual(
       expect.arrayContaining([
         '/transparences?pouvoir=csm',
-        PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
-        PATHS.VEILLE_DES_POSTES_COURT_OF_CASSATION,
-        PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+        PATHS.VEILLE_DES_POSTES_COURS_D_APPEL,
+        PATHS.VEILLE_DES_POSTES_COUR_DE_CASSATION,
+        PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
       ]),
     );
     expect(links.filter((href) => href?.startsWith('/secretariat-general'))).toEqual([]);
   });
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, "Cour d'appel de Lyon"],
-    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, 'Tribunal judiciaire de Lyon'],
-  ])('names the position in the buttons of its row from %s', async (path, court) => {
+    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel de Lyon"],
+    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire de Lyon'],
+  ])('names the position in the buttons of its row from %s', async (path, juridiction) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
       { ...ROW, ...commented },
@@ -135,7 +138,7 @@ describe('VeilleDesPostesPage', () => {
       await screen.findByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court}` }),
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${juridiction}` }),
     ).toBeInTheDocument();
   });
 });

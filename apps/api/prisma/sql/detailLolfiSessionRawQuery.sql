@@ -21,7 +21,7 @@ SELECT
 
   target_position.detected_targeted_position_id AS "detectedTargetedPositionId",
   target_position.detected_targeted_function_id AS "detectedTargetedFunctionId",
-  target_position.detected_jurisdiction_id AS "detectedJurisdictionId",
+  target_position.detected_juridiction_id AS "detectedJuridictionId",
   target_position.grade AS "targetedGrade",
   target_position.sortable_targeted_grade AS "sortableTargetedGrade",
   target_position.name AS "targetedPosition",
@@ -57,7 +57,7 @@ FROM data_administration_context.nomination AS n
     FROM data_administration_context.magistrat mm
       LEFT JOIN data_administration_context."position" pos ON pos.id = mm.current_position_id::INT
       LEFT JOIN data_administration_context."function" func ON func.id = pos.function_id
-      LEFT JOIN data_administration_context."jurisdictions" jj ON jj.codejur = pos.jurisdiction_id
+      LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
     
     WHERE mm.external_id = n.magistrat_id::TEXT
   ) AS m ON TRUE
@@ -66,7 +66,7 @@ FROM data_administration_context.nomination AS n
     SELECT
       pos.id AS "detected_targeted_position_id",
       func.id AS "detected_targeted_function_id",
-      jj.codejur AS "detected_jurisdiction_id",
+      jj.codejur AS "detected_juridiction_id",
       grade.sort AS "sortable_targeted_grade",
       func.formation,
       pos.grade_id AS "grade",
@@ -77,7 +77,7 @@ FROM data_administration_context.nomination AS n
     FROM data_administration_context."position" pos
       LEFT JOIN data_administration_context.grade ON grade.grade = pos.grade_id
       LEFT JOIN data_administration_context."function" func ON func.id = pos.function_id
-      LEFT JOIN data_administration_context."jurisdictions" jj ON jj.codejur = pos.jurisdiction_id
+      LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
     WHERE pos.id = n.targeted_position_id
   ) AS target_position ON TRUE
 

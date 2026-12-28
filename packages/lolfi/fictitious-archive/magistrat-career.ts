@@ -65,7 +65,7 @@ const HIGHER_GRADE_FUNCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
   PARQUET: ['1S', 'S', 'VPR'],
   SIEGE: ['C', 'J', 'JI', 'VP'],
 };
-const COURT_OF_APPEAL_FUNCTIONS = ['C', 'SP'];
+const COUR_D_APPEL_FUNCTIONS = ['C', 'SP'];
 const SAME_FORMATION_SHARE = 0.8;
 const DETACHMENTS = [
   "de l'Agence française anticorruption",
@@ -150,23 +150,23 @@ export function drawMagistratCareer(
     const code = random.pick(
       functions[random.chance(SAME_FORMATION_SHARE) ? formation : otherFormation(formation)],
     );
-    const jurisdictionType = COURT_OF_APPEAL_FUNCTIONS.includes(code) ? 'CA' : 'TJ';
-    const jurisdiction = random.pick(referential.jurisdictionsOf(jurisdictionType));
-    const title = `${code} ${cityOf(jurisdiction.id) ?? jurisdiction.id}`;
+    const juridictionType = COUR_D_APPEL_FUNCTIONS.includes(code) ? 'CA' : 'TJ';
+    const juridiction = random.pick(referential.juridictionsOf(juridictionType));
+    const title = `${code} ${cityOf(juridiction.id) ?? juridiction.id}`;
     steps.push(biographyStep(title, gradeMention(date), subDays(date, random.int(20, 60)), date));
   }
 
-  if (position.jurisdiction.id === referential.detachment.id) {
+  if (position.juridiction.id === referential.detachment.id) {
     const detached = civilite === 'MME' ? 'Détachée' : 'Détaché';
     const duration = random.int(2, 5);
     steps.push(
       `- ${detached} auprès ${random.pick(DETACHMENTS)} pour une durée de ${duration} ans ${toLolfiDate(installation)}.`,
     );
-  } else if (position.jurisdiction.id === referential.noAssignment.id) {
+  } else if (position.juridiction.id === referential.noAssignment.id) {
     if (magistrat.administrativePosition.id !== FULL_TIME)
       steps.push(`- ${magistrat.administrativePosition.label} ${toLolfiDate(installation)}.`);
   } else {
-    const title = `${position.function!.id} ${cityOf(position.jurisdiction.id) ?? position.jurisdiction.id}`;
+    const title = `${position.function!.id} ${cityOf(position.juridiction.id) ?? position.juridiction.id}`;
     steps.push(biographyStep(title, gradeMention(installation), nomination, installation));
   }
 

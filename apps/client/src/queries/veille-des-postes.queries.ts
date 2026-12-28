@@ -14,85 +14,85 @@ import * as $api from '@api/sdk';
 import type {
   DeclarePositionVacancyDto,
   FoundPositionVacancyDto,
-  ListCourtOfAppealFirstPresidentsData,
-  ListCourtOfCassationHoldersData,
-  ListedCourtOfAppealFirstPresidentsDto,
-  ListedCourtOfCassationHoldersDto,
-  ListedJudicialCourtPresidentsDto,
+  ListCourDAppelFirstPresidentsData,
+  ListCourDeCassationHoldersData,
+  ListedCourDAppelFirstPresidentsDto,
+  ListedCourDeCassationHoldersDto,
+  ListedTribunalJudiciairePresidentsDto,
   ListedVivierDto,
-  ListJudicialCourtPresidentsData,
-  ListVivierOfCourtData,
+  ListTribunalJudiciairePresidentsData,
+  ListVivierOfJuridictionData,
 } from '@api/types';
 
-type CourtOfAppealFirstPresidentsQuery = NonNullable<ListCourtOfAppealFirstPresidentsData['query']>;
-type CourtOfCassationHoldersQuery = NonNullable<ListCourtOfCassationHoldersData['query']>;
-type VivierQuery = NonNullable<ListVivierOfCourtData['query']>;
-type JudicialCourtPresidentsQuery = NonNullable<ListJudicialCourtPresidentsData['query']>;
+type CourDAppelFirstPresidentsQuery = NonNullable<ListCourDAppelFirstPresidentsData['query']>;
+type CourDeCassationHoldersQuery = NonNullable<ListCourDeCassationHoldersData['query']>;
+type TribunalJudiciairePresidentsQuery = NonNullable<ListTribunalJudiciairePresidentsData['query']>;
+type VivierQuery = NonNullable<ListVivierOfJuridictionData['query']>;
 
-export type CourtOfAppealFirstPresident = ListedCourtOfAppealFirstPresidentsDto['items'][number];
-export type CourtOfAppealFirstPresidentsSorting =
+export type CourDAppelFirstPresident = ListedCourDAppelFirstPresidentsDto['items'][number];
+export type CourDAppelFirstPresidentsSorting =
   | []
-  | [{ desc: boolean; id: NonNullable<CourtOfAppealFirstPresidentsQuery['sortBy']> }];
-type CourtOfAppealFirstPresidentsList = {
+  | [{ desc: boolean; id: NonNullable<CourDAppelFirstPresidentsQuery['sortBy']> }];
+type CourDAppelFirstPresidentsList = {
   alerts: PositionAlert[];
   deadlines: AlertDeadline[];
   search: string;
-  sorting: CourtOfAppealFirstPresidentsSorting;
+  sorting: CourDAppelFirstPresidentsSorting;
   statuses: PositionStatus[];
 };
 
-export type CourtOfCassationHolder = ListedCourtOfCassationHoldersDto['items'][number];
-export type CourtOfCassationPosition = CourtOfCassationPositionCount['id'];
-export type CourtOfCassationPositionCount = ListedCourtOfCassationHoldersDto['positions'][number];
-export type CourtOfCassationVivier = CourtOfCassationPositionCount['viviers'][number];
-export type CourtOfCassationChamber = NonNullable<CourtOfCassationVivier['chamber']>['id'];
+export type CourDeCassationHolder = ListedCourDeCassationHoldersDto['items'][number];
+export type CourDeCassationPosition = CourDeCassationPositionCount['id'];
+export type CourDeCassationPositionCount = ListedCourDeCassationHoldersDto['positions'][number];
+export type CourDeCassationVivier = CourDeCassationPositionCount['viviers'][number];
+export type CourDeCassationChamber = NonNullable<CourDeCassationVivier['chamber']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
-export type AlertDeadlineCount = ListedCourtOfCassationHoldersDto['deadlines'][number];
-export type HolderAlert = CourtOfCassationHolder['alerts'][number];
-export type HolderStatus = CourtOfCassationHolder['status'];
+export type AlertDeadlineCount = ListedCourDeCassationHoldersDto['deadlines'][number];
+export type HolderAlert = CourDeCassationHolder['alerts'][number];
+export type HolderStatus = CourDeCassationHolder['status'];
 export type PositionAlert = HolderAlert['id'];
-export type PositionAlertCount = ListedCourtOfCassationHoldersDto['alerts'][number];
-export type PositionStatus = CourtOfCassationHolder['status']['id'];
-export type PositionStatusCount = ListedCourtOfCassationHoldersDto['statuses'][number];
-export type CommentPreview = NonNullable<CourtOfCassationHolder['magistrat']['commentPreview']>;
-export type CourtOfCassationHoldersSorting =
+export type PositionAlertCount = ListedCourDeCassationHoldersDto['alerts'][number];
+export type PositionStatus = CourDeCassationHolder['status']['id'];
+export type PositionStatusCount = ListedCourDeCassationHoldersDto['statuses'][number];
+export type CommentPreview = NonNullable<CourDeCassationHolder['magistrat']['commentPreview']>;
+export type CourDeCassationHoldersSorting =
   | []
-  | [{ desc: boolean; id: NonNullable<CourtOfCassationHoldersQuery['sortBy']> }];
-type CourtOfCassationHoldersList = {
+  | [{ desc: boolean; id: NonNullable<CourDeCassationHoldersQuery['sortBy']> }];
+type CourDeCassationHoldersList = {
   alerts: PositionAlert[];
   deadlines: AlertDeadline[];
-  positions: CourtOfCassationPosition[];
+  positions: CourDeCassationPosition[];
   search: string;
-  sorting: CourtOfCassationHoldersSorting;
+  sorting: CourDeCassationHoldersSorting;
   statuses: PositionStatus[];
 };
 
-export type JudicialCourtPresident = ListedJudicialCourtPresidentsDto['items'][number];
-export type RessortCount = ListedJudicialCourtPresidentsDto['ressorts'][number];
-export type JudicialCourtPresidentsSorting =
+export type TribunalJudiciairePresident = ListedTribunalJudiciairePresidentsDto['items'][number];
+export type RessortCount = ListedTribunalJudiciairePresidentsDto['ressorts'][number];
+export type TribunalJudiciairePresidentsSorting =
   | []
-  | [{ desc: boolean; id: NonNullable<JudicialCourtPresidentsQuery['sortBy']> }];
-type JudicialCourtPresidentsList = {
+  | [{ desc: boolean; id: NonNullable<TribunalJudiciairePresidentsQuery['sortBy']> }];
+type TribunalJudiciairePresidentsList = {
   alerts: PositionAlert[];
   deadlines: AlertDeadline[];
   ressorts: string[];
   search: string;
-  sorting: JudicialCourtPresidentsSorting;
+  sorting: TribunalJudiciairePresidentsSorting;
   statuses: PositionStatus[];
 };
 
-export const COURT_OF_APPEAL_FIRST_PRESIDENTS_DEFAULT_SORTING: CourtOfAppealFirstPresidentsSorting = [
-  { desc: false, id: 'court' },
+export const COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING: CourDAppelFirstPresidentsSorting = [
+  { desc: false, id: 'juridiction' },
 ];
-export const COURT_OF_APPEAL_FIRST_PRESIDENTS_PAGE_SIZE = 20;
-export const COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING: CourtOfCassationHoldersSorting = [
+export const COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE = 20;
+export const COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING: CourDeCassationHoldersSorting = [
   { desc: false, id: 'name' },
 ];
-export const COURT_OF_CASSATION_HOLDERS_PAGE_SIZE = 20;
-export const JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING: JudicialCourtPresidentsSorting = [
+export const COUR_DE_CASSATION_HOLDERS_PAGE_SIZE = 20;
+export const TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING: TribunalJudiciairePresidentsSorting = [
   { desc: false, id: 'ressort' },
 ];
-export const JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE = 20;
+export const TRIBUNAL_JUDICIAIRE_PRESIDENTS_PAGE_SIZE = 20;
 
 export type VivierItem = ListedVivierDto['items'][number];
 export type VivierMagistratStatus = VivierItem['magistratStatus']['id'];
@@ -102,11 +102,11 @@ export type VivierFilters = {
   search: string;
   sorting: VivierSorting;
 };
-/** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
+/** the head of a juridiction by its code or a post of the Cour de cassation or one of its profiled posts */
 export type VivierPost =
-  | { courtId: string }
-  | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition }
-  | { position: CourtOfCassationPosition; profiledPostId: string };
+  | { juridictionId: string }
+  | { chamber: CourDeCassationChamber | null; position: CourDeCassationPosition }
+  | { position: CourDeCassationPosition; profiledPostId: string };
 type Vivier = VivierFilters & { post: VivierPost };
 
 export function isSameVivierPost(post: VivierPost, other: VivierPost): boolean {
@@ -115,25 +115,25 @@ export function isSameVivierPost(post: VivierPost, other: VivierPost): boolean {
 export const VIVIER_DEFAULT_SORTING: VivierSorting = [{ desc: true, id: 'submittedOn' }];
 export const VIVIER_PAGE_SIZE = 20;
 
-export type CommentedPosition = { courtId: string } | { magistratId: string };
+export type CommentedPosition = { juridictionId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
 export type VacancyReason = FoundPositionVacancyDto['reasons'][number]['id'];
 
 const veilleDesPostesKeys = {
   all: () => ['veilleDesPostes'] as const,
-  courtOfAppealFirstPresidents: (props: CourtOfAppealFirstPresidentsList) =>
-    ['veilleDesPostes', 'courtOfAppealFirstPresidents', props] as const,
-  courtOfCassationHolders: (props: CourtOfCassationHoldersList) =>
-    ['veilleDesPostes', 'courtOfCassationHolders', props] as const,
-  judicialCourtPresidents: (props: JudicialCourtPresidentsList) =>
-    ['veilleDesPostes', 'judicialCourtPresidents', props] as const,
+  courDAppelFirstPresidents: (props: CourDAppelFirstPresidentsList) =>
+    ['veilleDesPostes', 'courDAppelFirstPresidents', props] as const,
+  courDeCassationHolders: (props: CourDeCassationHoldersList) =>
+    ['veilleDesPostes', 'courDeCassationHolders', props] as const,
   positionComment: (position: CommentedPosition) => ['veilleDesPostes', 'positionComment', position] as const,
   positionVacancy: (magistratId: string) => ['veilleDesPostes', 'positionVacancy', magistratId] as const,
+  tribunalJudiciairePresidents: (props: TribunalJudiciairePresidentsList) =>
+    ['veilleDesPostes', 'tribunalJudiciairePresidents', props] as const,
   vivier: (props: Vivier) => ['veilleDesPostes', 'vivier', props] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectCourtOfAppealFirstPresidents(data: InfiniteData<ListedCourtOfAppealFirstPresidentsDto>) {
+function selectCourDAppelFirstPresidents(data: InfiniteData<ListedCourDAppelFirstPresidentsDto>) {
   return {
     alerts: data.pages.at(-1)?.alerts ?? [],
     deadlines: data.pages.at(-1)?.deadlines ?? [],
@@ -144,7 +144,7 @@ function selectCourtOfAppealFirstPresidents(data: InfiniteData<ListedCourtOfAppe
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectCourtOfCassationHolders(data: InfiniteData<ListedCourtOfCassationHoldersDto>) {
+function selectCourDeCassationHolders(data: InfiniteData<ListedCourDeCassationHoldersDto>) {
   return {
     alerts: data.pages.at(-1)?.alerts ?? [],
     deadlines: data.pages.at(-1)?.deadlines ?? [],
@@ -156,26 +156,26 @@ function selectCourtOfCassationHolders(data: InfiniteData<ListedCourtOfCassation
 }
 
 /** the same as the unfiltered table, so that both share one request */
-export function useUnfilteredCourtOfAppealFirstPresidentsQuery() {
-  return useCourtOfAppealFirstPresidentsQuery({
+export function useUnfilteredCourDAppelFirstPresidentsQuery() {
+  return useCourDAppelFirstPresidentsQuery({
     alerts: [],
     deadlines: [],
     search: '',
-    sorting: COURT_OF_APPEAL_FIRST_PRESIDENTS_DEFAULT_SORTING,
+    sorting: COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
     statuses: [],
   });
 }
 
-export function useCourtOfAppealFirstPresidentsQuery(props: CourtOfAppealFirstPresidentsList) {
+export function useCourDAppelFirstPresidentsQuery(props: CourDAppelFirstPresidentsList) {
   return useInfiniteQuery({
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listCourtOfAppealFirstPresidents({
+      const { data } = await $api.veilleDesPostes.listCourDAppelFirstPresidents({
         query: {
           alerts: props.alerts,
           deadlines: props.deadlines,
-          limit: COURT_OF_APPEAL_FIRST_PRESIDENTS_PAGE_SIZE,
+          limit: COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
           page: pageParam,
           search: props.search || undefined,
           sortBy: props.sorting[0]?.id,
@@ -188,33 +188,33 @@ export function useCourtOfAppealFirstPresidentsQuery(props: CourtOfAppealFirstPr
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: veilleDesPostesKeys.courtOfAppealFirstPresidents(props),
-    select: selectCourtOfAppealFirstPresidents,
+    queryKey: veilleDesPostesKeys.courDAppelFirstPresidents(props),
+    select: selectCourDAppelFirstPresidents,
   });
 }
 
 /** every position at once, for the counts: the table asks one position at a time */
-export function useUnfilteredCourtOfCassationHoldersQuery() {
-  return useCourtOfCassationHoldersQuery({
+export function useUnfilteredCourDeCassationHoldersQuery() {
+  return useCourDeCassationHoldersQuery({
     alerts: [],
     deadlines: [],
     positions: [],
     search: '',
-    sorting: COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING,
+    sorting: COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
     statuses: [],
   });
 }
 
-export function useCourtOfCassationHoldersQuery(props: CourtOfCassationHoldersList) {
+export function useCourDeCassationHoldersQuery(props: CourDeCassationHoldersList) {
   return useInfiniteQuery({
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listCourtOfCassationHolders({
+      const { data } = await $api.veilleDesPostes.listCourDeCassationHolders({
         query: {
           alerts: props.alerts,
           deadlines: props.deadlines,
-          limit: COURT_OF_CASSATION_HOLDERS_PAGE_SIZE,
+          limit: COUR_DE_CASSATION_HOLDERS_PAGE_SIZE,
           page: pageParam,
           positions: props.positions,
           search: props.search || undefined,
@@ -228,13 +228,13 @@ export function useCourtOfCassationHoldersQuery(props: CourtOfCassationHoldersLi
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: veilleDesPostesKeys.courtOfCassationHolders(props),
-    select: selectCourtOfCassationHolders,
+    queryKey: veilleDesPostesKeys.courDeCassationHolders(props),
+    select: selectCourDeCassationHolders,
   });
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectJudicialCourtPresidents(data: InfiniteData<ListedJudicialCourtPresidentsDto>) {
+function selectTribunalJudiciairePresidents(data: InfiniteData<ListedTribunalJudiciairePresidentsDto>) {
   return {
     alerts: data.pages.at(-1)?.alerts ?? [],
     deadlines: data.pages.at(-1)?.deadlines ?? [],
@@ -246,27 +246,27 @@ function selectJudicialCourtPresidents(data: InfiniteData<ListedJudicialCourtPre
 }
 
 /** the same as the unfiltered table, so that both share one request */
-export function useUnfilteredJudicialCourtPresidentsQuery() {
-  return useJudicialCourtPresidentsQuery({
+export function useUnfilteredTribunalJudiciairePresidentsQuery() {
+  return useTribunalJudiciairePresidentsQuery({
     alerts: [],
     deadlines: [],
     ressorts: [],
     search: '',
-    sorting: JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING,
+    sorting: TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING,
     statuses: [],
   });
 }
 
-export function useJudicialCourtPresidentsQuery(props: JudicialCourtPresidentsList) {
+export function useTribunalJudiciairePresidentsQuery(props: TribunalJudiciairePresidentsList) {
   return useInfiniteQuery({
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listJudicialCourtPresidents({
+      const { data } = await $api.veilleDesPostes.listTribunalJudiciairePresidents({
         query: {
           alerts: props.alerts,
           deadlines: props.deadlines,
-          limit: JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE,
+          limit: TRIBUNAL_JUDICIAIRE_PRESIDENTS_PAGE_SIZE,
           page: pageParam,
           ressorts: props.ressorts,
           search: props.search || undefined,
@@ -280,8 +280,8 @@ export function useJudicialCourtPresidentsQuery(props: JudicialCourtPresidentsLi
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: veilleDesPostesKeys.judicialCourtPresidents(props),
-    select: selectJudicialCourtPresidents,
+    queryKey: veilleDesPostesKeys.tribunalJudiciairePresidents(props),
+    select: selectTribunalJudiciairePresidents,
   });
 }
 
@@ -346,8 +346,8 @@ function positionCommentQuery(position: CommentedPosition) {
   return {
     queryFn: async () => {
       const { data } =
-        'courtId' in position
-          ? await $api.veilleDesPostes.findCourtComment({ path: position, throwOnError: true })
+        'juridictionId' in position
+          ? await $api.veilleDesPostes.findJuridictionComment({ path: position, throwOnError: true })
           : await $api.veilleDesPostes.findPositionComment({ path: position, throwOnError: true });
       return data;
     },
@@ -415,8 +415,8 @@ export function useWritePositionCommentMutation() {
   );
   return useMutation({
     mutationFn: async ({ comment, position }: { comment: string; position: CommentedPosition }) => {
-      if ('courtId' in position) {
-        await $api.veilleDesPostes.writeCourtComment({
+      if ('juridictionId' in position) {
+        await $api.veilleDesPostes.writeJuridictionComment({
           body: { comment },
           path: position,
           throwOnError: true,
@@ -454,7 +454,7 @@ function vivierFiltersQuery(filters: VivierFilters) {
   };
 }
 
-function courtOfCassationPostQuery(post: Exclude<VivierPost, { courtId: string }>) {
+function courDeCassationPostQuery(post: Exclude<VivierPost, { juridictionId: string }>) {
   return 'profiledPostId' in post
     ? { profiledPostId: post.profiledPostId }
     : { chamber: post.chamber ?? undefined };
@@ -469,15 +469,15 @@ export function useVivierQuery(props: Vivier) {
     queryFn: async ({ pageParam }) => {
       const query = { ...vivierFiltersQuery(props), limit: VIVIER_PAGE_SIZE, page: pageParam };
       const { data } =
-        'courtId' in props.post
-          ? await $api.veilleDesPostes.listVivierOfCourt({
-              path: { courtId: props.post.courtId },
+        'juridictionId' in props.post
+          ? await $api.veilleDesPostes.listVivierOfJuridiction({
+              path: { juridictionId: props.post.juridictionId },
               query,
               throwOnError: true,
             })
-          : await $api.veilleDesPostes.listVivierOfCourtOfCassation({
+          : await $api.veilleDesPostes.listVivierOfCourDeCassation({
               path: { position: props.post.position },
-              query: { ...query, ...courtOfCassationPostQuery(props.post) },
+              query: { ...query, ...courDeCassationPostQuery(props.post) },
               throwOnError: true,
             });
       return data;
@@ -501,16 +501,16 @@ export function useListVivierAsExcelMutation() {
     }): Promise<void> => {
       const query = props.filters ? vivierFiltersQuery(props.filters) : {};
       const { data, response } =
-        'courtId' in props.post
-          ? await $api.veilleDesPostes.listVivierOfCourtAsExcel({
+        'juridictionId' in props.post
+          ? await $api.veilleDesPostes.listVivierOfJuridictionAsExcel({
               parseAs: 'blob',
-              path: { courtId: props.post.courtId },
+              path: { juridictionId: props.post.juridictionId },
               query,
             })
-          : await $api.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
+          : await $api.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
               parseAs: 'blob',
               path: { position: props.post.position },
-              query: { ...query, ...courtOfCassationPostQuery(props.post) },
+              query: { ...query, ...courDeCassationPostQuery(props.post) },
             });
       if (props.signal?.aborted) return;
       saveBlob(data as Blob, fileNameFromResponse(response, 'candidatures-en-cours.xlsx'));

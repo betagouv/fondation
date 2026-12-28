@@ -2,16 +2,19 @@ import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import { makeId } from '../../../utils/id';
-import { COURT_OF_APPEAL_TYPE_IDS } from '../../shared/court';
 import {
-  COURT_OF_CASSATION_POSITION_TITLES,
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITION_TITLES,
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../shared/cour-de-cassation-position.enum';
+import { COUR_D_APPEL_TYPE_IDS } from '../../shared/juridiction';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
 import { expiredBeforePublication, isVisibleToCandidates } from './call-for-applications-period';
-import { generalCallHeadOfCourtTitlesOf, headOfCourtTitlesOf } from './call-for-applications-posts';
+import {
+  generalCallHeadOfJuridictionTitlesOf,
+  headOfJuridictionTitlesOf,
+} from './call-for-applications-posts';
 import {
   headsChamber,
   isProfilable,
@@ -38,7 +41,7 @@ const TYPE_LABELS: Record<CallForApplicationsType, string> = {
   SPECIFIC: 'Spécifique',
 };
 
-/** what each type of call targets: a general call targets the head of every court of the types it picks */
+/** what each type of call targets: a general call targets the head of every juridiction of the types it picks */
 const TYPE_SCOPES: Record<CallForApplicationsType, string> = {
   CCASS: 'Vise les postes de la Cour de cassation choisis',
   GENERAL: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
@@ -46,61 +49,62 @@ const TYPE_SCOPES: Record<CallForApplicationsType, string> = {
 };
 
 /** what the agent picks as the target of a call */
-export const TARGET_PICKS = ['COURT_TYPES', 'COURTS', 'POSITIONS'] as const;
+export const TARGET_PICKS = ['JURIDICTION_TYPES', 'JURIDICTIONS', 'POSITIONS'] as const;
 export type TargetPick = (typeof TARGET_PICKS)[number];
 
 const TYPE_TARGET_PICKS: Record<CallForApplicationsType, TargetPick> = {
   CCASS: 'POSITIONS',
-  GENERAL: 'COURT_TYPES',
-  SPECIFIC: 'COURTS',
+  GENERAL: 'JURIDICTION_TYPES',
+  SPECIFIC: 'JURIDICTIONS',
 };
 
 export function targetPickOf(type: CallForApplicationsType): TargetPick {
   return TYPE_TARGET_PICKS[type];
 }
 
-/** a specific call targets the head of a court of appeal or of a judicial court, a general call of all those of a type */
-export const TARGET_COURT_TYPES = ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const;
-export type TargetCourtType = (typeof TARGET_COURT_TYPES)[number];
+/** a specific call targets the head of a cour d'appel or of a tribunal judiciaire, a general call of all those of a type */
+export const TARGET_JURIDICTION_TYPES = ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] as const;
+export type TargetJuridictionType = (typeof TARGET_JURIDICTION_TYPES)[number];
 
-const TARGET_COURT_TYPE_LABELS: Record<TargetCourtType, string> = {
-  COURT_OF_APPEAL: "Cours d'appel",
-  JUDICIAL_COURT: 'Tribunaux judiciaires',
+const TARGET_JURIDICTION_TYPE_LABELS: Record<TargetJuridictionType, string> = {
+  COUR_D_APPEL: "Cours d'appel",
+  TRIBUNAL_JUDICIAIRE: 'Tribunaux judiciaires',
 };
 
-const TARGET_COURT_TYPES_IN_SENTENCE: Record<TargetCourtType, string> = {
-  COURT_OF_APPEAL: "cours d'appel",
-  JUDICIAL_COURT: 'tribunaux judiciaires',
+const TARGET_JURIDICTION_TYPES_IN_SENTENCE: Record<TargetJuridictionType, string> = {
+  COUR_D_APPEL: "cours d'appel",
+  TRIBUNAL_JUDICIAIRE: 'tribunaux judiciaires',
 };
 
-export function targetCourtTypeInSentenceOf(type: TargetCourtType): string {
-  return TARGET_COURT_TYPES_IN_SENTENCE[type];
+export function targetJuridictionTypeInSentenceOf(type: TargetJuridictionType): string {
+  return TARGET_JURIDICTION_TYPES_IN_SENTENCE[type];
 }
 
 export const GUIDELINES_ADAPTATION_LABEL =
   "Adaptation aux lignes directrices de gestion sur la durée d'affectation du poste actuel";
 
-export function targetCourtTypeOptionOf(id: TargetCourtType) {
-  return { id, label: TARGET_COURT_TYPE_LABELS[id] };
+export function targetJuridictionTypeOptionOf(id: TargetJuridictionType) {
+  return { id, label: TARGET_JURIDICTION_TYPE_LABELS[id] };
 }
 
-/** the type of a court that a specific call may target (any other court counts as a judicial court) */
-export function targetCourtTypeOf(typeJur: string): TargetCourtType {
-  return COURT_OF_APPEAL_TYPE_IDS.includes(typeJur) ? 'COURT_OF_APPEAL' : 'JUDICIAL_COURT';
+/** the type of a juridiction that a specific call may target (any other juridiction counts as a tribunal judiciaire) */
+export function targetJuridictionTypeOf(typeJur: string): TargetJuridictionType {
+  return COUR_D_APPEL_TYPE_IDS.includes(typeJur) ? 'COUR_D_APPEL' : 'TRIBUNAL_JUDICIAIRE';
 }
 
-export type LolfiCourt = {
+export type LolfiJuridiction = {
   codejur: string;
   libelle: string | null;
   typeJur: string;
   ville_jur: string | null;
 };
 
-/** the courts of appeal first then the judicial courts with each group by city (then by id) */
-export function sortedCourts<T extends LolfiCourt>(courts: readonly T[]): T[] {
-  const rank = (court: T) => TARGET_COURT_TYPES.indexOf(targetCourtTypeOf(court.typeJur));
-  const city = (court: T) => court.ville_jur ?? court.codejur;
-  return courts.toSorted(
+/** the cours d'appel first then the tribunaux judiciaires with each group by city (then by id) */
+export function sortedJuridictions<T extends LolfiJuridiction>(juridictions: readonly T[]): T[] {
+  const rank = (juridiction: T) =>
+    TARGET_JURIDICTION_TYPES.indexOf(targetJuridictionTypeOf(juridiction.typeJur));
+  const city = (juridiction: T) => juridiction.ville_jur ?? juridiction.codejur;
+  return juridictions.toSorted(
     (a, b) => rank(a) - rank(b) || city(a).localeCompare(city(b), 'fr') || a.codejur.localeCompare(b.codejur),
   );
 }
@@ -113,33 +117,33 @@ const ARTICLES_IN_SHORT_LABEL: Record<string, string> = {
   'du ': 'Le ',
 };
 
-export function courtLabelOf(court: Pick<LolfiCourt, 'codejur' | 'libelle'>): string {
-  return court.libelle ?? court.codejur;
+export function juridictionLabelOf(juridiction: Pick<LolfiJuridiction, 'codejur' | 'libelle'>): string {
+  return juridiction.libelle ?? juridiction.codejur;
 }
 
-function shortCourtLabelOf(court: LolfiCourt): string {
-  const match = court.libelle && /^.+? (d'|de la |de |des |du )(\p{Lu}.*)$/u.exec(court.libelle);
-  return match ? `${court.typeJur} ${ARTICLES_IN_SHORT_LABEL[match[1]!]}${match[2]}` : courtLabelOf(court);
+function shortJuridictionLabelOf(juridiction: LolfiJuridiction): string {
+  const match = juridiction.libelle && /^.+? (d'|de la |de |des |du )(\p{Lu}.*)$/u.exec(juridiction.libelle);
+  return match
+    ? `${juridiction.typeJur} ${ARTICLES_IN_SHORT_LABEL[match[1]!]}${match[2]}`
+    : juridictionLabelOf(juridiction);
 }
 
-export function targetCourtOf(court: LolfiCourt) {
+export function targetJuridictionOf(juridiction: LolfiJuridiction) {
   return {
-    id: court.codejur,
-    label: courtLabelOf(court),
-    shortLabel: shortCourtLabelOf(court),
-    type: targetCourtTypeOf(court.typeJur),
+    id: juridiction.codejur,
+    label: juridictionLabelOf(juridiction),
+    shortLabel: shortJuridictionLabelOf(juridiction),
+    type: targetJuridictionTypeOf(juridiction.typeJur),
   };
 }
 
 /** each position once from the highest to the lowest since the base returns them in any order */
-export function sortedByHierarchy(
-  positions: readonly CourtOfCassationPosition[],
-): CourtOfCassationPosition[] {
-  return COURT_OF_CASSATION_POSITIONS.filter((position) => positions.includes(position));
+export function sortedByHierarchy(positions: readonly CourDeCassationPosition[]): CourDeCassationPosition[] {
+  return COUR_DE_CASSATION_POSITIONS.filter((position) => positions.includes(position));
 }
 
-export function targetPositionOf(id: CourtOfCassationPosition) {
-  return { id, label: COURT_OF_CASSATION_POSITION_TITLES[id].man };
+export function targetPositionOf(id: CourDeCassationPosition) {
+  return { id, label: COUR_DE_CASSATION_POSITION_TITLES[id].man };
 }
 
 export const POSITION_PRECISION_MAX_LENGTH = 500;
@@ -149,7 +153,7 @@ export function positionPrecisionLabelOf(
   line: Pick<TargetPosition, 'id' | 'position'>,
   lines: readonly Pick<TargetPosition, 'id' | 'position' | 'profiled'>[],
 ): string {
-  const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[line.position].man);
+  const title = lowerFirst(COUR_DE_CASSATION_POSITION_TITLES[line.position].man);
   const profiled = lines.filter(({ position, profiled }) => profiled && position === line.position);
   const rank = profiled.length > 1 ? ` n° ${profiled.findIndex(({ id }) => id === line.id) + 1}` : '';
   return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}${rank}`;
@@ -208,16 +212,16 @@ function creationOf(createdAt: Date): string {
 
 /** the positions a call targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
 export function callForApplicationsTitleOf(call: {
-  courts: readonly { typeJur: string }[];
-  targetCourtTypes: readonly TargetCourtType[];
+  juridictions: readonly { typeJur: string }[];
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly Pick<TargetPosition, 'position'>[];
   type: CallForApplicationsType;
 }): string {
   const titles = {
-    COURTS: headOfCourtTitlesOf(call.courts),
-    COURT_TYPES: generalCallHeadOfCourtTitlesOf(call.targetCourtTypes),
+    JURIDICTIONS: headOfJuridictionTitlesOf(call.juridictions),
+    JURIDICTION_TYPES: generalCallHeadOfJuridictionTitlesOf(call.targetJuridictionTypes),
     POSITIONS: sortedByHierarchy(call.targetPositions.map(({ position }) => position)).map(
-      (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,
+      (position) => COUR_DE_CASSATION_POSITION_TITLES[position].man,
     ),
   }[targetPickOf(call.type)];
   return new Intl.ListFormat('fr').format(
@@ -226,25 +230,25 @@ export function callForApplicationsTitleOf(call: {
 }
 
 /** "Cours d'appel et tribunaux judiciaires" */
-function courtTypesLabelOf(types: readonly TargetCourtType[]): string {
+function juridictionTypesLabelOf(types: readonly TargetJuridictionType[]): string {
   return new Intl.ListFormat('fr').format(
     types.map((type, index) =>
-      index === 0 ? TARGET_COURT_TYPE_LABELS[type] : lowerFirst(TARGET_COURT_TYPE_LABELS[type]),
+      index === 0 ? TARGET_JURIDICTION_TYPE_LABELS[type] : lowerFirst(TARGET_JURIDICTION_TYPE_LABELS[type]),
     ),
   );
 }
 
 export function targetLabelOf(call: {
-  targetCourts: readonly { label: string }[];
-  targetCourtTypes: readonly TargetCourtType[];
+  targetJuridictions: readonly { label: string }[];
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>[];
   type: CallForApplicationsType;
 }) {
   switch (targetPickOf(call.type)) {
-    case 'COURT_TYPES':
-      return courtTypesLabelOf(call.targetCourtTypes);
-    case 'COURTS':
-      return shortList(call.targetCourts.map(({ label }) => label));
+    case 'JURIDICTION_TYPES':
+      return juridictionTypesLabelOf(call.targetJuridictionTypes);
+    case 'JURIDICTIONS':
+      return shortList(call.targetJuridictions.map(({ label }) => label));
     case 'POSITIONS':
       return shortList(sortedTargetPositions(call.targetPositions).map(targetPositionLabelOf));
   }
@@ -272,8 +276,8 @@ export const CALL_FOR_APPLICATIONS_FIELDS = [
   'PUBLISHED_ON',
   'DEADLINE',
   'TYPE',
-  'TARGET_COURT_TYPES',
-  'TARGET_COURTS',
+  'TARGET_JURIDICTION_TYPES',
+  'TARGET_JURIDICTIONS',
   'GUIDELINES_ADAPTATION',
   'TARGET_POSITIONS',
   'PROFILED_POSITIONS',
@@ -310,8 +314,8 @@ const PRINTED_FIELDS: Record<CallForApplicationsType, readonly CallForApplicatio
     'POSITION_PRECISION',
     'GUIDELINES_ADAPTATION',
   ],
-  GENERAL: [...LETTER_FIELDS, 'TARGET_COURT_TYPES'],
-  SPECIFIC: [...LETTER_FIELDS, 'TARGET_COURTS', 'GUIDELINES_ADAPTATION'],
+  GENERAL: [...LETTER_FIELDS, 'TARGET_JURIDICTION_TYPES'],
+  SPECIFIC: [...LETTER_FIELDS, 'TARGET_JURIDICTIONS', 'GUIDELINES_ADAPTATION'],
 };
 
 export function printedFieldsOf(type: CallForApplicationsType): readonly CallForApplicationsField[] {
@@ -386,8 +390,8 @@ export class ProfiledPostRepeated extends Error {}
 export class UnknownProfiledPost extends Error {}
 /** the document of a call prints the precision of each profiled position */
 export class PrecisionRequired extends Error {}
-export class MissingTargetCourt extends Error {}
-export class MissingTargetCourtType extends Error {}
+export class MissingTargetJuridiction extends Error {}
+export class MissingTargetJuridictionType extends Error {}
 export class MissingTargetPosition extends Error {}
 export class ChamberRequired extends Error {}
 /** the first president, a chamber or a post not profiled of a position appears once */
@@ -405,7 +409,7 @@ export class SignedDocumentLocked extends Error {}
 export class SignedDocumentRequired extends Error {}
 export class TypeLocked extends Error {}
 export class UnprofilablePosition extends Error {}
-export class UntargetableCourt extends Error {}
+export class UntargetableJuridiction extends Error {}
 export class ValidatedDocumentLocked extends Error {}
 
 /** a call signed without a generated document has a status but neither text nor pdf of its own */
@@ -414,13 +418,13 @@ type DocumentState = { isEdited: boolean; isGenerated: boolean; status: CallForA
 type Metadata = {
   comment: string | null;
   deadline: DateOnly | null;
-  /** the targeted courts for which a specific call waives the time on the current post the management guidelines ask */
+  /** the targeted juridictions for which a specific call waives the time on the current post the management guidelines ask */
   guidelinesAdaptations: readonly string[];
   publishedOn: DateOnly | null;
-  /** the ids of the courts in the referential */
-  targetCourts: readonly string[];
-  /** the types of courts whose heads a general call targets */
-  targetCourtTypes: readonly TargetCourtType[];
+  /** the ids of the juridictions in the referential */
+  targetJuridictions: readonly string[];
+  /** the types of juridictions whose heads a general call targets */
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
@@ -429,11 +433,11 @@ type RequestedMetadata = Omit<Metadata, 'targetPositions'> & {
   targetPositions: readonly RequestedTargetPosition[];
 };
 
-/** a court of the referential with its type and whether a call may target it now */
-export type KnownCourt = { targetable: boolean; type: TargetCourtType };
+/** a juridiction of the referential with its type and whether a call may target it now */
+export type KnownJuridiction = { targetable: boolean; type: TargetJuridictionType };
 
-/** the courts of the referential among those requested (a court of another type is left out) */
-type KnownCourts = { knownCourts: ReadonlyMap<string, KnownCourt> };
+/** the juridictions of the referential among those requested (a juridiction of another type is left out) */
+type KnownJuridictions = { knownJuridictions: ReadonlyMap<string, KnownJuridiction> };
 
 export function publicationOf<Change extends { action: CallForApplicationsAction }>(
   changesLatestFirst: readonly Change[],
@@ -581,9 +585,9 @@ export function deletionRefusalOf(call: DeletableCall, actor: { isAdmin: boolean
   return null;
 }
 
-/** each court once in a stable order: the order of the ids alone does not change a call */
-function uniqueCourts(courts: readonly string[]): string[] {
-  return [...new Set(courts)].toSorted();
+/** each juridiction once in a stable order: the order of the ids alone does not change a call */
+function uniqueJuridictions(juridictions: readonly string[]): string[] {
+  return [...new Set(juridictions)].toSorted();
 }
 
 /**
@@ -655,10 +659,10 @@ export function ensureDistinctPrecisions(
 /** the deadline cannot precede the publication and a call keeps only the target of its type (one at least) */
 function validated(
   metadata: RequestedMetadata,
-  known: KnownCourts & KnownProfiledPosts,
+  known: KnownJuridictions & KnownProfiledPosts,
   previousPositions: readonly TargetPosition[],
 ): { foundProfiledPostIds: string[]; metadata: Metadata } {
-  const { knownCourts, knownProfiledPosts } = known;
+  const { knownJuridictions, knownProfiledPosts } = known;
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
@@ -669,18 +673,20 @@ function validated(
       ? targetPositionsOf(metadata.targetPositions, previousPositions, knownProfiledPosts)
       : { foundProfiledPostIds: [], lines: [] };
 
-  const targetCourtTypes =
-    pick === 'COURT_TYPES'
-      ? TARGET_COURT_TYPES.filter((type) => metadata.targetCourtTypes.includes(type))
+  const targetJuridictionTypes =
+    pick === 'JURIDICTION_TYPES'
+      ? TARGET_JURIDICTION_TYPES.filter((type) => metadata.targetJuridictionTypes.includes(type))
       : [];
-  if (pick === 'COURT_TYPES' && targetCourtTypes.length === 0) throw new MissingTargetCourtType();
+  if (pick === 'JURIDICTION_TYPES' && targetJuridictionTypes.length === 0)
+    throw new MissingTargetJuridictionType();
 
-  const targetCourts = pick === 'COURTS' ? uniqueCourts(metadata.targetCourts) : [];
-  if (pick === 'COURTS' && targetCourts.length === 0) throw new MissingTargetCourt();
-  if (targetCourts.some((court) => !knownCourts.get(court)?.targetable)) throw new UntargetableCourt();
+  const targetJuridictions = pick === 'JURIDICTIONS' ? uniqueJuridictions(metadata.targetJuridictions) : [];
+  if (pick === 'JURIDICTIONS' && targetJuridictions.length === 0) throw new MissingTargetJuridiction();
+  if (targetJuridictions.some((juridiction) => !knownJuridictions.get(juridiction)?.targetable))
+    throw new UntargetableJuridiction();
 
-  const guidelinesAdaptations = uniqueCourts(metadata.guidelinesAdaptations).filter((court) =>
-    targetCourts.includes(court),
+  const guidelinesAdaptations = uniqueJuridictions(metadata.guidelinesAdaptations).filter((juridiction) =>
+    targetJuridictions.includes(juridiction),
   );
   return {
     foundProfiledPostIds,
@@ -688,8 +694,8 @@ function validated(
       ...metadata,
       comment: metadata.comment?.trim() || null,
       guidelinesAdaptations,
-      targetCourts,
-      targetCourtTypes,
+      targetJuridictions,
+      targetJuridictionTypes,
       targetPositions,
     },
   };
@@ -764,8 +770,8 @@ function changedFields(
   targets: {
     adaptations: AddedAndRemoved<string>;
     adaptedPositions: AddedAndRemoved<TargetPosition>;
-    courts: AddedAndRemoved<string>;
-    courtTypes: AddedAndRemoved<TargetCourtType>;
+    juridictions: AddedAndRemoved<string>;
+    juridictionTypes: AddedAndRemoved<TargetJuridictionType>;
     positions: AddedAndRemoved<TargetPosition>;
     precisions: readonly PrecisionChange[];
     profiledPosts: readonly TargetPosition[];
@@ -807,12 +813,12 @@ function changedFields(
     PROFILED_POSITIONS: { ...NO_VALUE, change: null },
     PROFILED_POST: { ...NO_VALUE, change: targets.profiledPosts.length > 0 ? 'CHANGED' : null },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
-    TARGET_COURT_TYPES: {
+    TARGET_JURIDICTION_TYPES: {
       ...NO_VALUE,
       // the history names no type: it tells only that they changed. A change of type already explains them
-      change: before.type === after.type ? listChangeOf(targets.courtTypes) && 'CHANGED' : null,
+      change: before.type === after.type ? listChangeOf(targets.juridictionTypes) && 'CHANGED' : null,
     },
-    TARGET_COURTS: { ...NO_VALUE, change: listChangeOf(targets.courts) },
+    TARGET_JURIDICTIONS: { ...NO_VALUE, change: listChangeOf(targets.juridictions) },
     TARGET_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.positions) },
     TYPE: {
       ...NO_VALUE,
@@ -867,8 +873,8 @@ export class CallForApplicationsUpdated {
     readonly adaptations: AddedAndRemoved<string>,
     readonly adaptedPositions: AddedAndRemoved<TargetPosition>,
     readonly authorId: string,
-    /** the courts added and removed */
-    readonly courts: AddedAndRemoved<string>,
+    /** the juridictions added and removed */
+    readonly juridictions: AddedAndRemoved<string>,
     /** its pdf no longer matches the call */
     readonly documentBackToDraft: boolean,
     /** what becomes of its text edited by hand */
@@ -935,9 +941,11 @@ export class CallForApplications {
       status,
       {
         ...metadata,
-        guidelinesAdaptations: uniqueCourts(metadata.guidelinesAdaptations),
-        targetCourts: uniqueCourts(metadata.targetCourts),
-        targetCourtTypes: TARGET_COURT_TYPES.filter((type) => metadata.targetCourtTypes.includes(type)),
+        guidelinesAdaptations: uniqueJuridictions(metadata.guidelinesAdaptations),
+        targetJuridictions: uniqueJuridictions(metadata.targetJuridictions),
+        targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
+          metadata.targetJuridictionTypes.includes(type),
+        ),
         targetPositions: sortedTargetPositions(metadata.targetPositions),
       },
       document,
@@ -947,10 +955,12 @@ export class CallForApplications {
 
   /** createdOn is the day it is saved in Fondation: the agent does not pick it */
   static create(
-    command: RequestedMetadata & KnownCourts & KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
+    command: RequestedMetadata &
+      KnownJuridictions &
+      KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
   ): CallForApplications {
-    const { authorId, createdOn, knownCourts, knownProfiledPosts, ...metadata } = command;
-    const valid = validated(metadata, { knownCourts, knownProfiledPosts }, []);
+    const { authorId, createdOn, knownJuridictions, knownProfiledPosts, ...metadata } = command;
+    const valid = validated(metadata, { knownJuridictions, knownProfiledPosts }, []);
     const call = new CallForApplications(makeId(), 'UNPUBLISHED', valid.metadata, null);
     call.#messages.push(
       new CallForApplicationsCreated(authorId, createdOn, valid.foundProfiledPostIds, call.id, call.metadata),
@@ -962,10 +972,10 @@ export class CallForApplications {
   /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
   update(
     command: RequestedMetadata &
-      KnownCourts &
+      KnownJuridictions &
       KnownProfiledPosts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
   ): void {
-    const { actor, knownCourts, knownProfiledPosts, today, ...requested } = command;
+    const { actor, knownJuridictions, knownProfiledPosts, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedCallLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -973,16 +983,16 @@ export class CallForApplications {
     )
       throw new TypeLocked();
 
-    // a court removed since the call targeted it stays allowed
+    // a juridiction removed since the call targeted it stays allowed
     const allowed = new Map(
-      [...knownCourts].map(([id, court]) => [
+      [...knownJuridictions].map(([id, juridiction]) => [
         id,
-        this.metadata.targetCourts.includes(id) ? { ...court, targetable: true } : court,
+        this.metadata.targetJuridictions.includes(id) ? { ...juridiction, targetable: true } : juridiction,
       ]),
     );
     const { foundProfiledPostIds, metadata } = validated(
       requested,
-      { knownCourts: allowed, knownProfiledPosts },
+      { knownJuridictions: allowed, knownProfiledPosts },
       this.metadata.targetPositions,
     );
     const missing = documentMetadataRequired({ document: this.document })
@@ -1002,16 +1012,19 @@ export class CallForApplications {
       adapting(this.metadata.targetPositions),
       adapting(metadata.targetPositions),
     );
-    const courts = addedAndRemoved(this.metadata.targetCourts, metadata.targetCourts);
-    const courtTypes = addedAndRemoved(this.metadata.targetCourtTypes, metadata.targetCourtTypes);
+    const juridictions = addedAndRemoved(this.metadata.targetJuridictions, metadata.targetJuridictions);
+    const juridictionTypes = addedAndRemoved(
+      this.metadata.targetJuridictionTypes,
+      metadata.targetJuridictionTypes,
+    );
     const positions = linesAddedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
     const precisions = precisionChangesOf(this.metadata.targetPositions, metadata.targetPositions);
     const profiledPosts = profiledPostChangesOf(this.metadata.targetPositions, metadata.targetPositions);
     const fields = changedFields(this.metadata, metadata, {
       adaptations,
       adaptedPositions,
-      courts,
-      courtTypes,
+      juridictions,
+      juridictionTypes,
       positions,
       precisions,
       profiledPosts,
@@ -1028,7 +1041,7 @@ export class CallForApplications {
           adaptations,
           adaptedPositions,
           actor.id,
-          courts,
+          juridictions,
           !!this.document?.isGenerated &&
             ((printed && this.document.status === 'VALIDATED') || signedVersionOutdated),
           editedText,

@@ -8,9 +8,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import {
-  useUnfilteredCourtOfAppealFirstPresidentsQuery,
-  useUnfilteredCourtOfCassationHoldersQuery,
-  useUnfilteredJudicialCourtPresidentsQuery,
+  useUnfilteredCourDAppelFirstPresidentsQuery,
+  useUnfilteredCourDeCassationHoldersQuery,
+  useUnfilteredTribunalJudiciairePresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -23,25 +23,25 @@ export function VeilleDesPostesPage() {
   const { paths } = useVeilleDesPostesSpace();
   const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
   const { pathname } = useLocation();
-  const courtOfAppealFirstPresidents = useUnfilteredCourtOfAppealFirstPresidentsQuery();
-  const courtOfCassationHolders = useUnfilteredCourtOfCassationHoldersQuery();
-  const judicialCourtPresidents = useUnfilteredJudicialCourtPresidentsQuery();
+  const courDAppelFirstPresidents = useUnfilteredCourDAppelFirstPresidentsQuery();
+  const courDeCassationHolders = useUnfilteredCourDeCassationHoldersQuery();
+  const tribunalJudiciairePresidents = useUnfilteredTribunalJudiciairePresidentsQuery();
 
   const tabs = [
     {
-      count: courtOfAppealFirstPresidents.data?.totalCount,
+      count: courDAppelFirstPresidents.data?.totalCount,
       label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
-      to: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+      to: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
     },
     {
-      count: judicialCourtPresidents.data?.totalCount,
+      count: tribunalJudiciairePresidents.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
-      to: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+      to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
     },
     {
-      count: courtOfCassationHolders.data?.totalCount,
+      count: courDeCassationHolders.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-      to: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION,
+      to: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
     },
   ];
   const currentTab = tabs.find((tab) => matchPath({ end: false, path: tab.to }, pathname));

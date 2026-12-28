@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, juridictions } from '../utils/seed';
 
 test.describe('Évaluations manquantes', () => {
   test('je signale une évaluation manquante, je la commente puis je la marque comme ajoutée', async ({
@@ -12,8 +12,8 @@ test.describe('Évaluations manquantes', () => {
         {
           firstName: 'pierre',
           lastName: 'bourdieu',
-          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.PG, grade: 'G3', jurisdiction: jurisdictions['CA  LYON'] },
+          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPosition: { function: functions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
         },
       ],
     });

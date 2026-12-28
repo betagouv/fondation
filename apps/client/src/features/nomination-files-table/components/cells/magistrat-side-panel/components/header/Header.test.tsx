@@ -50,8 +50,8 @@ function renderHeader(options: {
   client.setQueryData(authKeys.introspectSession(), { ...CURRENT_USER, gender: 'FEMALE' });
   const members = {
     items: [
-      { ...CURRENT_USER, excludedJurisdictions: [], status: 'ACTIVE' },
-      { ...OTHER_REPORTER, excludedJurisdictions: [], status: 'ACTIVE' },
+      { ...CURRENT_USER, excludedJuridictions: [], status: 'ACTIVE' },
+      { ...OTHER_REPORTER, excludedJuridictions: [], status: 'ACTIVE' },
     ],
   };
   client.setQueryData(memberKeys.listMembers(memberListOptions), members);
@@ -166,10 +166,10 @@ describe('Header reporter status', () => {
     expect(screen.queryByRole('link', { name: 'Voir mon rapport' })).not.toBeInTheDocument();
   });
 
-  it('flags a reporter excluded from the jurisdiction of the file', () => {
+  it('flags a reporter excluded from the juridiction of the file', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        excludedJurisdictionConflicts: [{ jurisdiction: LYON, member: OTHER_REPORTER }],
+        excludedJuridictionConflicts: [{ juridiction: LYON, member: OTHER_REPORTER }],
         reporters: [OTHER_REPORTER],
       }),
     });
@@ -179,12 +179,12 @@ describe('Header reporter status', () => {
     ).toBeInTheDocument();
   });
 
-  it('names every excluded jurisdiction of the file for the same reporter', () => {
+  it('names every excluded juridiction of the file for the same reporter', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        excludedJurisdictionConflicts: [
-          { jurisdiction: LYON, member: OTHER_REPORTER },
-          { jurisdiction: RENNES, member: OTHER_REPORTER },
+        excludedJuridictionConflicts: [
+          { juridiction: LYON, member: OTHER_REPORTER },
+          { juridiction: RENNES, member: OTHER_REPORTER },
         ],
         reporters: [OTHER_REPORTER],
       }),

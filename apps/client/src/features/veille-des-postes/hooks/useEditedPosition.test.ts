@@ -9,24 +9,24 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { useEditedPosition } from './useEditedPosition';
 
-type Row = { court: string; magistrat: { id: string; name: string } | null };
+type Row = { juridiction: string; magistrat: { id: string; name: string } | null };
 
 const ROWS: Row[] = [
-  { court: 'Agen', magistrat: { id: 'a', name: 'Alice' } },
-  { court: 'Amiens', magistrat: null },
-  { court: 'Angers', magistrat: { id: 'b', name: 'Bruno' } },
+  { juridiction: 'Agen', magistrat: { id: 'a', name: 'Alice' } },
+  { juridiction: 'Amiens', magistrat: null },
+  { juridiction: 'Angers', magistrat: { id: 'b', name: 'Bruno' } },
 ];
 
 function editedPositionOf(row: Row): EditedPosition {
   return {
     alerts: [],
-    commented: { courtId: row.court },
-    courtLabel: row.court,
-    id: row.magistrat?.id ?? row.court,
+    commented: { juridictionId: row.juridiction },
+    id: row.magistrat?.id ?? row.juridiction,
     installationDate: null,
+    juridictionLabel: row.juridiction,
     magistrat: row.magistrat && {
       ...row.magistrat,
-      title: `Premier président de la cour d'appel ${row.court}`,
+      title: `Premier président de la cour d'appel ${row.juridiction}`,
     },
     status: row.magistrat
       ? { detail: null, hint: null, id: 'OCCUPIED', label: 'Occupé', reason: null }
@@ -67,23 +67,25 @@ describe('useEditedPosition', () => {
   it('keeps the neighbours of a position that a filter left out', () => {
     const { rerender, result } = renderEditedPosition([
       ...ROWS,
-      { court: 'Bastia', magistrat: { id: 'c', name: 'Chloé' } },
+      { juridiction: 'Bastia', magistrat: { id: 'c', name: 'Chloé' } },
     ]);
     act(() => result.current.open(ROWS[2]!));
 
-    rerender({ shown: [ROWS[0]!, ROWS[1]!, { court: 'Bastia', magistrat: { id: 'c', name: 'Chloé' } }] });
+    rerender({
+      shown: [ROWS[0]!, ROWS[1]!, { juridiction: 'Bastia', magistrat: { id: 'c', name: 'Chloé' } }],
+    });
 
     expect(result.current.edited?.magistrat?.name).toBe('Bruno');
     act(() => result.current.next?.());
     expect(result.current.edited?.magistrat?.name).toBe('Chloé');
   });
 
-  it('moves to the next position, a court without holder too, and stops on the last one', () => {
+  it('moves to the next position, a juridiction without holder too, and stops on the last one', () => {
     const { result } = renderEditedPosition(ROWS);
 
     act(() => result.current.open(ROWS[0]!));
     act(() => result.current.next?.());
-    expect(result.current.edited?.courtLabel).toBe('Amiens');
+    expect(result.current.edited?.juridictionLabel).toBe('Amiens');
 
     act(() => result.current.next?.());
     expect(result.current.edited?.magistrat?.name).toBe('Bruno');

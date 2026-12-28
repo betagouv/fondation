@@ -183,7 +183,7 @@ function selectPostApplications(data: InfiniteData<ListedApplicationsDto>) {
   };
 }
 
-/** the post id goes as served: the SDK encodes the double spaces of a court code, which a trim would break */
+/** the post id goes as served: the SDK encodes the double spaces of a juridiction code, which a trim would break */
 export function usePostApplicationsQuery(props: {
   callId: string;
   postId: string;

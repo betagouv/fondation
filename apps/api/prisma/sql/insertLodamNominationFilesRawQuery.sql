@@ -58,7 +58,7 @@ silver_nomination_files AS (
     COALESCE(m."last_ranking_date",  bl."last_ranking_date")  AS "last_ranking_date",
 
     m.id AS "detected_magistrat_id",
-    j.codejur AS "detected_jurisdiction_id",
+    j.codejur AS "detected_juridiction_id",
     f.id AS "detected_targeted_function_id",
     pos.id AS "detected_targeted_position_id"
 
@@ -86,7 +86,7 @@ silver_nomination_files AS (
       FROM data_administration_context.magistrat AS mm
         LEFT JOIN data_administration_context.position ON position.id = mm.current_position_id::INT
         LEFT JOIN data_administration_context."function" ON "function".id = position.function_id
-        LEFT JOIN data_administration_context.jurisdictions jj ON jj.codejur = position."jurisdiction_id"
+        LEFT JOIN data_administration_context.juridictions jj ON jj.codejur = position."juridiction_id"
 
       WHERE CONCAT_WS(
         ' ',
@@ -99,7 +99,7 @@ silver_nomination_files AS (
 
     LEFT JOIN LATERAL (
       SELECT jj.codejur
-      FROM data_administration_context.jurisdictions jj
+      FROM data_administration_context.juridictions jj
       WHERE bl.targeted_position ILIKE ('%' || jj.codejur)
       ORDER BY LENGTH(jj.codejur) DESC
       LIMIT 1
@@ -113,7 +113,7 @@ silver_nomination_files AS (
       LIMIT 1
     ) AS f ON TRUE
 
-    LEFT JOIN data_administration_context.position pos ON pos.jurisdiction_id = j.codejur AND pos.function_id = f.id
+    LEFT JOIN data_administration_context.position pos ON pos.juridiction_id = j.codejur AND pos.function_id = f.id
     LEFT JOIN data_administration_context.grade gd ON gd.grade = pos.grade_id
 )
 
@@ -135,7 +135,7 @@ INSERT INTO nominations_context.dossier_de_nomination (
  "career_information",
  "sortable_targeted_grade",
  "detected_magistrat_id",
- "detected_jurisdiction_id",
+ "detected_juridiction_id",
  "detected_targeted_function_id",
  "detected_targeted_position_id",
  "due_date"
@@ -158,7 +158,7 @@ SELECT DISTINCT ON (snl.number)
   snl."career_information",
   snl."sortable_targeted_grade",
   snl."detected_magistrat_id",
-  snl."detected_jurisdiction_id",
+  snl."detected_juridiction_id",
   snl."detected_targeted_function_id",
   snl."detected_targeted_position_id",
   $3::DATE

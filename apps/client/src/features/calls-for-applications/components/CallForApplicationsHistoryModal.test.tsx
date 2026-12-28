@@ -109,7 +109,7 @@ describe('CallForApplicationsHistoryModal', () => {
     expect(screen.getByText("Paul MARTIN a publié l'appel")).toBeInTheDocument();
   });
 
-  it('names in a tooltip the courts too many for the sentence', () => {
+  it('names in a tooltip the juridictions too many for the sentence', () => {
     renderHistory([
       {
         action: 'UPDATED',

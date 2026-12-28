@@ -18,7 +18,7 @@ import { LolfiTransparenceFilesFinder } from './infrastructure/finders/lolfi-nom
 import { LolfiNominationSessionFinder } from './infrastructure/finders/lolfi-nomination-session.finder';
 import { MagistratExcludedMembersFinder } from './infrastructure/finders/magistrat-excluded-members.finder';
 import { NominationFileCommentChangesFinder } from './infrastructure/finders/nomination-file-comment-changes.finder';
-import { NominationFileJurisdictionsFinder } from './infrastructure/finders/nomination-file-jurisdictions.finder';
+import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomination-file-juridictions.finder';
 import { NominationFileOutcomesFinder } from './infrastructure/finders/nomination-file-outcomes.finder';
 import { NominationFilesProgressFinder } from './infrastructure/finders/nomination-files-progress.finder';
 import { RecusedMembersFinder } from './infrastructure/finders/recused-members.finder';
@@ -108,7 +108,7 @@ import { SessionController } from './transparence.controller';
     LolfiTransparenceFilesFinder,
     MagistratExcludedMembersFinder,
     NominationFileCommentChangesFinder,
-    NominationFileJurisdictionsFinder,
+    NominationFileJuridictionsFinder,
     ListArchivedNominationSessionsQuery,
     NominationFileOutcomesFinder,
     NominationFilesProgressFinder,

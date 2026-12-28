@@ -7,11 +7,11 @@ import { DateOnly } from '../../../utils/date-only';
 import { makeId } from '../../../utils/id';
 import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 import { UnknownProfiledPost } from '../domain/call-for-applications';
 import { suggestionOrderOf, type TargetPosition } from '../domain/target-position';
 
-type OfferedProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+type OfferedProfiledPost = { id: string; position: CourDeCassationPosition; precision: string };
 type SuggestedProfiledPost = OfferedProfiledPost & { lastCallPublishedOn: DateOnly | null };
 
 /** the profiled posts of the Cour de cassation a call picks again or adds with the precision of a line */
@@ -23,7 +23,7 @@ export class ProfiledPosts {
   ) {}
 
   /** those a line or an application still names with the precision a line typed last */
-  offered(positions?: readonly CourtOfCassationPosition[]): Promise<OfferedProfiledPost[]> {
+  offered(positions?: readonly CourDeCassationPosition[]): Promise<OfferedProfiledPost[]> {
     return this.named({ ...(positions && { position: { in: [...positions] } }) });
   }
 
@@ -56,7 +56,7 @@ export class ProfiledPosts {
 
   @Transactional(Propagation.Mandatory)
   async restore(command: { id: string }): Promise<void> {
-    const { count } = await this.db.tx.courtOfCassationProfiledPost.updateMany({
+    const { count } = await this.db.tx.courDeCassationProfiledPost.updateMany({
       data: { withdrawnAt: null, withdrawnById: null },
       where: { id: command.id },
     });
@@ -66,17 +66,17 @@ export class ProfiledPosts {
   /** a post withdrawn again keeps the date and the author of its first withdrawal */
   @Transactional(Propagation.Mandatory)
   async withdraw(command: { authorId: string; id: string }): Promise<void> {
-    const { count } = await this.db.tx.courtOfCassationProfiledPost.updateMany({
+    const { count } = await this.db.tx.courDeCassationProfiledPost.updateMany({
       data: { withdrawnAt: this.clock.now(), withdrawnById: command.authorId },
       where: { id: command.id, withdrawnAt: null },
     });
     if (count > 0) return;
-    const known = await this.db.tx.courtOfCassationProfiledPost.count({ where: { id: command.id } });
+    const known = await this.db.tx.courDeCassationProfiledPost.count({ where: { id: command.id } });
     if (known === 0) throw new NotFoundException();
   }
 
-  private async named(where: Prisma.CourtOfCassationProfiledPostWhereInput): Promise<OfferedProfiledPost[]> {
-    const posts = await this.db.tx.courtOfCassationProfiledPost.findMany({
+  private async named(where: Prisma.CourDeCassationProfiledPostWhereInput): Promise<OfferedProfiledPost[]> {
+    const posts = await this.db.tx.courDeCassationProfiledPost.findMany({
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
         id: true,
@@ -88,7 +88,7 @@ export class ProfiledPosts {
         },
         position: true,
         precision: true,
-      } satisfies Prisma.CourtOfCassationProfiledPostSelect,
+      } satisfies Prisma.CourDeCassationProfiledPostSelect,
       where: { ...where, OR: [{ lines: { some: {} } }, { applications: { some: {} } }] },
     });
     return posts.map(({ id, lines, position, precision }) => ({
@@ -105,7 +105,7 @@ export class ProfiledPosts {
       profiledPostId ? [{ id: profiledPostId, position }] : [],
     );
     if (picked.length === 0) return;
-    const known = await this.db.tx.courtOfCassationProfiledPost.count({ where: { OR: picked } });
+    const known = await this.db.tx.courDeCassationProfiledPost.count({ where: { OR: picked } });
     if (known < picked.length) throw new UnknownProfiledPost();
   }
 
@@ -120,7 +120,7 @@ export class ProfiledPosts {
     lines: readonly TargetPosition[],
     found: readonly string[],
   ): Promise<void> {
-    const added: { id: string; position: CourtOfCassationPosition; precision: string }[] = [];
+    const added: { id: string; position: CourDeCassationPosition; precision: string }[] = [];
     const named = lines.flatMap(({ id, position, precision, profiled, profiledPostId }) => {
       if (profiledPostId) return [{ lineId: id, profiledPostId }];
       if (!profiled || !precision) return [];
@@ -129,7 +129,7 @@ export class ProfiledPosts {
       return [{ lineId: id, profiledPostId: post.id }];
     });
 
-    await this.db.tx.courtOfCassationProfiledPost.createMany({
+    await this.db.tx.courDeCassationProfiledPost.createMany({
       data: added.map((post) => ({ ...post, authorId: call.authorId, createdAt: this.clock.now() })),
     });
     await this.db.tx.$queryRawTyped(
@@ -140,7 +140,7 @@ export class ProfiledPosts {
       ),
     );
     if (found.length > 0)
-      await this.db.tx.courtOfCassationProfiledPost.updateMany({
+      await this.db.tx.courDeCassationProfiledPost.updateMany({
         data: { withdrawnAt: null, withdrawnById: null },
         where: { id: { in: [...found] }, withdrawnAt: { not: null } },
       });

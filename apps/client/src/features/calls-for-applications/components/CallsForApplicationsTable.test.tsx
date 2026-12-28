@@ -94,10 +94,10 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
-  targetCourts: [],
-  targetCourtTypes: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  targetJuridictions: [],
+  targetJuridictionTypes: [
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
@@ -164,20 +164,20 @@ describe('CallsForApplicationsTable', () => {
       shown: ['TJ 11, TJ 12 et TJ 13'],
     },
   ])(
-    'shows ten of the $count courts of a specific call by their short name and names the others on hover',
+    'shows ten of the $count juridictions of a specific call by their short name and names the others on hover',
     async ({ count, read, shown }) => {
-      const courts = Array.from({ length: count }, (_, index) => ({
+      const juridictions = Array.from({ length: count }, (_, index) => ({
         id: `TJ  ${index}`,
         label: `Tribunal judiciaire ${index + 1}`,
         shortLabel: `TJ ${index + 1}`,
-        type: 'JUDICIAL_COURT' as const,
+        type: 'TRIBUNAL_JUDICIAIRE' as const,
       }));
       vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
         listed([
           {
             ...CALL,
-            guidelinesAdaptations: [courts[0]!],
-            targetCourts: courts,
+            guidelinesAdaptations: [juridictions[0]!],
+            targetJuridictions: juridictions,
             type: { id: 'SPECIFIC', label: 'Spécifique' },
             typeInSentence: 'spécifique',
           },
@@ -278,8 +278,8 @@ describe('CallsForApplicationsTable', () => {
           publishedOn: null,
           guidelinesAdaptationCheckRequired: false,
           status: { id: 'UNPUBLISHED', label: 'Non publié' },
-          targetCourts: [],
-          targetCourtTypes: [],
+          targetJuridictions: [],
+          targetJuridictionTypes: [],
           targetLabel: 'Premier président, Conseiller, Conseiller (profilé) et Auditeur 1er grade (profilé)',
           targetPositions: [
             post({
@@ -346,10 +346,10 @@ describe('CallsForApplicationsTable', () => {
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
-      targetCourts: [],
-      targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      targetJuridictions: [],
+      targetJuridictionTypes: [
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
@@ -400,10 +400,10 @@ describe('CallsForApplicationsTable', () => {
       publishedOn: null,
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
-      targetCourts: [],
-      targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      targetJuridictions: [],
+      targetJuridictionTypes: [
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 /**
- * the ressort of a group of courts, centred on the height of the group as drawn: each row of the group holds
+ * the ressort of a group of juridictions, centred on the height of the group as drawn: each row of the group holds
  * the label at the same place and clips it to its own cell, so the rows show it whole between them
  */
 export function CenteredRessortLabel(props: { groupId: string; label: string }) {

@@ -27,7 +27,7 @@ describe('MemberList', () => {
         currentPageIndex: 1,
         items: [
           {
-            excludedJurisdictions: [],
+            excludedJuridictions: [],
             firstName: 'michel',
             formation: { id: 'COMMUN', label: 'Commun' },
             id: 'member-1',

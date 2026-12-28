@@ -42,11 +42,11 @@ const NOTE = { observationId: 'other-observation', fileId: 'file-b', name: 'note
 const MARTIN: FoundMagistrat = {
   currentPosition: {
     function: { id: 'J', label: 'Juge' },
-    jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+    juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',
   grade: 'G1',
-  gradeAndJurisdiction: 'G1 - TJ NANTES',
+  gradeAndJuridiction: 'G1 - TJ NANTES',
   id: 'magistrat-1',
   lastName: 'Martin',
   name: 'MARTIN Léa',
@@ -57,11 +57,11 @@ const MARTIN: FoundMagistrat = {
 const DUPONT: FoundMagistrat = {
   currentPosition: {
     function: null,
-    jurisdiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
+    juridiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
   },
   firstName: 'Marc',
   grade: null,
-  gradeAndJurisdiction: 'TJ RENNES',
+  gradeAndJuridiction: 'TJ RENNES',
   id: 'magistrat-2',
   lastName: 'Dupont',
   name: 'DUPONT Marc',

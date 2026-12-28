@@ -48,6 +48,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Candidat
 - Dossier
 - Garde des Sceaux
+- Juridiction
 - Magistrat
 - Ordre du jour
 - Proposition

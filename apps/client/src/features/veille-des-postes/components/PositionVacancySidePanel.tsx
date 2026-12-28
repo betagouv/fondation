@@ -36,11 +36,11 @@ export type EditedPosition = {
   status: HolderStatus;
 } & (
   | {
-      courtLabel: string | null;
-      /** the title tells the position and its court in a sentence: "Présidente du tribunal judiciaire de Grasse" */
+      juridictionLabel: string | null;
+      /** the title tells the position and its juridiction in a sentence: "Présidente du tribunal judiciaire de Grasse" */
       magistrat: { id: string; name: string; title: string };
     }
-  | { courtLabel: string; magistrat: null }
+  | { juridictionLabel: string; magistrat: null }
 );
 
 export function PositionVacancySidePanel(props: {
@@ -99,9 +99,9 @@ export function PositionVacancySidePanel(props: {
             onLeaveBlockedChange={props.onLeaveBlockedChange}
           />
         ) : (
-          <VacantCourtContent
-            courtLabel={props.edited.courtLabel}
+          <VacantJuridictionContent
             edited={props.edited}
+            juridictionLabel={props.edited.juridictionLabel}
             onLeaveBlockedChange={props.onLeaveBlockedChange}
           />
         ))}
@@ -109,22 +109,22 @@ export function PositionVacancySidePanel(props: {
   );
 }
 
-function VacantCourtContent({
-  courtLabel,
+function VacantJuridictionContent({
   edited,
+  juridictionLabel,
   onLeaveBlockedChange,
 }: {
-  courtLabel: string;
   edited: EditedPosition;
+  juridictionLabel: string;
   onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
 }) {
   const { error } = usePositionCommentQuery(edited.commented);
-  // the court left the veille since the table loaded
+  // the juridiction left the veille since the table loaded
   const isGone = error instanceof HttpException && error.statusCode === 404;
 
   return (
     <div className="flex flex-col gap-8">
-      <PositionHeading name={courtLabel} />
+      <PositionHeading name={juridictionLabel} />
       <section className="flex flex-col gap-4">
         <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
           <FormattedMessage defaultMessage="Statut du poste" />

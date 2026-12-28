@@ -16,7 +16,7 @@ L'ADR du 20/07/2026 pose qu'un module lit les données d'un autre module par son
 une seule exception : la table `users`.
 
 Les tables de `data_administration_context` (`candidate`, `position`, `function`,
-`jurisdictions`...) sont écrites par le module ingest, à chaque import LOLFI. Ce module n'expose
+`juridictions`...) sont écrites par le module ingest, à chaque import LOLFI. Ce module n'expose
 qu'une lecture interne (`internalDetailsLolfiSession`, utilisée par session pour importer une
 session). Ces tables n'appartiennent à aucun module métier : elles décrivent les postes, les
 juridictions et les candidatures telles que LOLFI les transmet. La table `magistrat`, elle aussi
@@ -37,22 +37,22 @@ magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candida
 
 ## Cas particuliers
 
-- **`excluded_jurisdictions`** n'était pas une table LOLFI, malgré son schéma d'origine. Seul le
+- **`excluded_juridictions`** n'était pas une table LOLFI, malgré son schéma d'origine. Seul le
   module members l'écrit (les juridictions qu'un membre exclut de l'auto-affectation) et ingest
   n'y touche jamais. Depuis FON-591, elle vit dans `identity_and_access_context`, à côté de
   `users`. Elle relève de la règle générale : les autres modules la lisent par `MembersService`
-  (`internalFindExcludedJurisdictions`).
+  (`internalFindExcludedJuridictions`).
 
 ## Cas existants
 
 Lectures des tables LOLFI hors du module ingest, au 09/10/2026 :
 
-| Module      | Requêtes SQL                                                                                                                                             | Lectures Prisma                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                          | `DetailMagistratQuery` (`position`)                                                             |
-| members     | `detailsMemberRawQuery`, `listMembersRawQuery`                                                                                                           | `MemberRepository`, `SearchJurisdictionsQuery` (`jurisdiction`)                                 |
-| observation | `findMagistratsCurrentPositionRawQuery`                                                                                                                  |                                                                                                 |
-| session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJurisdictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSummaryQuery` (`detectedJurisdiction`) |
+| Module      | Requêtes SQL                                                                                                                                            | Lectures Prisma                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                         | `DetailMagistratQuery` (`position`)                                                            |
+| members     | `detailsMemberRawQuery`, `listMembersRawQuery`                                                                                                          | `MemberRepository`, `SearchJuridictionsQuery` (`juridiction`)                                  |
+| observation | `findMagistratsCurrentPositionRawQuery`                                                                                                                 |                                                                                                |
+| session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJuridictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSummaryQuery` (`detectedJuridiction`) |
 
 ## Conséquences
 

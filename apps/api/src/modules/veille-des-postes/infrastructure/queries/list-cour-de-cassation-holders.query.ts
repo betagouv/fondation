@@ -1,0 +1,191 @@
+import { Transactional } from '@nestjs-cls/transactional';
+import { Injectable } from '@nestjs/common';
+import z from 'zod';
+
+import { listCourDeCassationHoldersRawQuery } from '../../../../generated/prisma/sql';
+import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { facetedRows } from '../../../../utils/faceted-rows';
+import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
+import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { courDeCassationVivierSchema } from '../../../calls-for-applications/infrastructure/queries/list-vivier.query';
+import { Clock } from '../../../framework/clock';
+import { Db } from '../../../framework/database';
+import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
+import { Sortable } from '../../../framework/sorting';
+import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
+import {
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../../shared/cour-de-cassation-position.enum';
+import {
+  COUR_DE_CASSATION_ID,
+  courDeCassationPositionOfRank,
+  courDeCassationPositions,
+  HOLDER_SERVICES,
+  holderServiceOf,
+  rankedLolfiPositions,
+} from '../../domain/cour-de-cassation-position';
+import { civilityOf, courDeCassationHolderTitle } from '../../domain/holder-title';
+import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
+import { commentPreviewOf } from '../../domain/position-comment';
+import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
+import { sortedByUrgency } from '../../domain/position-urgency';
+import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
+import { commentPreviewSchema } from '../comment-preview';
+import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
+import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
+import {
+  alertJson,
+  countedStatusAndAlertFacets,
+  holderAlertSchema,
+  positionStatusSchema,
+  statusAndAlertFacetsSchema,
+  statusAndAlertValues,
+} from '../holder-alerts';
+
+@Injectable()
+export class ListCourDeCassationHoldersQuery {
+  constructor(
+    private readonly callsForApplications: CallsForApplicationsService,
+    private readonly clock: Clock,
+    private readonly db: Db,
+    private readonly proposals: HolderProposalsFinder,
+  ) {}
+
+  @Transactional()
+  async handle(query: {
+    alerts: readonly PositionAlert[];
+    deadlines: readonly AlertDeadline[];
+    pagination: Pagination;
+    positions: readonly CourDeCassationPosition[];
+    reader: VeilleReader;
+    search: string | undefined;
+    sorting: Sortable<ListCourDeCassationHoldersDto>;
+    statuses: readonly PositionStatus[];
+  }): Promise<ListedCourDeCassationHoldersDto> {
+    const withDetails = readsVacancyDetails(query.reader);
+    const { functionIds, gradeIds, ranks } = rankedLolfiPositions();
+    const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
+    const holders = await this.db.tx.$queryRawTyped(
+      listCourDeCassationHoldersRawQuery(
+        COUR_DE_CASSATION_ID,
+        functionIds,
+        // an empty grade stands for any grade: TypedSQL types the list without null
+        gradeIds.map((gradeId) => gradeId ?? ''),
+        ranks,
+        search,
+        query.sorting.sortBy ?? null,
+        query.sorting.sortDesc,
+      ),
+    );
+    const proposals = await this.proposals.byHolders({ magistratIds: holders.map(({ id }) => id) });
+    const today = DateOnly.fromInstantInParis(this.clock.now());
+
+    const rows = holders.map((holder) => {
+      const positionId = courDeCassationPositionOfRank(holder.rank!);
+      const service = holderServiceOf(holder.functionId);
+      const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
+      const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
+      const vacancy =
+        holder.vacancyReason && vacancyStartDate
+          ? {
+              reason: holder.vacancyReason,
+              reasonDetail: withDetails ? holder.vacancyReasonDetail : null,
+              startDate: vacancyStartDate,
+            }
+          : null;
+      const alerts = alertsOf(
+        {
+          birthDate: DateOnly.fromOptionalUtcDate(holder.birthDate),
+          civility: civilityOf(holder.civility),
+          installationDate,
+          proposal: proposals.get(holder.id) ?? null,
+        },
+        alertRulesOf(positionId),
+        today,
+      );
+      return {
+        alerts,
+        installationDate: installationDate?.toJson() ?? null,
+        magistrat: {
+          commentPreview: commentPreviewOf(holder.comment),
+          id: holder.id,
+          name: magistratFullName(holder),
+          title: courDeCassationHolderTitle({
+            civility: civilityOf(holder.civility),
+            position: positionId,
+            service: service.id,
+          }),
+        },
+        positionId,
+        service,
+        status: positionStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
+        vacancyStartDate,
+      };
+    });
+
+    const { counts, matching } = facetedRows(
+      rows,
+      { alert: query.alerts, deadline: query.deadlines, position: query.positions, status: query.statuses },
+      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.positionId] }),
+    );
+    const sorted =
+      query.sorting.sortBy === 'status'
+        ? sortedByUrgency(
+            matching,
+            { alert: query.alerts, deadline: query.deadlines },
+            query.sorting.sortDesc,
+          )
+        : matching;
+
+    const viviers = await this.callsForApplications.internalCourDeCassationViviers({ on: today });
+
+    return {
+      ...paginate({
+        items: pageOf(sorted, query.pagination).map(
+          ({ alerts, installationDate, magistrat, service, status }) => ({
+            alerts: alerts.map(alertJson),
+            installationDate,
+            magistrat,
+            service,
+            status,
+          }),
+        ),
+        pagination: query.pagination,
+        totalCount: matching.length,
+      }),
+      ...countedStatusAndAlertFacets(counts),
+      positions: courDeCassationPositions().map((position) => ({
+        ...position,
+        count: counts.position.get(position.id) ?? 0,
+        viviers: viviers.get(position.id) ?? [],
+      })),
+    };
+  }
+}
+
+export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
+  z.object({
+    alerts: z.array(holderAlertSchema),
+    installationDate: dateOnlyJsonSchema.nullable(),
+    magistrat: z.object({
+      commentPreview: commentPreviewSchema.nullable(),
+      id: z.string(),
+      name: z.string(),
+      title: z.string(),
+    }),
+    service: z.object({ id: z.enum(HOLDER_SERVICES), label: z.string() }),
+    status: positionStatusSchema,
+  }),
+  statusAndAlertFacetsSchema.extend({
+    positions: z.array(
+      z.object({
+        count: z.number(),
+        id: z.enum(COUR_DE_CASSATION_POSITIONS),
+        label: z.string(),
+        /** one per chamber for the chamber presidents: their applications still in the running whatever the filters */
+        viviers: z.array(courDeCassationVivierSchema),
+      }),
+    ),
+  }),
+) {}

@@ -46,11 +46,11 @@ function found(): never {
         {
           currentPosition: {
             function: { id: 'PR', label: 'Procureure de la République' },
-            jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+            juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
           },
           firstName: 'Claire',
           grade: 'I',
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           lastName: 'FONTAINE',
           name: 'Claire FONTAINE',

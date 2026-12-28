@@ -8,7 +8,7 @@ import { Db } from '../../framework/database';
 import { prismaRoleEnumToRoleEnum } from '../../shared/mappers/role-enum.mapper';
 import { MEMBER_ROLES } from '../../shared/role.enum';
 import {
-  ExcludedMemberJurisdictions,
+  ExcludedMemberJuridictions,
   Member,
   MemberTitreUpdated,
   MemberMagistratsExcluded,
@@ -30,36 +30,33 @@ export class MemberRepository {
     return Member.from({
       id: user.id,
       role: prismaRoleEnumToRoleEnum(user.role),
-      jurisdictionIds: new Set(),
+      juridictionIds: new Set(),
     });
   }
 
   @Transactional()
-  async findWithJurisdictions(props: {
-    userId: string;
-    jurisdictionIds: readonly string[];
-  }): Promise<Member> {
+  async findWithJuridictions(props: { userId: string; juridictionIds: readonly string[] }): Promise<Member> {
     const member = await this.find(props.userId);
 
-    if (props.jurisdictionIds.length === 0) return member;
+    if (props.juridictionIds.length === 0) return member;
 
-    const jurisdictions = await this.db.tx.jurisdiction.findMany({
-      select: { codejur: true } satisfies Prisma.JurisdictionSelect,
-      where: { codejur: { in: props.jurisdictionIds as string[] } },
+    const juridictions = await this.db.tx.juridiction.findMany({
+      select: { codejur: true } satisfies Prisma.JuridictionSelect,
+      where: { codejur: { in: props.juridictionIds as string[] } },
     });
 
     return Member.from({
       id: member.id,
       role: member.role,
-      jurisdictionIds: new Set(jurisdictions.map(({ codejur }) => makeId('JurisdictionId', codejur))),
+      juridictionIds: new Set(juridictions.map(({ codejur }) => makeId('JuridictionId', codejur))),
     });
   }
 
   @Transactional(Propagation.Mandatory)
   async persist(member: Member): Promise<void> {
     for (const message of member.messages) {
-      if (message instanceof ExcludedMemberJurisdictions)
-        await this.persistExcludedMemberJurisdictions(message);
+      if (message instanceof ExcludedMemberJuridictions)
+        await this.persistExcludedMemberJuridictions(message);
       else if (message instanceof MemberTitreUpdated) await this.persistMemberTitreUpdated(message);
       else if (message instanceof MemberMagistratsExcluded)
         await this.persistMemberMagistratsExcluded(message);
@@ -85,17 +82,17 @@ export class MemberRepository {
     });
   }
 
-  private persistExcludedMemberJurisdictions(message: ExcludedMemberJurisdictions) {
+  private persistExcludedMemberJuridictions(message: ExcludedMemberJuridictions) {
     return this.db.tx.user.update({
       where: { id: message.userId },
       data: {
-        excludedJurisdictionIds: {
+        excludedJuridictionIds: {
           deleteMany: {},
 
           createMany: {
             skipDuplicates: true,
-            data: message.jurisdictionIds.map((jurisdictionId) => ({
-              jurisdictionId,
+            data: message.juridictionIds.map((juridictionId) => ({
+              juridictionId,
             })),
           },
         },

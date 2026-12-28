@@ -38,17 +38,17 @@ beforeEach(() => {
 });
 
 describe('NominationFileTargetPositionCell', () => {
-  it('asks for the jurisdiction sheet the API requires, through the modal', async () => {
+  it('asks for the juridiction sheet the API requires, through the modal', async () => {
     const user = userEvent.setup();
-    renderCell({ ...POSITION, jurisdictionSheetRequired: true });
+    renderCell({ ...POSITION, juridictionSheetRequired: true });
 
     await user.click(positionButton()!);
 
-    expect(open).toHaveBeenCalledWith(expect.objectContaining({ jurisdictionSheetRequired: true }));
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ juridictionSheetRequired: true }));
   });
 
   it('shows the plain position when no sheet is required', () => {
-    renderCell({ ...POSITION, jurisdictionSheetRequired: false });
+    renderCell({ ...POSITION, juridictionSheetRequired: false });
 
     expect(positionButton()).not.toBeInTheDocument();
     expect(screen.getByText(/Procureur de la République TJ GRASSE/)).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('NominationFileTargetPositionCell', () => {
 
   it('shows the plain position in the member space, even to an admin the API asks for the sheet', () => {
     isSg.mockReturnValue(false);
-    renderCell({ ...POSITION, jurisdictionSheetRequired: true });
+    renderCell({ ...POSITION, juridictionSheetRequired: true });
 
     expect(positionButton()).not.toBeInTheDocument();
   });

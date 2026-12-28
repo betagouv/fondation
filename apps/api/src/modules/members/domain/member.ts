@@ -2,34 +2,34 @@ import { NotFoundException } from '@nestjs/common';
 
 import type { RoleEnum } from '../../shared/role.enum';
 
-import { JurisdictionId } from './jurisdiction';
+import { JuridictionId } from './juridiction';
 
 export class Member {
   private constructor(
     readonly id: string,
     readonly role: RoleEnum,
-    readonly jurisdictionIds: Set<JurisdictionId>,
+    readonly juridictionIds: Set<JuridictionId>,
   ) {}
 
-  static from(props: { id: string; role: RoleEnum; jurisdictionIds: Set<JurisdictionId> }): Member {
-    return new Member(props.id, props.role, props.jurisdictionIds ?? new Set());
+  static from(props: { id: string; role: RoleEnum; juridictionIds: Set<JuridictionId> }): Member {
+    return new Member(props.id, props.role, props.juridictionIds ?? new Set());
   }
 
-  excludeJurisdictions(jurisdictionIds: readonly string[]): void {
-    const nonExistingJurisdictionIds = jurisdictionIds.filter(
-      (id) => !this.jurisdictionIds.has(id as JurisdictionId),
+  excludeJuridictions(juridictionIds: readonly string[]): void {
+    const nonExistingJuridictionIds = juridictionIds.filter(
+      (id) => !this.juridictionIds.has(id as JuridictionId),
     );
 
-    if (nonExistingJurisdictionIds.length > 0) {
+    if (nonExistingJuridictionIds.length > 0) {
       // TODO: introduce domain exceptions?
       throw new NotFoundException({
-        jurisdictions: nonExistingJurisdictionIds,
+        juridictions: nonExistingJuridictionIds,
       });
     }
 
     this.#messages.push(
-      new ExcludedMemberJurisdictions({
-        jurisdictionIds,
+      new ExcludedMemberJuridictions({
+        juridictionIds,
         userId: this.id,
       }),
     );
@@ -56,7 +56,7 @@ export class Member {
   }
 }
 
-export type MemberEvent = ExcludedMemberJurisdictions | MemberTitreUpdated | MemberMagistratsExcluded;
+export type MemberEvent = ExcludedMemberJuridictions | MemberTitreUpdated | MemberMagistratsExcluded;
 
 export class MemberMagistratsExcluded {
   constructor(
@@ -65,13 +65,13 @@ export class MemberMagistratsExcluded {
   ) {}
 }
 
-export class ExcludedMemberJurisdictions {
+export class ExcludedMemberJuridictions {
   readonly userId: string;
-  readonly jurisdictionIds: readonly string[];
+  readonly juridictionIds: readonly string[];
 
-  constructor(props: { userId: string; jurisdictionIds: readonly string[] }) {
+  constructor(props: { userId: string; juridictionIds: readonly string[] }) {
     this.userId = props.userId;
-    this.jurisdictionIds = props.jurisdictionIds;
+    this.juridictionIds = props.juridictionIds;
   }
 }
 

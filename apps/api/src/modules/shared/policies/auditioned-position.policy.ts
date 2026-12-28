@@ -1,6 +1,6 @@
 import { unaccent } from '../../../utils/unaccent';
 
-// LOLFI codes of the positions the CSM hears before deciding, whatever the jurisdiction:
+// LOLFI codes of the positions the CSM hears before deciding, whatever the juridiction:
 // the deputies of the national prosecutor's offices have their own function code (PRA F, PRATA, PRACOADJ)
 const AUDITIONED_FUNCTIONS = new Set([
   '1PC',
@@ -16,16 +16,16 @@ const AUDITIONED_FUNCTIONS = new Set([
   'PRAT',
   'PRATA',
 ]);
-// beware the padding of LOLFI jurisdiction codes: two spaces in "CC  PARIS" and "TJ  PARIS"
+// beware the padding of LOLFI juridiction codes: two spaces in "CC  PARIS" and "TJ  PARIS"
 const AUDITIONED_POSITIONS = [
-  { functionId: '1AG', jurisdictionId: 'CC  PARIS' },
-  { functionId: '1VP', jurisdictionId: 'TJ  PARIS' },
-  { functionId: 'AG', jurisdictionId: 'CC  PARIS' },
-  { functionId: 'AG SE', jurisdictionId: 'CC  PARIS' },
-  { functionId: 'AGR', jurisdictionId: 'CC  PARIS' },
-  { functionId: 'PRA', jurisdictionId: 'TJ  PARIS' },
+  { functionId: '1AG', juridictionId: 'CC  PARIS' },
+  { functionId: '1VP', juridictionId: 'TJ  PARIS' },
+  { functionId: 'AG', juridictionId: 'CC  PARIS' },
+  { functionId: 'AG SE', juridictionId: 'CC  PARIS' },
+  { functionId: 'AGR', juridictionId: 'CC  PARIS' },
+  { functionId: 'PRA', juridictionId: 'TJ  PARIS' },
 ];
-const AUDITIONED_JURISDICTION_TYPES = [{ functionId: '1AG', jurisdictionType: 'CA' }];
+const AUDITIONED_JURIDICTION_TYPES = [{ functionId: '1AG', juridictionType: 'CA' }];
 const AUDITIONED_LEGACY_LABELS = [
   'procureur general',
   'premier avocat general pres la cour de cassation',
@@ -39,8 +39,8 @@ const AUDITIONED_LEGACY_LABELS = [
 ];
 
 type AuditionedPosition = {
-  detectedJurisdictionId: string | null;
-  detectedJurisdictionType: string | null;
+  detectedJuridictionId: string | null;
+  detectedJuridictionType: string | null;
   detectedTargetedFunctionId: string | null;
   targetedPosition: string | null;
 };
@@ -53,16 +53,16 @@ export function isAuditionExpected(file: AuditionedPosition): boolean {
   const matchesAuditionedPosition = AUDITIONED_POSITIONS.some(
     (position) =>
       position.functionId === file.detectedTargetedFunctionId &&
-      position.jurisdictionId === file.detectedJurisdictionId,
+      position.juridictionId === file.detectedJuridictionId,
   );
   if (matchesAuditionedPosition) return true;
 
-  const matchesAuditionedJurisdictionType = AUDITIONED_JURISDICTION_TYPES.some(
+  const matchesAuditionedJuridictionType = AUDITIONED_JURIDICTION_TYPES.some(
     (position) =>
       position.functionId === file.detectedTargetedFunctionId &&
-      position.jurisdictionType === file.detectedJurisdictionType,
+      position.juridictionType === file.detectedJuridictionType,
   );
-  if (matchesAuditionedJurisdictionType) return true;
+  if (matchesAuditionedJuridictionType) return true;
 
   const label = unaccent(file.targetedPosition ?? '').toLowerCase();
   return !!label && AUDITIONED_LEGACY_LABELS.some((legacyLabel) => label.startsWith(legacyLabel));
@@ -90,11 +90,11 @@ const AUDITIONED_REPORTERS = 2;
 
 // a public prosecutor gets two reporters at Paris only, the national prosecutors having their own function code
 function hasSingleReporter(file: AuditionedPosition): boolean {
-  const { detectedJurisdictionId: jurisdictionId, detectedTargetedFunctionId: functionId } = file;
+  const { detectedJuridictionId: juridictionId, detectedTargetedFunctionId: functionId } = file;
 
   return (
-    (functionId === 'AGR' && jurisdictionId === 'CC  PARIS') ||
-    (functionId === 'PR' && jurisdictionId !== 'TJ  PARIS')
+    (functionId === 'AGR' && juridictionId === 'CC  PARIS') ||
+    (functionId === 'PR' && juridictionId !== 'TJ  PARIS')
   );
 }
 

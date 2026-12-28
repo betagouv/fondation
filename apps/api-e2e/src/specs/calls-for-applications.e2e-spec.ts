@@ -4,7 +4,7 @@ import { targetPost, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
-import { jurisdictions } from '../utils/seed.ts';
+import { juridictions } from '../utils/seed.ts';
 
 /** the day in Paris, which the API gives as the creation date */
 function todayInParis() {
@@ -70,10 +70,10 @@ test.describe('Calls for applications E2E', () => {
       publishedOn: { day: 1, month: 12, year: 2099 },
       guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
-      targetCourts: [],
-      targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      targetJuridictions: [],
+      targetJuridictionTypes: [
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
@@ -155,32 +155,33 @@ test.describe('Calls for applications E2E', () => {
     ]);
   });
 
-  test('should offer the courts of appeal and the judicial courts a specific call can target', async ({
+  test("should offer the cours d'appel and the tribunaux judiciaires a specific call can target", async ({
     agent,
     expect,
   }) => {
     const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
 
-    const courtsOf = (typeId: string) => data.targetCourtTypes.find(({ type }) => type.id === typeId)?.courts;
-    expect(courtsOf('COURT_OF_APPEAL')).toContainEqual({
-      ...jurisdictions['CA  LYON'],
+    const juridictionsOf = (typeId: string) =>
+      data.targetJuridictionTypes.find(({ type }) => type.id === typeId)?.juridictions;
+    expect(juridictionsOf('COUR_D_APPEL')).toContainEqual({
+      ...juridictions['CA  LYON'],
       shortLabel: 'CA Lyon',
-      type: 'COURT_OF_APPEAL',
+      type: 'COUR_D_APPEL',
     });
-    expect(data.targetCourtTypes.flatMap(({ courts }) => courts)).not.toContainEqual(
+    expect(data.targetJuridictionTypes.flatMap(({ juridictions }) => juridictions)).not.toContainEqual(
       expect.objectContaining({ id: 'CC  PARIS' }),
     );
-    expect(courtsOf('JUDICIAL_COURT')).toContainEqual({
-      id: jurisdictions['TJ  GRASSE'].id,
-      label: jurisdictions['TJ  GRASSE'].label,
+    expect(juridictionsOf('TRIBUNAL_JUDICIAIRE')).toContainEqual({
+      id: juridictions['TJ  GRASSE'].id,
+      label: juridictions['TJ  GRASSE'].label,
       shortLabel: 'TJ Grasse',
-      type: 'JUDICIAL_COURT',
+      type: 'TRIBUNAL_JUDICIAIRE',
     });
   });
 
-  test('should list a specific call with the courts it targets', async ({ agent, expect }) => {
+  test('should list a specific call with the juridictions it targets', async ({ agent, expect }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
-      body: { publishedOn: '2093-06-01', targetCourts: ['TJ  GRASSE', 'CA  LYON'], type: 'SPECIFIC' },
+      body: { publishedOn: '2093-06-01', targetJuridictions: ['TJ  GRASSE', 'CA  LYON'], type: 'SPECIFIC' },
       throwOnError: true,
     });
 
@@ -189,16 +190,16 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
-      targetCourts: [
-        { ...jurisdictions['CA  LYON'], type: 'COURT_OF_APPEAL' },
-        { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'JUDICIAL_COURT' },
+      targetJuridictions: [
+        { ...juridictions['CA  LYON'], type: 'COUR_D_APPEL' },
+        { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'TRIBUNAL_JUDICIAIRE' },
       ],
       targetLabel: "Cour d'appel de Lyon et Tribunal judiciaire de Grasse",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
     });
   });
 
-  test('should keep the courts for which a specific call adapts the guidelines in the protocol order', async ({
+  test('should keep the juridictions for which a specific call adapts the guidelines in the protocol order', async ({
     agent,
     expect,
   }) => {
@@ -206,7 +207,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         guidelinesAdaptations: ['TJ  GRASSE'],
         publishedOn: '2091-06-01',
-        targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+        targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',
       },
       throwOnError: true,
@@ -217,16 +218,18 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
-      guidelinesAdaptations: [{ id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'JUDICIAL_COURT' }],
-      targetCourts: [expect.objectContaining({ id: 'CA  LYON' }), expect.objectContaining({ id: 'TJ  GRASSE' })],
+      guidelinesAdaptations: [
+        { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'TRIBUNAL_JUDICIAIRE' },
+      ],
+      targetJuridictions: [expect.objectContaining({ id: 'CA  LYON' }), expect.objectContaining({ id: 'TJ  GRASSE' })],
     });
   });
 
-  test('should note in the history of a specific call the court added to the adaptation of the guidelines', async ({
+  test('should note in the history of a specific call the juridiction added to the adaptation of the guidelines', async ({
     agent,
     expect,
   }) => {
-    const form = { publishedOn: '2090-02-01', targetCourts: ['CA  LYON'], type: 'SPECIFIC' as const };
+    const form = { publishedOn: '2090-02-01', targetJuridictions: ['CA  LYON'], type: 'SPECIFIC' as const };
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: form,
       throwOnError: true,
@@ -308,13 +311,13 @@ test.describe('Calls for applications E2E', () => {
     ]);
   });
 
-  test('should target the heads of the judicial courts only with a general call and note a change of its types in its history', async ({
+  test('should target the heads of the tribunaux judiciaires only with a general call and note a change of its types in its history', async ({
     agent,
     expect,
   }) => {
     const form = { publishedOn: '2092-02-01', type: 'GENERAL' } as const;
     const { data: created } = await agent.callsForApplications.createCallForApplications({
-      body: { ...form, targetCourtTypes: ['JUDICIAL_COURT'] },
+      body: { ...form, targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'] },
       throwOnError: true,
     });
 
@@ -322,7 +325,9 @@ test.describe('Calls for applications E2E', () => {
       path: { callId: created.id },
       throwOnError: true,
     });
-    expect(found.call.targetCourtTypes).toEqual([{ id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' }]);
+    expect(found.call.targetJuridictionTypes).toEqual([
+      { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
+    ]);
     expect(found.call.targetLabel).toBe('Tribunaux judiciaires');
     expect(found.title).toBe('Président de tribunal judiciaire');
     const { data: posts } = await agent.callsForApplications.listCallForApplicationsPosts({
@@ -332,7 +337,7 @@ test.describe('Calls for applications E2E', () => {
     expect(posts.groups.map(({ id }) => id)).toEqual(['PRESIDENT']);
 
     await agent.callsForApplications.updateCallForApplications({
-      body: { ...form, targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] },
+      body: { ...form, targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -351,10 +356,10 @@ test.describe('Calls for applications E2E', () => {
     ]);
   });
 
-  test('should refuse an update of a general call that sends no type of court', async ({ agent, expect }) => {
+  test('should refuse an update of a general call that sends no type of juridiction', async ({ agent, expect }) => {
     const form = { publishedOn: '2092-02-01', type: 'GENERAL' } as const;
     const { data: created } = await agent.callsForApplications.createCallForApplications({
-      body: { ...form, targetCourtTypes: ['JUDICIAL_COURT'] },
+      body: { ...form, targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'] },
       throwOnError: true,
     });
 
@@ -366,15 +371,18 @@ test.describe('Calls for applications E2E', () => {
     expect(refused.error).toMatchObject({ validationError: 'Choisissez au moins un poste cible' });
   });
 
-  test('should replace the courts a specific call targets and note it in its history', async ({ agent, expect }) => {
+  test('should replace the juridictions a specific call targets and note it in its history', async ({
+    agent,
+    expect,
+  }) => {
     const form = { publishedOn: '2092-02-01', type: 'SPECIFIC' } as const;
     const { data: created } = await agent.callsForApplications.createCallForApplications({
-      body: { ...form, targetCourts: ['CA  LYON'] },
+      body: { ...form, targetJuridictions: ['CA  LYON'] },
       throwOnError: true,
     });
 
     await agent.callsForApplications.updateCallForApplications({
-      body: { ...form, targetCourts: ['TJ  GRASSE'] },
+      body: { ...form, targetJuridictions: ['TJ  GRASSE'] },
       path: { callId: created.id },
       throwOnError: true,
     });
@@ -384,7 +392,7 @@ test.describe('Calls for applications E2E', () => {
       throwOnError: true,
     });
     const updated = data.items.find(({ id }) => id === created.id);
-    expect(updated?.targetCourts.map(({ id }) => id)).toEqual(['TJ  GRASSE']);
+    expect(updated?.targetJuridictions.map(({ id }) => id)).toEqual(['TJ  GRASSE']);
     expect(updated?.history[0]?.changes).toEqual([
       {
         change: { id: 'ADDED', label: 'ajouté' },
@@ -454,7 +462,7 @@ test.describe('Calls for applications E2E', () => {
         ...form,
         comment: 'Postes vacants',
         deadline: '2098-02-15',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
       },
       path: { callId: created.id },
       throwOnError: true,
@@ -514,7 +522,7 @@ test.describe('Calls for applications E2E', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -593,7 +601,7 @@ test.describe('Calls for applications E2E', () => {
     const path = { callId: (await signedCall(form)).id };
 
     const fromCall = await admin.callsForApplications.updateCallForApplications({
-      body: { ...form, publishedOn: '2099-12-01', targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] },
+      body: { ...form, publishedOn: '2099-12-01', targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] },
       path,
     });
     const fromDocument = await admin.callsForApplications.updateCallForApplicationsDocument({
@@ -1810,12 +1818,15 @@ test.describe('Calls for applications E2E', () => {
     expect(String(documentHtml)).toContain(`${presidentSuppleant.lastName.toUpperCase()}</h3>`);
   });
 
-  test('should generate the document of a specific call from its courts and adaptations', async ({ agent, expect }) => {
+  test('should generate the document of a specific call from its juridictions and adaptations', async ({
+    agent,
+    expect,
+  }) => {
     const { data: created } = await agent.callsForApplications.createCallForApplications({
       body: {
         guidelinesAdaptations: ['TJ  GRASSE'],
         publishedOn: '2099-12-01',
-        targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+        targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',
       },
       throwOnError: true,
@@ -1947,7 +1958,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },
@@ -2048,7 +2059,7 @@ test.describe('Calls for applications E2E', () => {
         comment: 'Postes vacants',
         deadline: '2100-01-15',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },
@@ -2089,7 +2100,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },
@@ -2129,7 +2140,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },
@@ -2179,7 +2190,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },
@@ -2607,7 +2618,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path,
@@ -3025,7 +3036,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path,
@@ -3106,7 +3117,7 @@ test.describe('Calls for applications E2E', () => {
       body: {
         deadline: '2100-01-20',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },

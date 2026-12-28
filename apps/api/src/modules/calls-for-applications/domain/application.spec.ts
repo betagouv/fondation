@@ -45,11 +45,11 @@ const PROFILED_COUNSELLOR = {
 
 const SPECIFIC_CALL: CallForCandidates = {
   deadline: new DateOnly(2026, 12, 31),
-  openCourts: [],
+  openJuridictions: [],
   publishedOn: new DateOnly(2026, 12, 1),
   status: 'PUBLISHED',
-  targetCourts: [{ ...LYON, adaptsGuidelines: false }],
-  targetCourtTypes: [],
+  targetJuridictions: [{ ...LYON, adaptsGuidelines: false }],
+  targetJuridictionTypes: [],
   targetPositions: [],
   type: 'SPECIFIC',
 };
@@ -88,18 +88,18 @@ function received(
 }
 
 describe('Application', () => {
-  it('stores the deposit of an unknown application on the head of a court the call targets', () => {
+  it('stores the deposit of an unknown application on the head of a juridiction the call targets', () => {
     const { targetId: _, ...deposit } = DEPOSIT;
 
     expect(received(DEPOSIT)).toStrictEqual([
-      new ApplicationReceived({ ...deposit, target: { id: 'TJ  LYON', type: 'COURT' } }),
+      new ApplicationReceived({ ...deposit, target: { id: 'TJ  LYON', type: 'JURIDICTION' } }),
     ]);
   });
 
   it('stores the deposit on a post of the Cour de cassation the call targets with what the post is and its precision', () => {
     const call: CallForCandidates = {
       ...SPECIFIC_CALL,
-      targetCourts: [],
+      targetJuridictions: [],
       targetPositions: [FIRST_PRESIDENT, PROFILED_COUNSELLOR],
       type: 'CCASS',
     };
@@ -132,32 +132,41 @@ describe('Application', () => {
     expect(() => received(DEPOSIT, { call: null, magistratKnown: false })).toThrow(UnknownCall);
   });
 
-  it('stores the deposit on the head of an open court for a general call', () => {
+  it('stores the deposit on the head of an open juridiction for a general call', () => {
     const call: CallForCandidates = {
       ...SPECIFIC_CALL,
-      openCourts: [LYON],
-      targetCourts: [],
-      targetCourtTypes: ['JUDICIAL_COURT'],
+      openJuridictions: [LYON],
+      targetJuridictions: [],
+      targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'],
       type: 'GENERAL',
     };
 
     const [message] = received(DEPOSIT, { call });
 
-    expect(message?.application.target).toEqual({ id: 'TJ  LYON', type: 'COURT' });
+    expect(message?.application.target).toEqual({ id: 'TJ  LYON', type: 'JURIDICTION' });
   });
 
   it.each<[string, Partial<CallForCandidates>, string]>([
-    ['a court a specific call does not target', {}, 'CA  RENNES'],
+    ['a juridiction a specific call does not target', {}, 'CA  RENNES'],
     ['a post of the Cour de cassation for a specific call', {}, PROFILED_COUNSELLOR.id],
-    ['a court no longer open for a general call', { targetCourts: [], type: 'GENERAL' }, 'TJ  LYON'],
     [
-      'a court of a type a general call does not target',
-      { openCourts: [LYON], targetCourts: [], targetCourtTypes: ['COURT_OF_APPEAL'], type: 'GENERAL' },
+      'a juridiction no longer open for a general call',
+      { targetJuridictions: [], type: 'GENERAL' },
+      'TJ  LYON',
+    ],
+    [
+      'a juridiction of a type a general call does not target',
+      {
+        openJuridictions: [LYON],
+        targetJuridictions: [],
+        targetJuridictionTypes: ['COUR_D_APPEL'],
+        type: 'GENERAL',
+      },
       'TJ  LYON',
     ],
     [
       'a post a call of the Cour de cassation does not target',
-      { targetCourts: [], targetPositions: [FIRST_PRESIDENT], type: 'CCASS' },
+      { targetJuridictions: [], targetPositions: [FIRST_PRESIDENT], type: 'CCASS' },
       PROFILED_COUNSELLOR.id,
     ],
   ])('refuses a deposit on %s', (_, call, targetId) => {
@@ -234,7 +243,7 @@ describe('Application', () => {
       };
 
       expect(received({ ...withdrawal, targetId: 'TJ  LYON' }, later)).toStrictEqual([
-        new ApplicationReceived({ ...withdrawal, target: { id: 'TJ  LYON', type: 'COURT' } }),
+        new ApplicationReceived({ ...withdrawal, target: { id: 'TJ  LYON', type: 'JURIDICTION' } }),
       ]);
     });
   });
@@ -248,7 +257,7 @@ describe('Application', () => {
       magistratNominatedOn: null,
       status: 'SUBMITTED',
       submittedAt: new Date('2026-12-03T10:15:00+01:00'),
-      target: { id: 'TJ  LYON', type: 'COURT' },
+      target: { id: 'TJ  LYON', type: 'JURIDICTION' },
     };
 
     it.each([
@@ -272,7 +281,7 @@ describe('Application', () => {
       const { targetId: _, ...change } = { ...DEPOSIT, relatedMagistrats: [] };
 
       expect(received({ ...DEPOSIT, relatedMagistrats: [] }, {}, STORED)).toStrictEqual([
-        new ApplicationReplaced({ ...change, target: { id: 'TJ  LYON', type: 'COURT' } }),
+        new ApplicationReplaced({ ...change, target: { id: 'TJ  LYON', type: 'JURIDICTION' } }),
       ]);
     });
 
@@ -285,7 +294,7 @@ describe('Application', () => {
     it.each<[string, CallForCandidates | null]>([
       ['unknown', null],
       ['no longer published', { ...SPECIFIC_CALL, status: 'UNPUBLISHED' }],
-      ['no longer targeting its post', { ...SPECIFIC_CALL, targetCourts: [] }],
+      ['no longer targeting its post', { ...SPECIFIC_CALL, targetJuridictions: [] }],
       ['past its deadline', SPECIFIC_CALL],
     ])('stores its withdrawal on a call %s', (_, call) => {
       const { targetId: _target, ...withdrawal } = {
@@ -297,7 +306,7 @@ describe('Application', () => {
       expect(
         received({ ...withdrawal, targetId: 'TJ  LYON' }, { call, today: new DateOnly(2027, 1, 2) }, STORED),
       ).toStrictEqual([
-        new ApplicationReplaced({ ...withdrawal, target: { id: 'TJ  LYON', type: 'COURT' } }),
+        new ApplicationReplaced({ ...withdrawal, target: { id: 'TJ  LYON', type: 'JURIDICTION' } }),
       ]);
     });
 

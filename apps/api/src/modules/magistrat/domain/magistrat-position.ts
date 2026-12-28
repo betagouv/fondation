@@ -1,8 +1,8 @@
-// LOLFI pads its jurisdiction codes with spaces ("TJ  ORLEANS"): they are collapsed for display only
-export function magistratGradeAndJurisdiction(magistrat: {
+// LOLFI pads its juridiction codes with spaces ("TJ  ORLEANS"): they are collapsed for display only
+export function magistratGradeAndJuridiction(magistrat: {
   grade: string | null;
-  jurisdictionCode: string | null;
+  juridictionCode: string | null;
 }): string | null {
-  const jurisdiction = magistrat.jurisdictionCode?.trim().replace(/\s+/g, ' ');
-  return [magistrat.grade, jurisdiction].filter(Boolean).join(' - ') || null;
+  const juridiction = magistrat.juridictionCode?.trim().replace(/\s+/g, ' ');
+  return [magistrat.grade, juridiction].filter(Boolean).join(' - ') || null;
 }

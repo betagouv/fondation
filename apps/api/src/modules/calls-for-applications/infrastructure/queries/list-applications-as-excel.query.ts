@@ -7,7 +7,10 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { type Sheet, Spreadsheet } from '../../../framework/files';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import {
+  HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
+  isOpenJuridictionHeadedByCsm,
+} from '../../../shared/juridiction';
 import {
   callForApplicationsHeadingOf,
   callForApplicationsTypeInSentenceOf,
@@ -17,12 +20,12 @@ import { applicationStateOf, listedStatusOf, magistratStatusOf } from '../../dom
 import { appliedPostsOf, type CallPostGroup, callSheetGroupsOf } from '../../domain/targeted-posts';
 import { APPLICATION_MAGISTRAT_SELECT } from '../application-magistrat';
 
-const COURT_SELECT = {
+const JURIDICTION_SELECT = {
   codejur: true,
   libelle: true,
   typeJur: true,
   ville_jur: true,
-} satisfies Prisma.JurisdictionSelect;
+} satisfies Prisma.JuridictionSelect;
 
 /** a tab name holds 31 characters at most: "Premier président de cour d'appel" would be cut */
 const SHEET_NAMES = {
@@ -57,14 +60,14 @@ export class ListApplicationsAsExcelQuery {
 
   async handle(query: { callId: string }): Promise<StreamableFile> {
     const now = this.clock.now();
-    const { appliedCourts, call, openCourts } = await this.db.withTransaction(async () => {
+    const { appliedJuridictions, call, openJuridictions } = await this.db.withTransaction(async () => {
       const call = await this.db.tx.callForApplications.findUnique({
         select: {
           applications: {
             select: {
               changedAt: true,
-              courtId: true,
               id: true,
+              juridictionId: true,
               magistrat: { select: APPLICATION_MAGISTRAT_SELECT },
               magistratStatus: true,
               position: true,
@@ -78,8 +81,10 @@ export class ListApplicationsAsExcelQuery {
             },
           },
           publishedOn: true,
-          targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
-          targetCourtTypes: { select: { type: true } },
+          targetJuridictions: {
+            select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+          },
+          targetJuridictionTypes: { select: { type: true } },
           targetPositions: {
             orderBy: { rank: 'asc' },
             select: {
@@ -99,19 +104,19 @@ export class ListApplicationsAsExcelQuery {
       if (!call) throw new NotFoundException();
 
       return {
-        appliedCourts: await this.db.tx.jurisdiction.findMany({
-          select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
-          where: { codejur: { in: call.applications.flatMap(({ courtId }) => courtId ?? []) } },
+        appliedJuridictions: await this.db.tx.juridiction.findMany({
+          select: JURIDICTION_SELECT satisfies Prisma.JuridictionSelect,
+          where: { codejur: { in: call.applications.flatMap(({ juridictionId }) => juridictionId ?? []) } },
         }),
         call,
-        openCourts:
+        openJuridictions:
           call.type === 'GENERAL'
             ? (
-                await this.db.tx.jurisdiction.findMany({
-                  select: { ...COURT_SELECT, dateSuppression: true } satisfies Prisma.JurisdictionSelect,
-                  where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
+                await this.db.tx.juridiction.findMany({
+                  select: { ...JURIDICTION_SELECT, dateSuppression: true } satisfies Prisma.JuridictionSelect,
+                  where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
                 })
-              ).filter((court) => isOpenCourtHeadedByCsm(court, now))
+              ).filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now))
             : [],
       };
     });
@@ -119,19 +124,19 @@ export class ListApplicationsAsExcelQuery {
     const today = DateOnly.fromInstantInParis(now);
     const groups = callSheetGroupsOf(
       {
-        targetCourts: call.targetCourts.map(({ adaptsGuidelines, court }) => ({
-          ...court,
+        targetJuridictions: call.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
+          ...juridiction,
           adaptsGuidelines,
         })),
-        targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
+        targetJuridictionTypes: call.targetJuridictionTypes.map(({ type }) => type),
         targetPositions: call.targetPositions,
         type: call.type,
       },
-      openCourts,
-      appliedPostsOf(call.applications, appliedCourts, today),
+      openJuridictions,
+      appliedPostsOf(call.applications, appliedJuridictions, today),
     );
     const applications = call.applications.flatMap((application): ExportedApplication[] => {
-      const postId = application.courtId ?? application.targetPositionId;
+      const postId = application.juridictionId ?? application.targetPositionId;
       if (!postId) return [];
       const { closedOn, modifiedOn, status, withdrawnOn } = applicationStateOf(
         application,
@@ -221,7 +226,7 @@ export class ListApplicationsAsExcelQuery {
         // the date of publication tells apart two calls of the same type; the file then ends with the date of its export
         ...(publishedOn ? ['du', publishedOn.toDate().toISOString().slice(0, 10), 'exporté le'] : []),
       ],
-      // every call targets a post, but a general call finds none in a copy of LOLFI without any open court
+      // every call targets a post, but a general call finds none in a copy of LOLFI without any open juridiction
       sheets: first ? [first, ...others] : [sheetOf('ALL', [])],
     });
   }

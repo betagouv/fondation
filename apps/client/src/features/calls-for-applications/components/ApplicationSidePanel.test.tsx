@@ -23,7 +23,7 @@ const COMPLETE: FoundApplicationDto = {
   magistrat: {
     currentPosition: {
       function: { id: 'PP', label: 'Premier président' },
-      jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+      juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     },
     grade: 'HH',
     name: 'GAUTHIER Isabelle (ép. ROBERT)',

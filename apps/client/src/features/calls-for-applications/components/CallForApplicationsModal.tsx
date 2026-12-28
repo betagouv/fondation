@@ -20,57 +20,60 @@ import {
   useUpdateCallForApplicationsMutation,
 } from '@queries/calls-for-applications.queries';
 
-import { TargetCourtsPicker } from './TargetCourtsPicker';
+import { TargetJuridictionsPicker } from './TargetJuridictionsPicker';
 import { type DraftPost, sortedPosts, TargetPositionsPicker } from './TargetPositionsPicker';
 
-type CourtGroup = FoundCallForApplicationsFormDto['targetCourtTypes'][number];
-type SavedCourts = CallForApplications['targetCourts'];
-type CourtType = CourtGroup['type']['id'];
-/** the types of courts checked for a specific call stay in the draft only: the API reads them from the courts */
+type JuridictionGroup = FoundCallForApplicationsFormDto['targetJuridictionTypes'][number];
+type SavedJuridictions = CallForApplications['targetJuridictions'];
+type JuridictionType = JuridictionGroup['type']['id'];
+/** the types of juridictions checked for a specific call stay in the draft only: the API reads them from the juridictions */
 type Draft = Omit<Partial<CreateCallForApplicationsDto>, 'targetPositions'> & {
-  checkedCourtTypes?: CourtType[];
+  checkedJuridictionTypes?: JuridictionType[];
   targetPositions?: DraftPost[];
 };
 type DateField = 'deadline' | 'publishedOn';
 
-/** a court removed from the referential since the call targeted it is no longer offered but stays shown */
-function courtGroupsOf(form: FoundCallForApplicationsFormDto, savedCourts: SavedCourts): CourtGroup[] {
-  return form.targetCourtTypes.map((group) => ({
+/** a juridiction removed from the referential since the call targeted it is no longer offered but stays shown */
+function juridictionGroupsOf(
+  form: FoundCallForApplicationsFormDto,
+  savedJuridictions: SavedJuridictions,
+): JuridictionGroup[] {
+  return form.targetJuridictionTypes.map((group) => ({
     ...group,
-    courts: [
-      ...group.courts,
-      ...savedCourts.filter(
-        (saved) => saved.type === group.type.id && !group.courts.some(({ id }) => id === saved.id),
+    juridictions: [
+      ...group.juridictions,
+      ...savedJuridictions.filter(
+        (saved) => saved.type === group.type.id && !group.juridictions.some(({ id }) => id === saved.id),
       ),
     ],
   }));
 }
 
-/** the types of an edited call are those of its courts */
-function checkedTypesOf(draft: Draft, groups: readonly CourtGroup[]): CourtType[] {
+/** the types of an edited call are those of its juridictions */
+function checkedTypesOf(draft: Draft, groups: readonly JuridictionGroup[]): JuridictionType[] {
   return (
-    draft.checkedCourtTypes ??
+    draft.checkedJuridictionTypes ??
     groups
-      .filter(({ courts }) => courts.some(({ id }) => draft.targetCourts?.includes(id)))
+      .filter(({ juridictions }) => juridictions.some(({ id }) => draft.targetJuridictions?.includes(id)))
       .map(({ type }) => type.id)
   );
 }
 
-function isEmptyGroup(draft: Draft, group: CourtGroup): boolean {
-  return !group.courts.some(({ id }) => draft.targetCourts?.includes(id));
+function isEmptyGroup(draft: Draft, group: JuridictionGroup): boolean {
+  return !group.juridictions.some(({ id }) => draft.targetJuridictions?.includes(id));
 }
 
-/** a new general call targets the heads of both types of courts, in the order of the form whatever the order of the clicks */
-function generalCallTypesOf(draft: Draft, form: FoundCallForApplicationsFormDto): CourtType[] {
+/** a new general call targets the heads of both types of juridictions, in the order of the form whatever the order of the clicks */
+function generalCallTypesOf(draft: Draft, form: FoundCallForApplicationsFormDto): JuridictionType[] {
   const ids = form.generalCallHeads.map(({ id }) => id);
-  return draft.targetCourtTypes ? ids.filter((id) => draft.targetCourtTypes?.includes(id)) : ids;
+  return draft.targetJuridictionTypes ? ids.filter((id) => draft.targetJuridictionTypes?.includes(id)) : ids;
 }
 
-/** null while the type is missing or nothing is picked as the target its type requires (a court in each type checked) */
+/** null while the type is missing or nothing is picked as the target its type requires (a juridiction in each type checked) */
 function completeOf(
   draft: Draft,
   form: FoundCallForApplicationsFormDto | undefined,
-  savedCourts: SavedCourts,
+  savedJuridictions: SavedJuridictions,
 ): CreateCallForApplicationsDto | null {
   const { type } = draft;
   if (!type || !form) return null;
@@ -86,41 +89,45 @@ function completeOf(
           }),
         )
       : [];
-  const groups = courtGroupsOf(form, savedCourts);
-  const checked = pick === 'COURTS' ? checkedTypesOf(draft, groups) : [];
-  // the courts of a type unchecked stay in the draft for a type checked again by mistake
+  const groups = juridictionGroupsOf(form, savedJuridictions);
+  const checked = pick === 'JURIDICTIONS' ? checkedTypesOf(draft, groups) : [];
+  // the juridictions of a type unchecked stay in the draft for a type checked again by mistake
   const isOfCheckedType = (id: string) =>
-    groups.some((group) => checked.includes(group.type.id) && group.courts.some((court) => court.id === id));
-  // sorted so that a court unchecked then checked again does not count as a change
-  const targetCourts = pick === 'COURTS' ? (draft.targetCourts ?? []).filter(isOfCheckedType).toSorted() : [];
-  const targetCourtTypes = pick === 'COURT_TYPES' ? generalCallTypesOf(draft, form) : [];
-  if (pick === 'COURT_TYPES' && targetCourtTypes.length === 0) return null;
+    groups.some(
+      (group) =>
+        checked.includes(group.type.id) && group.juridictions.some((juridiction) => juridiction.id === id),
+    );
+  // sorted so that a juridiction unchecked then checked again does not count as a change
+  const targetJuridictions =
+    pick === 'JURIDICTIONS' ? (draft.targetJuridictions ?? []).filter(isOfCheckedType).toSorted() : [];
+  const targetJuridictionTypes = pick === 'JURIDICTION_TYPES' ? generalCallTypesOf(draft, form) : [];
+  if (pick === 'JURIDICTION_TYPES' && targetJuridictionTypes.length === 0) return null;
   if (pick === 'POSITIONS' && targetPositions.length === 0) return null;
-  if (pick === 'COURTS' && targetCourts.length === 0) return null;
+  if (pick === 'JURIDICTIONS' && targetJuridictions.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
-  const guidelinesAdaptations = targetCourts.filter((id) => draft.guidelinesAdaptations?.includes(id));
+  const guidelinesAdaptations = targetJuridictions.filter((id) => draft.guidelinesAdaptations?.includes(id));
 
   return {
     comment: draft.comment?.trim() || null,
     deadline: draft.deadline || null,
     guidelinesAdaptations,
     publishedOn: draft.publishedOn || null,
-    targetCourts,
-    targetCourtTypes,
+    targetJuridictions,
+    targetJuridictionTypes,
     targetPositions,
     type,
   };
 }
 
-function TargetCourtsFields(props: {
+function TargetJuridictionsFields(props: {
   draft: Draft;
   form: FoundCallForApplicationsFormDto;
   onChange: (changes: Draft) => void;
-  savedCourts: SavedCourts;
+  savedJuridictions: SavedJuridictions;
 }) {
   const { draft, onChange } = props;
-  const groups = courtGroupsOf(props.form, props.savedCourts);
-  const checkedCourts = draft.targetCourts ?? [];
+  const groups = juridictionGroupsOf(props.form, props.savedJuridictions);
+  const checkedJuridictions = draft.targetJuridictions ?? [];
   const checkedTypes = checkedTypesOf(draft, groups);
 
   return (
@@ -140,7 +147,7 @@ function TargetCourtsFields(props: {
             checked: checkedTypes.includes(group.type.id),
             onChange: (event) =>
               onChange({
-                checkedCourtTypes: event.target.checked
+                checkedJuridictionTypes: event.target.checked
                   ? [...checkedTypes, group.type.id]
                   : checkedTypes.filter((id) => id !== group.type.id),
               }),
@@ -152,16 +159,18 @@ function TargetCourtsFields(props: {
       {groups
         .filter(({ type }) => checkedTypes.includes(type.id))
         .map((group) => (
-          <TargetCourtsPicker
+          <TargetJuridictionsPicker
             guidelinesAdaptations={draft.guidelinesAdaptations ?? []}
-            checked={checkedCourts}
-            courtGroup={group}
+            checked={checkedJuridictions}
+            juridictionGroup={group}
             isEmpty={isEmptyGroup(draft, group)}
             key={group.type.id}
             onGuidelinesAdaptationsChange={(guidelinesAdaptations) =>
-              onChange({ checkedCourtTypes: checkedTypes, guidelinesAdaptations })
+              onChange({ checkedJuridictionTypes: checkedTypes, guidelinesAdaptations })
             }
-            onChange={(targetCourts) => onChange({ checkedCourtTypes: checkedTypes, targetCourts })}
+            onChange={(targetJuridictions) =>
+              onChange({ checkedJuridictionTypes: checkedTypes, targetJuridictions })
+            }
           />
         ))}
     </>
@@ -191,7 +200,7 @@ function GeneralCallHeadsFields(props: {
           checked: checked.includes(id),
           onChange: (event) =>
             props.onChange({
-              targetCourtTypes: event.target.checked
+              targetJuridictionTypes: event.target.checked
                 ? [...checked, id]
                 : checked.filter((type) => type !== id),
             }),
@@ -211,7 +220,7 @@ function CallForApplicationsFields(props: {
   /** the document of the call prints its dates and its precisions */
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
-  savedCourts: CallForApplications['targetCourts'];
+  savedJuridictions: CallForApplications['targetJuridictions'];
   typeChangeRefusal: string | null;
 }) {
   const { formatMessage } = useIntl();
@@ -299,11 +308,16 @@ function CallForApplicationsFields(props: {
           )}
         </div>
       </div>
-      {type?.targetPick === 'COURT_TYPES' && (
+      {type?.targetPick === 'JURIDICTION_TYPES' && (
         <GeneralCallHeadsFields draft={draft} form={form} onChange={onChange} />
       )}
-      {type?.targetPick === 'COURTS' && (
-        <TargetCourtsFields draft={draft} form={form} onChange={onChange} savedCourts={props.savedCourts} />
+      {type?.targetPick === 'JURIDICTIONS' && (
+        <TargetJuridictionsFields
+          draft={draft}
+          form={form}
+          onChange={onChange}
+          savedJuridictions={props.savedJuridictions}
+        />
       )}
       {type?.targetPick === 'POSITIONS' && (
         <TargetPositionsPicker
@@ -338,10 +352,10 @@ function draftOf(call: CallForApplications): Draft {
     deadline: dateOnlyToIso(call.deadline) ?? '',
     guidelinesAdaptations: call.guidelinesAdaptations.map(({ id }) => id),
     publishedOn: dateOnlyToIso(call.publishedOn) ?? '',
-    targetCourts: call.targetCourts.map(({ id }) => id),
+    targetJuridictions: call.targetJuridictions.map(({ id }) => id),
     // a call of another type has none: a general call picked instead starts with both checked
-    targetCourtTypes:
-      call.targetCourtTypes.length > 0 ? call.targetCourtTypes.map(({ id }) => id) : undefined,
+    targetJuridictionTypes:
+      call.targetJuridictionTypes.length > 0 ? call.targetJuridictionTypes.map(({ id }) => id) : undefined,
     targetPositions: call.targetPositions.map((post) => ({
       adaptsGuidelines: post.adaptsGuidelines,
       chamber: post.chamber?.id ?? null,
@@ -376,12 +390,12 @@ export function CallForApplicationsModal(props: {
   const canChangeType = props.edited?.canChangeType ?? true;
   // a call published or applied to while the modal stayed open keeps its type: the one picked goes, the other inputs stay
   const shown = canChangeType ? (draft ?? initial) : { ...(draft ?? initial), type: initial.type };
-  const savedCourts = props.edited?.targetCourts ?? [];
-  const complete = completeOf(shown, form.data, savedCourts);
+  const savedJuridictions = props.edited?.targetJuridictions ?? [];
+  const complete = completeOf(shown, form.data, savedJuridictions);
   // nothing to save while the form still holds the values saved
   const isUnchanged =
     !!props.edited &&
-    JSON.stringify(complete) === JSON.stringify(completeOf(initial, form.data, savedCourts));
+    JSON.stringify(complete) === JSON.stringify(completeOf(initial, form.data, savedJuridictions));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -457,7 +471,7 @@ export function CallForApplicationsModal(props: {
             form={form.data}
             metadataRequired={props.edited?.documentMetadataRequired ?? false}
             onChange={(changes) => setDraft({ ...shown, ...changes })}
-            savedCourts={savedCourts}
+            savedJuridictions={savedJuridictions}
             typeChangeRefusal={props.edited?.typeChangeRefusal ?? null}
           />
         </form>

@@ -11,10 +11,10 @@ import { positionVacancyHandlers, storyHolderOf } from './veille-des-postes.stor
 
 const EDITED: EditedPosition = {
   ...storyHolderOf(2, { held: true, movesAfterSevenYears: true }),
-  commented: { courtId: 'CA  AMIENS' },
-  courtLabel: "Cour d'appel d'Amiens",
+  commented: { juridictionId: 'CA  AMIENS' },
   id: 'magistrat-2',
   installationDate: { day: 1, month: 9, year: 2021 },
+  juridictionLabel: "Cour d'appel d'Amiens",
   magistrat: {
     id: 'magistrat-2',
     name: 'CARON Hélène',
@@ -25,10 +25,10 @@ const EDITED: EditedPosition = {
 /** "Autre motif" with its detail and an attachment that a member does not read */
 const DECLARED: EditedPosition = {
   ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
-  commented: { courtId: 'CA  DOUAI' },
-  courtLabel: "Cour d'appel de Douai",
+  commented: { juridictionId: 'CA  DOUAI' },
   id: 'magistrat-7',
   installationDate: { day: 4, month: 1, year: 2022 },
+  juridictionLabel: "Cour d'appel de Douai",
   magistrat: {
     id: 'magistrat-7',
     name: 'MARTIN Paul',
@@ -38,17 +38,17 @@ const DECLARED: EditedPosition = {
 
 const VACANT: EditedPosition = {
   ...storyHolderOf(9, { held: false, movesAfterSevenYears: true }),
-  commented: { courtId: 'CA  REIMS' },
-  courtLabel: "Cour d'appel de Reims",
+  commented: { juridictionId: 'CA  REIMS' },
   id: 'CA  REIMS',
   installationDate: null,
+  juridictionLabel: "Cour d'appel de Reims",
   magistrat: null,
 };
 
 const POSITIONS = { DECLARED, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
-const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
+const JURIDICTION_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:juridictionId/commentaire';
 const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
 
 /** an answer other than found replaces the one of the story: undefined lets the story answer */
@@ -88,7 +88,7 @@ const ROWS = [
   {
     ...VACANT,
     commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
-    court: { id: 'CA  REIMS' },
+    juridiction: { id: 'CA  REIMS' },
   },
 ];
 
@@ -101,7 +101,7 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get(VACANCY_PATH, () => answerOf(args.answer)),
-      http.get(COURT_COMMENT_PATH, () => answerOf(args.answer)),
+      http.get(JURIDICTION_COMMENT_PATH, () => answerOf(args.answer)),
       ...positionVacancyHandlers(ROWS),
     );
   },

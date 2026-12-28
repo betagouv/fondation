@@ -2,7 +2,7 @@ import { targetPost, test, uniquePrecision } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
-import { jurisdictions } from '../utils/seed.ts';
+import { juridictions } from '../utils/seed.ts';
 
 const publicTest = test
   .extend('site', ({ apiClients }) => apiClients.authenticated({ scopes: ['calls-for-applications:read'] }))
@@ -32,14 +32,14 @@ const generalCall = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: '
 
 publicTest.describe('public calls for applications routes', () => {
   publicTest(
-    'should list a published specific call with the head of each court it targets, without its comment',
+    'should list a published specific call with the head of each juridiction it targets, without its comment',
     async ({ expect, listPublished, publishedCall }) => {
       const id = await publishedCall({
         comment: 'Interne au CSM',
         deadline: '2100-01-15',
         guidelinesAdaptations: ['TJ  GRASSE'],
         publishedOn: '2020-01-06',
-        targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+        targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',
       });
 
@@ -59,7 +59,7 @@ publicTest.describe('public calls for applications routes', () => {
           target: {
             courts: [
               {
-                ...jurisdictions['CA  LYON'],
+                ...juridictions['CA  LYON'],
                 adaptsGuidelines: false,
                 function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
               },
@@ -70,7 +70,7 @@ publicTest.describe('public calls for applications routes', () => {
                 label: 'Tribunal judiciaire de Grasse',
               },
             ],
-            // as Fondation shows it: the courts in the protocol order
+            // as Fondation shows it: the juridictions in the protocol order
             label: "Cour d'appel de Lyon et Tribunal judiciaire de Grasse",
             positions: [],
           },
@@ -82,7 +82,7 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
-    'should list a past general call with the head of every court of appeal and judicial court',
+    "should list a past general call with the head of every cour d'appel and tribunal judiciaire",
     async ({ expect, listPublished, publishedCall }) => {
       const id = await publishedCall({ deadline: '2020-01-31', publishedOn: '2020-01-06', type: 'GENERAL' });
 

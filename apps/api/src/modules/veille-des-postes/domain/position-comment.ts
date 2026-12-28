@@ -36,10 +36,10 @@ function firstCharactersOf(text: string): string {
 }
 
 /**
- * the head of a court is commented on its court, which keeps the comment from one holder to the next and while
+ * the head of a juridiction is commented on its juridiction, which keeps the comment from one holder to the next and while
  * vacant. The holders of the Cour de cassation share their positions: each one is commented on their own
  */
-export type CommentedPosition = { courtId: string } | { magistratId: string; positionId: number };
+export type CommentedPosition = { juridictionId: string } | { magistratId: string; positionId: number };
 
 export class PositionCommentErased {
   constructor(readonly position: CommentedPosition) {}

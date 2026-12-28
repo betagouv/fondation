@@ -1,7 +1,10 @@
 // oxlint-disable typescript/unbound-method
 import { mock, type MockProxy } from 'vitest-mock-extended';
 
-import type { CourtCommentDelegate, PositionCommentDelegate } from '../../../../generated/prisma/models';
+import type {
+  JuridictionCommentDelegate,
+  PositionCommentDelegate,
+} from '../../../../generated/prisma/models';
 import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 import { PositionComment } from '../../domain/position-comment';
@@ -14,12 +17,12 @@ describe('PositionCommentRepository', () => {
   let persist: (comment: PositionComment) => Promise<void>;
   let prisma: {
     $transaction: (fn: (client: object) => Promise<unknown>) => Promise<unknown>;
-    courtComment: MockProxy<CourtCommentDelegate>;
+    juridictionComment: MockProxy<JuridictionCommentDelegate>;
     positionComment: MockProxy<PositionCommentDelegate>;
   };
 
   beforeEach(async () => {
-    prisma = { $transaction: (fn) => fn(prisma), courtComment: mock(), positionComment: mock() };
+    prisma = { $transaction: (fn) => fn(prisma), juridictionComment: mock(), positionComment: mock() };
     const { db, inTransaction } = await transactionalTest(prisma);
     const repository = new PositionCommentRepository(new Clock(), mock<CommentedPositionFinder>(), db);
 
@@ -56,28 +59,33 @@ describe('PositionCommentRepository', () => {
     });
   });
 
-  it('erases the comment of a court on its court', async () => {
-    const comment = PositionComment.of({ courtId: 'TJ  GRASSE' });
+  it('erases the comment of a juridiction on its juridiction', async () => {
+    const comment = PositionComment.of({ juridictionId: 'TJ  GRASSE' });
     comment.write({ authorId: 'author', comment: '  ' });
 
     await persist(comment);
 
-    expect(prisma.courtComment.deleteMany).toHaveBeenCalledExactlyOnceWith({
-      where: { courtId: 'TJ  GRASSE' },
+    expect(prisma.juridictionComment.deleteMany).toHaveBeenCalledExactlyOnceWith({
+      where: { juridictionId: 'TJ  GRASSE' },
     });
     expect(prisma.positionComment.deleteMany).not.toHaveBeenCalled();
   });
 
-  it('writes the comment of a court on its court', async () => {
-    const comment = PositionComment.of({ courtId: 'TJ  GRASSE' });
+  it('writes the comment of a juridiction on its juridiction', async () => {
+    const comment = PositionComment.of({ juridictionId: 'TJ  GRASSE' });
     comment.write({ authorId: 'author', comment: 'Intérim' });
 
     await persist(comment);
 
-    expect(prisma.courtComment.upsert).toHaveBeenCalledExactlyOnceWith({
-      create: { authorId: 'author', comment: 'Intérim', courtId: 'TJ  GRASSE', updatedAt: expect.any(Date) },
+    expect(prisma.juridictionComment.upsert).toHaveBeenCalledExactlyOnceWith({
+      create: {
+        authorId: 'author',
+        comment: 'Intérim',
+        juridictionId: 'TJ  GRASSE',
+        updatedAt: expect.any(Date),
+      },
       update: { authorId: 'author', comment: 'Intérim', updatedAt: expect.any(Date) },
-      where: { courtId: 'TJ  GRASSE' },
+      where: { juridictionId: 'TJ  GRASSE' },
     });
     expect(prisma.positionComment.upsert).not.toHaveBeenCalled();
   });

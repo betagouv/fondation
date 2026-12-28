@@ -63,8 +63,8 @@ export class TransparenceFilesFinder {
     const snapshots = await this.db.tx.dossierDeNomination.findMany({
       select: {
         auditionRequested: true,
-        detectedJurisdiction: { select: { typeJur: true } },
-        detectedJurisdictionId: true,
+        detectedJuridiction: { select: { typeJur: true } },
+        detectedJuridictionId: true,
         detectedTargetedFunctionId: true,
         id: true,
         outcome: true,
@@ -78,7 +78,7 @@ export class TransparenceFilesFinder {
     });
 
     return snapshots.map((file) => {
-      const position = { ...file, detectedJurisdictionType: file.detectedJurisdiction?.typeJur ?? null };
+      const position = { ...file, detectedJuridictionType: file.detectedJuridiction?.typeJur ?? null };
       return {
         auditionRequired: isAuditionRequired(position),
         id: file.id,

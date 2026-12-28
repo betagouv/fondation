@@ -7,10 +7,10 @@ test.describe('Members E2E', () => {
   test.describe('Given a user with role SECRETARIAT_GENERAL', () => {
     let memberId: string;
     let memberLastName: string;
-    let jurisdictionIds: string[];
+    let juridictionIds: string[];
     let magistratId: string;
 
-    // Jurisdictions are populated by importing a LODAM session
+    // Juridictions are populated by importing a LODAM session
     test.beforeEach(async ({ agent, sessions, registerUser, expect }) => {
       const session = await sessions.createOne({
         name: `Setup (${randomUUID()})`,
@@ -21,12 +21,12 @@ test.describe('Members E2E', () => {
             lastName: 'TREVOUX',
             position: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  LYON'],
+              juridiction: seed.juridictions['CA  LYON'],
               function: seed.functions.PR,
             },
             targetPosition: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+              juridiction: seed.juridictions['CA  GRENOBLE'],
               function: seed.functions.PR,
             },
           },
@@ -34,29 +34,29 @@ test.describe('Members E2E', () => {
       });
       magistratId = session.files[0]!.magistratId;
 
-      const jurisdictions = await agent.jurisdictions.search({ query: { search: 'LYON' } });
-      expect(jurisdictions.response?.status).toBe(200);
-      jurisdictionIds = jurisdictions.data!.items.map((j) => j.id).slice(0, 1);
+      const juridictions = await agent.juridictions.search({ query: { search: 'LYON' } });
+      expect(juridictions.response?.status).toBe(200);
+      juridictionIds = juridictions.data!.items.map((j) => j.id).slice(0, 1);
 
       const member = await registerUser('MEMBRE_COMMUN');
       memberId = member.id;
       memberLastName = member.lastName;
     });
 
-    test('updates a member excluded jurisdictions', async ({ agent, expect }) => {
+    test('updates a member excluded juridictions', async ({ agent, expect }) => {
       const detailedMemberBefore = await agent.members.detailsMember({
         path: { userId: memberId },
       });
-      expect(detailedMemberBefore.data?.excludedJurisdictions).toEqual([]);
+      expect(detailedMemberBefore.data?.excludedJuridictions).toEqual([]);
 
-      const updateRes = await agent.members.excludeJurisdictions({
+      const updateRes = await agent.members.excludeJuridictions({
         path: { userId: memberId },
-        body: { jurisdictionIds },
+        body: { juridictionIds },
       });
       expect(updateRes.response?.status).toBe(204);
 
       const detailedMemberAfter = await agent.members.detailsMember({ path: { userId: memberId } });
-      expect(detailedMemberAfter.data?.excludedJurisdictions).toEqual([
+      expect(detailedMemberAfter.data?.excludedJuridictions).toEqual([
         expect.objectContaining({ id: expect.stringMatching(/LYON/i) }),
       ]);
     });
@@ -73,7 +73,7 @@ test.describe('Members E2E', () => {
         {
           currentPosition: {
             function: expect.objectContaining({ id: seed.functions.PR.id }),
-            jurisdiction: expect.objectContaining({ id: seed.jurisdictions['CA  LYON'].id }),
+            juridiction: expect.objectContaining({ id: seed.juridictions['CA  LYON'].id }),
           },
           grade: 'G3',
           id: magistratId,
@@ -94,11 +94,11 @@ test.describe('Members E2E', () => {
             {
               firstName: 'ETIENNE',
               lastName: 'TREVOUX',
-              position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
+              position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
               targetPosition: {
                 function: seed.functions.PR,
                 grade: 'G3',
-                jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+                juridiction: seed.juridictions['CA  GRENOBLE'],
               },
             },
           ],
@@ -113,8 +113,8 @@ test.describe('Members E2E', () => {
       expect(data.stats).toEqual([{ count: 1, targetedGrade: 'G3', year: expect.any(Number) }]);
     });
 
-    test('lists members with their formation and excluded jurisdictions', async ({ agent, expect }) => {
-      await agent.members.excludeJurisdictions({ path: { userId: memberId }, body: { jurisdictionIds } });
+    test('lists members with their formation and excluded juridictions', async ({ agent, expect }) => {
+      await agent.members.excludeJuridictions({ path: { userId: memberId }, body: { juridictionIds } });
 
       const members = await agent.members.listMembers({
         query: { formations: [], search: memberLastName },
@@ -122,7 +122,7 @@ test.describe('Members E2E', () => {
       expect(members.response?.status).toBe(200);
 
       const member = members.data?.items.find(({ id }) => id === memberId);
-      expect(member?.excludedJurisdictions).toEqual([expect.objectContaining({ id: expect.stringMatching(/LYON/i) })]);
+      expect(member?.excludedJuridictions).toEqual([expect.objectContaining({ id: expect.stringMatching(/LYON/i) })]);
       expect(member?.formation).toEqual({ id: 'COMMUN', label: 'Commun' });
     });
 
@@ -149,12 +149,12 @@ test.describe('Members E2E', () => {
             lastName: 'TREVOUX',
             position: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  LYON'],
+              juridiction: seed.juridictions['CA  LYON'],
               function: seed.functions.PR,
             },
             targetPosition: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+              juridiction: seed.juridictions['CA  GRENOBLE'],
               function: seed.functions.PR,
             },
           },
@@ -187,12 +187,12 @@ test.describe('Members E2E', () => {
             position: {
               function: seed.functions.PR,
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  LYON'],
+              juridiction: seed.juridictions['CA  LYON'],
             },
             targetPosition: {
               function: seed.functions.PR,
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+              juridiction: seed.juridictions['CA  GRENOBLE'],
             },
           },
         ],
@@ -226,12 +226,12 @@ test.describe('Members E2E', () => {
             lastName: 'TREVOUX',
             position: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  LYON'],
+              juridiction: seed.juridictions['CA  LYON'],
               function: seed.functions.PR,
             },
             targetPosition: {
               grade: 'G3',
-              jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+              juridiction: seed.juridictions['CA  GRENOBLE'],
               function: seed.functions.PR,
             },
           },

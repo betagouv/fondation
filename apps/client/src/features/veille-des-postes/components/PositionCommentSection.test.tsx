@@ -72,10 +72,10 @@ describe('PositionCommentSection', () => {
     expect(screen.queryByRole('textbox', { name: 'Commentaire' })).not.toBeInTheDocument();
   });
 
-  it('reads and writes the comment of a court on the path of its court', async () => {
-    vi.spyOn($api.veilleDesPostes, 'findCourtComment').mockResolvedValue(found(null));
-    const write = vi.spyOn($api.veilleDesPostes, 'writeCourtComment').mockResolvedValue({} as never);
-    renderSection({ courtId: 'TJ  GRASSE' });
+  it('reads and writes the comment of a juridiction on the path of its juridiction', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findJuridictionComment').mockResolvedValue(found(null));
+    const write = vi.spyOn($api.veilleDesPostes, 'writeJuridictionComment').mockResolvedValue({} as never);
+    renderSection({ juridictionId: 'TJ  GRASSE' });
     const user = userEvent.setup();
 
     await user.type(await screen.findByRole('textbox', { name: 'Commentaire' }), 'Intérim');
@@ -83,7 +83,7 @@ describe('PositionCommentSection', () => {
 
     await waitFor(() =>
       expect(write).toHaveBeenCalledWith(
-        expect.objectContaining({ body: { comment: 'Intérim' }, path: { courtId: 'TJ  GRASSE' } }),
+        expect.objectContaining({ body: { comment: 'Intérim' }, path: { juridictionId: 'TJ  GRASSE' } }),
       ),
     );
   });

@@ -16,14 +16,14 @@ const SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'BLANCHE',
       lastName: 'CORVISART',
-      position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  REIMS'] },
+      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+      targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
     },
     {
       firstName: 'LUCIEN',
       lastName: 'DAUBENTON',
-      position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  AMIENS'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'] },
+      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+      targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
     },
   ],
   createdAt: '22/04/2026',
@@ -720,8 +720,8 @@ test.describe('Observation', () => {
         {
           firstName: 'ARMAND',
           lastName: 'SAINT-LÉGER',
-          position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  AMIENS'] },
+          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
         },
       ],
     });

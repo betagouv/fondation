@@ -9,12 +9,12 @@ import { useAuditionExpectation } from '../../hooks/use-audition-expectation/use
 import { useUnsavedGuard } from '../../hooks/use-unsaved-guard/use-unsaved-guard.hook';
 import { nonAffectableReasonOn } from '../recused-members/recused-reporters';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
-import { ExcludedJurisdictionIcon } from '@/features/nomination-files-table/components/ExcludedJurisdictionIcon';
-import { ExcludedJurisdictionNotice } from '@/features/nomination-files-table/components/ExcludedJurisdictionNotice';
+import { ExcludedJuridictionIcon } from '@/features/nomination-files-table/components/ExcludedJuridictionIcon';
+import { ExcludedJuridictionNotice } from '@/features/nomination-files-table/components/ExcludedJuridictionNotice';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
-import { excludedJurisdictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-jurisdictions';
+import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-juridictions';
 import { useReporterWarnings } from '@/features/nomination-files-table/context/reporter-warnings';
-import { useExcludedJurisdictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJurisdictionTitles';
+import { useExcludedJuridictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJuridictionTitles';
 import { DetailsLink } from '@/shared/components/details-link';
 import { LolfiLink } from '@/shared/components/lolfi-link';
 import { PriorityBadgeList } from '@/shared/components/priority-badge';
@@ -75,11 +75,11 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
 
   const canEdit = canManage && nominationFile.canUpdate;
 
-  const conflicts = excludedJurisdictionConflictsOf(
+  const conflicts = excludedJuridictionConflictsOf(
     nominationFile,
     affectation.availableRapporteurs.map(({ userId }) => userId),
   );
-  const warningByMemberId = useReporterWarnings(nominationFile, useExcludedJurisdictionTitles(conflicts));
+  const warningByMemberId = useReporterWarnings(nominationFile, useExcludedJuridictionTitles(conflicts));
   const displayedReporterIds = isEditing
     ? affectation.reporterIds
     : nominationFile.reporters.map(({ id }) => id);
@@ -168,7 +168,7 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
             ref={reporterSelectRef}
             value={affectation.reporterIds}
           />
-          <ExcludedJurisdictionNotice conflicts={selectedConflicts} />
+          <ExcludedJuridictionNotice conflicts={selectedConflicts} />
           {showWarning && reportersDirty && <UnsavedWarning />}
         </div>
       ) : (
@@ -283,7 +283,7 @@ function MemberTag(props: { excludedTitle?: string; member: Member }) {
         props.excludedTitle ? 'text-(--text-default-warning)!' : 'text-(--text-action-high-blue-france)!',
       )}
     >
-      {props.excludedTitle && <ExcludedJurisdictionIcon title={props.excludedTitle} />}
+      {props.excludedTitle && <ExcludedJuridictionIcon title={props.excludedTitle} />}
       {memberFullName(props.member)}
     </Tag>
   );

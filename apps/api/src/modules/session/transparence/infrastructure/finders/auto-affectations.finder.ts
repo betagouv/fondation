@@ -18,7 +18,7 @@ import {
 } from '../../domain/auto-affectation';
 
 import { MagistratExcludedMembersFinder } from './magistrat-excluded-members.finder';
-import { NominationFileJurisdictionsFinder } from './nomination-file-jurisdictions.finder';
+import { NominationFileJuridictionsFinder } from './nomination-file-juridictions.finder';
 import { RecusedMembersFinder } from './recused-members.finder';
 import { UnaffectedFilesFinder } from './unaffected-files.finder';
 
@@ -30,7 +30,7 @@ export class AutoAffectationsFinder {
     private readonly db: Db,
     private readonly membersService: MembersService,
     private readonly unaffectedFilesFinder: UnaffectedFilesFinder,
-    private readonly jurisdictionsFinder: NominationFileJurisdictionsFinder,
+    private readonly juridictionsFinder: NominationFileJuridictionsFinder,
     private readonly recusedMembersFinder: RecusedMembersFinder,
     private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
   ) {}
@@ -66,7 +66,7 @@ export class AutoAffectationsFinder {
     });
 
     const nominationFileIds = nominationFiles.items.map(({ id }) => id);
-    const jurisdictions = await this.jurisdictionsFinder.find({ nominationFileIds });
+    const juridictions = await this.juridictionsFinder.find({ nominationFileIds });
     const recusedMemberIds = await this.recusedMembersFinder.findIds({
       nominationFileIds: new Set(nominationFileIds),
     });
@@ -76,13 +76,13 @@ export class AutoAffectationsFinder {
 
     const files = this.toAutoAffectationNominationFiles(
       nominationFiles.items.map((file) => {
-        const { current = null, targeted = null } = jurisdictions.get(file.id) ?? {};
+        const { current = null, targeted = null } = juridictions.get(file.id) ?? {};
         return {
           ...file,
-          currentJurisdiction: current?.id ?? null,
+          currentJuridiction: current?.id ?? null,
           magistratExcludedMemberIds: magistratExcludedMemberIds.get(file.id) ?? new Set(),
           recusedMemberIds: recusedMemberIds.get(file.id) ?? new Set(),
-          targetedJurisdiction: targeted?.id ?? null,
+          targetedJuridiction: targeted?.id ?? null,
         };
       }),
       { date, formation },
@@ -98,10 +98,10 @@ export class AutoAffectationsFinder {
     nominationFiles: readonly {
       id: string;
       targetedGrade: string | null;
-      currentJurisdiction: string | null;
+      currentJuridiction: string | null;
       magistratExcludedMemberIds: ReadonlySet<string>;
       recusedMemberIds: ReadonlySet<string>;
-      targetedJurisdiction: string | null;
+      targetedJuridiction: string | null;
       number: number | null;
     }[],
     session: { formation: FormationEnum; date: DateOnly },
@@ -109,31 +109,31 @@ export class AutoAffectationsFinder {
     return nominationFiles
       .map(
         ({
-          currentJurisdiction,
+          currentJuridiction,
           id,
           magistratExcludedMemberIds,
           number,
           recusedMemberIds,
           targetedGrade,
-          targetedJurisdiction,
+          targetedJuridiction,
         }) => {
           if (
             !isDefined(number) ||
             !isGrade(targetedGrade) ||
-            (!currentJurisdiction && !targetedJurisdiction)
+            (!currentJuridiction && !targetedJuridiction)
           ) {
             return null;
           }
 
           return AutoAffectationNominationFile.from({
-            currentJurisdiction,
+            currentJuridiction,
             id,
             magistratExcludedMemberIds,
             number,
             recusedMemberIds,
             session,
             targetedGrade,
-            targetedJurisdiction,
+            targetedJuridiction,
           });
         },
       )
@@ -158,8 +158,8 @@ export class AutoAffectationsFinder {
 
     if (memberIds.length === 0) return [];
 
-    const [membersExcludedJurisdictions, memberYearlyWorkload] = [
-      await this.membersService.internalFindExcludedJurisdictions({ memberIds }),
+    const [membersExcludedJuridictions, memberYearlyWorkload] = [
+      await this.membersService.internalFindExcludedJuridictions({ memberIds }),
 
       await this.db.tx.$queryRawTyped(findMemberCurrentYearWorkloadRawQuery(memberIds, session.formation)),
     ];
@@ -178,14 +178,14 @@ export class AutoAffectationsFinder {
     );
 
     return memberIds.map((id) => {
-      const excludedJurisdictions = membersExcludedJurisdictions.get(id) ?? new Set<string>();
+      const excludedJuridictions = membersExcludedJuridictions.get(id) ?? new Set<string>();
       const affectationCountPerGrade =
         affectationCountByMemberIdAndGrade.get(id) ?? new Map<GradeEnum, number>();
 
       return AutoAffectationMember.from({
         id,
         session,
-        excludedJurisdictions,
+        excludedJuridictions,
         affectationCountPerGrade,
       });
     });

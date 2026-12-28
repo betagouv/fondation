@@ -22,7 +22,7 @@ SELECT
   u.titre AS "titre",
   u.titre_de_deport AS "titreDeDeport",
 
-  COALESCE(excluded.jurisdictions, ARRAY[]::JSONB[])::JSONB[] AS "excludedJurisdictions",
+  COALESCE(excluded.juridictions, ARRAY[]::JSONB[])::JSONB[] AS "excludedJuridictions",
 
   ARRAY_AGG(
     JSONB_BUILD_OBJECT(
@@ -42,10 +42,10 @@ FROM identity_and_access_context.users u
         'id', j.codejur,
         'label', j.libelle
       )
-    ) FILTER (WHERE j.codejur IS NOT NULL) AS "jurisdictions"
-    FROM identity_and_access_context.excluded_jurisdictions ej
-      LEFT JOIN data_administration_context.jurisdictions j
-        ON j.codejur = ej.jurisdiction_id
+    ) FILTER (WHERE j.codejur IS NOT NULL) AS "juridictions"
+    FROM identity_and_access_context.excluded_juridictions ej
+      LEFT JOIN data_administration_context.juridictions j
+        ON j.codejur = ej.juridiction_id
     WHERE ej.user_id = u.id
     GROUP BY ej.user_id
   ) AS excluded ON TRUE
@@ -55,4 +55,4 @@ WHERE (
   AND u.role IN ('MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE')
 )
 
-GROUP BY u.id, excluded.jurisdictions;
+GROUP BY u.id, excluded.juridictions;

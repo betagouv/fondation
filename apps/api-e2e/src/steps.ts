@@ -39,14 +39,14 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
   veilleDesPostes: Pick<
     TestSteps['veilleDesPostes'],
-    | 'findCourtComment'
+    | 'findJuridictionComment'
     | 'findPositionComment'
     | 'findPositionVacancy'
-    | 'listCourtOfAppealFirstPresidents'
-    | 'listCourtOfCassationHolders'
-    | 'listVivierOfCourtOfCassation'
-    | 'listVivierOfCourt'
-    | 'listJudicialCourtPresidents'
+    | 'listCourDAppelFirstPresidents'
+    | 'listCourDeCassationHolders'
+    | 'listVivierOfCourDeCassation'
+    | 'listVivierOfJuridiction'
+    | 'listTribunalJudiciairePresidents'
   >;
 };
 

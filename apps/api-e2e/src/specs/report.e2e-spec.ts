@@ -8,12 +8,12 @@ const CANDIDATE = {
   position: {
     function: seed.functions.PR,
     grade: 'G3' as const,
-    jurisdiction: seed.jurisdictions['CA  LYON'],
+    juridiction: seed.juridictions['CA  LYON'],
   },
   targetPosition: {
     function: seed.functions.PR,
     grade: 'G3' as const,
-    jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+    juridiction: seed.juridictions['CA  GRENOBLE'],
   },
 };
 
@@ -93,12 +93,12 @@ test.describe('Report E2E', () => {
       position: {
         function: seed.functions.PR,
         grade: 'G3' as const,
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
       },
       targetPosition: {
         function: seed.functions.PR,
         grade: 'G3' as const,
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
       },
     });
 

@@ -23,7 +23,7 @@ import { CallForApplicationsDetailsPage } from './CallForApplicationsDetailsPage
 
 type Call = FoundCallForApplicationsDto['call'];
 
-const COURT_OF_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
+const COUR_DE_CASSATION_SIGNATORIES: FoundCallForApplicationsDto['signatories'] = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -35,211 +35,281 @@ const AGEN = {
   id: 'CA  AGEN',
   label: "Cour d'appel d'Agen",
   shortLabel: 'CA Agen',
-  type: 'COURT_OF_APPEAL',
+  type: 'COUR_D_APPEL',
 } as const;
 const AUCH = {
   id: 'TJ  AUCH',
   label: "Tribunal judiciaire d'Auch",
   shortLabel: 'TJ Auch',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 const CAHORS = {
   id: 'TJ  CAHORS',
   label: 'Tribunal judiciaire de Cahors',
   shortLabel: 'TJ Cahors',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 
-const MANY_COURTS = [
+const MANY_JURIDICTIONS = [
   AGEN,
   AUCH,
   CAHORS,
-  { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", shortLabel: 'TJ Albi', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ALÈS', label: "Tribunal judiciaire d'Alès", shortLabel: 'TJ Alès', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", shortLabel: 'TJ Albi', type: 'TRIBUNAL_JUDICIAIRE' },
+  { id: 'TJ  ALÈS', label: "Tribunal judiciaire d'Alès", shortLabel: 'TJ Alès', type: 'TRIBUNAL_JUDICIAIRE' },
   {
     id: 'TJ  AMIENS',
     label: "Tribunal judiciaire d'Amiens",
     shortLabel: 'TJ Amiens',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  ANGERS',
     label: "Tribunal judiciaire d'Angers",
     shortLabel: 'TJ Angers',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  ANNECY',
     label: "Tribunal judiciaire d'Annecy",
     shortLabel: 'TJ Annecy',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  ARRAS', label: "Tribunal judiciaire d'Arras", shortLabel: 'TJ Arras', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  ARRAS',
+    label: "Tribunal judiciaire d'Arras",
+    shortLabel: 'TJ Arras',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  AUXERRE',
     label: "Tribunal judiciaire d'Auxerre",
     shortLabel: 'TJ Auxerre',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  AVIGNON',
     label: "Tribunal judiciaire d'Avignon",
     shortLabel: 'TJ Avignon',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BASTIA',
     label: 'Tribunal judiciaire de Bastia',
     shortLabel: 'TJ Bastia',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BAYONNE',
     label: 'Tribunal judiciaire de Bayonne',
     shortLabel: 'TJ Bayonne',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BEAUVAIS',
     label: 'Tribunal judiciaire de Beauvais',
     shortLabel: 'TJ Beauvais',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BELFORT',
     label: 'Tribunal judiciaire de Belfort',
     shortLabel: 'TJ Belfort',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BESANÇON',
     label: 'Tribunal judiciaire de Besançon',
     shortLabel: 'TJ Besançon',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BÉZIERS',
     label: 'Tribunal judiciaire de Béziers',
     shortLabel: 'TJ Béziers',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  BLOIS', label: 'Tribunal judiciaire de Blois', shortLabel: 'TJ Blois', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  BLOIS',
+    label: 'Tribunal judiciaire de Blois',
+    shortLabel: 'TJ Blois',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  BOBIGNY',
     label: 'Tribunal judiciaire de Bobigny',
     shortLabel: 'TJ Bobigny',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BORDEAUX',
     label: 'Tribunal judiciaire de Bordeaux',
     shortLabel: 'TJ Bordeaux',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  BOURGES',
     label: 'Tribunal judiciaire de Bourges',
     shortLabel: 'TJ Bourges',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  BREST', label: 'Tribunal judiciaire de Brest', shortLabel: 'TJ Brest', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  CAEN', label: 'Tribunal judiciaire de Caen', shortLabel: 'TJ Caen', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  BREST',
+    label: 'Tribunal judiciaire de Brest',
+    shortLabel: 'TJ Brest',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  {
+    id: 'TJ  CAEN',
+    label: 'Tribunal judiciaire de Caen',
+    shortLabel: 'TJ Caen',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  CARCASSONNE',
     label: 'Tribunal judiciaire de Carcassonne',
     shortLabel: 'TJ Carcassonne',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CHAMBÉRY',
     label: 'Tribunal judiciaire de Chambéry',
     shortLabel: 'TJ Chambéry',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CHARTRES',
     label: 'Tribunal judiciaire de Chartres',
     shortLabel: 'TJ Chartres',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CHERBOURG',
     label: 'Tribunal judiciaire de Cherbourg',
     shortLabel: 'TJ Cherbourg',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  COLMAR',
     label: 'Tribunal judiciaire de Colmar',
     shortLabel: 'TJ Colmar',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CRÉTEIL',
     label: 'Tribunal judiciaire de Créteil',
     shortLabel: 'TJ Créteil',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  DAX', label: 'Tribunal judiciaire de Dax', shortLabel: 'TJ Dax', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  DIJON', label: 'Tribunal judiciaire de Dijon', shortLabel: 'TJ Dijon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  DOUAI', label: 'Tribunal judiciaire de Douai', shortLabel: 'TJ Douai', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  ÉVRY', label: "Tribunal judiciaire d'Évry", shortLabel: 'TJ Évry', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  FOIX', label: 'Tribunal judiciaire de Foix', shortLabel: 'TJ Foix', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  GAP', label: 'Tribunal judiciaire de Gap', shortLabel: 'TJ Gap', type: 'JUDICIAL_COURT' },
+  { id: 'TJ  DAX', label: 'Tribunal judiciaire de Dax', shortLabel: 'TJ Dax', type: 'TRIBUNAL_JUDICIAIRE' },
+  {
+    id: 'TJ  DIJON',
+    label: 'Tribunal judiciaire de Dijon',
+    shortLabel: 'TJ Dijon',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  {
+    id: 'TJ  DOUAI',
+    label: 'Tribunal judiciaire de Douai',
+    shortLabel: 'TJ Douai',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  { id: 'TJ  ÉVRY', label: "Tribunal judiciaire d'Évry", shortLabel: 'TJ Évry', type: 'TRIBUNAL_JUDICIAIRE' },
+  {
+    id: 'TJ  FOIX',
+    label: 'Tribunal judiciaire de Foix',
+    shortLabel: 'TJ Foix',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  { id: 'TJ  GAP', label: 'Tribunal judiciaire de Gap', shortLabel: 'TJ Gap', type: 'TRIBUNAL_JUDICIAIRE' },
   {
     id: 'TJ  GRENOBLE',
     label: 'Tribunal judiciaire de Grenoble',
     shortLabel: 'TJ Grenoble',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  GUÉRET',
     label: 'Tribunal judiciaire de Guéret',
     shortLabel: 'TJ Guéret',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  LAVAL', label: 'Tribunal judiciaire de Laval', shortLabel: 'TJ Laval', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  LILLE', label: 'Tribunal judiciaire de Lille', shortLabel: 'TJ Lille', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  LAVAL',
+    label: 'Tribunal judiciaire de Laval',
+    shortLabel: 'TJ Laval',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  {
+    id: 'TJ  LILLE',
+    label: 'Tribunal judiciaire de Lille',
+    shortLabel: 'TJ Lille',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  LIMOGES',
     label: 'Tribunal judiciaire de Limoges',
     shortLabel: 'TJ Limoges',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  LORIENT',
     label: 'Tribunal judiciaire de Lorient',
     shortLabel: 'TJ Lorient',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon', shortLabel: 'TJ Lyon', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  MÂCON', label: 'Tribunal judiciaire de Mâcon', shortLabel: 'TJ Mâcon', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  LYON',
+    label: 'Tribunal judiciaire de Lyon',
+    shortLabel: 'TJ Lyon',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  {
+    id: 'TJ  MÂCON',
+    label: 'Tribunal judiciaire de Mâcon',
+    shortLabel: 'TJ Mâcon',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  MARSEILLE',
     label: 'Tribunal judiciaire de Marseille',
     shortLabel: 'TJ Marseille',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  MEAUX', label: 'Tribunal judiciaire de Meaux', shortLabel: 'TJ Meaux', type: 'JUDICIAL_COURT' },
-  { id: 'TJ  METZ', label: 'Tribunal judiciaire de Metz', shortLabel: 'TJ Metz', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  MEAUX',
+    label: 'Tribunal judiciaire de Meaux',
+    shortLabel: 'TJ Meaux',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
+  {
+    id: 'TJ  METZ',
+    label: 'Tribunal judiciaire de Metz',
+    shortLabel: 'TJ Metz',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  MONTAUBAN',
     label: 'Tribunal judiciaire de Montauban',
     shortLabel: 'TJ Montauban',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  MULHOUSE',
     label: 'Tribunal judiciaire de Mulhouse',
     shortLabel: 'TJ Mulhouse',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
-  { id: 'TJ  NANCY', label: 'Tribunal judiciaire de Nancy', shortLabel: 'TJ Nancy', type: 'JUDICIAL_COURT' },
+  {
+    id: 'TJ  NANCY',
+    label: 'Tribunal judiciaire de Nancy',
+    shortLabel: 'TJ Nancy',
+    type: 'TRIBUNAL_JUDICIAIRE',
+  },
   {
     id: 'TJ  NANTES',
     label: 'Tribunal judiciaire de Nantes',
     shortLabel: 'TJ Nantes',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
 ] as const;
 
@@ -297,9 +367,9 @@ const TARGETS = {
   },
   GENERAL: {
     call: {
-      targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      targetJuridictionTypes: [
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       type: { id: 'GENERAL', label: 'Général' },
@@ -311,7 +381,7 @@ const TARGETS = {
   SPECIFIC: {
     call: {
       guidelinesAdaptations: [AUCH],
-      targetCourts: [AGEN, AUCH, CAHORS],
+      targetJuridictions: [AGEN, AUCH, CAHORS],
       targetLabel: `${AGEN.label}, ${AUCH.label} et ${CAHORS.label}`,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
@@ -325,19 +395,19 @@ const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   generalCallHeads: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
-  targetCourtTypes: [
+  targetJuridictionTypes: [
     {
-      courts: [AGEN],
-      type: { id: 'COURT_OF_APPEAL', label: "Cours d'appel" },
+      juridictions: [AGEN],
+      type: { id: 'COUR_D_APPEL', label: "Cours d'appel" },
       typeInSentence: "cours d'appel",
     },
     {
-      courts: [AUCH, CAHORS],
-      type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
+      juridictions: [AUCH, CAHORS],
+      type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
     },
   ],
@@ -493,12 +563,12 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
-      targetPick: 'COURT_TYPES',
+      targetPick: 'JURIDICTION_TYPES',
       type: { id: 'GENERAL', label: 'Général' },
     },
     {
       scope: 'Vise la présidence des juridictions choisies',
-      targetPick: 'COURTS',
+      targetPick: 'JURIDICTIONS',
       type: { id: 'SPECIFIC', label: 'Spécifique' },
     },
     {
@@ -580,7 +650,7 @@ type PostGroup = Omit<CallForApplicationsPostGroup, 'posts'> & {
 // fixed groups: the story does not redo the grouping of the API
 const POST_GROUPS = {
   CCASS: [{ id: 'ALL', label: 'Poste', posts: [COUNSELLOR_POST, PROFILED_COUNSELLOR_POST] }],
-  COURTS: [
+  JURIDICTIONS: [
     { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
     { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
   ],
@@ -662,7 +732,7 @@ const FOUND_APPLICATIONS = {
     magistrat: {
       currentPosition: {
         function: { id: 'PP', label: 'Premier président' },
-        jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'HH',
       name: 'GAUTHIER Isabelle (ép. ROBERT)',
@@ -714,7 +784,7 @@ const FOUND_APPLICATIONS = {
     magistrat: {
       currentPosition: {
         function: { id: 'P', label: 'Président' },
-        jurisdiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
+        juridiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
       },
       grade: 'G1',
       name: 'LEFEBVRE Antoine',
@@ -747,11 +817,11 @@ type StoryArgs = {
   canRemoveSignedDocument: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
-  courtsCount: 3 | 50;
   deadline: boolean;
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
   documentGenerated: boolean;
   found: boolean;
+  juridictionsCount: 3 | 50;
   period: FoundCallForApplicationsDto['period']['id'];
   signatureRefused: boolean;
   signedVersionOutdated: boolean;
@@ -787,11 +857,11 @@ const meta = {
     canRemoveSignedDocument: true,
     changeNeedsConfirmation: false,
     comment: true,
-    courtsCount: 3,
     deadline: true,
     document: 'TO_GENERATE',
     documentGenerated: true,
     found: true,
+    juridictionsCount: 3,
     period: 'ONGOING',
     signatureRefused: false,
     signedVersionOutdated: false,
@@ -842,12 +912,6 @@ const meta = {
       description: 'Une modification demande une confirmation.',
     },
     comment: { control: 'boolean', description: "L'appel a un commentaire." },
-    courtsCount: {
-      control: 'inline-radio',
-      description:
-        "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
-      options: [3, 50],
-    },
     deadline: {
       control: 'boolean',
       description: "L'appel a une date limite. Sinon sa période ne s'affiche pas.",
@@ -864,6 +928,12 @@ const meta = {
         "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes : ni texte ni aperçu.",
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
+    juridictionsCount: {
+      control: 'inline-radio',
+      description:
+        "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
+      options: [3, 50],
+    },
     period: {
       control: 'inline-radio',
       description:
@@ -890,7 +960,7 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     const callGroups =
-      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'COURTS'];
+      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
     // every post that received applications lists the same ones
     const applications = APPLICATIONS[args.applications];
     const groups = callGroups.map((group) => ({
@@ -902,7 +972,7 @@ const meta = {
       })),
     }));
     const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasApplications);
-    const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
+    const target = TARGETS[args.juridictionsCount === 50 ? 'SPECIFIC' : args.type];
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
     msw.use(
@@ -998,23 +1068,23 @@ const meta = {
                 publishedOn: { day: 1, month: 12, year: 2026 },
                 guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
-                targetCourts: [],
-                targetCourtTypes: [],
+                targetJuridictions: [],
+                targetJuridictionTypes: [],
                 targetPositions: [],
                 typeChangeRefusal: args.canChangeType
                   ? null
                   : "Le type d'un appel publié ne peut plus être changé",
                 ...target.call,
-                ...(args.courtsCount === 50
+                ...(args.juridictionsCount === 50
                   ? {
-                      targetCourts: [...MANY_COURTS],
+                      targetJuridictions: [...MANY_JURIDICTIONS],
                       targetLabel: `${AGEN.label}, ${AUCH.label}, ${CAHORS.label} et 47 autres`,
                     }
                   : {}),
               },
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
-              signatories: args.type === 'CCASS' ? COURT_OF_CASSATION_SIGNATORIES : [],
+              signatories: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATORIES : [],
               title: target.title,
             })
           : new HttpResponse(null, { status: 404 }),

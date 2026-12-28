@@ -16,47 +16,47 @@ const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   generalCallHeads: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
-  targetCourtTypes: [
+  targetJuridictionTypes: [
     {
-      courts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
-        { id: 'CA  LYON', label: "Cour d'appel de Lyon", shortLabel: 'CA Lyon', type: 'COURT_OF_APPEAL' },
+      juridictions: [
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
+        { id: 'CA  LYON', label: "Cour d'appel de Lyon", shortLabel: 'CA Lyon', type: 'COUR_D_APPEL' },
         {
           id: 'TSA SAINT PIERRE ET MIQUELON',
           label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
           shortLabel: 'TSA Saint-Pierre et Miquelon',
-          type: 'COURT_OF_APPEAL',
+          type: 'COUR_D_APPEL',
         },
       ],
-      type: { id: 'COURT_OF_APPEAL', label: "Cours d'appel" },
+      type: { id: 'COUR_D_APPEL', label: "Cours d'appel" },
       typeInSentence: "cours d'appel",
     },
     {
-      courts: [
+      juridictions: [
         {
           id: 'TJ  AGEN',
           label: "Tribunal judiciaire d'Agen",
           shortLabel: 'TJ Agen',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
         {
           id: 'TPI NOUMEA',
           label: 'Tribunal de première instance de Nouméa',
           shortLabel: 'TPI Nouméa',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
-      type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
+      type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
     },
   ],
@@ -129,12 +129,12 @@ const FORM: FoundCallForApplicationsFormDto = {
     {
       type: { id: 'GENERAL', label: 'Général' },
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
-      targetPick: 'COURT_TYPES',
+      targetPick: 'JURIDICTION_TYPES',
     },
     {
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       scope: 'Vise la présidence des juridictions choisies',
-      targetPick: 'COURTS',
+      targetPick: 'JURIDICTIONS',
     },
     {
       type: { id: 'CCASS', label: 'Cour de cassation' },
@@ -168,10 +168,10 @@ const SAVED = {
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
-  targetCourts: [],
-  targetCourtTypes: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+  targetJuridictions: [],
+  targetJuridictionTypes: [
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
@@ -254,8 +254,8 @@ function suggesting(...profiledPosts: (typeof KNOWN_POST)[]) {
   } as never;
 }
 
-function adaptationOf(court: string): string {
-  return `Adapter les lignes directrices de gestion sur la durée d'affectation du poste actuel pour ${court}`;
+function adaptationOf(juridiction: string): string {
+  return `Adapter les lignes directrices de gestion sur la durée d'affectation du poste actuel pour ${juridiction}`;
 }
 
 /** what the client of the API throws on a 400 or a 409 naming what to fix */
@@ -320,8 +320,8 @@ describe('CallForApplicationsModal', () => {
           deadline: null,
           guidelinesAdaptations: [],
           publishedOn: null,
-          targetCourts: [],
-          targetCourtTypes: ['JUDICIAL_COURT'],
+          targetJuridictions: [],
+          targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'],
           targetPositions: [],
           type: 'GENERAL',
         },
@@ -389,7 +389,7 @@ describe('CallForApplicationsModal', () => {
       comment: 'Postes vacants',
       deadline: { day: 15, month: 1, year: 2027 },
       publishedOn: { day: 1, month: 12, year: 2026 },
-      targetCourtTypes: [{ id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' }],
+      targetJuridictionTypes: [{ id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' }],
     });
     const user = userEvent.setup();
 
@@ -403,8 +403,8 @@ describe('CallForApplicationsModal', () => {
           deadline: '2027-01-15',
           guidelinesAdaptations: [],
           publishedOn: '2026-12-01',
-          targetCourts: [],
-          targetCourtTypes: ['JUDICIAL_COURT'],
+          targetJuridictions: [],
+          targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'],
           targetPositions: [],
           type: 'GENERAL',
         },
@@ -422,12 +422,12 @@ describe('CallForApplicationsModal', () => {
       ...SAVED,
       canChangeType: false,
       status: { id: 'PUBLISHED', label: 'Publié' },
-      targetCourts: [
+      targetJuridictions: [
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Tribunal judiciaire d'Auch",
@@ -460,12 +460,12 @@ describe('CallForApplicationsModal', () => {
       .mockResolvedValueOnce({ data: undefined } as never);
     const specific = {
       ...SAVED,
-      targetCourts: [
+      targetJuridictions: [
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Tribunal judiciaire d'Auch",
@@ -495,7 +495,7 @@ describe('CallForApplicationsModal', () => {
       expect.objectContaining({
         body: expect.objectContaining({
           comment: 'Postes vacants',
-          targetCourts: ['TJ  AUCH'],
+          targetJuridictions: ['TJ  AUCH'],
           targetPositions: [],
           type: 'SPECIFIC',
         }),
@@ -541,10 +541,10 @@ describe('CallForApplicationsModal', () => {
   it('checks both heads of a specific call turned into a general one', async () => {
     renderModal({
       ...SAVED,
-      targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+      targetJuridictions: [
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
       ],
-      targetCourtTypes: [],
+      targetJuridictionTypes: [],
       targetLabel: "Cour d'appel d'Agen",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
@@ -560,12 +560,12 @@ describe('CallForApplicationsModal', () => {
   it('saves nothing once a head unchecked is checked again', async () => {
     renderModal(SAVED);
     const user = userEvent.setup();
-    const courtsOfAppeal = await screen.findByRole('checkbox', {
+    const coursDAppel = await screen.findByRole('checkbox', {
       name: "Premiers présidents de cour d'appel",
     });
 
-    await user.click(courtsOfAppeal);
-    await user.click(courtsOfAppeal);
+    await user.click(coursDAppel);
+    await user.click(coursDAppel);
 
     expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeDisabled();
   });
@@ -666,7 +666,7 @@ describe('CallForApplicationsModal', () => {
     expect(screen.getByRole('button', { name: 'Ajouter un poste' })).toHaveFocus();
   });
 
-  it('creates a specific call once a court found by a search is picked', async () => {
+  it('creates a specific call once a juridiction found by a search is picked', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -687,12 +687,12 @@ describe('CallForApplicationsModal', () => {
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ targetCourts: ['TJ  AUCH'], type: 'SPECIFIC' }),
+        body: expect.objectContaining({ targetJuridictions: ['TJ  AUCH'], type: 'SPECIFIC' }),
       }),
     );
   });
 
-  it('waits for a court in each type checked before creating a specific call', async () => {
+  it('waits for a juridiction in each type checked before creating a specific call', async () => {
     renderModal();
     const user = userEvent.setup();
 
@@ -710,19 +710,19 @@ describe('CallForApplicationsModal', () => {
     expect(save).toBeEnabled();
   });
 
-  it('opens a specific call on its courts and gives back those of a type checked again but saves none of a type unchecked', async () => {
+  it('opens a specific call on its juridictions and gives back those of a type checked again but saves none of a type unchecked', async () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
     renderModal({
       ...SAVED,
-      targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+      targetJuridictions: [
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
@@ -743,12 +743,12 @@ describe('CallForApplicationsModal', () => {
 
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ targetCourts: ['TJ  AUCH'] }),
+        body: expect.objectContaining({ targetJuridictions: ['TJ  AUCH'] }),
       }),
     );
   });
 
-  it('clears the courts of one type only', async () => {
+  it('clears the juridictions of one type only', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -767,11 +767,11 @@ describe('CallForApplicationsModal', () => {
     await user.click(screen.getByRole('button', { name: "Créer l'appel à candidatures" }));
 
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ targetCourts: ['TJ  AUCH'] }) }),
+      expect.objectContaining({ body: expect.objectContaining({ targetJuridictions: ['TJ  AUCH'] }) }),
     );
   });
 
-  it('adapts the guidelines for a court picked and drops the adaptation of a court unchecked', async () => {
+  it('adapts the guidelines for a juridiction picked and drops the adaptation of a juridiction unchecked', async () => {
     const create = vi
       .spyOn($api.callsForApplications, 'createCallForApplications')
       .mockResolvedValue({ data: { id: 'call-1' } } as never);
@@ -797,12 +797,15 @@ describe('CallForApplicationsModal', () => {
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ guidelinesAdaptations: ['TJ  AUCH'], targetCourts: ['TJ  AUCH'] }),
+        body: expect.objectContaining({
+          guidelinesAdaptations: ['TJ  AUCH'],
+          targetJuridictions: ['TJ  AUCH'],
+        }),
       }),
     );
   });
 
-  it('saves no adaptation for a court of a type unchecked', async () => {
+  it('saves no adaptation for a juridiction of a type unchecked', async () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
@@ -810,18 +813,18 @@ describe('CallForApplicationsModal', () => {
       id: 'CA  AGEN',
       label: "Cour d'appel d'Agen",
       shortLabel: 'CA Agen',
-      type: 'COURT_OF_APPEAL',
+      type: 'COUR_D_APPEL',
     } as const;
     const auch = {
       id: 'TJ  AUCH',
       label: "Tribunal judiciaire d'Auch",
       shortLabel: 'TJ Auch',
-      type: 'JUDICIAL_COURT',
+      type: 'TRIBUNAL_JUDICIAIRE',
     } as const;
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
-      targetCourts: [agen, auch],
+      targetJuridictions: [agen, auch],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
@@ -833,12 +836,12 @@ describe('CallForApplicationsModal', () => {
 
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ guidelinesAdaptations: [], targetCourts: ['CA  AGEN'] }),
+        body: expect.objectContaining({ guidelinesAdaptations: [], targetJuridictions: ['CA  AGEN'] }),
       }),
     );
   });
 
-  it('opens a call on the courts it adapts and saves one no longer adapted', async () => {
+  it('opens a call on the juridictions it adapts and saves one no longer adapted', async () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
@@ -846,12 +849,12 @@ describe('CallForApplicationsModal', () => {
       id: 'TJ  AUCH',
       label: "Tribunal judiciaire d'Auch",
       shortLabel: 'TJ Auch',
-      type: 'JUDICIAL_COURT',
+      type: 'TRIBUNAL_JUDICIAIRE',
     } as const;
     renderModal({
       ...SAVED,
       guidelinesAdaptations: [auch],
-      targetCourts: [auch],
+      targetJuridictions: [auch],
       targetLabel: "Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
@@ -873,19 +876,19 @@ describe('CallForApplicationsModal', () => {
     );
   });
 
-  it('shows checked a court removed from the referential since the call targeted it', async () => {
+  it('shows checked a juridiction removed from the referential since the call targeted it', async () => {
     const update = vi
       .spyOn($api.callsForApplications, 'updateCallForApplications')
       .mockResolvedValue({ data: undefined } as never);
     renderModal({
       ...SAVED,
-      targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+      targetJuridictions: [
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
         {
           id: 'TSA MAMOUDZOU',
           label: "Tribunal supérieur d'appel de Mamoudzou",
           shortLabel: 'TSA Mamoudzou',
-          type: 'COURT_OF_APPEAL',
+          type: 'COUR_D_APPEL',
         },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal supérieur d'appel de Mamoudzou",
@@ -901,7 +904,7 @@ describe('CallForApplicationsModal', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ targetCourts: ['CA  AGEN'] }) }),
+      expect.objectContaining({ body: expect.objectContaining({ targetJuridictions: ['CA  AGEN'] }) }),
     );
   });
 

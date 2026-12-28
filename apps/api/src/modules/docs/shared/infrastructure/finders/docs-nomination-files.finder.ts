@@ -176,7 +176,7 @@ export class FoundDocsNominationFiles extends createZodDto(
             grade: z.enum(GradeEnum),
             label: z.string(),
             functionId: z.string().nullable(),
-            jurisdictionId: z.string().nullable(),
+            juridictionId: z.string().nullable(),
           }),
         }),
 
@@ -184,7 +184,7 @@ export class FoundDocsNominationFiles extends createZodDto(
           grade: z.enum(GradeEnum),
           label: z.string(),
           functionId: z.string().nullable(),
-          jurisdictionId: z.string().nullable(),
+          juridictionId: z.string().nullable(),
         }),
       }),
     ),

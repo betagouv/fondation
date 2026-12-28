@@ -12,8 +12,8 @@ const MAMOUDZOU = {
   ville_jur: 'MAMOUDZOU',
 };
 const NO_TARGET = {
-  targetCourts: [],
-  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const,
+  targetJuridictions: [],
+  targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] as const,
   targetPositions: [],
 };
 
@@ -34,7 +34,7 @@ const SOCIAL_CHAMBER_PRESIDENT = {
 } as const;
 
 describe('headFunctionOf', () => {
-  it('makes a first president the head of a court of appeal', () => {
+  it("makes a first president the head of a cour d'appel", () => {
     expect(headFunctionOf('CA')).toEqual({ id: 'FIRST_PRESIDENT', label: 'Premier président' });
   });
 
@@ -44,9 +44,9 @@ describe('headFunctionOf', () => {
 });
 
 describe('targetedPostsOf', () => {
-  it('targets the head of every open court for a general call, the courts of appeal first', () => {
+  it("targets the head of every open juridiction for a general call, the cours d'appel first", () => {
     expect(targetedPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN])).toEqual({
-      courts: [
+      juridictions: [
         {
           adaptsGuidelines: false,
           function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
@@ -65,27 +65,27 @@ describe('targetedPostsOf', () => {
   });
 
   it.each([
-    [['COURT_OF_APPEAL'], ['CA  AGEN', 'TSA MAMOUDZOU']],
-    [['JUDICIAL_COURT'], ['TJ  AUCH']],
-  ] as const)('targets for a general call of %j only the heads of %j', (targetCourtTypes, heads) => {
-    const posts = targetedPostsOf({ ...NO_TARGET, targetCourtTypes, type: 'GENERAL' }, [
+    [['COUR_D_APPEL'], ['CA  AGEN', 'TSA MAMOUDZOU']],
+    [['TRIBUNAL_JUDICIAIRE'], ['TJ  AUCH']],
+  ] as const)('targets for a general call of %j only the heads of %j', (targetJuridictionTypes, heads) => {
+    const posts = targetedPostsOf({ ...NO_TARGET, targetJuridictionTypes, type: 'GENERAL' }, [
       AUCH,
       AGEN,
       MAMOUDZOU,
     ]);
 
-    expect(posts.courts.map(({ id }) => id)).toEqual(heads);
+    expect(posts.juridictions.map(({ id }) => id)).toEqual(heads);
   });
 
-  it('targets the head of the courts picked for a specific call, removed since or not, with their adaptation', () => {
+  it('targets the head of the juridictions picked for a specific call, removed since or not, with their adaptation', () => {
     const call = {
       ...NO_TARGET,
-      targetCourts: [{ ...MAMOUDZOU, adaptsGuidelines: true }],
+      targetJuridictions: [{ ...MAMOUDZOU, adaptsGuidelines: true }],
       type: 'SPECIFIC' as const,
     };
 
     expect(targetedPostsOf(call, [AGEN, AUCH])).toEqual({
-      courts: [
+      juridictions: [
         {
           adaptsGuidelines: true,
           function: { id: 'PRESIDENT', label: 'Président' },
@@ -108,7 +108,7 @@ describe('targetedPostsOf', () => {
     };
 
     expect(targetedPostsOf(call, [AGEN])).toEqual({
-      courts: [],
+      juridictions: [],
       positions: [
         {
           adaptsGuidelines: false,
@@ -134,7 +134,7 @@ describe('targetedPostsOf', () => {
 describe('appliedPostsOf', () => {
   const TODAY = DateOnly.fromString('2026-12-18', 'yyyy-MM-dd');
   const SUBMITTED = {
-    courtId: null,
+    juridictionId: null,
     magistrat: { nominationDate: null },
     position: null,
     positionChamber: null,
@@ -144,15 +144,18 @@ describe('appliedPostsOf', () => {
     submittedAt: new Date('2026-12-01T10:00:00Z'),
     targetPositionId: null,
   } as const;
-  const onCourt = (courtId: string) => ({ ...SUBMITTED, courtId });
+  const onJuridiction = (juridictionId: string) => ({ ...SUBMITTED, juridictionId });
 
-  it('counts the active applications of each court, leaving out the withdrawn and the closed ones', () => {
-    const closed = { ...onCourt(AUCH.codejur), magistrat: { nominationDate: new Date('2026-12-10') } };
-    const withdrawn = { ...onCourt(AUCH.codejur), status: 'WITHDRAWN' as const };
+  it('counts the active applications of each juridiction, leaving out the withdrawn and the closed ones', () => {
+    const closed = { ...onJuridiction(AUCH.codejur), magistrat: { nominationDate: new Date('2026-12-10') } };
+    const withdrawn = { ...onJuridiction(AUCH.codejur), status: 'WITHDRAWN' as const };
 
     expect(
-      appliedPostsOf([onCourt(AUCH.codejur), closed, withdrawn, onCourt(AGEN.codejur)], [AGEN, AUCH], TODAY)
-        .courts,
+      appliedPostsOf(
+        [onJuridiction(AUCH.codejur), closed, withdrawn, onJuridiction(AGEN.codejur)],
+        [AGEN, AUCH],
+        TODAY,
+      ).juridictions,
     ).toEqual([
       { ...AGEN, activeApplicationCount: 1 },
       { ...AUCH, activeApplicationCount: 1 },
@@ -169,7 +172,7 @@ describe('appliedPostsOf', () => {
     };
 
     expect(appliedPostsOf([removed, removed], [], TODAY)).toEqual({
-      courts: [],
+      juridictions: [],
       positions: [
         {
           activeApplicationCount: 0,
@@ -192,9 +195,9 @@ describe('callPostGroupsOf', () => {
     ville_jur: 'BASTIA',
   };
 
-  it('splits the heads of the courts of a general call by function, then a court closed since in its group', () => {
+  it('splits the heads of the juridictions of a general call by function, then a juridiction closed since in its group', () => {
     const applied = {
-      courts: [
+      juridictions: [
         { ...AUCH, activeApplicationCount: 2 },
         { ...BASTIA, activeApplicationCount: 0 },
       ],
@@ -245,13 +248,13 @@ describe('callPostGroupsOf', () => {
     ]);
   });
 
-  it('splits by function the heads of the courts of a specific call and one removed since', () => {
+  it('splits by function the heads of the juridictions of a specific call and one removed since', () => {
     const call = {
       ...NO_TARGET,
-      targetCourts: [AUCH, AGEN].map((court) => ({ ...court, adaptsGuidelines: false })),
+      targetJuridictions: [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false })),
       type: 'SPECIFIC' as const,
     };
-    const applied = { courts: [{ ...BASTIA, activeApplicationCount: 1 }], positions: [] };
+    const applied = { juridictions: [{ ...BASTIA, activeApplicationCount: 1 }], positions: [] };
 
     expect(
       callPostGroupsOf(call, [], applied).map(({ id, posts }) => ({
@@ -265,7 +268,7 @@ describe('callPostGroupsOf', () => {
   });
 
   it('leaves out a group without any post', () => {
-    const noApplication = { courts: [], positions: [] };
+    const noApplication = { juridictions: [], positions: [] };
 
     expect(
       callPostGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], noApplication).map(({ id }) => id),
@@ -274,7 +277,7 @@ describe('callPostGroupsOf', () => {
 
   it('lists first the posts with an active application, each part in its own order', () => {
     const applied = {
-      courts: [
+      juridictions: [
         { ...AGEN, activeApplicationCount: 0 },
         { ...BASTIA, activeApplicationCount: 1 },
       ],
@@ -289,7 +292,7 @@ describe('callPostGroupsOf', () => {
   it('keeps one group for a call of the Cour de cassation with a post removed since applied first under what it was', () => {
     const call = { ...NO_TARGET, targetPositions: [COUNSELLOR], type: 'CCASS' as const };
     const applied = {
-      courts: [],
+      juridictions: [],
       positions: [
         {
           activeApplicationCount: 3,
@@ -337,7 +340,7 @@ describe('callPostGroupsOf', () => {
       type: 'CCASS' as const,
     };
     const applied = {
-      courts: [],
+      juridictions: [],
       positions: [{ ...profiled('removed', 'chargé de mission'), activeApplicationCount: 1 }],
     };
 
@@ -350,22 +353,25 @@ describe('callPostGroupsOf', () => {
 });
 
 describe('callSheetGroupsOf', () => {
-  const targetCourts = [AUCH, AGEN].map((court) => ({ ...court, adaptsGuidelines: false }));
-  const applied = { courts: [{ ...AUCH, activeApplicationCount: 1 }], positions: [] };
+  const targetJuridictions = [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false }));
+  const applied = { juridictions: [{ ...AUCH, activeApplicationCount: 1 }], positions: [] };
 
   it('keeps the posts of a specific call in one group with the active applications first', () => {
-    const groups = callSheetGroupsOf({ ...NO_TARGET, targetCourts, type: 'SPECIFIC' }, [], applied);
+    const groups = callSheetGroupsOf({ ...NO_TARGET, targetJuridictions, type: 'SPECIFIC' }, [], applied);
 
     expect(groups.map(({ id, posts }) => ({ id, posts: posts.map((post) => post.id) }))).toEqual([
       { id: 'ALL', posts: ['TJ  AUCH', 'CA  AGEN'] },
     ]);
   });
 
-  it('keeps a court removed from a specific call after those it still targets', () => {
+  it('keeps a juridiction removed from a specific call after those it still targets', () => {
     const groups = callSheetGroupsOf(
-      { ...NO_TARGET, targetCourts: [{ ...AUCH, adaptsGuidelines: false }], type: 'SPECIFIC' },
+      { ...NO_TARGET, targetJuridictions: [{ ...AUCH, adaptsGuidelines: false }], type: 'SPECIFIC' },
       [],
-      { courts: [AGEN, AUCH].map((court) => ({ ...court, activeApplicationCount: 1 })), positions: [] },
+      {
+        juridictions: [AGEN, AUCH].map((juridiction) => ({ ...juridiction, activeApplicationCount: 1 })),
+        positions: [],
+      },
     );
 
     expect(groups.map(({ posts }) => posts.map((post) => post.id))).toEqual([['TJ  AUCH', 'CA  AGEN']]);

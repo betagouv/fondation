@@ -12,7 +12,7 @@ export async function emptyDatabase(): Promise<void> {
       truncate
         "identity_and_access_context"."users",
         "data_administration_context"."session",
-        "data_administration_context"."jurisdictions",
+        "data_administration_context"."juridictions",
         "data_administration_context"."function",
         "data_administration_context"."grade",
         "data_administration_context"."magistrat",

@@ -12,7 +12,7 @@ SELECT
   m.first_name AS "firstName",
   m.last_name AS "lastName",
   m.deactivated_at AS "deactivatedAt",
-  COALESCE(excluded.jurisdictions, ARRAY[]::JSONB[])::JSONB[] AS "excludedJurisdictions"
+  COALESCE(excluded.juridictions, ARRAY[]::JSONB[])::JSONB[] AS "excludedJuridictions"
 FROM
   identity_and_access_context."users" AS m
 
@@ -23,10 +23,10 @@ FROM
           'id', j.codejur,
           'label', j.libelle
         )
-      ) FILTER (WHERE j.codejur IS NOT NULL) AS jurisdictions
-    FROM identity_and_access_context.excluded_jurisdictions AS ej
-      LEFT JOIN data_administration_context.jurisdictions AS j
-        ON j.codejur = ej.jurisdiction_id
+      ) FILTER (WHERE j.codejur IS NOT NULL) AS juridictions
+    FROM identity_and_access_context.excluded_juridictions AS ej
+      LEFT JOIN data_administration_context.juridictions AS j
+        ON j.codejur = ej.juridiction_id
     WHERE ej.user_id = m.id
     GROUP BY ej.user_id
   ) AS excluded ON TRUE

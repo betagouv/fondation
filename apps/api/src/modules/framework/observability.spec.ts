@@ -38,7 +38,7 @@ describe('Sentry', () => {
       req
         .on('data', () => {})
         .on('end', async () => {
-          if (req.url?.startsWith('/magistrats')) await get(upstream, `/jurisdictions?nom=${SECRET}`);
+          if (req.url?.startsWith('/magistrats')) await get(upstream, `/juridictions?nom=${SECRET}`);
           Sentry.withIsolationScope(scope, () => Sentry.captureException(new Error('boom')));
           res.end();
         });
@@ -85,7 +85,7 @@ describe('Sentry', () => {
 
     const sent = JSON.stringify([...events, ...transactions]);
     expect(sent).toContain('/magistrats');
-    expect(sent).toContain('/jurisdictions');
+    expect(sent).toContain('/juridictions');
     expect(sent).not.toContain(SECRET);
   });
 

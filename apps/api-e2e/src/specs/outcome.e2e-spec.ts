@@ -10,12 +10,12 @@ function candidate(firstName: string, lastName: string): LolfiArchiveContent['se
     lastName,
     position: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
       function: seed.functions.PR,
     },
     targetPosition: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+      juridiction: seed.juridictions['CA  GRENOBLE'],
       function: seed.functions.PR,
     },
   };

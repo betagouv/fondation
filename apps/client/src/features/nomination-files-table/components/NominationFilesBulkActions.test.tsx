@@ -65,7 +65,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
         currentPosition: null,
         firstName: 'Léa',
         grade: null,
-        gradeAndJurisdiction: null,
+        gradeAndJuridiction: null,
         id: 'magistrat-1',
         lastName: 'Martin',
         name: 'MARTIN Léa',
@@ -110,7 +110,7 @@ function file(props: {
   return {
     canUpdate: props.canUpdate ?? true,
     content: {
-      jurisdictions: { current: null, targeted: null },
+      juridictions: { current: null, targeted: null },
       nomMagistrat: props.nomMagistrat,
       numeroDeDossier: props.numeroDeDossier === undefined ? 1 : props.numeroDeDossier,
       outcome: props.outcome ? { comment: null, value: props.outcome } : null,
@@ -123,7 +123,7 @@ function file(props: {
     ],
     nonRecusableMembers: (props.nonRecusableMemberIds ?? []).map((id) => ({ id, reason: 'REPORTER' })),
     priorities: props.priorities ?? [],
-    excludedJurisdictionConflicts: [],
+    excludedJuridictionConflicts: [],
     recusedMembers: props.recusedMembers ?? [],
     reporters: props.reporters ?? [],
   } as unknown as SessionNominationFile;

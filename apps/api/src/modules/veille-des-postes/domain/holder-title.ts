@@ -1,12 +1,12 @@
 import { lowerFirst } from '../../../utils/french-words';
 import { CIVILITIES, type Civility } from '../../magistrat/domain/magistrat-name';
-import { SUPERIOR_COURT_OF_APPEAL_TYPE_ID } from '../../shared/court';
 import {
-  COURT_OF_CASSATION_POSITION_TITLES,
-  type CourtOfCassationPosition,
-} from '../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITION_TITLES,
+  type CourDeCassationPosition,
+} from '../../shared/cour-de-cassation-position.enum';
+import { TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID } from '../../shared/juridiction';
 
-import type { HolderService } from './court-of-cassation-position';
+import type { HolderService } from './cour-de-cassation-position';
 
 type Titles = { man: string; woman: string };
 
@@ -19,34 +19,36 @@ function titleOf(titles: Titles, civility: Civility | null): string {
   return civility === 'MME' ? titles.woman : titles.man;
 }
 
-export function courtOfAppealHeadTitle(holder: {
+export function courDAppelHeadTitle(holder: {
   civility: Civility | null;
-  courtLabel: string;
-  courtTypeId: string;
+  juridictionLabel: string;
+  juridictionTypeId: string;
 }): string {
-  if (holder.courtTypeId === SUPERIOR_COURT_OF_APPEAL_TYPE_ID) return judicialCourtPresidentTitle(holder);
+  if (holder.juridictionTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
+    return tribunalJudiciairePresidentTitle(holder);
 
   const title = titleOf({ man: 'Premier président', woman: 'Première présidente' }, holder.civility);
-  return `${title} de la ${lowerFirst(holder.courtLabel)}`;
+  return `${title} de la ${lowerFirst(holder.juridictionLabel)}`;
 }
 
-export function courtOfCassationHolderTitle(holder: {
+export function courDeCassationHolderTitle(holder: {
   civility: Civility | null;
-  position: CourtOfCassationPosition;
+  position: CourDeCassationPosition;
   service: HolderService;
 }): string {
-  const title = titleOf(COURT_OF_CASSATION_POSITION_TITLES[holder.position], holder.civility);
-  // the first president presides over the court: the others sit in it
-  const court = holder.position === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
+  const title = titleOf(COUR_DE_CASSATION_POSITION_TITLES[holder.position], holder.civility);
+  // the first president presides over the juridiction: the others sit in it
+  const juridiction =
+    holder.position === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
   return holder.service === 'EXTRAORDINARY'
-    ? `${title} en service extraordinaire ${court}`
-    : `${title} ${court}`;
+    ? `${title} en service extraordinaire ${juridiction}`
+    : `${title} ${juridiction}`;
 }
 
-export function judicialCourtPresidentTitle(holder: {
+export function tribunalJudiciairePresidentTitle(holder: {
   civility: Civility | null;
-  courtLabel: string;
+  juridictionLabel: string;
 }): string {
   const title = titleOf({ man: 'Président', woman: 'Présidente' }, holder.civility);
-  return `${title} du ${lowerFirst(holder.courtLabel)}`;
+  return `${title} du ${lowerFirst(holder.juridictionLabel)}`;
 }

@@ -7,7 +7,7 @@ import {
   CALL_FOR_APPLICATIONS_FIELDS,
   type CallForApplicationsField,
   type CallForApplicationsFieldChange,
-  type LolfiCourt,
+  type LolfiJuridiction,
   callForApplicationsStatusOf,
   callForApplicationsTypeInSentenceOf,
   callForApplicationsTypeOf,
@@ -23,9 +23,9 @@ import {
   positionPrecisionLabelOf,
   publicationOf,
   guidelinesAdaptationCheckRequired,
-  sortedCourts,
-  TARGET_COURT_TYPES,
-  targetCourtOf,
+  sortedJuridictions,
+  TARGET_JURIDICTION_TYPES,
+  targetJuridictionOf,
   targetLabelOf,
   targetPositionOf,
   typeChangeDiscardsText,
@@ -46,7 +46,7 @@ import {
   lastUpdateOf,
 } from '../../domain/call-for-applications-history';
 import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
-import { courtOfCassationChamberOf } from '../../domain/court-of-cassation-chamber';
+import { courDeCassationChamberOf } from '../../domain/cour-de-cassation-chamber';
 import {
   postTitleOf,
   sortedTargetPositions,
@@ -67,13 +67,13 @@ export const CALL_SELECT = {
   publishedOn: true,
   signedVersionOutdated: true,
   status: true,
-  targetCourts: {
+  targetJuridictions: {
     select: {
       adaptsGuidelines: true,
-      court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
+      juridiction: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
-  targetCourtTypes: { select: { type: true } },
+  targetJuridictionTypes: { select: { type: true } },
   targetPositions: {
     orderBy: { rank: 'asc' },
     select: {
@@ -101,11 +101,11 @@ export const CHANGE_SELECT = {
   at: true,
   author: { select: { firstName: true, id: true, lastName: true } },
   callId: true,
-  changedCourts: {
+  changedJuridictions: {
     select: {
-      court: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
       field: true,
       fieldChange: true,
+      juridiction: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
   changedPositions: {
@@ -140,14 +140,14 @@ function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems 
   return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
 }
 
-/** the courts or the positions a change journaled for the field (none for another field) */
+/** the juridictions or the positions a change journaled for the field (none for another field) */
 function changedItemsOf(
   field: CallForApplicationsField,
   change: {
-    changedCourts: readonly {
-      court: LolfiCourt;
+    changedJuridictions: readonly {
       field: CallForApplicationsField;
       fieldChange: CallForApplicationsFieldChange;
+      juridiction: LolfiJuridiction;
     }[];
     changedPositions: readonly (Pick<TargetPosition, 'chamber' | 'position' | 'profiled'> & {
       field: CallForApplicationsField;
@@ -155,16 +155,16 @@ function changedItemsOf(
     })[];
   },
 ): ChangedItems {
-  // an adaptation of the guidelines journals courts or positions after the type of its call
+  // an adaptation of the guidelines journals juridictions or positions after the type of its call
   return changedItemsByGestureOf([
-    ...sortedCourts(
-      change.changedCourts
+    ...sortedJuridictions(
+      change.changedJuridictions
         .filter((changed) => changed.field === field)
-        .map(({ court, fieldChange }) => ({ ...court, fieldChange })),
-    ).map((court) => ({
-      fieldChange: court.fieldChange,
-      kind: 'COURT' as const,
-      label: targetCourtOf(court).label,
+        .map(({ fieldChange, juridiction }) => ({ ...juridiction, fieldChange })),
+    ).map((juridiction) => ({
+      fieldChange: juridiction.fieldChange,
+      kind: 'JURIDICTION' as const,
+      label: targetJuridictionOf(juridiction).label,
     })),
     ...sortedTargetPositions(change.changedPositions.filter((changed) => changed.field === field)).map(
       (line) => ({
@@ -180,13 +180,11 @@ function changedItemsOf(
 /** the dates and the targets in the order the domain sorts and filters them */
 export function callOf({ _count, attachments, ...row }: CallRow) {
   const documentStatus = documentStatusOf(row, row.document, attachments);
-  const courts = sortedCourts(
-    row.targetCourts.map(({ adaptsGuidelines, court }) => ({ ...court, adaptsGuidelines })),
+  const juridictions = sortedJuridictions(
+    row.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({ ...juridiction, adaptsGuidelines })),
   );
   return {
     ...row,
-    /** with their LOLFI type for the posts they head: never served as is */
-    courts,
     createdOn: DateOnly.fromUtcDate(row.createdOn),
     deadline: DateOnly.fromOptionalUtcDate(row.deadline),
     document: documentStatus && {
@@ -194,13 +192,17 @@ export function callOf({ _count, attachments, ...row }: CallRow) {
       signedVersionOutdated: row.signedVersionOutdated,
       status: documentStatus,
     },
-    guidelinesAdaptations: courts.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(targetCourtOf),
+    guidelinesAdaptations: juridictions
+      .filter(({ adaptsGuidelines }) => adaptsGuidelines)
+      .map(targetJuridictionOf),
     // a withdrawn one included
     hasApplications: _count.applications > 0,
+    /** with their LOLFI type for the posts they head: never served as is */
+    juridictions,
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
-    targetCourts: courts.map(targetCourtOf),
-    targetCourtTypes: TARGET_COURT_TYPES.filter((type) =>
-      row.targetCourtTypes.some((target) => target.type === type),
+    targetJuridictions: juridictions.map(targetJuridictionOf),
+    targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
+      row.targetJuridictionTypes.some((target) => target.type === type),
     ),
     targetPositions: sortedTargetPositions(row.targetPositions),
   };
@@ -275,12 +277,12 @@ export function callDtoOf(command: {
     publishedOn: call.publishedOn?.toJson() ?? null,
     guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(call),
     status: callForApplicationsStatusOf(call.status),
-    targetCourts: call.targetCourts,
-    targetCourtTypes: call.targetCourtTypes.map(generalCallHeadOf),
+    targetJuridictions: call.targetJuridictions,
+    targetJuridictionTypes: call.targetJuridictionTypes.map(generalCallHeadOf),
     targetLabel: targetLabelOf(call),
     targetPositions: call.targetPositions.map((line) => ({
       adaptsGuidelines: line.adaptsGuidelines,
-      chamber: line.chamber && courtOfCassationChamberOf(line.chamber),
+      chamber: line.chamber && courDeCassationChamberOf(line.chamber),
       id: line.id,
       label: targetPositionLabelOf(line),
       position: targetPositionOf(line.position),

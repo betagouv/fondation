@@ -26,13 +26,13 @@ const AUCH = {
   id: 'TJ  AUCH',
   label: "Tribunal judiciaire d'Auch",
   shortLabel: 'TJ Auch',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 const CAHORS = {
   id: 'TJ  CAHORS',
   label: 'Tribunal judiciaire de Cahors',
   shortLabel: 'TJ Cahors',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 const CREATION: FoundCallForApplicationsDto['call']['history'][number] = {
   action: 'CREATED',
@@ -75,8 +75,8 @@ const FOUND: FoundCallForApplicationsDto = {
     publishedOn: null,
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
-    targetCourts: [AUCH, CAHORS],
-    targetCourtTypes: [],
+    targetJuridictions: [AUCH, CAHORS],
+    targetJuridictionTypes: [],
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
     targetPositions: [],
     type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -181,12 +181,12 @@ function emptyLists() {
   } as never);
 }
 
-function courts(count: number) {
+function juridictions(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     id: `TJ  ${index}`,
     label: `Tribunal judiciaire ${index + 1}`,
     shortLabel: `TJ ${index + 1}`,
-    type: 'JUDICIAL_COURT' as const,
+    type: 'TRIBUNAL_JUDICIAIRE' as const,
   }));
 }
 
@@ -534,7 +534,7 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(await screen.findByRole('textbox', { name: /Nom de la pièce jointe/ })).toBeInTheDocument();
   });
 
-  it('marks only the courts for which the call adapts the guidelines', async () => {
+  it('marks only the juridictions for which the call adapts the guidelines', async () => {
     found();
     renderPage();
 
@@ -550,16 +550,16 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Cibles (2)' })).toBeInTheDocument();
   });
 
-  it('names the types of court a general call targets without counting them', async () => {
+  it('names the types of juridiction a general call targets without counting them', async () => {
     found({
       ...FOUND,
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
-        targetCourts: [],
-        targetCourtTypes: [
-          { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-          { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+        targetJuridictions: [],
+        targetJuridictionTypes: [
+          { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+          { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
         ],
         targetLabel: "Cours d'appel et tribunaux judiciaires",
         type: { id: 'GENERAL', label: 'Général' },
@@ -695,8 +695,11 @@ describe('CallForApplicationsDetailsPage', () => {
     expect(listPosts).toHaveBeenCalledWith(expect.objectContaining({ path: { callId: 'call-1' } }));
   });
 
-  it('shows ten courts of a specific call by their short name and the others on demand', async () => {
-    found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(12) } });
+  it('shows ten juridictions of a specific call by their short name and the others on demand', async () => {
+    found({
+      ...FOUND,
+      call: { ...FOUND.call, guidelinesAdaptations: [], targetJuridictions: juridictions(12) },
+    });
     renderPage();
     const user = userEvent.setup();
 
@@ -711,8 +714,11 @@ describe('CallForApplicationsDetailsPage', () => {
   it.each([
     { count: 10, more: null },
     { count: 11, more: "Voir l'autre" },
-  ])('words the button for the courts past ten with $count courts', async ({ count, more }) => {
-    found({ ...FOUND, call: { ...FOUND.call, guidelinesAdaptations: [], targetCourts: courts(count) } });
+  ])('words the button for the juridictions past ten with $count juridictions', async ({ count, more }) => {
+    found({
+      ...FOUND,
+      call: { ...FOUND.call, guidelinesAdaptations: [], targetJuridictions: juridictions(count) },
+    });
     renderPage();
 
     await screen.findByText('Tribunal judiciaire 10');
@@ -733,7 +739,7 @@ describe('CallForApplicationsDetailsPage', () => {
       call: {
         ...FOUND.call,
         guidelinesAdaptations: [],
-        targetCourts: [],
+        targetJuridictions: [],
         targetPositions: [
           {
             ...post,

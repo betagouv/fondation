@@ -7,7 +7,7 @@ import { matchesSearch } from '@/utils/string.utils';
 
 import { SearchableCheckboxList } from './SearchableCheckboxList';
 
-const COURTS = [
+const JURIDICTIONS = [
   ['TJ  AGEN', "Tribunal judiciaire d'Agen"],
   ['TJ  AJACCIO', "Tribunal judiciaire d'Ajaccio"],
   ['TJ  ALBERTVILLE', "Tribunal judiciaire d'Albertville"],
@@ -34,7 +34,7 @@ const STATES = {
   nothingChosen: { checked: NOTHING, isLoading: false, search: '' },
 };
 
-type StoryArgs = { state: keyof typeof STATES; withAdaptationTags: boolean; withCourtCodes: boolean };
+type StoryArgs = { state: keyof typeof STATES; withAdaptationTags: boolean; withJuridictionCodes: boolean };
 
 function SearchableCheckboxListStory(props: StoryArgs) {
   return <InteractiveList key={props.state} {...props} />;
@@ -45,7 +45,7 @@ function InteractiveList(props: StoryArgs) {
   const [checked, setChecked] = useState<string[]>(start.checked);
   const [search, setSearch] = useState(start.search);
   const [adapted, setAdapted] = useState(['TJ  AUCH']);
-  const options = start.isLoading ? [] : COURTS.filter(({ label }) => matchesSearch(label, search));
+  const options = start.isLoading ? [] : JURIDICTIONS.filter(({ label }) => matchesSearch(label, search));
 
   return (
     <div className="max-w-xl">
@@ -68,26 +68,26 @@ function InteractiveList(props: StoryArgs) {
         legend="Tribunaux judiciaires"
         onChange={setChecked}
         onSearchChange={setSearch}
-        options={options.map((court) => ({
-          ...court,
-          aside: props.withAdaptationTags && checked.includes(court.id) && (
+        options={options.map((juridiction) => ({
+          ...juridiction,
+          aside: props.withAdaptationTags && checked.includes(juridiction.id) && (
             <Tag
               nativeButtonProps={{
                 onClick: () =>
                   setAdapted(
-                    adapted.includes(court.id)
-                      ? adapted.filter((id) => id !== court.id)
-                      : [...adapted, court.id],
+                    adapted.includes(juridiction.id)
+                      ? adapted.filter((id) => id !== juridiction.id)
+                      : [...adapted, juridiction.id],
                   ),
                 type: 'button',
               }}
-              pressed={adapted.includes(court.id)}
+              pressed={adapted.includes(juridiction.id)}
               small
             >
               Adapter les lignes directrices de gestion
             </Tag>
           ),
-          hint: props.withCourtCodes ? court.id : undefined,
+          hint: props.withJuridictionCodes ? juridiction.id : undefined,
         }))}
         search={search}
         searchLabel="Rechercher une juridiction parmi les tribunaux judiciaires"
@@ -97,7 +97,7 @@ function InteractiveList(props: StoryArgs) {
 }
 
 const meta = {
-  args: { state: 'chosen', withAdaptationTags: false, withCourtCodes: false },
+  args: { state: 'chosen', withAdaptationTags: false, withJuridictionCodes: false },
   argTypes: {
     state: {
       control: 'inline-radio',
@@ -110,7 +110,7 @@ const meta = {
       description:
         "Une étiquette en bout de ligne des juridictions cochées, comme l'adaptation d'un appel spécifique.",
     },
-    withCourtCodes: {
+    withJuridictionCodes: {
       control: 'boolean',
       description: "Le code de chaque juridiction sous son nom, comme les juridictions exclues d'un membre.",
     },

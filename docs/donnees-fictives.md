@@ -49,7 +49,7 @@ scalingo --region osc-secnum-fr1 --app fondation-api-production run --file reque
 Titulaires actifs par sorte de poste :
 
 ```sql
-SELECT p.function_id, p.jurisdiction_type_id, p.grade_id, COUNT(m.id) AS holders
+SELECT p.function_id, p.juridiction_type_id, p.grade_id, COUNT(m.id) AS holders
 FROM data_administration_context.position AS p
   INNER JOIN data_administration_context.magistrat AS m
     ON m.current_position_id = p.id::TEXT AND m.status = 'ACTIVE'
@@ -60,15 +60,15 @@ Chiffres de la veille des postes, par poste :
 
 ```sql
 WITH veille AS (
-  SELECT p.function_id || ' ' || p.jurisdiction_type_id AS poste, m.*,
+  SELECT p.function_id || ' ' || p.juridiction_type_id AS poste, m.*,
     EXTRACT(EPOCH FROM AGE(m.birth_date)) / 31557600 AS age,
     EXTRACT(EPOCH FROM AGE(m.installation_date)) / 31557600 AS anciennete
   FROM data_administration_context.magistrat AS m
     INNER JOIN data_administration_context.position AS p ON p.id = NULLIF(m.current_position_id, '')::INT
   WHERE m.status = 'ACTIVE' AND (
-    (p.jurisdiction_type_id = 'CC' AND p.function_id IN ('ACC', 'C', 'C SE', 'CR', 'PC', 'PP'))
-    OR (p.jurisdiction_type_id = 'CA' AND p.function_id = 'PP')
-    OR (p.jurisdiction_type_id = 'TJ' AND p.function_id = 'P'))
+    (p.juridiction_type_id = 'CC' AND p.function_id IN ('ACC', 'C', 'C SE', 'CR', 'PC', 'PP'))
+    OR (p.juridiction_type_id = 'CA' AND p.function_id = 'PP')
+    OR (p.juridiction_type_id = 'TJ' AND p.function_id = 'P'))
 )
 SELECT poste, COUNT(*) AS titulaires,
   ROUND(100.0 * COUNT(installation_date) / COUNT(*)) AS pct_dates,

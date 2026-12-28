@@ -52,8 +52,8 @@ export class AuditionsSeenFinder {
         auditionDate: true,
         auditionRequested: true,
         auditionTime: true,
-        detectedJurisdiction: { select: { typeJur: true } },
-        detectedJurisdictionId: true,
+        detectedJuridiction: { select: { typeJur: true } },
+        detectedJuridictionId: true,
         detectedTargetedFunctionId: true,
         id: true,
         sessionId: true,
@@ -78,7 +78,7 @@ export class AuditionsSeenFinder {
 
         const requirement = auditionRequirementOf({
           ...file,
-          detectedJurisdictionType: file.detectedJurisdiction?.typeJur ?? null,
+          detectedJuridictionType: file.detectedJuridiction?.typeJur ?? null,
         });
 
         return [

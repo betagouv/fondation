@@ -39,8 +39,8 @@ SELECT
   ddn.alert_hidden AS "alertHidden",
   ddn.missing_evaluation AS "missingEvaluation",
   ddn.missing_evaluation_comment AS "missingEvaluationComment",
-  ddn.detected_jurisdiction_id AS "detectedJurisdictionId",
-  detected_jurisdiction.type_jur AS "detectedJurisdictionType",
+  ddn.detected_juridiction_id AS "detectedJuridictionId",
+  detected_juridiction.type_jur AS "detectedJuridictionType",
   ddn.detected_targeted_function_id AS "detectedTargetedFunctionId",
   ddn.detected_magistrat_id AS "detectedMagistratId",
   CASE WHEN detected_magistrat.id IS NOT NULL THEN JSON_BUILD_OBJECT(
@@ -59,7 +59,7 @@ SELECT
     SELECT 1
     FROM nominations_context.nomination_file_attachment AS nfa
     WHERE nfa.nomination_file_id = ddn.id AND nfa."type" = 'FICHE_DE_JURIDICTION'
-  ) AS "hasJurisdictionSheet",
+  ) AS "hasJuridictionSheet",
 
   TS_RANK(ddn."search", query) AS "queryRank",
 
@@ -70,8 +70,8 @@ SELECT
 
 FROM
   nominations_context.dossier_de_nomination AS ddn
-  LEFT JOIN data_administration_context.jurisdictions AS detected_jurisdiction
-    ON detected_jurisdiction.codejur = ddn.detected_jurisdiction_id
+  LEFT JOIN data_administration_context.juridictions AS detected_juridiction
+    ON detected_juridiction.codejur = ddn.detected_juridiction_id
   LEFT JOIN data_administration_context.magistrat AS detected_magistrat
     ON detected_magistrat.id = ddn.detected_magistrat_id
 

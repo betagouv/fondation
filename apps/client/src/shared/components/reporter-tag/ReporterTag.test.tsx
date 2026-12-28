@@ -45,7 +45,7 @@ describe('ReporterTag', () => {
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Vous');
   });
 
-  it('states the excluded jurisdiction rather than the name alone', () => {
+  it('states the excluded juridiction rather than the name alone', () => {
     render(
       <IntlProvider defaultLocale="fr" locale="fr">
         <ReporterTag

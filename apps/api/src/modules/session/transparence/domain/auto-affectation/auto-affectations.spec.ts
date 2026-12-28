@@ -15,19 +15,19 @@ describe('automated affectation', () => {
     const members = [
       AutoAffectationMember.from({
         session,
-        excludedJurisdictions: new Set(['CA  RENNES']),
+        excludedJuridictions: new Set(['CA  RENNES']),
         affectationCountPerGrade: new Map([['G1', 10]]),
         id: 'memberId',
       }),
       AutoAffectationMember.from({
         session,
-        excludedJurisdictions: new Set(['CA  STRASBOURG']),
+        excludedJuridictions: new Set(['CA  STRASBOURG']),
         affectationCountPerGrade: new Map([['G1', 5]]),
         id: 'memberId2',
       }),
       AutoAffectationMember.from({
         session,
-        excludedJurisdictions: new Set(['CA  LYON']),
+        excludedJuridictions: new Set(['CA  LYON']),
         affectationCountPerGrade: new Map(),
         id: 'memberId3',
       }),
@@ -36,9 +36,9 @@ describe('automated affectation', () => {
     const file = AutoAffectationNominationFile.from({
       session,
       id: 'nominationSessionFileId',
-      targetedJurisdiction: 'TGI  NANTES',
+      targetedJuridiction: 'TGI  NANTES',
       targetedGrade: 'G2',
-      currentJurisdiction: 'TGI NANTES',
+      currentJuridiction: 'TGI NANTES',
       number: 1,
     });
 
@@ -60,27 +60,27 @@ describe('automated affectation', () => {
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: null,
+        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: null,
+        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3sup', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3sup', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 5, session }),
-      AutoAffectationNominationFile.from({ id: 'file-6', targetedGrade: 'G2', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 6, session }),
-      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G2', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 7, session }),
+      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
+      AutoAffectationNominationFile.from({ id: 'file-6', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 6, session }),
+      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -105,28 +105,28 @@ describe('automated affectation', () => {
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: null,
+        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: null,
+        excludedJuridictions: null,
         affectationCountPerGrade: new Map([['G3sup', 3]]),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G2', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 4, session }),
-      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 5, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G1', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 7, session }),
-      AutoAffectationNominationFile.from({ id: 'file-8', targetedGrade: 'G1', targetedJurisdiction: 'CA  RENNES', currentJurisdiction: 'CA  RENNES', number: 8, session }),
+      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
+      AutoAffectationNominationFile.from({ id: 'file-8', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 8, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -146,25 +146,25 @@ describe('automated affectation', () => {
     }
   });
 
-  it('should not affect anyone if no jurisdiction is compatible', () => {
+  it('should not affect anyone if no juridiction is compatible', () => {
     const members = [
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: new Set(['CA  NANTES']),
+        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: new Set(['CA  NANTES']),
+        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  NANTES', currentJurisdiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 1, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -178,23 +178,23 @@ describe('automated affectation', () => {
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: new Set(['CA  NANTES']),
+        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: new Set(['CA  NANTES']),
+        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJurisdiction: 'CA  NANTES', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  STRASBOURG', currentJurisdiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -207,28 +207,28 @@ describe('automated affectation', () => {
     ]);
   });
 
-  it('should exchanges files between members in case of jurisdiction exclusion', () => {
+  it('should exchanges files between members in case of juridiction exclusion', () => {
     const members = [
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: new Set([]),
+        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: new Set(['CA  STRASBOURG']),
+        excludedJuridictions: new Set(['CA  STRASBOURG']),
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJurisdiction: 'CA  NANTES', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  STRASBOURG', currentJurisdiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -242,28 +242,28 @@ describe('automated affectation', () => {
     ]);
   });
 
-  it('should exchanges files between members in case of jurisdiction exclusion for the first member', () => {
+  it('should exchanges files between members in case of juridiction exclusion for the first member', () => {
     const members = [
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: new Set(['CA  NANTES']),
+        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: new Set([]),
+        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJurisdiction: 'CA  NANTES', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  STRASBOURG', currentJurisdiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -282,23 +282,23 @@ describe('automated affectation', () => {
       AutoAffectationMember.from({
         session,
         id: 'memberId1',
-        excludedJurisdictions: new Set([]),
+        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
       }),
       AutoAffectationMember.from({
         session,
         id: 'memberId2',
-        excludedJurisdictions: new Set([]),
+        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
       }),
     ];
 
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', recusedMemberIds: new Set(['memberId1']), targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', recusedMemberIds: new Set(['memberId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
     const autoAffectations = AutoAffectations.from({ members, files });
@@ -317,14 +317,14 @@ describe('automated affectation', () => {
       AutoAffectationMember.from({
         session,
         id: `memberId${i + 1}`,
-        excludedJurisdictions: new Set(),
+        excludedJuridictions: new Set(),
         affectationCountPerGrade: new Map(),
       }),
     );
 
     const files = Array.from({ length: 65 }).map((_, i) =>
       // oxfmt-ignore
-      AutoAffectationNominationFile.from({ id: `file-${i + 1}`, targetedGrade: 'G2', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  LYON', number: i + 1, session }),
+      AutoAffectationNominationFile.from({ id: `file-${i + 1}`, targetedGrade: 'G2', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  LYON', number: i + 1, session }),
     );
 
     const autoAffectations = AutoAffectations.from({ members, files });

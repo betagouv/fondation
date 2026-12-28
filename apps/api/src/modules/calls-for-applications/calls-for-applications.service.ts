@@ -10,7 +10,7 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
-import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
@@ -19,7 +19,7 @@ import {
   type CallForApplicationsStatus,
   type CallForApplicationsType,
   type PositionPrecision,
-  type TargetCourtType,
+  type TargetJuridictionType,
 } from './domain/call-for-applications';
 import type { CallForApplicationsAttachmentType } from './domain/call-for-applications-attachments';
 import type { CallForApplicationsSignatory } from './domain/call-for-applications-document';
@@ -28,7 +28,7 @@ import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import type { ApplicationState } from './domain/listed-application';
 import type { RequestedTargetPosition } from './domain/target-position';
-import type { CourtOfCassationVivier } from './domain/vivier';
+import type { CourDeCassationVivier } from './domain/vivier';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
@@ -38,8 +38,8 @@ import type { CreatedCallForApplicationsDto } from './infrastructure/call-for-ap
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
-import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
-import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { JuridictionApplicationsFinder } from './infrastructure/finders/juridiction-applications.finder';
+import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import type { VivierPost, VivierQuery } from './infrastructure/finders/vivier.finder';
 import { ProfiledPosts } from './infrastructure/profiled-posts';
@@ -96,7 +96,7 @@ export class CallsForApplicationsService {
     private readonly calls: CallForApplicationsRepository,
     private readonly callsForCandidates: CallForCandidatesFinder,
     private readonly clock: Clock,
-    private readonly courtApplications: CourtApplicationsFinder,
+    private readonly juridictionApplications: JuridictionApplicationsFinder,
     private readonly documents: CallForApplicationsDocumentRepository,
     private readonly files: Files,
     private readonly findApplicationAttachmentQuery: FindApplicationAttachmentQuery,
@@ -115,7 +115,7 @@ export class CallsForApplicationsService {
     private readonly listVivierAsExcelQuery: ListVivierAsExcelQuery,
     private readonly listVivierQuery: ListVivierQuery,
     private readonly loggedCalls: LoggedCallsFinder,
-    private readonly knownCourts: KnownCourtFinder,
+    private readonly knownJuridictions: KnownJuridictionFinder,
     private readonly objects: Objects,
     private readonly openCallForApplicationsAttachmentQuery: OpenCallForApplicationsAttachmentQuery,
     private readonly profiledPosts: ProfiledPosts,
@@ -129,22 +129,22 @@ export class CallsForApplicationsService {
     return this.loggedCalls.labels(query);
   }
 
-  /** @internal the applications of the vivier of each court of a page of the veille des postes, by its code */
-  internalCountCourtApplications(query: {
-    courtIds: readonly string[];
+  /** @internal the applications of the vivier of each juridiction of a page of the veille des postes, by its code */
+  internalCountJuridictionApplications(query: {
+    juridictionIds: readonly string[];
     on: DateOnly;
   }): Promise<Map<string, number>> {
-    return this.courtApplications.countsByCourt(query);
+    return this.juridictionApplications.countsByJuridiction(query);
   }
 
   /** @internal the viviers the veille des postes counts for each position of the Cour de cassation */
-  internalCourtOfCassationViviers(query: {
+  internalCourDeCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationVivier[]>> {
-    return this.courtApplications.courtOfCassationViviers(query);
+  }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
+    return this.juridictionApplications.courDeCassationViviers(query);
   }
 
-  /** @internal the vivier the veille des postes shows for the head of a court or a position of the Cour de cassation */
+  /** @internal the vivier the veille des postes shows for the head of a juridiction or a position of the Cour de cassation */
   internalListVivier(
     query: VivierQuery & { pagination: Pagination; post: VivierPost },
   ): Promise<ListedVivierDto> {
@@ -163,15 +163,15 @@ export class CallsForApplicationsService {
     deadline: DateOnly | null;
     guidelinesAdaptations: readonly string[];
     publishedOn: DateOnly | null;
-    targetCourts: readonly string[];
-    targetCourtTypes: readonly TargetCourtType[];
+    targetJuridictions: readonly string[];
+    targetJuridictionTypes: readonly TargetJuridictionType[];
     targetPositions: readonly RequestedTargetPosition[];
     type: CallForApplicationsType;
   }): Promise<CreatedCallForApplicationsDto> {
     const call = CallForApplications.create({
       ...command,
       createdOn: DateOnly.fromInstantInParis(this.clock.now()),
-      knownCourts: await this.knownCourts.among(command.targetCourts),
+      knownJuridictions: await this.knownJuridictions.among(command.targetJuridictions),
       knownProfiledPosts: await this.profiledPosts.offered(),
     });
     await this.calls.persist(call);
@@ -441,8 +441,8 @@ export class CallsForApplicationsService {
     guidelinesAdaptations: readonly string[];
     id: string;
     publishedOn: DateOnly | null;
-    targetCourts: readonly string[];
-    targetCourtTypes: readonly TargetCourtType[];
+    targetJuridictions: readonly string[];
+    targetJuridictionTypes: readonly TargetJuridictionType[];
     targetPositions: readonly RequestedTargetPosition[];
     type: CallForApplicationsType;
   }): Promise<void> {
@@ -450,7 +450,7 @@ export class CallsForApplicationsService {
     const call = await this.calls.find({ id });
     call.update({
       ...update,
-      knownCourts: await this.knownCourts.among(command.targetCourts),
+      knownJuridictions: await this.knownJuridictions.among(command.targetJuridictions),
       knownProfiledPosts: await this.profiledPosts.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });

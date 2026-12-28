@@ -35,7 +35,7 @@ export class ListApplicationsQuery {
     postId: string;
     status: ApplicationState | undefined;
   }): Promise<ListedApplicationsDto> {
-    // a court code is never a uuid
+    // a juridiction code is never a uuid
     const isTargetPosition = z.uuid().safeParse(query.postId).success;
     // the call is read with its applications, so that an unknown call answers 404 as its posts do
     const call = await this.db.tx.callForApplications.findUnique({
@@ -50,8 +50,8 @@ export class ListApplicationsQuery {
             status: true,
             submittedAt: true,
           },
-          // the post is the head of a court or a post of the Cour de cassation: an unknown one matches nothing
-          where: isTargetPosition ? { targetPositionId: query.postId } : { courtId: query.postId },
+          // the post is the head of a juridiction or a post of the Cour de cassation: an unknown one matches nothing
+          where: isTargetPosition ? { targetPositionId: query.postId } : { juridictionId: query.postId },
         },
       } satisfies Prisma.CallForApplicationsSelect,
       where: { id: query.callId },

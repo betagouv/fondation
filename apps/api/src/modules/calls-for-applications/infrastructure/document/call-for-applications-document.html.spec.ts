@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../utils/date-only';
-import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../../shared/cour-de-cassation-position.enum';
 import type { TargetPosition } from '../../domain/target-position';
 
 import { callForApplicationsDocumentHtml } from './call-for-applications-document.html';
@@ -29,8 +29,8 @@ const GENERAL = {
       titre: 'première présidente de la Cour de cassation',
     },
   },
-  targetCourts: [],
-  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+  targetJuridictions: [],
+  targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
   targetPositions: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
@@ -72,22 +72,22 @@ describe('callForApplicationsDocumentHtml', () => {
 
     it.each([
       [
-        ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         "aux fonctions de premier président de cour d'appel et de président de tribunal judiciaire, postes",
         'à des postes de premier président et de président ne doivent pas',
       ],
       [
-        ['COURT_OF_APPEAL'],
+        ['COUR_D_APPEL'],
         "aux fonctions de premier président de cour d'appel, postes",
         'à des postes de premier président ne doivent pas',
       ],
       [
-        ['JUDICIAL_COURT'],
+        ['TRIBUNAL_JUDICIAIRE'],
         'aux fonctions de président de tribunal judiciaire, postes',
         'à des postes de président ne doivent pas',
       ],
-    ] as const)('speaks of the heads of %j only', (targetCourtTypes, nominations, candidates) => {
-      const text = load(callForApplicationsDocumentHtml({ ...GENERAL, targetCourtTypes }))('.content')
+    ] as const)('speaks of the heads of %j only', (targetJuridictionTypes, nominations, candidates) => {
+      const text = load(callForApplicationsDocumentHtml({ ...GENERAL, targetJuridictionTypes }))('.content')
         .text()
         .replace(/\s+/g, ' ');
 
@@ -208,8 +208,8 @@ describe('callForApplicationsDocumentHtml', () => {
       typeJur: 'CA',
       ville_jur: 'Grenoble',
     };
-    type Court = typeof TARBES;
-    const textOf = (call: { guidelinesAdaptations?: Court[]; targetCourts: Court[] }) => {
+    type Juridiction = typeof TARBES;
+    const textOf = (call: { guidelinesAdaptations?: Juridiction[]; targetJuridictions: Juridiction[] }) => {
       const $ = load(callForApplicationsDocumentHtml({ ...GENERAL, ...call, type: 'SPECIFIC' }));
       return $('.content > p')
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
@@ -223,11 +223,11 @@ describe('callForApplicationsDocumentHtml', () => {
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
         .get();
 
-      expect(textOf({ targetCourts: [TARBES] }).slice(0, 2)).toEqual(general);
+      expect(textOf({ targetJuridictions: [TARBES] }).slice(0, 2)).toEqual(general);
     });
 
-    it('speaks of one post in one court', () => {
-      expect(textOf({ targetCourts: [TARBES] }).slice(2)).toEqual([
+    it('speaks of one post in one juridiction', () => {
+      expect(textOf({ targetJuridictions: [TARBES] }).slice(2)).toEqual([
         'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - président du tribunal judiciaire de Tarbes',
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de président du tribunal judiciaire de Tarbes, poste susceptible de devenir vacant.",
         "Aucune inscription préalable au tableau d'avancement du troisième grade n'est exigée pour candidater.",
@@ -236,14 +236,14 @@ describe('callForApplicationsDocumentHtml', () => {
       ]);
     });
 
-    it('speaks of one post in several courts', () => {
-      expect(textOf({ targetCourts: [LIMOGES, TARBES] })[3]).toBe(
+    it('speaks of one post in several juridictions', () => {
+      expect(textOf({ targetJuridictions: [LIMOGES, TARBES] })[3]).toBe(
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir des propositions de nomination à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
       );
     });
 
-    it('speaks of several posts with the courts of each', () => {
-      const text = textOf({ targetCourts: [GRENOBLE, LIMOGES, TARBES] });
+    it('speaks of several posts with the juridictions of each', () => {
+      const text = textOf({ targetJuridictions: [GRENOBLE, LIMOGES, TARBES] });
 
       expect(text[2]).toBe(
         "Objet : Appel à candidatures pour les postes relevant du pouvoir de proposition du Conseil supérieur de la magistrature - premier président de la cour d'appel de Grenoble et président des tribunaux judiciaires de Limoges et de Tarbes",
@@ -273,13 +273,13 @@ describe('callForApplicationsDocumentHtml', () => {
         guidelinesAdaptations: [GRENOBLE, TARBES],
       },
     ])(
-      'limits the adaptation of the guidelines to the courts it concerns: $guidelinesAdaptations.length',
+      'limits the adaptation of the guidelines to the juridictions it concerns: $guidelinesAdaptations.length',
       ({ expected, guidelinesAdaptations }) => {
         const $ = load(
           callForApplicationsDocumentHtml({
             ...GENERAL,
             guidelinesAdaptations,
-            targetCourts: [GRENOBLE, LIMOGES, TARBES],
+            targetJuridictions: [GRENOBLE, LIMOGES, TARBES],
             type: 'SPECIFIC',
           }),
         );
@@ -291,13 +291,13 @@ describe('callForApplicationsDocumentHtml', () => {
     );
 
     it('says nothing of the guidelines without an adaptation', () => {
-      expect(textOf({ targetCourts: [TARBES] }).join(' ')).not.toContain('lignes directrices');
+      expect(textOf({ targetJuridictions: [TARBES] }).join(' ')).not.toContain('lignes directrices');
     });
   });
 
   describe('of a call of the Cour de cassation', () => {
     const post = (
-      position: CourtOfCassationPosition,
+      position: CourDeCassationPosition,
       props: Partial<Omit<TargetPosition, 'id' | 'position'>> = {},
     ) => ({
       adaptsGuidelines: false,

@@ -7,7 +7,7 @@ import { listOf } from '../../../utils/query-list';
 import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
 import { attachmentFiles } from '../../framework/files';
 import { createSortableDto } from '../../framework/sorting';
-import { COURT_OF_CASSATION_POSITIONS } from '../../shared/court-of-cassation-position.enum';
+import { COUR_DE_CASSATION_POSITIONS } from '../../shared/cour-de-cassation-position.enum';
 import { GenderEnum } from '../../shared/gender.enum';
 import {
   CALL_FOR_APPLICATIONS_ACTIONS,
@@ -15,7 +15,7 @@ import {
   CALL_FOR_APPLICATIONS_STATUSES,
   CALL_FOR_APPLICATIONS_TYPES,
   POSITION_PRECISION_MAX_LENGTH,
-  TARGET_COURT_TYPES,
+  TARGET_JURIDICTION_TYPES,
 } from '../domain/call-for-applications';
 import { CALL_FOR_APPLICATIONS_ATTACHMENT_TYPES } from '../domain/call-for-applications-attachments';
 import {
@@ -25,7 +25,7 @@ import {
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
 import { RECIPIENT_OFFICES } from '../domain/call-for-applications-recipients';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
-import { COURT_OF_CASSATION_CHAMBERS } from '../domain/court-of-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBERS } from '../domain/cour-de-cassation-chamber';
 
 export const callForApplicationsTypeSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_TYPES),
@@ -35,26 +35,29 @@ export const callForApplicationsStatusSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_STATUSES),
   label: z.string(),
 });
-/** the type puts back in its group a court that the form no longer offers once removed */
-export const targetCourtSchema = z.object({
+/** the type puts back in its group a juridiction that the form no longer offers once removed */
+export const targetJuridictionSchema = z.object({
   id: z.string(),
   label: z.string(),
   shortLabel: z.string(),
-  type: z.enum(TARGET_COURT_TYPES),
+  type: z.enum(TARGET_JURIDICTION_TYPES),
 });
-export const targetCourtTypeSchema = z.object({ id: z.enum(TARGET_COURT_TYPES), label: z.string() });
-/** a court or a position an update added to the targets of a call or removed from them */
+export const targetJuridictionTypeSchema = z.object({
+  id: z.enum(TARGET_JURIDICTION_TYPES),
+  label: z.string(),
+});
+/** a juridiction or a position an update added to the targets of a call or removed from them */
 export const changedTargetSchema = z.object({ label: z.string() });
-export const targetPositionSchema = z.object({ id: z.enum(COURT_OF_CASSATION_POSITIONS), label: z.string() });
-export const courtOfCassationChamberSchema = z.object({
-  id: z.enum(COURT_OF_CASSATION_CHAMBERS),
+export const targetPositionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_POSITIONS), label: z.string() });
+export const courDeCassationChamberSchema = z.object({
+  id: z.enum(COUR_DE_CASSATION_CHAMBERS),
   label: z.string(),
 });
 /** a post of the Cour de cassation a call targets: several of a position differ by their chamber or their precision */
 export const targetPostSchema = z.object({
   adaptsGuidelines: z.boolean(),
   /** the chamber a chamber president heads (null for another position) */
-  chamber: courtOfCassationChamberSchema.nullable(),
+  chamber: courDeCassationChamberSchema.nullable(),
   /** what the applications to this post name */
   id: z.uuid(),
   /** "Président de la chambre sociale", "Conseiller (profilé)" */
@@ -118,8 +121,8 @@ export const callForApplicationsSchema = z.object({
     .nullable(),
   /** the form of an update requires both dates and the precision of each profiled post */
   documentMetadataRequired: z.boolean(),
-  /** the targeted courts for which a specific call adapts the management guidelines to fill the form of an update */
-  guidelinesAdaptations: z.array(targetCourtSchema),
+  /** the targeted juridictions for which a specific call adapts the management guidelines to fill the form of an update */
+  guidelinesAdaptations: z.array(targetJuridictionSchema),
   /** what was done to the call, the latest first: never empty, it holds at least the creation */
   history: z.array(
     z.object({
@@ -132,7 +135,7 @@ export const callForApplicationsSchema = z.object({
           change: callForApplicationsFieldChangeSchema,
           /** what the sentence names after the verb: one or more fields with their values or the items of a list */
           label: z.string(),
-          /** the courts or the positions too many to name in the sentence (null when the sentence names them) */
+          /** the juridictions or the positions too many to name in the sentence (null when the sentence names them) */
           targets: z.array(changedTargetSchema).nullable(),
         }),
       ),
@@ -148,10 +151,10 @@ export const callForApplicationsSchema = z.object({
   /** the generation of the document reminds to check the call that adapts no guidelines */
   guidelinesAdaptationCheckRequired: z.boolean(),
   status: callForApplicationsStatusSchema,
-  /** the courts picked to fill the form of an update */
-  targetCourts: z.array(targetCourtSchema),
-  /** the heads of the types of courts a general call targets to fill the form of an update */
-  targetCourtTypes: z.array(targetCourtTypeSchema),
+  /** the juridictions picked to fill the form of an update */
+  targetJuridictions: z.array(targetJuridictionSchema),
+  /** the heads of the types of juridictions a general call targets to fill the form of an update */
+  targetJuridictionTypes: z.array(targetJuridictionTypeSchema),
   /** what the call targets as the list shows it */
   targetLabel: z.string(),
   /** the posts of the Cour de cassation picked to fill the form of an update */
@@ -167,23 +170,26 @@ export const callForApplicationsSchema = z.object({
 const callForApplicationsForm = z.object({
   comment: z.string().max(COMMENT_MAX_LENGTH).nullish(),
   deadline: typedDateSchema.nullish(),
-  /** the targeted courts of a specific call for which it waives the time in post the management guidelines ask */
+  /** the targeted juridictions of a specific call for which it waives the time in post the management guidelines ask */
   guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
   publishedOn: typedDateSchema.nullish(),
-  /** the ids of the courts in the referential (a few hundred at most) */
-  targetCourts: z.array(z.string().max(100)).max(500).nullish(),
-  /** the types of courts whose heads a general call targets: all of them when absent */
-  targetCourtTypes: z.array(z.enum(TARGET_COURT_TYPES)).max(TARGET_COURT_TYPES.length).nullish(),
+  /** the ids of the juridictions in the referential (a few hundred at most) */
+  targetJuridictions: z.array(z.string().max(100)).max(500).nullish(),
+  /** the types of juridictions whose heads a general call targets: all of them when absent */
+  targetJuridictionTypes: z
+    .array(z.enum(TARGET_JURIDICTION_TYPES))
+    .max(TARGET_JURIDICTION_TYPES.length)
+    .nullish(),
   /** the posts of a call of the Cour de cassation (one per line of the form) */
   targetPositions: z
     .array(
       z.object({
         adaptsGuidelines: z.boolean(),
         /** required for a chamber president and ignored for another position */
-        chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).nullish(),
+        chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).nullish(),
         /** the post as the call targeted it (absent for a new line) */
         id: z.uuid().nullish(),
-        position: z.enum(COURT_OF_CASSATION_POSITIONS),
+        position: z.enum(COUR_DE_CASSATION_POSITIONS),
         /** the duties of a profiled post */
         precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
         profiled: z.boolean(),

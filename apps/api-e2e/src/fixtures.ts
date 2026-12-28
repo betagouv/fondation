@@ -20,10 +20,10 @@ import { makeFile } from './utils/files.ts';
 import { attachmentForm } from './utils/nomination-file-attachment.ts';
 import * as seed from './utils/seed.ts';
 
-/** a magistrat of the CA de Lyon unless the test names another court */
+/** a magistrat of the CA de Lyon unless the test names another juridiction */
 type KnownMagistrat = {
-  court?: keyof typeof seed.jurisdictions;
   firstName: string;
+  juridiction?: keyof typeof seed.juridictions;
   lastName: string;
   /** as LOLFI writes it: dd/MM/yyyy */
   nominationDate?: string;
@@ -103,14 +103,14 @@ export const test = base
         ...names: Names
       ): Promise<{ [Index in keyof Names]: { externalId: string; id: string } }> => {
         const firstId = crypto.randomInt(1_000, 900_000 - names.length);
-        const candidates = names.map(({ court = 'CA  LYON', ...name }, index) => ({
+        const candidates = names.map(({ juridiction = 'CA  LYON', ...name }, index) => ({
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          position: { grade: 'G3' as const, jurisdiction: seed.jurisdictions[court], function: seed.functions.PR },
+          position: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], function: seed.functions.PR },
           targetPosition: {
             grade: 'G3' as const,
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
             function: seed.functions.PR,
           },
         }));

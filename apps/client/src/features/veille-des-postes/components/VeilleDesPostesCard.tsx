@@ -6,9 +6,9 @@ import { LoadFailure } from '@/shared/ui/load-failure';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
-  useUnfilteredCourtOfAppealFirstPresidentsQuery,
-  useUnfilteredCourtOfCassationHoldersQuery,
-  useUnfilteredJudicialCourtPresidentsQuery,
+  useUnfilteredCourDAppelFirstPresidentsQuery,
+  useUnfilteredCourDeCassationHoldersQuery,
+  useUnfilteredTribunalJudiciairePresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
 export function VeilleDesPostesCard() {
@@ -38,9 +38,9 @@ export function VeilleDesPostesCard() {
 function PositionStatusCounts() {
   const { formatMessage } = useIntl();
   const tables = [
-    useUnfilteredCourtOfAppealFirstPresidentsQuery(),
-    useUnfilteredJudicialCourtPresidentsQuery(),
-    useUnfilteredCourtOfCassationHoldersQuery(),
+    useUnfilteredCourDAppelFirstPresidentsQuery(),
+    useUnfilteredTribunalJudiciairePresidentsQuery(),
+    useUnfilteredCourDeCassationHoldersQuery(),
   ];
   const [first, ...others] = tables.flatMap(({ data }) => (data ? [data.statuses] : []));
 

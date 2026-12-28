@@ -70,8 +70,8 @@ export class DetailSummaryQuery {
             biography: true,
             birthDate: true,
             currentPosition: true,
-            detectedJurisdiction: { select: { typeJur: true } },
-            detectedJurisdictionId: true,
+            detectedJuridiction: { select: { typeJur: true } },
+            detectedJuridictionId: true,
             detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
             detectedMagistratId: true,
             detectedTargetedFunctionId: true,
@@ -161,7 +161,7 @@ export class DetailSummaryQuery {
     });
     const auditionedPosition = {
       ...nominationFile,
-      detectedJurisdictionType: nominationFile.detectedJurisdiction?.typeJur ?? null,
+      detectedJuridictionType: nominationFile.detectedJuridiction?.typeJur ?? null,
     };
     const canWrite = canWriteSummary({ authorId: summary.author?.id ?? null }, user);
     const isNominationFileLocked = await this.transparences.internalIsNominationFileLocked(query);

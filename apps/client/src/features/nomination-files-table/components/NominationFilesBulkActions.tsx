@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useNominationFilesTable } from '../context/files-table.context';
-import { excludedJurisdictionConflictsOf } from '../context/member-excluded-jurisdictions';
-import { useExcludedJurisdictionTitles } from '../hooks/useExcludedJurisdictionTitles';
+import { excludedJuridictionConflictsOf } from '../context/member-excluded-juridictions';
+import { useExcludedJuridictionTitles } from '../hooks/useExcludedJuridictionTitles';
 import { useObservationsModal } from '@/features/observations/context/ObservationsModalContext';
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
@@ -126,12 +126,12 @@ export function NominationFilesBulkActions(props: {
   );
 
   const conflicts = props.selectedFiles.flatMap((file) =>
-    excludedJurisdictionConflictsOf(
+    excludedJuridictionConflictsOf(
       file,
       availableReporters.map(({ userId }) => userId),
     ),
   );
-  const excludedTitleByRapporteurId = useExcludedJurisdictionTitles(conflicts);
+  const excludedTitleByRapporteurId = useExcludedJuridictionTitles(conflicts);
 
   const onFailure = useCallback(
     () =>

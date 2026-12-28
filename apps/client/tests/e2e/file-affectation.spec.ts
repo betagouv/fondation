@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, juridictions } from '../utils/seed';
 
 test.describe('Affectations', () => {
   test.describe('soit une transparence', () => {
@@ -8,14 +8,14 @@ test.describe('Affectations', () => {
         {
           firstName: 'antoine',
           lastName: 'dupond',
-          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+          position: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPosition: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
         },
         {
           firstName: 'sarah',
           lastName: 'clerc',
-          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
-          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          position: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+          targetPosition: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
         },
       ],
     } as const;

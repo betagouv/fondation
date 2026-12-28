@@ -10,14 +10,14 @@ SELECT
 
   f.id AS "functionId",
   f.label AS "functionLabel",
-  j.codejur AS "jurisdictionId",
-  j.libelle AS "jurisdictionLabel"
+  j.codejur AS "juridictionId",
+  j.libelle AS "juridictionLabel"
 
 FROM identity_and_access_context.excluded_magistrats em
   INNER JOIN data_administration_context."magistrat" m ON m.id = em.magistrat_id
   LEFT JOIN data_administration_context."position" p ON p.id = NULLIF(m.current_position_id, '')::INT
   LEFT JOIN data_administration_context."function" f ON f.id = p.function_id
-  LEFT JOIN data_administration_context."jurisdictions" j ON j.codejur = p.jurisdiction_id
+  LEFT JOIN data_administration_context."juridictions" j ON j.codejur = p.juridiction_id
 
 WHERE em.user_id = $1::UUID
 

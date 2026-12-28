@@ -30,60 +30,60 @@ const ADDED = { id: 'ADDED', label: 'ajouté' } as const;
 const CHANGED = { id: 'CHANGED', label: 'modifié' } as const;
 const REMOVED = { id: 'REMOVED', label: 'retiré' } as const;
 
-const COURTS = {
+const JURIDICTIONS = {
   'CA  AGEN': {
     id: 'CA  AGEN',
     label: "Cour d'appel d'Agen",
     shortLabel: 'CA Agen',
-    type: 'COURT_OF_APPEAL',
+    type: 'COUR_D_APPEL',
   },
   'CA  LYON': {
     id: 'CA  LYON',
     label: "Cour d'appel de Lyon",
     shortLabel: 'CA Lyon',
-    type: 'COURT_OF_APPEAL',
+    type: 'COUR_D_APPEL',
   },
   'TJ  AGEN': {
     id: 'TJ  AGEN',
     label: "Tribunal judiciaire d'Agen",
     shortLabel: 'TJ Agen',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TJ  AUCH': {
     id: 'TJ  AUCH',
     label: "Tribunal judiciaire d'Auch",
     shortLabel: 'TJ Auch',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TJ  CAHORS': {
     id: 'TJ  CAHORS',
     label: 'Tribunal judiciaire de Cahors',
     shortLabel: 'TJ Cahors',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TJ  CRETEIL': {
     id: 'TJ  CRETEIL',
     label: 'Tribunal judiciaire de Créteil',
     shortLabel: 'TJ Créteil',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TJ  LYON': {
     id: 'TJ  LYON',
     label: 'Tribunal judiciaire de Lyon',
     shortLabel: 'TJ Lyon',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TJ  PARIS': {
     id: 'TJ  PARIS',
     label: 'Tribunal judiciaire de Paris',
     shortLabel: 'TJ Paris',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   'TPI NOUMEA': {
     id: 'TPI NOUMEA',
     label: 'Tribunal de première instance de Nouméa',
     shortLabel: 'TPI Nouméa',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
 } as const;
 
@@ -100,8 +100,8 @@ function call(
     | 'comment'
     | 'guidelinesAdaptations'
     | 'lastUpdate'
-    | 'targetCourts'
-    | 'targetCourtTypes'
+    | 'targetJuridictions'
+    | 'targetJuridictionTypes'
     | 'targetLabel'
     | 'targetPositions'
     | 'type'
@@ -116,8 +116,8 @@ function call(
         | 'comment'
         | 'guidelinesAdaptations'
         | 'lastUpdate'
-        | 'targetCourts'
-        | 'targetCourtTypes'
+        | 'targetJuridictions'
+        | 'targetJuridictionTypes'
         | 'targetLabel'
         | 'targetPositions'
         | 'type'
@@ -132,10 +132,10 @@ function call(
     comment: null,
     guidelinesAdaptations: [],
     lastUpdate: null,
-    targetCourts: [],
-    targetCourtTypes: [
-      { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-      { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    targetJuridictions: [],
+    targetJuridictionTypes: [
+      { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+      { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
     ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
@@ -248,7 +248,7 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
-      guidelinesAdaptations: [COURTS['TJ  AUCH']],
+      guidelinesAdaptations: [JURIDICTIONS['TJ  AUCH']],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
           changed(ADDED, "le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion"),
@@ -263,10 +263,10 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
         ]),
         updated('2026-11-23T17:00:00.000Z', HELENE, [
           changed(ADDED, '4 juridictions cibles', [
-            { label: COURTS['CA  AGEN'].label },
-            { label: COURTS['TJ  AGEN'].label },
-            { label: COURTS['TJ  AUCH'].label },
-            { label: COURTS['TJ  PARIS'].label },
+            { label: JURIDICTIONS['CA  AGEN'].label },
+            { label: JURIDICTIONS['TJ  AGEN'].label },
+            { label: JURIDICTIONS['TJ  AUCH'].label },
+            { label: JURIDICTIONS['TJ  PARIS'].label },
           ]),
           changed(REMOVED, 'le tribunal judiciaire de Créteil'),
         ]),
@@ -279,14 +279,14 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       publishedOn: { day: 2, month: 1, year: 2027 },
       guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
-      targetCourts: [
-        COURTS['CA  AGEN'],
-        COURTS['CA  LYON'],
-        COURTS['TJ  AGEN'],
-        COURTS['TJ  AUCH'],
-        COURTS['TJ  CAHORS'],
-        COURTS['TJ  CRETEIL'],
-        COURTS['TPI NOUMEA'],
+      targetJuridictions: [
+        JURIDICTIONS['CA  AGEN'],
+        JURIDICTIONS['CA  LYON'],
+        JURIDICTIONS['TJ  AGEN'],
+        JURIDICTIONS['TJ  AUCH'],
+        JURIDICTIONS['TJ  CAHORS'],
+        JURIDICTIONS['TJ  CRETEIL'],
+        JURIDICTIONS['TPI NOUMEA'],
       ],
       targetLabel: "Cour d'appel d'Agen, Cour d'appel de Lyon, Tribunal judiciaire d'Agen et 4 autres",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -421,8 +421,8 @@ const CALLS: Record<'ONGOING' | 'PAST', ListedCall[]> = {
       publishedOn: { day: 10, month: 9, year: 2026 },
       guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
-      targetCourts: [COURTS['TJ  PARIS']],
-      targetLabel: COURTS['TJ  PARIS'].label,
+      targetJuridictions: [JURIDICTIONS['TJ  PARIS']],
+      targetLabel: JURIDICTIONS['TJ  PARIS'].label,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
     }),
@@ -464,27 +464,27 @@ const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   generalCallHeads: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
-  targetCourtTypes: [
+  targetJuridictionTypes: [
     {
-      courts: [COURTS['CA  AGEN'], COURTS['CA  LYON']],
-      type: { id: 'COURT_OF_APPEAL', label: "Cours d'appel" },
+      juridictions: [JURIDICTIONS['CA  AGEN'], JURIDICTIONS['CA  LYON']],
+      type: { id: 'COUR_D_APPEL', label: "Cours d'appel" },
       typeInSentence: "cours d'appel",
     },
     {
-      courts: [
-        COURTS['TJ  AGEN'],
-        COURTS['TJ  AUCH'],
-        COURTS['TJ  CAHORS'],
-        COURTS['TJ  CRETEIL'],
-        COURTS['TJ  LYON'],
-        COURTS['TPI NOUMEA'],
-        COURTS['TJ  PARIS'],
+      juridictions: [
+        JURIDICTIONS['TJ  AGEN'],
+        JURIDICTIONS['TJ  AUCH'],
+        JURIDICTIONS['TJ  CAHORS'],
+        JURIDICTIONS['TJ  CRETEIL'],
+        JURIDICTIONS['TJ  LYON'],
+        JURIDICTIONS['TPI NOUMEA'],
+        JURIDICTIONS['TJ  PARIS'],
       ],
-      type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
+      type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
     },
   ],
@@ -647,12 +647,12 @@ const FORM: FoundCallForApplicationsFormDto = {
     {
       type: { id: 'GENERAL', label: 'Général' },
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
-      targetPick: 'COURT_TYPES',
+      targetPick: 'JURIDICTION_TYPES',
     },
     {
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       scope: 'Vise la présidence des juridictions choisies',
-      targetPick: 'COURTS',
+      targetPick: 'JURIDICTIONS',
     },
     {
       type: { id: 'CCASS', label: 'Cour de cassation' },
@@ -801,7 +801,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom court ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. \"Ne plus proposer\" retire un poste de la liste et le message sous le champ permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
+          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom juridiction ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. \"Ne plus proposer\" retire un poste de la liste et le message sous le champ permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
       },
     },
     layout: 'fullscreen',

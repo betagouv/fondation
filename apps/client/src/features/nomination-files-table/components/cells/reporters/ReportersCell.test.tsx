@@ -22,7 +22,7 @@ function renderCell(
   client.setQueryData(authKeys.introspectSession(), { ...PAUL, role: 'MEMBRE_DU_SIEGE' });
 
   const dossier = makeSessionNominationFile({
-    excludedJurisdictionConflicts: excludingMembers.map((member) => ({ jurisdiction: LYON, member })),
+    excludedJuridictionConflicts: excludingMembers.map((member) => ({ juridiction: LYON, member })),
     reporterWarnings: magistratExcludingReporterIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     reporters: [CAMILLE, PAUL],
   });
@@ -46,7 +46,7 @@ describe('ReportersCell', () => {
     ]);
   });
 
-  it('states the excluded jurisdiction in the tooltip of the reporter it concerns', () => {
+  it('states the excluded juridiction in the tooltip of the reporter it concerns', () => {
     renderCell([CAMILLE]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([
@@ -55,7 +55,7 @@ describe('ReportersCell', () => {
     ]);
   });
 
-  it('states it for every reporter sharing that jurisdiction', () => {
+  it('states it for every reporter sharing that juridiction', () => {
     renderCell([CAMILLE, PAUL]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([

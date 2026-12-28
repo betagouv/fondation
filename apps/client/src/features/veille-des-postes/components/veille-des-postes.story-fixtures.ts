@@ -220,7 +220,7 @@ export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
   );
 }
 
-const COURT_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:courtId/commentaire';
+const JURIDICTION_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:juridictionId/commentaire';
 const HOLDER_COMMENT_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/commentaire';
 const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
 const ATTACHMENT_PATH = `${VACANCY_PATH}/pieces-jointes/:fileId`;
@@ -242,7 +242,7 @@ export function storyStatusFor(status: HolderStatus, reader: { asSecretariat: bo
 export function positionVacancyHandlers(
   rows: readonly (StoryRow & {
     commentPreview?: CommentPreview | null;
-    court?: { id: string };
+    juridiction?: { id: string };
     magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
   /** the API gives a member neither the authors nor the dates of the changes nor the vacancy beyond its status */
@@ -255,9 +255,9 @@ export function positionVacancyHandlers(
   });
   const fullTextOf = (preview: CommentPreview) => (preview.isCut ? LONG_COMMENT : preview.text);
   const comments = new Map<string, Pick<FoundPositionCommentDto, 'comment' | 'lastChange'>>(
-    rows.flatMap(({ commentPreview, court, magistrat }) => [
-      ...(court && commentPreview
-        ? [[`court ${court.id}`, written(fullTextOf(commentPreview))] as const]
+    rows.flatMap(({ commentPreview, juridiction, magistrat }) => [
+      ...(juridiction && commentPreview
+        ? [[`juridiction ${juridiction.id}`, written(fullTextOf(commentPreview))] as const]
         : []),
       ...(magistrat?.commentPreview
         ? [[`holder ${magistrat.id}`, written(fullTextOf(magistrat.commentPreview))] as const]
@@ -304,8 +304,8 @@ export function positionVacancyHandlers(
   return [
     ...[
       {
-        key: (params: Record<string, unknown>) => `court ${String(params.courtId)}`,
-        path: COURT_COMMENT_PATH,
+        key: (params: Record<string, unknown>) => `juridiction ${String(params.juridictionId)}`,
+        path: JURIDICTION_COMMENT_PATH,
       },
       {
         key: (params: Record<string, unknown>) => `holder ${String(params.magistratId)}`,

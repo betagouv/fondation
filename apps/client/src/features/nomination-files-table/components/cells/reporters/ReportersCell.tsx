@@ -1,17 +1,17 @@
-import { excludedJurisdictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-jurisdictions';
+import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-juridictions';
 import { useReporterWarnings } from '@/features/nomination-files-table/context/reporter-warnings';
-import { useExcludedJurisdictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJurisdictionTitles';
+import { useExcludedJuridictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJuridictionTitles';
 import { ReporterTagList } from '@/shared/components/reporter-tag';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 export function ReportersCell(props: { dossier: SessionNominationFile }) {
-  const conflicts = excludedJurisdictionConflictsOf(
+  const conflicts = excludedJuridictionConflictsOf(
     props.dossier,
     props.dossier.reporters.map(({ id }) => id),
   );
   const excludedTitleByReporterId = useReporterWarnings(
     props.dossier,
-    useExcludedJurisdictionTitles(conflicts),
+    useExcludedJuridictionTitles(conflicts),
   );
 
   const reporters = props.dossier.reporters.map((reporter) => ({

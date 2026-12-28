@@ -7,25 +7,28 @@ import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
 import { dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import {
+  HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
+  isOpenJuridictionHeadedByCsm,
+} from '../../../shared/juridiction';
 import {
   CALL_FOR_APPLICATIONS_TYPES,
   callForApplicationsTypeOptionOf,
   POSITION_PRECISION_MAX_LENGTH,
-  sortedCourts,
-  TARGET_COURT_TYPES,
+  sortedJuridictions,
+  TARGET_JURIDICTION_TYPES,
   TARGET_PICKS,
-  targetCourtOf,
-  targetCourtTypeInSentenceOf,
-  targetCourtTypeOptionOf,
+  targetJuridictionOf,
+  targetJuridictionTypeInSentenceOf,
+  targetJuridictionTypeOptionOf,
 } from '../../domain/call-for-applications';
 import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
 import { targetPostOptions } from '../../domain/target-position';
 import {
   callForApplicationsTypeSchema,
-  courtOfCassationChamberSchema,
-  targetCourtSchema,
-  targetCourtTypeSchema,
+  courDeCassationChamberSchema,
+  targetJuridictionSchema,
+  targetJuridictionTypeSchema,
   targetPositionSchema,
 } from '../call-for-applications.dto';
 import { ProfiledPosts } from '../profiled-posts';
@@ -39,31 +42,31 @@ export class FindCallForApplicationsFormQuery {
   ) {}
 
   async handle(): Promise<FoundCallForApplicationsFormDto> {
-    const courts = await this.db.tx.jurisdiction.findMany({
+    const juridictions = await this.db.tx.juridiction.findMany({
       select: {
         codejur: true,
         dateSuppression: true,
         libelle: true,
         typeJur: true,
         ville_jur: true,
-      } satisfies Prisma.JurisdictionSelect,
-      where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
+      } satisfies Prisma.JuridictionSelect,
+      where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
     });
     const profiledPosts = await this.profiledPosts.suggested();
     const now = this.clock.now();
-    const targetable = sortedCourts(courts.filter((court) => isOpenCourtHeadedByCsm(court, now))).map(
-      targetCourtOf,
-    );
+    const targetable = sortedJuridictions(
+      juridictions.filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now)),
+    ).map(targetJuridictionOf);
 
     return {
       commentMaxLength: COMMENT_MAX_LENGTH,
       dateRange: TYPED_DATE_RANGE,
-      generalCallHeads: TARGET_COURT_TYPES.map(generalCallHeadOf),
+      generalCallHeads: TARGET_JURIDICTION_TYPES.map(generalCallHeadOf),
       positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
-      targetCourtTypes: TARGET_COURT_TYPES.map((type) => ({
-        courts: targetable.filter((court) => court.type === type),
-        type: targetCourtTypeOptionOf(type),
-        typeInSentence: targetCourtTypeInSentenceOf(type),
+      targetJuridictionTypes: TARGET_JURIDICTION_TYPES.map((type) => ({
+        juridictions: targetable.filter((juridiction) => juridiction.type === type),
+        type: targetJuridictionTypeOptionOf(type),
+        typeInSentence: targetJuridictionTypeInSentenceOf(type),
       })),
       targetPositions: targetPostOptions().map((option) => ({
         ...option,
@@ -86,21 +89,21 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
   z.object({
     commentMaxLength: z.number().int(),
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
-    /** the heads a general call may target, one per type of court: both checked on a new call */
-    generalCallHeads: z.array(targetCourtTypeSchema),
+    /** the heads a general call may target, one per type of juridiction: both checked on a new call */
+    generalCallHeads: z.array(targetJuridictionTypeSchema),
     positionPrecisionMaxLength: z.number().int(),
-    /** the courts a specific call may target grouped by type */
-    targetCourtTypes: z.array(
+    /** the juridictions a specific call may target grouped by type */
+    targetJuridictionTypes: z.array(
       z.object({
-        courts: z.array(targetCourtSchema),
-        type: targetCourtTypeSchema,
+        juridictions: z.array(targetJuridictionSchema),
+        type: targetJuridictionTypeSchema,
         typeInSentence: z.string(),
       }),
     ),
     /** the posts of the Cour de cassation a call may target in the order of the hierarchy */
     targetPositions: z.array(
       z.object({
-        chamber: courtOfCassationChamberSchema.nullable(),
+        chamber: courDeCassationChamberSchema.nullable(),
         /** "Président de la chambre sociale", "Conseiller (profilé)" */
         label: z.string(),
         position: targetPositionSchema,
