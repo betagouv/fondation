@@ -15,6 +15,8 @@ import { FILE_MIME_TYPES, type FileMimeType } from '../mime-type';
 
 import { type FileSanitizer } from './sanitizer';
 
+const VERSION_CHECK_TIMEOUT_MS = 10_000;
+
 /**
  * This class calls ghostscript, to print the pdf, and by doing so to "flatten" it,
  * effectively stripping it from any script. This might take some time
@@ -34,14 +36,11 @@ export class PdfSanitizer implements OnApplicationBootstrap, FileSanitizer {
     return new GhostscriptPdfTransform();
   }
 
+  /** the start of the API waits for the check since a PDF sent before it ends would be stored without being printed again */
   async onApplicationBootstrap() {
-    exec(`gs --version`, (error) => {
-      if (error) {
-        this.available = false;
-      } else {
-        this.available = true;
-      }
-    });
+    this.available = await new Promise((resolve) =>
+      exec('gs --version', { timeout: VERSION_CHECK_TIMEOUT_MS }, (error) => resolve(!error)),
+    );
   }
 }
 

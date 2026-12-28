@@ -348,6 +348,28 @@ export function useDeleteCallForApplicationsMutation() {
   });
 }
 
+export function useWithdrawProfiledPostMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profiledPostId: string) =>
+      withValidationError(() =>
+        $api.callsForApplications.withdrawProfiledPost({ path: { profiledPostId }, throwOnError: true }),
+      ),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.form() }),
+  });
+}
+
+export function useRestoreProfiledPostMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profiledPostId: string) =>
+      withValidationError(() =>
+        $api.callsForApplications.restoreProfiledPost({ path: { profiledPostId }, throwOnError: true }),
+      ),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: callsForApplicationsKeys.form() }),
+  });
+}
+
 export function useCallForApplicationsDocumentQuery(callId: string) {
   return useQuery({
     queryFn: async () => {

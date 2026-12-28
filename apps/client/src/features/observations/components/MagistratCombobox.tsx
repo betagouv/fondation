@@ -108,6 +108,7 @@ export function MagistratCombobox(props: {
             onKeyDown,
             role: 'combobox',
           }}
+          landmark={false}
           onChange={(value) => {
             setSearchTerm(value);
             setShowResults(true);

@@ -120,7 +120,7 @@ describe('CallForApplications', () => {
       });
 
       expect(call.messages).toEqual([
-        new CallForApplicationsCreated('author', createdOn, call.id, {
+        new CallForApplicationsCreated('author', createdOn, [], call.id, {
           ...metadata,
           comment: 'Postes de présidents',
         }),
@@ -185,6 +185,7 @@ describe('CallForApplications', () => {
             { ...NO_VALUE, change: 'ADDED', dateAfter: new DateOnly(2027, 1, 15), field: 'DEADLINE' },
             { ...NO_VALUE, change: 'ADDED', field: 'COMMENT' },
           ],
+          [],
           'call',
           changed,
           { added: [], removed: [] },

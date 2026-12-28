@@ -1,5 +1,9 @@
+import { DateOnly } from '../../../utils/date-only';
+
 import {
   preciseTargetPositionLabelOf,
+  profiledPostsFoundByPrecision,
+  suggestionOrderOf,
   type TargetPosition,
   targetPostOptions,
   withKnownProfiledPosts,
@@ -24,6 +28,14 @@ describe('targetPostOptions', () => {
       ['Auditeur 1er grade', false],
       ['Auditeur 1er grade (profilé)', true],
     ]);
+  });
+
+  it('names each post in lower case within a sentence', () => {
+    expect(
+      targetPostOptions()
+        .filter(({ label }) => ['Conseiller référendaire', 'Président de la chambre sociale'].includes(label))
+        .map(({ titleInSentence }) => titleInSentence),
+    ).toEqual(['président de la chambre sociale', 'conseiller référendaire']);
   });
 });
 
@@ -58,6 +70,12 @@ describe('withKnownProfiledPosts', () => {
     expect(withKnownProfiledPosts([line({})], [sri])).toEqual([line({ profiledPostId: 'sri' })]);
   });
 
+  it('names the known post a precision names whatever its spaces', () => {
+    expect(withKnownProfiledPosts([line({ precision: 'chef  du\tSRI' })], [sri])).toEqual([
+      line({ precision: 'chef  du\tSRI', profiledPostId: 'sri' }),
+    ]);
+  });
+
   it('names the oldest of two known posts with the same precision', () => {
     expect(withKnownProfiledPosts([line({})], [sri, { ...sri, id: 'newer' }])).toEqual([
       line({ profiledPostId: 'sri' }),
@@ -77,5 +95,32 @@ describe('withKnownProfiledPosts', () => {
     ['a line of another position', line({ position: 'AUDITOR_FIRST_GRADE' })],
   ])('leaves %s as it is', (_, kept) => {
     expect(withKnownProfiledPosts([kept], [sri])).toEqual([kept]);
+  });
+});
+
+describe('profiledPostsFoundByPrecision', () => {
+  it('brings back the posts that lines sent without one found by their precision only', () => {
+    const sent = [{ profiledPostId: null }, { profiledPostId: 'sder' }, { profiledPostId: null }];
+    const named = [{ profiledPostId: 'sri' }, { profiledPostId: 'sder' }, { profiledPostId: null }];
+
+    expect(profiledPostsFoundByPrecision(sent, named)).toEqual(['sri']);
+  });
+});
+
+describe('suggestionOrderOf', () => {
+  it('suggests first the post of the call published last and then those without one in their order', () => {
+    const posts = [
+      { id: 'undated', lastCallPublishedOn: null },
+      { id: 'older', lastCallPublishedOn: new DateOnly(2025, 3, 1) },
+      { id: 'also undated', lastCallPublishedOn: null },
+      { id: 'latest', lastCallPublishedOn: new DateOnly(2026, 11, 1) },
+    ];
+
+    expect(suggestionOrderOf(posts).map(({ id }) => id)).toEqual([
+      'latest',
+      'older',
+      'undated',
+      'also undated',
+    ]);
   });
 });

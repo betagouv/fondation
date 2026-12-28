@@ -5,18 +5,23 @@ import {
 } from '@base-ui/react/combobox';
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import clsx from 'clsx';
-import * as React from 'react';
+import type { DetailedHTMLProps, InputHTMLAttributes, PropsWithChildren, ReactNode, RefObject } from 'react';
+
+import { SearchInput } from './search-input';
 
 export const ComboboxRoot = BaseCombobox.Root;
 export const ComboboxCollection = BaseCombobox.Collection;
 export const ComboboxGroup = BaseCombobox.Group;
+/** needs `grid` on the root */
+export const ComboboxRow = BaseCombobox.Row;
 export type ComboboxChangeEventDetails = BaseCombobox.Root.ChangeEventDetails;
+export const useComboboxFilter = BaseCombobox.useFilter;
 
 export function ComboboxInput({
   label,
   className,
   ...props
-}: Omit<ComboboxInputProps, 'render'> & { label: React.ReactNode }) {
+}: Omit<ComboboxInputProps, 'render'> & { label: ReactNode }) {
   return (
     <BaseCombobox.Input
       {...props}
@@ -24,8 +29,8 @@ export function ComboboxInput({
         <Input
           label={label}
           nativeInputProps={
-            inputProps as unknown as React.DetailedHTMLProps<
-              React.InputHTMLAttributes<HTMLInputElement>,
+            inputProps as unknown as DetailedHTMLProps<
+              InputHTMLAttributes<HTMLInputElement>,
               HTMLInputElement
             >
           }
@@ -40,7 +45,36 @@ export function ComboboxInput({
   );
 }
 
-export function ComboboxEmpty(props: React.PropsWithChildren) {
+export function ComboboxSearchInput({
+  id,
+  onClear,
+  placeholder,
+  ...props
+}: Omit<ComboboxInputProps, 'id' | 'render'> & { id: string; onClear: () => void; placeholder?: string }) {
+  return (
+    <BaseCombobox.Input
+      {...props}
+      render={({ ref, ...rendered }) => {
+        const { id: _, value, ...inputProps } = rendered as InputHTMLAttributes<HTMLInputElement>;
+        return (
+          <SearchInput
+            id={id}
+            inputProps={inputProps}
+            landmark={false}
+            // the root follows the typing through the onChange of the field
+            onChange={() => {}}
+            onClear={onClear}
+            placeholder={placeholder}
+            ref={ref}
+            value={String(value ?? '')}
+          />
+        );
+      }}
+    />
+  );
+}
+
+export function ComboboxEmpty(props: PropsWithChildren) {
   const children = props.children;
   return (
     <BaseCombobox.Empty>
@@ -53,10 +87,11 @@ export function ComboboxEmpty(props: React.PropsWithChildren) {
   );
 }
 
-export function ComboboxContent(props: React.PropsWithChildren) {
+/** a list opened in a modal needs a container inside it or it renders under the modal and stays inert */
+export function ComboboxContent(props: PropsWithChildren<{ container?: RefObject<HTMLElement | null> }>) {
   return (
-    <BaseCombobox.Portal>
-      <BaseCombobox.Positioner className="z-50 outline-hidden" sideOffset={8}>
+    <BaseCombobox.Portal container={props.container}>
+      <BaseCombobox.Positioner className="z-50 outline-hidden" positionMethod="fixed" sideOffset={8}>
         <BaseCombobox.Popup
           className={clsx(
             'flex origin-(--transform-origin) flex-col rounded-md border border-solid border-(--border-default-grey) bg-[canvas] shadow-lg first:rounded-t-none',
@@ -100,7 +135,7 @@ export function ComboboxItem({ className, ...props }: ComboboxItemProps) {
   );
 }
 
-export function ComboboxGroupLabel(props: React.PropsWithChildren) {
+export function ComboboxGroupLabel(props: PropsWithChildren) {
   return (
     <BaseCombobox.GroupLabel className="fr-px-3v fr-pt-3v fr-pb-1v sticky top-0 z-1 bg-[canvas] text-xs font-bold text-(--text-mention-grey)">
       {props.children}

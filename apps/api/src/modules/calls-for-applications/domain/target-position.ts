@@ -1,3 +1,4 @@
+import type { DateOnly } from '../../../utils/date-only';
 import { lowerFirst } from '../../../utils/french-words';
 import {
   COURT_OF_CASSATION_POSITION_TITLES,
@@ -26,9 +27,33 @@ export type TargetPosition = {
   profiledPostId: string | null;
 };
 
-/** two precisions of a position with the same key cannot tell two profiled posts apart: the case does not count */
+/** neither the case nor the spaces tell apart two profiled posts of a position */
 export function precisionKeyOf(precision: string): string {
-  return precision.toLocaleLowerCase('fr');
+  return precision.replace(/\s+/g, ' ').trim().toLocaleLowerCase('fr');
+}
+
+/** a withdrawn post comes back when a line types its precision and never when a line picks it */
+export function profiledPostsFoundByPrecision(
+  sent: readonly Pick<TargetPosition, 'profiledPostId'>[],
+  named: readonly Pick<TargetPosition, 'profiledPostId'>[],
+): string[] {
+  return named.flatMap(({ profiledPostId }, index) =>
+    profiledPostId && !sent[index]?.profiledPostId ? [profiledPostId] : [],
+  );
+}
+
+/** a post without a published call keeps its order after the others */
+export function suggestionOrderOf<T extends { lastCallPublishedOn: DateOnly | null }>(
+  posts: readonly T[],
+): T[] {
+  const timeOf = ({ lastCallPublishedOn }: T) => lastCallPublishedOn?.toDate().getTime() ?? null;
+  return posts.toSorted((a, b) => {
+    const [before, after] = [timeOf(a), timeOf(b)];
+    if (before === after) return 0;
+    if (before === null) return 1;
+    if (after === null) return -1;
+    return after - before;
+  });
 }
 
 /** the profiled posts a line may name again from the oldest: a call or an application still names them */
@@ -128,5 +153,6 @@ export function targetPostOptions() {
     position: { id: post.position, label: COURT_OF_CASSATION_POSITION_TITLES[post.position].man },
     profiled: post.profiled,
     repeatable: post.profiled,
+    titleInSentence: lowerFirst(postTitleOf(post)),
   }));
 }

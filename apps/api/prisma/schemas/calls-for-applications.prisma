@@ -265,16 +265,20 @@ enum PrismaCallForApplicationsTargetCourtTypeEnum {
 
 // a profiled post of the Cour de cassation: the CSM picks it again in another call whatever the precision it types there
 model CourtOfCassationProfiledPost {
-  authorId  String?                            @map("author_id") @db.Uuid
-  createdAt DateTime                           @map("created_at") @db.Timestamp(3)
-  id        String                             @id @db.Uuid
-  position  PrismaCourtOfCassationPositionEnum
+  authorId      String?                            @map("author_id") @db.Uuid
+  createdAt     DateTime                           @map("created_at") @db.Timestamp(3)
+  id            String                             @id @db.Uuid
+  position      PrismaCourtOfCassationPositionEnum
   // offered while no line names the post with a precision
-  precision String
+  precision     String
+  // the calls and the veille keep a post withdrawn from the suggestions
+  withdrawnAt   DateTime?                          @map("withdrawn_at") @db.Timestamp(3)
+  withdrawnById String?                            @map("withdrawn_by_id") @db.Uuid
 
   applications Application[]
-  author       User?                               @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  author       User?                               @relation("court_of_cassation_profiled_post_author", fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   lines        CallForApplicationsTargetPosition[]
+  withdrawnBy  User?                               @relation("court_of_cassation_profiled_post_withdrawer", fields: [withdrawnById], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("court_of_cassation_profiled_post")
   @@schema("nominations_context")

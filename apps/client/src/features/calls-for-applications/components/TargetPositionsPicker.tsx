@@ -1,5 +1,4 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import Input from '@codegouvfr/react-dsfr/Input';
 import Select from '@codegouvfr/react-dsfr/Select';
 import { useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -10,6 +9,7 @@ import { requiresElision } from '@/utils/string.utils';
 import type { CreateCallForApplicationsDto, FoundCallForApplicationsFormDto } from '@api/types';
 
 import { GuidelinesAdaptationTag } from './GuidelinesAdaptationTag';
+import { ProfiledPostCombobox } from './ProfiledPostCombobox';
 
 type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
 type Form = Pick<FoundCallForApplicationsFormDto, 'positionPrecisionMaxLength' | 'targetPositions'>;
@@ -42,10 +42,7 @@ function TargetPostFields(props: {
   name: string;
   namedProfiledPostIds: readonly string[];
   onChange: (
-    change:
-      | Pick<DraftPost, 'adaptsGuidelines'>
-      | Pick<DraftPost, 'precision'>
-      | Pick<DraftPost, 'precision' | 'profiledPostId'>,
+    change: Pick<DraftPost, 'adaptsGuidelines'> | Pick<DraftPost, 'precision' | 'profiledPostId'>,
   ) => void;
   onPick: (option: PostOption) => void;
   onRemove: () => void;
@@ -56,7 +53,6 @@ function TargetPostFields(props: {
   const { formatMessage } = useIntl();
   const { onChange, post } = props;
   const picked = post ? props.form.targetPositions.findIndex((option) => isPostOf(option, post)) : -1;
-  const knownPosts = props.form.targetPositions[picked]?.profiledPosts ?? [];
   const removal = post
     ? formatMessage(
         { defaultMessage: 'Retirer le poste {elided, select, true {d’} other {de }}{name}' },
@@ -105,53 +101,17 @@ function TargetPostFields(props: {
           </Button>
         </Tooltip>
       </div>
-      {post?.profiled && knownPosts.length > 0 && (
-        <Select
-          className="fr-mb-0"
-          hint={
-            <FormattedMessage defaultMessage="Un poste déjà proposé par un autre appel garde ses candidatures d'un appel à l'autre" />
-          }
-          label={<FormattedMessage defaultMessage="Poste profilé" />}
-          nativeSelectProps={{
-            onChange: (event) => {
-              const known = knownPosts.find(({ id }) => id === event.target.value);
-              onChange({ precision: known?.precision ?? null, profiledPostId: known?.id ?? null });
-            },
-            value: post.profiledPostId ?? '',
-          }}
-        >
-          <option value="">{formatMessage({ defaultMessage: 'Nouveau poste' })}</option>
-          {knownPosts.map((known) => (
-            <option
-              disabled={known.id !== post.profiledPostId && props.namedProfiledPostIds.includes(known.id)}
-              key={known.id}
-              value={known.id}
-            >
-              {known.precision}
-            </option>
-          ))}
-        </Select>
-      )}
       {post?.profiled && (
-        <Input
-          className="fr-mb-0"
-          hintText={
-            props.precisionRequired ? undefined : <FormattedMessage defaultMessage="Précision facultative" />
-          }
-          label={
-            <>
-              <FormattedMessage defaultMessage="Précision du poste profilé" />
-              {props.precisionRequired && <RequiredLabel />}
-            </>
-          }
-          nativeTextAreaProps={{
-            maxLength: props.form.positionPrecisionMaxLength,
-            onChange: (event) => onChange({ precision: event.target.value }),
-            required: props.precisionRequired,
-            rows: 3,
-            value: post.precision ?? '',
-          }}
-          textArea
+        <ProfiledPostCombobox
+          maxLength={props.form.positionPrecisionMaxLength}
+          onChange={onChange}
+          precision={post.precision ?? null}
+          profiledPostId={post.profiledPostId ?? null}
+          required={props.precisionRequired}
+          suggested={(props.form.targetPositions[picked]?.profiledPosts ?? []).filter(
+            ({ id }) => id === post.profiledPostId || !props.namedProfiledPostIds.includes(id),
+          )}
+          titleInSentence={props.form.targetPositions[picked]?.titleInSentence ?? ''}
         />
       )}
       {post && (

@@ -131,6 +131,7 @@ test.describe('Calls for applications E2E', () => {
         profiled: false,
         profiledPosts: [],
         repeatable: false,
+        titleInSentence: 'président de la chambre criminelle',
       },
       {
         chamber: null,
@@ -139,6 +140,7 @@ test.describe('Calls for applications E2E', () => {
         profiled: false,
         profiledPosts: [],
         repeatable: false,
+        titleInSentence: 'conseiller',
       },
       {
         chamber: null,
@@ -148,6 +150,7 @@ test.describe('Calls for applications E2E', () => {
         // other tests add profiled posts to the shared database
         profiledPosts: expect.any(Array),
         repeatable: true,
+        titleInSentence: 'conseiller',
       },
     ]);
   });
@@ -1025,10 +1028,11 @@ test.describe('Calls for applications E2E', () => {
       type: 'CCASS',
     });
 
-    expect(form.targetPositions.find(({ label }) => label === 'Conseiller (profilé)')!.profiledPosts).toContainEqual({
-      id: profiledPostId,
-      precision,
-    });
+    expect(
+      form.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.map(({ id, precision }) => ({ id, precision })),
+    ).toContainEqual({ id: profiledPostId, precision });
     expect((await postsOf(second)).get('Conseiller (profilé)')).toMatchObject({
       precision: otherPrecision,
       profiledPostId,
@@ -1121,7 +1125,8 @@ test.describe('Calls for applications E2E', () => {
       const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
       return data.targetPositions
         .find(({ label }) => label === 'Auditeur 2e grade (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId);
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .map(({ id, precision }) => ({ id, precision }));
     };
 
     expect(await offered()).toEqual([{ id: line.profiledPostId, precision: otherPrecision }]);
@@ -1151,6 +1156,162 @@ test.describe('Calls for applications E2E', () => {
     expect((await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId).toBe(
       (await postsOf(first)).get('Conseiller (profilé)')!.profiledPostId,
     );
+  });
+
+  test('should no longer suggest a withdrawn profiled post while the call that names it keeps it', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const callId = await createCall({
+      publishedOn: '2099-12-01',
+      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+
+    await agent.callsForApplications.withdrawProfiledPost({
+      path: { profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect({
+      kept: (await postsOf(callId)).get('Conseiller (profilé)')!.profiledPostId,
+      suggested: data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.some(({ id }) => id === profiledPostId),
+    }).toEqual({ kept: profiledPostId, suggested: false });
+  });
+
+  test('should suggest again a withdrawn profiled post once a call types its precision whatever its case and spaces', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('représentant');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    await agent.callsForApplications.withdrawProfiledPost({
+      path: { profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+
+    const second = await createCall({
+      ...form,
+      targetPositions: [
+        targetPost('COUNSELLOR', { precision: precision.toUpperCase().replace(' ', '  '), profiled: true }),
+      ],
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect({
+      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
+      suggested: data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.some(({ id }) => id === profiledPostId),
+    }).toEqual({ named: profiledPostId, suggested: true });
+  });
+
+  test('should suggest again a profiled post whose withdrawal is undone', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const callId = await createCall({
+      publishedOn: '2099-12-01',
+      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
+      type: 'CCASS',
+    });
+    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const path = { profiledPostId: profiledPostId! };
+    await agent.callsForApplications.withdrawProfiledPost({ path, throwOnError: true });
+
+    await agent.callsForApplications.restoreProfiledPost({ path, throwOnError: true });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect(
+      data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.some(({ id }) => id === profiledPostId),
+    ).toBe(true);
+  });
+
+  test('should date a profiled post by the published call that names it last and suggest it first', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+    publishedCall,
+  }) => {
+    const olderPrecision = uniquePrecision('chargé de mission');
+    const callOf = (publishedOn: string, precision: string) =>
+      publishedCall({
+        publishedOn,
+        targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+        type: 'CCASS',
+      });
+    const older = (await postsOf(await callOf('2099-11-02', olderPrecision))).get(
+      'Conseiller (profilé)',
+    )!.profiledPostId;
+    const latest = (await postsOf(await callOf('2099-12-15', uniquePrecision('chargé de mission')))).get(
+      'Conseiller (profilé)',
+    )!.profiledPostId;
+    await createCall({
+      publishedOn: '2099-12-31',
+      targetPositions: [targetPost('COUNSELLOR', { precision: olderPrecision, profiled: true, profiledPostId: older })],
+      type: 'CCASS',
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect(
+      data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.filter(({ id }) => id === older || id === latest)
+        .map(({ id, lastCall }) => ({ id, lastCall })),
+    ).toEqual([
+      { id: latest, lastCall: { publishedOn: { day: 15, month: 12, year: 2099 } } },
+      { id: older, lastCall: { publishedOn: { day: 2, month: 11, year: 2099 } } },
+    ]);
+  });
+
+  test('should keep withdrawn a profiled post a call picks with its precision', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('représentant');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    await agent.callsForApplications.withdrawProfiledPost({
+      path: { profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+
+    const second = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true, profiledPostId })],
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect({
+      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
+      suggested: data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.some(({ id }) => id === profiledPostId),
+    }).toEqual({ named: profiledPostId, suggested: false });
   });
 
   test('should add a profiled post for a precision that names the post another line of the call picks', async ({
@@ -1214,7 +1375,8 @@ test.describe('Calls for applications E2E', () => {
     expect(
       data.targetPositions
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .map(({ id, precision }) => ({ id, precision })),
     ).toEqual([{ id: line.profiledPostId, precision: latest }]);
   });
 
@@ -1247,7 +1409,8 @@ test.describe('Calls for applications E2E', () => {
     expect(
       data.targetPositions
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .map(({ id, precision }) => ({ id, precision })),
     ).toEqual([{ id: line.profiledPostId, precision: corrected }]);
   });
 
@@ -1347,8 +1510,44 @@ test.describe('Calls for applications E2E', () => {
       named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
       offered: data.targetPositions
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter((post) => post.id === profiledPostId),
+        .profiledPosts.filter((post) => post.id === profiledPostId)
+        .map(({ id, precision }) => ({ id, precision })),
     }).toEqual({ named: profiledPostId, offered: [{ id: profiledPostId, precision: precision.toUpperCase() }] });
+  });
+
+  test('should suggest again a withdrawn profiled post once the document types its precision', async ({
+    agent,
+    createCall,
+    expect,
+    postsOf,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
+    const first = await createCall({
+      ...form,
+      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+    });
+    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    await agent.callsForApplications.withdrawProfiledPost({
+      path: { profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+    const second = await createCall({ ...form, targetPositions: [targetPost('COUNSELLOR', { profiled: true })] });
+    const { id } = (await postsOf(second)).get('Conseiller (profilé)')!;
+
+    await agent.callsForApplications.generateCallForApplicationsDocument({
+      body: { date: '2099-11-20', deadline: '2100-01-15', precisions: [{ id, precision }], publishedOn: '2099-12-01' },
+      path: { callId: second },
+      throwOnError: true,
+    });
+
+    const { data } = await agent.callsForApplications.findCallForApplicationsForm({ throwOnError: true });
+    expect({
+      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
+      suggested: data.targetPositions
+        .find(({ label }) => label === 'Conseiller (profilé)')!
+        .profiledPosts.some((post) => post.id === profiledPostId),
+    }).toEqual({ named: profiledPostId, suggested: true });
   });
 
   test('should offer again the precision typed before once the call that typed the latest is deleted', async ({
@@ -1377,7 +1576,8 @@ test.describe('Calls for applications E2E', () => {
     expect(
       data.targetPositions
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId),
+        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .map(({ id, precision }) => ({ id, precision })),
     ).toEqual([{ id: line.profiledPostId, precision: first }]);
   });
 

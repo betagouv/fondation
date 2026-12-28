@@ -54,7 +54,7 @@ model User {
   authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
   authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
   authorOfCallForApplicationsChanges           CallForApplicationsChange[]
-  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]
+  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]              @relation("court_of_cassation_profiled_post_author")
   authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")
   authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
@@ -121,6 +121,7 @@ model User {
   validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
   validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
   validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
+  withdrawerOfCourtOfCassationProfiledPosts    CourtOfCassationProfiledPost[]              @relation("court_of_cassation_profiled_post_withdrawer")
 
   @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))
   @@map("users")

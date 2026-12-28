@@ -243,7 +243,7 @@ export class CallForApplicationsDocumentRepository {
           this.clock.now(),
         ),
       );
-    await this.profiledPosts.link(message, message.metadata.targetPositions);
+    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
   }
 
   private async journal(

@@ -127,6 +127,24 @@ export class CallsForApplicationsController {
     });
   }
 
+  /** the calls that name the post and the veille keep it */
+  @Post('/profiled-posts/:profiledPostId/withdrawal')
+  @HasRole('SECRETARIAT_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async withdrawProfiledPost(
+    @AuthedUserId() authorId: string,
+    @Param('profiledPostId', ParseUUIDPipe) profiledPostId: string,
+  ): Promise<void> {
+    await this.callsForApplications.withdrawProfiledPost({ authorId, id: profiledPostId });
+  }
+
+  @Delete('/profiled-posts/:profiledPostId/withdrawal')
+  @HasRole('SECRETARIAT_GENERAL')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async restoreProfiledPost(@Param('profiledPostId', ParseUUIDPipe) profiledPostId: string): Promise<void> {
+    await this.callsForApplications.restoreProfiledPost({ id: profiledPostId });
+  }
+
   @Delete('/:callId')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
