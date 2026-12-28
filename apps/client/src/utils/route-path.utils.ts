@@ -42,7 +42,7 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES: '/secretariat-general/csm/veille-des-postes',
       VEILLE_DES_POSTES_COURS_D_APPEL: '/secretariat-general/csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER:
-        '/secretariat-general/csm/veille-des-postes/cours-d-appel/:courtId/vivier',
+        '/secretariat-general/csm/veille-des-postes/cours-d-appel/:juridictionId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION: '/secretariat-general/csm/veille-des-postes/cour-de-cassation',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
@@ -55,7 +55,7 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
         '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:
-        '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
+        '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:juridictionId/vivier',
     },
     DASHBOARD: '/secretariat-general',
     GDS: {
@@ -111,7 +111,7 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES_COURS_D_APPEL:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:courtId/vivier',
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:juridictionId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER:
@@ -125,7 +125,7 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:juridictionId/vivier',
     },
     DASHBOARD: '/transparences',
     DETAILS_REPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',

@@ -272,7 +272,7 @@ describe('SessionTransparence', () => {
       const autoAffectations = AutoAffectations.from({
         files: [
           // oxfmt-ignore
-          AutoAffectationNominationFile.from({ id: 'nomination-file-id-2', recusedMemberIds: new Set(['recused-member']), targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 2, session: { date: new DateOnly(2025, 12, 10), formation: 'SIEGE' } }),
+          AutoAffectationNominationFile.from({ id: 'nomination-file-id-2', recusedMemberIds: new Set(['recused-member']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session: { date: new DateOnly(2025, 12, 10), formation: 'SIEGE' } }),
         ],
         members: [],
       });
@@ -343,7 +343,7 @@ describe('SessionTransparence', () => {
       const autoAffectations = AutoAffectations.from({
         files: [
           // oxfmt-ignore
-          AutoAffectationNominationFile.from({ id: 'nomination-file-id-1', magistratExcludedMemberIds: new Set(['excluding-member']), targetedGrade: 'G3', targetedJurisdiction: 'CA  LYON', currentJurisdiction: 'CA  RENNES', number: 1, session: { date: new DateOnly(2025, 12, 10), formation: 'SIEGE' } }),
+          AutoAffectationNominationFile.from({ id: 'nomination-file-id-1', magistratExcludedMemberIds: new Set(['excluding-member']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session: { date: new DateOnly(2025, 12, 10), formation: 'SIEGE' } }),
         ],
         members: [],
       });
@@ -1351,7 +1351,7 @@ describe('SessionTransparence', () => {
     ).toThrow(NominationFilesNotFound);
   });
 
-  it('should keep the jurisdiction sheet alert of a locked nomination file', () => {
+  it('should keep the juridiction sheet alert of a locked nomination file', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',

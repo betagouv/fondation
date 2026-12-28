@@ -39,15 +39,15 @@ import {
 } from '@queries/veille-des-postes.queries';
 
 import { CenteredRessortLabel } from './CenteredRessortLabel';
-import { CourtApplicationsLink } from './CourtApplicationsLink';
+import { JuridictionApplicationsLink } from './JuridictionApplicationsLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
-  'court',
   'installationDate',
+  'juridiction',
   'name',
   'ressort',
   'status',
@@ -62,18 +62,18 @@ const h = createColumnHelper<TribunalJudiciairePresident>();
 function editedPositionOf(row: TribunalJudiciairePresident): EditedPosition {
   return {
     alerts: row.alerts,
-    commented: { courtId: row.court.id },
-    courtLabel: row.court.label,
+    commented: { juridictionId: row.juridiction.id },
     id: rowIdOf(row),
     installationDate: row.installationDate,
+    juridictionLabel: row.juridiction.label,
     magistrat: row.magistrat,
     status: row.status,
   };
 }
 
-/** a magistrat holds one position only, and a court without one is listed once */
+/** a magistrat holds one position only, and a juridiction without one is listed once */
 function rowIdOf(president: TribunalJudiciairePresident): string {
-  return president.magistrat?.id ?? president.court.id;
+  return president.magistrat?.id ?? president.juridiction.id;
 }
 
 function useTribunalJudiciairePresidentsColumns(props: {
@@ -119,7 +119,7 @@ function useTribunalJudiciairePresidentsColumns(props: {
             groupedRows && row.original.ressort.id === highlightedRessortId
               ? 'bg-(--background-alt-blue-france)'
               : undefined,
-          // one cell for the courts of a ressort, without line inside it
+          // one cell for the juridictions of a ressort, without line inside it
           cellClassName: (row) =>
             clsx(
               'relative border-r border-(--border-default-grey)',
@@ -140,9 +140,9 @@ function useTribunalJudiciairePresidentsColumns(props: {
         size: 200,
         sortDescFirst: false,
       }),
-      h.accessor('court.label', {
+      h.accessor('juridiction.label', {
         header: formatMessage({ defaultMessage: 'Juridiction' }),
-        id: 'court',
+        id: 'juridiction',
         size: 220,
         sortDescFirst: false,
       }),
@@ -157,8 +157,8 @@ function useTribunalJudiciairePresidentsColumns(props: {
                 commentPreview={row.original.commentPreview}
                 onOpen={() => onPositionOpened(row.original)}
                 openLabel={formatMessage(
-                  { defaultMessage: 'Lire le commentaire de la juridiction {court}' },
-                  { court: row.original.court.label },
+                  { defaultMessage: 'Lire le commentaire de la juridiction {juridiction}' },
+                  { juridiction: row.original.juridiction.label },
                 )}
               />
             );
@@ -209,9 +209,9 @@ function useTribunalJudiciairePresidentsColumns(props: {
       }),
       h.accessor('applicationCount', {
         cell: ({ getValue, row }) => (
-          <CourtApplicationsLink
+          <JuridictionApplicationsLink
             applicationCount={getValue()}
-            court={row.original.court}
+            juridiction={row.original.juridiction}
             onClick={onRowLinkClick}
             rowId={rowIdOf(row.original)}
             vivierPath={paths.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER}
@@ -314,7 +314,7 @@ export function TribunalJudiciairePresidentsTable(props: {
         : NO_STATUS_AND_ALERT_COUNTS,
     [data],
   );
-  // the courts of a ressort only follow each other when sorted by ressort
+  // the juridictions of a ressort only follow each other when sorted by ressort
   const groupedRows = useMemo(
     () =>
       sorting[0]?.id === 'ressort'

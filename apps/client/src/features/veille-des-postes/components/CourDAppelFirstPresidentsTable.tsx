@@ -36,15 +36,15 @@ import {
   useCourDAppelFirstPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
-import { CourtApplicationsLink } from './CourtApplicationsLink';
+import { JuridictionApplicationsLink } from './JuridictionApplicationsLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
-  'court',
   'installationDate',
+  'juridiction',
   'name',
   'status',
 ] satisfies CourDAppelFirstPresidentsSorting[number]['id'][]);
@@ -53,18 +53,18 @@ const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false
 
 const h = createColumnHelper<CourDAppelFirstPresident>();
 
-/** a magistrat holds one position only, and a court without one is listed once */
+/** a magistrat holds one position only, and a juridiction without one is listed once */
 function rowIdOf(firstPresident: CourDAppelFirstPresident): string {
-  return firstPresident.magistrat?.id ?? firstPresident.court.id;
+  return firstPresident.magistrat?.id ?? firstPresident.juridiction.id;
 }
 
 function editedPositionOf(row: CourDAppelFirstPresident): EditedPosition {
   return {
     alerts: row.alerts,
-    commented: { courtId: row.court.id },
-    courtLabel: row.court.label,
+    commented: { juridictionId: row.juridiction.id },
     id: rowIdOf(row),
     installationDate: row.installationDate,
+    juridictionLabel: row.juridiction.label,
     magistrat: row.magistrat,
     status: row.status,
   };
@@ -82,10 +82,10 @@ function useCourDAppelFirstPresidentsColumns(props: {
 
   return useMemo(
     () => [
-      h.accessor('court.label', {
+      h.accessor('juridiction.label', {
         cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
         header: formatMessage({ defaultMessage: 'Ressort' }),
-        id: 'court',
+        id: 'juridiction',
         size: 280,
         sortDescFirst: false,
       }),
@@ -100,8 +100,8 @@ function useCourDAppelFirstPresidentsColumns(props: {
                 commentPreview={row.original.commentPreview}
                 onOpen={() => onPositionOpened(row.original)}
                 openLabel={formatMessage(
-                  { defaultMessage: 'Lire le commentaire de la juridiction {court}' },
-                  { court: row.original.court.label },
+                  { defaultMessage: 'Lire le commentaire de la juridiction {juridiction}' },
+                  { juridiction: row.original.juridiction.label },
                 )}
               />
             );
@@ -152,9 +152,9 @@ function useCourDAppelFirstPresidentsColumns(props: {
       }),
       h.accessor('applicationCount', {
         cell: ({ getValue, row }) => (
-          <CourtApplicationsLink
+          <JuridictionApplicationsLink
             applicationCount={getValue()}
-            court={row.original.court}
+            juridiction={row.original.juridiction}
             onClick={onRowLinkClick}
             rowId={rowIdOf(row.original)}
             vivierPath={paths.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}

@@ -3,19 +3,19 @@ import {
   type LolfiFormationEnum,
   type LolfiFunction,
   type LolfiGradeEnum,
-  type LolfiJurisdiction,
-  type LolfiJurisdictionType,
+  type LolfiJuridiction,
+  type LolfiJuridictionType,
 } from '../src';
 import { cityOf } from '../src/generate-lolfi-files';
 
 import administrativePositions from './referential/administrative-positions.json';
 import functions from './referential/functions.json';
-import jurisdictionTypes from './referential/jurisdiction-types.json';
-import jurisdictions from './referential/jurisdictions.json';
+import juridictionTypes from './referential/juridiction-types.json';
+import juridictions from './referential/juridictions.json';
 import positionKinds from './referential/position-kinds.json';
 
 /* Exported from staging on 2026-10-07. It holds no personal data: the referential is institutional,
-   and the position kinds only count which function exists in which jurisdiction type at which grade.
+   and the position kinds only count which function exists in which juridiction type at which grade.
    Their holders, the active magistrats on such a position, were counted on production on 2026-11-12 */
 
 export type PositionKind = {
@@ -23,10 +23,10 @@ export type PositionKind = {
   functionId: string;
   grade: LolfiGradeEnum;
   holders: number;
-  jurisdictionType: string;
+  juridictionType: string;
 };
 
-const NOT_A_COURT = ['DET', 'SAB', '_NR'];
+const TYPES_WITHOUT_JURIDICTION = ['DET', 'SAB', '_NR'];
 /* Keep them equal to the OUTRE_MER priority in apps/api/prisma/sql/detailLolfiSessionRawQuery.sql */
 const OVERSEAS_POSTAL_CODE = /^9[78]\d{3}/;
 const OVERSEAS_CITIES = ['CAYENNE', 'MAMOUDZOU', 'SAINT MARTIN', 'SAINT LAURENT DU MARONI'];
@@ -34,17 +34,17 @@ const OVERSEAS_CITIES = ['CAYENNE', 'MAMOUDZOU', 'SAINT MARTIN', 'SAINT LAURENT 
 export class LolfiReferential {
   readonly administrativePositions = administrativePositions as readonly LolfiAdministrativePosition[];
   readonly functions = functions as readonly LolfiFunction[];
-  readonly jurisdictions = jurisdictions as readonly LolfiJurisdiction[];
-  readonly jurisdictionTypes = jurisdictionTypes as readonly LolfiJurisdictionType[];
+  readonly juridictions = juridictions as readonly LolfiJuridiction[];
+  readonly juridictionTypes = juridictionTypes as readonly LolfiJuridictionType[];
 
-  readonly detachment = this.jurisdiction('DETACHEMENT');
-  readonly noAssignment = this.jurisdiction('SANS AFFECTATION');
+  readonly detachment = this.juridiction('DETACHEMENT');
+  readonly noAssignment = this.juridiction('SANS AFFECTATION');
 
   readonly #functions = new Map(this.functions.map((f) => [f.id, f]));
-  readonly #jurisdictionsBySide = new Map<string, readonly LolfiJurisdiction[]>();
-  readonly #jurisdictionsByType = Map.groupBy(this.jurisdictions, (j) => j.jurisdictionType);
+  readonly #juridictionsBySide = new Map<string, readonly LolfiJuridiction[]>();
+  readonly #juridictionsByType = Map.groupBy(this.juridictions, (j) => j.juridictionType);
   readonly #positionKinds = (positionKinds as readonly PositionKind[]).filter(
-    (k) => !NOT_A_COURT.includes(k.jurisdictionType),
+    (k) => !TYPES_WITHOUT_JURIDICTION.includes(k.juridictionType),
   );
 
   administrativePosition(id: string): LolfiAdministrativePosition {
@@ -59,41 +59,41 @@ export class LolfiReferential {
     return found;
   }
 
-  jurisdiction(id: string): LolfiJurisdiction {
-    const found = this.jurisdictions.find((j) => j.id === id);
-    if (!found) throw new Error(`Unknown jurisdiction ${id}`);
+  juridiction(id: string): LolfiJuridiction {
+    const found = this.juridictions.find((j) => j.id === id);
+    if (!found) throw new Error(`Unknown juridiction ${id}`);
     return found;
   }
 
-  jurisdictionsOf(type: string): readonly LolfiJurisdiction[] {
-    return this.#jurisdictionsByType.get(type) ?? [];
+  juridictionsOf(type: string): readonly LolfiJuridiction[] {
+    return this.#juridictionsByType.get(type) ?? [];
   }
 
-  isOverseas(jurisdiction: LolfiJurisdiction): boolean {
+  isOverseas(juridiction: LolfiJuridiction): boolean {
     return (
-      OVERSEAS_POSTAL_CODE.test(jurisdiction.postalCode ?? '') ||
-      OVERSEAS_CITIES.includes(cityOf(jurisdiction.id) ?? '')
+      OVERSEAS_POSTAL_CODE.test(juridiction.postalCode ?? '') ||
+      OVERSEAS_CITIES.includes(cityOf(juridiction.id) ?? '')
     );
   }
 
-  jurisdictionsOfSide(type: string, overseas: boolean): readonly LolfiJurisdiction[] {
+  juridictionsOfSide(type: string, overseas: boolean): readonly LolfiJuridiction[] {
     const key = `${type}+${overseas}`;
-    const known = this.#jurisdictionsBySide.get(key);
+    const known = this.#juridictionsBySide.get(key);
     if (known) return known;
 
-    const side = this.jurisdictionsOf(type).filter((j) => this.isOverseas(j) === overseas);
-    this.#jurisdictionsBySide.set(key, side);
+    const side = this.juridictionsOf(type).filter((j) => this.isOverseas(j) === overseas);
+    this.#juridictionsBySide.set(key, side);
     return side;
   }
 
   positionKindsOf(functionId: string): readonly PositionKind[] {
     return this.#positionKinds.filter(
-      (kind) => kind.functionId === functionId && this.jurisdictionsOf(kind.jurisdictionType).length > 0,
+      (kind) => kind.functionId === functionId && this.juridictionsOf(kind.juridictionType).length > 0,
     );
   }
 
-  positionKindsOfJurisdictionType(jurisdictionType: string): readonly PositionKind[] {
-    return this.#positionKinds.filter((kind) => kind.jurisdictionType === jurisdictionType);
+  positionKindsOfJuridictionType(juridictionType: string): readonly PositionKind[] {
+    return this.#positionKinds.filter((kind) => kind.juridictionType === juridictionType);
   }
 
   positionKindsWeightedByCount(filter: {
@@ -122,6 +122,6 @@ export class LolfiReferential {
     return this.#positionKinds
       .filter((k) => this.function(k.functionId).formation === filter.formation)
       .filter((k) => !filter.grade || k.grade === filter.grade)
-      .filter((k) => this.jurisdictionsOf(k.jurisdictionType).length > 0);
+      .filter((k) => this.juridictionsOf(k.juridictionType).length > 0);
   }
 }

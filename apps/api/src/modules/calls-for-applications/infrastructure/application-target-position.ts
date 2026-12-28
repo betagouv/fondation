@@ -10,7 +10,7 @@ export const APPLICATION_TARGET_POSITION_SELECT = {
   positionProfiled: true,
 } satisfies Prisma.ApplicationSelect;
 
-/** the post of the Cour de cassation the application targets, null for the head of a court */
+/** the post of the Cour de cassation the application targets, null for the head of a juridiction */
 export const applicationTargetPositionSchema = z.object({ label: z.string() }).nullable();
 
 export function applicationTargetPositionOf(

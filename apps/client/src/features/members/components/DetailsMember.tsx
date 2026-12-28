@@ -9,13 +9,13 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
 import type { DetailedMemberDto } from '@api/types';
 import {
-  useExcludedJurisdictionsMutation,
+  useExcludedJuridictionsMutation,
   useExcludedMagistratsMutation,
   useUpdateTitreMutation,
   useUpdateTitreDeDeportMutation,
 } from '@queries/members.queries';
 
-import { JurisdictionSelector } from './JurisdictionSelector';
+import { JuridictionSelector } from './JuridictionSelector';
 import { MagistratSelector } from './MagistratSelector';
 
 function MemberInfoItem(props: { children: ReactNode; label: ReactNode }) {
@@ -60,7 +60,7 @@ function DetailsMemberHeader(props: { name: string }) {
 
 export function DetailsMember(props: { member: DetailedMemberDto }) {
   const { member } = props;
-  const { mutateAsync: excludeMemberJurisdictions } = useExcludedJurisdictionsMutation({ userId: member.id });
+  const { mutateAsync: excludeMemberJuridictions } = useExcludedJuridictionsMutation({ userId: member.id });
   const { mutateAsync: excludeMagistrats } = useExcludedMagistratsMutation({ userId: member.id });
   const updateTitre = useUpdateTitreMutation({ userId: member.id });
   const updateTitreDeDeport = useUpdateTitreDeDeportMutation({ userId: member.id });
@@ -113,9 +113,9 @@ export function DetailsMember(props: { member: DetailedMemberDto }) {
               <FormattedMessage defaultMessage="Juridictions exclues" />
             </dt>
             <dd className="m-0 flex-1">
-              <JurisdictionSelector
-                onChange={excludeMemberJurisdictions}
-                selected={member.excludedJurisdictions}
+              <JuridictionSelector
+                onChange={excludeMemberJuridictions}
+                selected={member.excludedJuridictions}
               />
             </dd>
           </div>

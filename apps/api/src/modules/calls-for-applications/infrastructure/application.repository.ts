@@ -19,7 +19,7 @@ export class ApplicationRepository {
         attachmentName: true,
         callId: true,
         changedAt: true,
-        courtId: true,
+        juridictionId: true,
         magistrat: { select: { nominationDate: true } },
         magistratId: true,
         position: true,
@@ -36,7 +36,7 @@ export class ApplicationRepository {
 
     if (!stored) return Application.from(null);
     const {
-      courtId,
+      juridictionId,
       position,
       positionChamber,
       positionPrecision,
@@ -50,9 +50,9 @@ export class ApplicationRepository {
       magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
       // both or none: the CHECK of the table holds it
       attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
-      // a court or a post (never both nor none) and a post with what it was: the CHECKs of the table hold it
-      target: courtId
-        ? { id: courtId, type: 'COURT' }
+      // a juridiction or a post (never both nor none) and a post with what it was: the CHECKs of the table hold it
+      target: juridictionId
+        ? { id: juridictionId, type: 'JURIDICTION' }
         : {
             id: targetPositionId!,
             post: {
@@ -82,8 +82,8 @@ export class ApplicationRepository {
       data: {
         ...columnsOf(application),
         callId: application.callId,
-        courtId: target.type === 'COURT' ? target.id : null,
         id: application.id,
+        juridictionId: target.type === 'JURIDICTION' ? target.id : null,
         magistratId: application.magistratId,
         ...(target.type === 'POSITION' && {
           position: target.post.position,

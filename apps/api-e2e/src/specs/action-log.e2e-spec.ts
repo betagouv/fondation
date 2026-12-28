@@ -10,8 +10,8 @@ import * as seed from '../utils/seed.ts';
 const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] = {
   firstName: 'SIMONE',
   lastName: 'WEIL',
-  position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
-  targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'] },
+  position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+  targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
 };
 
 /** The action of each line and the account it is about */
@@ -502,7 +502,7 @@ test.describe('Action log E2E', () => {
       body: {
         comment: 'Postes de présidents',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },

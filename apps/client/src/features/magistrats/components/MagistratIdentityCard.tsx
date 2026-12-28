@@ -18,7 +18,7 @@ export function MagistratIdentityCard({
 }) {
   const position = magistrat.currentPosition;
   const positionLabel = position
-    ? [position.function?.label, position.jurisdiction.label].filter(Boolean).join(' ')
+    ? [position.function?.label, position.juridiction.label].filter(Boolean).join(' ')
     : null;
   const currentPosition = gradeAndPositionLabel(magistrat.grade, positionLabel);
 

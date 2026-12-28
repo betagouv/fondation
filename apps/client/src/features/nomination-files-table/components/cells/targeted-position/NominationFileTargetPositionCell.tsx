@@ -25,7 +25,7 @@ export function NominationFileTargetPositionCell(props: { nominationFile: Sessio
     </span>
   );
 
-  if (!isSg || !props.nominationFile.jurisdictionSheetRequired) return label;
+  if (!isSg || !props.nominationFile.juridictionSheetRequired) return label;
 
   return (
     <Tooltip label={formatMessage({ defaultMessage: 'Fiche de juridiction requise' })}>

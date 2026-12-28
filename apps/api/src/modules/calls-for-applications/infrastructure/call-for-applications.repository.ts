@@ -51,8 +51,8 @@ export class CallForApplicationsRepository {
         publishedOn: true,
         signedVersionOutdated: true,
         status: true,
-        targetCourts: { select: { adaptsGuidelines: true, courtId: true } },
-        targetCourtTypes: { select: { type: true } },
+        targetJuridictions: { select: { adaptsGuidelines: true, juridictionId: true } },
+        targetJuridictionTypes: { select: { type: true } },
         targetPositions: {
           orderBy: { rank: 'asc' },
           select: {
@@ -81,14 +81,14 @@ export class CallForApplicationsRepository {
         isGenerated: call.document !== null,
         status: documentStatus,
       },
-      guidelinesAdaptations: call.targetCourts
+      guidelinesAdaptations: call.targetJuridictions
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
-        .map(({ courtId }) => courtId),
+        .map(({ juridictionId }) => juridictionId),
       // a withdrawn one included
       hasApplications: _count.applications > 0,
       publishedOn: DateOnly.fromOptionalUtcDate(call.publishedOn),
-      targetCourts: call.targetCourts.map(({ courtId }) => courtId),
-      targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
+      targetJuridictions: call.targetJuridictions.map(({ juridictionId }) => juridictionId),
+      targetJuridictionTypes: call.targetJuridictionTypes.map(({ type }) => type),
     });
   }
 
@@ -116,8 +116,8 @@ export class CallForApplicationsRepository {
         ...columnsOf(message.metadata),
         createdOn: message.createdOn.toDate(),
         id: message.id,
-        targetCourts: { create: targetCourtsOf(message.metadata) },
-        targetCourtTypes: { create: message.metadata.targetCourtTypes.map((type) => ({ type })) },
+        targetJuridictions: { create: targetJuridictionsOf(message.metadata) },
+        targetJuridictionTypes: { create: message.metadata.targetJuridictionTypes.map((type) => ({ type })) },
         targetPositions: {
           create: message.metadata.targetPositions.map((line, rank) => ({
             ...line,
@@ -181,13 +181,16 @@ export class CallForApplicationsRepository {
         where: { callId: message.id },
       });
 
-    await this.db.tx.callForApplicationsTargetCourtType.deleteMany({ where: { callId: message.id } });
-    await this.db.tx.callForApplicationsTargetCourtType.createMany({
-      data: message.metadata.targetCourtTypes.map((type) => ({ callId: message.id, type })),
+    await this.db.tx.callForApplicationsTargetJuridictionType.deleteMany({ where: { callId: message.id } });
+    await this.db.tx.callForApplicationsTargetJuridictionType.createMany({
+      data: message.metadata.targetJuridictionTypes.map((type) => ({ callId: message.id, type })),
     });
-    await this.db.tx.callForApplicationsTargetCourt.deleteMany({ where: { callId: message.id } });
-    await this.db.tx.callForApplicationsTargetCourt.createMany({
-      data: targetCourtsOf(message.metadata).map((court) => ({ ...court, callId: message.id })),
+    await this.db.tx.callForApplicationsTargetJuridiction.deleteMany({ where: { callId: message.id } });
+    await this.db.tx.callForApplicationsTargetJuridiction.createMany({
+      data: targetJuridictionsOf(message.metadata).map((juridiction) => ({
+        ...juridiction,
+        callId: message.id,
+      })),
     });
     await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
     // a line written again keeps the date of its precision unless the update types it
@@ -219,17 +222,17 @@ export class CallForApplicationsRepository {
     });
     await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
     await this.journal('UPDATED', message, {
-      changedCourts: {
+      changedJuridictions: {
         create: [
-          ...itemChangesOf(message.courts).map(({ fieldChange, item }) => ({
-            courtId: item,
-            field: 'TARGET_COURTS' as const,
+          ...itemChangesOf(message.juridictions).map(({ fieldChange, item }) => ({
+            field: 'TARGET_JURIDICTIONS' as const,
             fieldChange,
+            juridictionId: item,
           })),
           ...itemChangesOf(message.adaptations).map(({ fieldChange, item }) => ({
-            courtId: item,
             field: 'GUIDELINES_ADAPTATION' as const,
             fieldChange,
+            juridictionId: item,
           })),
         ],
       },
@@ -281,7 +284,7 @@ export class CallForApplicationsRepository {
     message: { authorId: string; id: string },
     details: Pick<
       Prisma.CallForApplicationsChangeCreateInput,
-      'changedCourts' | 'changedPositions' | 'fields'
+      'changedJuridictions' | 'changedPositions' | 'fields'
     > = {},
   ) {
     await this.db.tx.callForApplicationsChange.create({
@@ -304,10 +307,10 @@ function itemChangesOf<T>(items: AddedAndRemoved<T>) {
   ];
 }
 
-function targetCourtsOf(metadata: CallForApplicationsCreated['metadata']) {
-  return metadata.targetCourts.map((courtId) => ({
-    adaptsGuidelines: metadata.guidelinesAdaptations.includes(courtId),
-    courtId,
+function targetJuridictionsOf(metadata: CallForApplicationsCreated['metadata']) {
+  return metadata.targetJuridictions.map((juridictionId) => ({
+    adaptsGuidelines: metadata.guidelinesAdaptations.includes(juridictionId),
+    juridictionId,
   }));
 }
 

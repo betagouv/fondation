@@ -7,15 +7,18 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import {
+  HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
+  isOpenJuridictionHeadedByCsm,
+} from '../../../shared/juridiction';
 import { appliedPostsOf, CALL_POST_GROUPS, callPostGroupsOf } from '../../domain/targeted-posts';
 
-const COURT_SELECT = {
+const JURIDICTION_SELECT = {
   codejur: true,
   libelle: true,
   typeJur: true,
   ville_jur: true,
-} satisfies Prisma.JurisdictionSelect;
+} satisfies Prisma.JuridictionSelect;
 
 @Injectable()
 export class ListCallForApplicationsPostsQuery {
@@ -28,8 +31,10 @@ export class ListCallForApplicationsPostsQuery {
   async handle(query: { callId: string }): Promise<ListedCallForApplicationsPostsDto> {
     const call = await this.db.tx.callForApplications.findUnique({
       select: {
-        targetCourts: { select: { adaptsGuidelines: true, court: { select: COURT_SELECT } } },
-        targetCourtTypes: { select: { type: true } },
+        targetJuridictions: {
+          select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+        },
+        targetJuridictionTypes: { select: { type: true } },
         targetPositions: {
           orderBy: { rank: 'asc' },
           select: {
@@ -49,20 +54,20 @@ export class ListCallForApplicationsPostsQuery {
     if (!call) throw new NotFoundException();
 
     const now = this.clock.now();
-    const openCourts =
+    const openJuridictions =
       call.type === 'GENERAL'
         ? (
-            await this.db.tx.jurisdiction.findMany({
-              select: { ...COURT_SELECT, dateSuppression: true } satisfies Prisma.JurisdictionSelect,
-              where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
+            await this.db.tx.juridiction.findMany({
+              select: { ...JURIDICTION_SELECT, dateSuppression: true } satisfies Prisma.JuridictionSelect,
+              where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
             })
-          ).filter((court) => isOpenCourtHeadedByCsm(court, now))
+          ).filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now))
         : [];
     // read one by one rather than grouped: whether the nomination of its magistrat closed an application is a rule of
     // the domain, not of SQL
     const applications = await this.db.tx.application.findMany({
       select: {
-        courtId: true,
+        juridictionId: true,
         magistrat: { select: { nominationDate: true } },
         position: true,
         positionChamber: true,
@@ -74,24 +79,24 @@ export class ListCallForApplicationsPostsQuery {
       } satisfies Prisma.ApplicationSelect,
       where: { callId: query.callId },
     });
-    const appliedCourts = await this.db.tx.jurisdiction.findMany({
-      select: COURT_SELECT satisfies Prisma.JurisdictionSelect,
-      where: { codejur: { in: applications.flatMap(({ courtId }) => courtId ?? []) } },
+    const appliedJuridictions = await this.db.tx.juridiction.findMany({
+      select: JURIDICTION_SELECT satisfies Prisma.JuridictionSelect,
+      where: { codejur: { in: applications.flatMap(({ juridictionId }) => juridictionId ?? []) } },
     });
 
     return {
       groups: callPostGroupsOf(
         {
-          targetCourts: call.targetCourts.map(({ adaptsGuidelines, court }) => ({
-            ...court,
+          targetJuridictions: call.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
+            ...juridiction,
             adaptsGuidelines,
           })),
-          targetCourtTypes: call.targetCourtTypes.map(({ type }) => type),
+          targetJuridictionTypes: call.targetJuridictionTypes.map(({ type }) => type),
           targetPositions: call.targetPositions,
           type: call.type,
         },
-        openCourts,
-        appliedPostsOf(applications, appliedCourts, DateOnly.fromInstantInParis(now)),
+        openJuridictions,
+        appliedPostsOf(applications, appliedJuridictions, DateOnly.fromInstantInParis(now)),
       ),
     };
   }
@@ -104,7 +109,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
       .array(
         z.object({
           id: z.enum(CALL_POST_GROUPS),
-          /** "Premier président de cour d'appel" for the heads of courts or "Poste" for the Cour de cassation */
+          /** "Premier président de cour d'appel" for the heads of juridictions or "Poste" for the Cour de cassation */
           label: z.string(),
           posts: z
             .array(
@@ -113,7 +118,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
                 activeApplicationCount: z.number().int(),
                 /** withdrawn and closed applications included */
                 hasApplications: z.boolean(),
-                /** the code of a court or the id of a post of the Cour de cassation */
+                /** the code of a juridiction or the id of a post of the Cour de cassation */
                 id: z.string(),
                 /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
                 label: z.string(),
@@ -130,7 +135,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
       )
       .meta({
         description:
-          "FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other courts. " +
+          "FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. " +
           'ALL groups the posts of the Cour de cassation. A group without posts is left out.',
       }),
   }),

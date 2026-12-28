@@ -254,7 +254,7 @@ L'application s'ouvre sur une page vierge, d'où le `goto` avant toute action.
 
 ```ts
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { functions, juridictions } from '../utils/seed';
 
 test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMemberApp }) => {
   const session = await sessions.createOne(
@@ -263,8 +263,8 @@ test('un membre du siège ouvre la session où il est affecté', async ({ sessio
         {
           firstName: 'antoine',
           lastName: 'dupond',
-          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+          position: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPosition: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
         },
       ],
     },

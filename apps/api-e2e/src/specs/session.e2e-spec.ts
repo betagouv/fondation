@@ -54,12 +54,12 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
       position: {
         function: seed.functions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
       },
       targetPosition: {
         function: seed.functions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
       },
     },
   ],
@@ -129,7 +129,7 @@ test.describe('Session E2E', () => {
           historique:
             '- S RODEZ (2ème grade),Dt 08/07/2003. VPR NICE (1er grade),  17/12/2010 (Ins.03/01/2011). - PR MONTLUCON 06/08/2013 (Ins.06/09/2013). - SGSG RIOM 28/10/2016 (Ins.28/10/2016). - PR NARBONNE 14/08/2020 (Ins.01/09/2020).',
           informationCarrière: null,
-          jurisdictions: {
+          juridictions: {
             current: null,
             targeted: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
           },
@@ -144,12 +144,12 @@ test.describe('Session E2E', () => {
           status: { dates: [], value: 'TO_REPORT' },
           version: 2,
         },
-        excludedJurisdictionConflicts: [],
+        excludedJuridictionConflicts: [],
         expectedReportersCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
-        jurisdictionSheetRequired: true,
+        juridictionSheetRequired: true,
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
@@ -189,7 +189,7 @@ test.describe('Session E2E', () => {
           historique:
             'SM 10 mois. - DESS politiq et gestion de la sécurité. -Chev ONM, 15/11/2018.-  Auditric Just 28 janvier 1999, PF 1er février 1999. - S Chartres, (2ème grade), 31 juillet 2001, (Installat. 31 août 2001). -  MACJ (2ème grade),  à/c 01/09/2004, Dt 13/08/2004. -  VPRP SAINT DENIS DE LA REUNION (1er grade),  27/08/2008 (Ins.01/09/2008).. - PR GAP 21/06/2013 (Ins.02/09/2013). - PR BEZIERS 17/07/2019 (Ins.02/09/2019).',
           informationCarrière: null,
-          jurisdictions: {
+          juridictions: {
             current: null,
             targeted: { id: 'TJ  TOULON', label: 'Tribunal judiciaire de Toulon' },
           },
@@ -204,12 +204,12 @@ test.describe('Session E2E', () => {
           status: { dates: [], value: 'TO_REPORT' },
           version: 2,
         },
-        excludedJurisdictionConflicts: [],
+        excludedJuridictionConflicts: [],
         expectedReportersCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
-        jurisdictionSheetRequired: true,
+        juridictionSheetRequired: true,
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
@@ -296,7 +296,7 @@ test.describe('Session E2E', () => {
       const filesAfter = await agent.sessions.listNominationFiles({ path: { sessionId } });
       const updatedFile = filesAfter.data!.items.find((file) => file.id === nominationFileId);
       expect(updatedFile?.hasAttachment).toBe(true);
-      expect(updatedFile?.jurisdictionSheetRequired).toBe(false);
+      expect(updatedFile?.juridictionSheetRequired).toBe(false);
     });
 
     test('should show a readable page for an attachment the storage lost', async ({ admin, agent, expect, sql }) => {
@@ -332,7 +332,7 @@ test.describe('Session E2E', () => {
       expect(error).toContain('Cette pièce jointe est introuvable. Prévenez le support.');
     });
 
-    test('should only flag a jurisdiction sheet for that very type', async ({ admin, agent, expect }) => {
+    test('should only flag a juridiction sheet for that very type', async ({ admin, agent, expect }) => {
       const importResponse = await admin.sessions.createSessionFromLodam({
         body: { file: await lodamFile(), form: lodamForm() },
       });
@@ -353,7 +353,7 @@ test.describe('Session E2E', () => {
       const filesAfter = await agent.sessions.listNominationFiles({ path: { sessionId } });
       const updatedFile = filesAfter.data!.items.find((file) => file.id === nominationFileId);
       expect(updatedFile?.hasAttachment).toBe(true);
-      expect(updatedFile?.jurisdictionSheetRequired).toBe(true);
+      expect(updatedFile?.juridictionSheetRequired).toBe(true);
     });
 
     test('should rename a session attachment, keeping its extension, behind a new link', async ({

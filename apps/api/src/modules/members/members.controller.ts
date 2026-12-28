@@ -17,7 +17,7 @@ import { AuthedUser, HasRole } from '../simple-auth';
 
 import { ListMembersQueryDto } from './infrastructure/dtos/members.dto';
 import {
-  ExcludeJurisdictionsDto,
+  ExcludeJuridictionsDto,
   ExcludeMagistratsDto,
   UpdateMemberTitreDto,
 } from './infrastructure/member.dto';
@@ -62,11 +62,11 @@ export class MembersController {
   @Put('/:userId/excluded-jurisdictions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  excludeJurisdictions(
+  excludeJuridictions(
     @Param('userId') userId: string,
-    @Body() { jurisdictionIds }: ExcludeJurisdictionsDto,
+    @Body() { juridictionIds }: ExcludeJuridictionsDto,
   ): Promise<void> {
-    return this.members.excludeJurisdictions({ userId, jurisdictionIds });
+    return this.members.excludeJuridictions({ userId, juridictionIds });
   }
 
   @HasRole('SECRETARIAT_GENERAL')

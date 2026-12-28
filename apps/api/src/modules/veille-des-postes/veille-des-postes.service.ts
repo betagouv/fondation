@@ -84,7 +84,10 @@ export class VeilleDesPostesService {
     await this.vacancies.persist(vacancy);
   }
 
-  findCourtComment(query: { courtId: string; reader: VeilleReader }): Promise<FoundPositionCommentDto> {
+  findJuridictionComment(query: {
+    juridictionId: string;
+    reader: VeilleReader;
+  }): Promise<FoundPositionCommentDto> {
     return this.findPositionCommentQuery.handle(query);
   }
 
@@ -102,19 +105,19 @@ export class VeilleDesPostesService {
     return this.findPositionVacancyQuery.handle(query);
   }
 
-  listVivierOfCourt(
-    query: VivierQuery & { courtId: string; pagination: Pagination },
+  listVivierOfJuridiction(
+    query: VivierQuery & { juridictionId: string; pagination: Pagination },
   ): Promise<ListedVivierDto> {
     return this.callsForApplications.internalListVivier({
       ...query,
-      post: { courtId: query.courtId },
+      post: { juridictionId: query.juridictionId },
     });
   }
 
-  listVivierOfCourtAsExcel(query: VivierQuery & { courtId: string }): Promise<StreamableFile> {
+  listVivierOfJuridictionAsExcel(query: VivierQuery & { juridictionId: string }): Promise<StreamableFile> {
     return this.callsForApplications.internalListVivierAsExcel({
       ...query,
-      post: { courtId: query.courtId },
+      post: { juridictionId: query.juridictionId },
     });
   }
 
@@ -196,8 +199,12 @@ export class VeilleDesPostesService {
   }
 
   @Transactional()
-  async writeCourtComment(command: { authorId: string; comment: string; courtId: string }): Promise<void> {
-    const comment = await this.comments.findOfCourt(command);
+  async writeJuridictionComment(command: {
+    authorId: string;
+    comment: string;
+    juridictionId: string;
+  }): Promise<void> {
+    const comment = await this.comments.findOfJuridiction(command);
     comment.write(command);
     await this.comments.persist(comment);
   }

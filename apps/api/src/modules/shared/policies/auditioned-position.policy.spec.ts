@@ -6,14 +6,14 @@ import {
 } from './auditioned-position.policy';
 
 function file(props: {
-  detectedJurisdictionId?: string | null;
-  detectedJurisdictionType?: string | null;
+  detectedJuridictionId?: string | null;
+  detectedJuridictionType?: string | null;
   detectedTargetedFunctionId?: string | null;
   targetedPosition?: string | null;
 }) {
   return {
-    detectedJurisdictionId: props.detectedJurisdictionId ?? null,
-    detectedJurisdictionType: props.detectedJurisdictionType ?? null,
+    detectedJuridictionId: props.detectedJuridictionId ?? null,
+    detectedJuridictionType: props.detectedJuridictionType ?? null,
     detectedTargetedFunctionId: props.detectedTargetedFunctionId ?? null,
     targetedPosition: props.targetedPosition ?? null,
   };
@@ -33,12 +33,12 @@ describe('isAuditionExpected', () => {
     'PRACOADJ',
     'PRAT',
     'PRATA',
-  ])('expects an audition for the targeted function %s whatever the jurisdiction', (functionId) => {
+  ])('expects an audition for the targeted function %s whatever the juridiction', (functionId) => {
     expect(
       isAuditionExpected(
         file({
-          detectedJurisdictionId: 'CA  LYON',
-          detectedJurisdictionType: 'CA',
+          detectedJuridictionId: 'CA  LYON',
+          detectedJuridictionType: 'CA',
           detectedTargetedFunctionId: functionId,
         }),
       ),
@@ -52,10 +52,10 @@ describe('isAuditionExpected', () => {
     ['AG SE', 'CC  PARIS'],
     ['AGR', 'CC  PARIS'],
     ['PRA', 'TJ  PARIS'],
-  ])('expects an audition for the function %s at %s', (functionId, jurisdictionId) => {
+  ])('expects an audition for the function %s at %s', (functionId, juridictionId) => {
     expect(
       isAuditionExpected(
-        file({ detectedJurisdictionId: jurisdictionId, detectedTargetedFunctionId: functionId }),
+        file({ detectedJuridictionId: juridictionId, detectedTargetedFunctionId: functionId }),
       ),
     ).toBe(true);
   });
@@ -65,13 +65,13 @@ describe('isAuditionExpected', () => {
     ['AG', 'CA  LYON'],
     ['PRA', 'TJ  LYON'],
   ])(
-    'does not expect an audition for the function %s outside the targeted jurisdiction (%s)',
-    (functionId, jurisdictionId) => {
+    'does not expect an audition for the function %s outside the targeted juridiction (%s)',
+    (functionId, juridictionId) => {
       expect(
         isAuditionExpected(
           file({
-            detectedJurisdictionId: jurisdictionId,
-            detectedJurisdictionType: jurisdictionId.slice(0, 2),
+            detectedJuridictionId: juridictionId,
+            detectedJuridictionType: juridictionId.slice(0, 2),
             detectedTargetedFunctionId: functionId,
           }),
         ),
@@ -83,8 +83,8 @@ describe('isAuditionExpected', () => {
     expect(
       isAuditionExpected(
         file({
-          detectedJurisdictionId: 'CA  LYON',
-          detectedJurisdictionType: 'CA',
+          detectedJuridictionId: 'CA  LYON',
+          detectedJuridictionType: 'CA',
           detectedTargetedFunctionId: '1AG',
         }),
       ),
@@ -134,36 +134,32 @@ describe('auditionRequirementOf', () => {
 describe('expectedReportersCount', () => {
   it('expects two reporters on an auditioned position', () => {
     expect(
-      expectedReportersCount(file({ detectedJurisdictionId: 'CA  LYON', detectedTargetedFunctionId: 'PG' })),
+      expectedReportersCount(file({ detectedJuridictionId: 'CA  LYON', detectedTargetedFunctionId: 'PG' })),
     ).toBe(2);
   });
 
   it('expects a single reporter on a referendary advocate general at the Cour de cassation', () => {
     expect(
-      expectedReportersCount(
-        file({ detectedJurisdictionId: 'CC  PARIS', detectedTargetedFunctionId: 'AGR' }),
-      ),
+      expectedReportersCount(file({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFunctionId: 'AGR' })),
     ).toBeNull();
   });
 
   it('expects two reporters on the public prosecutor of Paris', () => {
     expect(
-      expectedReportersCount(file({ detectedJurisdictionId: 'TJ  PARIS', detectedTargetedFunctionId: 'PR' })),
+      expectedReportersCount(file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: 'PR' })),
     ).toBe(2);
   });
 
   it('expects a single reporter on a public prosecutor outside Paris', () => {
     expect(
-      expectedReportersCount(
-        file({ detectedJurisdictionId: 'TJ  GRASSE', detectedTargetedFunctionId: 'PR' }),
-      ),
+      expectedReportersCount(file({ detectedJuridictionId: 'TJ  GRASSE', detectedTargetedFunctionId: 'PR' })),
     ).toBeNull();
   });
 
   it.each(['PR F', 'PRACO', 'PRAT'])('expects two reporters on the national prosecutor %s', (functionId) => {
     expect(
       expectedReportersCount(
-        file({ detectedJurisdictionId: 'TJ  PARIS', detectedTargetedFunctionId: functionId }),
+        file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: functionId }),
       ),
     ).toBe(2);
   });

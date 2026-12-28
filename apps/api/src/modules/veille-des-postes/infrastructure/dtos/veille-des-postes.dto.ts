@@ -16,7 +16,7 @@ const statusAndAlertFilters = {
 export class ListCourDAppelFirstPresidentsDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
-    sortBy: z.enum(['court', 'installationDate', 'name', 'status']).optional(),
+    sortBy: z.enum(['installationDate', 'juridiction', 'name', 'status']).optional(),
   }),
 ) {}
 
@@ -24,7 +24,7 @@ export class ListTribunalJudiciairePresidentsDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
     ressorts: listOf(z.string()),
-    sortBy: z.enum(['court', 'installationDate', 'name', 'ressort', 'status']).optional(),
+    sortBy: z.enum(['installationDate', 'juridiction', 'name', 'ressort', 'status']).optional(),
   }),
 ) {}
 

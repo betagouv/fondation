@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { alertRulesOf, alertsOf, deadlinesOf, isHeadOfCourt, proposalStageOf } from './position-alert';
+import { alertRulesOf, alertsOf, deadlinesOf, isHeadOfJuridiction, proposalStageOf } from './position-alert';
 
 const TODAY = new DateOnly(2026, 11, 13);
 const PRESIDENT = { movesAfterSevenYears: true, retirementAge: 67 };
@@ -209,13 +209,13 @@ describe('the alert of a proposal for a woman', () => {
   });
 });
 
-describe('isHeadOfCourt', () => {
+describe('isHeadOfJuridiction', () => {
   it.each([
     ['COUR_D_APPEL_FIRST_PRESIDENT', true],
     ['TRIBUNAL_JUDICIAIRE_PRESIDENT', true],
     ['COUNSELLOR', false],
     ['FIRST_PRESIDENT', false],
-  ] as const)('tells whether %s heads a court: %s', (position, head) => {
-    expect(isHeadOfCourt(position)).toBe(head);
+  ] as const)('tells whether %s heads a juridiction: %s', (position, head) => {
+    expect(isHeadOfJuridiction(position)).toBe(head);
   });
 });

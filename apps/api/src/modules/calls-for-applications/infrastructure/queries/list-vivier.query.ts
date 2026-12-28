@@ -119,7 +119,7 @@ export class ListedVivierDto extends createPaginatedZodDto(
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: applicationMagistratStatusSchema }),
     ),
-    /** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
+    /** the head of a juridiction by its code or a post of the Cour de cassation or one of its profiled posts */
     post: z.object({ id: z.string(), label: z.string() }),
   }),
 ) {}

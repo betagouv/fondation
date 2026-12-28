@@ -3,11 +3,11 @@ import type { DateOnly } from '../../../utils/date-only';
 import type { ApplicationStatus } from './application';
 import {
   type CallForApplicationsType,
-  type LolfiCourt,
-  type TargetCourtType,
-  sortedCourts,
-  targetCourtOf,
-  targetCourtTypeOf,
+  type LolfiJuridiction,
+  type TargetJuridictionType,
+  sortedJuridictions,
+  targetJuridictionOf,
+  targetJuridictionTypeOf,
   targetPickOf,
   targetPositionOf,
 } from './call-for-applications';
@@ -21,39 +21,45 @@ import {
   targetPositionLabelOf,
 } from './target-position';
 
-export type TargetedCourt = LolfiCourt & { adaptsGuidelines: boolean };
+export type TargetedJuridiction = LolfiJuridiction & { adaptsGuidelines: boolean };
 
 type TargetingCall = {
-  targetCourts: readonly TargetedCourt[];
-  targetCourtTypes: readonly TargetCourtType[];
+  targetJuridictions: readonly TargetedJuridiction[];
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly TargetPosition[];
   type: CallForApplicationsType;
 };
 
-function headOf(court: LolfiCourt) {
-  return { function: headFunctionOf(court.typeJur), id: court.codejur, label: targetCourtOf(court).label };
+function headOf(juridiction: LolfiJuridiction) {
+  return {
+    function: headFunctionOf(juridiction.typeJur),
+    id: juridiction.codejur,
+    label: targetJuridictionOf(juridiction).label,
+  };
 }
 
 /**
- * the posts a candidate may apply to: the head of each court still open of the types a general call picks, of each
- * court picked for a specific call, or a post of the Cour de cassation picked for a call of the Cour de cassation:
+ * the posts a candidate may apply to: the head of each juridiction still open of the types a general call picks, of each
+ * juridiction picked for a specific call, or a post of the Cour de cassation picked for a call of the Cour de cassation:
  * several posts of a position are told apart by their chamber or their precision
  */
-export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[]) {
+export function targetedPostsOf(call: TargetingCall, openJuridictions: readonly LolfiJuridiction[]) {
   const pick = targetPickOf(call.type);
-  const courts: readonly TargetedCourt[] =
-    pick === 'COURT_TYPES'
-      ? openCourts
-          .filter((court) => call.targetCourtTypes.includes(targetCourtTypeOf(court.typeJur)))
-          .map((court) => ({ ...court, adaptsGuidelines: false }))
-      : pick === 'COURTS'
-        ? call.targetCourts
+  const juridictions: readonly TargetedJuridiction[] =
+    pick === 'JURIDICTION_TYPES'
+      ? openJuridictions
+          .filter((juridiction) =>
+            call.targetJuridictionTypes.includes(targetJuridictionTypeOf(juridiction.typeJur)),
+          )
+          .map((juridiction) => ({ ...juridiction, adaptsGuidelines: false }))
+      : pick === 'JURIDICTIONS'
+        ? call.targetJuridictions
         : [];
 
   return {
-    courts: sortedCourts(courts).map((court) => ({
-      adaptsGuidelines: court.adaptsGuidelines,
-      ...headOf(court),
+    juridictions: sortedJuridictions(juridictions).map((juridiction) => ({
+      adaptsGuidelines: juridiction.adaptsGuidelines,
+      ...headOf(juridiction),
     })),
     positions:
       pick === 'POSITIONS'
@@ -74,7 +80,7 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
  * when all were withdrawn
  */
 export type AppliedPosts = {
-  courts: readonly (LolfiCourt & { activeApplicationCount: number })[];
+  juridictions: readonly (LolfiJuridiction & { activeApplicationCount: number })[];
   /** a post removed from the call keeps what the application recorded of it */
   positions: readonly (Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'> & {
     activeApplicationCount: number;
@@ -83,7 +89,7 @@ export type AppliedPosts = {
 
 /** an application with what it recorded of its post */
 type PostedApplication = {
-  courtId: string | null;
+  juridictionId: string | null;
   magistrat: { nominationDate: Date | null };
   position: TargetPosition['position'] | null;
   positionChamber: TargetPosition['chamber'];
@@ -95,18 +101,18 @@ type PostedApplication = {
 };
 
 /**
- * @param courts the courts the applications target, as LOLFI names them
+ * @param juridictions the juridictions the applications target, as LOLFI names them
  * @param on the day the state is read, today in Paris
  */
 export function appliedPostsOf(
   applications: readonly PostedApplication[],
-  courts: readonly LolfiCourt[],
+  juridictions: readonly LolfiJuridiction[],
   on: DateOnly,
 ): AppliedPosts {
   // a post whose applications were all withdrawn or closed still lists, with no active application
   const activeApplicationCounts = activeApplicationCountsBy(
     applications,
-    ({ courtId, targetPositionId }) => courtId ?? targetPositionId,
+    ({ juridictionId, targetPositionId }) => juridictionId ?? targetPositionId,
     on,
   );
   const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
@@ -131,9 +137,9 @@ export function appliedPostsOf(
   );
 
   return {
-    courts: courts.map((court) => ({
-      ...court,
-      activeApplicationCount: activeApplicationCount(court.codejur),
+    juridictions: juridictions.map((juridiction) => ({
+      ...juridiction,
+      activeApplicationCount: activeApplicationCount(juridiction.codejur),
     })),
     positions: [...positions].map(([id, post]) => ({
       ...post,
@@ -178,14 +184,14 @@ function appliedFirst(posts: readonly CallPost[]): CallPost[] {
 
 /**
  * A post the call no longer targets stays listed when it received applications.
- * A call never mixes courts and positions: its type is locked by its first application (FON-941)
+ * A call never mixes juridictions and positions: its type is locked by its first application (FON-941)
  */
 export function callPostGroupsOf(
   call: TargetingCall,
-  openCourts: readonly LolfiCourt[],
+  openJuridictions: readonly LolfiJuridiction[],
   applied: AppliedPosts,
 ) {
-  const { heads, positions } = callPostsOf(call, openCourts, applied);
+  const { heads, positions } = callPostsOf(call, openJuridictions, applied);
   const groupOf = (id: CallPostGroup, posts: readonly CallPost[]) => ({
     id,
     label: CALL_POST_GROUP_LABELS[id],
@@ -196,18 +202,22 @@ export function callPostGroupsOf(
     ...HEAD_FUNCTIONS.map((head) =>
       groupOf(
         head,
-        heads.filter((court) => court.function.id === head).map(({ post }) => post),
+        heads.filter((juridiction) => juridiction.function.id === head).map(({ post }) => post),
       ),
     ),
     groupOf('ALL', positions),
   ].filter(({ posts }) => posts.length > 0);
 }
 
-function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], applied: AppliedPosts) {
-  const targeted = targetedPostsOf(call, openCourts);
-  const targetedIds = new Set([...targeted.courts, ...targeted.positions].map(({ id }) => id));
+function callPostsOf(
+  call: TargetingCall,
+  openJuridictions: readonly LolfiJuridiction[],
+  applied: AppliedPosts,
+) {
+  const targeted = targetedPostsOf(call, openJuridictions);
+  const targetedIds = new Set([...targeted.juridictions, ...targeted.positions].map(({ id }) => id));
   const counts = new Map<string, number>([
-    ...applied.courts.map(
+    ...applied.juridictions.map(
       ({ activeApplicationCount, codejur }) => [codejur, activeApplicationCount] as const,
     ),
     ...applied.positions.map(({ activeApplicationCount, id }) => [id, activeApplicationCount] as const),
@@ -217,9 +227,9 @@ function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], app
     hasApplications: counts.has(post.id),
     ...post,
   });
-  const untargetedCourts = applied.courts.filter(({ codejur }) => !targetedIds.has(codejur));
+  const untargetedJuridictions = applied.juridictions.filter(({ codejur }) => !targetedIds.has(codejur));
   const untargetedPositions = applied.positions.filter(({ id }) => !targetedIds.has(id));
-  const heads = [...targeted.courts, ...sortedCourts(untargetedCourts).map(headOf)];
+  const heads = [...targeted.juridictions, ...sortedJuridictions(untargetedJuridictions).map(headOf)];
 
   return {
     heads: heads.map((head) => ({ function: head.function, post: counted(headPostOf(head)) })),
@@ -233,10 +243,10 @@ function callPostsOf(call: TargetingCall, openCourts: readonly LolfiCourt[], app
 /** a sheet per group: the few posts of a specific call fit in one whatever their function */
 export function callSheetGroupsOf(
   call: TargetingCall,
-  openCourts: readonly LolfiCourt[],
+  openJuridictions: readonly LolfiJuridiction[],
   applied: AppliedPosts,
 ): { id: CallPostGroup; posts: CallPost[] }[] {
-  if (call.type !== 'SPECIFIC') return callPostGroupsOf(call, openCourts, applied);
-  const { heads } = callPostsOf(call, openCourts, applied);
+  if (call.type !== 'SPECIFIC') return callPostGroupsOf(call, openJuridictions, applied);
+  const { heads } = callPostsOf(call, openJuridictions, applied);
   return heads.length > 0 ? [{ id: 'ALL', posts: appliedFirst(heads.map(({ post }) => post)) }] : [];
 }

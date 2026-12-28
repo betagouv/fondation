@@ -170,12 +170,12 @@ export const useUpdateTitreDeDeportMutation = (options: { userId: string }) => {
   });
 };
 
-export function useExcludedJurisdictionsMutation(options: { userId: string }) {
+export function useExcludedJuridictionsMutation(options: { userId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (jurisdictionIds: readonly string[]) => {
-      await $api.members.excludeJurisdictions({
-        body: { jurisdictionIds: jurisdictionIds as string[] },
+    mutationFn: async (juridictionIds: readonly string[]) => {
+      await $api.members.excludeJuridictions({
+        body: { juridictionIds: juridictionIds as string[] },
         path: { userId: options.userId },
       });
     },
@@ -184,7 +184,7 @@ export function useExcludedJurisdictionsMutation(options: { userId: string }) {
         queryKey: memberKeys.detailsMember({ userId: options.userId }),
       });
       await queryClient.invalidateQueries({ queryKey: memberKeys.allListedMembers() });
-      // the files serve the conflicts with the excluded jurisdictions
+      // the files serve the conflicts with the excluded juridictions
       await queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles() });
       await queryClient.invalidateQueries({
         queryKey: sessionKeys.detailSessionNominationFile({

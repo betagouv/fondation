@@ -53,15 +53,15 @@ export function buildPosition(options: {
       labelOneFemale: string | null;
       labelOneMale: string | null;
     } | null;
-    jurisdiction: { id: string; label: string };
+    juridiction: { id: string; label: string };
   };
 }): string | null {
   const { civility, position } = options;
 
-  if (['DETACHEMENT', 'SANS AFFECTATION'].includes(position.jurisdiction.id)) {
+  if (['DETACHEMENT', 'SANS AFFECTATION'].includes(position.juridiction.id)) {
     const placed =
       PLACEMENTS.get(position.administrativePositionId ?? '') ??
-      (position.jurisdiction.id === 'DETACHEMENT' ? 'détachement' : null);
+      (position.juridiction.id === 'DETACHEMENT' ? 'détachement' : null);
 
     return placed ? `magistrat placé en position de ${placed}` : 'sans affectation';
   }
@@ -69,9 +69,9 @@ export function buildPosition(options: {
   if (position.function === null) return null;
 
   const codejur =
-    position.jurisdiction.id === 'CC  PARIS'
-      ? position.jurisdiction.label
-      : position.jurisdiction.label[0]!.toLowerCase() + position.jurisdiction.label.slice(1);
+    position.juridiction.id === 'CC  PARIS'
+      ? position.juridiction.label
+      : position.juridiction.label[0]!.toLowerCase() + position.juridiction.label.slice(1);
 
   if (position.function.id === 'VPSEC') {
     return `${DETACHED_SECTION_PRESIDENCY[civility === 'M.' ? 'male' : 'female']} au ${codejur}`;
@@ -89,7 +89,7 @@ export function buildPosition(options: {
   // the CSM writes "Justice" with a capital for the head of the inspection only
   if (position.function.id === 'IG-CIGJ') label = label.replace('de la justice', 'de la Justice');
 
-  if (NATIONAL_PROSECUTOR_OFFICES.has(position.jurisdiction.id)) {
+  if (NATIONAL_PROSECUTOR_OFFICES.has(position.juridiction.id)) {
     return `${label} près le tribunal judiciaire de Paris`;
   }
 
@@ -105,11 +105,11 @@ export function buildPosition(options: {
     }
   }
 
-  if (['AC  PARIS', 'IGSJPARIS'].includes(position.jurisdiction.id)) {
+  if (['AC  PARIS', 'IGSJPARIS'].includes(position.juridiction.id)) {
     return label;
   }
 
-  if (position.jurisdiction.id === 'CC  PARIS' && ['1AG', 'AG'].includes(position.function.id)) {
+  if (position.juridiction.id === 'CC  PARIS' && ['1AG', 'AG'].includes(position.function.id)) {
     return `${label} à la Cour de cassation`;
   }
 
@@ -117,9 +117,9 @@ export function buildPosition(options: {
     return `${label}, ${codejur}`;
   }
 
-  const jurisdiction = position.function.addition
+  const juridiction = position.function.addition
     .replace('affecté', () => (civility === 'MME' ? 'affectée' : 'affecté'))
     .replace('{codejur}', codejur);
 
-  return `${label} ${jurisdiction}`;
+  return `${label} ${juridiction}`;
 }

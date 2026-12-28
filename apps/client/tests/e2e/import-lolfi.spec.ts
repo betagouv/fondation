@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions, publicationDates } from '../utils/seed';
+import { functions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Importer une archive LOLFI', () => {
   test("je dépose une archive, je suis son ingestion et j'ouvre la session créée", async ({
@@ -18,8 +18,8 @@ test.describe('Importer une archive LOLFI', () => {
             {
               firstName: 'simone',
               lastName: 'weil',
-              position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-              targetPosition: { function: functions.P, grade: 'G3', jurisdiction: jurisdictions['TJ  CAEN'] },
+              position: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+              targetPosition: { function: functions.P, grade: 'G3', juridiction: juridictions['TJ  CAEN'] },
             },
           ],
           createdAt: format(publicationDates.nextYear, 'dd/MM/yyyy'),

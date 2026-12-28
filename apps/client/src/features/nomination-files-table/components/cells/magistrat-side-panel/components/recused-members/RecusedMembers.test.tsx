@@ -35,7 +35,7 @@ function renderRecusedMembers(
     {
       items: [MEMBER, PRESIDENT].map((member) => ({
         ...member,
-        excludedJurisdictions: [],
+        excludedJuridictions: [],
         status: 'ACTIVE',
       })),
     },

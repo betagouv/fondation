@@ -54,8 +54,9 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
 | `Pool`                                                                         | Vivier                                                                                  |
 | `CourtOfCassation`, `CourtOfAppeal`, `JudicialCourt`                           | Cour de cassation, cour d'appel, tribunal judiciaire                                    |
+| `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
 
-Les autres termes métier traduits suivront (`Report`, `Summary`, `Jurisdiction`…).
+Les autres termes métier traduits suivront (`Report`, `Summary`…).
 
 ## Alternatives écartées
 

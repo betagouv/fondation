@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FEMALE_FIRST_NAMES, LAST_NAMES, MALE_FIRST_NAMES } from 'lolfi/fictitious-archive/names';
 import FUNCTIONS from 'lolfi/fictitious-archive/referential/functions.json';
-import JURISDICTIONS from 'lolfi/fictitious-archive/referential/jurisdictions.json';
+import JURIDICTIONS from 'lolfi/fictitious-archive/referential/juridictions.json';
 import { http, HttpResponse } from 'msw';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
@@ -20,11 +20,11 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
     currentPosition: {
       function: { id: 'SGCSG', label: "Substitut général chargé d'un secrétariat général" },
-      jurisdiction: { id: 'TJ  ORLEANS', label: "Tribunal judiciaire d'Orléans" },
+      juridiction: { id: 'TJ  ORLEANS', label: "Tribunal judiciaire d'Orléans" },
     },
     firstName: 'JEAN',
     grade: 'G1',
-    gradeAndJurisdiction: 'G1 - TJ ORLEANS',
+    gradeAndJuridiction: 'G1 - TJ ORLEANS',
     id: 'magistrat-bernard-jean',
     lastName: 'BERNARD',
     name: 'BERNARD Jean',
@@ -34,11 +34,11 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
     currentPosition: {
       function: { id: 'J', label: 'Juge' },
-      jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+      juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'ISABELLE',
     grade: 'G2',
-    gradeAndJurisdiction: 'G2 - TJ LYON',
+    gradeAndJuridiction: 'G2 - TJ LYON',
     id: 'magistrat-bernard-isabelle',
     lastName: 'BERNARD',
     name: 'BERNARD Isabelle (ép. ROBERT)',
@@ -48,11 +48,11 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
     currentPosition: {
       function: null,
-      jurisdiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
+      juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
     },
     firstName: 'PAUL',
     grade: 'G1',
-    gradeAndJurisdiction: 'G1 - TJ RODEZ',
+    gradeAndJuridiction: 'G1 - TJ RODEZ',
     id: 'magistrat-bernard-paul',
     lastName: 'BERNARD',
     name: 'BERNARD Paul',
@@ -63,7 +63,7 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     currentPosition: null,
     firstName: 'LÉA',
     grade: null,
-    gradeAndJurisdiction: null,
+    gradeAndJuridiction: null,
     id: 'magistrat-bernard-lea',
     lastName: 'BERNARD',
     name: 'BERNARD Léa',
@@ -72,25 +72,27 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   },
 ];
 
-// fictitious names on the real functions and courts, from the fictitious LOLFI archive
-const COURTS = JURISDICTIONS.filter(({ jurisdictionType }) => ['CA', 'TJ'].includes(jurisdictionType));
+// fictitious names on the real functions and juridictions, from the fictitious LOLFI archive
+const COURS_ET_TRIBUNAUX = JURIDICTIONS.filter(({ juridictionType }) =>
+  ['CA', 'TJ'].includes(juridictionType),
+);
 const GRADES = ['G1', 'G2', 'G3'] as const;
 
 function fictitiousMagistrat(index: number, lastName: string): FoundMagistrat {
   const firstNames = index % 3 === 0 ? MALE_FIRST_NAMES : FEMALE_FIRST_NAMES;
   const firstName = firstNames[(index * 7) % firstNames.length]!;
-  const jurisdiction = COURTS[(index * 13) % COURTS.length]!;
+  const juridiction = COURS_ET_TRIBUNAUX[(index * 13) % COURS_ET_TRIBUNAUX.length]!;
   const position = FUNCTIONS[(index * 5) % FUNCTIONS.length]!;
   const grade = GRADES[index % GRADES.length]!;
 
   return {
     currentPosition: {
       function: { id: position.id, label: position.label },
-      jurisdiction: { id: jurisdiction.id, label: jurisdiction.label },
+      juridiction: { id: juridiction.id, label: juridiction.label },
     },
     firstName: firstName.toUpperCase(),
     grade,
-    gradeAndJurisdiction: `${grade} - ${jurisdiction.id.replace(/\s+/g, ' ')}`,
+    gradeAndJuridiction: `${grade} - ${juridiction.id.replace(/\s+/g, ' ')}`,
     id: `magistrat-${index}`,
     lastName,
     name: `${lastName} ${firstName}`,

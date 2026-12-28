@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { TestApp } from './test-app';
 
-class ExcludeJurisdictionModal {
+class ExcludeJuridictionModal {
   private readonly page: Page;
   constructor(app: TestApp) {
     this.page = app.page;
@@ -12,7 +12,7 @@ class ExcludeJurisdictionModal {
     return this.page.getByRole('dialog');
   }
 
-  /** the list keeps the courts found before until the answer to this search comes */
+  /** the list keeps the juridictions found before until the answer to this search comes */
   async searchFor(text: string): Promise<void> {
     const found = this.page.waitForResponse(
       (response) => new URL(response.url()).searchParams.get('search') === text,
@@ -46,15 +46,15 @@ export class MembersPage {
     await this.app.page.goto(`/secretariat-general/membres/${memberId}`);
   }
 
-  async openJurisdictionExclusionModal(): Promise<ExcludeJurisdictionModal> {
+  async openJuridictionExclusionModal(): Promise<ExcludeJuridictionModal> {
     await this.app.page.getByRole('button', { name: 'Éditer les juridictions exclues' }).click();
     await this.app.page.getByRole('heading', { name: 'Sélection des juridictions' }).waitFor();
 
-    return new ExcludeJurisdictionModal(this.app);
+    return new ExcludeJuridictionModal(this.app);
   }
 
   /** a definition has no name of its own: the button that edits it tells which one it is */
-  get excludedJurisdictions(): Locator {
+  get excludedJuridictions(): Locator {
     return this.app.page
       .getByRole('definition')
       .filter({ has: this.app.page.getByRole('button', { name: 'Éditer les juridictions exclues' }) });

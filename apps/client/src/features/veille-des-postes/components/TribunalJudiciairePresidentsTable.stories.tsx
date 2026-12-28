@@ -90,19 +90,20 @@ const LAST_NAMES = [
 ];
 const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa', 'Sophie'];
 
-const VACANT_COURTS = new Set([4, 17]);
+const VACANT_JURIDICTIONS = new Set([4, 17]);
 
-const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(([ressort, courts], ressortIndex) =>
-  courts.map((label) => ({ label, ressort: { id: `ressort-${ressortIndex}`, label: ressort } })),
+const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(
+  ([ressort, juridictions], ressortIndex) =>
+    juridictions.map((label) => ({ label, ressort: { id: `ressort-${ressortIndex}`, label: ressort } })),
 ).map(({ label, ressort }, index) =>
-  VACANT_COURTS.has(index)
+  VACANT_JURIDICTIONS.has(index)
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
         applicationCount: index % 4,
         commentPreview:
           index === 17 ? { isCut: false, text: 'Intérim assuré par le premier vice-président' } : null,
-        court: { id: `${index}`, label },
         installationDate: null,
+        juridiction: { id: `${index}`, label },
         magistrat: null,
         ressort,
       }
@@ -110,11 +111,11 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(([ressort, 
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
         applicationCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
-        court: { id: `${index}`, label },
         installationDate:
           index % 11 === 4
             ? null
             : { day: 1 + (index % 27), month: 1 + (index % 12), year: 2019 + (index % 7) },
+        juridiction: { id: `${index}`, label },
         magistrat: {
           id: `magistrat-${index}`,
           name: `${LAST_NAMES[index % LAST_NAMES.length]} ${FIRST_NAMES[index % FIRST_NAMES.length]}`,
@@ -124,7 +125,7 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(([ressort, 
       },
 );
 
-const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
+const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
   http.get('*/api/veille-des-postes/v1/tribunaux-judiciaires', ({ request }) => {
     const params = new URL(request.url).searchParams;
     const search = params.get('search')?.toLowerCase();
@@ -132,9 +133,11 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     const limit = Number(params.get('limit') ?? 20);
 
     const searched = TRIBUNAUX_JUDICIAIRES.filter(
-      (court) =>
+      (juridiction) =>
         !search ||
-        `${court.ressort.label} ${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
+        `${juridiction.ressort.label} ${juridiction.juridiction.label} ${juridiction.magistrat?.name}`
+          .toLowerCase()
+          .includes(search),
     );
     const counts = storyCounts(searched);
 
@@ -143,10 +146,10 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
       currentPageIndex: page,
       items: searched
         .slice((page - 1) * limit, page * limit)
-        .map((court) => ({ ...court, status: storyStatusFor(court.status, reader) })),
+        .map((juridiction) => ({ ...juridiction, status: storyStatusFor(juridiction.status, reader) })),
       nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
       ressorts: RESSORTS.map(([label], index) => ({
-        count: storyCountOf(searched, (court) => [court.ressort.id], `ressort-${index}`),
+        count: storyCountOf(searched, (juridiction) => [juridiction.ressort.id], `ressort-${index}`),
         id: `ressort-${index}`,
         label,
       })),
@@ -189,7 +192,10 @@ function TribunalJudiciairePresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES));
+    msw.use(
+      juridictionsHandlerFor({ asSecretariat: true }),
+      ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES),
+    );
   },
   component: TribunalJudiciairePresidentsStory,
   parameters: {
@@ -212,7 +218,7 @@ export const Playground: StoryObj<typeof meta> = {};
 export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
-      courtsHandlerFor({ asSecretariat: false }),
+      juridictionsHandlerFor({ asSecretariat: false }),
       ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
     );
   },

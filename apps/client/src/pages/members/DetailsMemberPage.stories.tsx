@@ -10,7 +10,7 @@ import { DetailsMemberPage } from './DetailsMemberPage';
 
 const MEMBER: DetailedMemberDto = {
   email: 'helene.garnier@csm.justice.fr',
-  excludedJurisdictions: [
+  excludedJuridictions: [
     { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     { id: 'TJ  VILLEFRANCHE SUR SAONE', label: 'Tribunal judiciaire de Villefranche-sur-Saône' },
   ],
@@ -18,7 +18,7 @@ const MEMBER: DetailedMemberDto = {
     {
       currentPosition: {
         function: { id: 'JUGE', label: 'Juge' },
-        jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+        juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
       },
       grade: 'G1',
       id: 'magistrat-1',
@@ -80,11 +80,11 @@ const meta = {
             {
               currentPosition: {
                 function: { id: 'SUBSTITUT', label: 'Substitut du procureur' },
-                jurisdiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
+                juridiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
               },
               firstName: 'Louise',
               grade: 'II',
-              gradeAndJurisdiction: 'II - TJ RENNES',
+              gradeAndJuridiction: 'II - TJ RENNES',
               id: 'magistrat-3',
               lastName: 'DUPONT',
               name: 'DUPONT Louise',

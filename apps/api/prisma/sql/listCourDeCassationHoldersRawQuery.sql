@@ -1,4 +1,4 @@
--- @param {String} $1:jurisdictionId
+-- @param {String} $1:juridictionId
 -- @param $2:functionIds
 -- @param $3:gradeIds
 -- @param $4:ranks
@@ -43,7 +43,7 @@ FROM data_administration_context.magistrat AS m
 
 WHERE (
   m.status = 'ACTIVE'
-  AND p.jurisdiction_id = $1::TEXT
+  AND p.juridiction_id = $1::TEXT
   AND ($5::TEXT IS NULL OR m."search" @@ TO_TSQUERY('unaccent_simple'::REGCONFIG, $5::TEXT))
 )
 

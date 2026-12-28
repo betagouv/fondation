@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { ExcludedJurisdictionsFinder } from './infrastructure/finders/excluded-jurisdictions.finder';
+import { ExcludedJuridictionsFinder } from './infrastructure/finders/excluded-juridictions.finder';
 import { ExcludedMagistratsFinder } from './infrastructure/finders/excluded-magistrats.finder';
-import { JurisdictionsService } from './infrastructure/jurisdictions.service';
+import { JuridictionsService } from './infrastructure/juridictions.service';
 import { MemberRepository } from './infrastructure/member-repository';
 import { MembersService } from './infrastructure/members.service';
 import { DetailsMemberQuery } from './infrastructure/queries/details-member.query';
@@ -11,26 +11,26 @@ import { InternalFindMembersByFullNameQuery } from './infrastructure/queries/int
 import { InternalFindMembersQuery } from './infrastructure/queries/internal-find-members.query';
 import { InternalGetMemberQuery } from './infrastructure/queries/internal-get-member.query';
 import { ListMembersQuery } from './infrastructure/queries/list-members.query';
-import { SearchJurisdictionsQuery } from './infrastructure/queries/search-jurisdictions.query';
-import { JurisdictionsController } from './jurisdictions.controller';
+import { SearchJuridictionsQuery } from './infrastructure/queries/search-juridictions.query';
+import { JuridictionsController } from './juridictions.controller';
 import { MembersController } from './members.controller';
 
 @Module({
-  controllers: [MembersController, JurisdictionsController],
+  controllers: [MembersController, JuridictionsController],
   exports: [MembersService],
   providers: [
     DetailsMemberQuery,
-    ExcludedJurisdictionsFinder,
+    ExcludedJuridictionsFinder,
     ExcludedMagistratsFinder,
     InternalFindMembersByFormationQuery,
     InternalFindMembersByFullNameQuery,
     InternalFindMembersQuery,
     InternalGetMemberQuery,
-    JurisdictionsService,
+    JuridictionsService,
     ListMembersQuery,
     MemberRepository,
     MembersService,
-    SearchJurisdictionsQuery,
+    SearchJuridictionsQuery,
   ],
 })
 export class MembersModule {}

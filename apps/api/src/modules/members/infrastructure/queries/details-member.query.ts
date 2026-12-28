@@ -10,7 +10,7 @@ import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { PositionSchema } from '../../../magistrat/infrastructure/queries/detail-magistrat.query';
 import { GradeEnum } from '../../../shared/grade.enum';
 import {
-  ExcludedJurisdictionsSchema,
+  ExcludedJuridictionsSchema,
   isMember,
   memberFormationOf,
   MemberFormationSchema,
@@ -37,18 +37,18 @@ export class DetailsMemberQuery {
       gender: user.gender,
       titre: user.titre ?? null,
       titreDeDeport: user.titreDeDeport ?? null,
-      excludedJurisdictions: ExcludedJurisdictionsSchema.parse(user.excludedJurisdictions),
+      excludedJuridictions: ExcludedJuridictionsSchema.parse(user.excludedJuridictions),
       excludedMagistrats: excludedMagistrats.map((magistrat) => ({
         id: magistrat.id,
         name: magistratFullName(magistrat),
         status: magistrat.status,
         grade: magistrat.grade,
-        currentPosition: magistrat.jurisdictionId
+        currentPosition: magistrat.juridictionId
           ? {
               function: magistrat.functionId
                 ? { id: magistrat.functionId, label: magistrat.functionLabel }
                 : null,
-              jurisdiction: { id: magistrat.jurisdictionId, label: magistrat.jurisdictionLabel },
+              juridiction: { id: magistrat.juridictionId, label: magistrat.juridictionLabel },
             }
           : null,
       })),
@@ -76,14 +76,14 @@ export class DetailedMemberDto extends createZodDto(
     titre: z.string().nullable(),
     titreDeDeport: z.string().nullable(),
 
-    excludedJurisdictions: ExcludedJurisdictionsSchema,
+    excludedJuridictions: ExcludedJuridictionsSchema,
     excludedMagistrats: z.array(
       z.object({
         id: z.string(),
         name: z.string(),
         status: z.enum(PrismaMagistratStatusEnum),
         grade: z.string().nullable(),
-        currentPosition: PositionSchema.pick({ function: true, jurisdiction: true }).nullable(),
+        currentPosition: PositionSchema.pick({ function: true, juridiction: true }).nullable(),
       }),
     ),
 

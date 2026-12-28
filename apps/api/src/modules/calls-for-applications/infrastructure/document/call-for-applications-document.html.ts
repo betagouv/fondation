@@ -16,14 +16,14 @@ import {
 import type { GenderEnum } from '../../../shared/gender.enum';
 import type {
   CallForApplicationsType,
-  LolfiCourt,
-  TargetCourtType,
+  LolfiJuridiction,
+  TargetJuridictionType,
 } from '../../domain/call-for-applications';
 import type { CallForApplicationsSignatory } from '../../domain/call-for-applications-document';
 import {
   courDeCassationPostsOf,
   generalCallHeadFunctionsOf,
-  generalCallHeadOfCourtTitlesOf,
+  generalCallHeadOfJuridictionTitlesOf,
   postsInSentence,
   targetPostsOf,
 } from '../../domain/call-for-applications-posts';
@@ -35,18 +35,18 @@ type Holder = { firstName: string; gender: GenderEnum; lastName: string; titre: 
 /** the fonction au CSM picked for the call even while no account holds it */
 type Signatory = { fonctionAuCsm: CallForApplicationsSignatory; holder: Holder | null };
 
-type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
+type Juridiction = Pick<LolfiJuridiction, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
 type Context = {
   date: DateOnly;
   deadline: DateOnly;
-  guidelinesAdaptations: readonly Court[];
+  guidelinesAdaptations: readonly Juridiction[];
   /** the président suppléant names the president they replace: null while no one holds the presidence */
   presidentGender: GenderEnum | null;
   recipients: readonly Recipient[];
   signatory: Signatory;
-  targetCourts: readonly Court[];
-  targetCourtTypes: readonly TargetCourtType[];
+  targetJuridictions: readonly Juridiction[];
+  targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPositions: readonly Omit<TargetPosition, 'id'>[];
   title: string;
 };
@@ -170,7 +170,8 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège
       diffusera prochainement plusieurs circulaires de transparence relatives à des propositions de nomination
-      aux fonctions ${postsInSentence(generalCallHeadOfCourtTitlesOf(ctx.targetCourtTypes).map(lowerFirst))},
+      aux fonctions
+      ${postsInSentence(generalCallHeadOfJuridictionTitlesOf(ctx.targetJuridictionTypes).map(lowerFirst))},
       postes vacants ou susceptibles de le devenir.
     </p>
     <p>
@@ -182,10 +183,10 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       <strong>
         Les magistrats candidats à des postes
-        ${postsInSentence(generalCallHeadFunctionsOf(ctx.targetCourtTypes))} ne doivent pas limiter leurs
-        candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour l'ensemble
-        des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point de départ de
-        propositions en chaîne.
+        ${postsInSentence(generalCallHeadFunctionsOf(ctx.targetJuridictionTypes))} ne doivent pas limiter
+        leurs candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour
+        l'ensemble des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point
+        de départ de propositions en chaîne.
       </strong>
     </p>
     <p>
@@ -220,12 +221,12 @@ function guidelinesAdaptation(
   `;
 }
 
-/** the wording follows the number of posts and of courts: one post may open in several courts */
+/** the wording follows the number of posts and of juridictions: one post may open in several juridictions */
 function specificContent(ctx: Context): SafeHtml {
-  const posts = targetPostsOf(ctx.targetCourts);
+  const posts = targetPostsOf(ctx.targetJuridictions);
   const adaptedPosts = targetPostsOf(ctx.guidelinesAdaptations);
   const severalPosts = posts.length > 1;
-  const severalCourts = ctx.targetCourts.length > 1;
+  const severalJuridictions = ctx.targetJuridictions.length > 1;
   return html`
     ${opening(ctx)}
     <p>
@@ -235,9 +236,9 @@ function specificContent(ctx: Context): SafeHtml {
     </p>
     <p>
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
-      prochainement établir ${severalCourts ? 'des propositions' : 'une proposition'} de nomination
+      prochainement établir ${severalJuridictions ? 'des propositions' : 'une proposition'} de nomination
       ${severalPosts ? 'aux fonctions' : 'à la fonction'} ${postsInSentence(posts)},
-      ${severalCourts ? 'postes susceptibles de devenir vacants' : 'poste susceptible de devenir vacant'}.
+      ${severalJuridictions ? 'postes susceptibles de devenir vacants' : 'poste susceptible de devenir vacant'}.
     </p>
     ${guidelinesAdaptation(adaptedPosts, {
       movements: ctx.guidelinesAdaptations.length > 1,

@@ -1,7 +1,7 @@
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 
-import type { LolfiCourt, TargetCourtType } from './call-for-applications';
+import type { LolfiJuridiction, TargetJuridictionType } from './call-for-applications';
 import { postTitleOf, type TargetPosition } from './target-position';
 
 export const HEAD_FUNCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
@@ -12,8 +12,8 @@ const HEAD_FUNCTION_LABELS: Record<HeadFunction, string> = {
   PRESIDENT: 'Président',
 };
 
-/** the courts a specific call targets by their LOLFI type: a first president heads only a cour d'appel */
-const COURT_KINDS = [
+/** the juridictions a specific call targets by their LOLFI type: a first president heads only a cour d'appel */
+const JURIDICTION_KINDS = [
   {
     head: 'FIRST_PRESIDENT',
     name: "Cour d'appel",
@@ -44,12 +44,12 @@ const COURT_KINDS = [
   },
 ] as const;
 
-type CourtKind = (typeof COURT_KINDS)[number];
-type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
+type JuridictionKind = (typeof JURIDICTION_KINDS)[number];
+type Juridiction = Pick<LolfiJuridiction, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
-/** any other court counts as a tribunal judiciaire */
-function kindOf(typeJur: string): CourtKind {
-  return COURT_KINDS.find((kind) => kind.typeJur === typeJur) ?? COURT_KINDS[2];
+/** any other juridiction counts as a tribunal judiciaire */
+function kindOf(typeJur: string): JuridictionKind {
+  return JURIDICTION_KINDS.find((kind) => kind.typeJur === typeJur) ?? JURIDICTION_KINDS[2];
 }
 
 export function headFunctionOf(typeJur: string) {
@@ -57,64 +57,66 @@ export function headFunctionOf(typeJur: string) {
   return { id, label: HEAD_FUNCTION_LABELS[id] };
 }
 
-function titleOf(kind: CourtKind): string {
+function titleOf(kind: JuridictionKind): string {
   return `${HEAD_FUNCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
 }
 
 /** the selectors of the posts of a general call, one per head function: a president also heads a TSA or a TPI */
 export const HEAD_FUNCTION_GROUP_LABELS = {
-  FIRST_PRESIDENT: titleOf(COURT_KINDS[0]),
+  FIRST_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
   PRESIDENT: `${HEAD_FUNCTION_LABELS.PRESIDENT} de tribunal`,
 } as const satisfies Record<HeadFunction, string>;
 
-/** a general call targets no court but the heads of the cours d'appel or of the tribunaux judiciaires, or both */
+/** a general call targets no juridiction but the heads of the cours d'appel or of the tribunaux judiciaires, or both */
 const GENERAL_CALL_HEADS = {
-  COUR_D_APPEL: { kind: COURT_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
-  TRIBUNAL_JUDICIAIRE: { kind: COURT_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
-} as const satisfies Record<TargetCourtType, { kind: CourtKind; ofMany: string }>;
+  COUR_D_APPEL: { kind: JURIDICTION_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
+  TRIBUNAL_JUDICIAIRE: { kind: JURIDICTION_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
+} as const satisfies Record<TargetJuridictionType, { kind: JuridictionKind; ofMany: string }>;
 
-export function generalCallHeadOf(id: TargetCourtType) {
+export function generalCallHeadOf(id: TargetJuridictionType) {
   return { id, label: GENERAL_CALL_HEADS[id].ofMany };
 }
 
-export function generalCallHeadOfCourtTitlesOf(types: readonly TargetCourtType[]): string[] {
+export function generalCallHeadOfJuridictionTitlesOf(types: readonly TargetJuridictionType[]): string[] {
   return types.map((type) => titleOf(GENERAL_CALL_HEADS[type].kind));
 }
 
 /** "premier président", "président" */
-export function generalCallHeadFunctionsOf(types: readonly TargetCourtType[]): string[] {
+export function generalCallHeadFunctionsOf(types: readonly TargetJuridictionType[]): string[] {
   return types.map((type) => lowerFirst(HEAD_FUNCTION_LABELS[GENERAL_CALL_HEADS[type].kind.head]));
 }
 
 /** each head once in the order of the kinds */
-export function headOfCourtTitlesOf(courts: readonly Pick<Court, 'typeJur'>[]): string[] {
-  return COURT_KINDS.filter((kind) => courts.some(({ typeJur }) => kindOf(typeJur) === kind)).map(titleOf);
+export function headOfJuridictionTitlesOf(juridictions: readonly Pick<Juridiction, 'typeJur'>[]): string[] {
+  return JURIDICTION_KINDS.filter((kind) => juridictions.some(({ typeJur }) => kindOf(typeJur) === kind)).map(
+    titleOf,
+  );
 }
 
 /** the place keeps its article as LOLFI writes it: "de Lyon", "du Mans" */
-function placeOf(kind: CourtKind, court: Court): string {
-  const label = court.libelle?.replaceAll('’', "'");
+function placeOf(kind: JuridictionKind, juridiction: Juridiction): string {
+  const label = juridiction.libelle?.replaceAll('’', "'");
   if (label?.startsWith(`${kind.name} `)) return label.slice(kind.name.length + 1);
-  if (!court.ville_jur) return court.codejur;
-  return `${requiresElision(court.ville_jur) ? "d'" : 'de '}${court.ville_jur}`;
+  if (!juridiction.ville_jur) return juridiction.codejur;
+  return `${requiresElision(juridiction.ville_jur) ? "d'" : 'de '}${juridiction.ville_jur}`;
 }
 
 const list = new Intl.ListFormat('fr');
 
 /** "président des tribunaux judiciaires de Carpentras, du Mans et de Limoges" */
-function postOf(kind: CourtKind, places: readonly string[]): string {
+function postOf(kind: JuridictionKind, places: readonly string[]): string {
   const head = lowerFirst(HEAD_FUNCTION_LABELS[kind.head]);
   return places.length === 1
     ? `${head} ${kind.ofOne} ${places[0]}`
     : `${head} ${kind.ofMany} ${list.format(places)}`;
 }
 
-/** a post is the head of one kind of court with the places of the courts targeted in their order */
-export function targetPostsOf(courts: readonly Court[]): string[] {
-  return COURT_KINDS.flatMap((kind) => {
-    const places = courts
+/** a post is the head of one kind of juridiction with the places of the juridictions targeted in their order */
+export function targetPostsOf(juridictions: readonly Juridiction[]): string[] {
+  return JURIDICTION_KINDS.flatMap((kind) => {
+    const places = juridictions
       .filter(({ typeJur }) => kindOf(typeJur) === kind)
-      .map((court) => placeOf(kind, court));
+      .map((juridiction) => placeOf(kind, juridiction));
     return places.length === 0 ? [] : [postOf(kind, places)];
   });
 }

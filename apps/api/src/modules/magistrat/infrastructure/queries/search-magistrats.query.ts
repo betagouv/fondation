@@ -8,7 +8,7 @@ import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName, magistratUsedName } from '../../domain/magistrat-name';
-import { magistratGradeAndJurisdiction } from '../../domain/magistrat-position';
+import { magistratGradeAndJuridiction } from '../../domain/magistrat-position';
 
 import { PositionSchema } from './detail-magistrat.query';
 
@@ -48,11 +48,11 @@ export class SearchMagistratsQuery {
         name: magistratFullName({ firstName, lastName, marriedName }),
         usedName: magistratUsedName({ lastName, marriedName, usedName }),
         status,
-        gradeAndJurisdiction: magistratGradeAndJurisdiction({ grade, jurisdictionCode: item.jurisdictionId }),
-        currentPosition: item.jurisdictionId
+        gradeAndJuridiction: magistratGradeAndJuridiction({ grade, juridictionCode: item.juridictionId }),
+        currentPosition: item.juridictionId
           ? {
               function: item.functionId ? { id: item.functionId, label: item.functionLabel } : null,
-              jurisdiction: { id: item.jurisdictionId, label: item.jurisdictionLabel },
+              juridiction: { id: item.juridictionId, label: item.juridictionLabel },
             }
           : null,
       }),
@@ -75,7 +75,7 @@ export class SearchMagistratsResponseDto extends createPaginatedZodDto(
     usedName: z.string().nullable(),
     status: z.enum(PrismaMagistratStatusEnum),
     grade: z.string().nullable(),
-    gradeAndJurisdiction: z.string().nullable(),
-    currentPosition: PositionSchema.pick({ function: true, jurisdiction: true }).nullable(),
+    gradeAndJuridiction: z.string().nullable(),
+    currentPosition: PositionSchema.pick({ function: true, juridiction: true }).nullable(),
   }),
 ) {}

@@ -8,7 +8,7 @@ import { createPaginatedZodDto, paginate, Pagination } from '../../../framework/
 import { roleEnumToPrismaRoleEnum } from '../../../shared/mappers/role-enum.mapper';
 import { USER_STATUSES, UserStatus, userStatusOf } from '../../../shared/user-status.enum';
 import {
-  ExcludedJurisdictionsSchema,
+  ExcludedJuridictionsSchema,
   isMember,
   MemberFormation,
   memberFormationOf,
@@ -63,9 +63,9 @@ export class ListMembersQuery {
     );
 
     return paginate({
-      items: items.filter(isMember).map(({ deactivatedAt, excludedJurisdictions, role, ...member }) => ({
+      items: items.filter(isMember).map(({ deactivatedAt, excludedJuridictions, role, ...member }) => ({
         ...member,
-        excludedJurisdictions: ExcludedJurisdictionsSchema.parse(excludedJurisdictions),
+        excludedJuridictions: ExcludedJuridictionsSchema.parse(excludedJuridictions),
         formation: memberFormationOf(role),
         status: userStatusOf({ deactivatedAt }),
       })),
@@ -80,7 +80,7 @@ const MemberListItemDtoSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   formation: MemberFormationSchema,
-  excludedJurisdictions: ExcludedJurisdictionsSchema,
+  excludedJuridictions: ExcludedJuridictionsSchema,
   status: z.enum(USER_STATUSES),
 });
 

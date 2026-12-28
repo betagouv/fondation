@@ -12,7 +12,7 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../../shared/court';
+import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../../shared/juridiction';
 import { civilityOf, tribunalJudiciairePresidentTitle } from '../../domain/holder-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
 import { commentPreviewOf } from '../../domain/position-comment';
@@ -54,7 +54,7 @@ export class ListTribunalJudiciairePresidentsQuery {
   }): Promise<ListedTribunalJudiciairePresidentsDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
-    const courts = await this.db.tx.$queryRawTyped(
+    const juridictions = await this.db.tx.$queryRawTyped(
       listTribunalJudiciairePresidentsRawQuery(
         [...TRIBUNAL_JUDICIAIRE_TYPE_IDS],
         PRESIDENT_FUNCTION_ID,
@@ -63,30 +63,30 @@ export class ListTribunalJudiciairePresidentsQuery {
         query.sorting.sortDesc,
       ),
     );
-    const searched = courts.filter(({ matchesSearch }) => matchesSearch);
+    const searched = juridictions.filter(({ matchesSearch }) => matchesSearch);
     const proposals = await this.proposals.byHolders({
       magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
-    const rows = searched.map((court) => {
-      const installationDate = DateOnly.fromOptionalUtcDate(court.installationDate);
-      const vacancyStartDate = DateOnly.fromOptionalUtcDate(court.vacancyStartDate);
+    const rows = searched.map((juridiction) => {
+      const installationDate = DateOnly.fromOptionalUtcDate(juridiction.installationDate);
+      const vacancyStartDate = DateOnly.fromOptionalUtcDate(juridiction.vacancyStartDate);
       const vacancy =
-        court.vacancyReason && vacancyStartDate
+        juridiction.vacancyReason && vacancyStartDate
           ? {
-              reason: court.vacancyReason,
-              reasonDetail: withDetails ? court.vacancyReasonDetail : null,
+              reason: juridiction.vacancyReason,
+              reasonDetail: withDetails ? juridiction.vacancyReasonDetail : null,
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = court.id
+      const alerts = juridiction.id
         ? alertsOf(
             {
-              birthDate: DateOnly.fromOptionalUtcDate(court.birthDate),
-              civility: civilityOf(court.civility),
+              birthDate: DateOnly.fromOptionalUtcDate(juridiction.birthDate),
+              civility: civilityOf(juridiction.civility),
               installationDate,
-              proposal: proposals.get(court.id) ?? null,
+              proposal: proposals.get(juridiction.id) ?? null,
             },
             alertRulesOf('TRIBUNAL_JUDICIAIRE_PRESIDENT'),
             today,
@@ -94,21 +94,24 @@ export class ListTribunalJudiciairePresidentsQuery {
         : [];
       return {
         alerts,
-        commentPreview: commentPreviewOf(court.comment),
-        court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
+        commentPreview: commentPreviewOf(juridiction.comment),
         installationDate: installationDate?.toJson() ?? null,
-        magistrat: court.id
+        juridiction: {
+          id: juridiction.juridictionId,
+          label: juridiction.juridictionLabel ?? juridiction.juridictionId,
+        },
+        magistrat: juridiction.id
           ? {
-              id: court.id,
-              name: magistratFullName(court),
+              id: juridiction.id,
+              name: magistratFullName(juridiction),
               title: tribunalJudiciairePresidentTitle({
-                civility: civilityOf(court.civility),
-                courtLabel: court.courtLabel ?? court.courtId,
+                civility: civilityOf(juridiction.civility),
+                juridictionLabel: juridiction.juridictionLabel ?? juridiction.juridictionId,
               }),
             }
           : null,
-        ressort: { id: court.ressortId, label: court.ressortLabel ?? court.ressortId },
-        status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
+        ressort: { id: juridiction.ressortId, label: juridiction.ressortLabel ?? juridiction.ressortId },
+        status: positionStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -126,29 +129,32 @@ export class ListTribunalJudiciairePresidentsQuery {
             query.sorting.sortDesc,
           )
         : matching;
-    // every ressort stays listed, even without a court matching the search, in the order of their cities
+    // every ressort stays listed, even without a juridiction matching the search, in the order of their cities
     const ressorts = new Map(
-      courts.map((court) => [
-        court.ressortId,
-        { city: court.ressortCity ?? court.ressortId, label: court.ressortLabel ?? court.ressortId },
+      juridictions.map((juridiction) => [
+        juridiction.ressortId,
+        {
+          city: juridiction.ressortCity ?? juridiction.ressortId,
+          label: juridiction.ressortLabel ?? juridiction.ressortId,
+        },
       ]),
     );
 
     const page = pageOf(sorted, query.pagination);
-    const applicationCounts = await this.callsForApplications.internalCountCourtApplications({
-      courtIds: page.map(({ court }) => court.id),
+    const applicationCounts = await this.callsForApplications.internalCountJuridictionApplications({
+      juridictionIds: page.map(({ juridiction }) => juridiction.id),
       on: today,
     });
 
     return {
       ...paginate({
         items: page.map(
-          ({ alerts, commentPreview, court, installationDate, magistrat, ressort, status }) => ({
+          ({ alerts, commentPreview, installationDate, juridiction, magistrat, ressort, status }) => ({
             alerts: alerts.map(alertJson),
-            applicationCount: applicationCounts.get(court.id) ?? 0,
+            applicationCount: applicationCounts.get(juridiction.id) ?? 0,
             commentPreview,
-            court,
             installationDate,
+            juridiction,
             magistrat,
             ressort,
             status,
@@ -171,8 +177,8 @@ export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto
     /** the applications still in the running for the post, whatever their call */
     applicationCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
-    court: z.object({ id: z.string(), label: z.string() }),
     installationDate: dateOnlyJsonSchema.nullable(),
+    juridiction: z.object({ id: z.string(), label: z.string() }),
     magistrat: z
       .object({
         id: z.string(),

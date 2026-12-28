@@ -20,11 +20,11 @@ const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
   {
     currentPosition: {
       function: { id: 'PR', label: 'Procureur de la République' },
-      jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+      juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'Claire',
     grade: 'I',
-    gradeAndJurisdiction: 'I - Tribunal judiciaire de Lyon',
+    gradeAndJuridiction: 'I - Tribunal judiciaire de Lyon',
     id: 'magistrat-1',
     lastName: 'FONTAINE',
     name: 'Claire FONTAINE',
@@ -35,7 +35,7 @@ const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
     currentPosition: null,
     firstName: 'Claude',
     grade: 'HH',
-    gradeAndJurisdiction: null,
+    gradeAndJuridiction: null,
     id: 'magistrat-2',
     lastName: 'FONTANA',
     name: 'Claude FONTANA',

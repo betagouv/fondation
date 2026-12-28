@@ -95,8 +95,10 @@ describe('AppHeader', () => {
   });
 
   it.each([
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER, { courtId: 'CA  REIMS' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER, { courtId: 'TJ  REIMS' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER, { juridictionId: 'CA  REIMS' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER, {
+      juridictionId: 'TJ  REIMS',
+    }),
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, { position: 'conseillers' }),
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER, {
       chamber: 'chambre-sociale',

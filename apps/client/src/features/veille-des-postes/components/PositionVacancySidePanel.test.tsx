@@ -24,9 +24,9 @@ const VACANT = {
 const EDITED: EditedPosition = {
   alerts: [],
   commented: { magistratId: 'magistrat' },
-  courtLabel: null,
   id: 'magistrat',
   installationDate: null,
+  juridictionLabel: null,
   magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },
   status: VACANT,
 };

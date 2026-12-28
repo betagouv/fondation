@@ -96,7 +96,7 @@ function useMemberColumns(canListDeactivated: boolean) {
         size: 260,
       }),
 
-      h.accessor('excludedJurisdictions', {
+      h.accessor('excludedJuridictions', {
         cell: ({ getValue }) =>
           getValue().length === 0 ? (
             '-'
@@ -111,7 +111,7 @@ function useMemberColumns(canListDeactivated: boolean) {
           ),
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Juridiction(s) exclue(s)' }),
-        id: 'excludedJurisdictions',
+        id: 'excludedJuridictions',
         size: 300,
       }),
 

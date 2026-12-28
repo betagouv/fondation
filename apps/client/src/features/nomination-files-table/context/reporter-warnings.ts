@@ -4,15 +4,15 @@ import { memberFullName } from '@/utils/user.utils';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 /**
- * the warning on each reporter's tag: the excluded jurisdictions, and the proposed magistrat when the
+ * the warning on each reporter's tag: the excluded juridictions, and the proposed magistrat when the
  * reporter in place excluded them since, which the API serves to the secretariat only
  */
 export function useReporterWarnings(
   file: SessionNominationFile,
-  jurisdictionTitles: ReadonlyMap<string, string>,
+  juridictionTitles: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> {
   const { formatMessage } = useIntl();
-  const warnings = new Map(jurisdictionTitles);
+  const warnings = new Map(juridictionTitles);
 
   for (const { id } of file.reporterWarnings) {
     const reporter = file.reporters.find((candidate) => candidate.id === id);
@@ -22,8 +22,8 @@ export function useReporterWarnings(
       { defaultMessage: 'Magistrat proposé exclu pour {memberName}' },
       { memberName: memberFullName(reporter) },
     );
-    const jurisdictions = warnings.get(id);
-    warnings.set(id, jurisdictions ? `${jurisdictions}. ${title}` : title);
+    const juridictions = warnings.get(id);
+    warnings.set(id, juridictions ? `${juridictions}. ${title}` : title);
   }
 
   return warnings;

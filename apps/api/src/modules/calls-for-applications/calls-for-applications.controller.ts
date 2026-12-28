@@ -37,7 +37,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import { CallsForApplicationsService } from './calls-for-applications.service';
 import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
-import { TARGET_COURT_TYPES } from './domain/call-for-applications';
+import { TARGET_JURIDICTION_TYPES } from './domain/call-for-applications';
 import { signsDocument } from './domain/call-for-applications-attachments';
 import { ListApplicationsDto } from './infrastructure/application.dto';
 import {
@@ -91,8 +91,8 @@ function metadataOf(body: CreateCallForApplicationsDto | UpdateCallForApplicatio
     deadline: dateOf(body.deadline),
     guidelinesAdaptations: body.guidelinesAdaptations ?? [],
     publishedOn: dateOf(body.publishedOn),
-    targetCourts: body.targetCourts ?? [],
-    targetCourtTypes: body.targetCourtTypes ?? [],
+    targetJuridictions: body.targetJuridictions ?? [],
+    targetJuridictionTypes: body.targetJuridictionTypes ?? [],
     targetPositions: (body.targetPositions ?? []).map((line) => ({
       ...line,
       chamber: line.chamber ?? null,
@@ -123,7 +123,7 @@ export class CallsForApplicationsController {
       ...metadataOf(body),
       authorId,
       // both types by default for a new call only: an update without them is refused rather than widened
-      targetCourtTypes: body.targetCourtTypes ?? TARGET_COURT_TYPES,
+      targetJuridictionTypes: body.targetJuridictionTypes ?? TARGET_JURIDICTION_TYPES,
     });
   }
 

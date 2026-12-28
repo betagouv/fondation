@@ -37,8 +37,8 @@ const CALL: CallForApplications = {
   publishedOn: null,
   guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
-  targetCourts: [],
-  targetCourtTypes: [
+  targetJuridictions: [],
+  targetJuridictionTypes: [
     { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
     { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],

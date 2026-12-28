@@ -19,7 +19,7 @@ import {
 
 type CourDAppel = ListedCourDAppelFirstPresidentsDto['items'][number];
 
-const COURTS = [
+const JURIDICTIONS = [
   "Cour d'appel d'Agen",
   "Cour d'appel d'Aix en Provence",
   "Cour d'appel d'Amiens",
@@ -70,27 +70,27 @@ const LAST_NAMES = [
 ];
 const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa', 'Sophie'];
 
-const VACANT_COURT = 9;
+const VACANT_JURIDICTION = 9;
 
-const COURS_D_APPEL: CourDAppel[] = COURTS.map((label, index) =>
-  index === VACANT_COURT
+const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
+  index === VACANT_JURIDICTION
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
         applicationCount: index % 4,
         commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
-        court: { id: `${index}`, label },
         installationDate: null,
+        juridiction: { id: `${index}`, label },
         magistrat: null,
       }
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
         applicationCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
-        court: { id: `${index}`, label },
         installationDate:
           index % 11 === 4
             ? null
             : { day: 1 + (index % 27), month: 1 + (index % 12), year: 2019 + (index % 7) },
+        juridiction: { id: `${index}`, label },
         magistrat: {
           id: `magistrat-${index}`,
           name: `${LAST_NAMES[index % LAST_NAMES.length]} ${FIRST_NAMES[index % FIRST_NAMES.length]}`,
@@ -99,7 +99,7 @@ const COURS_D_APPEL: CourDAppel[] = COURTS.map((label, index) =>
       },
 );
 
-const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
+const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
   http.get('*/api/veille-des-postes/v1/cours-d-appel', ({ request }) => {
     const params = new URL(request.url).searchParams;
     const search = params.get('search')?.toLowerCase();
@@ -107,7 +107,9 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     const limit = Number(params.get('limit') ?? 20);
 
     const searched = COURS_D_APPEL.filter(
-      (court) => !search || `${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
+      (juridiction) =>
+        !search ||
+        `${juridiction.juridiction.label} ${juridiction.magistrat?.name}`.toLowerCase().includes(search),
     );
     const counts = storyCounts(searched);
 
@@ -116,7 +118,7 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
       currentPageIndex: page,
       items: searched
         .slice((page - 1) * limit, page * limit)
-        .map((court) => ({ ...court, status: storyStatusFor(court.status, reader) })),
+        .map((juridiction) => ({ ...juridiction, status: storyStatusFor(juridiction.status, reader) })),
       nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
       totalCount: searched.length,
     });
@@ -157,7 +159,7 @@ function CourDAppelFirstPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURS_D_APPEL));
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURS_D_APPEL));
   },
   component: CourDAppelFirstPresidentsStory,
   parameters: {
@@ -180,7 +182,7 @@ export const Playground: StoryObj<typeof meta> = {};
 export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
-      courtsHandlerFor({ asSecretariat: false }),
+      juridictionsHandlerFor({ asSecretariat: false }),
       ...positionVacancyHandlers(COURS_D_APPEL, { asSecretariat: false }),
     );
   },

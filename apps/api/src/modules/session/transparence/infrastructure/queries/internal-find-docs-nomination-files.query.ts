@@ -63,7 +63,7 @@ export class InternalFindDocsNominationFilesQuery {
   }
 }
 
-const SqlJurisdictionSchema = z.object({
+const SqlJuridictionSchema = z.object({
   id: z.string().trim().nonempty(),
   label: z.string().nonempty(),
 });
@@ -88,10 +88,10 @@ const SqlNominationFilesSchema = z
       marriedName: z.string().trim().nullable(),
       position: z.object({
         administrativePositionId: z.string().trim().nullable(),
-        arrondissement: SqlJurisdictionSchema.nullable(),
+        arrondissement: SqlJuridictionSchema.nullable(),
         function: SqlFunctionSchema.nullable(),
         grade: z.enum(GradeEnum),
-        jurisdiction: SqlJurisdictionSchema,
+        juridiction: SqlJuridictionSchema,
       }),
       usedName: z.string().trim().nullable(),
     }),
@@ -123,10 +123,10 @@ const SqlNominationFilesSchema = z
       ),
     ),
     targetPosition: z.object({
-      arrondissement: SqlJurisdictionSchema.nullable(),
+      arrondissement: SqlJuridictionSchema.nullable(),
       function: SqlFunctionSchema,
       grade: z.enum(GradeEnum),
-      jurisdiction: SqlJurisdictionSchema,
+      juridiction: SqlJuridictionSchema,
     }),
   })
   .transform((item) => {
@@ -174,7 +174,7 @@ const SqlNominationFilesSchema = z
         position: {
           functionId: item.magistrat.position.function?.id ?? null,
           grade: item.magistrat.position.grade,
-          jurisdictionId: item.magistrat.position.jurisdiction?.id ?? null,
+          juridictionId: item.magistrat.position.juridiction?.id ?? null,
           label: currentPosition,
         },
       },
@@ -190,7 +190,7 @@ const SqlNominationFilesSchema = z
       targetPosition: {
         functionId: item.targetPosition.function?.id ?? null,
         grade: item.targetPosition.grade,
-        jurisdictionId: item.targetPosition.jurisdiction?.id ?? null,
+        juridictionId: item.targetPosition.juridiction?.id ?? null,
         label: targetedPosition,
       },
     };
@@ -214,7 +214,7 @@ export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
             label: z.string().nullable(),
             grade: z.enum(GradeEnum),
             functionId: z.string().nullable(),
-            jurisdictionId: z.string().nullable(),
+            juridictionId: z.string().nullable(),
           }),
         }),
 
@@ -222,7 +222,7 @@ export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
           label: z.string().nullable(),
           grade: z.enum(GradeEnum),
           functionId: z.string().nullable(),
-          jurisdictionId: z.string().nullable(),
+          juridictionId: z.string().nullable(),
         }),
 
         reporters: z.array(

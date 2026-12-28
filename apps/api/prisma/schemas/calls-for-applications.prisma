@@ -10,12 +10,12 @@ model CallForApplications {
   status                PrismaCallForApplicationsStatusEnum @default(UNPUBLISHED)
   type                  PrismaCallForApplicationsTypeEnum
 
-  applications     Application[]
-  attachments      CallForApplicationsAttachment[]
-  document         CallForApplicationsDocument?
-  targetCourts     CallForApplicationsTargetCourt[]
-  targetCourtTypes CallForApplicationsTargetCourtType[]
-  targetPositions  CallForApplicationsTargetPosition[]
+  applications           Application[]
+  attachments            CallForApplicationsAttachment[]
+  document               CallForApplicationsDocument?
+  targetJuridictions     CallForApplicationsTargetJuridiction[]
+  targetJuridictionTypes CallForApplicationsTargetJuridictionType[]
+  targetPositions        CallForApplicationsTargetPosition[]
 
   @@map("call_for_applications")
   @@schema("nominations_context")
@@ -46,10 +46,10 @@ model CallForApplicationsChange {
   callId   String                              @map("call_id") @db.Uuid
   id       String                              @id @db.Uuid
 
-  author           User?                                @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  changedCourts    CallForApplicationsChangedCourt[]
-  changedPositions CallForApplicationsChangedPosition[]
-  fields           CallForApplicationsChangedField[]
+  author              User?                                   @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  changedJuridictions CallForApplicationsChangedJuridiction[]
+  changedPositions    CallForApplicationsChangedPosition[]
+  fields              CallForApplicationsChangedField[]
 
   @@map("call_for_applications_change")
   @@schema("nominations_context")
@@ -110,8 +110,8 @@ enum PrismaCallForApplicationsFieldEnum {
   PROFILED_POSITIONS
   PROFILED_POST
   PUBLISHED_ON
-  TARGET_COURTS
-  TARGET_COURT_TYPES
+  TARGET_JURIDICTIONS
+  TARGET_JURIDICTION_TYPES
   TARGET_POSITIONS
   TYPE
 
@@ -119,18 +119,18 @@ enum PrismaCallForApplicationsFieldEnum {
   @@schema("nominations_context")
 }
 
-// the courts a change added to the targets of a call or to its adaptation of the guidelines or removed from them
-model CallForApplicationsChangedCourt {
-  changeId    String                                   @map("change_id") @db.Uuid
-  courtId     String                                   @map("court_id")
-  field       PrismaCallForApplicationsFieldEnum       @default(TARGET_COURTS)
-  fieldChange PrismaCallForApplicationsFieldChangeEnum @map("field_change")
+// the juridictions a change added to the targets of a call or to its adaptation of the guidelines or removed from them
+model CallForApplicationsChangedJuridiction {
+  changeId      String                                   @map("change_id") @db.Uuid
+  field         PrismaCallForApplicationsFieldEnum       @default(TARGET_JURIDICTIONS)
+  fieldChange   PrismaCallForApplicationsFieldChangeEnum @map("field_change")
+  juridictionId String                                   @map("juridiction_id")
 
-  change CallForApplicationsChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  court  Jurisdiction              @relation(fields: [courtId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+  change      CallForApplicationsChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridiction Juridiction               @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([changeId, field, courtId], name: "primaryKey")
-  @@map("call_for_applications_changed_court")
+  @@id([changeId, field, juridictionId], name: "primaryKey")
+  @@map("call_for_applications_changed_juridiction")
   @@schema("nominations_context")
 }
 
@@ -229,51 +229,51 @@ enum PrismaRecipientOfficeEnum {
   @@schema("nominations_context")
 }
 
-// the courts whose head a specific call targets
-model CallForApplicationsTargetCourt {
+// the juridictions whose head a specific call targets
+model CallForApplicationsTargetJuridiction {
   adaptsGuidelines Boolean @default(false) @map("adapts_guidelines")
   callId           String  @map("call_id") @db.Uuid
-  courtId          String  @map("court_id")
+  juridictionId    String  @map("juridiction_id")
 
-  call  CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  court Jurisdiction        @relation(fields: [courtId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+  call        CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridiction Juridiction         @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([callId, courtId], name: "primaryKey")
-  @@map("call_for_applications_target_court")
+  @@id([callId, juridictionId], name: "primaryKey")
+  @@map("call_for_applications_target_juridiction")
   @@schema("nominations_context")
 }
 
-// the types of courts whose heads a general call targets: all the courts of each type
-model CallForApplicationsTargetCourtType {
-  callId String                                       @map("call_id") @db.Uuid
-  type   PrismaCallForApplicationsTargetCourtTypeEnum
+// the types of juridictions whose heads a general call targets: all the juridictions of each type
+model CallForApplicationsTargetJuridictionType {
+  callId String                                             @map("call_id") @db.Uuid
+  type   PrismaCallForApplicationsTargetJuridictionTypeEnum
 
   call CallForApplications @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([callId, type], name: "primaryKey")
-  @@map("call_for_applications_target_court_type")
+  @@map("call_for_applications_target_juridiction_type")
   @@schema("nominations_context")
 }
 
-enum PrismaCallForApplicationsTargetCourtTypeEnum {
+enum PrismaCallForApplicationsTargetJuridictionTypeEnum {
   COUR_D_APPEL
   TRIBUNAL_JUDICIAIRE
 
-  @@map("call_for_applications_target_court_type_enum")
+  @@map("call_for_applications_target_juridiction_type_enum")
   @@schema("nominations_context")
 }
 
 // a profiled post of the Cour de cassation: the CSM picks it again in another call whatever the precision it types there
 model CourDeCassationProfiledPost {
-  authorId      String?                            @map("author_id") @db.Uuid
-  createdAt     DateTime                           @map("created_at") @db.Timestamp(3)
-  id            String                             @id @db.Uuid
+  authorId      String?                           @map("author_id") @db.Uuid
+  createdAt     DateTime                          @map("created_at") @db.Timestamp(3)
+  id            String                            @id @db.Uuid
   position      PrismaCourDeCassationPositionEnum
   // offered while no line names the post with a precision
   precision     String
   // the calls and the veille keep a post withdrawn from the suggestions
-  withdrawnAt   DateTime?                          @map("withdrawn_at") @db.Timestamp(3)
-  withdrawnById String?                            @map("withdrawn_by_id") @db.Uuid
+  withdrawnAt   DateTime?                         @map("withdrawn_at") @db.Timestamp(3)
+  withdrawnById String?                           @map("withdrawn_by_id") @db.Uuid
 
   applications Application[]
   author       User?                               @relation("cour_de_cassation_profiled_post_author", fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
@@ -286,23 +286,23 @@ model CourDeCassationProfiledPost {
 
 // the posts of the Cour de cassation a call targets (one per line of its form) with the duties of each profiled one
 model CallForApplicationsTargetPosition {
-  adaptsGuidelines Boolean                            @default(false) @map("adapts_guidelines")
-  callId           String                             @map("call_id") @db.Uuid
+  adaptsGuidelines Boolean                           @default(false) @map("adapts_guidelines")
+  callId           String                            @map("call_id") @db.Uuid
   // a chamber president only
   chamber          PrismaCourDeCassationChamberEnum?
   // kept while the line stays the same post: the applications name it
-  id               String                             @id @db.Uuid
+  id               String                            @id @db.Uuid
   position         PrismaCourDeCassationPositionEnum
   precision        String?
   // the post the line names offers the precision a line typed last
-  precisionTypedAt DateTime?                          @map("precision_typed_at") @db.Timestamp(3)
-  profiled         Boolean                            @default(false)
+  precisionTypedAt DateTime?                         @map("precision_typed_at") @db.Timestamp(3)
+  profiled         Boolean                           @default(false)
   // picked in the form or named by its precision
-  profiledPostId   String?                            @map("profiled_post_id") @db.Uuid
+  profiledPostId   String?                           @map("profiled_post_id") @db.Uuid
   // the order of the form: two posts of the same name keep their number
-  rank             Int                                @db.SmallInt
+  rank             Int                               @db.SmallInt
 
-  call         CallForApplications           @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  call         CallForApplications          @relation(fields: [callId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   profiledPost CourDeCassationProfiledPost? @relation(fields: [profiledPostId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@index([callId])
@@ -334,7 +334,7 @@ enum PrismaCourDeCassationPositionEnum {
   @@schema("nominations_context")
 }
 
-// an application the CSM website sent for one post of a call, in its last version only. Its post is the head of a court
+// an application the CSM website sent for one post of a call, in its last version only. Its post is the head of a juridiction
 // or a position of the Cour de cassation, never both. Withdrawn, it is dated by changedAt
 model Application {
   // the file the application cites, with or without its name: the CHECK of the table holds it
@@ -347,14 +347,14 @@ model Application {
   comment                String?
   contactEmail           String                               @map("contact_email")
   contactPhone           String                               @map("contact_phone")
-  courtId                String?                              @map("court_id")
   // chosen by the website, the same for the deposit, each change and the withdrawal
   id                     String                               @id @db.Uuid
+  juridictionId          String?                              @map("juridiction_id")
   magistratId            String                               @map("magistrat_id") @db.Uuid
   magistratStatus        PrismaApplicationMagistratStatusEnum @map("magistrat_status")
   // the post of the Cour de cassation as the line of the call named it: it outlives a line removed since
   position               PrismaCourDeCassationPositionEnum?
-  positionChamber        PrismaCourDeCassationChamberEnum?   @map("position_chamber")
+  positionChamber        PrismaCourDeCassationChamberEnum?    @map("position_chamber")
   positionPrecision      String?                              @map("position_precision")
   positionProfiled       Boolean?                             @map("position_profiled")
   // the profiled post of its line that it follows when the call corrects its precision
@@ -374,9 +374,9 @@ model Application {
 
   attachment        ApplicationAttachment?        @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   call              CallForApplications           @relation(fields: [callId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  court             Jurisdiction?                 @relation(fields: [courtId], references: [codejur], onDelete: Restrict, onUpdate: NoAction)
+  juridiction       Juridiction?                  @relation(fields: [juridictionId], references: [codejur], onDelete: Restrict, onUpdate: NoAction)
   magistrat         Magistrat                     @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  profiledPost      CourDeCassationProfiledPost? @relation(fields: [profiledPostId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profiledPost      CourDeCassationProfiledPost?  @relation(fields: [profiledPostId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   relatedMagistrats ApplicationRelatedMagistrat[]
 
   // each listed call counts its applications, and deleting a call checks it has none

@@ -22,7 +22,7 @@ export class MagistratCurrentPositionFinder {
             select: {
               function: { select: { id: true, label: true } },
               id: true,
-              jurisdiction: { select: { codejur: true, libelle: true } },
+              juridiction: { select: { codejur: true, libelle: true } },
             } satisfies Prisma.PositionSelect,
             where: { id: { in: ids } },
           });
@@ -37,7 +37,7 @@ export class MagistratCurrentPositionFinder {
                 sentId,
                 {
                   function: position.function,
-                  jurisdiction: { id: position.jurisdiction.codejur, label: position.jurisdiction.libelle },
+                  juridiction: { id: position.juridiction.codejur, label: position.juridiction.libelle },
                 },
               ] as const,
             ]

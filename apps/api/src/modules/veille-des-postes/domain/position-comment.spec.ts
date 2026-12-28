@@ -41,20 +41,20 @@ describe('commentPreviewOf', () => {
 
 describe('PositionComment', () => {
   it('erases a comment left with spaces only', () => {
-    const comment = PositionComment.of({ courtId: 'TJ  GRASSE' });
+    const comment = PositionComment.of({ juridictionId: 'TJ  GRASSE' });
 
     comment.write({ authorId: 'author', comment: '   ' });
 
-    expect(comment.messages).toEqual([new PositionCommentErased({ courtId: 'TJ  GRASSE' })]);
+    expect(comment.messages).toEqual([new PositionCommentErased({ juridictionId: 'TJ  GRASSE' })]);
   });
 
   it('writes the comment without its surrounding spaces', () => {
-    const comment = PositionComment.of({ courtId: 'TJ  GRASSE' });
+    const comment = PositionComment.of({ juridictionId: 'TJ  GRASSE' });
 
     comment.write({ authorId: 'author', comment: '  Souhaite partir en 2027 \n' });
 
     expect(comment.messages).toEqual([
-      new PositionCommentWritten('author', 'Souhaite partir en 2027', { courtId: 'TJ  GRASSE' }),
+      new PositionCommentWritten('author', 'Souhaite partir en 2027', { juridictionId: 'TJ  GRASSE' }),
     ]);
   });
 });

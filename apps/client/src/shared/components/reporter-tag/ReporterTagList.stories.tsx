@@ -17,8 +17,8 @@ const OTHER_REPORTERS = [
   { firstName: 'Paul', id: 'paul', lastName: 'Parquet' },
 ];
 
-function ReporterTagListStory(props: { excludedJurisdiction: boolean; max: number }) {
-  const camille = props.excludedJurisdiction
+function ReporterTagListStory(props: { excludedJuridiction: boolean; max: number }) {
+  const camille = props.excludedJuridiction
     ? { ...CAMILLE, excludedTitle: "Juridiction exclue pour Camille COMMUN : Cour d'appel de Lyon" }
     : CAMILLE;
 
@@ -42,7 +42,7 @@ const meta = {
     max: { control: { min: 1, type: 'number' } },
   },
   args: {
-    excludedJurisdiction: false,
+    excludedJuridiction: false,
     max: 3,
   },
 } satisfies Meta<typeof ReporterTagListStory>;

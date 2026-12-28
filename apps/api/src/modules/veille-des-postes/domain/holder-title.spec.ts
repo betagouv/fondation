@@ -21,17 +21,17 @@ describe('courDAppelHeadTitle', () => {
     ['M.', "Premier président de la cour d'appel d'Agen"],
     ['MME', "Première présidente de la cour d'appel d'Agen"],
   ] as const)('titles a holder %s', (civility, title) => {
-    expect(courDAppelHeadTitle({ civility, courtLabel: "Cour d'appel d'Agen", courtTypeId: 'CA' })).toBe(
-      title,
-    );
+    expect(
+      courDAppelHeadTitle({ civility, juridictionLabel: "Cour d'appel d'Agen", juridictionTypeId: 'CA' }),
+    ).toBe(title);
   });
 
   it("titles the head of a tribunal supérieur d'appel as its president", () => {
     expect(
       courDAppelHeadTitle({
         civility: 'M.',
-        courtLabel: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
-        courtTypeId: 'TSA',
+        juridictionLabel: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
+        juridictionTypeId: 'TSA',
       }),
     ).toBe("Président du tribunal supérieur d'appel de Saint-Pierre et Miquelon");
   });
@@ -50,7 +50,7 @@ describe('courDeCassationHolderTitle', () => {
     ).toBe('Conseillère en service extraordinaire à la Cour de cassation');
   });
 
-  it('titles the first president of the court, not in it', () => {
+  it('titles the first president of the juridiction, not in it', () => {
     expect(
       courDeCassationHolderTitle({ civility: 'MME', position: 'FIRST_PRESIDENT', service: 'ORDINARY' }),
     ).toBe('Première présidente de la Cour de cassation');
@@ -60,7 +60,10 @@ describe('courDeCassationHolderTitle', () => {
 describe('tribunalJudiciairePresidentTitle', () => {
   it('titles a president', () => {
     expect(
-      tribunalJudiciairePresidentTitle({ civility: 'MME', courtLabel: 'Tribunal judiciaire de Grasse' }),
+      tribunalJudiciairePresidentTitle({
+        civility: 'MME',
+        juridictionLabel: 'Tribunal judiciaire de Grasse',
+      }),
     ).toBe('Présidente du tribunal judiciaire de Grasse');
   });
 });

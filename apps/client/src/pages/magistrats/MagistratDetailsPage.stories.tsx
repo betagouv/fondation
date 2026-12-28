@@ -23,7 +23,7 @@ const MAGISTRAT: DetailedMagistratDto = {
     function: { id: 'C', label: 'Conseiller' },
     grade: 'G2',
     id: 1,
-    jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+    juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   },
   externalUrl: 'https://lolfi.example.fr/magistrat/1',
   firstName: 'Nathalie',

@@ -3,8 +3,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { isOpenCourtHeadedByCsm } from '../../../shared/court';
-import { isHeadOfCourt } from '../../domain/position-alert';
+import { isOpenJuridictionHeadedByCsm } from '../../../shared/juridiction';
+import { isHeadOfJuridiction } from '../../domain/position-alert';
 import type { CommentedPosition } from '../../domain/position-comment';
 
 import { HeldPositionFinder } from './held-position.finder';
@@ -17,21 +17,21 @@ export class CommentedPositionFinder {
     private readonly heldPositions: HeldPositionFinder,
   ) {}
 
-  async ofCourt({ courtId }: { courtId: string }): Promise<CommentedPosition> {
-    const court = await this.db.tx.jurisdiction.findUnique({
-      select: { dateSuppression: true, typeJur: true } satisfies Prisma.JurisdictionSelect,
-      where: { codejur: courtId },
+  async ofJuridiction({ juridictionId }: { juridictionId: string }): Promise<CommentedPosition> {
+    const juridiction = await this.db.tx.juridiction.findUnique({
+      select: { dateSuppression: true, typeJur: true } satisfies Prisma.JuridictionSelect,
+      where: { codejur: juridictionId },
     });
-    if (!court || !isOpenCourtHeadedByCsm(court, this.clock.now())) {
+    if (!juridiction || !isOpenJuridictionHeadedByCsm(juridiction, this.clock.now())) {
       throw new NotFoundException();
     }
 
-    return { courtId };
+    return { juridictionId };
   }
 
   async ofHolder({ magistratId }: { magistratId: string }): Promise<CommentedPosition> {
-    const { courtId, positionId, watched } = await this.heldPositions.byHolder({ magistratId });
+    const { juridictionId, positionId, watched } = await this.heldPositions.byHolder({ magistratId });
 
-    return isHeadOfCourt(watched) ? { courtId } : { magistratId, positionId };
+    return isHeadOfJuridiction(watched) ? { juridictionId } : { magistratId, positionId };
   }
 }

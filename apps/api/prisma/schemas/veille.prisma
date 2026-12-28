@@ -1,14 +1,14 @@
-// a free comment on the head of a court: it stays when its holder changes and is written on a vacant court too
-model CourtComment {
-  authorId  String?  @map("author_id") @db.Uuid
-  comment   String
-  courtId   String   @id @map("court_id")
-  updatedAt DateTime @map("updated_at") @db.Timestamp(3)
+// a free comment on the head of a juridiction: it stays when its holder changes and is written on a vacant juridiction too
+model JuridictionComment {
+  authorId      String?  @map("author_id") @db.Uuid
+  comment       String
+  juridictionId String   @id @map("juridiction_id")
+  updatedAt     DateTime @map("updated_at") @db.Timestamp(3)
 
-  author User?        @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  court  Jurisdiction @relation(fields: [courtId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+  author      User?       @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  juridiction Juridiction @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
-  @@map("court_comment")
+  @@map("juridiction_comment")
   @@schema("nominations_context")
 }
 

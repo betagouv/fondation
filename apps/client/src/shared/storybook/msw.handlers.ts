@@ -143,11 +143,11 @@ export const sidePanelHandlers = [
 const OBSERVANT: SearchMagistratsResponseDto['items'][number] = {
   currentPosition: {
     function: { id: 'J', label: 'Juge' },
-    jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+    juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',
   grade: 'G1',
-  gradeAndJurisdiction: 'G1 - TJ NANTES',
+  gradeAndJuridiction: 'G1 - TJ NANTES',
   id: 'magistrat-observant',
   lastName: 'Martin',
   name: 'MARTIN Léa',

@@ -137,10 +137,10 @@ describe('fictitious archive', () => {
     }
   });
 
-  it('should propose in their own jurisdiction about as many magistrats as production', () => {
+  it('should propose in their own juridiction about as many magistrats as production', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const inPlace = session.candidates.filter(
-        (c) => c.designated && c.position.jurisdiction.id === c.targetPosition.jurisdiction.id,
+        (c) => c.designated && c.position.juridiction.id === c.targetPosition.juridiction.id,
       ).length;
 
       assert.ok(
@@ -243,7 +243,7 @@ describe('fictitious archive', () => {
   it('should leave unassigned about as many propositions as production', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const unassigned = session.candidates.filter(
-        (c) => c.designated && c.position.jurisdiction.id === 'SANS AFFECTATION',
+        (c) => c.designated && c.position.juridiction.id === 'SANS AFFECTATION',
       ).length;
       const expected = transparence.propositionsWithoutAssignment;
 
@@ -252,13 +252,13 @@ describe('fictitious archive', () => {
   });
 
   it('should propose overseas about as many magistrats as production', () => {
-    const overseas = (jurisdiction: { id: string; postalCode?: string }) =>
-      /^9[78]\d{3}/.test(jurisdiction.postalCode ?? '') ||
-      /(CAYENNE|MAMOUDZOU|SAINT MARTIN|SAINT LAURENT DU MARONI)$/.test(jurisdiction.id);
+    const overseas = (juridiction: { id: string; postalCode?: string }) =>
+      /^9[78]\d{3}/.test(juridiction.postalCode ?? '') ||
+      /(CAYENNE|MAMOUDZOU|SAINT MARTIN|SAINT LAURENT DU MARONI)$/.test(juridiction.id);
 
     for (const { session, transparence } of sessionsWithTransparences()) {
       const count = session.candidates.filter(
-        (c) => c.designated && (overseas(c.targetPosition.jurisdiction) || overseas(c.position.jurisdiction)),
+        (c) => c.designated && (overseas(c.targetPosition.juridiction) || overseas(c.position.juridiction)),
       ).length;
 
       assert.ok(Math.abs(count - transparence.propositionsOverseas) <= 3, `${transparence.label}: ${count}`);
@@ -315,11 +315,11 @@ describe('fictitious archive', () => {
             (c) =>
               c.targetPosition.function?.id === position.functionId &&
               c.targetPosition.grade === position.grade &&
-              c.targetPosition.jurisdiction.id === position.jurisdictionId &&
+              c.targetPosition.juridiction.id === position.juridictionId &&
               (!position.proposedCandidateAdministrativePosition ||
                 c.administrativePosition === position.proposedCandidateAdministrativePosition),
           ),
-          `${position.functionId} ${position.jurisdictionId}`,
+          `${position.functionId} ${position.juridictionId}`,
         );
       }
     }
@@ -329,11 +329,11 @@ describe('fictitious archive', () => {
     const proposed = candidates.filter((c) => c.designated);
     const overseas = (postalCode?: string) => /^9[78]/.test(postalCode ?? '');
 
-    assert.ok(proposed.some((c) => overseas(c.targetPosition.jurisdiction.postalCode)));
+    assert.ok(proposed.some((c) => overseas(c.targetPosition.juridiction.postalCode)));
     assert.ok(proposed.some((c) => c.targetPosition.profile));
     assert.ok(proposed.some((c) => c.administrativePosition === 'DET'));
     assert.ok(proposed.some((c) => c.administrativePosition === 'CPR'));
-    assert.ok(proposed.some((c) => c.position.jurisdiction.id === 'SANS AFFECTATION'));
+    assert.ok(proposed.some((c) => c.position.juridiction.id === 'SANS AFFECTATION'));
     assert.ok(proposed.some((c) => c.marriedName));
     assert.ok(proposed.some((c) => !c.phone));
   });
@@ -398,7 +398,7 @@ describe('fictitious archive', () => {
     const holdingTheTarget = candidates.filter(
       (c) =>
         c.position.function?.id === c.targetPosition.function?.id &&
-        c.position.jurisdiction.id === c.targetPosition.jurisdiction.id,
+        c.position.juridiction.id === c.targetPosition.juridiction.id,
     );
 
     assert.deepStrictEqual(holdingTheTarget, []);
@@ -425,7 +425,7 @@ describe('fictitious archive', () => {
 
   it('should attach detached magistrats to no function', () => {
     for (const c of magistrats.filter((c) => c.administrativePosition === 'DET')) {
-      assert.strictEqual(c.position.jurisdiction.id, 'DETACHEMENT');
+      assert.strictEqual(c.position.juridiction.id, 'DETACHEMENT');
       assert.strictEqual(c.position.function, undefined);
     }
   });
@@ -442,14 +442,14 @@ describe('fictitious archive', () => {
 
   it('should place the holders of the veille des postes as in production', () => {
     const corps = [...magistrats, ...content.magistrats!];
-    const holdersOf = (functionId: string, jurisdictionType: string) =>
+    const holdersOf = (functionId: string, juridictionType: string) =>
       corps.filter(
         (m) =>
           m.position.function?.id === functionId &&
-          m.position.jurisdiction.jurisdictionType === jurisdictionType,
+          m.position.juridiction.juridictionType === juridictionType,
       );
-    const courtsOf = (holders: readonly { position: { jurisdiction: { id: string } } }[]) =>
-      new Set(holders.map((m) => m.position.jurisdiction.id)).size;
+    const juridictionsOf = (holders: readonly { position: { juridiction: { id: string } } }[]) =>
+      new Set(holders.map((m) => m.position.juridiction.id)).size;
 
     assert.deepStrictEqual(
       ['PP', 'PC', 'C', 'C SE', 'CR'].map((functionId) => holdersOf(functionId, 'CC').length),
@@ -459,14 +459,14 @@ describe('fictitious archive', () => {
       ['G1', 'G2'].map((grade) => holdersOf('ACC', 'CC').filter((m) => m.position.grade === grade).length),
       [4, 8],
     );
-    assert.deepStrictEqual([holdersOf('PP', 'CA').length, courtsOf(holdersOf('PP', 'CA'))], [35, 35]);
-    assert.deepStrictEqual([holdersOf('P', 'TJ').length, courtsOf(holdersOf('P', 'TJ'))], [160, 159]);
+    assert.deepStrictEqual([holdersOf('PP', 'CA').length, juridictionsOf(holdersOf('PP', 'CA'))], [35, 35]);
+    assert.deepStrictEqual([holdersOf('P', 'TJ').length, juridictionsOf(holdersOf('P', 'TJ'))], [160, 159]);
   });
 
   it('should leave a few holders of the veille des postes proposed or beyond the retirement age', () => {
     const watched = ({ position }: { position: Candidate['position'] }) =>
       ['ACC CC', 'C CC', 'C SE CC', 'CR CC', 'P TJ', 'PC CC', 'PP CA', 'PP CC'].includes(
-        `${position.function?.id} ${position.jurisdiction.jurisdictionType}`,
+        `${position.function?.id} ${position.juridiction.juridictionType}`,
       );
     const yearsSince = (date: string) => {
       const [day, month, year] = date.split('/').map(Number);
@@ -479,7 +479,7 @@ describe('fictitious archive', () => {
         m.installationDate && yearsSince(m.installationDate) >= 6.5 && yearsSince(m.installationDate) < 7,
     );
     const atCourDeCassation = (m: { position: Candidate['position'] }) =>
-      m.position.jurisdiction.jurisdictionType === 'CC';
+      m.position.juridiction.juridictionType === 'CC';
     const presidentsOfTj = (m: { position: Candidate['position'] }) => m.position.function?.id === 'P';
 
     assert.strictEqual(magistrats.filter(watched).length, 19);
@@ -495,14 +495,14 @@ describe('fictitious archive', () => {
       'each case has holders of its own',
     );
     const tjPresidents = holders.filter(presidentsOfTj);
-    const sharedCourt = tjPresidents.find((m) =>
+    const sharedJuridiction = tjPresidents.find((m) =>
       tjPresidents.some(
-        (other) => other !== m && other.position.jurisdiction.id === m.position.jurisdiction.id,
+        (other) => other !== m && other.position.juridiction.id === m.position.juridiction.id,
       ),
-    )!.position.jurisdiction.id;
+    )!.position.juridiction.id;
     assert.ok(
       tjPresidents
-        .filter((m) => m.position.jurisdiction.id === sharedCourt)
+        .filter((m) => m.position.juridiction.id === sharedJuridiction)
         .every((m) => !beyondRetirement.includes(m) && !closeToSeven.includes(m)),
       'the TJ led by two presidents is another case',
     );
@@ -570,15 +570,15 @@ describe('fictitious archive', () => {
     const files = new Map<string, string>();
     for await (const file of generateLolfiFiles(content, faker)) files.set(file.filename, file.buffer);
 
-    const jurisdictions = files.get('JURIDICTIONS.xml')!;
+    const juridictions = files.get('JURIDICTIONS.xml')!;
     const written = [
-      ...jurisdictions.matchAll(/<codejur>([^<]+)<\/codejur>[\s\S]*?<libelle>([^<]+)<\/libelle>/g),
+      ...juridictions.matchAll(/<codejur>([^<]+)<\/codejur>[\s\S]*?<libelle>([^<]+)<\/libelle>/g),
     ];
     assert.deepStrictEqual(
       written.map(([, id, label]) => `${id} ${label?.replaceAll('&amp;', '&')}`).sort(),
-      content.jurisdictions!.map((j) => `${j.id} ${j.label}`).sort(),
+      content.juridictions!.map((j) => `${j.id} ${j.label}`).sort(),
     );
-    assert.doesNotMatch(jurisdictions, /<ville_jur><\/ville_jur>|cour d'appel \+/);
+    assert.doesNotMatch(juridictions, /<ville_jur><\/ville_jur>|cour d'appel \+/);
     assert.doesNotMatch(files.get('SESSIONS.xml')!, /\(\d+\)<\/libelle>/);
     assert.match(
       files.get('POSADS.xml')!,
@@ -589,8 +589,8 @@ describe('fictitious archive', () => {
       /<libelle>[^<]+<\/libelle>\n<posad>P80<\/posad>\n<reel>0,8<\/reel>/,
     );
 
-    const ressorts = new Set([...jurisdictions.matchAll(/<ressort>([^<]+)<\/ressort>/g)].map((m) => m[1]));
-    const codes = new Set([...jurisdictions.matchAll(/<codejur>([^<]+)<\/codejur>/g)].map((m) => m[1]));
+    const ressorts = new Set([...juridictions.matchAll(/<ressort>([^<]+)<\/ressort>/g)].map((m) => m[1]));
+    const codes = new Set([...juridictions.matchAll(/<codejur>([^<]+)<\/codejur>/g)].map((m) => m[1]));
     assert.deepStrictEqual(
       [...ressorts].filter((r) => !codes.has(r)),
       [],

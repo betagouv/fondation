@@ -476,7 +476,7 @@ export const useAddNominationFileAttachmentsMutation = () => {
           item.id === nominationFileId
             ? {
                 ...item,
-                jurisdictionSheetRequired: item.jurisdictionSheetRequired && type !== 'FICHE_DE_JURIDICTION',
+                juridictionSheetRequired: item.juridictionSheetRequired && type !== 'FICHE_DE_JURIDICTION',
               }
             : item,
         ),
@@ -864,7 +864,7 @@ export function useNominationFilesAlertMutation(input: { sessionId: string }) {
       queryClient.setQueriesData(
         { queryKey },
         mapCachedNominationFiles((item) =>
-          item.id === nominationFileId ? { ...item, jurisdictionSheetRequired: false } : item,
+          item.id === nominationFileId ? { ...item, juridictionSheetRequired: false } : item,
         ),
       );
     },

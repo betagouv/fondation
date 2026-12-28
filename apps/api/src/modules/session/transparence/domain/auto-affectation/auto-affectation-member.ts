@@ -11,7 +11,7 @@ export class AutoAffectationMember {
   private constructor(
     readonly id: string,
     readonly formation: FormationEnum,
-    readonly excludedJurisdictions: Set<string> | null,
+    readonly excludedJuridictions: Set<string> | null,
     private readonly pastWorkload: AutoAffectationWorkload,
   ) {}
 
@@ -26,7 +26,7 @@ export class AutoAffectationMember {
         _take += 1;
       },
 
-      build: () => new AffectableMember(_take, this.id, this.formation, this.excludedJurisdictions),
+      build: () => new AffectableMember(_take, this.id, this.formation, this.excludedJuridictions),
     };
   }
 
@@ -34,7 +34,7 @@ export class AutoAffectationMember {
     id: string;
     session: { date: DateOnly; formation: FormationEnum };
     affectationCountPerGrade: Map<GradeEnum, number>;
-    excludedJurisdictions: Set<string> | null;
+    excludedJuridictions: Set<string> | null;
   }): AutoAffectationMember {
     const pastWorkload = Array.from(props.affectationCountPerGrade.entries()).reduce(
       (workload, [grade, count]) =>
@@ -51,7 +51,7 @@ export class AutoAffectationMember {
     return new AutoAffectationMember(
       props.id,
       props.session.formation,
-      props.excludedJurisdictions,
+      props.excludedJuridictions,
       pastWorkload,
     );
   }
@@ -69,7 +69,7 @@ export class AffectableMember {
     readonly take: number,
     private readonly id: string,
     private readonly formation: FormationEnum,
-    private readonly excludedJurisdictions: Set<string> | null,
+    private readonly excludedJuridictions: Set<string> | null,
   ) {
     this.logger = new Logger(`${AffectableMember.name}#${id}`);
 
@@ -109,8 +109,8 @@ export class AffectableMember {
       candidate.formation === this.formation &&
       !candidate.recusedMemberIds.has(this.id) &&
       !candidate.magistratExcludedMemberIds.has(this.id) &&
-      !this.excludedJurisdictions?.has(candidate.targetedJurisdiction!) &&
-      !this.excludedJurisdictions?.has(candidate.currentJurisdiction!)
+      !this.excludedJuridictions?.has(candidate.targetedJuridiction!) &&
+      !this.excludedJuridictions?.has(candidate.currentJuridiction!)
     );
   }
 

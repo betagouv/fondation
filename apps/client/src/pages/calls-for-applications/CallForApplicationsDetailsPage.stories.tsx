@@ -50,7 +50,7 @@ const CAHORS = {
   type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 
-const MANY_COURTS = [
+const MANY_JURIDICTIONS = [
   AGEN,
   AUCH,
   CAHORS,
@@ -367,7 +367,7 @@ const TARGETS = {
   },
   GENERAL: {
     call: {
-      targetCourtTypes: [
+      targetJuridictionTypes: [
         { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
         { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
@@ -381,7 +381,7 @@ const TARGETS = {
   SPECIFIC: {
     call: {
       guidelinesAdaptations: [AUCH],
-      targetCourts: [AGEN, AUCH, CAHORS],
+      targetJuridictions: [AGEN, AUCH, CAHORS],
       targetLabel: `${AGEN.label}, ${AUCH.label} et ${CAHORS.label}`,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
       typeInSentence: 'spécifique',
@@ -399,14 +399,14 @@ const FORM: FoundCallForApplicationsFormDto = {
     { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
-  targetCourtTypes: [
+  targetJuridictionTypes: [
     {
-      courts: [AGEN],
+      juridictions: [AGEN],
       type: { id: 'COUR_D_APPEL', label: "Cours d'appel" },
       typeInSentence: "cours d'appel",
     },
     {
-      courts: [AUCH, CAHORS],
+      juridictions: [AUCH, CAHORS],
       type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
     },
@@ -563,12 +563,12 @@ const FORM: FoundCallForApplicationsFormDto = {
   types: [
     {
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
-      targetPick: 'COURT_TYPES',
+      targetPick: 'JURIDICTION_TYPES',
       type: { id: 'GENERAL', label: 'Général' },
     },
     {
       scope: 'Vise la présidence des juridictions choisies',
-      targetPick: 'COURTS',
+      targetPick: 'JURIDICTIONS',
       type: { id: 'SPECIFIC', label: 'Spécifique' },
     },
     {
@@ -650,7 +650,7 @@ type PostGroup = Omit<CallForApplicationsPostGroup, 'posts'> & {
 // fixed groups: the story does not redo the grouping of the API
 const POST_GROUPS = {
   CCASS: [{ id: 'ALL', label: 'Poste', posts: [COUNSELLOR_POST, PROFILED_COUNSELLOR_POST] }],
-  COURTS: [
+  JURIDICTIONS: [
     { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
     { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
   ],
@@ -732,7 +732,7 @@ const FOUND_APPLICATIONS = {
     magistrat: {
       currentPosition: {
         function: { id: 'PP', label: 'Premier président' },
-        jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'HH',
       name: 'GAUTHIER Isabelle (ép. ROBERT)',
@@ -784,7 +784,7 @@ const FOUND_APPLICATIONS = {
     magistrat: {
       currentPosition: {
         function: { id: 'P', label: 'Président' },
-        jurisdiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
+        juridiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
       },
       grade: 'G1',
       name: 'LEFEBVRE Antoine',
@@ -817,11 +817,11 @@ type StoryArgs = {
   canRemoveSignedDocument: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
-  courtsCount: 3 | 50;
   deadline: boolean;
   document: 'NONE' | 'TO_GENERATE' | 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
   documentGenerated: boolean;
   found: boolean;
+  juridictionsCount: 3 | 50;
   period: FoundCallForApplicationsDto['period']['id'];
   signatureRefused: boolean;
   signedVersionOutdated: boolean;
@@ -857,11 +857,11 @@ const meta = {
     canRemoveSignedDocument: true,
     changeNeedsConfirmation: false,
     comment: true,
-    courtsCount: 3,
     deadline: true,
     document: 'TO_GENERATE',
     documentGenerated: true,
     found: true,
+    juridictionsCount: 3,
     period: 'ONGOING',
     signatureRefused: false,
     signedVersionOutdated: false,
@@ -912,12 +912,6 @@ const meta = {
       description: 'Une modification demande une confirmation.',
     },
     comment: { control: 'boolean', description: "L'appel a un commentaire." },
-    courtsCount: {
-      control: 'inline-radio',
-      description:
-        "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
-      options: [3, 50],
-    },
     deadline: {
       control: 'boolean',
       description: "L'appel a une date limite. Sinon sa période ne s'affiche pas.",
@@ -934,6 +928,12 @@ const meta = {
         "Le document signé ou publié a été généré. Sinon l'appel n'a que la version signée ajoutée à ses pièces jointes : ni texte ni aperçu.",
     },
     found: { control: 'boolean', description: "L'appel existe. Sinon la page dit qu'il est introuvable." },
+    juridictionsCount: {
+      control: 'inline-radio',
+      description:
+        "Le nombre de juridictions visées. Avec 50 l'appel devient spécifique et la page défile sous l'en-tête.",
+      options: [3, 50],
+    },
     period: {
       control: 'inline-radio',
       description:
@@ -960,7 +960,7 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     const callGroups =
-      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'COURTS'];
+      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
     // every post that received applications lists the same ones
     const applications = APPLICATIONS[args.applications];
     const groups = callGroups.map((group) => ({
@@ -972,7 +972,7 @@ const meta = {
       })),
     }));
     const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasApplications);
-    const target = TARGETS[args.courtsCount === 50 ? 'SPECIFIC' : args.type];
+    const target = TARGETS[args.juridictionsCount === 50 ? 'SPECIFIC' : args.type];
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
     msw.use(
@@ -1068,16 +1068,16 @@ const meta = {
                 publishedOn: { day: 1, month: 12, year: 2026 },
                 guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
-                targetCourts: [],
-                targetCourtTypes: [],
+                targetJuridictions: [],
+                targetJuridictionTypes: [],
                 targetPositions: [],
                 typeChangeRefusal: args.canChangeType
                   ? null
                   : "Le type d'un appel publié ne peut plus être changé",
                 ...target.call,
-                ...(args.courtsCount === 50
+                ...(args.juridictionsCount === 50
                   ? {
-                      targetCourts: [...MANY_COURTS],
+                      targetJuridictions: [...MANY_JURIDICTIONS],
                       targetLabel: `${AGEN.label}, ${AUCH.label}, ${CAHORS.label} et 47 autres`,
                     }
                   : {}),

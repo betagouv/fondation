@@ -54,13 +54,13 @@ model User {
   authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
   authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
   authorOfCallForApplicationsChanges           CallForApplicationsChange[]
-  authorOfCourDeCassationProfiledPosts        CourDeCassationProfiledPost[]              @relation("cour_de_cassation_profiled_post_author")
+  authorOfCourDeCassationProfiledPosts         CourDeCassationProfiledPost[]               @relation("cour_de_cassation_profiled_post_author")
   authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")
   authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
   authorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_author")
   authorOfMagistratPhoneNumbers                MagistratPhoneNumber[]
-  authorOfCourtComments                        CourtComment[]
+  authorOfJuridictionComments                  JuridictionComment[]
   authorOfPositionComments                     PositionComment[]
   authorOfPositionVacancies                    PositionVacancy[]
   authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_author")
@@ -88,7 +88,7 @@ model User {
   editorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_editor")
   editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
   editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
-  excludedJurisdictionIds                      ExcludedJurisdiction[]
+  excludedJuridictionIds                       ExcludedJuridiction[]
   excludedMagistrats                           ExcludedMagistrat[]
   attachedMagistratEmails                      AttachedMagistratEmail[]
   followedUpObservations                       Observation[]                               @relation("user_to_observation_follow_up")
@@ -121,7 +121,7 @@ model User {
   validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
   validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
   validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
-  withdrawerOfCourDeCassationProfiledPosts    CourDeCassationProfiledPost[]              @relation("cour_de_cassation_profiled_post_withdrawer")
+  withdrawerOfCourDeCassationProfiledPosts     CourDeCassationProfiledPost[]               @relation("cour_de_cassation_profiled_post_withdrawer")
 
   @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))
   @@map("users")
@@ -172,15 +172,15 @@ enum PrismaUserFonctionAuCsmEnum {
   @@schema("nominations_context")
 }
 
-model ExcludedJurisdiction {
-  userId         String @map("user_id") @db.Uuid
-  jurisdictionId String @map("jurisdiction_id")
+model ExcludedJuridiction {
+  userId        String @map("user_id") @db.Uuid
+  juridictionId String @map("juridiction_id")
 
-  jurisdiction Jurisdiction @relation(fields: [jurisdictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction, map: "excluded_jurisdictions_jurisdiction_id_jurisdictions_codejur_fk")
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "excluded_jurisdictions_user_id_users_id_fk")
+  juridiction Juridiction @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_juridiction_id_juridictions_codejur_fk")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_user_id_users_id_fk")
 
-  @@id([userId, jurisdictionId], map: "excluded_jurisdictions_user_id_jurisdiction_id_pk")
-  @@map("excluded_jurisdictions")
+  @@id([userId, juridictionId], map: "excluded_juridictions_user_id_juridiction_id_pk")
+  @@map("excluded_juridictions")
   @@schema("identity_and_access_context")
 }
 

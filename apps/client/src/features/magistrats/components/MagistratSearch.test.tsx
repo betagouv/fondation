@@ -112,20 +112,20 @@ describe('MagistratSearch', () => {
         {
           currentPosition: {
             function: { id: 'PR', label: 'Procureur de la République' },
-            jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+            juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
           },
           grade: 'G3',
-          gradeAndJurisdiction: 'G3 - CA LYON',
+          gradeAndJuridiction: 'G3 - CA LYON',
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
         {
           currentPosition: {
             function: null,
-            jurisdiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
+            juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
           },
           grade: 'G2',
-          gradeAndJurisdiction: 'G2 - TJ RODEZ',
+          gradeAndJuridiction: 'G2 - TJ RODEZ',
           id: 'magistrat-2',
           name: 'VALROSE Marc',
         },
@@ -158,7 +158,7 @@ describe('MagistratSearch', () => {
         {
           currentPosition: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -178,7 +178,7 @@ describe('MagistratSearch', () => {
         {
           currentPosition: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -221,7 +221,7 @@ describe('MagistratSearch', () => {
         {
           currentPosition: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -239,7 +239,7 @@ describe('MagistratSearch', () => {
         {
           currentPosition: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -337,7 +337,7 @@ describe('MagistratSearch', () => {
 });
 
 function found(
-  items: Pick<FoundMagistrat, 'currentPosition' | 'grade' | 'gradeAndJurisdiction' | 'id' | 'name'>[],
+  items: Pick<FoundMagistrat, 'currentPosition' | 'grade' | 'gradeAndJuridiction' | 'id' | 'name'>[],
   page?: { nextPageIndex?: number; totalCount: number },
 ) {
   return {
@@ -362,7 +362,7 @@ function firstPageOfValrose() {
       {
         currentPosition: null,
         grade: null,
-        gradeAndJurisdiction: null,
+        gradeAndJuridiction: null,
         id: 'magistrat-1',
         name: 'VALROSE Honorine',
       },
@@ -380,7 +380,7 @@ function lastPageOfValrose() {
       {
         currentPosition: null,
         grade: null,
-        gradeAndJurisdiction: null,
+        gradeAndJuridiction: null,
         id: 'magistrat-2',
         name: 'VALROSE Marc',
       },

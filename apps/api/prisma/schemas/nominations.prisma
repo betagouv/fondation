@@ -95,7 +95,7 @@ model DossierDeNomination {
   search                Unsupported("tsvector")? @default(dbgenerated("to_tsvector('unaccent_fr'::regconfig, lower(name))"))
 
   detectedMagistratId        String? @map("detected_magistrat_id") @db.Uuid
-  detectedJurisdictionId     String? @map("detected_jurisdiction_id")
+  detectedJuridictionId      String? @map("detected_juridiction_id")
   detectedTargetedFunctionId String? @map("detected_targeted_function_id")
   detectedTargetedPositionId Int?    @map("detected_targeted_position_id")
 
@@ -116,10 +116,10 @@ model DossierDeNomination {
   presentationPlanInclusions JusticePresentationPlanNominationFile[]
   officialReportInclusions   OfficialReportNominationFile[]
 
-  detectedMagistrat        Magistrat?    @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  detectedJurisdiction     Jurisdiction? @relation(fields: [detectedJurisdictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)
-  detectedTargetedFunction Function?     @relation(fields: [detectedTargetedFunctionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  detectedTargetedPosition Position?     @relation(fields: [detectedTargetedPositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  detectedMagistrat        Magistrat?   @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  detectedJuridiction      Juridiction? @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)
+  detectedTargetedFunction Function?    @relation(fields: [detectedTargetedFunctionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  detectedTargetedPosition Position?    @relation(fields: [detectedTargetedPositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([sessionId, externalId], name: "sessionExternalId")
   // the target of the observation key, which ties an observation to the session of its file

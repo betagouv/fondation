@@ -5,7 +5,7 @@ import {
   type LolfiCandidate,
   LolfiFormationEnum,
   type LolfiGradeEnum,
-  type LolfiJurisdiction,
+  type LolfiJuridiction,
   type LolfiLegacyGrade,
   type LolfiMagistrat,
   type LolfiPosition,
@@ -146,8 +146,8 @@ export class FictitiousArchive {
     return {
       administrativePositions: referential.administrativePositions,
       functions: referential.functions,
-      jurisdictionTypes: referential.jurisdictionTypes,
-      jurisdictions: referential.jurisdictions,
+      juridictionTypes: referential.juridictionTypes,
+      juridictions: referential.juridictions,
       magistrats: [
         ...[...this.#watched].filter((holder) => !this.#watchedInSessions.has(holder)),
         ...this.#drawOtherMagistrats(),
@@ -173,11 +173,11 @@ export class FictitiousArchive {
     const kinds = this.#referential.positionKindsWhere((kind) => !!watchedPositionOf(kind));
 
     for (const [watched, sameFunction] of Map.groupBy(kinds, (kind) => watchedPositionOf(kind)!)) {
-      const { functionId, jurisdictionType } = watched;
+      const { functionId, juridictionType } = watched;
       const grades = this.#random.shuffle(
         sameFunction.flatMap((kind) => Array<LolfiGradeEnum>(kind.holders).fill(kind.grade)),
       );
-      const seats = this.#seatsOf(jurisdictionType, grades.length, watched.sharedSeats ?? 0);
+      const seats = this.#seatsOf(juridictionType, grades.length, watched.sharedSeats ?? 0);
 
       const beyondRetirement = watched.holdersBeyondRetirement ?? 0;
       const closeToSeven = watched.holdersCloseToSevenYears ?? 0;
@@ -210,15 +210,16 @@ export class FictitiousArchive {
     }
   }
 
-  /* A court per holder while courts remain, the shared seats going to a second holder of the last courts, away
+  /* A juridiction per holder while juridictions remain, the shared seats going to a second holder of the last juridictions, away
      from the first holders that the alert cases take */
-  #seatsOf(jurisdictionType: string, holders: number, sharedSeats: number): LolfiJurisdiction[] {
-    const courts = this.#random.shuffle(this.#referential.jurisdictionsOf(jurisdictionType));
+  #seatsOf(juridictionType: string, holders: number, sharedSeats: number): LolfiJuridiction[] {
+    const juridictions = this.#random.shuffle(this.#referential.juridictionsOf(juridictionType));
     const alone = holders - sharedSeats;
 
     return Array.from(
       { length: holders },
-      (_, index) => courts[(index < alone ? index : alone - 1 - (index - alone)) % courts.length]!,
+      (_, index) =>
+        juridictions[(index < alone ? index : alone - 1 - (index - alone)) % juridictions.length]!,
     );
   }
 
@@ -286,7 +287,7 @@ export class FictitiousArchive {
       transparence.positionsWithSeveralPropositions,
     );
     const guaranteedOverseas = guaranteed.filter(({ position }) =>
-      this.#referential.isOverseas(position.jurisdiction),
+      this.#referential.isOverseas(position.juridiction),
     ).length;
     const overseas = this.#overseasGroups(groups, transparence.propositionsOverseas - guaranteedOverseas);
     const proposed = groups.map((propositions) => ({
@@ -403,7 +404,7 @@ export class FictitiousArchive {
     for (const group of this.#random.shuffle(groups)) {
       const reachable = this.#referential
         .positionKindsOf(group[0]!.functionId)
-        .some((kind) => this.#referential.jurisdictionsOfSide(kind.jurisdictionType, true).length > 0);
+        .some((kind) => this.#referential.juridictionsOfSide(kind.juridictionType, true).length > 0);
       if (!reachable || group.length > left) continue;
       overseas.add(group);
       left -= group.length;
@@ -424,13 +425,13 @@ export class FictitiousArchive {
   }
 
   #guaranteedTargetPosition(position: GuaranteedPosition, occupied: Map<string, number>): LolfiPosition {
-    const key = `${position.functionId}+${position.jurisdictionId}`;
+    const key = `${position.functionId}+${position.juridictionId}`;
     occupied.set(key, (occupied.get(key) ?? 0) + 1);
 
     return {
       function: this.#referential.function(position.functionId),
       grade: position.grade,
-      jurisdiction: this.#referential.jurisdiction(position.jurisdictionId),
+      juridiction: this.#referential.juridiction(position.juridictionId),
       profileId: null,
       seat: position.seat,
     };
@@ -444,32 +445,32 @@ export class FictitiousArchive {
     const { functionId, grade } = proposition;
     const allKinds = this.#referential.positionKindsOf(functionId);
     const sideKinds = allKinds.filter(
-      (kind) => this.#referential.jurisdictionsOfSide(kind.jurisdictionType, overseas).length > 0,
+      (kind) => this.#referential.juridictionsOfSide(kind.juridictionType, overseas).length > 0,
     );
     const reachableKinds = sideKinds.length ? sideKinds : allKinds;
     const gradeKinds = reachableKinds.filter((kind) => kind.grade === grade);
     const kinds = gradeKinds.length ? gradeKinds : reachableKinds;
     const kind = this.#random.pickWeighted(new Map(kinds.map((k) => [k, k.count])));
-    const jurisdiction = this.#drawJurisdiction(kind.jurisdictionType, overseas);
+    const juridiction = this.#drawJuridiction(kind.juridictionType, overseas);
 
-    /* Several posts of the same function in a jurisdiction are distinct posts in LOLFI */
-    const key = `${functionId}+${jurisdiction.id}`;
+    /* Several posts of the same function in a juridiction are distinct posts in LOLFI */
+    const key = `${functionId}+${juridiction.id}`;
     const alreadyOccupied = occupied.get(key) ?? 0;
     occupied.set(key, alreadyOccupied + 1);
 
     return {
       function: this.#referential.function(functionId),
       grade,
-      jurisdiction,
+      juridiction,
       profileId: null,
       seat: alreadyOccupied ? alreadyOccupied + 1 : undefined,
     };
   }
 
-  /* Some types of jurisdiction only exist on one side, such as the sections détachées overseas */
-  #drawJurisdiction(jurisdictionType: string, overseas: boolean): LolfiJurisdiction {
-    const side = this.#referential.jurisdictionsOfSide(jurisdictionType, overseas);
-    return this.#random.pick(side.length ? side : this.#referential.jurisdictionsOf(jurisdictionType));
+  /* Some types of juridiction only exist on one side, such as the sections détachées overseas */
+  #drawJuridiction(juridictionType: string, overseas: boolean): LolfiJuridiction {
+    const side = this.#referential.juridictionsOfSide(juridictionType, overseas);
+    return this.#random.pick(side.length ? side : this.#referential.juridictionsOf(juridictionType));
   }
 
   #drawPropositionTraits(transparence: FictitiousTransparence, propositions: number): PropositionTraits[] {
@@ -562,7 +563,7 @@ export class FictitiousArchive {
     return postings[this.#random.int(0, this.#random.int(0, postings.length - 1))]!;
   }
 
-  /* The ministry sends the positions by descending grade, then roughly by function and court */
+  /* The ministry sends the positions by descending grade, then roughly by function and juridiction */
   #positionSorts(postings: readonly Posting[]): ReadonlyMap<Posting, number> {
     const functionRanks = new Map(this.#referential.functions.map(({ id }, index) => [id, index]));
     const rankOf = ({ position }: Posting) => [
@@ -576,7 +577,7 @@ export class FictitiousArchive {
       return (
         gradeA! - gradeB! ||
         functionA! - functionB! ||
-        a.position.jurisdiction.id.localeCompare(b.position.jurisdiction.id) ||
+        a.position.juridiction.id.localeCompare(b.position.juridiction.id) ||
         (a.position.seat ?? 0) - (b.position.seat ?? 0)
       );
     });
@@ -618,7 +619,7 @@ export class FictitiousArchive {
               m.email &&
               m.gradeDate &&
               m.position.grade === grade &&
-              m.position.jurisdiction.id !== this.#referential.noAssignment.id &&
+              m.position.juridiction.id !== this.#referential.noAssignment.id &&
               !inSession.has(m) &&
               !this.#holds(m, targetPosition) &&
               this.#reusable(m),
@@ -674,7 +675,7 @@ export class FictitiousArchive {
   #holds(magistrat: FictitiousMagistrat, targetPosition: LolfiPosition): boolean {
     return (
       magistrat.position.function?.id === targetPosition.function?.id &&
-      magistrat.position.jurisdiction.id === targetPosition.jurisdiction.id
+      magistrat.position.juridiction.id === targetPosition.juridiction.id
     );
   }
 
@@ -732,10 +733,10 @@ export class FictitiousArchive {
   }
 
   #inPlaceKinds(targetPosition: LolfiPosition) {
-    const { function: targetFunction, jurisdiction } = targetPosition;
+    const { function: targetFunction, juridiction } = targetPosition;
 
     return this.#referential
-      .positionKindsOfJurisdictionType(jurisdiction.jurisdictionType!)
+      .positionKindsOfJuridictionType(juridiction.juridictionType!)
       .filter(
         (kind) =>
           !watchedPositionOf(kind) &&
@@ -753,9 +754,9 @@ export class FictitiousArchive {
     withoutAssignment: boolean;
   }): LolfiPosition {
     const { administrativePositionId, grade, inPlace, targetPosition, withoutAssignment } = magistrat;
-    if (administrativePositionId === DETACHED) return { grade, jurisdiction: this.#referential.detachment };
+    if (administrativePositionId === DETACHED) return { grade, juridiction: this.#referential.detachment };
     if (withoutAssignment || NOT_ASSIGNED.includes(administrativePositionId)) {
-      return { grade, jurisdiction: this.#referential.noAssignment };
+      return { grade, juridiction: this.#referential.noAssignment };
     }
 
     if (inPlace) {
@@ -764,16 +765,16 @@ export class FictitiousArchive {
       const kind = this.#random.pickWeighted(
         new Map((sameGrade.length ? sameGrade : kinds).map((k) => [k, k.count])),
       );
-      return this.#heldPosition(kind.functionId, grade, targetPosition!.jurisdiction);
+      return this.#heldPosition(kind.functionId, grade, targetPosition!.juridiction);
     }
 
     const otherFormation = magistrat.formation === 'PARQUET' ? 'SIEGE' : 'PARQUET';
     const formation = this.#random.chance(SAME_FORMATION_SHARE) ? magistrat.formation : otherFormation;
-    /* The transparence alone decides who is overseas: kinds of jurisdiction that only exist there are excluded */
+    /* The transparence alone decides who is overseas: kinds of juridiction that only exist there are excluded */
     const metropolitan = (kinds: ReadonlyMap<PositionKind, number>) =>
       new Map(
         [...kinds].filter(
-          ([kind]) => this.#referential.jurisdictionsOfSide(kind.jurisdictionType, false).length > 0,
+          ([kind]) => this.#referential.juridictionsOfSide(kind.juridictionType, false).length > 0,
         ),
       );
     const heldKinds = (filter: { formation: LolfiFormationEnum; grade?: LolfiGradeEnum }) =>
@@ -787,15 +788,15 @@ export class FictitiousArchive {
     const sameGradeKinds = heldKinds({ formation, grade });
     const kind = this.#random.pickWeighted(sameGradeKinds.size ? sameGradeKinds : heldKinds({ formation }));
 
-    const jurisdiction = this.#drawJurisdiction(kind.jurisdictionType, false);
+    const juridiction = this.#drawJuridiction(kind.juridictionType, false);
     const holdsTheTarget =
-      kind.functionId === targetPosition?.function?.id && jurisdiction.id === targetPosition?.jurisdiction.id;
+      kind.functionId === targetPosition?.function?.id && juridiction.id === targetPosition?.juridiction.id;
     if (holdsTheTarget) return this.#drawCurrentPosition(magistrat);
 
-    return this.#heldPosition(kind.functionId, grade, jurisdiction);
+    return this.#heldPosition(kind.functionId, grade, juridiction);
   }
 
-  #heldPosition(functionId: string, grade: LolfiGradeEnum, jurisdiction: LolfiJurisdiction): LolfiPosition {
-    return { function: this.#referential.function(functionId), grade, jurisdiction };
+  #heldPosition(functionId: string, grade: LolfiGradeEnum, juridiction: LolfiJuridiction): LolfiPosition {
+    return { function: this.#referential.function(functionId), grade, juridiction };
   }
 }

@@ -19,12 +19,12 @@ test.describe('Session Affectations E2E', () => {
           position: {
             function: seed.functions.PR,
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  LYON'],
+            juridiction: seed.juridictions['CA  LYON'],
           },
           targetPosition: {
             function: seed.functions.PR,
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
           },
         },
       ],
@@ -90,10 +90,10 @@ test.describe('Session Affectations E2E', () => {
     expect(files.data.items.map(({ reporters }) => reporters)).toEqual([[]]);
   });
 
-  test('never auto-affects a member a file of a jurisdiction they exclude', async ({ agent, expect, registerUser }) => {
+  test('never auto-affects a member a file of a juridiction they exclude', async ({ agent, expect, registerUser }) => {
     const excluding = await registerUser('MEMBRE_COMMUN');
-    await agent.members.excludeJurisdictions({
-      body: { jurisdictionIds: [seed.jurisdictions['CA  LYON'].id] },
+    await agent.members.excludeJuridictions({
+      body: { juridictionIds: [seed.juridictions['CA  LYON'].id] },
       path: { userId: excluding.id },
     });
 
@@ -115,15 +115,15 @@ test.describe('Session Affectations E2E', () => {
     expect(files.data!.items[0]!.reporters).toEqual([]);
   });
 
-  test('flags a member deactivated since who excluded the jurisdiction of a file', async ({
+  test('flags a member deactivated since who excluded the juridiction of a file', async ({
     admin,
     agent,
     expect,
     registerUser,
   }) => {
     const excluding = await registerUser('MEMBRE_COMMUN');
-    await agent.members.excludeJurisdictions({
-      body: { jurisdictionIds: [seed.jurisdictions['CA  LYON'].id] },
+    await agent.members.excludeJuridictions({
+      body: { juridictionIds: [seed.juridictions['CA  LYON'].id] },
       path: { userId: excluding.id },
       throwOnError: true,
     });
@@ -131,8 +131,8 @@ test.describe('Session Affectations E2E', () => {
 
     const { data } = await agent.sessions.listNominationFiles({ path: { sessionId }, throwOnError: true });
 
-    expect(data.items[0]!.excludedJurisdictionConflicts).toContainEqual({
-      jurisdiction: expect.objectContaining({ id: seed.jurisdictions['CA  LYON'].id }),
+    expect(data.items[0]!.excludedJuridictionConflicts).toContainEqual({
+      juridiction: expect.objectContaining({ id: seed.juridictions['CA  LYON'].id }),
       member: expect.objectContaining({ id: excluding.id }),
     });
   });
@@ -447,11 +447,11 @@ test.describe('Session Affectations E2E', () => {
     const candidate = (lastName: string) => ({
       firstName: 'ETIENNE',
       lastName,
-      position: { function: seed.functions.PR, grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'] },
+      position: { function: seed.functions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
       targetPosition: {
         function: seed.functions.PR,
         grade: 'G3' as const,
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
       },
     });
     const { id: bulkSessionId } = await sessions.createOne({

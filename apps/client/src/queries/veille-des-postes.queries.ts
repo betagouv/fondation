@@ -21,13 +21,13 @@ import type {
   ListedTribunalJudiciairePresidentsDto,
   ListedVivierDto,
   ListTribunalJudiciairePresidentsData,
-  ListVivierOfCourtData,
+  ListVivierOfJuridictionData,
 } from '@api/types';
 
 type CourDAppelFirstPresidentsQuery = NonNullable<ListCourDAppelFirstPresidentsData['query']>;
 type CourDeCassationHoldersQuery = NonNullable<ListCourDeCassationHoldersData['query']>;
 type TribunalJudiciairePresidentsQuery = NonNullable<ListTribunalJudiciairePresidentsData['query']>;
-type VivierQuery = NonNullable<ListVivierOfCourtData['query']>;
+type VivierQuery = NonNullable<ListVivierOfJuridictionData['query']>;
 
 export type CourDAppelFirstPresident = ListedCourDAppelFirstPresidentsDto['items'][number];
 export type CourDAppelFirstPresidentsSorting =
@@ -82,7 +82,7 @@ type TribunalJudiciairePresidentsList = {
 };
 
 export const COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING: CourDAppelFirstPresidentsSorting = [
-  { desc: false, id: 'court' },
+  { desc: false, id: 'juridiction' },
 ];
 export const COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE = 20;
 export const COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING: CourDeCassationHoldersSorting = [
@@ -102,9 +102,9 @@ export type VivierFilters = {
   search: string;
   sorting: VivierSorting;
 };
-/** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
+/** the head of a juridiction by its code or a post of the Cour de cassation or one of its profiled posts */
 export type VivierPost =
-  | { courtId: string }
+  | { juridictionId: string }
   | { chamber: CourDeCassationChamber | null; position: CourDeCassationPosition }
   | { position: CourDeCassationPosition; profiledPostId: string };
 type Vivier = VivierFilters & { post: VivierPost };
@@ -115,7 +115,7 @@ export function isSameVivierPost(post: VivierPost, other: VivierPost): boolean {
 export const VIVIER_DEFAULT_SORTING: VivierSorting = [{ desc: true, id: 'submittedOn' }];
 export const VIVIER_PAGE_SIZE = 20;
 
-export type CommentedPosition = { courtId: string } | { magistratId: string };
+export type CommentedPosition = { juridictionId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
 export type VacancyReason = FoundPositionVacancyDto['reasons'][number]['id'];
 
@@ -346,8 +346,8 @@ function positionCommentQuery(position: CommentedPosition) {
   return {
     queryFn: async () => {
       const { data } =
-        'courtId' in position
-          ? await $api.veilleDesPostes.findCourtComment({ path: position, throwOnError: true })
+        'juridictionId' in position
+          ? await $api.veilleDesPostes.findJuridictionComment({ path: position, throwOnError: true })
           : await $api.veilleDesPostes.findPositionComment({ path: position, throwOnError: true });
       return data;
     },
@@ -415,8 +415,8 @@ export function useWritePositionCommentMutation() {
   );
   return useMutation({
     mutationFn: async ({ comment, position }: { comment: string; position: CommentedPosition }) => {
-      if ('courtId' in position) {
-        await $api.veilleDesPostes.writeCourtComment({
+      if ('juridictionId' in position) {
+        await $api.veilleDesPostes.writeJuridictionComment({
           body: { comment },
           path: position,
           throwOnError: true,
@@ -454,7 +454,7 @@ function vivierFiltersQuery(filters: VivierFilters) {
   };
 }
 
-function courDeCassationPostQuery(post: Exclude<VivierPost, { courtId: string }>) {
+function courDeCassationPostQuery(post: Exclude<VivierPost, { juridictionId: string }>) {
   return 'profiledPostId' in post
     ? { profiledPostId: post.profiledPostId }
     : { chamber: post.chamber ?? undefined };
@@ -469,9 +469,9 @@ export function useVivierQuery(props: Vivier) {
     queryFn: async ({ pageParam }) => {
       const query = { ...vivierFiltersQuery(props), limit: VIVIER_PAGE_SIZE, page: pageParam };
       const { data } =
-        'courtId' in props.post
-          ? await $api.veilleDesPostes.listVivierOfCourt({
-              path: { courtId: props.post.courtId },
+        'juridictionId' in props.post
+          ? await $api.veilleDesPostes.listVivierOfJuridiction({
+              path: { juridictionId: props.post.juridictionId },
               query,
               throwOnError: true,
             })
@@ -501,10 +501,10 @@ export function useListVivierAsExcelMutation() {
     }): Promise<void> => {
       const query = props.filters ? vivierFiltersQuery(props.filters) : {};
       const { data, response } =
-        'courtId' in props.post
-          ? await $api.veilleDesPostes.listVivierOfCourtAsExcel({
+        'juridictionId' in props.post
+          ? await $api.veilleDesPostes.listVivierOfJuridictionAsExcel({
               parseAs: 'blob',
-              path: { courtId: props.post.courtId },
+              path: { juridictionId: props.post.juridictionId },
               query,
             })
           : await $api.veilleDesPostes.listVivierOfCourDeCassationAsExcel({

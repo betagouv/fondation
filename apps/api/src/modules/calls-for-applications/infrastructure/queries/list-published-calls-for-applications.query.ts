@@ -7,7 +7,10 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { HEADED_BY_CSM_COURT_TYPE_IDS, isOpenCourtHeadedByCsm } from '../../../shared/court';
+import {
+  HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
+  isOpenJuridictionHeadedByCsm,
+} from '../../../shared/juridiction';
 import { callForApplicationsTypeOf, targetLabelOf } from '../../domain/call-for-applications';
 import {
   CALL_FOR_APPLICATIONS_PERIODS,
@@ -57,19 +60,19 @@ export class ListPublishedCallsForApplicationsQuery {
     const calls = rows
       .map((row) => ({ ...callOf(row), documents: publishedDocumentsOf(row) }))
       .filter((call) => isVisibleToCandidates(call, today));
-    const openCourts = calls.some(({ type }) => type === 'GENERAL')
+    const openJuridictions = calls.some(({ type }) => type === 'GENERAL')
       ? (
-          await this.db.tx.jurisdiction.findMany({
+          await this.db.tx.juridiction.findMany({
             select: {
               codejur: true,
               dateSuppression: true,
               libelle: true,
               typeJur: true,
               ville_jur: true,
-            } satisfies Prisma.JurisdictionSelect,
-            where: { typeJur: { in: [...HEADED_BY_CSM_COURT_TYPE_IDS] } },
+            } satisfies Prisma.JuridictionSelect,
+            where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
           })
-        ).filter((court) => isOpenCourtHeadedByCsm(court, now))
+        ).filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now))
       : [];
     const lastChanges = await this.db.tx.callForApplicationsChange.groupBy({
       _max: { at: true },
@@ -79,7 +82,7 @@ export class ListPublishedCallsForApplicationsQuery {
 
     return {
       items: calls.map((call) => {
-        const posts = targetedPostsOf({ ...call, targetCourts: call.courts }, openCourts);
+        const posts = targetedPostsOf({ ...call, targetJuridictions: call.juridictions }, openJuridictions);
         const updatedAt = lastChanges.find(({ callId }) => callId === call.id)?._max.at;
         return {
           deadline: call.deadline ? dayOf(call.deadline.toDate()) : null,
@@ -95,7 +98,7 @@ export class ListPublishedCallsForApplicationsQuery {
           period: callForApplicationsPeriodOf(periodOf(call, today)),
           publishedOn: dayOf(call.publishedOn!.toDate()),
           target: {
-            courts: posts.courts,
+            courts: posts.juridictions,
             label: targetLabelOf(call),
             positions: posts.positions,
           },
@@ -148,6 +151,7 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
           }),
           publishedOn: z.iso.date().meta({ description: 'the day the call opened (in Paris)' }),
           target: z.object({
+            // the name of the contract with the CSM website
             courts: z
               .array(
                 z.object({

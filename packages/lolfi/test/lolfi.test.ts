@@ -25,7 +25,7 @@ describe('lolfi', () => {
                     labelOneMale: 'procureur de la République',
                   },
                   grade: 'G3',
-                  jurisdiction: { id: 'CA  LYON' },
+                  juridiction: { id: 'CA  LYON' },
                 },
                 targetPosition: {
                   function: {
@@ -35,7 +35,7 @@ describe('lolfi', () => {
                     labelOneMale: 'procureur de la République',
                   },
                   grade: 'G3',
-                  jurisdiction: { id: 'CA  GRENOBLE' },
+                  juridiction: { id: 'CA  GRENOBLE' },
                   profile: 'profil assise',
                   profileId: null,
                 },
@@ -67,7 +67,7 @@ describe('lolfi', () => {
     for await (const file of generateLolfiFiles(
       {
         administrativePositions: [{ id: 'EX1', label: 'Exclusion tempo. <à 15 jours', rate: 0 }],
-        jurisdictions: [
+        juridictions: [
           { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix-en-Provence" },
           { id: 'CA  BASTIA', label: "Cour d'appel de Bastia" },
         ],
@@ -87,7 +87,7 @@ describe('lolfi', () => {
                 position: {
                   function: prosecutor,
                   grade: 'G2',
-                  jurisdiction: {
+                  juridiction: {
                     arrondissement: 'TJ  GRASSE',
                     city: 'Cannes',
                     id: 'TPR CANNES',
@@ -99,7 +99,7 @@ describe('lolfi', () => {
                 targetPosition: {
                   function: prosecutor,
                   grade: 'G2',
-                  jurisdiction: {
+                  juridiction: {
                     id: 'TJ  AJACCIO',
                     label: "Tribunal judiciaire d'Ajaccio",
                     ressort: 'CA  BASTIA',
@@ -128,27 +128,27 @@ describe('lolfi', () => {
 
     assert.match(files.get('CANDIDATS.xml')!, /<tel_perso>06 39 98 12 34<\/tel_perso>/);
 
-    const jurisdictions = files.get('JURIDICTIONS.xml');
-    assert.match(jurisdictions!, /<codejur>TPR CANNES<\/codejur>[\s\S]*?<ville>Cannes<\/ville>/);
+    const juridictions = files.get('JURIDICTIONS.xml');
+    assert.match(juridictions!, /<codejur>TPR CANNES<\/codejur>[\s\S]*?<ville>Cannes<\/ville>/);
     assert.match(
-      jurisdictions!,
+      juridictions!,
       /<codejur>CA {2}BASTIA<\/codejur>[\s\S]*?<libelle>Cour d'appel de Bastia<\/libelle>/,
     );
     assert.match(
-      jurisdictions!,
+      juridictions!,
       /<arrondissement>TJ {2}GRASSE<\/arrondissement>\n<codejur>TPR CANNES<\/codejur>\n<codepos>06400<\/codepos>[\s\S]*?<ressort>CA {2}AIX EN PROVENCE<\/ressort>/,
     );
-    assert.doesNotMatch(jurisdictions!, /CA {2}(CANNES|AJACCIO)/);
+    assert.doesNotMatch(juridictions!, /CA {2}(CANNES|AJACCIO)/);
   });
 
-  it('should write apart the posts of a function in a jurisdiction that differ by grade, profile or seat', async () => {
+  it('should write apart the posts of a function in a juridiction that differ by grade, profile or seat', async () => {
     const judge = { formation: 'SIEGE', id: 'J', label: 'Juge' } as const;
     const lyon = { id: 'TJ  LYON' };
-    const candidate = (targetPosition: Omit<LolfiPosition, 'function' | 'jurisdiction'>) => ({
+    const candidate = (targetPosition: Omit<LolfiPosition, 'function' | 'juridiction'>) => ({
       firstName: 'AMINATA',
       lastName: 'DIALLO',
-      position: { function: judge, grade: 'G1', jurisdiction: { id: 'TJ  LILLE' } } as const,
-      targetPosition: { ...targetPosition, function: judge, jurisdiction: lyon },
+      position: { function: judge, grade: 'G1', juridiction: { id: 'TJ  LILLE' } } as const,
+      targetPosition: { ...targetPosition, function: judge, juridiction: lyon },
     });
     let positions = '';
 
@@ -176,20 +176,20 @@ describe('lolfi', () => {
     assert.match(positions, /<profil>Profil civil<\/profil>/);
   });
 
-  it('should keep a ressort declared after the jurisdictions it covers', async () => {
-    let jurisdictions = '';
+  it('should keep a ressort declared after the juridictions it covers', async () => {
+    let juridictions = '';
     for await (const file of generateLolfiFiles(
       {
-        jurisdictions: [
+        juridictions: [
           {
             id: 'TPR DZAOUDZI',
-            jurisdictionType: 'TPR',
+            juridictionType: 'TPR',
             label: 'Tribunal de proximité de Dzaoudzi',
             ressort: 'TSA MAMOUDZOU',
           },
           {
             id: 'TSA MAMOUDZOU',
-            jurisdictionType: 'TSA',
+            juridictionType: 'TSA',
             label: "Tribunal supérieur d'appel de Mamoudzou",
             ressort: 'TSA MAMOUDZOU',
           },
@@ -198,25 +198,25 @@ describe('lolfi', () => {
       },
       faker,
     )) {
-      if (file.filename === 'JURIDICTIONS.xml') jurisdictions = file.buffer;
+      if (file.filename === 'JURIDICTIONS.xml') juridictions = file.buffer;
     }
 
     assert.match(
-      jurisdictions,
+      juridictions,
       /<codejur>TSA MAMOUDZOU<\/codejur>[\s\S]*?<libelle>Tribunal supérieur d'appel de Mamoudzou</,
     );
-    assert.doesNotMatch(jurisdictions, /<codejur>CA<\/codejur>/);
+    assert.doesNotMatch(juridictions, /<codejur>CA<\/codejur>/);
   });
 
-  it("should give its label to a cour d'appel that comes after a court of its ressort", async () => {
+  it("should give its label to a cour d'appel that comes after a juridiction of its ressort", async () => {
     const president = { formation: 'SIEGE', id: 'P', label: 'Président' } as const;
-    const candidate = (jurisdiction: { id: string; label: string }) => ({
+    const candidate = (juridiction: { id: string; label: string }) => ({
       firstName: 'AMINATA',
       lastName: 'DIALLO',
-      position: { function: president, grade: 'G1', jurisdiction } as const,
-      targetPosition: { function: president, grade: 'G1', jurisdiction } as const,
+      position: { function: president, grade: 'G1', juridiction } as const,
+      targetPosition: { function: president, grade: 'G1', juridiction } as const,
     });
-    let jurisdictions = '';
+    let juridictions = '';
 
     for await (const file of generateLolfiFiles(
       {
@@ -232,27 +232,27 @@ describe('lolfi', () => {
       },
       faker,
     )) {
-      if (file.filename === 'JURIDICTIONS.xml') jurisdictions = file.buffer;
+      if (file.filename === 'JURIDICTIONS.xml') juridictions = file.buffer;
     }
 
-    assert.match(jurisdictions, /<codejur>CA {2}LYON<\/codejur>[\s\S]*?<libelle>Cour d'appel de Lyon</);
+    assert.match(juridictions, /<codejur>CA {2}LYON<\/codejur>[\s\S]*?<libelle>Cour d'appel de Lyon</);
   });
 
-  it("should attach a jurisdiction without ressort to the cour d'appel of its city", async () => {
-    let jurisdictions = '';
+  it("should attach a juridiction without ressort to the cour d'appel of its city", async () => {
+    let juridictions = '';
     for await (const file of generateLolfiFiles(
-      { jurisdictions: [{ id: 'TPR CANNES', label: 'Tribunal de proximité de Cannes' }], sessions: [] },
+      { juridictions: [{ id: 'TPR CANNES', label: 'Tribunal de proximité de Cannes' }], sessions: [] },
       faker,
     )) {
-      if (file.filename === 'JURIDICTIONS.xml') jurisdictions = file.buffer;
+      if (file.filename === 'JURIDICTIONS.xml') juridictions = file.buffer;
     }
 
-    assert.match(jurisdictions, /<codejur>TPR CANNES<\/codejur>[\s\S]*?<ressort>CA {2}CANNES<\/ressort>/);
-    assert.doesNotMatch(jurisdictions, /<codejur>CA<\/codejur>/);
+    assert.match(juridictions, /<codejur>TPR CANNES<\/codejur>[\s\S]*?<ressort>CA {2}CANNES<\/ressort>/);
+    assert.doesNotMatch(juridictions, /<codejur>CA<\/codejur>/);
   });
 
   it('should leave out of DESIDERATA.xml only the wish of a candidate without one', async () => {
-    const position = { jurisdiction: { id: 'TJ  LYON' } };
+    const position = { juridiction: { id: 'TJ  LYON' } };
     const candidate = { firstName: 'AMINATA', lastName: 'DIALLO', position, targetPosition: position };
     const files = new Map<string, string>();
 

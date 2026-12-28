@@ -25,12 +25,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           lastName: 'TREVOUX',
           position: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  LYON'],
+            juridiction: seed.juridictions['CA  LYON'],
             function: seed.functions.PR,
           },
           targetPosition: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
             function: seed.functions.PR,
           },
         },
@@ -55,12 +55,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           lastName: 'TREVOUX',
           position: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  LYON'],
+            juridiction: seed.juridictions['CA  LYON'],
             function: seed.functions.PR,
           },
           targetPosition: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
             profile: 'profil assise',
             profileId: null,
             function: seed.functions.PR,
@@ -87,12 +87,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           lastName: 'TREVOUX',
           position: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  LYON'],
+            juridiction: seed.juridictions['CA  LYON'],
             function: seed.functions.PR,
           },
           targetPosition: {
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
             function: seed.functions.PR,
           },
         },
@@ -109,11 +109,11 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           lastName: 'BERGER',
           position: {
             function: seed.functions.P,
-            jurisdiction: seed.jurisdictions['CA  LYON'],
+            juridiction: seed.juridictions['CA  LYON'],
           },
           targetPosition: {
             function: seed.functions.P,
-            jurisdiction: seed.jurisdictions['TPR CANNES'],
+            juridiction: seed.juridictions['TPR CANNES'],
           },
         },
       ],
@@ -143,12 +143,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       lastName: 'TREVOUX',
       position: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
         function: seed.functions.P,
       },
       targetPosition: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
         function: seed.functions.P,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
@@ -159,12 +159,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       lastName: 'BERGER',
       position: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
         function: seed.functions.PR,
       },
       targetPosition: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  MONTPELLIER'],
+        juridiction: seed.juridictions['CA  MONTPELLIER'],
         function: seed.functions.PR,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
@@ -240,12 +240,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       lastName: 'TREVOUX',
       position: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
         function: seed.functions.PR,
       },
       targetPosition: {
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
         function: seed.functions.PR,
       },
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
@@ -278,13 +278,13 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
   test('should attach new files when the sessions file did not change', async ({ admin, expect, lolfi }) => {
     const position = {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
       function: seed.functions.PR,
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['position'];
 
     const targetPosition = {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+      juridiction: seed.juridictions['CA  GRENOBLE'],
       function: seed.functions.PR,
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['targetPosition'];
 
@@ -746,12 +746,12 @@ function trevoux() {
     lastName: 'TREVOUX',
     position: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
       function: seed.functions.PR,
     },
     targetPosition: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+      juridiction: seed.juridictions['CA  GRENOBLE'],
       function: seed.functions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
@@ -764,12 +764,12 @@ function berger() {
     lastName: 'BERGER',
     position: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  REIMS'],
+      juridiction: seed.juridictions['CA  REIMS'],
       function: seed.functions.PR,
     },
     targetPosition: {
       grade: 'G3',
-      jurisdiction: seed.jurisdictions['CA  AMIENS'],
+      juridiction: seed.juridictions['CA  AMIENS'],
       function: seed.functions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];

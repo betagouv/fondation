@@ -8,7 +8,7 @@ SELECT
   m.grade,
   m.professional_email AS email,
   func."label" AS "functionLabel",
-  pos.jurisdiction_id AS "jurisdictionId",
+  pos.juridiction_id AS "juridictionId",
   latest_saved."label" AS "phoneLabel",
   -- the latest number saved by the secretariat, else the one of the latest candidacy
   COALESCE(latest_saved.number, latest_candidacy.phone) AS phone

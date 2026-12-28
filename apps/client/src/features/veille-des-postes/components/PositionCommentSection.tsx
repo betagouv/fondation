@@ -26,7 +26,7 @@ export function PositionCommentSection(props: {
   const { data, error, isFetching, refetch } = usePositionCommentQuery(props.position);
   const write = useWritePositionCommentMutation();
 
-  // the side panel already says that the magistrat no longer holds the position or that the court left the veille
+  // the side panel already says that the magistrat no longer holds the position or that the juridiction left the veille
   const isGone = error instanceof HttpException && error.statusCode === 404;
 
   const [isDirty, setIsDirty] = useState(false);

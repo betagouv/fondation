@@ -67,8 +67,8 @@ const GENERAL: FoundCallForApplicationsDto = {
     publishedOn: { day: 7, month: 12, year: 2026 },
     guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
-    targetCourts: [],
-    targetCourtTypes: [
+    targetJuridictions: [],
+    targetJuridictionTypes: [
       { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
       { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
     ],
@@ -84,15 +84,15 @@ const GENERAL: FoundCallForApplicationsDto = {
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
-type Courts = FoundCallForApplicationsDto['call']['targetCourts'];
+type Juridictions = FoundCallForApplicationsDto['call']['targetJuridictions'];
 
-const TARBES: Courts[number] = {
+const TARBES: Juridictions[number] = {
   id: 'TJ  TARBES',
   label: 'Tribunal judiciaire de Tarbes',
   shortLabel: 'TJ Tarbes',
   type: 'TRIBUNAL_JUDICIAIRE',
 };
-const SEVERAL_POSTS: Courts = [
+const SEVERAL_POSTS: Juridictions = [
   {
     id: 'CA  GRENOBLE',
     label: "Cour d'appel de Grenoble",
@@ -120,7 +120,10 @@ const SEVERAL_POSTS: Courts = [
 ];
 
 function specificOf(
-  call: Pick<FoundCallForApplicationsDto['call'], 'guidelinesAdaptations' | 'targetCourts' | 'targetLabel'>,
+  call: Pick<
+    FoundCallForApplicationsDto['call'],
+    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel'
+  >,
   title: string,
 ): FoundCallForApplicationsDto {
   return {
@@ -212,13 +215,13 @@ const FOUND = {
   ),
   GENERAL,
   SPECIFIC_ONE_POST: specificOf(
-    { guidelinesAdaptations: [], targetCourts: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
+    { guidelinesAdaptations: [], targetJuridictions: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
     'Président de tribunal judiciaire',
   ),
   SPECIFIC_SEVERAL_POSTS: specificOf(
     {
       guidelinesAdaptations: SEVERAL_POSTS.slice(1),
-      targetCourts: SEVERAL_POSTS,
+      targetJuridictions: SEVERAL_POSTS,
       targetLabel:
         "Cour d'appel de Grenoble, Tribunal judiciaire de Carpentras, Tribunal judiciaire de Châteauroux et Tribunal judiciaire de Limoges",
     },

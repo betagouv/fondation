@@ -116,11 +116,11 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
 export function CourDAppelVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const { courtId = '' } = useParams();
+  const { juridictionId = '' } = useParams();
 
   return (
     <VivierPage
-      post={{ courtId }}
+      post={{ juridictionId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
         to: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
@@ -132,11 +132,11 @@ export function CourDAppelVivierPage() {
 export function TribunalJudiciaireVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const { courtId = '' } = useParams();
+  const { juridictionId = '' } = useParams();
 
   return (
     <VivierPage
-      post={{ courtId }}
+      post={{ juridictionId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
         to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,

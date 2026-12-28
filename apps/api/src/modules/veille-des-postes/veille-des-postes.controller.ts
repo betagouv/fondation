@@ -156,18 +156,18 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Get('/juridictions/:courtId/candidatures')
+  @Get('/juridictions/:juridictionId/candidatures')
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ZodResponse({ status: HttpStatus.OK, type: ListedVivierDto })
-  listVivierOfCourt(
-    @Param('courtId') courtId: string,
+  listVivierOfJuridiction(
+    @Param('juridictionId') juridictionId: string,
     @Query() query: ListVivierDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedVivierDto> {
-    return this.veilleDesPostes.listVivierOfCourt({
-      courtId,
+    return this.veilleDesPostes.listVivierOfJuridiction({
+      juridictionId,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
       search: query.search,
@@ -175,16 +175,16 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Get('/juridictions/:courtId/candidatures.xlsx')
+  @Get('/juridictions/:juridictionId/candidatures.xlsx')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
-  listVivierOfCourtAsExcel(
-    @Param('courtId') courtId: string,
+  listVivierOfJuridictionAsExcel(
+    @Param('juridictionId') juridictionId: string,
     @Query() query: ListVivierDto,
   ): Promise<StreamableFile> {
-    return this.veilleDesPostes.listVivierOfCourtAsExcel({
-      courtId,
+    return this.veilleDesPostes.listVivierOfJuridictionAsExcel({
+      juridictionId,
       magistratStatuses: query.magistratStatuses ?? [],
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
@@ -240,14 +240,14 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Get('/juridictions/:courtId/commentaire')
+  @Get('/juridictions/:juridictionId/commentaire')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPositionCommentDto })
-  findCourtComment(
+  findJuridictionComment(
     @AuthedUser() reader: VeilleReader,
-    @Param('courtId') courtId: string,
+    @Param('juridictionId') juridictionId: string,
   ): Promise<FoundPositionCommentDto> {
-    return this.veilleDesPostes.findCourtComment({ courtId, reader });
+    return this.veilleDesPostes.findJuridictionComment({ juridictionId, reader });
   }
 
   @Get('/titulaires/:magistratId/commentaire')
@@ -310,16 +310,16 @@ export class VeilleDesPostesController {
     await this.veilleDesPostes.withdrawPositionVacancy({ magistratId });
   }
 
-  @Put('/juridictions/:courtId/commentaire')
+  @Put('/juridictions/:juridictionId/commentaire')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  async writeCourtComment(
+  async writeJuridictionComment(
     @AuthedUserId() authorId: string,
-    @Param('courtId') courtId: string,
+    @Param('juridictionId') juridictionId: string,
     @Body() { comment }: WritePositionCommentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.writeCourtComment({ authorId, comment, courtId });
+    await this.veilleDesPostes.writeJuridictionComment({ authorId, comment, juridictionId });
   }
 
   @Put('/titulaires/:magistratId/commentaire')

@@ -41,7 +41,7 @@ describe('magistrat helpers', () => {
           labelOneFemale: 'première présidente',
           labelOneMale: 'premier président',
         },
-        jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
     };
 
@@ -80,26 +80,26 @@ describe('magistrat helpers', () => {
       expect(got).toBe("premier président, cour d'appel de Lyon");
     });
 
-    it('should handle the jurisdiction "SANS AFFECTATION"', () => {
+    it('should handle the juridiction "SANS AFFECTATION"', () => {
       const got = buildPosition({
         ...base,
         position: {
           arrondissement: null,
           function: null,
-          jurisdiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
+          juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
         },
       });
 
       expect(got).toBe('sans affectation');
     });
 
-    it('should handle the jurisdiction "DETACHEMENT"', () => {
+    it('should handle the juridiction "DETACHEMENT"', () => {
       const got = buildPosition({
         ...base,
         position: {
           arrondissement: null,
           function: null,
-          jurisdiction: { id: 'DETACHEMENT', label: 'Personnels détachés' },
+          juridiction: { id: 'DETACHEMENT', label: 'Personnels détachés' },
         },
       });
 
@@ -121,7 +121,7 @@ describe('magistrat helpers', () => {
             administrativePositionId,
             arrondissement: null,
             function: null,
-            jurisdiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
+            juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
           },
         });
 
@@ -141,7 +141,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'inspectrice de la justice',
             labelOneMale: 'inspecteur de la justice',
           },
-          jurisdiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
+          juridiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
         },
       });
 
@@ -160,7 +160,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: "inspectrice générale, chèfe de l'inspection générale de la justice",
             labelOneMale: "inspecteur général, chef de l'inspection générale de la justice",
           },
-          jurisdiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
+          juridiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
         },
       });
 
@@ -179,7 +179,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'Inspectrice générale des services judiciaires',
             labelOneMale: 'Inspecteur général des services judiciaires',
           },
-          jurisdiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
+          juridiction: { id: 'IGSJPARIS', label: 'Inspection Générale des Services Judiciaires' },
         },
       });
 
@@ -198,7 +198,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'procureure de la République financière',
             labelOneMale: 'procureur de la République financier',
           },
-          jurisdiction: { id: 'PNF PARIS', label: 'Parquet National Financier de Paris' },
+          juridiction: { id: 'PNF PARIS', label: 'Parquet National Financier de Paris' },
         },
       });
 
@@ -217,7 +217,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: null,
             labelOneMale: null,
           },
-          jurisdiction: { id: 'PNACPARIS', label: 'Parquet National Anti-Criminalité Organisée de Paris' },
+          juridiction: { id: 'PNACPARIS', label: 'Parquet National Anti-Criminalité Organisée de Paris' },
         },
       });
 
@@ -238,7 +238,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: null,
             labelOneMale: null,
           },
-          jurisdiction: { id: 'TJ  AGEN', label: "Tribunal judiciaire d'Agen" },
+          juridiction: { id: 'TJ  AGEN', label: "Tribunal judiciaire d'Agen" },
         },
       });
 
@@ -259,7 +259,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: "première vice-présidente chargée des fonctions de l'application des peines",
             labelOneMale: "premier vice-président chargé des fonctions de l'application des peines",
           },
-          jurisdiction: { id: 'TJ  AGEN', label: "Tribunal judiciaire d'Agen" },
+          juridiction: { id: 'TJ  AGEN', label: "Tribunal judiciaire d'Agen" },
         },
       });
 
@@ -268,7 +268,7 @@ describe('magistrat helpers', () => {
       );
     });
 
-    it('should handle the hidden jurisdiction AC PARIS', () => {
+    it('should handle the hidden juridiction AC PARIS', () => {
       const got = buildPosition({
         civility: 'MME',
         position: {
@@ -280,7 +280,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: "substitute à l'administration centrale du ministère de la justice",
             labelOneMale: "substitut à l'administration centrale du ministère de la justice",
           },
-          jurisdiction: { id: 'AC  PARIS', label: 'Administration Centrale' },
+          juridiction: { id: 'AC  PARIS', label: 'Administration Centrale' },
         },
       });
 
@@ -294,14 +294,14 @@ describe('magistrat helpers', () => {
       ${{ addition: 'près la {codejur}', id: 'AG', labelOneMale: 'avocat général' }}               | ${'M.'}  | ${'avocat général à la Cour de cassation'}
       ${{ addition: 'près la {codejur}', id: 'AG', labelOneFemale: 'avocate générale' }}           | ${'MME'} | ${'avocate générale à la Cour de cassation'}
     `(
-      'should handle the "$positionFunction.id" with civility "$civility" in jurisdiction "CC  PARIS"',
+      'should handle the "$positionFunction.id" with civility "$civility" in juridiction "CC  PARIS"',
       ({ positionFunction, civility, expected }) => {
         const got = buildPosition({
           civility,
           position: {
             arrondissement: null,
             function: positionFunction,
-            jurisdiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
+            juridiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
           },
         });
 
@@ -309,7 +309,7 @@ describe('magistrat helpers', () => {
       },
     );
 
-    it('should handle the 1AG in any jurisdiction other than "CC  PARIS"', () => {
+    it('should handle the 1AG in any juridiction other than "CC  PARIS"', () => {
       const got = buildPosition({
         civility: 'M.',
         position: {
@@ -321,14 +321,14 @@ describe('magistrat helpers', () => {
             labelOneFemale: '',
             labelOneMale: 'premier avocat général',
           },
-          jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+          juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         },
       });
 
       expect(got).toBe("premier avocat général près la cour d'appel de Lyon");
     });
 
-    it('should handle the hidden jurisdiction AC PARIS', () => {
+    it('should handle the hidden juridiction AC PARIS', () => {
       const got = buildPosition({
         civility: 'MME',
         position: {
@@ -340,7 +340,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: "substitute à l'administration centrale du ministère de la justice",
             labelOneMale: "substitut à l'administration centrale du ministère de la justice",
           },
-          jurisdiction: { id: 'AC  PARIS', label: 'Administration Centrale' },
+          juridiction: { id: 'AC  PARIS', label: 'Administration Centrale' },
         },
       });
 
@@ -362,7 +362,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'juge des contentieux de la protection',
             labelOneMale: 'juge des contentieux de la protection',
           },
-          jurisdiction: {
+          juridiction: {
             id: 'TPR  RIOM',
             label: 'Tribunal de proximité de Riom',
           },
@@ -389,7 +389,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'juge des contentieux de la protection',
             labelOneMale: 'juge des contentieux de la protection',
           },
-          jurisdiction: {
+          juridiction: {
             id: 'TPR  RIOM',
             label: 'Tribunal de proximité de Riom',
           },
@@ -416,7 +416,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'vice-présidente chargée des fonctions de juge des contentieux de la protection',
             labelOneMale: 'vice-président chargé des fonctions de juge des contentieux de la protection',
           },
-          jurisdiction: {
+          juridiction: {
             id: 'TPR  RIOM',
             label: 'Tribunal de proximité de Riom',
           },
@@ -443,7 +443,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'vice-présidente chargée des fonctions de juge des contentieux de la protection',
             labelOneMale: 'vice-président chargé des fonctions de juge des contentieux de la protection',
           },
-          jurisdiction: {
+          juridiction: {
             id: 'TPR  RIOM',
             label: 'Tribunal de proximité de Riom',
           },
@@ -467,7 +467,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'juge des contentieux de la protection',
             labelOneMale: 'juge des contentieux de la protection',
           },
-          jurisdiction: {
+          juridiction: {
             id: 'TPR  CLERMONT FERRAND',
             label: 'Tribunal judiciaire de Clermont-Ferrand',
           },
@@ -489,7 +489,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'conseillère',
             labelOneMale: 'conseiller',
           },
-          jurisdiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
+          juridiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
         },
       });
 
@@ -508,7 +508,7 @@ describe('magistrat helpers', () => {
             labelOneFemale: 'conseillère',
             labelOneMale: 'conseiller',
           },
-          jurisdiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
+          juridiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
         },
       });
 

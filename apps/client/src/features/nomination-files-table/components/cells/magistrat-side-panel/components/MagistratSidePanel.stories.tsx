@@ -86,10 +86,10 @@ const { member } = STORY_USERS;
 const READER = { firstName: member.firstName, id: member.id, lastName: member.lastName };
 
 const MEMBERS: PaginatedMemberListItemDto['items'] = [
-  { ...READER, excludedJurisdictions: [], formation: { id: 'SIEGE', label: 'Siège' }, status: 'ACTIVE' },
+  { ...READER, excludedJuridictions: [], formation: { id: 'SIEGE', label: 'Siège' }, status: 'ACTIVE' },
   ...REPORTERS.map((reporter) => ({
     ...reporter,
-    excludedJurisdictions: [],
+    excludedJuridictions: [],
     formation: { id: 'SIEGE' as const, label: 'Siège' },
     status: 'ACTIVE' as const,
   })),
@@ -137,10 +137,10 @@ const FOUND_MAGISTRATS: FoundMagistrat[] = [
     ...MARTIN,
     currentPosition: {
       function: { id: 'J', label: 'Juge' },
-      jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+      juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
     },
     grade: 'G2',
-    gradeAndJurisdiction: 'G2 - TJ NANTES',
+    gradeAndJuridiction: 'G2 - TJ NANTES',
     status: 'ACTIVE',
     usedName: null,
   },
@@ -148,10 +148,10 @@ const FOUND_MAGISTRATS: FoundMagistrat[] = [
     ...BENALI,
     currentPosition: {
       function: { id: 'VPR', label: 'Vice-procureur de la République' },
-      jurisdiction: { id: 'TJ  MARSEILLE', label: 'Tribunal judiciaire de Marseille' },
+      juridiction: { id: 'TJ  MARSEILLE', label: 'Tribunal judiciaire de Marseille' },
     },
     grade: 'G1',
-    gradeAndJurisdiction: 'G1 - TJ MARSEILLE',
+    gradeAndJuridiction: 'G1 - TJ MARSEILLE',
     status: 'ACTIVE',
     usedName: null,
   },
@@ -259,7 +259,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
       gradeCible: 'I',
       historique:
         '- Juge au TJ de LYON depuis le 01/09/2018 - Vice-présidente au TJ de LYON depuis le 01/09/2021 - Chargée de la coordination du pôle famille depuis le 01/01/2024',
-      jurisdictions: {
+      juridictions: {
         current: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
         targeted: { id: 'CA  PARIS', label: "Cour d'appel de Paris" },
       },
@@ -279,12 +279,12 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
         ? { dates: [{ day: 5, month: 10, year: 2026 }], value: 'DSJ_REPORTED' }
         : { dates: [], value: 'TO_REPORT' },
     },
-    excludedJurisdictionConflicts: [],
+    excludedJuridictionConflicts: [],
     expectedReportersCount: isAuditionedPosition ? 2 : null,
     hasAttachment: args.hasAttachments,
     id,
     isArchived: lockedReason === 'ARCHIVED_SESSION',
-    jurisdictionSheetRequired: false,
+    juridictionSheetRequired: false,
     memo: personalContent.memo,
     missingEvaluation: args.missingEvaluation,
     nonAffectableMembers: args.hasRecusedMembers ? [{ id: READER.id, reason: 'RECUSED' }] : [],

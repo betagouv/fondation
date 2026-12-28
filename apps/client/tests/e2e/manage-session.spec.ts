@@ -2,7 +2,7 @@ import { addDays } from 'date-fns';
 
 import { expect, test } from '../fixtures';
 import { lodam } from '../utils/lodam.util';
-import { functions, jurisdictions, publicationDates } from '../utils/seed';
+import { functions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
@@ -42,14 +42,14 @@ test.describe('Gérer les sessions', () => {
         {
           firstName: 'pierre',
           lastName: 'bourdieu',
-          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.PG, grade: 'G3', jurisdiction: jurisdictions['CA  LYON'] },
+          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPosition: { function: functions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
         },
         {
           firstName: 'anna',
           lastName: 'harendt',
-          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
-          targetPosition: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+          targetPosition: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
         },
       ],
     } as const;

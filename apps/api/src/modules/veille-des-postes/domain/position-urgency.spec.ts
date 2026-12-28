@@ -72,7 +72,7 @@ describe('alertFacetValues', () => {
     expect(values.deadline(position('vacancy in two years', {}, new DateOnly(2028, 11, 13)))).toEqual([]);
   });
 
-  it('answers both deadlines for a court without holder', () => {
+  it('answers both deadlines for a juridiction without holder', () => {
     expect(alertFacetValues(NO_FILTER, TODAY).deadline(VACANT)).toEqual([
       'WITHIN_SIX_MONTHS',
       'WITHIN_TWELVE_MONTHS',

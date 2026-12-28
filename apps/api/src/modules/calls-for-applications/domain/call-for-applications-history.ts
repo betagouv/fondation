@@ -42,8 +42,8 @@ const FIELD_LABELS: Record<CallForApplicationsField, Record<CallForApplicationsF
   PROFILED_POSITIONS: always('les postes profilés'),
   PROFILED_POST: always('le poste profilé'),
   PUBLISHED_ON: always('la date de publication'),
-  TARGET_COURT_TYPES: always('les postes cibles'),
-  TARGET_COURTS: always('les juridictions cibles'),
+  TARGET_JURIDICTION_TYPES: always('les postes cibles'),
+  TARGET_JURIDICTIONS: always('les juridictions cibles'),
   TARGET_POSITIONS: always('les postes cibles'),
   TYPE: always("le type d'appel"),
 };
@@ -59,7 +59,7 @@ function valuesOf(changed: CallForApplicationsChangedField): string {
   return '';
 }
 
-/** beyond this count the history names the courts or the positions in a tooltip rather than in its sentence */
+/** beyond this count the history names the juridictions or the positions in a tooltip rather than in its sentence */
 const NAMED_ITEMS_MAX = 3;
 
 /** the words of a list field once its items are named ("aux juridictions cibles") or counted ("5 juridictions cibles") */
@@ -72,19 +72,23 @@ const LIST_WORDS: Partial<
     removed: "de l'adaptation aux lignes directrices de gestion",
   },
   PROFILED_POSITIONS: { added: 'aux postes profilés', counted: 'profilés', removed: 'des postes profilés' },
-  TARGET_COURTS: { added: 'aux juridictions cibles', counted: 'cibles', removed: 'des juridictions cibles' },
+  TARGET_JURIDICTIONS: {
+    added: 'aux juridictions cibles',
+    counted: 'cibles',
+    removed: 'des juridictions cibles',
+  },
   TARGET_POSITIONS: { added: 'aux postes cibles', counted: 'cibles', removed: 'des postes cibles' },
 };
 
 /** a counted list names what it counts */
-const COUNTED_NOUNS = { COURT: 'juridictions', POSITION: 'postes' } as const;
+const COUNTED_NOUNS = { JURIDICTION: 'juridictions', POSITION: 'postes' } as const;
 
-/** a court or a position the change journaled */
+/** a juridiction or a position the change journaled */
 export type ChangedItem = { kind: keyof typeof COUNTED_NOUNS; label: string };
 
 /** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a cour d'appel is the only feminine) */
 function inSentence({ label }: ChangedItem): string {
-  // a court without a label in the referential shows its code ("TJ  GRASSE") which takes no article
+  // a juridiction without a label in the referential shows its code ("TJ  GRASSE") which takes no article
   if (label === label.toUpperCase()) return label;
   if (requiresElision(label)) return `l'${lowerFirst(label)}`;
   return `${label.startsWith('Cour') ? 'la' : 'le'} ${lowerFirst(label)}`;
@@ -142,7 +146,7 @@ export function lastUpdateOf<
 type HistoryEntry = {
   change: { id: CallForApplicationsFieldChange; label: string };
   label: string;
-  /** the courts or the positions too many to name in the sentence */
+  /** the juridictions or the positions too many to name in the sentence */
   targets: { label: string }[] | null;
 };
 

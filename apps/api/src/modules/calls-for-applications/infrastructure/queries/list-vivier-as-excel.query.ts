@@ -151,7 +151,7 @@ function gradeAndPositionOf(
 ): string | null {
   const label =
     position &&
-    [position.function?.label, position.jurisdiction.label ?? position.jurisdiction.id]
+    [position.function?.label, position.juridiction.label ?? position.juridiction.id]
       .filter(Boolean)
       .join(' ');
   return [grade, label].filter(Boolean).join(' - ') || null;

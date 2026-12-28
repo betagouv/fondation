@@ -20,12 +20,12 @@ const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
       position: {
         function: seed.functions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
       },
       targetPosition: {
         function: seed.functions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
       },
     },
     {
@@ -34,12 +34,12 @@ const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
       position: {
         function: seed.functions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  AMIENS'],
+        juridiction: seed.juridictions['CA  AMIENS'],
       },
       targetPosition: {
         function: seed.functions.PG,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  MONTPELLIER'],
+        juridiction: seed.juridictions['CA  MONTPELLIER'],
       },
     },
   ],
@@ -70,7 +70,7 @@ test.describe('Magistrat E2E', () => {
       currentPosition: {
         function: { label: expect.any(String) },
         id: expect.any(Number),
-        jurisdiction: { id: expect.any(String) },
+        juridiction: { id: expect.any(String) },
       },
       externalUrl: expect.any(String),
       firstName: expect.stringMatching(/^honorine$/i),
@@ -90,7 +90,7 @@ test.describe('Magistrat E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     const candidate = { position, targetPosition: position };
     await sessions.createOne({
@@ -121,10 +121,10 @@ test.describe('Magistrat E2E', () => {
     expect(data.items[0]).toMatchObject({
       currentPosition: {
         function: { id: 'PR', label: 'Procureur de la République' },
-        jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'G3',
-      gradeAndJurisdiction: 'G3 - CA LYON',
+      gradeAndJuridiction: 'G3 - CA LYON',
     });
   });
 
@@ -137,7 +137,7 @@ test.describe('Magistrat E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
       candidates: [{ firstName: 'PAUL', lastName, position, targetPosition: position }],
@@ -163,7 +163,7 @@ test.describe('Magistrat E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
       candidates: [
@@ -192,7 +192,7 @@ test.describe('Magistrat E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
       candidates: [{ firstName: 'PAUL', lastName: `D'${name}`, position, targetPosition: position }],
@@ -218,7 +218,7 @@ test.describe('Magistrat E2E', () => {
     const position = {
       function: seed.functions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  LYON'],
+      juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
       candidates: [

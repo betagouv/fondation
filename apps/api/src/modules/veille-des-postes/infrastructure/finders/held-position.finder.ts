@@ -5,8 +5,8 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import type { Civility } from '../../../magistrat/domain/magistrat-name';
-import { isRemovedCourt } from '../../../shared/court';
 import { currentPositionIdOf } from '../../../shared/current-position';
+import { isRemovedJuridiction } from '../../../shared/juridiction';
 import { civilityOf } from '../../domain/holder-title';
 import type { WatchedPosition } from '../../domain/position-alert';
 import { watchedPositionOf } from '../../domain/watched-position';
@@ -14,8 +14,8 @@ import { watchedPositionOf } from '../../domain/watched-position';
 export type HeldPosition = {
   birthDate: DateOnly | null;
   civility: Civility | null;
-  courtId: string;
   installationDate: DateOnly | null;
+  juridictionId: string;
   positionId: number;
   watched: WatchedPosition;
 };
@@ -49,27 +49,27 @@ export class HeldPositionFinder {
       select: {
         functionId: true,
         gradeId: true,
-        jurisdiction: { select: { codejur: true, dateSuppression: true, typeJur: true } },
+        juridiction: { select: { codejur: true, dateSuppression: true, typeJur: true } },
       } satisfies Prisma.PositionSelect,
       where: { id: positionId },
     });
-    const removed = position && isRemovedCourt(position.jurisdiction.dateSuppression, this.clock.now());
+    const removed = position && isRemovedJuridiction(position.juridiction.dateSuppression, this.clock.now());
     const watched =
       position &&
       !removed &&
       watchedPositionOf({
-        courtTypeId: position.jurisdiction.typeJur,
         functionId: position.functionId,
         gradeId: position.gradeId,
-        jurisdictionId: position.jurisdiction.codejur,
+        juridictionId: position.juridiction.codejur,
+        juridictionTypeId: position.juridiction.typeJur,
       });
     if (!watched) throw new NotFoundException();
 
     return {
       birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
       civility: civilityOf(magistrat.civilite),
-      courtId: position.jurisdiction.codejur,
       installationDate: DateOnly.fromOptionalUtcDate(magistrat.installationDate),
+      juridictionId: position.juridiction.codejur,
       positionId,
       watched,
     };

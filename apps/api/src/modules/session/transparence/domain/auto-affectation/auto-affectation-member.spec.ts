@@ -13,9 +13,9 @@ describe('auto affectation member', () => {
   it('should sort members', () => {
     // oxfmt-ignore
     const members = [
-      AutoAffectationMember.from({ session, id: 'member-1', excludedJurisdictions: new Set(), affectationCountPerGrade: new Map([['G1', 1]]) }),
-      AutoAffectationMember.from({ session, id: 'member-2', excludedJurisdictions: new Set(), affectationCountPerGrade: new Map([['G3', 1]]) }),
-      AutoAffectationMember.from({ session, id: 'member-3', excludedJurisdictions: new Set(), affectationCountPerGrade: new Map() }),
+      AutoAffectationMember.from({ session, id: 'member-1', excludedJuridictions: new Set(), affectationCountPerGrade: new Map([['G1', 1]]) }),
+      AutoAffectationMember.from({ session, id: 'member-2', excludedJuridictions: new Set(), affectationCountPerGrade: new Map([['G3', 1]]) }),
+      AutoAffectationMember.from({ session, id: 'member-3', excludedJuridictions: new Set(), affectationCountPerGrade: new Map() }),
     ];
 
     const sortedMemberIds = members
@@ -29,7 +29,7 @@ describe('auto affectation member', () => {
     const member = AutoAffectationMember.from({
       session,
       id: 'member-1',
-      excludedJurisdictions: new Set(),
+      excludedJuridictions: new Set(),
       affectationCountPerGrade: new Map([['G1', 1]]),
     });
 
@@ -42,7 +42,7 @@ describe('auto affectation member', () => {
   });
 
   describe('affectable member', () => {
-    it('should not allow an affectation from an excluded jurisdiction', () => {
+    it('should not allow an affectation from an excluded juridiction', () => {
       const member = new AffectableMember(3, 'member-1', 'SIEGE', new Set(['CA  NANTES']));
 
       expect(
@@ -52,8 +52,8 @@ describe('auto affectation member', () => {
             number: 1,
             id: 'file-1',
             targetedGrade: 'G2',
-            targetedJurisdiction: 'CA  NANTES',
-            currentJurisdiction: 'CA  LYON',
+            targetedJuridiction: 'CA  NANTES',
+            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(false);
@@ -70,8 +70,8 @@ describe('auto affectation member', () => {
             id: 'file-1',
             recusedMemberIds: new Set(['member-1']),
             targetedGrade: 'G2',
-            targetedJurisdiction: 'CA  STRASBOURG',
-            currentJurisdiction: 'CA  LYON',
+            targetedJuridiction: 'CA  STRASBOURG',
+            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(false);
@@ -83,13 +83,13 @@ describe('auto affectation member', () => {
       expect(
         member.canReportOn(
           AutoAffectationNominationFile.from({
-            currentJurisdiction: 'CA  LYON',
+            currentJuridiction: 'CA  LYON',
             id: 'file-1',
             magistratExcludedMemberIds: new Set(['member-1']),
             number: 1,
             session,
             targetedGrade: 'G2',
-            targetedJurisdiction: 'CA  STRASBOURG',
+            targetedJuridiction: 'CA  STRASBOURG',
           }),
         ),
       ).toBe(false);
@@ -100,7 +100,7 @@ describe('auto affectation member', () => {
 
       const files = ['CA  STRASBOURG', 'CA  NANTES'].map(
         // oxfmt-ignore
-        (targetedJurisdiction, i) => AutoAffectationNominationFile.from({ number: i + 1, id: `file-${i + 1}`, targetedGrade: 'G2', currentJurisdiction: 'CA  LYON', targetedJurisdiction, session }),
+        (targetedJuridiction, i) => AutoAffectationNominationFile.from({ number: i + 1, id: `file-${i + 1}`, targetedGrade: 'G2', currentJuridiction: 'CA  LYON', targetedJuridiction, session }),
       );
 
       expect(member.canReportOn(files)).toBe(false);
@@ -115,8 +115,8 @@ describe('auto affectation member', () => {
             number: 1,
             id: 'file-1',
             targetedGrade: 'G2',
-            targetedJurisdiction: 'CA  STRASBOURG',
-            currentJurisdiction: 'CA  LYON',
+            targetedJuridiction: 'CA  STRASBOURG',
+            currentJuridiction: 'CA  LYON',
             session: {
               formation: 'PARQUET',
               date: session.date,
@@ -136,8 +136,8 @@ describe('auto affectation member', () => {
             number: 1,
             id: 'file-1',
             targetedGrade: 'G2',
-            targetedJurisdiction: 'CA  STRASBOURG',
-            currentJurisdiction: 'CA  LYON',
+            targetedJuridiction: 'CA  STRASBOURG',
+            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(true);
@@ -153,8 +153,8 @@ describe('auto affectation member', () => {
           number: 1,
           id: 'file-1',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  LYON',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  LYON',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -164,8 +164,8 @@ describe('auto affectation member', () => {
           number: 2,
           id: 'file-2',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  LYON',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  LYON',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -178,8 +178,8 @@ describe('auto affectation member', () => {
           number: 3,
           id: 'file-3',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  NANTES',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  NANTES',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -205,8 +205,8 @@ describe('auto affectation member', () => {
           number: 1,
           id: 'file-1',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  RENNES',
-          currentJurisdiction: 'CA  LYON',
+          targetedJuridiction: 'CA  RENNES',
+          currentJuridiction: 'CA  LYON',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -216,8 +216,8 @@ describe('auto affectation member', () => {
           number: 2,
           id: 'file-2',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  RENNES',
-          currentJurisdiction: 'CA  LYON',
+          targetedJuridiction: 'CA  RENNES',
+          currentJuridiction: 'CA  LYON',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -230,8 +230,8 @@ describe('auto affectation member', () => {
           number: 3,
           id: 'file-3',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  NANTES',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  NANTES',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -252,8 +252,8 @@ describe('auto affectation member', () => {
           number: 3,
           id: 'file-3',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  NANTES',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  NANTES',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -274,8 +274,8 @@ describe('auto affectation member', () => {
           number: 1,
           id: 'file-1',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  RENNES',
-          currentJurisdiction: 'CA  LYON',
+          targetedJuridiction: 'CA  RENNES',
+          currentJuridiction: 'CA  LYON',
           session: {
             formation: 'SIEGE',
             date: session.date,
@@ -288,8 +288,8 @@ describe('auto affectation member', () => {
           number: 3,
           id: 'file-3',
           targetedGrade: 'G2',
-          targetedJurisdiction: 'CA  STRASBOURG',
-          currentJurisdiction: 'CA  NANTES',
+          targetedJuridiction: 'CA  STRASBOURG',
+          currentJuridiction: 'CA  NANTES',
           session: {
             formation: 'SIEGE',
             date: session.date,

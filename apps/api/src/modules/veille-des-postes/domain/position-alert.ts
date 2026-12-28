@@ -35,14 +35,14 @@ export type WatchedPosition =
   | CourDeCassationPosition;
 export type AlertRules = { movesAfterSevenYears: boolean; retirementAge: number };
 
-/** the head of a cour d'appel or of a tribunal judiciaire, one per court */
-export function isHeadOfCourt(position: WatchedPosition): boolean {
+/** the head of a cour d'appel or of a tribunal judiciaire, one per juridiction */
+export function isHeadOfJuridiction(position: WatchedPosition): boolean {
   return position === 'COUR_D_APPEL_FIRST_PRESIDENT' || position === 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
 }
 
-/** only the heads of a court must move after seven years */
+/** only the heads of a juridiction must move after seven years */
 export function alertRulesOf(position: WatchedPosition): AlertRules {
-  if (isHeadOfCourt(position)) {
+  if (isHeadOfJuridiction(position)) {
     return { movesAfterSevenYears: true, retirementAge: RETIREMENT_AGE };
   }
   return {

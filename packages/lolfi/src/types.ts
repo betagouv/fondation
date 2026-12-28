@@ -10,17 +10,17 @@ export type LolfiLegacyGrade = (typeof LOLFI_LEGACY_GRADES)[number];
 
 export type LolfiAdministrativePosition = { id: string; label: string; rate: number };
 
-export type LolfiJurisdictionType = { id: string; label: string };
+export type LolfiJuridictionType = { id: string; label: string };
 
-export type LolfiJurisdiction = {
-  /* LolfiJurisdiction.id */
+export type LolfiJuridiction = {
+  /* LolfiJuridiction.id */
   arrondissement?: string;
   city?: string;
   id: string;
-  jurisdictionType?: string;
+  juridictionType?: string;
   label?: string;
   postalCode?: string;
-  /* LolfiJurisdiction.id */
+  /* LolfiJuridiction.id */
   ressort?: string;
 };
 
@@ -37,7 +37,7 @@ export type LolfiPosition = {
   /* LOLFI attaches no function to a detachment nor to an absence of assignment */
   function?: LolfiFunction;
   grade?: LolfiGradeEnum;
-  jurisdiction: LolfiJurisdiction;
+  juridiction: LolfiJuridiction;
   profile?: string;
   profileId?: string | null;
   /* LOLFI gives each post its own number: tells apart two posts identical in everything else */
@@ -86,8 +86,8 @@ export type LolfiArchiveContent = {
   /* LOLFI sends its whole referential, not only what the candidates use */
   administrativePositions?: readonly LolfiAdministrativePosition[];
   functions?: readonly LolfiFunction[];
-  jurisdictions?: readonly LolfiJurisdiction[];
-  jurisdictionTypes?: readonly LolfiJurisdictionType[];
+  juridictions?: readonly LolfiJuridiction[];
+  juridictionTypes?: readonly LolfiJuridictionType[];
   /* LOLFI sends the whole corps, including the magistrats candidate to nothing */
   magistrats?: readonly LolfiMagistrat[];
 

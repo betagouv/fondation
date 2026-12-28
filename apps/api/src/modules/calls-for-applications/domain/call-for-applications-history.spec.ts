@@ -18,7 +18,7 @@ type Field = Partial<CallForApplicationsChangedField> & {
 
 function changesOf(...fields: Field[]) {
   return callForApplicationsHistoryChangesOf(
-    fields.map(({ added = [], changed: modified = [], kind = 'COURT', removed = [], ...changed }) => ({
+    fields.map(({ added = [], changed: modified = [], kind = 'JURIDICTION', removed = [], ...changed }) => ({
       ...NO_VALUE,
       change: 'CHANGED',
       field: 'DEADLINE',
@@ -72,11 +72,11 @@ describe('callForApplicationsHistoryChangesOf', () => {
     );
   });
 
-  it('names the courts added in the sentence with their article', () => {
+  it('names the juridictions added in the sentence with their article', () => {
     expect(
       sentenceOf({
         change: 'ADDED',
-        field: 'TARGET_COURTS',
+        field: 'TARGET_JURIDICTIONS',
         added: ["Tribunal judiciaire d'Auch", "Cour d'appel d'Agen"],
       }),
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
@@ -151,13 +151,13 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe('modifié la précision du conseiller et le poste profilé du conseiller');
   });
 
-  it('names the courts added to the adaptation of the guidelines', () => {
+  it('names the juridictions added to the adaptation of the guidelines', () => {
     expect(
       sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ["Tribunal judiciaire d'Auch"] }),
     ).toBe("ajouté le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion");
   });
 
-  it('names the adaptation when it moves from a court to another', () => {
+  it('names the adaptation when it moves from a juridiction to another', () => {
     expect(
       sentenceOf({
         change: 'CHANGED',
@@ -175,7 +175,7 @@ describe('callForApplicationsHistoryChangesOf', () => {
       sentenceOf(
         {
           change: 'CHANGED',
-          field: 'TARGET_COURTS',
+          field: 'TARGET_JURIDICTIONS',
           added: ["Tribunal judiciaire d'Auch"],
           removed: ["Cour d'appel d'Agen"],
         },
@@ -187,13 +187,13 @@ describe('callForApplicationsHistoryChangesOf', () => {
   });
 
   it('names the list of a counted gesture once', () => {
-    expect(sentenceOf({ change: 'ADDED', field: 'TARGET_COURTS', added: ['A', 'B', 'C', 'D', 'E'] })).toBe(
-      'ajouté 5 juridictions cibles',
-    );
+    expect(
+      sentenceOf({ change: 'ADDED', field: 'TARGET_JURIDICTIONS', added: ['A', 'B', 'C', 'D', 'E'] }),
+    ).toBe('ajouté 5 juridictions cibles');
   });
 
   it.each([
-    ['COURT', "ajouté 4 juridictions pour l'adaptation aux lignes directrices de gestion"],
+    ['JURIDICTION', "ajouté 4 juridictions pour l'adaptation aux lignes directrices de gestion"],
     ['POSITION', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
   ] as const)('counts the adapted items of a gesture beyond three as %s', (kind, sentence) => {
     expect(
@@ -207,8 +207,8 @@ describe('callForApplicationsHistoryChangesOf', () => {
     );
   });
 
-  it('keeps the code of a court without a label as it is', () => {
-    expect(sentenceOf({ change: 'ADDED', field: 'TARGET_COURTS', added: ['TJ  GRASSE'] })).toBe(
+  it('keeps the code of a juridiction without a label as it is', () => {
+    expect(sentenceOf({ change: 'ADDED', field: 'TARGET_JURIDICTIONS', added: ['TJ  GRASSE'] })).toBe(
       'ajouté TJ  GRASSE aux juridictions cibles',
     );
   });
@@ -218,7 +218,7 @@ describe('callForApplicationsHistoryChangesOf', () => {
       sentenceOf(
         {
           change: 'CHANGED',
-          field: 'TARGET_COURTS',
+          field: 'TARGET_JURIDICTIONS',
           added: ["Tribunal judiciaire d'Auch"],
           removed: ["Cour d'appel d'Agen"],
         },
@@ -227,11 +227,11 @@ describe('callForApplicationsHistoryChangesOf', () => {
     ).toBe("ajouté le tribunal judiciaire d'Auch | retiré la cour d'appel d'Agen | ajouté un commentaire");
   });
 
-  it('counts the courts of a gesture beyond three and leaves their names to the tooltip', () => {
+  it('counts the juridictions of a gesture beyond three and leaves their names to the tooltip', () => {
     expect(
       changesOf({
         change: 'CHANGED',
-        field: 'TARGET_COURTS',
+        field: 'TARGET_JURIDICTIONS',
         added: ['A', 'B', 'C', 'D', 'E'],
         removed: ["Cour d'appel d'Agen"],
       }),
@@ -246,11 +246,15 @@ describe('callForApplicationsHistoryChangesOf', () => {
   });
 
   it('reads a list change journaled before its items were like any other field', () => {
-    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURTS' })).toBe('modifié les juridictions cibles');
+    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_JURIDICTIONS' })).toBe(
+      'modifié les juridictions cibles',
+    );
   });
 
-  it('tells that the types of courts of a general call changed without naming them', () => {
-    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_COURT_TYPES' })).toBe('modifié les postes cibles');
+  it('tells that the types of juridictions of a general call changed without naming them', () => {
+    expect(sentenceOf({ change: 'CHANGED', field: 'TARGET_JURIDICTION_TYPES' })).toBe(
+      'modifié les postes cibles',
+    );
   });
 });
 

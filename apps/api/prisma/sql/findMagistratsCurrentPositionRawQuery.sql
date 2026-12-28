@@ -11,6 +11,6 @@ LEFT JOIN
     data_administration_context."function" AS func
     ON func.id = pos.function_id
 LEFT JOIN
-    data_administration_context."jurisdictions" AS jj
-    ON jj.codejur = pos.jurisdiction_id
+    data_administration_context."juridictions" AS jj
+    ON jj.codejur = pos.juridiction_id
 WHERE m.id = ANY($1::UUID[])

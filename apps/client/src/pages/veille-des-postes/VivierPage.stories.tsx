@@ -33,15 +33,15 @@ const CALLS: FoundApplicationDto['call'][] = [
 const CURRENT_POSITIONS = [
   {
     function: { id: 'PP', label: 'Premier président' },
-    jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+    juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   },
   {
     function: { id: 'P', label: 'Président' },
-    jurisdiction: { id: 'TJ  BORDEAUX', label: 'Tribunal judiciaire de Bordeaux' },
+    juridiction: { id: 'TJ  BORDEAUX', label: 'Tribunal judiciaire de Bordeaux' },
   },
   {
     function: { id: 'PCH', label: 'Président de chambre' },
-    jurisdiction: { id: 'CA  DOUAI', label: "Cour d'appel de Douai" },
+    juridiction: { id: 'CA  DOUAI', label: "Cour d'appel de Douai" },
   },
 ];
 
@@ -146,7 +146,7 @@ function VivierPageStory(props: StoryArgs) {
     <PageStory
       key={JSON.stringify(props)}
       location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER, {
-        courtId: 'CA  AGEN',
+        juridictionId: 'CA  AGEN',
       })}
       path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
       view="sg"

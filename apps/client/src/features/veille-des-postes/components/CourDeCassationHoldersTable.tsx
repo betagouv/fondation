@@ -57,9 +57,9 @@ function editedPositionOf(row: CourDeCassationHolder): EditedPosition {
   return {
     alerts: row.alerts,
     commented: { magistratId: row.magistrat.id },
-    courtLabel: null,
     id: row.magistrat.id,
     installationDate: row.installationDate,
+    juridictionLabel: null,
     magistrat: row.magistrat,
     status: row.status,
   };

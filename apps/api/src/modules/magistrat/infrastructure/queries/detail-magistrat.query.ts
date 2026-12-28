@@ -79,7 +79,7 @@ export class DetailMagistratQuery {
         id: true,
         gradeId: true,
         function: { select: { id: true, label: true } },
-        jurisdiction: { select: { codejur: true, libelle: true } },
+        juridiction: { select: { codejur: true, libelle: true } },
       } satisfies Prisma.PositionSelect,
     });
 
@@ -89,7 +89,7 @@ export class DetailMagistratQuery {
       id: position.id,
       grade: isGrade(position.gradeId) ? position.gradeId : null,
       function: position.function,
-      jurisdiction: { id: position.jurisdiction.codejur, label: position.jurisdiction.libelle },
+      juridiction: { id: position.juridiction.codejur, label: position.juridiction.libelle },
     };
   }
 }
@@ -98,7 +98,7 @@ export const PositionSchema = z.object({
   id: z.number().int(),
   grade: z.enum(GradeEnum).nullable(),
   function: z.object({ id: z.string(), label: z.string() }).nullable(),
-  jurisdiction: z.object({ id: z.string(), label: z.string().nullable() }),
+  juridiction: z.object({ id: z.string(), label: z.string().nullable() }),
 });
 
 export class DetailedMagistratDto extends createZodDto(

@@ -26,7 +26,7 @@ export class MagistratProfilesFinder {
 
     return new Map(
       magistrats.map((magistrat) => {
-        const position = [magistrat.functionLabel, magistrat.jurisdictionId?.replace(/\s+/g, ' ')]
+        const position = [magistrat.functionLabel, magistrat.juridictionId?.replace(/\s+/g, ' ')]
           .filter(Boolean)
           .join(' ');
         return [

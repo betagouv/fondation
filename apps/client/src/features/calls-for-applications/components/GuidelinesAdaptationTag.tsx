@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
 
-/** pressed while the call adapts the guidelines for a post of the Cour de cassation (as for a court of a specific call) */
+/** pressed while the call adapts the guidelines for a post of the Cour de cassation (as for a juridiction of a specific call) */
 export function GuidelinesAdaptationTag(props: { onToggle: () => void; pressed: boolean; target: string }) {
   return (
     <Tooltip label={<FormattedMessage defaultMessage="Sur la durée d'affectation du poste actuel" />}>

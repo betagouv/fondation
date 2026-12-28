@@ -16,8 +16,8 @@ import {
   CallHasApplications,
   DeadlineBeforePublication,
   DocumentDatesRequired,
-  MissingTargetCourt,
-  MissingTargetCourtType,
+  MissingTargetJuridiction,
+  MissingTargetJuridictionType,
   MissingTargetPosition,
   OnlineCallPostponed,
   PrecisionRepeated,
@@ -33,7 +33,7 @@ import {
   TYPE_KEPT,
   TypeLocked,
   UnprofilablePosition,
-  UntargetableCourt,
+  UntargetableJuridiction,
   VALIDATED_DOCUMENT_KEEPS_CALL,
   ValidatedDocumentLocked,
 } from '../domain/call-for-applications';
@@ -68,11 +68,11 @@ export class CallsForApplicationsFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: 'La date limite ne peut pas précéder la date de publication',
             });
-          if (err instanceof MissingTargetCourt)
+          if (err instanceof MissingTargetJuridiction)
             return new BadRequestException({ validationError: 'Choisissez au moins une juridiction cible' });
-          if (err instanceof MissingTargetCourtType)
+          if (err instanceof MissingTargetJuridictionType)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
-          if (err instanceof UntargetableCourt)
+          if (err instanceof UntargetableJuridiction)
             return new BadRequestException({
               validationError: "Une des juridictions choisies ne peut pas être la cible d'un appel",
             });

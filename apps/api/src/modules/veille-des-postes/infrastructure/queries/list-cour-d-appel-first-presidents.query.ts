@@ -52,9 +52,9 @@ export class ListCourDAppelFirstPresidentsQuery {
   }): Promise<ListedCourDAppelFirstPresidentsDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
-    const courts = await this.db.tx.$queryRawTyped(
+    const juridictions = await this.db.tx.$queryRawTyped(
       listCourDAppelFirstPresidentsRawQuery(
-        COUR_D_APPEL_HEADS.map(({ jurisdictionTypeId }) => jurisdictionTypeId),
+        COUR_D_APPEL_HEADS.map(({ juridictionTypeId }) => juridictionTypeId),
         COUR_D_APPEL_HEADS.map(({ functionId }) => functionId),
         search,
         query.sorting.sortBy ?? null,
@@ -62,28 +62,28 @@ export class ListCourDAppelFirstPresidentsQuery {
       ),
     );
     const proposals = await this.proposals.byHolders({
-      magistratIds: courts.flatMap(({ id }) => (id ? [id] : [])),
+      magistratIds: juridictions.flatMap(({ id }) => (id ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
-    const rows = courts.map((court) => {
-      const installationDate = DateOnly.fromOptionalUtcDate(court.installationDate);
-      const vacancyStartDate = DateOnly.fromOptionalUtcDate(court.vacancyStartDate);
+    const rows = juridictions.map((juridiction) => {
+      const installationDate = DateOnly.fromOptionalUtcDate(juridiction.installationDate);
+      const vacancyStartDate = DateOnly.fromOptionalUtcDate(juridiction.vacancyStartDate);
       const vacancy =
-        court.vacancyReason && vacancyStartDate
+        juridiction.vacancyReason && vacancyStartDate
           ? {
-              reason: court.vacancyReason,
-              reasonDetail: withDetails ? court.vacancyReasonDetail : null,
+              reason: juridiction.vacancyReason,
+              reasonDetail: withDetails ? juridiction.vacancyReasonDetail : null,
               startDate: vacancyStartDate,
             }
           : null;
-      const alerts = court.id
+      const alerts = juridiction.id
         ? alertsOf(
             {
-              birthDate: DateOnly.fromOptionalUtcDate(court.birthDate),
-              civility: civilityOf(court.civility),
+              birthDate: DateOnly.fromOptionalUtcDate(juridiction.birthDate),
+              civility: civilityOf(juridiction.civility),
               installationDate,
-              proposal: proposals.get(court.id) ?? null,
+              proposal: proposals.get(juridiction.id) ?? null,
             },
             alertRulesOf('COUR_D_APPEL_FIRST_PRESIDENT'),
             today,
@@ -91,21 +91,24 @@ export class ListCourDAppelFirstPresidentsQuery {
         : [];
       return {
         alerts,
-        commentPreview: commentPreviewOf(court.comment),
-        court: { id: court.courtId, label: court.courtLabel ?? court.courtId },
+        commentPreview: commentPreviewOf(juridiction.comment),
         installationDate: installationDate?.toJson() ?? null,
-        magistrat: court.id
+        juridiction: {
+          id: juridiction.juridictionId,
+          label: juridiction.juridictionLabel ?? juridiction.juridictionId,
+        },
+        magistrat: juridiction.id
           ? {
-              id: court.id,
-              name: magistratFullName(court),
+              id: juridiction.id,
+              name: magistratFullName(juridiction),
               title: courDAppelHeadTitle({
-                civility: civilityOf(court.civility),
-                courtLabel: court.courtLabel ?? court.courtId,
-                courtTypeId: court.courtTypeId,
+                civility: civilityOf(juridiction.civility),
+                juridictionLabel: juridiction.juridictionLabel ?? juridiction.juridictionId,
+                juridictionTypeId: juridiction.juridictionTypeId,
               }),
             }
           : null,
-        status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
+        status: positionStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -124,19 +127,19 @@ export class ListCourDAppelFirstPresidentsQuery {
           )
         : matching;
     const page = pageOf(sorted, query.pagination);
-    const applicationCounts = await this.callsForApplications.internalCountCourtApplications({
-      courtIds: page.map(({ court }) => court.id),
+    const applicationCounts = await this.callsForApplications.internalCountJuridictionApplications({
+      juridictionIds: page.map(({ juridiction }) => juridiction.id),
       on: today,
     });
 
     return {
       ...paginate({
-        items: page.map(({ alerts, commentPreview, court, installationDate, magistrat, status }) => ({
+        items: page.map(({ alerts, commentPreview, installationDate, juridiction, magistrat, status }) => ({
           alerts: alerts.map(alertJson),
-          applicationCount: applicationCounts.get(court.id) ?? 0,
+          applicationCount: applicationCounts.get(juridiction.id) ?? 0,
           commentPreview,
-          court,
           installationDate,
+          juridiction,
           magistrat,
           status,
         })),
@@ -154,8 +157,8 @@ export class ListedCourDAppelFirstPresidentsDto extends createPaginatedZodDto(
     /** the applications still in the running for the post, whatever their call */
     applicationCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
-    court: z.object({ id: z.string(), label: z.string() }),
     installationDate: dateOnlyJsonSchema.nullable(),
+    juridiction: z.object({ id: z.string(), label: z.string() }),
     magistrat: z
       .object({
         id: z.string(),

@@ -14,7 +14,7 @@ const COMMENT_SELECT = {
   author: { select: { firstName: true, id: true, lastName: true } },
   comment: true,
   updatedAt: true,
-} satisfies Prisma.CourtCommentSelect & Prisma.PositionCommentSelect;
+} satisfies Prisma.JuridictionCommentSelect & Prisma.PositionCommentSelect;
 
 @Injectable()
 export class FindPositionCommentQuery {
@@ -25,18 +25,18 @@ export class FindPositionCommentQuery {
 
   @Transactional()
   async handle(
-    query: ({ courtId: string } | { magistratId: string }) & { reader: VeilleReader },
+    query: ({ juridictionId: string } | { magistratId: string }) & { reader: VeilleReader },
   ): Promise<FoundPositionCommentDto> {
     const position =
-      'courtId' in query
-        ? await this.commentedPositions.ofCourt(query)
+      'juridictionId' in query
+        ? await this.commentedPositions.ofJuridiction(query)
         : await this.commentedPositions.ofHolder(query);
 
     const comment =
-      'courtId' in position
-        ? await this.db.tx.courtComment.findUnique({
-            select: COMMENT_SELECT satisfies Prisma.CourtCommentSelect,
-            where: { courtId: position.courtId },
+      'juridictionId' in position
+        ? await this.db.tx.juridictionComment.findUnique({
+            select: COMMENT_SELECT satisfies Prisma.JuridictionCommentSelect,
+            where: { juridictionId: position.juridictionId },
           })
         : await this.db.tx.positionComment.findUnique({
             select: COMMENT_SELECT satisfies Prisma.PositionCommentSelect,

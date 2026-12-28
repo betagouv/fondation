@@ -107,7 +107,7 @@ export const sessionFiles = [
 export const sessionMembers: PaginatedMemberListItemDto['items'] = [
   {
     ...sessionReporters.bernard,
-    excludedJurisdictions: [{ id: 'jurisdiction-1', label: 'CA AIX EN PROVENCE' }],
+    excludedJuridictions: [{ id: 'juridiction-1', label: 'CA AIX EN PROVENCE' }],
     formation: { id: 'SIEGE', label: 'Siège' },
     status: 'ACTIVE',
   },

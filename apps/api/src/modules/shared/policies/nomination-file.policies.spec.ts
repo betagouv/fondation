@@ -3,7 +3,7 @@ import { NominationFileOutcome } from '../nomination-file-outcome.enum';
 import {
   canScheduleAudition,
   canUpdateNominationFile,
-  jurisdictionSheetRequired,
+  juridictionSheetRequired,
   memberMemoVisibility,
   nominationFileLock,
   sgCommentChangeSeenBy,
@@ -109,27 +109,27 @@ describe('canUpdateNominationFile', () => {
   );
 });
 
-describe('jurisdictionSheetRequired', () => {
+describe('juridictionSheetRequired', () => {
   const secretariat = { role: 'SECRETARIAT_GENERAL' } as const;
   const awaited = {
     alertHidden: false,
-    hasJurisdictionSheet: false,
+    hasJuridictionSheet: false,
     lockedReason: null,
     targetedPosition: 'Procureur de la République TJ GRASSE',
   };
 
   it('asks the secretariat for the sheet of a position that requires one', () => {
-    expect(jurisdictionSheetRequired(awaited, secretariat)).toBe(true);
+    expect(juridictionSheetRequired(awaited, secretariat)).toBe(true);
   });
 
   it('stops asking once the sheet is attached or the alert hidden', () => {
-    expect(jurisdictionSheetRequired({ ...awaited, hasJurisdictionSheet: true }, secretariat)).toBe(false);
-    expect(jurisdictionSheetRequired({ ...awaited, alertHidden: true }, secretariat)).toBe(false);
+    expect(juridictionSheetRequired({ ...awaited, hasJuridictionSheet: true }, secretariat)).toBe(false);
+    expect(juridictionSheetRequired({ ...awaited, alertHidden: true }, secretariat)).toBe(false);
   });
 
   it('asks nothing of a position without a sheet', () => {
     expect(
-      jurisdictionSheetRequired(
+      juridictionSheetRequired(
         { ...awaited, targetedPosition: 'Premier vice-procureur TJ LYON' },
         secretariat,
       ),
@@ -137,8 +137,8 @@ describe('jurisdictionSheetRequired', () => {
   });
 
   it('asks nothing of whoever cannot update the dossier', () => {
-    expect(jurisdictionSheetRequired({ ...awaited, lockedReason: 'REPORTED' }, secretariat)).toBe(false);
-    expect(jurisdictionSheetRequired(awaited, { role: 'MEMBRE_COMMUN' })).toBe(false);
+    expect(juridictionSheetRequired({ ...awaited, lockedReason: 'REPORTED' }, secretariat)).toBe(false);
+    expect(juridictionSheetRequired(awaited, { role: 'MEMBRE_COMMUN' })).toBe(false);
   });
 });
 

@@ -47,7 +47,7 @@ const ROW = {
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;
 
-type Row = Omit<ListedCourDAppelFirstPresidentsDto['items'][number], 'court'>;
+type Row = Omit<ListedCourDAppelFirstPresidentsDto['items'][number], 'juridiction'>;
 
 function renderPage(path: string, rows: Row[] = [ROW]) {
   vi.spyOn($api.veilleDesPostes, 'listCourDAppelFirstPresidents').mockResolvedValue({
@@ -55,7 +55,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
+        juridiction: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
       })),
     } satisfies ListedCourDAppelFirstPresidentsDto,
   } as never);
@@ -67,7 +67,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
+        juridiction: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
@@ -127,7 +127,7 @@ describe('VeilleDesPostesPage', () => {
   it.each([
     [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel de Lyon"],
     [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire de Lyon'],
-  ])('names the position in the buttons of its row from %s', async (path, court) => {
+  ])('names the position in the buttons of its row from %s', async (path, juridiction) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
       { ...ROW, ...commented },
@@ -138,7 +138,7 @@ describe('VeilleDesPostesPage', () => {
       await screen.findByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court}` }),
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${juridiction}` }),
     ).toBeInTheDocument();
   });
 });

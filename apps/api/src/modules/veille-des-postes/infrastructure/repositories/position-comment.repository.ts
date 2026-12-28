@@ -42,8 +42,8 @@ export class PositionCommentRepository {
   }
 
   @Transactional(Propagation.Mandatory)
-  async findOfCourt(query: { courtId: string }): Promise<PositionComment> {
-    return PositionComment.of(await this.commentedPositions.ofCourt(query));
+  async findOfJuridiction(query: { juridictionId: string }): Promise<PositionComment> {
+    return PositionComment.of(await this.commentedPositions.ofJuridiction(query));
   }
 
   /** the comment of the position the magistrat holds today */
@@ -62,8 +62,8 @@ export class PositionCommentRepository {
   }
 
   private async persistErased({ position }: PositionCommentErased) {
-    if ('courtId' in position) {
-      await this.db.tx.courtComment.deleteMany({ where: { courtId: position.courtId } });
+    if ('juridictionId' in position) {
+      await this.db.tx.juridictionComment.deleteMany({ where: { juridictionId: position.juridictionId } });
     } else {
       await this.db.tx.positionComment.deleteMany({ where: position });
     }
@@ -73,11 +73,11 @@ export class PositionCommentRepository {
     const written = { authorId: message.authorId, comment: message.comment, updatedAt: this.clock.now() };
     const { position } = message;
 
-    if ('courtId' in position) {
-      await this.db.tx.courtComment.upsert({
-        create: { ...written, courtId: position.courtId },
+    if ('juridictionId' in position) {
+      await this.db.tx.juridictionComment.upsert({
+        create: { ...written, juridictionId: position.juridictionId },
         update: written,
-        where: { courtId: position.courtId },
+        where: { juridictionId: position.juridictionId },
       });
     } else {
       await this.db.tx.positionComment.upsert({

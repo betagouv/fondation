@@ -6,7 +6,7 @@ import { httpAssert } from '@/utils/http-exception';
 import * as $api from '@api/sdk';
 
 import {
-  useExcludedJurisdictionsMutation,
+  useExcludedJuridictionsMutation,
   useUpdateNominationFileCommentMutation,
   useWriteNominationFileMemberMemoMutation,
 } from './members.queries';
@@ -39,12 +39,12 @@ function renderMemoWithList() {
   return { listNominationFiles, result };
 }
 
-describe('useExcludedJurisdictionsMutation', () => {
+describe('useExcludedJuridictionsMutation', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('reloads the files and the one the side panel reads, which serve the conflicts', async () => {
-    vi.spyOn($api.members, 'excludeJurisdictions').mockResolvedValue(
-      {} as Awaited<ReturnType<typeof $api.members.excludeJurisdictions>>,
+    vi.spyOn($api.members, 'excludeJuridictions').mockResolvedValue(
+      {} as Awaited<ReturnType<typeof $api.members.excludeJuridictions>>,
     );
     const listNominationFiles = vi.fn().mockResolvedValue(null);
     const detailNominationFile = vi.fn().mockResolvedValue(null);
@@ -60,7 +60,7 @@ describe('useExcludedJurisdictionsMutation', () => {
             sessionId: memo.sessionId,
           }),
         }),
-        exclude: useExcludedJurisdictionsMutation({ userId: memo.userId }),
+        exclude: useExcludedJuridictionsMutation({ userId: memo.userId }),
         list: useQuery({
           queryFn: listNominationFiles,
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId: memo.sessionId }),

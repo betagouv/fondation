@@ -156,7 +156,7 @@ function CallForApplicationsTargets(props: { call: Call }) {
   const { call } = props;
   const [showsAll, setShowsAll] = useState(false);
   const items = callTargetsOf(call, { precisionsInBadges: false });
-  const count = call.targetCourts.length + call.targetPositions.length;
+  const count = call.targetJuridictions.length + call.targetPositions.length;
   const shown = targetsShownOf(call);
   // a precision stays optional until the document prints it: an empty one says nothing
   const precisions = call.targetPositions.filter(({ precision }) => precision);

@@ -1,4 +1,4 @@
-import { LolfiFunction, LolfiJurisdiction } from 'lolfi';
+import { LolfiFunction, LolfiJuridiction } from 'lolfi';
 
 /**
  * @warning this is the test seed data, and should be preferred in tests.
@@ -50,7 +50,7 @@ export const functions = {
   },
 } as const satisfies Record<string, LolfiFunction>;
 
-export const jurisdictions = {
+export const juridictions = {
   'CA  AIX EN PROVENCE': { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix en Provence" },
   'CA  AMIENS': { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
   'CA  GRENOBLE': { id: 'CA  GRENOBLE', label: "Cour d'appel de Grenoble" },
@@ -96,4 +96,4 @@ export const jurisdictions = {
     id: 'TSA SAINT PIERRE ET MIQUELON',
     label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
   },
-} as const satisfies Record<string, LolfiJurisdiction>;
+} as const satisfies Record<string, LolfiJuridiction>;

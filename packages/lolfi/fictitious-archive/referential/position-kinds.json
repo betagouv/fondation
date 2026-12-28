@@ -1,1141 +1,1141 @@
 [
   {
     "functionId": "VPR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 168,
     "holders": 421
   },
   {
     "functionId": "VPLD",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 166,
     "holders": 249
   },
   {
     "functionId": "VP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 165,
     "holders": 1082
   },
   {
     "functionId": "S",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 165,
     "holders": 928
   },
   {
     "functionId": "J",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 164,
     "holders": 717
   },
   {
     "functionId": "JAP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 163,
     "holders": 254
   },
   {
     "functionId": "VPCP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 160,
     "holders": 294
   },
   {
     "functionId": "JI",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 159,
     "holders": 270
   },
   {
     "functionId": "JCP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 156,
     "holders": 205
   },
   {
     "functionId": "VPAP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 155,
     "holders": 205
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 155,
     "holders": 64
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 153,
     "holders": 63
   },
   {
     "functionId": "JE",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 151,
     "holders": 340
   },
   {
     "functionId": "VPE",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 146,
     "holders": 202
   },
   {
     "functionId": "VPI",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 133,
     "holders": 300
   },
   {
     "functionId": "VPCP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 110,
     "holders": 124
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 108,
     "holders": 84
   },
   {
     "functionId": "JCP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 108,
     "holders": 91
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 106,
     "holders": 81
   },
   {
     "functionId": "PRA",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 67,
     "holders": 110
   },
   {
     "functionId": "1VP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 65,
     "holders": 123
   },
   {
     "functionId": "PC",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 53,
     "holders": 415
   },
   {
     "functionId": "C",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 48,
     "holders": 885
   },
   {
     "functionId": "AG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 41,
     "holders": 161
   },
   {
     "functionId": "PCINS",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 39,
     "holders": 60
   },
   {
     "functionId": "SG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 37,
     "holders": 142
   },
   {
     "functionId": "SGSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 36,
     "holders": 34
   },
   {
     "functionId": "VPP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 36,
     "holders": 111
   },
   {
     "functionId": "PG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3sup",
     "count": 36,
     "holders": 36
   },
   {
     "functionId": "PP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3sup",
     "count": 36,
     "holders": 35
   },
   {
     "functionId": "VPRP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 36,
     "holders": 24
   },
   {
     "functionId": "C",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 36,
     "holders": 10
   },
   {
     "functionId": "SP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 36,
     "holders": 149
   },
   {
     "functionId": "CSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 36,
     "holders": 34
   },
   {
     "functionId": "JP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 35,
     "holders": 191
   },
   {
     "functionId": "SG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 32,
     "holders": 9
   },
   {
     "functionId": "1VPCP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 18,
     "holders": 15
   },
   {
     "functionId": "1SMACJ",
-    "jurisdictionType": "AC",
+    "juridictionType": "AC",
     "grade": "G2",
     "count": 18,
     "holders": 152
   },
   {
     "functionId": "1VP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 17,
     "holders": 53
   },
   {
     "functionId": "1VPAP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 16,
     "holders": 14
   },
   {
     "functionId": "1VPE",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 14,
     "holders": 8
   },
   {
     "functionId": "MACJ",
-    "jurisdictionType": "AC",
+    "juridictionType": "AC",
     "grade": "G1",
     "count": 14,
     "holders": 97
   },
   {
     "functionId": "1VPAP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 14,
     "holders": 6
   },
   {
     "functionId": "PRA",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 14,
     "holders": 48
   },
   {
     "functionId": "1VPI",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 13,
     "holders": 14
   },
   {
     "functionId": "1VPI",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 13,
     "holders": 12
   },
   {
     "functionId": "1VPR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 12,
     "holders": 34
   },
   {
     "functionId": "1PC",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3sup",
     "count": 12,
     "holders": 20
   },
   {
     "functionId": "VPRSG",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 12,
     "holders": 11
   },
   {
     "functionId": "1VPA",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 12,
     "holders": 58
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3sup",
     "count": 12,
     "holders": 11
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3sup",
     "count": 12,
     "holders": 12
   },
   {
     "functionId": "1VPE",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 12,
     "holders": 11
   },
   {
     "functionId": "VPSG",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 12,
     "holders": 11
   },
   {
     "functionId": "1VPCP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 10,
     "holders": 7
   },
   {
     "functionId": "CSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 10,
     "holders": 1
   },
   {
     "functionId": "1VPLD",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 7,
     "holders": 4
   },
   {
     "functionId": "JLF",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 7,
     "holders": 30
   },
   {
     "functionId": "C",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 6,
     "holders": 13
   },
   {
     "functionId": "J",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 6,
     "holders": 2
   },
   {
     "functionId": "PG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 6,
     "holders": 0
   },
   {
     "functionId": "VP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 6,
     "holders": 7
   },
   {
     "functionId": "SGSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 5,
     "holders": 0
   },
   {
     "functionId": "VPSEC",
-    "jurisdictionType": "SEC",
+    "juridictionType": "SEC",
     "grade": "G2",
     "count": 5,
     "holders": 5
   },
   {
     "functionId": "JLF",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 4,
     "holders": 9
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 4,
     "holders": 0
   },
   {
     "functionId": "1AG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3sup",
     "count": 4,
     "holders": 8
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G3",
     "count": 4,
     "holders": 2
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G3",
     "count": 3,
     "holders": 0
   },
   {
     "functionId": "JI",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G1",
     "count": 3,
     "holders": 4
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 3,
     "holders": 2
   },
   {
     "functionId": "SG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 3,
     "holders": 3
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 3,
     "holders": 2
   },
   {
     "functionId": "1VPCP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G3",
     "count": 3,
     "holders": 3
   },
   {
     "functionId": "VPI",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 3,
     "holders": 3
   },
   {
     "functionId": "SAT",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G1",
     "count": 3,
     "holders": 5
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 3,
     "holders": 0
   },
   {
     "functionId": "JAP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 2,
     "holders": 1
   },
   {
     "functionId": "VPR",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "JAP",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G1",
     "count": 2,
     "holders": 1
   },
   {
     "functionId": "PG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "CSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "1VP",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 1
   },
   {
     "functionId": "S",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G1",
     "count": 2,
     "holders": 5
   },
   {
     "functionId": "VPE",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 3
   },
   {
     "functionId": "VPR",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 10
   },
   {
     "functionId": "PRA F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G3",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "VPRACO",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G2",
     "count": 2,
     "holders": 10
   },
   {
     "functionId": "J",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "P",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "P",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "PRACOADJ",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G3",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "PRA",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "VPR F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G2",
     "count": 2,
     "holders": 10
   },
   {
     "functionId": "JE",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G1",
     "count": 2,
     "holders": 3
   },
   {
     "functionId": "VPAP",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 6
   },
   {
     "functionId": "VP",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 21
   },
   {
     "functionId": "S",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "1VPRACO",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G2",
     "count": 2,
     "holders": 5
   },
   {
     "functionId": "VPLD",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G2",
     "count": 2,
     "holders": 2
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "JSEC",
-    "jurisdictionType": "SEC",
+    "juridictionType": "SEC",
     "grade": "G1",
     "count": 2,
     "holders": 0
   },
   {
     "functionId": "J",
-    "jurisdictionType": "TPI",
+    "juridictionType": "TPI",
     "grade": "G1",
     "count": 2,
     "holders": 5
   },
   {
     "functionId": "JCP",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "SGSG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G3",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "1VPRAT",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G2",
     "count": 1,
     "holders": 4
   },
   {
     "functionId": "VPRAT",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G2",
     "count": 1,
     "holders": 17
   },
   {
     "functionId": "IJ",
-    "jurisdictionType": "IGSJ",
+    "juridictionType": "IGSJ",
     "grade": "G2",
     "count": 1,
     "holders": 10
   },
   {
     "functionId": "VPAP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "AGR",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G2",
     "count": 1,
     "holders": 17
   },
   {
     "functionId": "SGPR",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "IG-CIGJ",
-    "jurisdictionType": "IGSJ",
+    "juridictionType": "IGSJ",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PRAT",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "1SMACJ",
-    "jurisdictionType": "AC",
+    "juridictionType": "AC",
     "grade": "G3",
     "count": 1,
     "holders": 2
   },
   {
     "functionId": "ACC",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G2",
     "count": 1,
     "holders": 8
   },
   {
     "functionId": "IGJ",
-    "jurisdictionType": "IGSJ",
+    "juridictionType": "IGSJ",
     "grade": "G3sup",
     "count": 1,
     "holders": 46
   },
   {
     "functionId": "VPAP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "VPI",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TSA",
+    "juridictionType": "TSA",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "TSA",
+    "juridictionType": "TSA",
     "grade": "G3",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "1VPR F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G2",
     "count": 1,
     "holders": 5
   },
   {
     "functionId": "ACC",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "MSGPP",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TSA",
+    "juridictionType": "TSA",
     "grade": "G3",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "VPRSG F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "SACO",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G1",
     "count": 1,
     "holders": 7
   },
   {
     "functionId": "1AG",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 8
   },
   {
     "functionId": "ACC",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G1",
     "count": 1,
     "holders": 4
   },
   {
     "functionId": "VPI",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "VPRSG AT",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "JI",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "MACJ",
-    "jurisdictionType": "AC",
+    "juridictionType": "AC",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "PC",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 7
   },
   {
     "functionId": "PRATA",
-    "jurisdictionType": "PNA",
+    "juridictionType": "PNA",
     "grade": "G3",
     "count": 1,
     "holders": 2
   },
   {
     "functionId": "C",
-    "jurisdictionType": "CHA",
+    "juridictionType": "CHA",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "C",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 119
   },
   {
     "functionId": "PRACO",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "S F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G1",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PR",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "AG",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 34
   },
   {
     "functionId": "1VPCP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "P",
-    "jurisdictionType": "TSA",
+    "juridictionType": "TSA",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PP",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "SGPG",
-    "jurisdictionType": "CA",
+    "juridictionType": "CA",
     "grade": "G1",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "AG",
-    "jurisdictionType": "CHA",
+    "juridictionType": "CHA",
     "grade": "G3",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "J",
-    "jurisdictionType": "SEC",
+    "juridictionType": "SEC",
     "grade": "G1",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "AG SE",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 3
   },
   {
     "functionId": "JE",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G1",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "1VP",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "VP",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "CR",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G2",
     "count": 1,
     "holders": 84
   },
   {
     "functionId": "VPE",
-    "jurisdictionType": "TPR",
+    "juridictionType": "TPR",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "MHFJS",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G1",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "MSGPG",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "VPR",
-    "jurisdictionType": "SEC",
+    "juridictionType": "SEC",
     "grade": "G2",
     "count": 1,
     "holders": 0
   },
   {
     "functionId": "PG",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "C SE",
-    "jurisdictionType": "CC",
+    "juridictionType": "CC",
     "grade": "G3sup",
     "count": 1,
     "holders": 8
   },
   {
     "functionId": "VPRSGACO",
-    "jurisdictionType": "PNAC",
+    "juridictionType": "PNAC",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PR F",
-    "jurisdictionType": "PNF",
+    "juridictionType": "PNF",
     "grade": "G3sup",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "1VPA",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G3",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "1VPLD",
-    "jurisdictionType": "TJ",
+    "juridictionType": "TJ",
     "grade": "G2",
     "count": 1,
     "holders": 1
   },
   {
     "functionId": "PC",
-    "jurisdictionType": "CHA",
+    "juridictionType": "CHA",
     "grade": "G3",
     "count": 1,
     "holders": 3

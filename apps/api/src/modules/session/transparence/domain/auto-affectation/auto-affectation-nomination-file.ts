@@ -8,8 +8,8 @@ export class AutoAffectationNominationFile {
   constructor(
     readonly id: string,
     readonly number: number,
-    readonly currentJurisdiction: string | null,
-    readonly targetedJurisdiction: string | null,
+    readonly currentJuridiction: string | null,
+    readonly targetedJuridiction: string | null,
     readonly formation: FormationEnum,
     readonly targetedGrade: GradeEnum,
     readonly workload: AutoAffectationWorkload,
@@ -20,8 +20,8 @@ export class AutoAffectationNominationFile {
   static from(props: {
     id: string;
     number: number;
-    currentJurisdiction: string | null;
-    targetedJurisdiction: string | null;
+    currentJuridiction: string | null;
+    targetedJuridiction: string | null;
     targetedGrade: GradeEnum;
     recusedMemberIds?: ReadonlySet<string>;
     magistratExcludedMemberIds?: ReadonlySet<string>;
@@ -30,8 +30,8 @@ export class AutoAffectationNominationFile {
     return new AutoAffectationNominationFile(
       props.id,
       props.number,
-      props.currentJurisdiction,
-      props.targetedJurisdiction,
+      props.currentJuridiction,
+      props.targetedJuridiction,
       props.session.formation,
       props.targetedGrade,
       AutoAffectationWorkload.from({

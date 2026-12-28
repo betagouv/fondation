@@ -2,55 +2,55 @@ import { NotFoundException } from '@nestjs/common';
 
 import { makeId } from '../../../utils/id';
 
-import { ExcludedMemberJurisdictions, Member, MemberMagistratsExcluded } from './member';
+import { ExcludedMemberJuridictions, Member, MemberMagistratsExcluded } from './member';
 
 describe('Member', () => {
-  it('should exclude a jurisdiction', () => {
+  it('should exclude a juridiction', () => {
     const member = Member.from({
       id: 'member-id',
       role: 'MEMBRE_COMMUN',
-      jurisdictionIds: new Set([makeId('JurisdictionId', 'TGI LYON')]),
+      juridictionIds: new Set([makeId('JuridictionId', 'TGI LYON')]),
     });
 
-    member.excludeJurisdictions(['TGI LYON']);
+    member.excludeJuridictions(['TGI LYON']);
 
     const [message] = member.messages;
-    expect(message).toBeInstanceOf(ExcludedMemberJurisdictions);
+    expect(message).toBeInstanceOf(ExcludedMemberJuridictions);
     expect(message).toMatchObject({
       userId: 'member-id',
-      jurisdictionIds: ['TGI LYON'],
+      juridictionIds: ['TGI LYON'],
     });
   });
 
-  it('should allow a jurisdiction', () => {
+  it('should allow a juridiction', () => {
     const member = Member.from({
       id: 'member-id',
       role: 'MEMBRE_COMMUN',
-      jurisdictionIds: new Set(),
+      juridictionIds: new Set(),
     });
 
-    member.excludeJurisdictions([]);
+    member.excludeJuridictions([]);
 
     const [message] = member.messages;
-    expect(message).toBeInstanceOf(ExcludedMemberJurisdictions);
+    expect(message).toBeInstanceOf(ExcludedMemberJuridictions);
     expect(message).toMatchObject({
       userId: 'member-id',
-      jurisdictionIds: [],
+      juridictionIds: [],
     });
   });
 
-  it('should throw, if a jurisdiction does not exist', () => {
+  it('should throw, if a juridiction does not exist', () => {
     const member = Member.from({
       id: 'member-id',
       role: 'MEMBRE_COMMUN',
-      jurisdictionIds: new Set(),
+      juridictionIds: new Set(),
     });
 
-    expect(() => member.excludeJurisdictions(['TGI LYON'])).toThrow(NotFoundException);
+    expect(() => member.excludeJuridictions(['TGI LYON'])).toThrow(NotFoundException);
   });
 
   describe('excluding magistrats', () => {
-    const member = () => Member.from({ id: 'member-id', jurisdictionIds: new Set(), role: 'MEMBRE_COMMUN' });
+    const member = () => Member.from({ id: 'member-id', juridictionIds: new Set(), role: 'MEMBRE_COMMUN' });
 
     it('replaces the excluded magistrats, once each', () => {
       const excluding = member();

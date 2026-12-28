@@ -6,9 +6,9 @@ import { DateOnly } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { Db } from '../../../framework/database';
-import { isOpenCourtHeadedByCsm } from '../../../shared/court';
+import { isOpenJuridictionHeadedByCsm } from '../../../shared/juridiction';
 import type { ApplicationMagistratStatus } from '../../domain/application';
-import { courtLabelOf } from '../../domain/call-for-applications';
+import { juridictionLabelOf } from '../../domain/call-for-applications';
 import { type ApplicationSorting, sortedApplications } from '../../domain/listed-application';
 import {
   type CourDeCassationVivierPost,
@@ -24,9 +24,9 @@ import { APPLICATION_CALL_SELECT } from '../application-call';
 import { APPLICATION_MAGISTRAT_SELECT } from '../application-magistrat';
 import { ProfiledPosts } from '../profiled-posts';
 
-/** the head of a court by its code or a post of the Cour de cassation */
+/** the head of a juridiction by its code or a post of the Cour de cassation */
 export type VivierPost =
-  | { courtId: string }
+  | { juridictionId: string }
   | CourDeCassationVivierPost
   | (Pick<CourDeCassationVivierPost, 'position'> & { profiledPostId: string });
 
@@ -49,8 +49,8 @@ export class VivierFinder {
   /** read whole like the applications of a post of a call: a few dozen applications for a post */
   async find(query: VivierQuery & { now: Date; post: VivierPost }) {
     const post =
-      'courtId' in query.post
-        ? await this.court(query.post.courtId, query.now)
+      'juridictionId' in query.post
+        ? await this.juridiction(query.post.juridictionId, query.now)
         : 'profiledPostId' in query.post
           ? await this.profiledPost(query.post)
           : courDeCassationPost(query.post);
@@ -70,8 +70,8 @@ export class VivierFinder {
         submittedAt: true,
       } satisfies Prisma.ApplicationSelect,
       where:
-        'courtId' in query.post
-          ? { courtId: query.post.courtId }
+        'juridictionId' in query.post
+          ? { juridictionId: query.post.juridictionId }
           : 'profiledPostId' in query.post
             ? { profiledPostId: query.post.profiledPostId }
             : { position: query.post.position, positionChamber: query.post.chamber },
@@ -96,21 +96,21 @@ export class VivierFinder {
     return { applicationCount: vivier.length, magistratStatusCounts: counts.magistratStatus, matching, post };
   }
 
-  private async court(courtId: string, now: Date): Promise<FoundVivierPost> {
-    const court = await this.db.tx.jurisdiction.findUnique({
+  private async juridiction(juridictionId: string, now: Date): Promise<FoundVivierPost> {
+    const juridiction = await this.db.tx.juridiction.findUnique({
       select: {
         codejur: true,
         dateSuppression: true,
         libelle: true,
         typeJur: true,
-      } satisfies Prisma.JurisdictionSelect,
-      where: { codejur: courtId },
+      } satisfies Prisma.JuridictionSelect,
+      where: { codejur: juridictionId },
     });
-    // the veille lists no other court: a link kept from a court since removed finds nothing
-    if (!court || !isOpenCourtHeadedByCsm(court, now)) throw new NotFoundException();
+    // the veille lists no other juridiction: a link kept from a juridiction since removed finds nothing
+    if (!juridiction || !isOpenJuridictionHeadedByCsm(juridiction, now)) throw new NotFoundException();
 
-    const label = courtLabelOf(court);
-    return { id: court.codejur, label, shortLabel: label };
+    const label = juridictionLabelOf(juridiction);
+    return { id: juridiction.codejur, label, shortLabel: label };
   }
 
   /** a profiled post of the position as the veille lists it: none for a post that no call or application names anymore */

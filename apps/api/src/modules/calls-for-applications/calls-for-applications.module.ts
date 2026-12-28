@@ -13,8 +13,8 @@ import { CallForApplicationsDocumentRepository } from './infrastructure/call-for
 import { CallForApplicationsRepository } from './infrastructure/call-for-applications.repository';
 import { CallForApplicationsDocumentHtmlFinder } from './infrastructure/finders/call-for-applications-document-html.finder';
 import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candidates.finder';
-import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
-import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
+import { JuridictionApplicationsFinder } from './infrastructure/finders/juridiction-applications.finder';
+import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
 import { MagistratCurrentPositionFinder } from './infrastructure/finders/magistrat-current-position.finder';
 import { VivierFinder } from './infrastructure/finders/vivier.finder';
@@ -53,14 +53,14 @@ import { ValidateCallForApplicationsDocumentUseCase } from './infrastructure/use
     CallForApplicationsRepository,
     CallForCandidatesFinder,
     CallsForApplicationsService,
-    CourtApplicationsFinder,
+    JuridictionApplicationsFinder,
     FindApplicationAttachmentQuery,
     FindApplicationQuery,
     FindCallForApplicationsDocumentQuery,
     FindCallForApplicationsFormQuery,
     FindCallForApplicationsQuery,
     FindPublishedCallForApplicationsDocumentQuery,
-    KnownCourtFinder,
+    KnownJuridictionFinder,
     ListApplicationsAsExcelQuery,
     ListApplicationsQuery,
     ListCallForApplicationsAttachmentsQuery,

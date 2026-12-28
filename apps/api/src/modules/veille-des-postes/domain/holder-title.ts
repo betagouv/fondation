@@ -4,7 +4,7 @@ import {
   COUR_DE_CASSATION_POSITION_TITLES,
   type CourDeCassationPosition,
 } from '../../shared/cour-de-cassation-position.enum';
-import { TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID } from '../../shared/court';
+import { TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID } from '../../shared/juridiction';
 
 import type { HolderService } from './cour-de-cassation-position';
 
@@ -21,14 +21,14 @@ function titleOf(titles: Titles, civility: Civility | null): string {
 
 export function courDAppelHeadTitle(holder: {
   civility: Civility | null;
-  courtLabel: string;
-  courtTypeId: string;
+  juridictionLabel: string;
+  juridictionTypeId: string;
 }): string {
-  if (holder.courtTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
+  if (holder.juridictionTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
     return tribunalJudiciairePresidentTitle(holder);
 
   const title = titleOf({ man: 'Premier président', woman: 'Première présidente' }, holder.civility);
-  return `${title} de la ${lowerFirst(holder.courtLabel)}`;
+  return `${title} de la ${lowerFirst(holder.juridictionLabel)}`;
 }
 
 export function courDeCassationHolderTitle(holder: {
@@ -37,17 +37,18 @@ export function courDeCassationHolderTitle(holder: {
   service: HolderService;
 }): string {
   const title = titleOf(COUR_DE_CASSATION_POSITION_TITLES[holder.position], holder.civility);
-  // the first president presides over the court: the others sit in it
-  const court = holder.position === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
+  // the first president presides over the juridiction: the others sit in it
+  const juridiction =
+    holder.position === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
   return holder.service === 'EXTRAORDINARY'
-    ? `${title} en service extraordinaire ${court}`
-    : `${title} ${court}`;
+    ? `${title} en service extraordinaire ${juridiction}`
+    : `${title} ${juridiction}`;
 }
 
 export function tribunalJudiciairePresidentTitle(holder: {
   civility: Civility | null;
-  courtLabel: string;
+  juridictionLabel: string;
 }): string {
   const title = titleOf({ man: 'Président', woman: 'Présidente' }, holder.civility);
-  return `${title} du ${lowerFirst(holder.courtLabel)}`;
+  return `${title} du ${lowerFirst(holder.juridictionLabel)}`;
 }

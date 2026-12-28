@@ -187,7 +187,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -217,7 +217,7 @@ test.describe('public applications routes', () => {
     });
 
     const stored = await sql`
-      select call_id, changed_at, contact_email, contact_phone, court_id, magistrat_id, magistrat_status, position,
+      select call_id, changed_at, contact_email, contact_phone, juridiction_id, magistrat_id, magistrat_status, position,
         prior_profession, prior_profession_ended_on, prior_workplace, spouse_profession, spouse_workplace, status,
         submitted_at
       from nominations_context.application where id = ${applicationId}
@@ -245,7 +245,7 @@ test.describe('public applications routes', () => {
           changed_at: new Date('2026-12-05T17:42:00.123Z'),
           contact_email: 'prenom.nom@exemple.fr',
           contact_phone: '06 12 34 56 78',
-          court_id: 'TJ  GRASSE',
+          juridiction_id: 'TJ  GRASSE',
           magistrat_id: magistratId,
           magistrat_status: 'VERIFIED',
           position: null,
@@ -261,7 +261,7 @@ test.describe('public applications routes', () => {
     });
   });
 
-  test('should store a deposit on a general call for the head of the open court it names', async ({
+  test('should store a deposit on a general call for the head of the open juridiction it names', async ({
     apiClients,
     expect,
     magistratId,
@@ -293,9 +293,9 @@ test.describe('public applications routes', () => {
     });
 
     const stored = await sql`
-      select court_id, position from nominations_context.application where id = ${applicationId}
+      select juridiction_id, position from nominations_context.application where id = ${applicationId}
     `;
-    expect(stored).toEqual([{ court_id: 'CA  LYON', position: null }]);
+    expect(stored).toEqual([{ juridiction_id: 'CA  LYON', position: null }]);
   });
 
   test('should store a deposit on a call of the Cour de cassation for the post it names with what the post is', async ({
@@ -338,12 +338,12 @@ test.describe('public applications routes', () => {
     });
 
     const stored = await sql`
-      select court_id, position, position_chamber, position_profiled, target_position_id
+      select juridiction_id, position, position_chamber, position_profiled, target_position_id
       from nominations_context.application where id = ${applicationId}
     `;
     expect(stored).toEqual([
       {
-        court_id: null,
+        juridiction_id: null,
         position: 'COUNSELLOR',
         position_chamber: null,
         position_profiled: true,
@@ -362,7 +362,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -424,7 +424,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE', 'CA  LYON'],
+      targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -490,7 +490,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -533,7 +533,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2020-01-31',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -575,7 +575,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
@@ -619,7 +619,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
@@ -660,7 +660,7 @@ test.describe('public applications routes', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
@@ -720,7 +720,7 @@ test.describe('purge of the unused files', () => {
     const callId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourts: ['TJ  GRASSE'],
+      targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });

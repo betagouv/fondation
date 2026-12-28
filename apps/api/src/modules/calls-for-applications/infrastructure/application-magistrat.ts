@@ -15,7 +15,7 @@ export const APPLICATION_MAGISTRAT_SELECT = {
 
 export const applicationMagistratSchema = z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() });
 
-const applicationMagistratPositionSchema = PositionSchema.pick({ function: true, jurisdiction: true });
+const applicationMagistratPositionSchema = PositionSchema.pick({ function: true, juridiction: true });
 
 export type ApplicationMagistratPosition = z.infer<typeof applicationMagistratPositionSchema>;
 

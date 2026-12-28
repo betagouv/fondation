@@ -72,7 +72,7 @@ beforeEach(() => {
 });
 
 describe('NominationFileTargetPositionModal', () => {
-  it('attaches the imported file to the nomination file as a jurisdiction sheet', async () => {
+  it('attaches the imported file to the nomination file as a juridiction sheet', async () => {
     const user = userEvent.setup();
     const { container } = renderModal();
 
