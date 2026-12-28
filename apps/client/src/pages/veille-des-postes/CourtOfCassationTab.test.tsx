@@ -132,9 +132,12 @@ describe('CourtOfCassationTab', () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
-    expect(await screen.findByText('12 candidatures en cours')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Conseillers/ })).toHaveClass('bg-(--background-alt-grey)!');
-    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(
+      'bg-(--background-alt-grey)!',
+    );
+    expect(
+      screen.getByRole('link', { name: '12 candidatures en cours pour les postes non profilés' }),
+    ).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );
@@ -144,8 +147,8 @@ describe('CourtOfCassationTab', () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
 
-    const link = await screen.findByRole('link', { name: /^Chambre sociale/ });
-    expect(link).toHaveTextContent('Chambre sociale (2 candidatures)');
+    const link = await screen.findByRole('link', { name: /pour la chambre sociale$/ });
+    expect(link).toHaveTextContent('2 candidatures en cours');
     expect(link).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
@@ -156,7 +159,9 @@ describe('CourtOfCassationTab', () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
-    expect(await screen.findByRole('link', { name: /^chef du service/ })).toHaveAttribute(
+    expect(
+      await screen.findByRole('link', { name: /pour le poste profilé chef du service/ }),
+    ).toHaveAttribute(
       'href',
       '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f/vivier',
     );
@@ -170,7 +175,9 @@ describe('CourtOfCassationTab', () => {
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre',
     );
-    expect(screen.getByRole('link', { name: /^Voir la liste/ })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: '12 candidatures en cours pour les postes non profilés' }),
+    ).toHaveAttribute(
       'href',
       '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers/vivier',
     );

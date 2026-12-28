@@ -21,74 +21,124 @@ function renderBanner(pools: CourtOfCassationPool[]) {
   );
 }
 
+const FIRST_CIVIL = { id: 'FIRST_CIVIL', label: 'Première chambre civile' } as const;
+const SOCIAL = { id: 'SOCIAL', label: 'Chambre sociale' } as const;
+const CRIMINAL = { id: 'CRIMINAL', label: 'Chambre criminelle' } as const;
+const SDER = { id: 'sder', precision: 'directeur du SDER' };
+const SRI = {
+  id: 'sri',
+  precision: 'chargé de mission à la première présidence, chef du service des relations internationales',
+};
+
+const sentences = () => screen.getAllByRole('paragraph').map(({ textContent }) => textContent);
+const linkTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+
 describe('CourtOfCassationPoolBanner', () => {
   it('counts the applications of the position and leads to its pool', () => {
     renderBanner([{ applicationCount: 2, chamber: null, profiledPost: null }]);
 
-    expect(screen.getByText('2 candidatures en cours')).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: /^Voir la liste/ });
-    expect(link).toHaveTextContent('Voir la liste des candidatures en cours');
-    expect(link).toHaveAttribute('href', '/vivier/poste');
+    expect(sentences()).toEqual(['2 candidatures en cours pour ce poste']);
+    expect(linkTo('2 candidatures en cours pour ce poste')).toBe('/vivier/poste');
   });
 
   it('leaves a position without application unlinked', () => {
     renderBanner([{ applicationCount: 0, chamber: null, profiledPost: null }]);
 
+    expect(sentences()).toEqual(['Aucune candidature en cours pour ce poste']);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('Aucune candidature en cours')).toBeInTheDocument();
   });
 
   it('says no chamber has applications without listing them', () => {
     renderBanner([
-      {
-        applicationCount: 0,
-        chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
-        profiledPost: null,
-      },
-      { applicationCount: 0, chamber: { id: 'SOCIAL', label: 'Chambre sociale' }, profiledPost: null },
+      { applicationCount: 0, chamber: FIRST_CIVIL, profiledPost: null },
+      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
     ]);
 
-    expect(screen.getByRole('paragraph')).toHaveTextContent('Aucune candidature en cours pour ce poste');
-    expect(screen.queryByText('Chambre sociale', { exact: false })).not.toBeInTheDocument();
+    expect(sentences()).toEqual(['Aucune candidature en cours pour ce poste']);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('lists the profiled posts apart from the count of the position and leads to their pool', () => {
-    const sri = 'chargé de mission à la première présidence, chef du service des relations internationales';
+  it('names the only chamber that has applications', () => {
     renderBanner([
-      { applicationCount: 2, chamber: null, profiledPost: null },
-      { applicationCount: 3, chamber: null, profiledPost: { id: 'sri', precision: sri } },
+      { applicationCount: 3, chamber: FIRST_CIVIL, profiledPost: null },
+      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
     ]);
 
-    expect(screen.getAllByRole('paragraph').map(({ textContent }) => textContent)).toEqual([
-      '2 candidatures en cours pour ce poste',
-      'Postes profilés',
+    expect(sentences()).toEqual(['3 candidatures en cours pour la première chambre civile']);
+    expect(linkTo('3 candidatures en cours pour la première chambre civile')).toBe('/vivier/FIRST_CIVIL');
+  });
+
+  it('splits the count between the chambers that have applications and leads to their pool', () => {
+    renderBanner([
+      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
+      { applicationCount: 1, chamber: CRIMINAL, profiledPost: null },
+    ]);
+
+    expect(sentences()).toEqual([
+      '3 candidatures en cours dont 2 candidatures pour la première chambre civile et 1 candidature pour la chambre criminelle',
     ]);
     expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Voir la liste des candidatures en cours', '/vivier/poste'],
-      [`${sri} (3 candidatures)`, '/vivier/profile/sri'],
+      ['2 candidatures pour la première chambre civile', '/vivier/FIRST_CIVIL'],
+      ['1 candidature pour la chambre criminelle', '/vivier/CRIMINAL'],
     ]);
-    expect(screen.getByRole('link', { name: /^chargé de mission/ })).toHaveAttribute(
-      'title',
-      `${sri} (3 candidatures)`,
+  });
+
+  it('counts a single profiled post in the sentence of the other posts', () => {
+    renderBanner([
+      { applicationCount: 0, chamber: null, profiledPost: null },
+      { applicationCount: 2, chamber: null, profiledPost: SDER },
+    ]);
+
+    expect(sentences()).toEqual([
+      'Aucune candidature en cours pour les postes non profilés et 2 candidatures en cours pour le poste profilé directeur du SDER',
+    ]);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(linkTo('2 candidatures en cours pour le poste profilé directeur du SDER')).toBe(
+      '/vivier/profile/sder',
     );
   });
 
-  it('lists only the chambers that have applications and leads to their pool', () => {
+  it('gives each of several profiled posts its own line', () => {
     renderBanner([
-      {
-        applicationCount: 2,
-        chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
-        profiledPost: null,
-      },
-      { applicationCount: 0, chamber: { id: 'SOCIAL', label: 'Chambre sociale' }, profiledPost: null },
-      { applicationCount: 1, chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' }, profiledPost: null },
+      { applicationCount: 1, chamber: null, profiledPost: null },
+      { applicationCount: 1, chamber: null, profiledPost: SRI },
+      { applicationCount: 1, chamber: null, profiledPost: SDER },
     ]);
 
-    expect(screen.getByRole('paragraph')).toHaveTextContent(/^3 candidatures en cours$/);
-    expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Première chambre civile (2 candidatures)', '/vivier/FIRST_CIVIL'],
-      ['Chambre criminelle (1 candidature)', '/vivier/CRIMINAL'],
+    expect(sentences()).toEqual([
+      '1 candidature en cours pour les postes non profilés',
+      `1 candidature en cours pour le poste profilé ${SRI.precision}`,
+      '1 candidature en cours pour le poste profilé directeur du SDER',
     ]);
-    expect(screen.queryByText('Chambre sociale', { exact: false })).not.toBeInTheDocument();
+    expect(linkTo('1 candidature en cours pour les postes non profilés')).toBe('/vivier/poste');
+    expect(linkTo(`1 candidature en cours pour le poste profilé ${SRI.precision}`)).toBe(
+      '/vivier/profile/sri',
+    );
+  });
+
+  it('keeps a profiled post apart from the chambers', () => {
+    renderBanner([
+      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { applicationCount: 1, chamber: CRIMINAL, profiledPost: null },
+      { applicationCount: 1, chamber: null, profiledPost: SDER },
+    ]);
+
+    expect(sentences()).toEqual([
+      '3 candidatures en cours pour les postes non profilés dont 2 candidatures pour la première chambre civile et 1 candidature pour la chambre criminelle',
+      '1 candidature en cours pour le poste profilé directeur du SDER',
+    ]);
+  });
+
+  it('keeps a profiled post apart from the only chamber that has applications', () => {
+    renderBanner([
+      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { applicationCount: 1, chamber: null, profiledPost: SDER },
+    ]);
+
+    expect(sentences()).toEqual([
+      '2 candidatures en cours pour les postes non profilés de la première chambre civile',
+      '1 candidature en cours pour le poste profilé directeur du SDER',
+    ]);
   });
 });

@@ -1,8 +1,14 @@
-import { FormattedMessage, useIntl } from 'react-intl';
+import { type ReactNode, useId } from 'react';
+import { FormattedList, FormattedMessage } from 'react-intl';
 import { Link } from 'react-router';
 
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import type { CourtOfCassationChamber, CourtOfCassationPool } from '@queries/veille-des-postes.queries';
+
+type ChamberCount = {
+  applicationCount: number;
+  chamber: NonNullable<CourtOfCassationPool['chamber']>;
+};
 
 /**
  * the applications in progress for the position of the current tab whatever their call: by chamber for its presidents
@@ -13,17 +19,8 @@ export function CourtOfCassationPoolBanner(props: {
   pools: CourtOfCassationPool[];
   profiledPostPoolPathOf: (profiledPostId: string) => string;
 }) {
-  const { formatMessage } = useIntl();
   const own = props.pools.filter(({ profiledPost }) => !profiledPost);
   const applicationCount = own.reduce((total, pool) => total + pool.applicationCount, 0);
-  const count = (
-    <span className="font-bold">
-      <FormattedMessage
-        defaultMessage="{count, plural, =0 {Aucune candidature en cours} one {# candidature en cours} other {# candidatures en cours}}"
-        values={{ count: applicationCount }}
-      />
-    </span>
-  );
   const chambers = own.flatMap(({ applicationCount, chamber }) =>
     chamber && applicationCount > 0 ? [{ applicationCount, chamber }] : [],
   );
@@ -31,90 +28,162 @@ export function CourtOfCassationPoolBanner(props: {
     profiledPost ? [{ applicationCount, profiledPost }] : [],
   );
 
+  const besideProfiledPosts = profiledPosts.length > 0;
+  const position =
+    chambers.length > 0 ? (
+      <ChambersCount
+        besideProfiledPosts={besideProfiledPosts}
+        chambers={chambers}
+        key="position"
+        poolPathOf={props.poolPathOf}
+      />
+    ) : (
+      <PoolCount
+        count={applicationCount}
+        key="position"
+        to={applicationCount > 0 ? props.poolPathOf(null) : null}
+      >
+        {besideProfiledPosts ? (
+          <FormattedMessage defaultMessage="pour les postes non profilés" />
+        ) : (
+          <FormattedMessage defaultMessage="pour ce poste" />
+        )}
+      </PoolCount>
+    );
+  const counts = [
+    position,
+    ...profiledPosts.map(({ applicationCount, profiledPost }) => (
+      <PoolCount
+        count={applicationCount}
+        key={profiledPost.id}
+        to={props.profiledPostPoolPathOf(profiledPost.id)}
+      >
+        <FormattedMessage
+          defaultMessage="pour le poste profilé {precision}"
+          values={{ precision: <Precision>{profiledPost.precision}</Precision> }}
+        />
+      </PoolCount>
+    )),
+  ];
+  const inOneSentence = chambers.length === 0 && profiledPosts.length === 1;
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-x border-t border-(--border-contrast-grey) bg-(--background-alt-grey) px-4 py-3">
-      {chambers.length === 0 ? (
-        <>
-          <p className="fr-text--sm fr-mb-0">
-            <FormattedMessage defaultMessage="{count} pour ce poste" values={{ count }} />
-          </p>
-          {applicationCount > 0 && (
-            <Link
-              className="fr-link fr-link--sm fr-icon-arrow-right-line fr-link--icon-right"
-              state={FROM_PARENT}
-              to={props.poolPathOf(null)}
-            >
-              <FormattedMessage
-                defaultMessage="Voir la liste<sr> des candidatures en cours</sr>"
-                values={{ sr: (chunks) => <span className="fr-sr-only">{chunks}</span> }}
-              />
-            </Link>
-          )}
-        </>
+    <div className="flex flex-col gap-y-2 border-x border-t border-(--border-contrast-grey) bg-(--background-alt-grey) px-4 py-3">
+      {inOneSentence ? (
+        <p className="fr-text--sm fr-mb-0">
+          <FormattedList type="conjunction" value={counts} />
+        </p>
       ) : (
-        <>
-          <p className="fr-text--sm fr-mb-0">{count}</p>
-          <ul className="fr-m-0 fr-p-0 flex list-none flex-wrap gap-x-4 gap-y-1">
-            {chambers.map(({ applicationCount, chamber }) => (
-              <li className="fr-p-0" key={chamber.id}>
-                <Link
-                  className="fr-link fr-link--sm fr-icon-arrow-right-line fr-link--icon-right"
-                  state={FROM_PARENT}
-                  to={props.poolPathOf(chamber.id)}
-                >
-                  <FormattedMessage
-                    defaultMessage="{label} ({count}<sr>{count, plural, one { candidature} other { candidatures}}</sr>)"
-                    values={{
-                      count: applicationCount,
-                      label: chamber.label,
-                      sr: (chunks) => <span className="fr-sr-only">{chunks}</span>,
-                    }}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {profiledPosts.length > 0 && (
-        <div className="flex basis-full flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="fr-text--sm fr-mb-0">
-            <FormattedMessage defaultMessage="Postes profilés" />
+        counts.map((count) => (
+          <p className="fr-text--sm fr-mb-0" key={count.key}>
+            {count}
           </p>
-          <ul className="fr-m-0 fr-p-0 flex min-w-0 list-none flex-wrap gap-x-4 gap-y-1">
-            {profiledPosts.map(({ applicationCount, profiledPost }) => (
-              <li className="fr-p-0 min-w-0" key={profiledPost.id}>
-                <Link
-                  className="fr-link fr-link--sm fr-icon-arrow-right-line fr-link--icon-right max-w-full"
-                  state={FROM_PARENT}
-                  // the whole wording of the link: its precision may be cut
-                  title={formatMessage(
-                    {
-                      defaultMessage:
-                        '{precision} ({count, plural, one {# candidature} other {# candidatures}})',
-                    },
-                    { count: applicationCount, precision: profiledPost.precision },
-                  )}
-                  to={props.profiledPostPoolPathOf(profiledPost.id)}
-                >
-                  <FormattedMessage
-                    defaultMessage="<clamped>{precision}</clamped> ({count}<sr>{count, plural, one { candidature} other { candidatures}}</sr>)"
-                    values={{
-                      // a precision describes duties over a few lines: the link keeps one
-                      clamped: (chunks) => (
-                        <span className="inline-block max-w-96 truncate align-bottom">{chunks}</span>
-                      ),
-                      count: applicationCount,
-                      precision: profiledPost.precision,
-                      sr: (chunks) => <span className="fr-sr-only">{chunks}</span>,
-                    }}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        ))
       )}
     </div>
   );
+}
+
+function ChambersCount(props: {
+  besideProfiledPosts: boolean;
+  chambers: ChamberCount[];
+  poolPathOf: (chamber: CourtOfCassationChamber) => string;
+}) {
+  const [first, ...others] = props.chambers;
+  if (first && others.length === 0) {
+    const chamber = lowerFirst(first.chamber.label);
+
+    return (
+      <PoolCount count={first.applicationCount} to={props.poolPathOf(first.chamber.id)}>
+        {props.besideProfiledPosts ? (
+          <FormattedMessage
+            defaultMessage="pour les postes non profilés de la {chamber}"
+            values={{ chamber }}
+          />
+        ) : (
+          <FormattedMessage defaultMessage="pour la {chamber}" values={{ chamber }} />
+        )}
+      </PoolCount>
+    );
+  }
+
+  const values = {
+    chambers: (
+      <FormattedList
+        type="conjunction"
+        value={props.chambers.map(({ applicationCount, chamber }) => (
+          <PoolLink key={chamber.id} to={props.poolPathOf(chamber.id)}>
+            <FormattedMessage
+              defaultMessage="{count}<sr>{count, plural, one { candidature} other { candidatures}}</sr> pour la {chamber}"
+              values={{
+                chamber: lowerFirst(chamber.label),
+                count: applicationCount,
+                sr: (chunks) => <span className="fr-sr-only">{chunks}</span>,
+              }}
+            />
+          </PoolLink>
+        ))}
+      />
+    ),
+    count: props.chambers.reduce((total, { applicationCount }) => total + applicationCount, 0),
+  };
+
+  return props.besideProfiledPosts ? (
+    <FormattedMessage
+      defaultMessage="{count} candidatures en cours pour les postes non profilés dont {chambers}"
+      values={values}
+    />
+  ) : (
+    <FormattedMessage defaultMessage="{count} candidatures en cours dont {chambers}" values={values} />
+  );
+}
+
+function PoolCount(props: { children: ReactNode; count: number; to: string | null }) {
+  const id = useId();
+  const count = (
+    <FormattedMessage
+      defaultMessage="{count, plural, =0 {Aucune candidature en cours} one {# candidature en cours} other {# candidatures en cours}}"
+      values={{ count: props.count }}
+    />
+  );
+
+  return (
+    <span id={id}>
+      {props.to ? (
+        // two pools can have the same count: the post they are for tells the links apart
+        <PoolLink labelledBy={id} to={props.to}>
+          {count}
+        </PoolLink>
+      ) : (
+        <span className="font-bold">{count}</span>
+      )}{' '}
+      {props.children}
+    </span>
+  );
+}
+
+function PoolLink(props: { children: ReactNode; labelledBy?: string; to: string }) {
+  return (
+    <Link
+      aria-labelledby={props.labelledBy}
+      className="fr-link fr-link--sm font-bold!"
+      state={FROM_PARENT}
+      to={props.to}
+    >
+      {props.children}
+    </Link>
+  );
+}
+
+/** a precision describes duties over a few lines: the banner keeps one */
+function Precision(props: { children: string }) {
+  return (
+    <span className="inline-block max-w-[min(100%,42rem)] truncate align-bottom" title={props.children}>
+      {props.children}
+    </span>
+  );
+}
+
+function lowerFirst(label: string) {
+  return label.charAt(0).toLowerCase() + label.slice(1);
 }
