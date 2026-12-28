@@ -1,25 +1,25 @@
 import type { DateOnly } from '../../../utils/date-only';
 import { lowerFirst } from '../../../utils/french-words';
 import {
-  COURT_OF_CASSATION_POSITION_TITLES,
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITION_TITLES,
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../shared/cour-de-cassation-position.enum';
 
 import {
-  COURT_OF_CASSATION_CHAMBERS,
-  type CourtOfCassationChamber,
-  courtOfCassationChamberOf,
-} from './court-of-cassation-chamber';
+  COUR_DE_CASSATION_CHAMBERS,
+  type CourDeCassationChamber,
+  courDeCassationChamberOf,
+} from './cour-de-cassation-chamber';
 
 /** a post of the Cour de cassation a call targets (one line of its form): the applications name it by its id */
 export type TargetPosition = {
   /** the call may waive for it the time on the current post the management guidelines ask */
   adaptsGuidelines: boolean;
   /** the chamber a chamber president heads (null for another position) */
-  chamber: CourtOfCassationChamber | null;
+  chamber: CourDeCassationChamber | null;
   id: string;
-  position: CourtOfCassationPosition;
+  position: CourDeCassationPosition;
   /** the duties of a profiled post: its document requires them */
   precision: string | null;
   profiled: boolean;
@@ -57,7 +57,7 @@ export function suggestionOrderOf<T extends { lastCallPublishedOn: DateOnly | nu
 }
 
 /** the profiled posts a line may name again from the oldest: a call or an application still names them */
-export type KnownProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+export type KnownProfiledPost = { id: string; position: CourDeCassationPosition; precision: string };
 export type KnownProfiledPosts = { knownProfiledPosts: readonly KnownProfiledPost[] };
 
 /**
@@ -91,7 +91,7 @@ export type RequestedTargetPosition = Omit<TargetPosition, 'id' | 'profiledPostI
 
 type Post = Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>;
 
-const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
+const PROFILABLE_POSITIONS: readonly CourDeCassationPosition[] = [
   'AUDITOR_FIRST_GRADE',
   'AUDITOR_SECOND_GRADE',
   'COUNSELLOR',
@@ -99,21 +99,21 @@ const PROFILABLE_POSITIONS: readonly CourtOfCassationPosition[] = [
 ];
 
 /** a profiled post details the duties it covers */
-export function isProfilable(position: CourtOfCassationPosition): boolean {
+export function isProfilable(position: CourDeCassationPosition): boolean {
   return PROFILABLE_POSITIONS.includes(position);
 }
 
 /** a chamber president heads one chamber */
-export function headsChamber(position: CourtOfCassationPosition): boolean {
+export function headsChamber(position: CourDeCassationPosition): boolean {
   return position === 'CHAMBER_PRESIDENT';
 }
 
 /** the hierarchy then the order of the chambers with a post not profiled before the profiled ones of its position */
 export function sortedTargetPositions<T extends Post>(lines: readonly T[]): T[] {
-  const chamberRank = (line: T) => (line.chamber ? COURT_OF_CASSATION_CHAMBERS.indexOf(line.chamber) : -1);
+  const chamberRank = (line: T) => (line.chamber ? COUR_DE_CASSATION_CHAMBERS.indexOf(line.chamber) : -1);
   return lines.toSorted(
     (a, b) =>
-      COURT_OF_CASSATION_POSITIONS.indexOf(a.position) - COURT_OF_CASSATION_POSITIONS.indexOf(b.position) ||
+      COUR_DE_CASSATION_POSITIONS.indexOf(a.position) - COUR_DE_CASSATION_POSITIONS.indexOf(b.position) ||
       chamberRank(a) - chamberRank(b) ||
       Number(a.profiled) - Number(b.profiled),
   );
@@ -122,8 +122,8 @@ export function sortedTargetPositions<T extends Post>(lines: readonly T[]): T[] 
 /** "Président de la chambre sociale", "Conseiller" */
 export function postTitleOf(line: Pick<TargetPosition, 'chamber' | 'position'>): string {
   return line.chamber
-    ? `Président de la ${lowerFirst(courtOfCassationChamberOf(line.chamber).label)}`
-    : COURT_OF_CASSATION_POSITION_TITLES[line.position].man;
+    ? `Président de la ${lowerFirst(courDeCassationChamberOf(line.chamber).label)}`
+    : COUR_DE_CASSATION_POSITION_TITLES[line.position].man;
 }
 
 /** "Président de la chambre sociale", "Conseiller (profilé)" */
@@ -142,15 +142,15 @@ export function preciseTargetPositionLabelOf(line: Post & Pick<TargetPosition, '
  * post after the one not profiled of a position. Only a profiled post repeats since the others differ by their chamber
  */
 export function targetPostOptions() {
-  return COURT_OF_CASSATION_POSITIONS.flatMap((position): Post[] => {
+  return COUR_DE_CASSATION_POSITIONS.flatMap((position): Post[] => {
     if (headsChamber(position))
-      return COURT_OF_CASSATION_CHAMBERS.map((chamber) => ({ chamber, position, profiled: false }));
+      return COUR_DE_CASSATION_CHAMBERS.map((chamber) => ({ chamber, position, profiled: false }));
     const plain = { chamber: null, position, profiled: false };
     return isProfilable(position) ? [plain, { ...plain, profiled: true }] : [plain];
   }).map((post) => ({
-    chamber: post.chamber && courtOfCassationChamberOf(post.chamber),
+    chamber: post.chamber && courDeCassationChamberOf(post.chamber),
     label: targetPositionLabelOf(post),
-    position: { id: post.position, label: COURT_OF_CASSATION_POSITION_TITLES[post.position].man },
+    position: { id: post.position, label: COUR_DE_CASSATION_POSITION_TITLES[post.position].man },
     profiled: post.profiled,
     repeatable: post.profiled,
     titleInSentence: lowerFirst(postTitleOf(post)),

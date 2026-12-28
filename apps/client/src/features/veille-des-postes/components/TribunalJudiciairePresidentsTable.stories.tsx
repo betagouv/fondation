@@ -6,9 +6,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { ListedJudicialCourtPresidentsDto } from '@api/types';
+import type { ListedTribunalJudiciairePresidentsDto } from '@api/types';
 
-import { JudicialCourtPresidentsTable } from './JudicialCourtPresidentsTable';
+import { TribunalJudiciairePresidentsTable } from './TribunalJudiciairePresidentsTable';
 import {
   positionVacancyHandlers,
   storyStatusFor,
@@ -18,7 +18,7 @@ import {
   storyHolderOf,
 } from './veille-des-postes.story-fixtures';
 
-type JudicialCourt = ListedJudicialCourtPresidentsDto['items'][number];
+type TribunalJudiciaire = ListedTribunalJudiciairePresidentsDto['items'][number];
 
 const RESSORTS: [string, string[]][] = [
   [
@@ -92,7 +92,7 @@ const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa',
 
 const VACANT_COURTS = new Set([4, 17]);
 
-const JUDICIAL_COURTS: JudicialCourt[] = RESSORTS.flatMap(([ressort, courts], ressortIndex) =>
+const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(([ressort, courts], ressortIndex) =>
   courts.map((label) => ({ label, ressort: { id: `ressort-${ressortIndex}`, label: ressort } })),
 ).map(({ label, ressort }, index) =>
   VACANT_COURTS.has(index)
@@ -131,14 +131,14 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     const page = Number(params.get('page') ?? 1);
     const limit = Number(params.get('limit') ?? 20);
 
-    const searched = JUDICIAL_COURTS.filter(
+    const searched = TRIBUNAUX_JUDICIAIRES.filter(
       (court) =>
         !search ||
         `${court.ressort.label} ${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
     );
     const counts = storyCounts(searched);
 
-    return HttpResponse.json<ListedJudicialCourtPresidentsDto>({
+    return HttpResponse.json<ListedTribunalJudiciairePresidentsDto>({
       ...counts,
       currentPageIndex: page,
       items: searched
@@ -154,7 +154,7 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     });
   });
 
-function JudicialCourtPresidentsStory() {
+function TribunalJudiciairePresidentsStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
 
@@ -175,7 +175,7 @@ function JudicialCourtPresidentsStory() {
             barClassName="fr-pt-6v"
             contentClassName="fr-container fr-mt-6v fr-mb-8v"
           >
-            <JudicialCourtPresidentsTable
+            <TribunalJudiciairePresidentsTable
               filtersSlot={filtersSlot}
               onSidePanelToggle={() => {}}
               titleSlot={titleSlot}
@@ -189,9 +189,9 @@ function JudicialCourtPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(JUDICIAL_COURTS));
+    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES));
   },
-  component: JudicialCourtPresidentsStory,
+  component: TribunalJudiciairePresidentsStory,
   parameters: {
     docs: {
       description: {
@@ -202,8 +202,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/JudicialCourtPresidentsTable',
-} satisfies Meta<typeof JudicialCourtPresidentsStory>;
+  title: 'Session/CSM/VeilleDesPostes/TribunalJudiciairePresidentsTable',
+} satisfies Meta<typeof TribunalJudiciairePresidentsStory>;
 
 export default meta;
 
@@ -213,7 +213,7 @@ export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       courtsHandlerFor({ asSecretariat: false }),
-      ...positionVacancyHandlers(JUDICIAL_COURTS, { asSecretariat: false }),
+      ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
     );
   },
   parameters: {

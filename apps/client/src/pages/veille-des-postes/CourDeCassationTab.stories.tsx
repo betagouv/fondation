@@ -15,13 +15,13 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { ListedCourtOfCassationHoldersDto } from '@api/types';
-import type { CourtOfCassationPosition, CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
+import type { ListedCourDeCassationHoldersDto } from '@api/types';
+import type { CourDeCassationPosition, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
-import { CourtOfCassationTab } from './CourtOfCassationTab';
+import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-type Holder = ListedCourtOfCassationHoldersDto['items'][number] & { positionId: CourtOfCassationPosition };
+type Holder = ListedCourDeCassationHoldersDto['items'][number] & { positionId: CourDeCassationPosition };
 
 const POSITIONS = [
   { id: 'FIRST_PRESIDENT', label: 'Premier président' },
@@ -30,7 +30,7 @@ const POSITIONS = [
   { id: 'REFERENDARY_COUNSELLOR', label: 'Conseillers référendaires' },
   { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeurs 2e grade' },
   { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeurs 1er grade' },
-] as const satisfies readonly { id: CourtOfCassationPosition; label: string }[];
+] as const satisfies readonly { id: CourDeCassationPosition; label: string }[];
 
 /** one holder of each position titled like the API does */
 const HOLDER_TITLES = [
@@ -110,7 +110,7 @@ const CHAMBERS = [
 ] as const;
 
 /** the viviers of profiled posts stay apart from the vivier of their position */
-const PROFILED_VIVIERS: Partial<Record<CourtOfCassationPosition, CourtOfCassationVivier[]>> = {
+const PROFILED_VIVIERS: Partial<Record<CourDeCassationPosition, CourDeCassationVivier[]>> = {
   COUNSELLOR: [
     {
       applicationCount: 3,
@@ -143,7 +143,7 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
   const searched = bySearch.filter((h) => positions.length === 0 || positions.includes(h.positionId));
   const counts = storyCounts(searched);
 
-  return HttpResponse.json<ListedCourtOfCassationHoldersDto>({
+  return HttpResponse.json<ListedCourDeCassationHoldersDto>({
     ...counts,
     currentPageIndex: page,
     items: searched.slice((page - 1) * limit, page * limit),
@@ -196,14 +196,14 @@ function VeilleHeader() {
   );
 }
 
-function CourtOfCassationHoldersStory() {
+function CourDeCassationHoldersStory() {
   return (
     <StoryQueryClient>
       <Routes>
         <Route element={<VeilleHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
           <Route
-            element={<CourtOfCassationTab />}
-            path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION}
+            element={<CourDeCassationTab />}
+            path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION}
           />
         </Route>
       </Routes>
@@ -215,7 +215,7 @@ const meta = {
   beforeEach: ({ msw }) => {
     msw.use(holdersHandler, ...positionVacancyHandlers(HOLDERS));
   },
-  component: CourtOfCassationHoldersStory,
+  component: CourDeCassationHoldersStory,
   parameters: {
     docs: {
       description: {
@@ -226,8 +226,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/CourtOfCassationTab',
-} satisfies Meta<typeof CourtOfCassationHoldersStory>;
+  title: 'Session/CSM/VeilleDesPostes/CourDeCassationTab',
+} satisfies Meta<typeof CourDeCassationHoldersStory>;
 
 export default meta;
 

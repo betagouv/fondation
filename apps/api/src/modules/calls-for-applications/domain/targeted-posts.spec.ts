@@ -13,7 +13,7 @@ const MAMOUDZOU = {
 };
 const NO_TARGET = {
   targetCourts: [],
-  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const,
+  targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] as const,
   targetPositions: [],
 };
 
@@ -34,7 +34,7 @@ const SOCIAL_CHAMBER_PRESIDENT = {
 } as const;
 
 describe('headFunctionOf', () => {
-  it('makes a first president the head of a court of appeal', () => {
+  it("makes a first president the head of a cour d'appel", () => {
     expect(headFunctionOf('CA')).toEqual({ id: 'FIRST_PRESIDENT', label: 'Premier président' });
   });
 
@@ -44,7 +44,7 @@ describe('headFunctionOf', () => {
 });
 
 describe('targetedPostsOf', () => {
-  it('targets the head of every open court for a general call, the courts of appeal first', () => {
+  it("targets the head of every open court for a general call, the cours d'appel first", () => {
     expect(targetedPostsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN])).toEqual({
       courts: [
         {
@@ -65,8 +65,8 @@ describe('targetedPostsOf', () => {
   });
 
   it.each([
-    [['COURT_OF_APPEAL'], ['CA  AGEN', 'TSA MAMOUDZOU']],
-    [['JUDICIAL_COURT'], ['TJ  AUCH']],
+    [['COUR_D_APPEL'], ['CA  AGEN', 'TSA MAMOUDZOU']],
+    [['TRIBUNAL_JUDICIAIRE'], ['TJ  AUCH']],
   ] as const)('targets for a general call of %j only the heads of %j', (targetCourtTypes, heads) => {
     const posts = targetedPostsOf({ ...NO_TARGET, targetCourtTypes, type: 'GENERAL' }, [
       AUCH,

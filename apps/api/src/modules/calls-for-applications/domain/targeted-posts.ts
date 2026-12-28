@@ -12,7 +12,7 @@ import {
   targetPositionOf,
 } from './call-for-applications';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './call-for-applications-posts';
-import { courtOfCassationChamberOf } from './court-of-cassation-chamber';
+import { courDeCassationChamberOf } from './cour-de-cassation-chamber';
 import { activeApplicationCountsBy } from './listed-application';
 import {
   preciseTargetPositionLabelOf,
@@ -59,7 +59,7 @@ export function targetedPostsOf(call: TargetingCall, openCourts: readonly LolfiC
       pick === 'POSITIONS'
         ? sortedTargetPositions(call.targetPositions).map((line) => ({
             adaptsGuidelines: line.adaptsGuidelines,
-            chamber: line.chamber && courtOfCassationChamberOf(line.chamber),
+            chamber: line.chamber && courDeCassationChamberOf(line.chamber),
             id: line.id,
             label: targetPositionLabelOf(line),
             position: targetPositionOf(line.position),

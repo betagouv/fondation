@@ -79,7 +79,7 @@ describe('isAuditionExpected', () => {
     },
   );
 
-  it('expects an audition for the first advocate general of any court of appeal', () => {
+  it("expects an audition for the first advocate general of any cour d'appel", () => {
     expect(
       isAuditionExpected(
         file({

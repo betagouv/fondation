@@ -7,7 +7,7 @@ import { listOf } from '../../../utils/query-list';
 import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
 import { attachmentFiles } from '../../framework/files';
 import { createSortableDto } from '../../framework/sorting';
-import { COURT_OF_CASSATION_POSITIONS } from '../../shared/court-of-cassation-position.enum';
+import { COUR_DE_CASSATION_POSITIONS } from '../../shared/cour-de-cassation-position.enum';
 import { GenderEnum } from '../../shared/gender.enum';
 import {
   CALL_FOR_APPLICATIONS_ACTIONS,
@@ -25,7 +25,7 @@ import {
 import { CALL_FOR_APPLICATIONS_PERIODS } from '../domain/call-for-applications-period';
 import { RECIPIENT_OFFICES } from '../domain/call-for-applications-recipients';
 import { CALL_FOR_APPLICATIONS_SORTABLE_COLUMNS } from '../domain/call-for-applications-sorting';
-import { COURT_OF_CASSATION_CHAMBERS } from '../domain/court-of-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBERS } from '../domain/cour-de-cassation-chamber';
 
 export const callForApplicationsTypeSchema = z.object({
   id: z.enum(CALL_FOR_APPLICATIONS_TYPES),
@@ -45,16 +45,16 @@ export const targetCourtSchema = z.object({
 export const targetCourtTypeSchema = z.object({ id: z.enum(TARGET_COURT_TYPES), label: z.string() });
 /** a court or a position an update added to the targets of a call or removed from them */
 export const changedTargetSchema = z.object({ label: z.string() });
-export const targetPositionSchema = z.object({ id: z.enum(COURT_OF_CASSATION_POSITIONS), label: z.string() });
-export const courtOfCassationChamberSchema = z.object({
-  id: z.enum(COURT_OF_CASSATION_CHAMBERS),
+export const targetPositionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_POSITIONS), label: z.string() });
+export const courDeCassationChamberSchema = z.object({
+  id: z.enum(COUR_DE_CASSATION_CHAMBERS),
   label: z.string(),
 });
 /** a post of the Cour de cassation a call targets: several of a position differ by their chamber or their precision */
 export const targetPostSchema = z.object({
   adaptsGuidelines: z.boolean(),
   /** the chamber a chamber president heads (null for another position) */
-  chamber: courtOfCassationChamberSchema.nullable(),
+  chamber: courDeCassationChamberSchema.nullable(),
   /** what the applications to this post name */
   id: z.uuid(),
   /** "Président de la chambre sociale", "Conseiller (profilé)" */
@@ -180,10 +180,10 @@ const callForApplicationsForm = z.object({
       z.object({
         adaptsGuidelines: z.boolean(),
         /** required for a chamber president and ignored for another position */
-        chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).nullish(),
+        chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).nullish(),
         /** the post as the call targeted it (absent for a new line) */
         id: z.uuid().nullish(),
-        position: z.enum(COURT_OF_CASSATION_POSITIONS),
+        position: z.enum(COUR_DE_CASSATION_POSITIONS),
         /** the duties of a profiled post */
         precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
         profiled: z.boolean(),

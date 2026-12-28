@@ -28,14 +28,14 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues, stringValues } from '@/utils/known-values.utils';
 import {
   type AlertDeadline,
-  type JudicialCourtPresident,
-  type JudicialCourtPresidentsSorting,
+  type TribunalJudiciairePresident,
+  type TribunalJudiciairePresidentsSorting,
   type PositionAlert,
   type PositionStatus,
   type RessortCount,
-  JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING,
-  JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE,
-  useJudicialCourtPresidentsQuery,
+  TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING,
+  TRIBUNAL_JUDICIAIRE_PRESIDENTS_PAGE_SIZE,
+  useTribunalJudiciairePresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { CenteredRessortLabel } from './CenteredRessortLabel';
@@ -51,15 +51,15 @@ const SORTABLE_COLUMNS = new Set<string>([
   'name',
   'ressort',
   'status',
-] satisfies JudicialCourtPresidentsSorting[number]['id'][]);
+] satisfies TribunalJudiciairePresidentsSorting[number]['id'][]);
 
 const NO_RESSORTS: RessortCount[] = [];
 
 const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
 
-const h = createColumnHelper<JudicialCourtPresident>();
+const h = createColumnHelper<TribunalJudiciairePresident>();
 
-function editedPositionOf(row: JudicialCourtPresident): EditedPosition {
+function editedPositionOf(row: TribunalJudiciairePresident): EditedPosition {
   return {
     alerts: row.alerts,
     commented: { courtId: row.court.id },
@@ -72,15 +72,15 @@ function editedPositionOf(row: JudicialCourtPresident): EditedPosition {
 }
 
 /** a magistrat holds one position only, and a court without one is listed once */
-function rowIdOf(president: JudicialCourtPresident): string {
+function rowIdOf(president: TribunalJudiciairePresident): string {
   return president.magistrat?.id ?? president.court.id;
 }
 
-function useJudicialCourtPresidentsColumns(props: {
+function useTribunalJudiciairePresidentsColumns(props: {
   groupedRows: Set<string> | null;
   /** the ressort of the highlighted row: its merged cell is highlighted whole */
   highlightedRessortId: string | undefined;
-  onPositionOpened: (row: JudicialCourtPresident) => void;
+  onPositionOpened: (row: TribunalJudiciairePresident) => void;
   /** a link of a row leaves the page: the row comes back into view on return */
   onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   ressorts: RessortCount[];
@@ -214,7 +214,7 @@ function useJudicialCourtPresidentsColumns(props: {
             court={row.original.court}
             onClick={onRowLinkClick}
             rowId={rowIdOf(row.original)}
-            vivierPath={paths.VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER}
+            vivierPath={paths.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER}
           />
         ),
         enableSorting: false,
@@ -235,7 +235,7 @@ function useJudicialCourtPresidentsColumns(props: {
   ]);
 }
 
-export function JudicialCourtPresidentsTable(props: {
+export function TribunalJudiciairePresidentsTable(props: {
   filtersSlot: HTMLDivElement | null;
   onSidePanelToggle: (open: boolean) => void;
   titleSlot: HTMLSpanElement | null;
@@ -246,7 +246,7 @@ export function JudicialCourtPresidentsTable(props: {
   const onSeenRowsChange = useCallback(
     (rows: number) =>
       setSeenRows(
-        Math.ceil(rows / JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE) * JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE,
+        Math.ceil(rows / TRIBUNAL_JUDICIAIRE_PRESIDENTS_PAGE_SIZE) * TRIBUNAL_JUDICIAIRE_PRESIDENTS_PAGE_SIZE,
       ),
     [],
   );
@@ -260,13 +260,15 @@ export function JudicialCourtPresidentsTable(props: {
       | { id: 'status'; value: PositionStatus[] }
     )[],
     globalFilter: '',
-    sorting: JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING,
+    sorting: TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING,
   });
 
   // a saved link can carry a sort the API no longer accepts
   const [sort] = tableState.sorting;
   const sorting =
-    sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING;
+    sort && SORTABLE_COLUMNS.has(sort.id)
+      ? tableState.sorting
+      : TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING;
 
   const {
     data,
@@ -278,7 +280,7 @@ export function JudicialCourtPresidentsTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useJudicialCourtPresidentsQuery({
+  } = useTribunalJudiciairePresidentsQuery({
     alerts: knownValues(
       tableState.columnFilters.find((filter) => filter.id === 'alert')?.value,
       KNOWN_ALERTS,
@@ -333,7 +335,7 @@ export function JudicialCourtPresidentsTable(props: {
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
-    columns: useJudicialCourtPresidentsColumns({
+    columns: useTribunalJudiciairePresidentsColumns({
       groupedRows,
       highlightedRessortId: presidents.find((president) => rowIdOf(president) === highlightedRowId)?.ressort
         .id,

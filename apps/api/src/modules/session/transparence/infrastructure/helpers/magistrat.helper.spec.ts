@@ -186,7 +186,7 @@ describe('magistrat helpers', () => {
       expect(got).toBe('inspecteur général des services judiciaires');
     });
 
-    it('should place a national prosecutor near the Paris judicial court', () => {
+    it('should place a national prosecutor near the tribunal judiciaire of Paris', () => {
       const got = buildPosition({
         civility: 'M.',
         position: {

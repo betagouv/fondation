@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../utils/date-only';
 
 import {
-  courtOfCassationViviersOf,
+  courDeCassationViviersOf,
   hasVivier,
   positionVivierLabelOf,
   profiledPositionVivierLabelOf,
@@ -119,9 +119,9 @@ describe('hasVivier', () => {
   });
 });
 
-describe('courtOfCassationViviersOf', () => {
+describe('courDeCassationViviersOf', () => {
   it('counts the applications of each chamber in their order and of each other position', () => {
-    const viviers = courtOfCassationViviersOf(
+    const viviers = courDeCassationViviersOf(
       [
         { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
         { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
@@ -152,7 +152,7 @@ describe('courtOfCassationViviersOf', () => {
   it('adds after the vivier of a position those of its profiled posts with applications', () => {
     const post = (id: string) => ({ id, position: 'COUNSELLOR' as const, precision: `chef du ${id}` });
 
-    const viviers = courtOfCassationViviersOf(
+    const viviers = courDeCassationViviersOf(
       [],
       [
         { applicationCount: 2, post: post('SRI') },

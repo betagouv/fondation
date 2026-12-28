@@ -1,10 +1,11 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
 import { useEditedPosition } from '../hooks/useEditedPosition';
+import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { KNOWN_ALERTS, KNOWN_DEADLINES, KNOWN_STATUSES } from '../utils/known-values.utils';
 import {
   NO_STATUS_AND_ALERT_COUNTS,
@@ -26,70 +27,95 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
 import {
   type AlertDeadline,
-  type CourtOfCassationHolder,
-  type CourtOfCassationHoldersSorting,
-  type CourtOfCassationPosition,
-  type CourtOfCassationPositionCount,
+  type CourDAppelFirstPresident,
+  type CourDAppelFirstPresidentsSorting,
   type PositionAlert,
   type PositionStatus,
-  COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING,
-  COURT_OF_CASSATION_HOLDERS_PAGE_SIZE,
-  useCourtOfCassationHoldersQuery,
+  COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
+  COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
+  useCourDAppelFirstPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
+import { CourtApplicationsLink } from './CourtApplicationsLink';
 import { MagistratLink } from './MagistratLink';
+import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
 import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
+  'court',
   'installationDate',
   'name',
   'status',
-] satisfies CourtOfCassationHoldersSorting[number]['id'][]);
+] satisfies CourDAppelFirstPresidentsSorting[number]['id'][]);
 
-const NO_POSITIONS: CourtOfCassationPositionCount[] = [];
+const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
 
-const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
+const h = createColumnHelper<CourDAppelFirstPresident>();
 
-const h = createColumnHelper<CourtOfCassationHolder>();
+/** a magistrat holds one position only, and a court without one is listed once */
+function rowIdOf(firstPresident: CourDAppelFirstPresident): string {
+  return firstPresident.magistrat?.id ?? firstPresident.court.id;
+}
 
-function editedPositionOf(row: CourtOfCassationHolder): EditedPosition {
+function editedPositionOf(row: CourDAppelFirstPresident): EditedPosition {
   return {
     alerts: row.alerts,
-    commented: { magistratId: row.magistrat.id },
-    courtLabel: null,
-    id: row.magistrat.id,
+    commented: { courtId: row.court.id },
+    courtLabel: row.court.label,
+    id: rowIdOf(row),
     installationDate: row.installationDate,
     magistrat: row.magistrat,
     status: row.status,
   };
 }
 
-function useCourtOfCassationHoldersColumns(props: {
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
-  onPositionOpened: (row: CourtOfCassationHolder) => void;
+function useCourDAppelFirstPresidentsColumns(props: {
+  onPositionOpened: (row: CourDAppelFirstPresident) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionOpened, statusAndAlertCounts } = props;
+  const { onPositionOpened, onRowLinkClick, statusAndAlertCounts } = props;
+  const { paths } = useVeilleDesPostesSpace();
 
   return useMemo(
     () => [
+      h.accessor('court.label', {
+        cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
+        header: formatMessage({ defaultMessage: 'Ressort' }),
+        id: 'court',
+        size: 280,
+        sortDescFirst: false,
+      }),
       h.accessor('magistrat', {
-        cell: ({ getValue, row }) => (
-          <div className="flex flex-col items-start gap-1 leading-6">
+        cell: ({ getValue, row }) => {
+          const magistrat = getValue();
+          if (!magistrat) {
+            return row.original.commentPreview === null ? (
+              '-'
+            ) : (
+              <PositionCommentPreview
+                commentPreview={row.original.commentPreview}
+                onOpen={() => onPositionOpened(row.original)}
+                openLabel={formatMessage(
+                  { defaultMessage: 'Lire le commentaire de la juridiction {court}' },
+                  { court: row.original.court.label },
+                )}
+              />
+            );
+          }
+          return (
             <MagistratLink
-              commentPreview={getValue().commentPreview}
+              commentPreview={row.original.commentPreview}
               isFormerHolder={row.original.status.id === 'VACANT'}
-              magistrat={getValue()}
-              onClick={onMagistratOpened}
+              magistrat={magistrat}
+              onClick={onRowLinkClick}
               onCommentOpened={() => onPositionOpened(row.original)}
             />
-            {row.original.service.id === 'EXTRAORDINARY' && (
-              <span className="text-xs leading-6">{row.original.service.label}</span>
-            )}
-          </div>
-        ),
+          );
+        },
         header: formatMessage({ defaultMessage: 'Magistrat' }),
         id: 'name',
         size: 280,
@@ -109,7 +135,11 @@ function useCourtOfCassationHoldersColumns(props: {
         cell: ({ getValue, row }) => (
           <PositionStatusCell
             alerts={row.original.alerts}
-            editLabel={formatMessage({ defaultMessage: 'Modifier le statut' })}
+            editLabel={
+              row.original.magistrat
+                ? formatMessage({ defaultMessage: 'Modifier le statut' })
+                : formatMessage({ defaultMessage: 'Commenter le poste' })
+            }
             onOpen={() => onPositionOpened(row.original)}
             status={getValue()}
           />
@@ -120,17 +150,29 @@ function useCourtOfCassationHoldersColumns(props: {
         size: 240,
         sortDescFirst: false,
       }),
+      h.accessor('applicationCount', {
+        cell: ({ getValue, row }) => (
+          <CourtApplicationsLink
+            applicationCount={getValue()}
+            court={row.original.court}
+            onClick={onRowLinkClick}
+            rowId={rowIdOf(row.original)}
+            vivierPath={paths.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
+          />
+        ),
+        enableSorting: false,
+        header: formatMessage({ defaultMessage: 'Candidatures' }),
+        id: 'applications',
+        size: 160,
+      }),
     ],
-    [formatMessage, onMagistratOpened, onPositionOpened, statusAndAlertCounts],
+    [formatMessage, onPositionOpened, onRowLinkClick, paths, statusAndAlertCounts],
   );
 }
 
-export function CourtOfCassationHoldersTable(props: {
+export function CourDAppelFirstPresidentsTable(props: {
   filtersSlot: HTMLDivElement | null;
   onSidePanelToggle: (open: boolean) => void;
-  position: CourtOfCassationPosition;
-  /** what goes between the filters and the table: the tabs of the positions count under the search and the filters */
-  positionHeader: (positions: CourtOfCassationPositionCount[]) => ReactNode;
   titleSlot: HTMLSpanElement | null;
 }) {
   const { formatMessage } = useIntl();
@@ -139,7 +181,7 @@ export function CourtOfCassationHoldersTable(props: {
   const onSeenRowsChange = useCallback(
     (rows: number) =>
       setSeenRows(
-        Math.ceil(rows / COURT_OF_CASSATION_HOLDERS_PAGE_SIZE) * COURT_OF_CASSATION_HOLDERS_PAGE_SIZE,
+        Math.ceil(rows / COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE) * COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
       ),
     [],
   );
@@ -152,13 +194,15 @@ export function CourtOfCassationHoldersTable(props: {
       | { id: 'status'; value: PositionStatus[] }
     )[],
     globalFilter: '',
-    sorting: COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING,
+    sorting: COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
   });
 
   // a saved link can carry a sort the API no longer accepts
   const [sort] = tableState.sorting;
   const sorting =
-    sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : COURT_OF_CASSATION_HOLDERS_DEFAULT_SORTING;
+    sort && SORTABLE_COLUMNS.has(sort.id)
+      ? tableState.sorting
+      : COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING;
 
   const {
     data,
@@ -169,9 +213,8 @@ export function CourtOfCassationHoldersTable(props: {
     isFetchingNextPage,
     isFetchNextPageError,
     isLoading,
-    isPlaceholderData,
     refetch,
-  } = useCourtOfCassationHoldersQuery({
+  } = useCourDAppelFirstPresidentsQuery({
     alerts: knownValues(
       tableState.columnFilters.find((filter) => filter.id === 'alert')?.value,
       KNOWN_ALERTS,
@@ -180,7 +223,6 @@ export function CourtOfCassationHoldersTable(props: {
       tableState.columnFilters.find((filter) => filter.id === 'deadline')?.value,
       KNOWN_DEADLINES,
     ),
-    positions: [props.position],
     search: tableState.globalFilter,
     sorting,
     statuses: knownValues(
@@ -189,17 +231,9 @@ export function CourtOfCassationHoldersTable(props: {
     ),
   });
 
-  // the rows of the previous position stay as placeholder until those of the new one arrive
-  const [loadedPosition, setLoadedPosition] = useState(props.position);
-  if (!isPlaceholderData && loadedPosition !== props.position) setLoadedPosition(props.position);
-  const holders = loadedPosition === props.position ? data : undefined;
-
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
-
-  // counted under the search and the filters, whatever the position
-  const positions = data?.positions ?? NO_POSITIONS;
 
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
@@ -207,29 +241,29 @@ export function CourtOfCassationHoldersTable(props: {
 
   const statusAndAlertCounts = useMemo(
     () =>
-      holders
-        ? { alerts: holders.alerts, deadlines: holders.deadlines, statuses: holders.statuses }
+      data
+        ? { alerts: data.alerts, deadlines: data.deadlines, statuses: data.statuses }
         : NO_STATUS_AND_ALERT_COUNTS,
-    [holders],
+    [data],
   );
-  const items = useMemo(() => holders?.items ?? [], [holders]);
+  const items = useMemo(() => data?.items ?? [], [data]);
   const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle, {
     isFetching,
     onEndReached: fetchMore,
-    totalCount: holders?.totalCount ?? 0,
+    totalCount: data?.totalCount ?? 0,
   });
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
-    columns: useCourtOfCassationHoldersColumns({
-      onMagistratOpened: remember,
+    columns: useCourDAppelFirstPresidentsColumns({
       onPositionOpened: editing.open,
+      onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.magistrat.id,
+    getRowId: rowIdOf,
     manualFiltering: true,
     manualSorting: true,
     onColumnFiltersChange,
@@ -245,17 +279,17 @@ export function CourtOfCassationHoldersTable(props: {
   return (
     <>
       {props.titleSlot &&
-        holders &&
-        createPortal(<DataTableCount loaded={seenRows} total={holders.totalCount} />, props.titleSlot)}
+        data &&
+        createPortal(<DataTableCount loaded={seenRows} total={data.totalCount} />, props.titleSlot)}
       {props.filtersSlot &&
         createPortal(
           <div className="flex items-center justify-between gap-4">
             <DataTableFilters table={table} />
             <SearchInput
-              className="w-72"
+              className="w-96"
               onChange={search.onChange}
               onClear={search.clear}
-              placeholder={formatMessage({ defaultMessage: 'Rechercher un magistrat' })}
+              placeholder={formatMessage({ defaultMessage: 'Rechercher un ressort ou un magistrat' })}
               value={search.value}
             />
           </div>,
@@ -264,22 +298,17 @@ export function CourtOfCassationHoldersTable(props: {
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
       >
-        {props.positionHeader(
-          // only the current tab beside the side panel, like the tabs of the page
-          editing.edited ? positions.filter(({ id }) => id === props.position) : positions,
-        )}
         <DataTable
-          ariaLabel={formatMessage(
-            { defaultMessage: '{position} de la Cour de cassation' },
-            { position: positions.find(({ id }) => id === props.position)?.label },
-          )}
+          ariaLabel={formatMessage({
+            defaultMessage: "Premiers présidents de cour d'appel et président du tribunal supérieur d'appel",
+          })}
           emptyLabel={
             tableState.globalFilter || tableState.columnFilters.length
-              ? formatMessage({ defaultMessage: 'Aucun magistrat ne correspond aux filtres fournis' })
-              : formatMessage({ defaultMessage: 'Aucun magistrat à ce poste' })
+              ? formatMessage({ defaultMessage: 'Aucune juridiction ne correspond aux filtres fournis' })
+              : formatMessage({ defaultMessage: 'Aucune juridiction' })
           }
           fluid
-          isLoading={!isError && (isLoading || !holders)}
+          isLoading={!isError && isLoading}
           loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
           onEndReached={fetchMore}
           onSeenRowsChange={onSeenRowsChange}

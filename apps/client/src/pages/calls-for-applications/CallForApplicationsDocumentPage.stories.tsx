@@ -23,8 +23,8 @@ const CALLS = [
   'GENERAL',
   'SPECIFIC_ONE_POST',
   'SPECIFIC_SEVERAL_POSTS',
-  'COURT_OF_CASSATION',
-  'COURT_OF_CASSATION_PROFILED',
+  'COUR_DE_CASSATION',
+  'COUR_DE_CASSATION_PROFILED',
 ] as const;
 const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
@@ -69,8 +69,8 @@ const GENERAL: FoundCallForApplicationsDto = {
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetCourts: [],
     targetCourtTypes: [
-      { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-      { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+      { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+      { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
     ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
     targetPositions: [],
@@ -90,32 +90,32 @@ const TARBES: Courts[number] = {
   id: 'TJ  TARBES',
   label: 'Tribunal judiciaire de Tarbes',
   shortLabel: 'TJ Tarbes',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 };
 const SEVERAL_POSTS: Courts = [
   {
     id: 'CA  GRENOBLE',
     label: "Cour d'appel de Grenoble",
     shortLabel: 'CA Grenoble',
-    type: 'COURT_OF_APPEAL',
+    type: 'COUR_D_APPEL',
   },
   {
     id: 'TJ  CARPENTRAS',
     label: 'Tribunal judiciaire de Carpentras',
     shortLabel: 'TJ Carpentras',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  CHATEAUROUX',
     label: 'Tribunal judiciaire de Châteauroux',
     shortLabel: 'TJ Châteauroux',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
   {
     id: 'TJ  LIMOGES',
     label: 'Tribunal judiciaire de Limoges',
     shortLabel: 'TJ Limoges',
-    type: 'JUDICIAL_COURT',
+    type: 'TRIBUNAL_JUDICIAIRE',
   },
 ];
 
@@ -153,7 +153,7 @@ function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>)
   };
 }
 
-function courtOfCassationOf(
+function courDeCassationOf(
   targetPositions: FoundCallForApplicationsDto['call']['targetPositions'],
   title: string,
 ): FoundCallForApplicationsDto {
@@ -179,7 +179,7 @@ function courtOfCassationOf(
 }
 
 const FOUND = {
-  COURT_OF_CASSATION: courtOfCassationOf(
+  COUR_DE_CASSATION: courDeCassationOf(
     [
       post({
         adaptsGuidelines: true,
@@ -194,7 +194,7 @@ const FOUND = {
     ],
     'Auditeur 2e grade et auditeur 1er grade',
   ),
-  COURT_OF_CASSATION_PROFILED: courtOfCassationOf(
+  COUR_DE_CASSATION_PROFILED: courDeCassationOf(
     [
       post({
         id: 'post-1',

@@ -502,7 +502,7 @@ test.describe('Action log E2E', () => {
       body: {
         comment: 'Postes de présidents',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
       path: { callId: created.id },

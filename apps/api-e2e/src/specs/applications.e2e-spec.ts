@@ -682,7 +682,7 @@ test.describe('Applications E2E', () => {
     }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
-  test('should list the head of every open court of appeal and judicial court as the posts of a general call', async ({
+  test("should list the head of every open cour d'appel and tribunal judiciaire as the posts of a general call", async ({
     agent,
     expect,
     magistratId,
@@ -817,7 +817,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200, profiledPostId: profiledPostId! },
       throwOnError: true,

@@ -2877,7 +2877,7 @@ export type FollowUpOnObservationsDto = {
     observationIds: Array<string>;
 };
 
-export type ListedCourtOfAppealFirstPresidentsDto = {
+export type ListedCourDAppelFirstPresidentsDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
@@ -2939,7 +2939,7 @@ export type ListedCourtOfAppealFirstPresidentsDto = {
     }>;
 };
 
-export type ListedCourtOfCassationHoldersDto = {
+export type ListedCourDeCassationHoldersDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
@@ -3016,7 +3016,7 @@ export type ListedCourtOfCassationHoldersDto = {
     }>;
 };
 
-export type ListedJudicialCourtPresidentsDto = {
+export type ListedTribunalJudiciairePresidentsDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
@@ -3412,7 +3412,7 @@ export type CreateCallForApplicationsDto = {
     guidelinesAdaptations?: Array<string> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
-    targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
+    targetCourtTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPositions?: Array<{
         adaptsGuidelines: boolean;
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
@@ -3436,7 +3436,7 @@ export type FoundCallForApplicationsFormDto = {
         min: string;
     };
     generalCallHeads: Array<{
-        id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+        id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         label: string;
     }>;
     positionPrecisionMaxLength: number;
@@ -3445,10 +3445,10 @@ export type FoundCallForApplicationsFormDto = {
             id: string;
             label: string;
             shortLabel: string;
-            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         }>;
         type: {
-            id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
             label: string;
         };
         typeInSentence: string;
@@ -3526,7 +3526,7 @@ export type ListedCallsForApplicationsDto = {
             id: string;
             label: string;
             shortLabel: string;
-            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
@@ -3576,10 +3576,10 @@ export type ListedCallsForApplicationsDto = {
             id: string;
             label: string;
             shortLabel: string;
-            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         }>;
         targetCourtTypes: Array<{
-            id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
             label: string;
         }>;
         targetLabel: string;
@@ -3666,7 +3666,7 @@ export type FoundCallForApplicationsDto = {
             id: string;
             label: string;
             shortLabel: string;
-            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
@@ -3716,10 +3716,10 @@ export type FoundCallForApplicationsDto = {
             id: string;
             label: string;
             shortLabel: string;
-            type: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         }>;
         targetCourtTypes: Array<{
-            id: 'COURT_OF_APPEAL' | 'JUDICIAL_COURT';
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
             label: string;
         }>;
         targetLabel: string;
@@ -3961,7 +3961,7 @@ export type OpenedCallForApplicationsAttachmentDto = {
 
 export type ListedCallForApplicationsPostsDto = {
     /**
-     * FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ALL groups the posts of the Cour de cassation. A group without posts is left out.
+     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other courts. ALL groups the posts of the Cour de cassation. A group without posts is left out.
      */
     groups: Array<{
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
@@ -3985,7 +3985,7 @@ export type UpdateCallForApplicationsDto = {
     guidelinesAdaptations?: Array<string> | null;
     publishedOn?: string | null;
     targetCourts?: Array<string> | null;
-    targetCourtTypes?: Array<'COURT_OF_APPEAL' | 'JUDICIAL_COURT'> | null;
+    targetCourtTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPositions?: Array<{
         adaptsGuidelines: boolean;
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
@@ -4138,7 +4138,7 @@ export type ListedPublishedCallsForApplicationsDto = {
         publishedOn: string;
         target: {
             /**
-             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (courts of appeal, judicial courts or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours d'appel, tribunaux judiciaires or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
              */
             courts: Array<{
                 /**
@@ -7770,7 +7770,7 @@ export type FollowUpOnObservationsResponses = {
 
 export type FollowUpOnObservationsResponse = FollowUpOnObservationsResponses[keyof FollowUpOnObservationsResponses];
 
-export type ListCourtOfAppealFirstPresidentsData = {
+export type ListCourDAppelFirstPresidentsData = {
     body?: never;
     path?: never;
     query?: {
@@ -7789,13 +7789,13 @@ export type ListCourtOfAppealFirstPresidentsData = {
     url: '/api/veille-des-postes/v1/cours-d-appel';
 };
 
-export type ListCourtOfAppealFirstPresidentsResponses = {
-    200: ListedCourtOfAppealFirstPresidentsDto;
+export type ListCourDAppelFirstPresidentsResponses = {
+    200: ListedCourDAppelFirstPresidentsDto;
 };
 
-export type ListCourtOfAppealFirstPresidentsResponse = ListCourtOfAppealFirstPresidentsResponses[keyof ListCourtOfAppealFirstPresidentsResponses];
+export type ListCourDAppelFirstPresidentsResponse = ListCourDAppelFirstPresidentsResponses[keyof ListCourDAppelFirstPresidentsResponses];
 
-export type ListCourtOfCassationHoldersData = {
+export type ListCourDeCassationHoldersData = {
     body?: never;
     path?: never;
     query?: {
@@ -7815,13 +7815,13 @@ export type ListCourtOfCassationHoldersData = {
     url: '/api/veille-des-postes/v1/cour-de-cassation';
 };
 
-export type ListCourtOfCassationHoldersResponses = {
-    200: ListedCourtOfCassationHoldersDto;
+export type ListCourDeCassationHoldersResponses = {
+    200: ListedCourDeCassationHoldersDto;
 };
 
-export type ListCourtOfCassationHoldersResponse = ListCourtOfCassationHoldersResponses[keyof ListCourtOfCassationHoldersResponses];
+export type ListCourDeCassationHoldersResponse = ListCourDeCassationHoldersResponses[keyof ListCourDeCassationHoldersResponses];
 
-export type ListJudicialCourtPresidentsData = {
+export type ListTribunalJudiciairePresidentsData = {
     body?: never;
     path?: never;
     query?: {
@@ -7841,11 +7841,11 @@ export type ListJudicialCourtPresidentsData = {
     url: '/api/veille-des-postes/v1/tribunaux-judiciaires';
 };
 
-export type ListJudicialCourtPresidentsResponses = {
-    200: ListedJudicialCourtPresidentsDto;
+export type ListTribunalJudiciairePresidentsResponses = {
+    200: ListedTribunalJudiciairePresidentsDto;
 };
 
-export type ListJudicialCourtPresidentsResponse = ListJudicialCourtPresidentsResponses[keyof ListJudicialCourtPresidentsResponses];
+export type ListTribunalJudiciairePresidentsResponse = ListTribunalJudiciairePresidentsResponses[keyof ListTribunalJudiciairePresidentsResponses];
 
 export type WithdrawPositionVacancyData = {
     body?: never;
@@ -7938,7 +7938,7 @@ export type ListVivierOfCourtAsExcelResponses = {
     200: unknown;
 };
 
-export type ListVivierOfCourtOfCassationData = {
+export type ListVivierOfCourDeCassationData = {
     body?: never;
     path: {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
@@ -7959,13 +7959,13 @@ export type ListVivierOfCourtOfCassationData = {
     url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures';
 };
 
-export type ListVivierOfCourtOfCassationResponses = {
+export type ListVivierOfCourDeCassationResponses = {
     200: ListedVivierDto;
 };
 
-export type ListVivierOfCourtOfCassationResponse = ListVivierOfCourtOfCassationResponses[keyof ListVivierOfCourtOfCassationResponses];
+export type ListVivierOfCourDeCassationResponse = ListVivierOfCourDeCassationResponses[keyof ListVivierOfCourDeCassationResponses];
 
-export type ListVivierOfCourtOfCassationAsExcelData = {
+export type ListVivierOfCourDeCassationAsExcelData = {
     body?: never;
     path: {
         position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
@@ -7984,7 +7984,7 @@ export type ListVivierOfCourtOfCassationAsExcelData = {
     url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures.xlsx';
 };
 
-export type ListVivierOfCourtOfCassationAsExcelResponses = {
+export type ListVivierOfCourDeCassationAsExcelResponses = {
     200: unknown;
 };
 

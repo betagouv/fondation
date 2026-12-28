@@ -4,10 +4,10 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
-import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../../shared/cour-de-cassation-position.enum';
 import {
-  type CourtOfCassationVivier,
-  courtOfCassationViviersOf,
+  type CourDeCassationVivier,
+  courDeCassationViviersOf,
   vivierAmong,
   viviersOfProfiledPosts,
 } from '../../domain/vivier';
@@ -32,14 +32,14 @@ export class CourtApplicationsFinder {
     return counted(Map.groupBy(vivierAmong(applications, query.on), ({ courtId }) => courtId!));
   }
 
-  async courtOfCassationViviers(query: {
+  async courDeCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationVivier[]>> {
+  }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
     const applications = await this.applications({ position: { not: null } });
     const profiledViviers = viviersOfProfiledPosts(applications, query.on);
     const profiledPosts = profiledViviers.size > 0 ? await this.profiledPosts.offered() : [];
 
-    return courtOfCassationViviersOf(
+    return courDeCassationViviersOf(
       vivierAmong(applications, query.on).map(({ position, positionChamber }) => ({
         chamber: positionChamber,
         position: position!,

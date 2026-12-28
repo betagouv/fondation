@@ -478,14 +478,14 @@ describe('fictitious archive', () => {
       (m) =>
         m.installationDate && yearsSince(m.installationDate) >= 6.5 && yearsSince(m.installationDate) < 7,
     );
-    const atCourtOfCassation = (m: { position: Candidate['position'] }) =>
+    const atCourDeCassation = (m: { position: Candidate['position'] }) =>
       m.position.jurisdiction.jurisdictionType === 'CC';
     const presidentsOfTj = (m: { position: Candidate['position'] }) => m.position.function?.id === 'P';
 
     assert.strictEqual(magistrats.filter(watched).length, 19);
-    assert.strictEqual(beyondRetirement.filter(atCourtOfCassation).length, 9);
+    assert.strictEqual(beyondRetirement.filter(atCourDeCassation).length, 9);
     assert.ok(
-      beyondRetirement.some((m) => atCourtOfCassation(m) && m.position.function?.id === 'PP'),
+      beyondRetirement.some((m) => atCourDeCassation(m) && m.position.function?.id === 'PP'),
       'the premier président of the Cour de cassation',
     );
     assert.strictEqual(beyondRetirement.filter(presidentsOfTj).length, 1);

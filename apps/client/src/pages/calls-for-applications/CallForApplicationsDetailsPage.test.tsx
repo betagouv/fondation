@@ -26,13 +26,13 @@ const AUCH = {
   id: 'TJ  AUCH',
   label: "Tribunal judiciaire d'Auch",
   shortLabel: 'TJ Auch',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 const CAHORS = {
   id: 'TJ  CAHORS',
   label: 'Tribunal judiciaire de Cahors',
   shortLabel: 'TJ Cahors',
-  type: 'JUDICIAL_COURT',
+  type: 'TRIBUNAL_JUDICIAIRE',
 } as const;
 const CREATION: FoundCallForApplicationsDto['call']['history'][number] = {
   action: 'CREATED',
@@ -186,7 +186,7 @@ function courts(count: number) {
     id: `TJ  ${index}`,
     label: `Tribunal judiciaire ${index + 1}`,
     shortLabel: `TJ ${index + 1}`,
-    type: 'JUDICIAL_COURT' as const,
+    type: 'TRIBUNAL_JUDICIAIRE' as const,
   }));
 }
 
@@ -558,8 +558,8 @@ describe('CallForApplicationsDetailsPage', () => {
         guidelinesAdaptations: [],
         targetCourts: [],
         targetCourtTypes: [
-          { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-          { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+          { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+          { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
         ],
         targetLabel: "Cours d'appel et tribunaux judiciaires",
         type: { id: 'GENERAL', label: 'Général' },

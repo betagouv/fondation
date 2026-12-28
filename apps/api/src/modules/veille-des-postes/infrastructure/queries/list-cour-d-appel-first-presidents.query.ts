@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import z from 'zod';
 
-import { listJudicialCourtPresidentsRawQuery } from '../../../../generated/prisma/sql';
+import { listCourDAppelFirstPresidentsRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
@@ -12,16 +12,15 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { JUDICIAL_COURT_TYPE_IDS } from '../../../shared/court';
-import { civilityOf, judicialCourtPresidentTitle } from '../../domain/holder-title';
-import { PRESIDENT_FUNCTION_ID } from '../../domain/judicial-court-president';
+import { COUR_D_APPEL_HEADS } from '../../domain/cour-d-appel-first-president';
+import { civilityOf, courDAppelHeadTitle } from '../../domain/holder-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
-import type { ListJudicialCourtPresidentsDto } from '../dtos/veille-des-postes.dto';
+import type { ListCourDAppelFirstPresidentsDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -33,7 +32,7 @@ import {
 } from '../holder-alerts';
 
 @Injectable()
-export class ListJudicialCourtPresidentsQuery {
+export class ListCourDAppelFirstPresidentsQuery {
   constructor(
     private readonly callsForApplications: CallsForApplicationsService,
     private readonly clock: Clock,
@@ -47,29 +46,27 @@ export class ListJudicialCourtPresidentsQuery {
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
     reader: VeilleReader;
-    ressorts: readonly string[];
     search: string | undefined;
-    sorting: Sortable<ListJudicialCourtPresidentsDto>;
+    sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
     statuses: readonly PositionStatus[];
-  }): Promise<ListedJudicialCourtPresidentsDto> {
+  }): Promise<ListedCourDAppelFirstPresidentsDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const courts = await this.db.tx.$queryRawTyped(
-      listJudicialCourtPresidentsRawQuery(
-        [...JUDICIAL_COURT_TYPE_IDS],
-        PRESIDENT_FUNCTION_ID,
+      listCourDAppelFirstPresidentsRawQuery(
+        COUR_D_APPEL_HEADS.map(({ jurisdictionTypeId }) => jurisdictionTypeId),
+        COUR_D_APPEL_HEADS.map(({ functionId }) => functionId),
         search,
         query.sorting.sortBy ?? null,
         query.sorting.sortDesc,
       ),
     );
-    const searched = courts.filter(({ matchesSearch }) => matchesSearch);
     const proposals = await this.proposals.byHolders({
-      magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
+      magistratIds: courts.flatMap(({ id }) => (id ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
-    const rows = searched.map((court) => {
+    const rows = courts.map((court) => {
       const installationDate = DateOnly.fromOptionalUtcDate(court.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(court.vacancyStartDate);
       const vacancy =
@@ -88,7 +85,7 @@ export class ListJudicialCourtPresidentsQuery {
               installationDate,
               proposal: proposals.get(court.id) ?? null,
             },
-            alertRulesOf('JUDICIAL_COURT_PRESIDENT'),
+            alertRulesOf('COUR_D_APPEL_FIRST_PRESIDENT'),
             today,
           )
         : [];
@@ -101,13 +98,13 @@ export class ListJudicialCourtPresidentsQuery {
           ? {
               id: court.id,
               name: magistratFullName(court),
-              title: judicialCourtPresidentTitle({
+              title: courDAppelHeadTitle({
                 civility: civilityOf(court.civility),
                 courtLabel: court.courtLabel ?? court.courtId,
+                courtTypeId: court.courtTypeId,
               }),
             }
           : null,
-        ressort: { id: court.ressortId, label: court.ressortLabel ?? court.ressortId },
         status: positionStatusOf({ alertCount: alerts.length, held: !!court.id, vacancy }, today),
         vacancyStartDate,
       };
@@ -115,8 +112,8 @@ export class ListJudicialCourtPresidentsQuery {
 
     const { counts, matching } = facetedRows(
       rows,
-      { alert: query.alerts, deadline: query.deadlines, ressort: query.ressorts, status: query.statuses },
-      (asked) => ({ ...statusAndAlertValues(asked, today), ressort: (row) => [row.ressort.id] }),
+      { alert: query.alerts, deadline: query.deadlines, status: query.statuses },
+      (asked) => statusAndAlertValues(asked, today),
     );
     const sorted =
       query.sorting.sortBy === 'status'
@@ -126,14 +123,6 @@ export class ListJudicialCourtPresidentsQuery {
             query.sorting.sortDesc,
           )
         : matching;
-    // every ressort stays listed, even without a court matching the search, in the order of their cities
-    const ressorts = new Map(
-      courts.map((court) => [
-        court.ressortId,
-        { city: court.ressortCity ?? court.ressortId, label: court.ressortLabel ?? court.ressortId },
-      ]),
-    );
-
     const page = pageOf(sorted, query.pagination);
     const applicationCounts = await this.callsForApplications.internalCountCourtApplications({
       courtIds: page.map(({ court }) => court.id),
@@ -142,30 +131,24 @@ export class ListJudicialCourtPresidentsQuery {
 
     return {
       ...paginate({
-        items: page.map(
-          ({ alerts, commentPreview, court, installationDate, magistrat, ressort, status }) => ({
-            alerts: alerts.map(alertJson),
-            applicationCount: applicationCounts.get(court.id) ?? 0,
-            commentPreview,
-            court,
-            installationDate,
-            magistrat,
-            ressort,
-            status,
-          }),
-        ),
+        items: page.map(({ alerts, commentPreview, court, installationDate, magistrat, status }) => ({
+          alerts: alerts.map(alertJson),
+          applicationCount: applicationCounts.get(court.id) ?? 0,
+          commentPreview,
+          court,
+          installationDate,
+          magistrat,
+          status,
+        })),
         pagination: query.pagination,
         totalCount: matching.length,
       }),
       ...countedStatusAndAlertFacets(counts),
-      ressorts: [...ressorts]
-        .toSorted(([, a], [, b]) => a.city.localeCompare(b.city))
-        .map(([id, { label }]) => ({ count: counts.ressort.get(id) ?? 0, id, label })),
     };
   }
 }
 
-export class ListedJudicialCourtPresidentsDto extends createPaginatedZodDto(
+export class ListedCourDAppelFirstPresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
     /** the applications still in the running for the post, whatever their call */
@@ -180,10 +163,7 @@ export class ListedJudicialCourtPresidentsDto extends createPaginatedZodDto(
         title: z.string(),
       })
       .nullable(),
-    ressort: z.object({ id: z.string(), label: z.string() }),
     status: positionStatusSchema,
   }),
-  statusAndAlertFacetsSchema.extend({
-    ressorts: z.array(z.object({ count: z.number(), id: z.string(), label: z.string() })),
-  }),
+  statusAndAlertFacetsSchema,
 ) {}

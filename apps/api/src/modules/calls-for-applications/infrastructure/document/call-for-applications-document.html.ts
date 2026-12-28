@@ -21,7 +21,7 @@ import type {
 } from '../../domain/call-for-applications';
 import type { CallForApplicationsSignatory } from '../../domain/call-for-applications-document';
 import {
-  courtOfCassationPostsOf,
+  courDeCassationPostsOf,
   generalCallHeadFunctionsOf,
   generalCallHeadOfCourtTitlesOf,
   postsInSentence,
@@ -257,8 +257,8 @@ function specificContent(ctx: Context): SafeHtml {
 }
 
 /** the template of a profiled call drops the vacancy for every post of the call: profiled or not */
-function courtOfCassationContent(ctx: Context): SafeHtml {
-  const posts = courtOfCassationPostsOf(ctx.targetPositions);
+function courDeCassationContent(ctx: Context): SafeHtml {
+  const posts = courDeCassationPostsOf(ctx.targetPositions);
   const several = ctx.targetPositions.length > 1;
   const adaptedPositions = ctx.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines);
   // both grades of auditor make one post but two movements
@@ -280,7 +280,7 @@ function courtOfCassationContent(ctx: Context): SafeHtml {
       cassation${ctx.targetPositions.some(({ profiled }) => profiled) ? '' : vacancy}.
     </p>
     ${guidelinesAdaptation(
-      courtOfCassationPostsOf(adaptedPositions),
+      courDeCassationPostsOf(adaptedPositions),
       { movements: adapted, posts: adapted },
       ' à la Cour de cassation',
     )}
@@ -295,7 +295,7 @@ function courtOfCassationContent(ctx: Context): SafeHtml {
 }
 
 const TEMPLATES = {
-  CCASS: documentLayout({ content: courtOfCassationContent, css: letterCss, footer, header }),
+  CCASS: documentLayout({ content: courDeCassationContent, css: letterCss, footer, header }),
   GENERAL: documentLayout({ content: generalContent, css: letterCss, footer, header }),
   SPECIFIC: documentLayout({ content: specificContent, css: letterCss, footer, header }),
 } satisfies Record<CallForApplicationsType, unknown>;

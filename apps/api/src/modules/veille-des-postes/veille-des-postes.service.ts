@@ -3,21 +3,21 @@ import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/comm
 
 import type { DateOnly } from '../../utils/date-only';
 import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
-import type { CourtOfCassationVivierPost } from '../calls-for-applications/domain/vivier';
+import type { CourDeCassationVivierPost } from '../calls-for-applications/domain/vivier';
 import type { VivierPost, VivierQuery } from '../calls-for-applications/infrastructure/finders/vivier.finder';
 import type { ListedVivierDto } from '../calls-for-applications/infrastructure/queries/list-vivier.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
-import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
 
 import type { AlertDeadline, PositionAlert } from './domain/position-alert';
 import type { PositionStatus } from './domain/position-status';
 import type { VacancyReason } from './domain/position-vacancy';
 import type { VeilleReader } from './domain/veille-reader';
 import type {
-  ListCourtOfAppealFirstPresidentsDto,
-  ListCourtOfCassationHoldersDto,
-  ListJudicialCourtPresidentsDto,
+  ListCourDAppelFirstPresidentsDto,
+  ListCourDeCassationHoldersDto,
+  ListTribunalJudiciairePresidentsDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import {
   FindPositionCommentQuery,
@@ -28,17 +28,17 @@ import {
   FoundPositionVacancyDto,
 } from './infrastructure/queries/find-position-vacancy.query';
 import {
-  ListCourtOfAppealFirstPresidentsQuery,
-  ListedCourtOfAppealFirstPresidentsDto,
-} from './infrastructure/queries/list-court-of-appeal-first-presidents.query';
+  ListCourDAppelFirstPresidentsQuery,
+  ListedCourDAppelFirstPresidentsDto,
+} from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
 import {
-  ListCourtOfCassationHoldersQuery,
-  ListedCourtOfCassationHoldersDto,
-} from './infrastructure/queries/list-court-of-cassation-holders.query';
+  ListCourDeCassationHoldersQuery,
+  ListedCourDeCassationHoldersDto,
+} from './infrastructure/queries/list-cour-de-cassation-holders.query';
 import {
-  ListedJudicialCourtPresidentsDto,
-  ListJudicialCourtPresidentsQuery,
-} from './infrastructure/queries/list-judicial-court-presidents.query';
+  ListedTribunalJudiciairePresidentsDto,
+  ListTribunalJudiciairePresidentsQuery,
+} from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
 import {
   OpenedPositionVacancyAttachmentDto,
   OpenPositionVacancyAttachmentQuery,
@@ -54,7 +54,7 @@ type StatusAndAlertFilters = {
   statuses: readonly PositionStatus[];
 };
 
-type CourtOfCassationPost = CourtOfCassationVivierPost & { profiledPostId: string | null };
+type CourDeCassationPost = CourDeCassationVivierPost & { profiledPostId: string | null };
 
 @Injectable()
 export class VeilleDesPostesService {
@@ -63,9 +63,9 @@ export class VeilleDesPostesService {
     private readonly comments: PositionCommentRepository,
     private readonly findPositionCommentQuery: FindPositionCommentQuery,
     private readonly findPositionVacancyQuery: FindPositionVacancyQuery,
-    private readonly listCourtOfAppealFirstPresidentsQuery: ListCourtOfAppealFirstPresidentsQuery,
-    private readonly listCourtOfCassationHoldersQuery: ListCourtOfCassationHoldersQuery,
-    private readonly listJudicialCourtPresidentsQuery: ListJudicialCourtPresidentsQuery,
+    private readonly listCourDAppelFirstPresidentsQuery: ListCourDAppelFirstPresidentsQuery,
+    private readonly listCourDeCassationHoldersQuery: ListCourDeCassationHoldersQuery,
+    private readonly listTribunalJudiciairePresidentsQuery: ListTribunalJudiciairePresidentsQuery,
     private readonly openPositionVacancyAttachmentQuery: OpenPositionVacancyAttachmentQuery,
     private readonly vacancies: PositionVacancyRepository,
   ) {}
@@ -118,49 +118,49 @@ export class VeilleDesPostesService {
     });
   }
 
-  listVivierOfCourtOfCassation(
-    query: VivierQuery & CourtOfCassationPost & { pagination: Pagination },
+  listVivierOfCourDeCassation(
+    query: VivierQuery & CourDeCassationPost & { pagination: Pagination },
   ): Promise<ListedVivierDto> {
     return this.callsForApplications.internalListVivier({
       ...query,
-      post: courtOfCassationVivierPostOf(query),
+      post: courDeCassationVivierPostOf(query),
     });
   }
 
-  listVivierOfCourtOfCassationAsExcel(query: VivierQuery & CourtOfCassationPost): Promise<StreamableFile> {
+  listVivierOfCourDeCassationAsExcel(query: VivierQuery & CourDeCassationPost): Promise<StreamableFile> {
     return this.callsForApplications.internalListVivierAsExcel({
       ...query,
-      post: courtOfCassationVivierPostOf(query),
+      post: courDeCassationVivierPostOf(query),
     });
   }
 
-  listCourtOfAppealFirstPresidents(
+  listCourDAppelFirstPresidents(
     query: StatusAndAlertFilters & {
       reader: VeilleReader;
-      sorting: Sortable<ListCourtOfAppealFirstPresidentsDto>;
+      sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
     },
-  ): Promise<ListedCourtOfAppealFirstPresidentsDto> {
-    return this.listCourtOfAppealFirstPresidentsQuery.handle(query);
+  ): Promise<ListedCourDAppelFirstPresidentsDto> {
+    return this.listCourDAppelFirstPresidentsQuery.handle(query);
   }
 
-  listCourtOfCassationHolders(
+  listCourDeCassationHolders(
     query: StatusAndAlertFilters & {
-      positions: readonly CourtOfCassationPosition[];
+      positions: readonly CourDeCassationPosition[];
       reader: VeilleReader;
-      sorting: Sortable<ListCourtOfCassationHoldersDto>;
+      sorting: Sortable<ListCourDeCassationHoldersDto>;
     },
-  ): Promise<ListedCourtOfCassationHoldersDto> {
-    return this.listCourtOfCassationHoldersQuery.handle(query);
+  ): Promise<ListedCourDeCassationHoldersDto> {
+    return this.listCourDeCassationHoldersQuery.handle(query);
   }
 
-  listJudicialCourtPresidents(
+  listTribunalJudiciairePresidents(
     query: StatusAndAlertFilters & {
       reader: VeilleReader;
       ressorts: readonly string[];
-      sorting: Sortable<ListJudicialCourtPresidentsDto>;
+      sorting: Sortable<ListTribunalJudiciairePresidentsDto>;
     },
-  ): Promise<ListedJudicialCourtPresidentsDto> {
-    return this.listJudicialCourtPresidentsQuery.handle(query);
+  ): Promise<ListedTribunalJudiciairePresidentsDto> {
+    return this.listTribunalJudiciairePresidentsQuery.handle(query);
   }
 
   openPositionVacancyAttachment(query: {
@@ -214,11 +214,7 @@ export class VeilleDesPostesService {
   }
 }
 
-function courtOfCassationVivierPostOf({
-  chamber,
-  position,
-  profiledPostId,
-}: CourtOfCassationPost): VivierPost {
+function courDeCassationVivierPostOf({ chamber, position, profiledPostId }: CourDeCassationPost): VivierPost {
   // a profiled post has no chamber: the address of the vivier names one or the other
   if (profiledPostId && chamber) throw new NotFoundException();
   return profiledPostId ? { position, profiledPostId } : { chamber, position };

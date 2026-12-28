@@ -1,8 +1,8 @@
 import {
-  courtOfCassationPositionOfRank,
+  courDeCassationPositionOfRank,
   holderServiceOf,
   rankedLolfiPositions,
-} from './court-of-cassation-position';
+} from './cour-de-cassation-position';
 
 describe('rankedLolfiPositions', () => {
   it('ranks every LOLFI position by the hierarchy, the counsellors in extraordinary service among the counsellors and the auditors on either grade scale', () => {
@@ -14,9 +14,9 @@ describe('rankedLolfiPositions', () => {
   });
 });
 
-describe('courtOfCassationPositionOfRank', () => {
+describe('courDeCassationPositionOfRank', () => {
   it('gives the position of a rank', () => {
-    expect(courtOfCassationPositionOfRank(2)).toBe('COUNSELLOR');
+    expect(courDeCassationPositionOfRank(2)).toBe('COUNSELLOR');
   });
 });
 

@@ -17,10 +17,10 @@ import { isNotFound } from '@/utils/http-exception';
 import { isSameVivierPost, useVivierQuery, type VivierPost } from '@queries/veille-des-postes.queries';
 
 import {
-  courtOfCassationChamberOf,
-  courtOfCassationPositionOf,
-  courtOfCassationPositionPath,
-} from './court-of-cassation-position-paths';
+  courDeCassationChamberOf,
+  courDeCassationPositionOf,
+  courDeCassationPositionPath,
+} from './cour-de-cassation-position-paths';
 
 /** the tab of the veille the vivier was reached from, which "Retour" and the breadcrumb lead back to */
 type VeilleTab = { label: string; to: string };
@@ -113,7 +113,7 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
   );
 }
 
-export function CourtOfAppealVivierPage() {
+export function CourDAppelVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
@@ -123,13 +123,13 @@ export function CourtOfAppealVivierPage() {
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
-        to: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+        to: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
       }}
     />
   );
 }
 
-export function JudicialCourtVivierPage() {
+export function TribunalJudiciaireVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { courtId = '' } = useParams();
@@ -139,57 +139,57 @@ export function JudicialCourtVivierPage() {
       post={{ courtId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
-        to: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+        to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
       }}
     />
   );
 }
 
-export function CourtOfCassationVivierPage() {
+export function CourDeCassationVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const position = courtOfCassationPositionOf(useParams().position);
-  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  const position = courDeCassationPositionOf(useParams().position);
+  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
 
   return (
     <VivierPage
       post={{ chamber: null, position }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courtOfCassationPositionPath(position, paths),
+        to: courDeCassationPositionPath(position, paths),
       }}
     />
   );
 }
 
-export function CourtOfCassationProfiledPostVivierPage() {
+export function CourDeCassationProfiledPostVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
   const { profiledPostId = '', ...params } = useParams();
-  const position = courtOfCassationPositionOf(params.position);
-  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION} />;
+  const position = courDeCassationPositionOf(params.position);
+  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
   // the API answers 400 rather than 404 to an id typed by hand that is not a UUID
   if (!z.uuid().safeParse(profiledPostId).success)
-    return <VivierNotFound veilleTab={courtOfCassationPositionPath(position, paths)} />;
+    return <VivierNotFound veilleTab={courDeCassationPositionPath(position, paths)} />;
 
   return (
     <VivierPage
       post={{ position, profiledPostId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courtOfCassationPositionPath(position, paths),
+        to: courDeCassationPositionPath(position, paths),
       }}
     />
   );
 }
 
-export function CourtOfCassationChamberVivierPage() {
+export function CourDeCassationChamberVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const chamber = courtOfCassationChamberOf(useParams().chamber);
+  const chamber = courDeCassationChamberOf(useParams().chamber);
   const veilleTab = {
     label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-    to: courtOfCassationPositionPath('CHAMBER_PRESIDENT', paths),
+    to: courDeCassationPositionPath('CHAMBER_PRESIDENT', paths),
   };
   if (!chamber) return <VivierNotFound veilleTab={veilleTab.to} />;
 

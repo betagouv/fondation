@@ -7,8 +7,8 @@ import { areCallsForApplicationsReleased } from '@/utils/release.utils';
 import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
 
 type VivierPath = VeilleDesPostesPaths[
-  | 'VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER'
-  | 'VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER'];
+  | 'VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER'
+  | 'VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER'];
 
 export function CourtApplicationsLink(props: {
   applicationCount: number;

@@ -3,7 +3,7 @@ import { addMonths } from 'date-fns';
 import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import type { Civility } from '../../magistrat/domain/magistrat-name';
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 import type { NominationFileOutcomeEnum } from '../../shared/nomination-file-outcome.enum';
 
 export const POSITION_ALERTS = ['RETIREMENT', 'SEVEN_YEARS_ON_POSITION', 'PROPOSED_IN_SESSION'] as const;
@@ -24,20 +24,20 @@ const DEADLINE_LABELS: Record<AlertDeadline, string> = {
 
 /** art. 76 of the ordonnance n° 58-1270: 68 for the first president of the Cour de cassation only */
 const RETIREMENT_AGE = 67;
-const COURT_OF_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE = 68;
+const COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE = 68;
 const RETIREMENT_NOTICE_MONTHS = 12;
 const YEARS_BEFORE_A_MOVE = 7;
 const MOVE_NOTICE_MONTHS = 6;
 
 export type WatchedPosition =
-  | 'COURT_OF_APPEAL_FIRST_PRESIDENT'
-  | 'JUDICIAL_COURT_PRESIDENT'
-  | CourtOfCassationPosition;
+  | 'COUR_D_APPEL_FIRST_PRESIDENT'
+  | 'TRIBUNAL_JUDICIAIRE_PRESIDENT'
+  | CourDeCassationPosition;
 export type AlertRules = { movesAfterSevenYears: boolean; retirementAge: number };
 
-/** the head of a court of appeal or of a judicial court, one per court */
+/** the head of a cour d'appel or of a tribunal judiciaire, one per court */
 export function isHeadOfCourt(position: WatchedPosition): boolean {
-  return position === 'COURT_OF_APPEAL_FIRST_PRESIDENT' || position === 'JUDICIAL_COURT_PRESIDENT';
+  return position === 'COUR_D_APPEL_FIRST_PRESIDENT' || position === 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
 }
 
 /** only the heads of a court must move after seven years */
@@ -48,7 +48,7 @@ export function alertRulesOf(position: WatchedPosition): AlertRules {
   return {
     movesAfterSevenYears: false,
     retirementAge:
-      position === 'FIRST_PRESIDENT' ? COURT_OF_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
+      position === 'FIRST_PRESIDENT' ? COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
   };
 }
 

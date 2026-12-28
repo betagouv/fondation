@@ -7,9 +7,9 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorPage } from '@/pages/error/ErrorPage';
 import { feedbackStatusPath } from '@/pages/spaces/admin/feedback-status-paths';
 import {
-  courtOfCassationPositionPath,
-  FIRST_COURT_OF_CASSATION_POSITION,
-} from '@/pages/veille-des-postes/court-of-cassation-position-paths';
+  courDeCassationPositionPath,
+  FIRST_COUR_DE_CASSATION_POSITION,
+} from '@/pages/veille-des-postes/cour-de-cassation-position-paths';
 import {
   LEGACY_GDS_MEMBERS_PATH,
   LEGACY_GDS_PATHS,
@@ -26,32 +26,34 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
       children: [
         {
           index: true,
-          loader: () => redirect(paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL),
+          loader: () => redirect(paths.VEILLE_DES_POSTES_COURS_D_APPEL),
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/CourtsOfAppealTab').then(({ CourtsOfAppealTab }) => ({
-              Component: CourtsOfAppealTab,
+            import('@/pages/veille-des-postes/CoursDAppelTab').then(({ CoursDAppelTab }) => ({
+              Component: CoursDAppelTab,
             })),
-          path: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+          path: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/JudicialCourtsTab').then(({ JudicialCourtsTab }) => ({
-              Component: JudicialCourtsTab,
-            })),
-          path: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+            import('@/pages/veille-des-postes/TribunauxJudiciairesTab').then(
+              ({ TribunauxJudiciairesTab }) => ({
+                Component: TribunauxJudiciairesTab,
+              }),
+            ),
+          path: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
         },
         {
-          loader: () => redirect(courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION, paths)),
-          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION,
+          loader: () => redirect(courDeCassationPositionPath(FIRST_COUR_DE_CASSATION_POSITION, paths)),
+          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/CourtOfCassationTab').then(({ CourtOfCassationTab }) => ({
-              Component: CourtOfCassationTab,
+            import('@/pages/veille-des-postes/CourDeCassationTab').then(({ CourDeCassationTab }) => ({
+              Component: CourDeCassationTab,
             })),
-          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION,
+          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION,
         },
       ],
       lazy: () =>
@@ -62,38 +64,38 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfAppealVivierPage }) => ({
-          Component: CourtOfAppealVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDAppelVivierPage }) => ({
+          Component: CourDAppelVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ JudicialCourtVivierPage }) => ({
-          Component: JudicialCourtVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ TribunalJudiciaireVivierPage }) => ({
+          Component: TribunalJudiciaireVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER,
+      path: paths.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationVivierPage }) => ({
-          Component: CourtOfCassationVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationVivierPage }) => ({
+          Component: CourDeCassationVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationChamberVivierPage }) => ({
-          Component: CourtOfCassationChamberVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationChamberVivierPage }) => ({
+          Component: CourDeCassationChamberVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourtOfCassationProfiledPostVivierPage }) => ({
-          Component: CourtOfCassationProfiledPostVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationProfiledPostVivierPage }) => ({
+          Component: CourDeCassationProfiledPostVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER,
     },
   ];
 }

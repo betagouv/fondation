@@ -1,16 +1,16 @@
 import type { DateOnly } from '../../../utils/date-only';
 import {
-  COURT_OF_CASSATION_POSITION_HOLDERS,
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITION_HOLDERS,
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../shared/cour-de-cassation-position.enum';
 
 import type { ApplicationStatus } from './application';
 import {
-  COURT_OF_CASSATION_CHAMBERS,
-  type CourtOfCassationChamber,
-  courtOfCassationChamberOf,
-} from './court-of-cassation-chamber';
+  COUR_DE_CASSATION_CHAMBERS,
+  type CourDeCassationChamber,
+  courDeCassationChamberOf,
+} from './cour-de-cassation-chamber';
 import { stateOf } from './listed-application';
 import { headsChamber, postTitleOf, targetPositionLabelOf } from './target-position';
 
@@ -56,13 +56,13 @@ function isInTheRunning(application: VivierItem, on: DateOnly): boolean {
   return stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE';
 }
 
-export type CourtOfCassationVivierPost = {
-  chamber: CourtOfCassationChamber | null;
-  position: CourtOfCassationPosition;
+export type CourDeCassationVivierPost = {
+  chamber: CourDeCassationChamber | null;
+  position: CourDeCassationPosition;
 };
 
 /** the chamber presidents have one vivier per chamber and the other positions one vivier each */
-export function hasVivier(post: CourtOfCassationVivierPost): boolean {
+export function hasVivier(post: CourDeCassationVivierPost): boolean {
   return headsChamber(post.position) === (post.chamber !== null);
 }
 
@@ -70,10 +70,10 @@ export function hasVivier(post: CourtOfCassationVivierPost): boolean {
  * "Conseillers de la Cour de cassation" for a position named like its tab in the veille des postes or
  * "Président de la chambre sociale de la Cour de cassation" for a chamber
  */
-export function positionVivierLabelOf(post: CourtOfCassationVivierPost): string {
+export function positionVivierLabelOf(post: CourDeCassationVivierPost): string {
   return post.chamber
     ? `${postTitleOf(post)} de la Cour de cassation`
-    : `${COURT_OF_CASSATION_POSITION_HOLDERS[post.position]} de la Cour de cassation`;
+    : `${COUR_DE_CASSATION_POSITION_HOLDERS[post.position]} de la Cour de cassation`;
 }
 
 export function profiledPostVivierLabelOf(post: ProfiledPost): string {
@@ -81,15 +81,15 @@ export function profiledPostVivierLabelOf(post: ProfiledPost): string {
 }
 
 /** the precision of the post is too long for the name of a file */
-export function profiledPositionVivierLabelOf(position: CourtOfCassationPosition): string {
+export function profiledPositionVivierLabelOf(position: CourDeCassationPosition): string {
   return `${targetPositionLabelOf({ chamber: null, position, profiled: true })} de la Cour de cassation`;
 }
 
-export type ProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };
+export type ProfiledPost = { id: string; position: CourDeCassationPosition; precision: string };
 
-export type CourtOfCassationVivier = {
+export type CourDeCassationVivier = {
   applicationCount: number;
-  chamber: { id: CourtOfCassationChamber; label: string } | null;
+  chamber: { id: CourDeCassationChamber; label: string } | null;
   profiledPost: { id: string; precision: string } | null;
 };
 
@@ -98,18 +98,18 @@ export type CourtOfCassationVivier = {
  *
  * @param posts the post of each application: one that several applications target comes back as many times
  */
-export function courtOfCassationViviersOf(
-  posts: readonly CourtOfCassationVivierPost[],
+export function courDeCassationViviersOf(
+  posts: readonly CourDeCassationVivierPost[],
   profiledViviers: readonly { applicationCount: number; post: ProfiledPost }[],
-): Map<CourtOfCassationPosition, CourtOfCassationVivier[]> {
+): Map<CourDeCassationPosition, CourDeCassationVivier[]> {
   return new Map(
-    COURT_OF_CASSATION_POSITIONS.map((position) => [
+    COUR_DE_CASSATION_POSITIONS.map((position) => [
       position,
       [
-        ...(headsChamber(position) ? COURT_OF_CASSATION_CHAMBERS : [null]).map((chamber) => ({
+        ...(headsChamber(position) ? COUR_DE_CASSATION_CHAMBERS : [null]).map((chamber) => ({
           applicationCount: posts.filter((post) => post.position === position && post.chamber === chamber)
             .length,
-          chamber: chamber && courtOfCassationChamberOf(chamber),
+          chamber: chamber && courDeCassationChamberOf(chamber),
           profiledPost: null,
         })),
         ...profiledViviers

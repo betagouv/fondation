@@ -1,7 +1,7 @@
 import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
-import callForApplicationsCourtOfCassationProfiledMain from './__fixtures__/call-for-applications-court-of-cassation-profiled.main.html?raw';
-import callForApplicationsCourtOfCassationMain from './__fixtures__/call-for-applications-court-of-cassation.main.html?raw';
+import callForApplicationsCourDeCassationProfiledMain from './__fixtures__/call-for-applications-cour-de-cassation-profiled.main.html?raw';
+import callForApplicationsCourDeCassationMain from './__fixtures__/call-for-applications-cour-de-cassation.main.html?raw';
 import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
 import callForApplicationsSpecificSeveralPostsMain from './__fixtures__/call-for-applications-specific-several-posts.main.html?raw';
 import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
@@ -36,8 +36,8 @@ export function ordreDuJourDocument(): string {
 }
 
 const CALL_FOR_APPLICATIONS_MAINS = {
-  COURT_OF_CASSATION: callForApplicationsCourtOfCassationMain,
-  COURT_OF_CASSATION_PROFILED: callForApplicationsCourtOfCassationProfiledMain,
+  COUR_DE_CASSATION: callForApplicationsCourDeCassationMain,
+  COUR_DE_CASSATION_PROFILED: callForApplicationsCourDeCassationProfiledMain,
   GENERAL: callForApplicationsMain,
   SPECIFIC_ONE_POST: callForApplicationsSpecificOnePostMain,
   SPECIFIC_SEVERAL_POSTS: callForApplicationsSpecificSeveralPostsMain,

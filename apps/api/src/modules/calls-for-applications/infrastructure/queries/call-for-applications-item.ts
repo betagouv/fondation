@@ -46,7 +46,7 @@ import {
   lastUpdateOf,
 } from '../../domain/call-for-applications-history';
 import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
-import { courtOfCassationChamberOf } from '../../domain/court-of-cassation-chamber';
+import { courDeCassationChamberOf } from '../../domain/cour-de-cassation-chamber';
 import {
   postTitleOf,
   sortedTargetPositions,
@@ -280,7 +280,7 @@ export function callDtoOf(command: {
     targetLabel: targetLabelOf(call),
     targetPositions: call.targetPositions.map((line) => ({
       adaptsGuidelines: line.adaptsGuidelines,
-      chamber: line.chamber && courtOfCassationChamberOf(line.chamber),
+      chamber: line.chamber && courDeCassationChamberOf(line.chamber),
       id: line.id,
       label: targetPositionLabelOf(line),
       position: targetPositionOf(line.position),

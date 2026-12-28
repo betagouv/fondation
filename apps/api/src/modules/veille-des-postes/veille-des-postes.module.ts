@@ -8,9 +8,9 @@ import { HeldPositionFinder } from './infrastructure/finders/held-position.finde
 import { HolderProposalsFinder } from './infrastructure/finders/holder-proposals.finder';
 import { FindPositionCommentQuery } from './infrastructure/queries/find-position-comment.query';
 import { FindPositionVacancyQuery } from './infrastructure/queries/find-position-vacancy.query';
-import { ListCourtOfAppealFirstPresidentsQuery } from './infrastructure/queries/list-court-of-appeal-first-presidents.query';
-import { ListCourtOfCassationHoldersQuery } from './infrastructure/queries/list-court-of-cassation-holders.query';
-import { ListJudicialCourtPresidentsQuery } from './infrastructure/queries/list-judicial-court-presidents.query';
+import { ListCourDAppelFirstPresidentsQuery } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
+import { ListCourDeCassationHoldersQuery } from './infrastructure/queries/list-cour-de-cassation-holders.query';
+import { ListTribunalJudiciairePresidentsQuery } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
 import { OpenPositionVacancyAttachmentQuery } from './infrastructure/queries/open-position-vacancy-attachment.query';
 import { PositionCommentRepository } from './infrastructure/repositories/position-comment.repository';
 import { PositionVacancyRepository } from './infrastructure/repositories/position-vacancy.repository';
@@ -28,9 +28,9 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
     FindPositionVacancyQuery,
     HeldPositionFinder,
     HolderProposalsFinder,
-    ListCourtOfAppealFirstPresidentsQuery,
-    ListCourtOfCassationHoldersQuery,
-    ListJudicialCourtPresidentsQuery,
+    ListCourDAppelFirstPresidentsQuery,
+    ListCourDeCassationHoldersQuery,
+    ListTribunalJudiciairePresidentsQuery,
     OpenPositionVacancyAttachmentQuery,
     PositionCommentRepository,
     PositionVacancyRepository,

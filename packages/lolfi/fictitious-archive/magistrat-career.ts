@@ -65,7 +65,7 @@ const HIGHER_GRADE_FUNCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
   PARQUET: ['1S', 'S', 'VPR'],
   SIEGE: ['C', 'J', 'JI', 'VP'],
 };
-const COURT_OF_APPEAL_FUNCTIONS = ['C', 'SP'];
+const COUR_D_APPEL_FUNCTIONS = ['C', 'SP'];
 const SAME_FORMATION_SHARE = 0.8;
 const DETACHMENTS = [
   "de l'Agence française anticorruption",
@@ -150,7 +150,7 @@ export function drawMagistratCareer(
     const code = random.pick(
       functions[random.chance(SAME_FORMATION_SHARE) ? formation : otherFormation(formation)],
     );
-    const jurisdictionType = COURT_OF_APPEAL_FUNCTIONS.includes(code) ? 'CA' : 'TJ';
+    const jurisdictionType = COUR_D_APPEL_FUNCTIONS.includes(code) ? 'CA' : 'TJ';
     const jurisdiction = random.pick(referential.jurisdictionsOf(jurisdictionType));
     const title = `${code} ${cityOf(jurisdiction.id) ?? jurisdiction.id}`;
     steps.push(biographyStep(title, gradeMention(date), subDays(date, random.int(20, 60)), date));

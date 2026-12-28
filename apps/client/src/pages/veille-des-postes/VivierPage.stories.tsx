@@ -7,10 +7,10 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { FoundApplicationDto, ListedVivierDto } from '@api/types';
 
 import {
-  CourtOfAppealVivierPage,
-  CourtOfCassationChamberVivierPage,
-  CourtOfCassationProfiledPostVivierPage,
-  CourtOfCassationVivierPage,
+  CourDAppelVivierPage,
+  CourDeCassationChamberVivierPage,
+  CourDeCassationProfiledPostVivierPage,
+  CourDeCassationVivierPage,
 } from './VivierPage';
 
 type VivierItem = ListedVivierDto['items'][number];
@@ -61,7 +61,7 @@ const SRI_PRECISION =
 
 const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPosition']> = {
   COUNSELLOR: { label: 'Conseiller' },
-  COURT_OF_APPEAL: null,
+  COUR_D_APPEL: null,
   PROFILED_COUNSELLOR: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
   SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
 };
@@ -94,7 +94,7 @@ function vivierOf(applicationCount: number): VivierItem[] {
 type StoryArgs = {
   applicationCount: 0 | 3 | 45;
   found: boolean;
-  post: 'COUNSELLOR' | 'COURT_OF_APPEAL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
+  post: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
 /** what the API answers for vivierOf: the fourth of each seven unverified */
@@ -106,58 +106,58 @@ function VivierPageStory(props: StoryArgs) {
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, {
           position: 'conseillers',
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER}
         view="sg"
       >
-        <CourtOfCassationVivierPage />
+        <CourDeCassationVivierPage />
       </PageStory>
     );
   if (props.post === 'PROFILED_COUNSELLOR')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER, {
           position: 'conseillers',
           profiledPostId: SRI_PROFILED_POST_ID,
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER}
         view="sg"
       >
-        <CourtOfCassationProfiledPostVivierPage />
+        <CourDeCassationProfiledPostVivierPage />
       </PageStory>
     );
   if (props.post === 'SOCIAL_CHAMBER')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER, {
           chamber: 'chambre-sociale',
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER}
         view="sg"
       >
-        <CourtOfCassationChamberVivierPage />
+        <CourDeCassationChamberVivierPage />
       </PageStory>
     );
   return (
     <PageStory
       key={JSON.stringify(props)}
-      location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER, {
+      location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER, {
         courtId: 'CA  AGEN',
       })}
-      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
+      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
       view="sg"
     >
-      <CourtOfAppealVivierPage />
+      <CourDAppelVivierPage />
     </PageStory>
   );
 }
 
 const meta = {
-  args: { applicationCount: 3, found: true, post: 'COURT_OF_APPEAL' },
+  args: { applicationCount: 3, found: true, post: 'COUR_D_APPEL' },
   argTypes: {
     applicationCount: {
       control: 'inline-radio',
@@ -173,7 +173,7 @@ const meta = {
       control: 'inline-radio',
       description:
         "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation, la présidence de sa chambre sociale ou l'un de ses postes de conseiller profilés. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa position : il a le sien d'un appel à l'autre et son titre donne sa précision entière.",
-      options: ['COURT_OF_APPEAL', 'COUNSELLOR', 'SOCIAL_CHAMBER', 'PROFILED_COUNSELLOR'],
+      options: ['COUR_D_APPEL', 'COUNSELLOR', 'SOCIAL_CHAMBER', 'PROFILED_COUNSELLOR'],
     },
   },
   beforeEach: ({ args, msw }) => {
@@ -199,7 +199,7 @@ const meta = {
           nextPageIndex: page * limit < vivier.length ? page + 1 : undefined,
           post: {
             COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
-            COURT_OF_APPEAL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
+            COUR_D_APPEL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
             PROFILED_COUNSELLOR: {
               id: SRI_PROFILED_POST_ID,
               label: `Conseiller (profilé) de la Cour de cassation - ${SRI_PRECISION}`,

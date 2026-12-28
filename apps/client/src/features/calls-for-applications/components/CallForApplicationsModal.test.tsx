@@ -16,23 +16,23 @@ const FORM: FoundCallForApplicationsFormDto = {
   commentMaxLength: 50_000,
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   generalCallHeads: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   positionPrecisionMaxLength: 500,
   targetCourtTypes: [
     {
       courts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
-        { id: 'CA  LYON', label: "Cour d'appel de Lyon", shortLabel: 'CA Lyon', type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
+        { id: 'CA  LYON', label: "Cour d'appel de Lyon", shortLabel: 'CA Lyon', type: 'COUR_D_APPEL' },
         {
           id: 'TSA SAINT PIERRE ET MIQUELON',
           label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
           shortLabel: 'TSA Saint-Pierre et Miquelon',
-          type: 'COURT_OF_APPEAL',
+          type: 'COUR_D_APPEL',
         },
       ],
-      type: { id: 'COURT_OF_APPEAL', label: "Cours d'appel" },
+      type: { id: 'COUR_D_APPEL', label: "Cours d'appel" },
       typeInSentence: "cours d'appel",
     },
     {
@@ -41,22 +41,22 @@ const FORM: FoundCallForApplicationsFormDto = {
           id: 'TJ  AGEN',
           label: "Tribunal judiciaire d'Agen",
           shortLabel: 'TJ Agen',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
         {
           id: 'TPI NOUMEA',
           label: 'Tribunal de première instance de Nouméa',
           shortLabel: 'TPI Nouméa',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
-      type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
+      type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
       typeInSentence: 'tribunaux judiciaires',
     },
   ],
@@ -170,8 +170,8 @@ const SAVED = {
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
   targetCourtTypes: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
@@ -321,7 +321,7 @@ describe('CallForApplicationsModal', () => {
           guidelinesAdaptations: [],
           publishedOn: null,
           targetCourts: [],
-          targetCourtTypes: ['JUDICIAL_COURT'],
+          targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'],
           targetPositions: [],
           type: 'GENERAL',
         },
@@ -389,7 +389,7 @@ describe('CallForApplicationsModal', () => {
       comment: 'Postes vacants',
       deadline: { day: 15, month: 1, year: 2027 },
       publishedOn: { day: 1, month: 12, year: 2026 },
-      targetCourtTypes: [{ id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' }],
+      targetCourtTypes: [{ id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' }],
     });
     const user = userEvent.setup();
 
@@ -404,7 +404,7 @@ describe('CallForApplicationsModal', () => {
           guidelinesAdaptations: [],
           publishedOn: '2026-12-01',
           targetCourts: [],
-          targetCourtTypes: ['JUDICIAL_COURT'],
+          targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'],
           targetPositions: [],
           type: 'GENERAL',
         },
@@ -427,7 +427,7 @@ describe('CallForApplicationsModal', () => {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Tribunal judiciaire d'Auch",
@@ -465,7 +465,7 @@ describe('CallForApplicationsModal', () => {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Tribunal judiciaire d'Auch",
@@ -542,7 +542,7 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
       ],
       targetCourtTypes: [],
       targetLabel: "Cour d'appel d'Agen",
@@ -560,12 +560,12 @@ describe('CallForApplicationsModal', () => {
   it('saves nothing once a head unchecked is checked again', async () => {
     renderModal(SAVED);
     const user = userEvent.setup();
-    const courtsOfAppeal = await screen.findByRole('checkbox', {
+    const coursDAppel = await screen.findByRole('checkbox', {
       name: "Premiers présidents de cour d'appel",
     });
 
-    await user.click(courtsOfAppeal);
-    await user.click(courtsOfAppeal);
+    await user.click(coursDAppel);
+    await user.click(coursDAppel);
 
     expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeDisabled();
   });
@@ -717,12 +717,12 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
         {
           id: 'TJ  AUCH',
           label: "Tribunal judiciaire d'Auch",
           shortLabel: 'TJ Auch',
-          type: 'JUDICIAL_COURT',
+          type: 'TRIBUNAL_JUDICIAIRE',
         },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
@@ -810,13 +810,13 @@ describe('CallForApplicationsModal', () => {
       id: 'CA  AGEN',
       label: "Cour d'appel d'Agen",
       shortLabel: 'CA Agen',
-      type: 'COURT_OF_APPEAL',
+      type: 'COUR_D_APPEL',
     } as const;
     const auch = {
       id: 'TJ  AUCH',
       label: "Tribunal judiciaire d'Auch",
       shortLabel: 'TJ Auch',
-      type: 'JUDICIAL_COURT',
+      type: 'TRIBUNAL_JUDICIAIRE',
     } as const;
     renderModal({
       ...SAVED,
@@ -846,7 +846,7 @@ describe('CallForApplicationsModal', () => {
       id: 'TJ  AUCH',
       label: "Tribunal judiciaire d'Auch",
       shortLabel: 'TJ Auch',
-      type: 'JUDICIAL_COURT',
+      type: 'TRIBUNAL_JUDICIAIRE',
     } as const;
     renderModal({
       ...SAVED,
@@ -880,12 +880,12 @@ describe('CallForApplicationsModal', () => {
     renderModal({
       ...SAVED,
       targetCourts: [
-        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COURT_OF_APPEAL' },
+        { id: 'CA  AGEN', label: "Cour d'appel d'Agen", shortLabel: 'CA Agen', type: 'COUR_D_APPEL' },
         {
           id: 'TSA MAMOUDZOU',
           label: "Tribunal supérieur d'appel de Mamoudzou",
           shortLabel: 'TSA Mamoudzou',
-          type: 'COURT_OF_APPEAL',
+          type: 'COUR_D_APPEL',
         },
       ],
       targetLabel: "Cour d'appel d'Agen et Tribunal supérieur d'appel de Mamoudzou",

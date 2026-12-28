@@ -42,11 +42,11 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
     | 'findCourtComment'
     | 'findPositionComment'
     | 'findPositionVacancy'
-    | 'listCourtOfAppealFirstPresidents'
-    | 'listCourtOfCassationHolders'
-    | 'listVivierOfCourtOfCassation'
+    | 'listCourDAppelFirstPresidents'
+    | 'listCourDeCassationHolders'
+    | 'listVivierOfCourDeCassation'
     | 'listVivierOfCourt'
-    | 'listJudicialCourtPresidents'
+    | 'listTribunalJudiciairePresidents'
   >;
 };
 

@@ -10,9 +10,9 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { ListedCourtOfCassationHoldersDto } from '@api/types';
+import type { ListedCourDeCassationHoldersDto } from '@api/types';
 
-import { CourtOfCassationTab } from './CourtOfCassationTab';
+import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
 class NoopObserver {
@@ -53,8 +53,8 @@ function renderTab(path: string) {
                       path={paths.VEILLE_DES_POSTES}
                     >
                       <Route
-                        element={<CourtOfCassationTab />}
-                        path={paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION}
+                        element={<CourDeCassationTab />}
+                        path={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION}
                       />
                     </Route>
                   ))}
@@ -68,14 +68,14 @@ function renderTab(path: string) {
   );
 }
 
-describe('CourtOfCassationTab', () => {
+describe('CourDeCassationTab', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
   function holders() {
-    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
+    vi.spyOn($api.veilleDesPostes, 'listCourDeCassationHolders').mockResolvedValue({
       data: {
         alerts: [],
         currentPageIndex: 1,
@@ -124,7 +124,7 @@ describe('CourtOfCassationTab', () => {
         ],
         statuses: [],
         totalCount: 0,
-      } satisfies ListedCourtOfCassationHoldersDto,
+      } satisfies ListedCourDeCassationHoldersDto,
     } as never);
   }
 

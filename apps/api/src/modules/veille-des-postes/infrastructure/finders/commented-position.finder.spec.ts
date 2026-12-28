@@ -14,7 +14,7 @@ const HELD: HeldPosition = {
   courtId: 'TJ  GRASSE',
   installationDate: null,
   positionId: 7,
-  watched: 'JUDICIAL_COURT_PRESIDENT',
+  watched: 'TRIBUNAL_JUDICIAIRE_PRESIDENT',
 };
 
 describe('CommentedPositionFinder', () => {

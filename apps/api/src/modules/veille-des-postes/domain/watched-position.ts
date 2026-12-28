@@ -1,9 +1,9 @@
-import { JUDICIAL_COURT_TYPE_IDS } from '../../shared/court';
+import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../shared/court';
 
-import { COURT_OF_APPEAL_HEADS } from './court-of-appeal-first-president';
-import { COURT_OF_CASSATION_ID, courtOfCassationPositionOf } from './court-of-cassation-position';
-import { PRESIDENT_FUNCTION_ID } from './judicial-court-president';
+import { COUR_D_APPEL_HEADS } from './cour-d-appel-first-president';
+import { COUR_DE_CASSATION_ID, courDeCassationPositionOf } from './cour-de-cassation-position';
 import type { WatchedPosition } from './position-alert';
+import { PRESIDENT_FUNCTION_ID } from './tribunal-judiciaire-president';
 
 /** the position a table of the veille lists (as its query selects it): null for any other */
 export function watchedPositionOf(lolfi: {
@@ -12,15 +12,18 @@ export function watchedPositionOf(lolfi: {
   gradeId: string;
   jurisdictionId: string;
 }): WatchedPosition | null {
-  if (lolfi.jurisdictionId === COURT_OF_CASSATION_ID) return courtOfCassationPositionOf(lolfi);
-  const headsCourtOfAppeal = COURT_OF_APPEAL_HEADS.some(
+  if (lolfi.jurisdictionId === COUR_DE_CASSATION_ID) return courDeCassationPositionOf(lolfi);
+  const headsCourDAppel = COUR_D_APPEL_HEADS.some(
     (head) => head.jurisdictionTypeId === lolfi.courtTypeId && head.functionId === lolfi.functionId,
   );
-  if (headsCourtOfAppeal) {
-    return 'COURT_OF_APPEAL_FIRST_PRESIDENT';
+  if (headsCourDAppel) {
+    return 'COUR_D_APPEL_FIRST_PRESIDENT';
   }
-  if (JUDICIAL_COURT_TYPE_IDS.includes(lolfi.courtTypeId) && lolfi.functionId === PRESIDENT_FUNCTION_ID) {
-    return 'JUDICIAL_COURT_PRESIDENT';
+  if (
+    TRIBUNAL_JUDICIAIRE_TYPE_IDS.includes(lolfi.courtTypeId) &&
+    lolfi.functionId === PRESIDENT_FUNCTION_ID
+  ) {
+    return 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
   }
   return null;
 }

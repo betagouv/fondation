@@ -6,9 +6,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { ListedCourtOfAppealFirstPresidentsDto } from '@api/types';
+import type { ListedCourDAppelFirstPresidentsDto } from '@api/types';
 
-import { CourtOfAppealFirstPresidentsTable } from './CourtOfAppealFirstPresidentsTable';
+import { CourDAppelFirstPresidentsTable } from './CourDAppelFirstPresidentsTable';
 import {
   positionVacancyHandlers,
   storyStatusFor,
@@ -17,7 +17,7 @@ import {
   storyHolderOf,
 } from './veille-des-postes.story-fixtures';
 
-type CourtOfAppeal = ListedCourtOfAppealFirstPresidentsDto['items'][number];
+type CourDAppel = ListedCourDAppelFirstPresidentsDto['items'][number];
 
 const COURTS = [
   "Cour d'appel d'Agen",
@@ -72,7 +72,7 @@ const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa',
 
 const VACANT_COURT = 9;
 
-const COURTS_OF_APPEAL: CourtOfAppeal[] = COURTS.map((label, index) =>
+const COURS_D_APPEL: CourDAppel[] = COURTS.map((label, index) =>
   index === VACANT_COURT
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
@@ -106,12 +106,12 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     const page = Number(params.get('page') ?? 1);
     const limit = Number(params.get('limit') ?? 20);
 
-    const searched = COURTS_OF_APPEAL.filter(
+    const searched = COURS_D_APPEL.filter(
       (court) => !search || `${court.court.label} ${court.magistrat?.name}`.toLowerCase().includes(search),
     );
     const counts = storyCounts(searched);
 
-    return HttpResponse.json<ListedCourtOfAppealFirstPresidentsDto>({
+    return HttpResponse.json<ListedCourDAppelFirstPresidentsDto>({
       ...counts,
       currentPageIndex: page,
       items: searched
@@ -122,7 +122,7 @@ const courtsHandlerFor = (reader: { asSecretariat: boolean }) =>
     });
   });
 
-function CourtOfAppealFirstPresidentsStory() {
+function CourDAppelFirstPresidentsStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
 
@@ -143,7 +143,7 @@ function CourtOfAppealFirstPresidentsStory() {
             barClassName="fr-pt-6v"
             contentClassName="fr-container fr-mt-6v fr-mb-8v"
           >
-            <CourtOfAppealFirstPresidentsTable
+            <CourDAppelFirstPresidentsTable
               filtersSlot={filtersSlot}
               onSidePanelToggle={() => {}}
               titleSlot={titleSlot}
@@ -157,9 +157,9 @@ function CourtOfAppealFirstPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURTS_OF_APPEAL));
+    msw.use(courtsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURS_D_APPEL));
   },
-  component: CourtOfAppealFirstPresidentsStory,
+  component: CourDAppelFirstPresidentsStory,
   parameters: {
     docs: {
       description: {
@@ -170,8 +170,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cours-d-appel'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/CourtOfAppealFirstPresidentsTable',
-} satisfies Meta<typeof CourtOfAppealFirstPresidentsStory>;
+  title: 'Session/CSM/VeilleDesPostes/CourDAppelFirstPresidentsTable',
+} satisfies Meta<typeof CourDAppelFirstPresidentsStory>;
 
 export default meta;
 
@@ -181,7 +181,7 @@ export const Member: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       courtsHandlerFor({ asSecretariat: false }),
-      ...positionVacancyHandlers(COURTS_OF_APPEAL, { asSecretariat: false }),
+      ...positionVacancyHandlers(COURS_D_APPEL, { asSecretariat: false }),
     );
   },
   parameters: {

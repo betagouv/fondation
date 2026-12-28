@@ -3,21 +3,21 @@ import { FormattedList, FormattedMessage } from 'react-intl';
 import { Link } from 'react-router';
 
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
-import type { CourtOfCassationChamber, CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
+import type { CourDeCassationChamber, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
 type ChamberCount = {
   applicationCount: number;
-  chamber: NonNullable<CourtOfCassationVivier['chamber']>;
+  chamber: NonNullable<CourDeCassationVivier['chamber']>;
 };
 
 /**
  * counts the applications in progress for the position of the current tab whatever their call. The chamber presidents have
  * one vivier per chamber and each profiled post keeps its own apart from the vivier of the position
  */
-export function CourtOfCassationViviersBanner(props: {
+export function CourDeCassationViviersBanner(props: {
   profiledPostVivierPathOf: (profiledPostId: string) => string;
-  vivierPathOf: (chamber: CourtOfCassationChamber | null) => string;
-  viviers: CourtOfCassationVivier[];
+  vivierPathOf: (chamber: CourDeCassationChamber | null) => string;
+  viviers: CourDeCassationVivier[];
 }) {
   const own = props.viviers.filter(({ profiledPost }) => !profiledPost);
   const applicationCount = own.reduce((total, vivier) => total + vivier.applicationCount, 0);
@@ -87,7 +87,7 @@ export function CourtOfCassationViviersBanner(props: {
 function ChambersCount(props: {
   besideProfiledPosts: boolean;
   chambers: ChamberCount[];
-  vivierPathOf: (chamber: CourtOfCassationChamber) => string;
+  vivierPathOf: (chamber: CourDeCassationChamber) => string;
 }) {
   const [first, ...others] = props.chambers;
   if (first && others.length === 0) {

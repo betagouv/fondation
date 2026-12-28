@@ -3,15 +3,15 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import type { CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
+import type { CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
-import { CourtOfCassationViviersBanner } from './CourtOfCassationViviersBanner';
+import { CourDeCassationViviersBanner } from './CourDeCassationViviersBanner';
 
-function renderBanner(viviers: CourtOfCassationVivier[]) {
+function renderBanner(viviers: CourDeCassationVivier[]) {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter>
-        <CourtOfCassationViviersBanner
+        <CourDeCassationViviersBanner
           profiledPostVivierPathOf={(profiledPostId) => `/vivier/profile/${profiledPostId}`}
           vivierPathOf={(chamber) => `/vivier/${chamber ?? 'poste'}`}
           viviers={viviers}
@@ -33,7 +33,7 @@ const SRI = {
 const sentences = () => screen.getAllByRole('paragraph').map(({ textContent }) => textContent);
 const linkTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
 
-describe('CourtOfCassationViviersBanner', () => {
+describe('CourDeCassationViviersBanner', () => {
   it('counts the applications of the position and leads to its vivier', () => {
     renderBanner([{ applicationCount: 2, chamber: null, profiledPost: null }]);
 

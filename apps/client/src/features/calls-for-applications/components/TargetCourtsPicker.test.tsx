@@ -9,7 +9,7 @@ const COURTS = Array.from({ length: 12 }, (_, index) => ({
   id: `TJ  ${index}`,
   label: `Tribunal judiciaire ${index}`,
   shortLabel: `TJ ${index}`,
-  type: 'JUDICIAL_COURT' as const,
+  type: 'TRIBUNAL_JUDICIAIRE' as const,
 }));
 
 function renderPicker(checked: string[]) {
@@ -20,7 +20,7 @@ function renderPicker(checked: string[]) {
         checked={checked}
         courtGroup={{
           courts: COURTS,
-          type: { id: 'JUDICIAL_COURT', label: 'Tribunaux judiciaires' },
+          type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
           typeInSentence: 'tribunaux judiciaires',
         }}
         isEmpty={checked.length === 0}

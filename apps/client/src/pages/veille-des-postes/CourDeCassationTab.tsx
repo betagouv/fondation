@@ -1,32 +1,32 @@
 import { useIntl } from 'react-intl';
 import { Navigate, useOutletContext, useParams } from 'react-router';
 
-import { CourtOfCassationHoldersTable } from '@/features/veille-des-postes/components/CourtOfCassationHoldersTable';
-import { CourtOfCassationViviersBanner } from '@/features/veille-des-postes/components/CourtOfCassationViviersBanner';
+import { CourDeCassationHoldersTable } from '@/features/veille-des-postes/components/CourDeCassationHoldersTable';
+import { CourDeCassationViviersBanner } from '@/features/veille-des-postes/components/CourDeCassationViviersBanner';
 import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
 import { areCallsForApplicationsReleased } from '@/utils/release.utils';
 
 import {
-  courtOfCassationPositionOf,
-  courtOfCassationPositionPath,
-  courtOfCassationProfiledPostVivierPath,
-  courtOfCassationVivierPath,
-  FIRST_COURT_OF_CASSATION_POSITION,
-} from './court-of-cassation-position-paths';
+  courDeCassationPositionOf,
+  courDeCassationPositionPath,
+  courDeCassationProfiledPostVivierPath,
+  courDeCassationVivierPath,
+  FIRST_COUR_DE_CASSATION_POSITION,
+} from './cour-de-cassation-position-paths';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-export function CourtOfCassationTab() {
+export function CourDeCassationTab() {
   const { formatMessage } = useIntl();
   const { filtersSlot, onSidePanelToggle, titleSlot } = useOutletContext<VeilleDesPostesOutletContext>();
   const { paths } = useVeilleDesPostesSpace();
-  const position = courtOfCassationPositionOf(useParams().position);
+  const position = courDeCassationPositionOf(useParams().position);
 
   if (!position)
-    return <Navigate replace to={courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION, paths)} />;
+    return <Navigate replace to={courDeCassationPositionPath(FIRST_COUR_DE_CASSATION_POSITION, paths)} />;
 
   return (
-    <CourtOfCassationHoldersTable
+    <CourDeCassationHoldersTable
       filtersSlot={filtersSlot}
       onSidePanelToggle={onSidePanelToggle}
       position={position}
@@ -39,11 +39,11 @@ export function CourtOfCassationTab() {
             ariaLabel={formatMessage({ defaultMessage: 'Postes de la Cour de cassation' })}
             banner={
               viviers && (
-                <CourtOfCassationViviersBanner
+                <CourDeCassationViviersBanner
                   profiledPostVivierPathOf={(profiledPostId) =>
-                    courtOfCassationProfiledPostVivierPath(position, profiledPostId, paths)
+                    courDeCassationProfiledPostVivierPath(position, profiledPostId, paths)
                   }
-                  vivierPathOf={(chamber) => courtOfCassationVivierPath(position, chamber, paths)}
+                  vivierPathOf={(chamber) => courDeCassationVivierPath(position, chamber, paths)}
                   viviers={viviers}
                 />
               )
@@ -55,7 +55,7 @@ export function CourtOfCassationTab() {
                 keepsQuery
                 key={id}
                 label={label}
-                to={courtOfCassationPositionPath(id, paths)}
+                to={courDeCassationPositionPath(id, paths)}
               />
             ))}
           </AttachedLinkTabs>

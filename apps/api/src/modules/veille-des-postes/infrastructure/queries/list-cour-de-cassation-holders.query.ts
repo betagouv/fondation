@@ -2,37 +2,37 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import z from 'zod';
 
-import { listCourtOfCassationHoldersRawQuery } from '../../../../generated/prisma/sql';
+import { listCourDeCassationHoldersRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
-import { courtOfCassationVivierSchema } from '../../../calls-for-applications/infrastructure/queries/list-vivier.query';
+import { courDeCassationVivierSchema } from '../../../calls-for-applications/infrastructure/queries/list-vivier.query';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import {
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../../shared/cour-de-cassation-position.enum';
 import {
-  COURT_OF_CASSATION_ID,
-  courtOfCassationPositionOfRank,
-  courtOfCassationPositions,
+  COUR_DE_CASSATION_ID,
+  courDeCassationPositionOfRank,
+  courDeCassationPositions,
   HOLDER_SERVICES,
   holderServiceOf,
   rankedLolfiPositions,
-} from '../../domain/court-of-cassation-position';
-import { civilityOf, courtOfCassationHolderTitle } from '../../domain/holder-title';
+} from '../../domain/cour-de-cassation-position';
+import { civilityOf, courDeCassationHolderTitle } from '../../domain/holder-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
 import { commentPreviewOf } from '../../domain/position-comment';
 import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
 import { sortedByUrgency } from '../../domain/position-urgency';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
-import type { ListCourtOfCassationHoldersDto } from '../dtos/veille-des-postes.dto';
+import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
 import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
 import {
   alertJson,
@@ -44,7 +44,7 @@ import {
 } from '../holder-alerts';
 
 @Injectable()
-export class ListCourtOfCassationHoldersQuery {
+export class ListCourDeCassationHoldersQuery {
   constructor(
     private readonly callsForApplications: CallsForApplicationsService,
     private readonly clock: Clock,
@@ -57,18 +57,18 @@ export class ListCourtOfCassationHoldersQuery {
     alerts: readonly PositionAlert[];
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
-    positions: readonly CourtOfCassationPosition[];
+    positions: readonly CourDeCassationPosition[];
     reader: VeilleReader;
     search: string | undefined;
-    sorting: Sortable<ListCourtOfCassationHoldersDto>;
+    sorting: Sortable<ListCourDeCassationHoldersDto>;
     statuses: readonly PositionStatus[];
-  }): Promise<ListedCourtOfCassationHoldersDto> {
+  }): Promise<ListedCourDeCassationHoldersDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const { functionIds, gradeIds, ranks } = rankedLolfiPositions();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const holders = await this.db.tx.$queryRawTyped(
-      listCourtOfCassationHoldersRawQuery(
-        COURT_OF_CASSATION_ID,
+      listCourDeCassationHoldersRawQuery(
+        COUR_DE_CASSATION_ID,
         functionIds,
         // an empty grade stands for any grade: TypedSQL types the list without null
         gradeIds.map((gradeId) => gradeId ?? ''),
@@ -82,7 +82,7 @@ export class ListCourtOfCassationHoldersQuery {
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
-      const positionId = courtOfCassationPositionOfRank(holder.rank!);
+      const positionId = courDeCassationPositionOfRank(holder.rank!);
       const service = holderServiceOf(holder.functionId);
       const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
@@ -111,7 +111,7 @@ export class ListCourtOfCassationHoldersQuery {
           commentPreview: commentPreviewOf(holder.comment),
           id: holder.id,
           name: magistratFullName(holder),
-          title: courtOfCassationHolderTitle({
+          title: courDeCassationHolderTitle({
             civility: civilityOf(holder.civility),
             position: positionId,
             service: service.id,
@@ -138,7 +138,7 @@ export class ListCourtOfCassationHoldersQuery {
           )
         : matching;
 
-    const viviers = await this.callsForApplications.internalCourtOfCassationViviers({ on: today });
+    const viviers = await this.callsForApplications.internalCourDeCassationViviers({ on: today });
 
     return {
       ...paginate({
@@ -155,7 +155,7 @@ export class ListCourtOfCassationHoldersQuery {
         totalCount: matching.length,
       }),
       ...countedStatusAndAlertFacets(counts),
-      positions: courtOfCassationPositions().map((position) => ({
+      positions: courDeCassationPositions().map((position) => ({
         ...position,
         count: counts.position.get(position.id) ?? 0,
         viviers: viviers.get(position.id) ?? [],
@@ -164,7 +164,7 @@ export class ListCourtOfCassationHoldersQuery {
   }
 }
 
-export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
+export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
     installationDate: dateOnlyJsonSchema.nullable(),
@@ -181,10 +181,10 @@ export class ListedCourtOfCassationHoldersDto extends createPaginatedZodDto(
     positions: z.array(
       z.object({
         count: z.number(),
-        id: z.enum(COURT_OF_CASSATION_POSITIONS),
+        id: z.enum(COUR_DE_CASSATION_POSITIONS),
         label: z.string(),
         /** one per chamber for the chamber presidents: their applications still in the running whatever the filters */
-        viviers: z.array(courtOfCassationVivierSchema),
+        viviers: z.array(courDeCassationVivierSchema),
       }),
     ),
   }),

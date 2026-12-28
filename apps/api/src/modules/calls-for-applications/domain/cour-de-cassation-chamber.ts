@@ -1,5 +1,5 @@
 /** the chambers of the Cour de cassation in their protocol order */
-export const COURT_OF_CASSATION_CHAMBERS = [
+export const COUR_DE_CASSATION_CHAMBERS = [
   'FIRST_CIVIL',
   'SECOND_CIVIL',
   'THIRD_CIVIL',
@@ -7,9 +7,9 @@ export const COURT_OF_CASSATION_CHAMBERS = [
   'SOCIAL',
   'CRIMINAL',
 ] as const;
-export type CourtOfCassationChamber = (typeof COURT_OF_CASSATION_CHAMBERS)[number];
+export type CourDeCassationChamber = (typeof COUR_DE_CASSATION_CHAMBERS)[number];
 
-const LABELS: Record<CourtOfCassationChamber, string> = {
+const LABELS: Record<CourDeCassationChamber, string> = {
   COMMERCIAL: 'Chambre commerciale, financière et économique',
   CRIMINAL: 'Chambre criminelle',
   FIRST_CIVIL: 'Première chambre civile',
@@ -18,6 +18,6 @@ const LABELS: Record<CourtOfCassationChamber, string> = {
   THIRD_CIVIL: 'Troisième chambre civile',
 };
 
-export function courtOfCassationChamberOf(id: CourtOfCassationChamber) {
+export function courDeCassationChamberOf(id: CourDeCassationChamber) {
   return { id, label: LABELS[id] };
 }

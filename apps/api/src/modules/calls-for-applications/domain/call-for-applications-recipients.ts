@@ -70,7 +70,7 @@ function recipientLineOf({ gender, office }: Recipient): string {
   return `${OFFICES[office][gender]} ${OFFICES[office].of}`;
 }
 
-/** the lines of the header: the heads of the courts of appeal stand between the inspection and the TSA */
+/** the lines of the header: the heads of the cours d'appel stand between the inspection and the TSA */
 export function recipientLinesOf(recipients: readonly Recipient[]): string[] {
   const lineOf = (office: RecipientOffice) => {
     const recipient = recipients.find((candidate) => candidate.office === office);

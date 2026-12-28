@@ -82,7 +82,7 @@ const COUNTED_NOUNS = { COURT: 'juridictions', POSITION: 'postes' } as const;
 /** a court or a position the change journaled */
 export type ChangedItem = { kind: keyof typeof COUNTED_NOUNS; label: string };
 
-/** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a court of appeal is the only feminine) */
+/** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a cour d'appel is the only feminine) */
 function inSentence({ label }: ChangedItem): string {
   // a court without a label in the referential shows its code ("TJ  GRASSE") which takes no article
   if (label === label.toUpperCase()) return label;

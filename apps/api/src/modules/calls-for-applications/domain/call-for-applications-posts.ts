@@ -1,5 +1,5 @@
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 
 import type { LolfiCourt, TargetCourtType } from './call-for-applications';
 import { postTitleOf, type TargetPosition } from './target-position';
@@ -12,7 +12,7 @@ const HEAD_FUNCTION_LABELS: Record<HeadFunction, string> = {
   PRESIDENT: 'Président',
 };
 
-/** the courts a specific call targets by their LOLFI type: a first president heads only a court of appeal */
+/** the courts a specific call targets by their LOLFI type: a first president heads only a cour d'appel */
 const COURT_KINDS = [
   {
     head: 'FIRST_PRESIDENT',
@@ -47,7 +47,7 @@ const COURT_KINDS = [
 type CourtKind = (typeof COURT_KINDS)[number];
 type Court = Pick<LolfiCourt, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
-/** any other court counts as a judicial court */
+/** any other court counts as a tribunal judiciaire */
 function kindOf(typeJur: string): CourtKind {
   return COURT_KINDS.find((kind) => kind.typeJur === typeJur) ?? COURT_KINDS[2];
 }
@@ -67,10 +67,10 @@ export const HEAD_FUNCTION_GROUP_LABELS = {
   PRESIDENT: `${HEAD_FUNCTION_LABELS.PRESIDENT} de tribunal`,
 } as const satisfies Record<HeadFunction, string>;
 
-/** a general call targets no court but the heads of the courts of appeal or of the judicial courts, or both */
+/** a general call targets no court but the heads of the cours d'appel or of the tribunaux judiciaires, or both */
 const GENERAL_CALL_HEADS = {
-  COURT_OF_APPEAL: { kind: COURT_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
-  JUDICIAL_COURT: { kind: COURT_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
+  COUR_D_APPEL: { kind: COURT_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
+  TRIBUNAL_JUDICIAIRE: { kind: COURT_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
 } as const satisfies Record<TargetCourtType, { kind: CourtKind; ofMany: string }>;
 
 export function generalCallHeadOf(id: TargetCourtType) {
@@ -128,7 +128,7 @@ const AUDITOR_GRADES = { AUDITOR_FIRST_GRADE: 'G1', AUDITOR_SECOND_GRADE: 'G2' }
 
 type Auditor = keyof typeof AUDITOR_GRADES;
 
-function isAuditor(position: CourtOfCassationPosition): position is Auditor {
+function isAuditor(position: CourDeCassationPosition): position is Auditor {
   return position in AUDITOR_GRADES;
 }
 
@@ -138,7 +138,7 @@ type Line = Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profile
  * a post per line with its precision in the order of the lines: the two grades of auditor make one post
  * "auditeur (G1 et G2)" while they share their profiling and their precision
  */
-export function courtOfCassationPostsOf(lines: readonly Line[]): string[] {
+export function courDeCassationPostsOf(lines: readonly Line[]): string[] {
   const withPrecision = (post: string, precision: string | null) =>
     precision ? `${post} - ${precision}` : post;
   const auditors = Map.groupBy(

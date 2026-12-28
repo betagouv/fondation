@@ -96,8 +96,8 @@ const CALL: ListedCallsForApplicationsDto['items'][number] = {
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetCourts: [],
   targetCourtTypes: [
-    { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-    { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+    { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+    { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
   targetPositions: [],
@@ -170,7 +170,7 @@ describe('CallsForApplicationsTable', () => {
         id: `TJ  ${index}`,
         label: `Tribunal judiciaire ${index + 1}`,
         shortLabel: `TJ ${index + 1}`,
-        type: 'JUDICIAL_COURT' as const,
+        type: 'TRIBUNAL_JUDICIAIRE' as const,
       }));
       vi.spyOn($api.callsForApplications, 'listCallsForApplications').mockResolvedValue(
         listed([
@@ -348,8 +348,8 @@ describe('CallsForApplicationsTable', () => {
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],
@@ -402,8 +402,8 @@ describe('CallsForApplicationsTable', () => {
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetCourts: [],
       targetCourtTypes: [
-        { id: 'COURT_OF_APPEAL', label: "Premiers présidents de cour d'appel" },
-        { id: 'JUDICIAL_COURT', label: 'Présidents de tribunal judiciaire' },
+        { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
+        { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
       targetPositions: [],

@@ -2,12 +2,12 @@ import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import { makeId } from '../../../utils/id';
-import { COURT_OF_APPEAL_TYPE_IDS } from '../../shared/court';
 import {
-  COURT_OF_CASSATION_POSITION_TITLES,
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITION_TITLES,
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../../shared/cour-de-cassation-position.enum';
+import { COUR_D_APPEL_TYPE_IDS } from '../../shared/court';
 
 import type { CallForApplicationsDocumentStatus } from './call-for-applications-document';
 import { expiredBeforePublication, isVisibleToCandidates } from './call-for-applications-period';
@@ -59,18 +59,18 @@ export function targetPickOf(type: CallForApplicationsType): TargetPick {
   return TYPE_TARGET_PICKS[type];
 }
 
-/** a specific call targets the head of a court of appeal or of a judicial court, a general call of all those of a type */
-export const TARGET_COURT_TYPES = ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] as const;
+/** a specific call targets the head of a cour d'appel or of a tribunal judiciaire, a general call of all those of a type */
+export const TARGET_COURT_TYPES = ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] as const;
 export type TargetCourtType = (typeof TARGET_COURT_TYPES)[number];
 
 const TARGET_COURT_TYPE_LABELS: Record<TargetCourtType, string> = {
-  COURT_OF_APPEAL: "Cours d'appel",
-  JUDICIAL_COURT: 'Tribunaux judiciaires',
+  COUR_D_APPEL: "Cours d'appel",
+  TRIBUNAL_JUDICIAIRE: 'Tribunaux judiciaires',
 };
 
 const TARGET_COURT_TYPES_IN_SENTENCE: Record<TargetCourtType, string> = {
-  COURT_OF_APPEAL: "cours d'appel",
-  JUDICIAL_COURT: 'tribunaux judiciaires',
+  COUR_D_APPEL: "cours d'appel",
+  TRIBUNAL_JUDICIAIRE: 'tribunaux judiciaires',
 };
 
 export function targetCourtTypeInSentenceOf(type: TargetCourtType): string {
@@ -84,9 +84,9 @@ export function targetCourtTypeOptionOf(id: TargetCourtType) {
   return { id, label: TARGET_COURT_TYPE_LABELS[id] };
 }
 
-/** the type of a court that a specific call may target (any other court counts as a judicial court) */
+/** the type of a court that a specific call may target (any other court counts as a tribunal judiciaire) */
 export function targetCourtTypeOf(typeJur: string): TargetCourtType {
-  return COURT_OF_APPEAL_TYPE_IDS.includes(typeJur) ? 'COURT_OF_APPEAL' : 'JUDICIAL_COURT';
+  return COUR_D_APPEL_TYPE_IDS.includes(typeJur) ? 'COUR_D_APPEL' : 'TRIBUNAL_JUDICIAIRE';
 }
 
 export type LolfiCourt = {
@@ -96,7 +96,7 @@ export type LolfiCourt = {
   ville_jur: string | null;
 };
 
-/** the courts of appeal first then the judicial courts with each group by city (then by id) */
+/** the cours d'appel first then the tribunaux judiciaires with each group by city (then by id) */
 export function sortedCourts<T extends LolfiCourt>(courts: readonly T[]): T[] {
   const rank = (court: T) => TARGET_COURT_TYPES.indexOf(targetCourtTypeOf(court.typeJur));
   const city = (court: T) => court.ville_jur ?? court.codejur;
@@ -132,14 +132,12 @@ export function targetCourtOf(court: LolfiCourt) {
 }
 
 /** each position once from the highest to the lowest since the base returns them in any order */
-export function sortedByHierarchy(
-  positions: readonly CourtOfCassationPosition[],
-): CourtOfCassationPosition[] {
-  return COURT_OF_CASSATION_POSITIONS.filter((position) => positions.includes(position));
+export function sortedByHierarchy(positions: readonly CourDeCassationPosition[]): CourDeCassationPosition[] {
+  return COUR_DE_CASSATION_POSITIONS.filter((position) => positions.includes(position));
 }
 
-export function targetPositionOf(id: CourtOfCassationPosition) {
-  return { id, label: COURT_OF_CASSATION_POSITION_TITLES[id].man };
+export function targetPositionOf(id: CourDeCassationPosition) {
+  return { id, label: COUR_DE_CASSATION_POSITION_TITLES[id].man };
 }
 
 export const POSITION_PRECISION_MAX_LENGTH = 500;
@@ -149,7 +147,7 @@ export function positionPrecisionLabelOf(
   line: Pick<TargetPosition, 'id' | 'position'>,
   lines: readonly Pick<TargetPosition, 'id' | 'position' | 'profiled'>[],
 ): string {
-  const title = lowerFirst(COURT_OF_CASSATION_POSITION_TITLES[line.position].man);
+  const title = lowerFirst(COUR_DE_CASSATION_POSITION_TITLES[line.position].man);
   const profiled = lines.filter(({ position, profiled }) => profiled && position === line.position);
   const rank = profiled.length > 1 ? ` n° ${profiled.findIndex(({ id }) => id === line.id) + 1}` : '';
   return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}${rank}`;
@@ -217,7 +215,7 @@ export function callForApplicationsTitleOf(call: {
     COURTS: headOfCourtTitlesOf(call.courts),
     COURT_TYPES: generalCallHeadOfCourtTitlesOf(call.targetCourtTypes),
     POSITIONS: sortedByHierarchy(call.targetPositions.map(({ position }) => position)).map(
-      (position) => COURT_OF_CASSATION_POSITION_TITLES[position].man,
+      (position) => COUR_DE_CASSATION_POSITION_TITLES[position].man,
     ),
   }[targetPickOf(call.type)];
   return new Intl.ListFormat('fr').format(

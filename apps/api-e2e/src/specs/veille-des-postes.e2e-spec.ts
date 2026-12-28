@@ -39,7 +39,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
     const listed = async () => {
-      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
         query: { search: lastName },
         throwOnError: true,
       });
@@ -138,9 +138,9 @@ test.describe('Veille des postes E2E', () => {
 
     const search = { query: { search: lastName }, throwOnError: true } as const;
     const listed = await Promise.all([
-      member.veilleDesPostes.listCourtOfCassationHolders(search),
-      member.veilleDesPostes.listJudicialCourtPresidents(search),
-      member.veilleDesPostes.listCourtOfAppealFirstPresidents(search),
+      member.veilleDesPostes.listCourDeCassationHolders(search),
+      member.veilleDesPostes.listTribunalJudiciairePresidents(search),
+      member.veilleDesPostes.listCourDAppelFirstPresidents(search),
     ]);
     const { data: found } = await member.veilleDesPostes.findPositionVacancy({
       path: { magistratId },
@@ -208,7 +208,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
     const listedWithin = async (deadline: 'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS') => {
-      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
         query: { deadlines: [deadline], search: lastName },
         throwOnError: true,
       });
@@ -259,7 +259,7 @@ test.describe('Veille des postes E2E', () => {
     expect(found.vacancy).toBeNull();
   });
 
-  test('should find a court of appeal by its ressort and its first president', async ({ agent, expect, sessions }) => {
+  test("should find a cour d'appel by its ressort and its first president", async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
     const firstPresident = {
       function: seed.functions.PP,
@@ -281,7 +281,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { search: `Lyon ${lastName}` },
       throwOnError: true,
     });
@@ -308,7 +308,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should find a judicial court by its ressort and its president, and count it in its ressort', async ({
+  test('should find a tribunal judiciaire by its ressort and its president, and count it in its ressort', async ({
     agent,
     expect,
     sessions,
@@ -334,7 +334,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { ressorts: ['CA  AIX EN PROVENCE'], search: `Aix-en-Provence ${lastName}` },
       throwOnError: true,
     });
@@ -354,7 +354,7 @@ test.describe('Veille des postes E2E', () => {
         court: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
         magistrat: { id: expect.any(String), name: `${lastName} Zoe`, title: expect.any(String) },
-        // the archive of the test labels a court of appeal only met as a ressort with its code
+        // the archive of the test labels a cour d'appel only met as a ressort with its code
         ressort: { id: 'CA  AIX EN PROVENCE', label: expect.any(String) },
         status: {
           detail: null,
@@ -366,7 +366,7 @@ test.describe('Veille des postes E2E', () => {
       },
     ]);
 
-    const { data: otherRessort } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data: otherRessort } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { ressorts: ['CA  LYON'], search: lastName },
       throwOnError: true,
     });
@@ -432,7 +432,7 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName} à Béziers`,
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: 'Narbonne' },
       throwOnError: true,
     });
@@ -481,7 +481,7 @@ test.describe('Veille des postes E2E', () => {
       status: 'VALIDATED',
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -518,7 +518,7 @@ test.describe('Veille des postes E2E', () => {
     const ordreDuJour = await docs.ordreDuJour(session, { files: [session.files[0]!], presidentDeSeanceId });
     await docs.officialReport(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -569,7 +569,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -634,7 +634,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -656,7 +656,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should list a court of appeal without first president as vacant', async ({ agent, expect, sessions }) => {
+  test("should list a cour d'appel without first president as vacant", async ({ agent, expect, sessions }) => {
     const prosecutor = {
       function: seed.functions.PG,
       grade: 'G3sup' as const,
@@ -676,7 +676,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { limit: 100, statuses: ['VACANT'] },
       throwOnError: true,
     });
@@ -692,11 +692,8 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should filter a court of appeal without first president within the next six months', async ({
-    agent,
-    expect,
-  }) => {
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+  test("should filter a cour d'appel without first president within the next six months", async ({ agent, expect }) => {
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { deadlines: ['WITHIN_SIX_MONTHS'], search: 'Reims' },
       throwOnError: true,
     });
@@ -735,7 +732,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({
+    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
       query: { positions: ['CHAMBER_PRESIDENT'], search: lastName },
       throwOnError: true,
     });
@@ -799,7 +796,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({
+    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -906,7 +903,7 @@ test.describe('Veille des postes E2E', () => {
       status: 'VALIDATED',
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -1000,7 +997,7 @@ test.describe('Veille des postes E2E', () => {
     expect(await attachments()).toEqual([]);
   });
 
-  test('should show the comment of a court of appeal and its vacancy in its table', async ({
+  test("should show the comment of a cour d'appel and its vacancy in its table", async ({
     agent,
     expect,
     sessions,
@@ -1038,7 +1035,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { search: `Montpellier ${lastName}` },
       throwOnError: true,
     });
@@ -1077,7 +1074,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({
+    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -1117,7 +1114,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { alerts: ['RETIREMENT'], search: lastName },
       throwOnError: true,
     });
@@ -1131,7 +1128,7 @@ test.describe('Veille des postes E2E', () => {
   test('should write a comment on a court, show it in the table, then erase it', async ({ agent, expect }) => {
     const path = { courtId: 'TJ  NARBONNE' };
     const listed = async () => {
-      const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
         query: { search: 'Narbonne' },
         throwOnError: true,
       });
@@ -1156,7 +1153,7 @@ test.describe('Veille des postes E2E', () => {
     expect((await listed()).commentPreview).toBeNull();
   });
 
-  test('should write a comment on a vacant court of appeal', async ({ agent, expect }) => {
+  test("should write a comment on a vacant cour d'appel", async ({ agent, expect }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
 
     await agent.veilleDesPostes.writeCourtComment({
@@ -1165,7 +1162,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { search: 'Reims' },
       throwOnError: true,
     });
@@ -1178,7 +1175,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should list the vivier of a court of appeal from every call, the latest deposits first and without the withdrawn applications', async ({
+  test("should list the vivier of a cour d'appel from every call, the latest deposits first and without the withdrawn applications", async ({
     agent,
     expect,
     knownMagistrats,
@@ -1189,7 +1186,7 @@ test.describe('Veille des postes E2E', () => {
     const specificCallId = await publishedCall({ ...dates, targetCourts: ['CA  REIMS'], type: 'SPECIFIC' });
     const generalCallId = await publishedCall({
       ...dates,
-      targetCourtTypes: ['COURT_OF_APPEAL'],
+      targetCourtTypes: ['COUR_D_APPEL'],
       type: 'GENERAL',
     });
     const [zola, sand, martin] = await knownMagistrats(
@@ -1488,7 +1485,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: posts.get('Conseiller')!.id },
     });
 
-    const { data, response } = await agent.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
+    const { data, response } = await agent.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
       parseAs: 'arrayBuffer',
       path: { position: 'COUNSELLOR' },
       query: { profiledPostId: profiledPostId! },
@@ -1512,7 +1509,7 @@ test.describe('Veille des postes E2E', () => {
     expect(response?.status).toBe(404);
   });
 
-  test('should count the applications of a court of appeal in its row', async ({
+  test("should count the applications of a cour d'appel in its row", async ({
     agent,
     expect,
     knownMagistrats,
@@ -1532,7 +1529,7 @@ test.describe('Veille des postes E2E', () => {
     const generalCallId = await publishedCall({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetCourtTypes: ['COURT_OF_APPEAL'],
+      targetCourtTypes: ['COUR_D_APPEL'],
       type: 'GENERAL',
     });
     const aix = { callForApplications: { id: callId }, target: { id: 'CA  AIX EN PROVENCE' } };
@@ -1547,7 +1544,7 @@ test.describe('Veille des postes E2E', () => {
     await sendApplication(withdrawn);
     await sendApplication({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfAppealFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { search: 'Aix en Provence' },
       throwOnError: true,
     });
@@ -1555,7 +1552,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
   });
 
-  test('should show a member the vivier of a court of appeal', async ({
+  test("should show a member the vivier of a cour d'appel", async ({
     expect,
     magistratId,
     member,
@@ -1624,7 +1621,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     // other scenarios also apply to the counsellors of the Cour de cassation
-    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200 },
       throwOnError: true,
@@ -1668,7 +1665,7 @@ test.describe('Veille des postes E2E', () => {
     const posts = await postsOf(callId);
     const target = { id: posts.get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
-      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
       return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.viviers[0]!.applicationCount;
     };
     // other scenarios also apply to the referendary counsellors
@@ -1731,8 +1728,8 @@ test.describe('Veille des postes E2E', () => {
       target: { id: (await postsOf(first)).get('Conseiller')!.id },
     });
 
-    const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
-    const { data: vivier } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { data: holders } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
+    const { data: vivier } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200, profiledPostId: profiledPostId! },
       throwOnError: true,
@@ -1763,7 +1760,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
 
-    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'REFERENDARY_COUNSELLOR' },
       query: { profiledPostId: profiledPostId! },
     });
@@ -1785,7 +1782,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
 
-    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
       query: { chamber: 'SOCIAL', profiledPostId: profiledPostId! },
     });
@@ -1824,7 +1821,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: targeted.get('Président de la chambre criminelle')!.id },
     });
 
-    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'CHAMBER_PRESIDENT' },
       query: { chamber: 'SOCIAL', limit: 200 },
       throwOnError: true,
@@ -1838,7 +1835,7 @@ test.describe('Veille des postes E2E', () => {
   });
 
   test('should not find one vivier for all the chamber presidents', async ({ agent, expect }) => {
-    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
+    const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'CHAMBER_PRESIDENT' },
     });
 
@@ -1861,7 +1858,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const target = { id: (await postsOf(callId)).get('Président de la troisième chambre civile')!.id };
     const chambers = async () => {
-      const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
+      const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
       return data.positions
         .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
         .viviers.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount] as const);
@@ -1883,7 +1880,7 @@ test.describe('Veille des postes E2E', () => {
     );
   });
 
-  test('should count the applications of a judicial court in its row', async ({
+  test('should count the applications of a tribunal judiciaire in its row', async ({
     agent,
     expect,
     magistratId,
@@ -1903,7 +1900,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: 'TJ  BEZIERS' },
     });
 
-    const { data } = await agent.veilleDesPostes.listJudicialCourtPresidents({
+    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: 'Béziers' },
       throwOnError: true,
     });
@@ -1912,7 +1909,7 @@ test.describe('Veille des postes E2E', () => {
   });
 });
 
-/** the presidents of the judicial courts are named by the formation of the siège */
+/** the presidents of the tribunaux judiciaires are named by the formation of the siège */
 async function siegePresidentDeSeance(fixtures: {
   admin: TestStepsAdmin;
   registerUser: (role: 'MEMBRE_DU_SIEGE') => Promise<{ id: string }>;

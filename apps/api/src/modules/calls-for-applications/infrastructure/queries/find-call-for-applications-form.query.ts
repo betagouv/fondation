@@ -23,7 +23,7 @@ import { generalCallHeadOf } from '../../domain/call-for-applications-posts';
 import { targetPostOptions } from '../../domain/target-position';
 import {
   callForApplicationsTypeSchema,
-  courtOfCassationChamberSchema,
+  courDeCassationChamberSchema,
   targetCourtSchema,
   targetCourtTypeSchema,
   targetPositionSchema,
@@ -100,7 +100,7 @@ export class FoundCallForApplicationsFormDto extends createZodDto(
     /** the posts of the Cour de cassation a call may target in the order of the hierarchy */
     targetPositions: z.array(
       z.object({
-        chamber: courtOfCassationChamberSchema.nullable(),
+        chamber: courDeCassationChamberSchema.nullable(),
         /** "Président de la chambre sociale", "Conseiller (profilé)" */
         label: z.string(),
         position: targetPositionSchema,

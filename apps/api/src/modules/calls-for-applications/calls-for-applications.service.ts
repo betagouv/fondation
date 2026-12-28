@@ -10,7 +10,7 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
-import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
 
 import type { SentApplication } from './domain/application';
 import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
@@ -28,7 +28,7 @@ import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import type { ApplicationState } from './domain/listed-application';
 import type { RequestedTargetPosition } from './domain/target-position';
-import type { CourtOfCassationVivier } from './domain/vivier';
+import type { CourDeCassationVivier } from './domain/vivier';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
@@ -138,10 +138,10 @@ export class CallsForApplicationsService {
   }
 
   /** @internal the viviers the veille des postes counts for each position of the Cour de cassation */
-  internalCourtOfCassationViviers(query: {
+  internalCourDeCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationVivier[]>> {
-    return this.courtApplications.courtOfCassationViviers(query);
+  }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
+    return this.courtApplications.courDeCassationViviers(query);
   }
 
   /** @internal the vivier the veille des postes shows for the head of a court or a position of the Cour de cassation */

@@ -130,7 +130,7 @@ export class ListedCallForApplicationsPostsDto extends createZodDto(
       )
       .meta({
         description:
-          'FIRST_PRESIDENT groups the heads of the courts of appeal and PRESIDENT those of the other courts. ' +
+          "FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other courts. " +
           'ALL groups the posts of the Cour de cassation. A group without posts is left out.',
       }),
   }),

@@ -137,7 +137,7 @@ describe('Application', () => {
       ...SPECIFIC_CALL,
       openCourts: [LYON],
       targetCourts: [],
-      targetCourtTypes: ['JUDICIAL_COURT'],
+      targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'],
       type: 'GENERAL',
     };
 
@@ -152,7 +152,7 @@ describe('Application', () => {
     ['a court no longer open for a general call', { targetCourts: [], type: 'GENERAL' }, 'TJ  LYON'],
     [
       'a court of a type a general call does not target',
-      { openCourts: [LYON], targetCourts: [], targetCourtTypes: ['COURT_OF_APPEAL'], type: 'GENERAL' },
+      { openCourts: [LYON], targetCourts: [], targetCourtTypes: ['COUR_D_APPEL'], type: 'GENERAL' },
       'TJ  LYON',
     ],
     [

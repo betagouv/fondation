@@ -8,7 +8,7 @@ import { Clock } from '../../../framework/clock';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
 import { APPLICATION_MAGISTRAT_STATUSES } from '../../domain/application';
-import { COURT_OF_CASSATION_CHAMBERS } from '../../domain/court-of-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBERS } from '../../domain/cour-de-cassation-chamber';
 import {
   APPLICATION_SORT_FIELDS,
   applicationStateOf,
@@ -21,7 +21,7 @@ import {
   applicationMagistratSchema,
 } from '../application-magistrat';
 import { applicationMagistratStatusSchema } from '../application-status.dto';
-import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
+import { courDeCassationChamberSchema } from '../call-for-applications.dto';
 import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
 import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
 
@@ -84,16 +84,16 @@ const vivierFiltersSchema = z.object({
 
 export class ListVivierDto extends createSortableDto(vivierFiltersSchema) {}
 
-export const courtOfCassationVivierSchema = z.object({
+export const courDeCassationVivierSchema = z.object({
   applicationCount: z.number().int(),
-  chamber: courtOfCassationChamberSchema.nullable(),
+  chamber: courDeCassationChamberSchema.nullable(),
   /** a profiled post of the position with applications in the running (null for the vivier of the position or a chamber) */
   profiledPost: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
 });
 
-export class ListVivierOfCourtOfCassationDto extends createSortableDto(
+export class ListVivierOfCourDeCassationDto extends createSortableDto(
   vivierFiltersSchema.extend({
-    chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).optional(),
+    chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).optional(),
     /** one of the profiled posts of the position: its vivier stays apart from the vivier of the position */
     profiledPostId: z.uuid().optional(),
   }),

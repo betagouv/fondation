@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../utils/date-only';
-import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../../shared/cour-de-cassation-position.enum';
 import type { TargetPosition } from '../../domain/target-position';
 
 import { callForApplicationsDocumentHtml } from './call-for-applications-document.html';
@@ -30,7 +30,7 @@ const GENERAL = {
     },
   },
   targetCourts: [],
-  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+  targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
   targetPositions: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
@@ -72,17 +72,17 @@ describe('callForApplicationsDocumentHtml', () => {
 
     it.each([
       [
-        ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         "aux fonctions de premier président de cour d'appel et de président de tribunal judiciaire, postes",
         'à des postes de premier président et de président ne doivent pas',
       ],
       [
-        ['COURT_OF_APPEAL'],
+        ['COUR_D_APPEL'],
         "aux fonctions de premier président de cour d'appel, postes",
         'à des postes de premier président ne doivent pas',
       ],
       [
-        ['JUDICIAL_COURT'],
+        ['TRIBUNAL_JUDICIAIRE'],
         'aux fonctions de président de tribunal judiciaire, postes',
         'à des postes de président ne doivent pas',
       ],
@@ -297,7 +297,7 @@ describe('callForApplicationsDocumentHtml', () => {
 
   describe('of a call of the Cour de cassation', () => {
     const post = (
-      position: CourtOfCassationPosition,
+      position: CourDeCassationPosition,
       props: Partial<Omit<TargetPosition, 'id' | 'position'>> = {},
     ) => ({
       adaptsGuidelines: false,

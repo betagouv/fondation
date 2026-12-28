@@ -20,7 +20,7 @@ import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/pub
 import { targetedPostsOf } from '../../domain/targeted-posts';
 import {
   callForApplicationsTypeSchema,
-  courtOfCassationChamberSchema,
+  courDeCassationChamberSchema,
   targetPositionSchema,
 } from '../call-for-applications.dto';
 
@@ -164,8 +164,8 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
               )
               .meta({
                 description:
-                  'the courts whose head the call targets: every open court of the types a `GENERAL` call picks (courts of ' +
-                  'appeal, judicial courts or both), ' +
+                  'the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours ' +
+                  "d'appel, tribunaux judiciaires or both), " +
                   'the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in ' +
                   'LOLFI',
               }),
@@ -177,7 +177,7 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                     description:
                       'whether the call waives for this post the time on the current post the management guidelines ask',
                   }),
-                  chamber: courtOfCassationChamberSchema.nullable().meta({
+                  chamber: courDeCassationChamberSchema.nullable().meta({
                     description: 'the chamber a chamber president heads (null for another position)',
                   }),
                   id: z.uuid().meta({

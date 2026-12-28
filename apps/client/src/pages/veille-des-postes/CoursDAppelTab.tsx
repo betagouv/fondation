@@ -1,14 +1,14 @@
 import { useOutletContext } from 'react-router';
 
-import { CourtOfAppealFirstPresidentsTable } from '@/features/veille-des-postes/components/CourtOfAppealFirstPresidentsTable';
+import { CourDAppelFirstPresidentsTable } from '@/features/veille-des-postes/components/CourDAppelFirstPresidentsTable';
 
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-export function CourtsOfAppealTab() {
+export function CoursDAppelTab() {
   const { filtersSlot, onSidePanelToggle, titleSlot } = useOutletContext<VeilleDesPostesOutletContext>();
 
   return (
-    <CourtOfAppealFirstPresidentsTable
+    <CourDAppelFirstPresidentsTable
       filtersSlot={filtersSlot}
       onSidePanelToggle={onSidePanelToggle}
       titleSlot={titleSlot}

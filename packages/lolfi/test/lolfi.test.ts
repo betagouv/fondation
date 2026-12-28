@@ -208,7 +208,7 @@ describe('lolfi', () => {
     assert.doesNotMatch(jurisdictions, /<codejur>CA<\/codejur>/);
   });
 
-  it('should give its label to a court of appeal that comes after a court of its ressort', async () => {
+  it("should give its label to a cour d'appel that comes after a court of its ressort", async () => {
     const president = { formation: 'SIEGE', id: 'P', label: 'Président' } as const;
     const candidate = (jurisdiction: { id: string; label: string }) => ({
       firstName: 'AMINATA',
@@ -238,7 +238,7 @@ describe('lolfi', () => {
     assert.match(jurisdictions, /<codejur>CA {2}LYON<\/codejur>[\s\S]*?<libelle>Cour d'appel de Lyon</);
   });
 
-  it('should attach a jurisdiction without ressort to the court of appeal of its city', async () => {
+  it("should attach a jurisdiction without ressort to the cour d'appel of its city", async () => {
     let jurisdictions = '';
     for await (const file of generateLolfiFiles(
       { jurisdictions: [{ id: 'TPR CANNES', label: 'Tribunal de proximité de Cannes' }], sessions: [] },

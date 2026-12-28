@@ -23,7 +23,7 @@ import { DateOnly } from '../../utils/date-only';
 import {
   ListedVivierDto,
   ListVivierDto,
-  ListVivierOfCourtOfCassationDto,
+  ListVivierOfCourDeCassationDto,
 } from '../calls-for-applications/infrastructure/queries/list-vivier.query';
 import {
   FILE_EXTENSIONS,
@@ -34,9 +34,9 @@ import {
 } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import {
-  COURT_OF_CASSATION_POSITIONS,
-  type CourtOfCassationPosition,
-} from '../shared/court-of-cassation-position.enum';
+  COUR_DE_CASSATION_POSITIONS,
+  type CourDeCassationPosition,
+} from '../shared/cour-de-cassation-position.enum';
 import { CSM_READER_ROLES } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
@@ -44,21 +44,21 @@ import type { VeilleReader } from './domain/veille-reader';
 import { WritePositionCommentDto } from './infrastructure/dtos/position-comment.dto';
 import { DeclarePositionVacancyDto } from './infrastructure/dtos/position-vacancy.dto';
 import {
-  ListCourtOfAppealFirstPresidentsDto,
-  ListCourtOfCassationHoldersDto,
-  ListJudicialCourtPresidentsDto,
+  ListCourDAppelFirstPresidentsDto,
+  ListCourDeCassationHoldersDto,
+  ListTribunalJudiciairePresidentsDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import { FoundPositionCommentDto } from './infrastructure/queries/find-position-comment.query';
 import { FoundPositionVacancyDto } from './infrastructure/queries/find-position-vacancy.query';
-import { ListedCourtOfAppealFirstPresidentsDto } from './infrastructure/queries/list-court-of-appeal-first-presidents.query';
-import { ListedCourtOfCassationHoldersDto } from './infrastructure/queries/list-court-of-cassation-holders.query';
-import { ListedJudicialCourtPresidentsDto } from './infrastructure/queries/list-judicial-court-presidents.query';
+import { ListedCourDAppelFirstPresidentsDto } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
+import { ListedCourDeCassationHoldersDto } from './infrastructure/queries/list-cour-de-cassation-holders.query';
+import { ListedTribunalJudiciairePresidentsDto } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
 import { OpenedPositionVacancyAttachmentDto } from './infrastructure/queries/open-position-vacancy-attachment.query';
 import { VeilleDesPostesFilter } from './infrastructure/veille-des-postes.filter';
 import { VeilleDesPostesService } from './veille-des-postes.service';
 
-const COURT_OF_CASSATION_POSITION_ENUM = Object.fromEntries(
-  COURT_OF_CASSATION_POSITIONS.map((position) => [position, position]),
+const COUR_DE_CASSATION_POSITION_ENUM = Object.fromEntries(
+  COUR_DE_CASSATION_POSITIONS.map((position) => [position, position]),
 );
 
 @ApiTags('Veille des postes')
@@ -71,13 +71,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedCourtOfAppealFirstPresidentsDto })
-  listCourtOfAppealFirstPresidents(
-    @Query() query: ListCourtOfAppealFirstPresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedCourDAppelFirstPresidentsDto })
+  listCourDAppelFirstPresidents(
+    @Query() query: ListCourDAppelFirstPresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleReader,
-  ): Promise<ListedCourtOfAppealFirstPresidentsDto> {
-    return this.veilleDesPostes.listCourtOfAppealFirstPresidents({
+  ): Promise<ListedCourDAppelFirstPresidentsDto> {
+    return this.veilleDesPostes.listCourDAppelFirstPresidents({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -92,13 +92,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedCourtOfCassationHoldersDto })
-  listCourtOfCassationHolders(
-    @Query() query: ListCourtOfCassationHoldersDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedCourDeCassationHoldersDto })
+  listCourDeCassationHolders(
+    @Query() query: ListCourDeCassationHoldersDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleReader,
-  ): Promise<ListedCourtOfCassationHoldersDto> {
-    return this.veilleDesPostes.listCourtOfCassationHolders({
+  ): Promise<ListedCourDeCassationHoldersDto> {
+    return this.veilleDesPostes.listCourDeCassationHolders({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -114,13 +114,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedJudicialCourtPresidentsDto })
-  listJudicialCourtPresidents(
-    @Query() query: ListJudicialCourtPresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedTribunalJudiciairePresidentsDto })
+  listTribunalJudiciairePresidents(
+    @Query() query: ListTribunalJudiciairePresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleReader,
-  ): Promise<ListedJudicialCourtPresidentsDto> {
-    return this.veilleDesPostes.listJudicialCourtPresidents({
+  ): Promise<ListedTribunalJudiciairePresidentsDto> {
+    return this.veilleDesPostes.listTribunalJudiciairePresidents({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -195,18 +195,18 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
+  @ApiParam({ enum: COUR_DE_CASSATION_POSITIONS, name: 'position' })
   @ZodResponse({ status: HttpStatus.OK, type: ListedVivierDto })
-  listVivierOfCourtOfCassation(
+  listVivierOfCourDeCassation(
     @Param(
       'position',
-      new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+      new ParseEnumPipe(COUR_DE_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
-    position: CourtOfCassationPosition,
-    @Query() query: ListVivierOfCourtOfCassationDto,
+    position: CourDeCassationPosition,
+    @Query() query: ListVivierOfCourDeCassationDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedVivierDto> {
-    return this.veilleDesPostes.listVivierOfCourtOfCassation({
+    return this.veilleDesPostes.listVivierOfCourDeCassation({
       chamber: query.chamber ?? null,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
@@ -220,17 +220,17 @@ export class VeilleDesPostesController {
   @Get('/cour-de-cassation/:position/candidatures.xlsx')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
+  @ApiParam({ enum: COUR_DE_CASSATION_POSITIONS, name: 'position' })
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
-  listVivierOfCourtOfCassationAsExcel(
+  listVivierOfCourDeCassationAsExcel(
     @Param(
       'position',
-      new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+      new ParseEnumPipe(COUR_DE_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
-    position: CourtOfCassationPosition,
-    @Query() query: ListVivierOfCourtOfCassationDto,
+    position: CourDeCassationPosition,
+    @Query() query: ListVivierOfCourDeCassationDto,
   ): Promise<StreamableFile> {
-    return this.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
+    return this.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
       chamber: query.chamber ?? null,
       magistratStatuses: query.magistratStatuses ?? [],
       position,

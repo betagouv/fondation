@@ -11,7 +11,7 @@ import type { ApplicationMagistratStatus } from '../../domain/application';
 import { courtLabelOf } from '../../domain/call-for-applications';
 import { type ApplicationSorting, sortedApplications } from '../../domain/listed-application';
 import {
-  type CourtOfCassationVivierPost,
+  type CourDeCassationVivierPost,
   hasVivier,
   positionVivierLabelOf,
   profiledPositionVivierLabelOf,
@@ -27,8 +27,8 @@ import { ProfiledPosts } from '../profiled-posts';
 /** the head of a court by its code or a post of the Cour de cassation */
 export type VivierPost =
   | { courtId: string }
-  | CourtOfCassationVivierPost
-  | (Pick<CourtOfCassationVivierPost, 'position'> & { profiledPostId: string });
+  | CourDeCassationVivierPost
+  | (Pick<CourDeCassationVivierPost, 'position'> & { profiledPostId: string });
 
 export type VivierQuery = {
   magistratStatuses: readonly ApplicationMagistratStatus[];
@@ -53,7 +53,7 @@ export class VivierFinder {
         ? await this.court(query.post.courtId, query.now)
         : 'profiledPostId' in query.post
           ? await this.profiledPost(query.post)
-          : courtOfCassationPost(query.post);
+          : courDeCassationPost(query.post);
 
     const applications = await this.db.tx.application.findMany({
       select: {
@@ -147,7 +147,7 @@ export class VivierFinder {
 }
 
 /** a chamber is told apart by its id: the ids of the chambers and of the positions differ */
-function courtOfCassationPost(post: CourtOfCassationVivierPost): FoundVivierPost {
+function courDeCassationPost(post: CourDeCassationVivierPost): FoundVivierPost {
   if (!hasVivier(post)) throw new NotFoundException();
   const label = positionVivierLabelOf(post);
   return { id: post.chamber ?? post.position, label, shortLabel: label };

@@ -16,7 +16,7 @@ function renderLink(applicationCount: number) {
           court={{ id: 'CA  REIMS', label: "Cour d'appel de Reims" }}
           onClick={vi.fn()}
           rowId="CA  REIMS"
-          vivierPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
+          vivierPath={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
         />
       </MemoryRouter>
     </IntlProvider>,

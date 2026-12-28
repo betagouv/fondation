@@ -1,5 +1,5 @@
 import { DateOnly } from '../../../utils/date-only';
-import type { CourtOfCassationPosition } from '../../shared/court-of-cassation-position.enum';
+import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 
 import {
   CALL_WITH_APPLICATIONS_KEPT,
@@ -66,14 +66,14 @@ const metadata = {
   guidelinesAdaptations: [],
   publishedOn: null,
   targetCourts: [],
-  targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+  targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
   targetPositions: [],
   type: 'GENERAL',
 } as const;
 const TODAY = new DateOnly(2026, 11, 23);
 
 /** a post of the Cour de cassation named by its position unless told otherwise: a form sends it back as the call has it */
-function post(position: CourtOfCassationPosition, props: Partial<TargetPosition> = {}): TargetPosition {
+function post(position: CourDeCassationPosition, props: Partial<TargetPosition> = {}): TargetPosition {
   return {
     adaptsGuidelines: false,
     chamber: null,
@@ -88,10 +88,10 @@ function post(position: CourtOfCassationPosition, props: Partial<TargetPosition>
 const NOTHING_KNOWN = { knownCourts: new Map<string, KnownCourt>(), knownProfiledPosts: [] };
 /** the referential as the finder serves it: a removed court stays known but no longer targetable */
 const KNOWN_COURTS = new Map<string, KnownCourt>([
-  ['CA  AGEN', { targetable: true, type: 'COURT_OF_APPEAL' }],
-  ['TJ  AUCH', { targetable: true, type: 'JUDICIAL_COURT' }],
-  ['TJ  CAHORS', { targetable: true, type: 'JUDICIAL_COURT' }],
-  ['TSA MAMOUDZOU', { targetable: false, type: 'COURT_OF_APPEAL' }],
+  ['CA  AGEN', { targetable: true, type: 'COUR_D_APPEL' }],
+  ['TJ  AUCH', { targetable: true, type: 'TRIBUNAL_JUDICIAIRE' }],
+  ['TJ  CAHORS', { targetable: true, type: 'TRIBUNAL_JUDICIAIRE' }],
+  ['TSA MAMOUDZOU', { targetable: false, type: 'COUR_D_APPEL' }],
 ]);
 const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 const AGENT = { id: 'agent', isAdmin: false };
@@ -1545,11 +1545,11 @@ describe('CallForApplications', () => {
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
-        targetCourtTypes: ['JUDICIAL_COURT', 'COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetCourtTypes: ['TRIBUNAL_JUDICIAIRE', 'COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
       });
 
       expect(call.messages).toMatchObject([
-        { metadata: { targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'] } },
+        { metadata: { targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] } },
       ]);
     });
 
@@ -1582,7 +1582,7 @@ describe('CallForApplications', () => {
         ...metadata,
         ...dates,
         actor: AGENT,
-        targetCourtTypes: ['JUDICIAL_COURT'],
+        targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'],
         today: TODAY,
       });
 
@@ -1590,7 +1590,7 @@ describe('CallForApplications', () => {
         {
           documentBackToDraft: true,
           fields: [{ change: 'CHANGED', field: 'TARGET_COURT_TYPES' }],
-          metadata: { targetCourtTypes: ['JUDICIAL_COURT'] },
+          metadata: { targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'] },
         },
       ]);
     });
@@ -1650,9 +1650,9 @@ describe('targetLabelOf', () => {
   });
 
   it.each([
-    [['COURT_OF_APPEAL', 'JUDICIAL_COURT'], "Cours d'appel et tribunaux judiciaires"],
-    [['COURT_OF_APPEAL'], "Cours d'appel"],
-    [['JUDICIAL_COURT'], 'Tribunaux judiciaires'],
+    [['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'], "Cours d'appel et tribunaux judiciaires"],
+    [['COUR_D_APPEL'], "Cours d'appel"],
+    [['TRIBUNAL_JUDICIAIRE'], 'Tribunaux judiciaires'],
   ] as const)('names the types of courts %j of a general call as %j', (targetCourtTypes, label) => {
     expect(targetLabelOf({ targetCourts: [], targetCourtTypes, targetPositions: [], type: 'GENERAL' })).toBe(
       label,
@@ -1713,10 +1713,10 @@ describe('targetCourtOf', () => {
 
 describe('targetCourtTypeOf', () => {
   it.each([
-    ['CA', 'COURT_OF_APPEAL'],
-    ['TSA', 'COURT_OF_APPEAL'],
-    ['TJ', 'JUDICIAL_COURT'],
-    ['TPI', 'JUDICIAL_COURT'],
+    ['CA', 'COUR_D_APPEL'],
+    ['TSA', 'COUR_D_APPEL'],
+    ['TJ', 'TRIBUNAL_JUDICIAIRE'],
+    ['TPI', 'TRIBUNAL_JUDICIAIRE'],
   ])('groups a court of type %s under %s', (typeJur, type) => {
     expect(targetCourtTypeOf(typeJur)).toBe(type);
   });
@@ -1749,7 +1749,7 @@ describe('positionPrecisionLabelOf', () => {
 });
 
 describe('sortedCourts', () => {
-  it('puts the courts of appeal first and then sorts each group by city', () => {
+  it("puts the cours d'appel first and then sorts each group by city", () => {
     const court = (codejur: string, typeJur: string, ville_jur: string) => ({
       codejur,
       libelle: null,
@@ -1770,8 +1770,8 @@ describe('sortedCourts', () => {
 
 describe('a type of court', () => {
   it.each([
-    ['COURT_OF_APPEAL', "cours d'appel"],
-    ['JUDICIAL_COURT', 'tribunaux judiciaires'],
+    ['COUR_D_APPEL', "cours d'appel"],
+    ['TRIBUNAL_JUDICIAIRE', 'tribunaux judiciaires'],
   ] as const)('names %s within a sentence', (type, inSentence) => {
     expect(targetCourtTypeInSentenceOf(type)).toBe(inSentence);
   });
@@ -1782,14 +1782,14 @@ describe('the title of the page of a call', () => {
     [
       {
         courts: [],
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetCourtTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         targetPositions: [],
         type: 'GENERAL',
       },
       "Premier président de cour d'appel et président de tribunal judiciaire",
     ],
     [
-      { courts: [], targetCourtTypes: ['JUDICIAL_COURT'], targetPositions: [], type: 'GENERAL' },
+      { courts: [], targetCourtTypes: ['TRIBUNAL_JUDICIAIRE'], targetPositions: [], type: 'GENERAL' },
       'Président de tribunal judiciaire',
     ],
     [

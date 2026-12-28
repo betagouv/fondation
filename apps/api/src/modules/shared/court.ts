@@ -1,21 +1,21 @@
-export const COURT_OF_APPEAL_TYPE_ID = 'CA';
+export const COUR_D_APPEL_TYPE_ID = 'CA';
 
-/** a tribunal supérieur d'appel stands for the court of appeal in Saint-Pierre-et-Miquelon: a president heads it */
-export const SUPERIOR_COURT_OF_APPEAL_TYPE_ID = 'TSA';
+/** a tribunal supérieur d'appel stands for the cour d'appel in Saint-Pierre-et-Miquelon: a president heads it */
+export const TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID = 'TSA';
 
-export const COURT_OF_APPEAL_TYPE_IDS: readonly string[] = [
-  COURT_OF_APPEAL_TYPE_ID,
-  SUPERIOR_COURT_OF_APPEAL_TYPE_ID,
+export const COUR_D_APPEL_TYPE_IDS: readonly string[] = [
+  COUR_D_APPEL_TYPE_ID,
+  TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID,
 ];
 
 /** a tribunal de première instance stands for the tribunal judiciaire in New Caledonia, Wallis-et-Futuna,
  * French Polynesia and Saint-Pierre-et-Miquelon */
-export const JUDICIAL_COURT_TYPE_IDS: readonly string[] = ['TJ', 'TPI'];
+export const TRIBUNAL_JUDICIAIRE_TYPE_IDS: readonly string[] = ['TJ', 'TPI'];
 
 /** the courts whose head the CSM proposes: the veille lists them and a specific call targets them */
 export const HEADED_BY_CSM_COURT_TYPE_IDS: readonly string[] = [
-  ...COURT_OF_APPEAL_TYPE_IDS,
-  ...JUDICIAL_COURT_TYPE_IDS,
+  ...COUR_D_APPEL_TYPE_IDS,
+  ...TRIBUNAL_JUDICIAIRE_TYPE_IDS,
 ];
 
 export function isRemovedCourt(dateSuppression: Date | null, now: Date): boolean {

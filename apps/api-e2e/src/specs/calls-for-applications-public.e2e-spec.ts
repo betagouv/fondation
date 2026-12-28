@@ -82,7 +82,7 @@ publicTest.describe('public calls for applications routes', () => {
   );
 
   publicTest(
-    'should list a past general call with the head of every court of appeal and judicial court',
+    "should list a past general call with the head of every cour d'appel and tribunal judiciaire",
     async ({ expect, listPublished, publishedCall }) => {
       const id = await publishedCall({ deadline: '2020-01-31', publishedOn: '2020-01-06', type: 'GENERAL' });
 
