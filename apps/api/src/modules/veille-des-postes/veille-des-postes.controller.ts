@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -11,6 +12,7 @@ import {
   Patch,
   Put,
   Query,
+  type StreamableFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
@@ -23,7 +25,13 @@ import {
   ListedPoolApplicationsDto,
   ListPoolApplicationsDto,
 } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
-import { FILE_EXTENSIONS, type Multipart, RenameAttachmentDto, UseMultipartBody } from '../framework/files';
+import {
+  FILE_EXTENSIONS,
+  FILE_MIME_TYPES,
+  type Multipart,
+  RenameAttachmentDto,
+  UseMultipartBody,
+} from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import {
   COURT_OF_CASSATION_POSITIONS,
@@ -167,6 +175,22 @@ export class VeilleDesPostesController {
     });
   }
 
+  @Get('/juridictions/:courtId/candidatures.xlsx')
+  @HasRole('SECRETARIAT_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listCourtPoolApplicationsAsExcel(
+    @Param('courtId') courtId: string,
+    @Query() query: ListPoolApplicationsDto,
+  ): Promise<StreamableFile> {
+    return this.veilleDesPostes.listCourtPoolApplicationsAsExcel({
+      courtId,
+      magistratStatuses: query.magistratStatuses ?? [],
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
+    });
+  }
+
   @Get('/cour-de-cassation/:position/candidatures')
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
@@ -186,6 +210,29 @@ export class VeilleDesPostesController {
       chamber: query.chamber ?? null,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
+      position,
+      profiledPostId: query.profiledPostId ?? null,
+      search: query.search,
+      sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
+    });
+  }
+
+  @Get('/cour-de-cassation/:position/candidatures.xlsx')
+  @HasRole('SECRETARIAT_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @ApiParam({ enum: COURT_OF_CASSATION_POSITIONS, name: 'position' })
+  @Header('Content-Type', FILE_MIME_TYPES.xlsx)
+  listCourtOfCassationPoolApplicationsAsExcel(
+    @Param(
+      'position',
+      new ParseEnumPipe(COURT_OF_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+    )
+    position: CourtOfCassationPosition,
+    @Query() query: ListCourtOfCassationPoolApplicationsDto,
+  ): Promise<StreamableFile> {
+    return this.veilleDesPostes.listCourtOfCassationPoolApplicationsAsExcel({
+      chamber: query.chamber ?? null,
+      magistratStatuses: query.magistratStatuses ?? [],
       position,
       profiledPostId: query.profiledPostId ?? null,
       search: query.search,

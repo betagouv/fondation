@@ -77,8 +77,12 @@ export function positionPoolLabelOf(post: CourtOfCassationPoolPost): string {
 }
 
 export function profiledPostPoolLabelOf(post: ProfiledPost): string {
-  const label = targetPositionLabelOf({ chamber: null, position: post.position, profiled: true });
-  return `${label} de la Cour de cassation - ${post.precision}`;
+  return `${profiledPositionPoolLabelOf(post.position)} - ${post.precision}`;
+}
+
+/** without the precision of the post, too long for the name of a file */
+export function profiledPositionPoolLabelOf(position: CourtOfCassationPosition): string {
+  return `${targetPositionLabelOf({ chamber: null, position, profiled: true })} de la Cour de cassation`;
 }
 
 export type ProfiledPost = { id: string; position: CourtOfCassationPosition; precision: string };

@@ -1,0 +1,154 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { Prisma } from '../../../../generated/prisma/client';
+import { findMagistratIdsMatchingSearchRawQuery } from '../../../../generated/prisma/sql';
+import { DateOnly } from '../../../../utils/date-only';
+import { facetedRows } from '../../../../utils/faceted-rows';
+import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
+import { Db } from '../../../framework/database';
+import { isOpenCourtHeadedByCsm } from '../../../shared/court';
+import type { ApplicationMagistratStatus } from '../../domain/application';
+import { courtLabelOf } from '../../domain/call-for-applications';
+import { type ApplicationSorting, sortedApplications } from '../../domain/listed-application';
+import {
+  type CourtOfCassationPoolPost,
+  hasPool,
+  pooled,
+  positionPoolLabelOf,
+  type ProfiledPost,
+  profiledPositionPoolLabelOf,
+  profiledPostPoolLabelOf,
+  profiledPostsPooled,
+} from '../../domain/pool';
+import { APPLICATION_CALL_SELECT } from '../application-call';
+import { APPLICATION_MAGISTRAT_SELECT } from '../application-magistrat';
+import { ProfiledPosts } from '../profiled-posts';
+
+/** the head of a court by its code or a post of the Cour de cassation */
+export type PoolPost =
+  | { courtId: string }
+  | CourtOfCassationPoolPost
+  | (Pick<CourtOfCassationPoolPost, 'position'> & { profiledPostId: string });
+
+export type PoolQuery = {
+  magistratStatuses: readonly ApplicationMagistratStatus[];
+  search: string | undefined;
+  sorting: ApplicationSorting;
+};
+
+/** the short label leaves out the precision of a profiled post */
+type FoundPoolPost = { id: string; label: string; shortLabel: string };
+
+@Injectable()
+export class PoolApplicationsFinder {
+  constructor(
+    private readonly db: Db,
+    private readonly profiledPosts: ProfiledPosts,
+  ) {}
+
+  /** read whole like the applications of a post of a call: a few dozen applications for a post */
+  async find(query: PoolQuery & { now: Date; post: PoolPost }) {
+    const post =
+      'courtId' in query.post
+        ? await this.court(query.post.courtId, query.now)
+        : 'profiledPostId' in query.post
+          ? await this.profiledPost(query.post)
+          : courtOfCassationPost(query.post);
+
+    const applications = await this.db.tx.application.findMany({
+      select: {
+        call: { select: APPLICATION_CALL_SELECT },
+        changedAt: true,
+        id: true,
+        magistrat: { select: { ...APPLICATION_MAGISTRAT_SELECT, currentPositionId: true, grade: true } },
+        magistratId: true,
+        magistratStatus: true,
+        positionProfiled: true,
+        profiledPostId: true,
+        replacedAt: true,
+        status: true,
+        submittedAt: true,
+      } satisfies Prisma.ApplicationSelect,
+      where:
+        'courtId' in query.post
+          ? { courtId: query.post.courtId }
+          : 'profiledPostId' in query.post
+            ? { profiledPostId: query.post.profiledPostId }
+            : { position: query.post.position, positionChamber: query.post.chamber },
+    });
+    const today = DateOnly.fromInstantInParis(query.now);
+    const read = applications.map((application) => ({
+      ...application,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+    }));
+    const pool = sortedApplications(
+      'profiledPostId' in query.post
+        ? (profiledPostsPooled(read, today).get(query.post.profiledPostId) ?? [])
+        : pooled(read, today),
+      query.sorting,
+    );
+
+    const searched = await this.searched(pool, query.search);
+    const { counts, matching } = facetedRows(searched, { magistratStatus: query.magistratStatuses }, () => ({
+      magistratStatus: (application) => [application.magistratStatus],
+    }));
+
+    return { applicationCount: pool.length, magistratStatusCounts: counts.magistratStatus, matching, post };
+  }
+
+  private async court(courtId: string, now: Date): Promise<FoundPoolPost> {
+    const court = await this.db.tx.jurisdiction.findUnique({
+      select: {
+        codejur: true,
+        dateSuppression: true,
+        libelle: true,
+        typeJur: true,
+      } satisfies Prisma.JurisdictionSelect,
+      where: { codejur: courtId },
+    });
+    // the veille lists no other court: a link kept from a court since removed finds nothing
+    if (!court || !isOpenCourtHeadedByCsm(court, now)) throw new NotFoundException();
+
+    const label = courtLabelOf(court);
+    return { id: court.codejur, label, shortLabel: label };
+  }
+
+  /** a profiled post of the position as the veille lists it: none for a post that no call or application names anymore */
+  private async profiledPost(
+    post: Pick<ProfiledPost, 'position'> & { profiledPostId: string },
+  ): Promise<FoundPoolPost> {
+    const found = (await this.profiledPosts.offered([post.position])).find(
+      ({ id }) => id === post.profiledPostId,
+    );
+    if (!found) throw new NotFoundException();
+
+    return {
+      id: found.id,
+      label: profiledPostPoolLabelOf(found),
+      shortLabel: profiledPositionPoolLabelOf(found.position),
+    };
+  }
+
+  /** the same search as the veille des postes, on the names and the address of the magistrats */
+  private async searched<Application extends { magistratId: string }>(
+    pool: Application[],
+    search: string | undefined,
+  ): Promise<Application[]> {
+    if (!search?.trim() || pool.length === 0) return pool;
+
+    const found = await this.db.tx.$queryRawTyped(
+      findMagistratIdsMatchingSearchRawQuery(toMagistratFullTextQuery(search), [
+        ...new Set(pool.map(({ magistratId }) => magistratId)),
+      ]),
+    );
+    const ids = new Set(found.map(({ id }) => id));
+    return pool.filter(({ magistratId }) => ids.has(magistratId));
+  }
+}
+
+/** a chamber is told apart by its id: the ids of the chambers and of the positions differ */
+function courtOfCassationPost(post: CourtOfCassationPoolPost): FoundPoolPost {
+  if (!hasPool(post)) throw new NotFoundException();
+  const label = positionPoolLabelOf(post);
+  return { id: post.chamber ?? post.position, label, shortLabel: label };
+}

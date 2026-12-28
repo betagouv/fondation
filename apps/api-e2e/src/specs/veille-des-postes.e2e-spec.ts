@@ -6,6 +6,7 @@ import type { TestStepsAdmin } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
 import * as seed from '../utils/seed.ts';
+import { sheetsOf } from '../utils/spreadsheet.ts';
 
 /** fixed far from any alert, so that the scenarios keep their alerts whatever the day they run */
 const TWO_YEARS_AGO = { months: 0, years: -2 };
@@ -1382,6 +1383,127 @@ test.describe('Veille des postes E2E', () => {
     });
 
     expect(data.items.map(({ id }) => id)).toEqual([ofZola, ofSand]);
+  });
+
+  test('should export the pool of a court under the filters and the sort of its table', async ({
+    agent,
+    expect,
+    knownMagistrats,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetCourts: ['TJ  TOULON'],
+      type: 'SPECIFIC',
+    });
+    const [alice, emile, unverified, sand] = await knownMagistrats(
+      { court: 'CA  GRENOBLE', firstName: 'ALICE', lastName: 'ZOLA' },
+      { firstName: 'EMILE', lastName: 'ZOLA' },
+      { firstName: 'PAUL', lastName: 'ZOLA' },
+      { firstName: 'GEORGE', lastName: 'SAND' },
+    );
+    const toulon = { callForApplications: { id: callId }, target: { id: 'TJ  TOULON' } };
+    const ofAlice = {
+      ...toulon,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: alice.id },
+      submittedAt: '2026-12-05T10:00:00+01:00',
+    };
+    await sendApplication(ofAlice);
+    await sendApplication({ ...ofAlice, changedAt: '2026-12-06T10:00:00+01:00' });
+    // deposited first, so the default order would list Alice before Emile
+    await sendApplication({
+      ...toulon,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: emile.id },
+      submittedAt: '2026-12-03T10:00:00+01:00',
+    });
+    await sendApplication({
+      ...toulon,
+      applicationId: crypto.randomUUID(),
+      magistrat: { id: unverified.id },
+      magistratStatus: 'UNVERIFIED',
+    });
+    await sendApplication({ ...toulon, applicationId: crypto.randomUUID(), magistrat: { id: sand.id } });
+
+    const { data, response } = await agent.veilleDesPostes.listCourtPoolApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { courtId: 'TJ  TOULON' },
+      query: { magistratStatuses: ['VERIFIED'], search: 'zola', sortBy: 'magistrat', sortDesc: true },
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"TEST-candidatures-en-cours-tribunal-judiciaire-de-toulon-filtre-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const [sheet] = sheetsOf(data);
+    expect(sheet!.title).toBe('Candidatures en cours · Tribunal judiciaire de Toulon');
+    expect(sheet!.subtitle).toMatch(/^2 candidatures · .* · Recherche : zola · Statut du magistrat : Statut vérifié$/);
+    expect(sheet!.rows).toEqual([
+      {
+        'Appel à candidatures': 'Appel à candidatures spécifique\nDu 06/01/2020 au 15/01/2100',
+        'Date de candidature': '03/12/2026',
+        Identifiant: emile.externalId,
+        Magistrat: 'ZOLA Emile',
+        'Modifiée le': '',
+        'Poste actuel': "G3 - Procureur de la République Cour d'appel de Lyon",
+        'Statut du magistrat': 'Statut vérifié',
+      },
+      {
+        'Appel à candidatures': 'Appel à candidatures spécifique\nDu 06/01/2020 au 15/01/2100',
+        'Date de candidature': '05/12/2026',
+        Identifiant: alice.externalId,
+        Magistrat: 'ZOLA Alice',
+        'Modifiée le': '06/12/2026',
+        'Poste actuel': "G3 - Procureur de la République Cour d'appel de Grenoble",
+        'Statut du magistrat': 'Statut vérifié',
+      },
+    ]);
+  });
+
+  test('should export the pool of a profiled post under a file name without its precision', async ({
+    agent,
+    expect,
+    magistratId,
+    postsOf,
+    publishedCall,
+    sendApplication,
+  }) => {
+    const precision = uniquePrecision('chargé de mission');
+    const callId = await publishedCall({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
+      type: 'CCASS',
+    });
+    const posts = await postsOf(callId);
+    const { id, profiledPostId } = posts.get('Conseiller (profilé)')!;
+    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    await sendApplication({ ...sent, applicationId: crypto.randomUUID(), target: { id } });
+    await sendApplication({
+      ...sent,
+      applicationId: crypto.randomUUID(),
+      target: { id: posts.get('Conseiller')!.id },
+    });
+
+    const { data, response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplicationsAsExcel({
+      parseAs: 'arrayBuffer',
+      path: { position: 'COUNSELLOR' },
+      query: { profiledPostId: profiledPostId! },
+      throwOnError: true,
+    });
+
+    expect(response.headers.get('content-disposition')).toMatch(
+      /"TEST-candidatures-en-cours-conseiller-profile-de-la-cour-de-cassation-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    expect(sheetsOf(data).map(({ rows, title }) => ({ count: rows.length, title }))).toEqual([
+      {
+        count: 1,
+        title: `Candidatures en cours · Conseiller (profilé) de la Cour de cassation - ${precision}`,
+      },
+    ]);
   });
 
   test('should not find the pool of a court whose head the CSM does not propose', async ({ agent, expect }) => {

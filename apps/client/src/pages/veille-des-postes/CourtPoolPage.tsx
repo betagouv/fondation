@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useParams } from 'react-router';
 import { z } from 'zod';
 
+import { CourtPoolExportButton } from '@/features/veille-des-postes/components/CourtPoolExportButton';
 import { CourtPoolNotFound } from '@/features/veille-des-postes/components/CourtPoolNotFound';
 import { CourtPoolTable } from '@/features/veille-des-postes/components/CourtPoolTable';
 import { useCourtPoolFilters } from '@/features/veille-des-postes/hooks/useCourtPoolFilters';
@@ -75,7 +76,7 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
       </div>
       <PinnedHeader
         bar={
-          <div className="fr-container flex flex-col gap-y-4">
+          <div className="fr-container flex flex-col gap-y-8">
             <div className="flex items-start">
               <div className="fr-pr-8v shrink-0">
                 <Link
@@ -87,10 +88,14 @@ function CourtPoolPage(props: { post: PoolPost; veilleTab: VeilleTab }) {
                 </Link>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="fr-text--lg fr-mb-2v font-medium text-(--text-title-blue-france)">
-                  {props.veilleTab.label}
-                </p>
-                <h1 className="fr-h3 fr-mb-0">
+                {/* above the title, which runs over several lines for a profiled post */}
+                <div className="fr-mb-2v flex items-center justify-between gap-4">
+                  <p className="fr-text--lg fr-mb-0 font-medium text-(--text-title-blue-france)">
+                    {props.veilleTab.label}
+                  </p>
+                  {data.applicationCount > 0 && <CourtPoolExportButton filters={filters} post={props.post} />}
+                </div>
+                <h1 className="fr-h4 fr-mb-0">
                   {title}
                   <DataTableCount loaded={data.items.length} total={data.totalCount} />
                 </h1>

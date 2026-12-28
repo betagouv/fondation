@@ -1,13 +1,14 @@
 import { Transactional } from '@nestjs-cls/transactional';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
 import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
 import type { CourtOfCassationPoolPost } from '../calls-for-applications/domain/pool';
 import type {
-  ListedPoolApplicationsDto,
+  PoolPost,
   PoolQuery,
-} from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
+} from '../calls-for-applications/infrastructure/finders/pool-applications.finder';
+import type { ListedPoolApplicationsDto } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
@@ -55,6 +56,8 @@ type StatusAndAlertFilters = {
   search: string | undefined;
   statuses: readonly PositionStatus[];
 };
+
+type CourtOfCassationPost = CourtOfCassationPoolPost & { profiledPostId: string | null };
 
 @Injectable()
 export class VeilleDesPostesService {
@@ -111,15 +114,28 @@ export class VeilleDesPostesService {
     });
   }
 
+  listCourtPoolApplicationsAsExcel(query: PoolQuery & { courtId: string }): Promise<StreamableFile> {
+    return this.callsForApplications.internalListPoolApplicationsAsExcel({
+      ...query,
+      post: { courtId: query.courtId },
+    });
+  }
+
   listCourtOfCassationPoolApplications(
-    query: PoolQuery & CourtOfCassationPoolPost & { pagination: Pagination; profiledPostId: string | null },
+    query: PoolQuery & CourtOfCassationPost & { pagination: Pagination },
   ): Promise<ListedPoolApplicationsDto> {
-    const { chamber, position, profiledPostId } = query;
-    // a profiled post has no chamber: the address of the pool names one or the other
-    if (profiledPostId && chamber) throw new NotFoundException();
     return this.callsForApplications.internalListPoolApplications({
       ...query,
-      post: profiledPostId ? { position, profiledPostId } : { chamber, position },
+      post: courtOfCassationPoolPostOf(query),
+    });
+  }
+
+  listCourtOfCassationPoolApplicationsAsExcel(
+    query: PoolQuery & CourtOfCassationPost,
+  ): Promise<StreamableFile> {
+    return this.callsForApplications.internalListPoolApplicationsAsExcel({
+      ...query,
+      post: courtOfCassationPoolPostOf(query),
     });
   }
 
@@ -201,4 +217,10 @@ export class VeilleDesPostesService {
     comment.write(command);
     await this.comments.persist(comment);
   }
+}
+
+function courtOfCassationPoolPostOf({ chamber, position, profiledPostId }: CourtOfCassationPost): PoolPost {
+  // a profiled post has no chamber: the address of the pool names one or the other
+  if (profiledPostId && chamber) throw new NotFoundException();
+  return profiledPostId ? { position, profiledPostId } : { chamber, position };
 }

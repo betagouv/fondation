@@ -8,6 +8,7 @@ import {
   type InfiniteData,
 } from '@tanstack/react-query';
 
+import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { multipartJson } from '@/utils/multipart-json';
 import * as $api from '@api/sdk';
 import type {
@@ -444,6 +445,21 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
   };
 }
 
+function courtPoolFiltersQuery(filters: CourtPoolFilters) {
+  return {
+    magistratStatuses: filters.magistratStatuses,
+    search: filters.search || undefined,
+    sortBy: filters.sorting[0]?.id,
+    sortDesc: filters.sorting[0]?.desc ? 'true' : undefined,
+  };
+}
+
+function courtOfCassationPostQuery(post: Exclude<PoolPost, { courtId: string }>) {
+  return 'profiledPostId' in post
+    ? { profiledPostId: post.profiledPostId }
+    : { chamber: post.chamber ?? undefined };
+}
+
 export function useCourtPoolQuery(props: CourtPool) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -451,14 +467,7 @@ export function useCourtPoolQuery(props: CourtPool) {
     placeholderData: (previous, previousQuery) =>
       previousQuery && isSamePoolPost(previousQuery.queryKey[2].post, props.post) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
-      const query = {
-        limit: COURT_POOL_PAGE_SIZE,
-        magistratStatuses: props.magistratStatuses,
-        page: pageParam,
-        search: props.search || undefined,
-        sortBy: props.sorting[0]?.id,
-        sortDesc: props.sorting[0]?.desc ? 'true' : undefined,
-      };
+      const query = { ...courtPoolFiltersQuery(props), limit: COURT_POOL_PAGE_SIZE, page: pageParam };
       const { data } =
         'courtId' in props.post
           ? await $api.veilleDesPostes.listCourtPoolApplications({
@@ -468,12 +477,7 @@ export function useCourtPoolQuery(props: CourtPool) {
             })
           : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
               path: { position: props.post.position },
-              query: {
-                ...query,
-                ...('profiledPostId' in props.post
-                  ? { profiledPostId: props.post.profiledPostId }
-                  : { chamber: props.post.chamber ?? undefined }),
-              },
+              query: { ...query, ...courtOfCassationPostQuery(props.post) },
               throwOnError: true,
             });
       return data;
@@ -484,5 +488,32 @@ export function useCourtPoolQuery(props: CourtPool) {
     select: selectCourtPool,
     // the page and its table both read the pool: without it the table would load the first page again
     staleTime: 1_000,
+  });
+}
+
+/** without filters, the whole pool in the order the table opens on */
+export function useListCourtPoolApplicationsAsExcelMutation() {
+  return useMutation({
+    mutationFn: async (props: {
+      filters: CourtPoolFilters | null;
+      post: PoolPost;
+      signal?: AbortSignal;
+    }): Promise<void> => {
+      const query = props.filters ? courtPoolFiltersQuery(props.filters) : {};
+      const { data, response } =
+        'courtId' in props.post
+          ? await $api.veilleDesPostes.listCourtPoolApplicationsAsExcel({
+              parseAs: 'blob',
+              path: { courtId: props.post.courtId },
+              query,
+            })
+          : await $api.veilleDesPostes.listCourtOfCassationPoolApplicationsAsExcel({
+              parseAs: 'blob',
+              path: { position: props.post.position },
+              query: { ...query, ...courtOfCassationPostQuery(props.post) },
+            });
+      if (props.signal?.aborted) return;
+      saveBlob(data as Blob, fileNameFromResponse(response, 'candidatures-en-cours.xlsx'));
+    },
   });
 }

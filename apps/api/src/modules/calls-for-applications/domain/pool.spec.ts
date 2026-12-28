@@ -5,6 +5,7 @@ import {
   hasPool,
   pooled,
   positionPoolLabelOf,
+  profiledPositionPoolLabelOf,
   profiledPostPoolLabelOf,
   profiledPostsPooled,
 } from './pool';
@@ -78,6 +79,12 @@ describe('profiledPostPoolLabelOf', () => {
     expect(profiledPostPoolLabelOf({ id: 'sri', position: 'COUNSELLOR', precision: 'chef du SRI' })).toBe(
       'Conseiller (profilé) de la Cour de cassation - chef du SRI',
     );
+  });
+});
+
+describe('profiledPositionPoolLabelOf', () => {
+  it('leaves out the precision of the post', () => {
+    expect(profiledPositionPoolLabelOf('COUNSELLOR')).toBe('Conseiller (profilé) de la Cour de cassation');
   });
 });
 

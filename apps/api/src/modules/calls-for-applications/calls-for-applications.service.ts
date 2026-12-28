@@ -41,6 +41,7 @@ import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candi
 import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
+import type { PoolPost, PoolQuery } from './infrastructure/finders/pool-applications.finder';
 import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
@@ -74,10 +75,9 @@ import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
+import { ListPoolApplicationsAsExcelQuery } from './infrastructure/queries/list-pool-applications-as-excel.query';
 import {
   ListedPoolApplicationsDto,
-  type PoolPost,
-  type PoolQuery,
   ListPoolApplicationsQuery,
 } from './infrastructure/queries/list-pool-applications.query';
 import {
@@ -114,6 +114,7 @@ export class CallsForApplicationsService {
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
+    private readonly listPoolApplicationsAsExcelQuery: ListPoolApplicationsAsExcelQuery,
     private readonly listPoolApplicationsQuery: ListPoolApplicationsQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly loggedCalls: LoggedCallsFinder,
@@ -151,6 +152,11 @@ export class CallsForApplicationsService {
     query: PoolQuery & { pagination: Pagination; post: PoolPost },
   ): Promise<ListedPoolApplicationsDto> {
     return this.listPoolApplicationsQuery.handle(query);
+  }
+
+  /** @internal the same pool as a file, whole or under the filters of its table */
+  internalListPoolApplicationsAsExcel(query: PoolQuery & { post: PoolPost }): Promise<StreamableFile> {
+    return this.listPoolApplicationsAsExcelQuery.handle(query);
   }
 
   @Transactional()

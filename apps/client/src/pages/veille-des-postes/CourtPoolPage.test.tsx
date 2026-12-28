@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode } from 'react';
@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
+import { failureWith } from '@/test-utils/http-failure';
+import { saveBlob } from '@/utils/file.utils';
 import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
@@ -27,6 +29,13 @@ class NoopObserver {
   unobserve() {}
 }
 vi.stubGlobal('IntersectionObserver', NoopObserver);
+
+const { errorToast } = vi.hoisted(() => ({ errorToast: vi.fn() }));
+vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: errorToast }) }));
+vi.mock('@/utils/file.utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/file.utils')>()),
+  saveBlob: vi.fn(),
+}));
 
 const CALL: FoundApplicationDto['call'] = {
   deadline: { day: 15, month: 1, year: 2027 },
@@ -69,6 +78,18 @@ function pool(items: ListedPoolApplicationsDto['items'], applicationCount = item
       totalCount: items.length,
     } satisfies ListedPoolApplicationsDto,
   } as never);
+}
+
+function exported() {
+  return {
+    data: new Blob(['PK']),
+    response: new Response(null, {
+      headers: {
+        'content-disposition':
+          'attachment; filename="candidatures-en-cours-cour-d-appel-de-reims-2026-12-28.xlsx"',
+      },
+    }),
+  } as never;
 }
 
 /** what the error page of the router shows */
@@ -405,13 +426,14 @@ describe('CourtPoolPage', () => {
     );
   });
 
-  it('leaves out the filters of a court with no application in progress', async () => {
+  it('leaves out the filters and the export of a court with no application in progress', async () => {
     pool([]);
     renderPage();
 
     expect(await screen.findByText('Aucune candidature en cours pour ce poste')).toBeInTheDocument();
     expect(screen.queryByText('Filtrer par')).not.toBeInTheDocument();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exporter le fichier Excel' })).not.toBeInTheDocument();
   });
 
   it('opens an application of the pool with its call', async () => {
@@ -525,6 +547,138 @@ describe('CourtPoolPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('exports the pool at once in the sort in progress when the table has no filter', async () => {
+    pool([GAUTHIER]);
+    const download = vi
+      .spyOn($api.veilleDesPostes, 'listCourtPoolApplicationsAsExcel')
+      .mockResolvedValue(exported());
+    renderPage('?sortBy=magistrat&desc=false');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+
+    await waitFor(() =>
+      expect(saveBlob).toHaveBeenLastCalledWith(
+        expect.any(Blob),
+        'candidatures-en-cours-cour-d-appel-de-reims-2026-12-28.xlsx',
+      ),
+    );
+    expect(download).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { courtId: 'CA  REIMS' },
+        query: { magistratStatuses: [], search: undefined, sortBy: 'magistrat', sortDesc: undefined },
+      }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each(['?filters=magistratStatus:["UNVERIFIED"]', '?q=gauthier'])(
+    'asks whether to keep the filters of %s and exports every line by default',
+    async (searchParams) => {
+      pool([GAUTHIER], 2);
+      const download = vi
+        .spyOn($api.veilleDesPostes, 'listCourtPoolApplicationsAsExcel')
+        .mockResolvedValue(exported());
+      renderPage(searchParams);
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+      expect(download).not.toHaveBeenCalled();
+      expect(await screen.findByRole('radio', { name: 'Toutes les lignes' })).toBeChecked();
+      await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+
+      await waitFor(() =>
+        expect(download).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ query: {} })),
+      );
+    },
+  );
+
+  it('exports the lines of the filters and the sort in progress of a chamber', async () => {
+    vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplications').mockResolvedValue({
+      data: {
+        applicationCount: 2,
+        currentPageIndex: 1,
+        items: [GAUTHIER],
+        magistratStatuses: [],
+        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+        totalCount: 1,
+      } satisfies ListedPoolApplicationsDto,
+    } as never);
+    const download = vi
+      .spyOn($api.veilleDesPostes, 'listCourtOfCassationPoolApplicationsAsExcel')
+      .mockResolvedValue(exported());
+    renderPage(
+      '?filters=magistratStatus:["VERIFIED"]&q=gauthier&sortBy=magistrat&desc=true',
+      '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/chambre-sociale/vivier',
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(
+      await screen.findByRole('radio', { name: 'Prendre en compte les filtres et tris en cours' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+
+    await waitFor(() =>
+      expect(download).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          path: { position: 'CHAMBER_PRESIDENT' },
+          query: {
+            chamber: 'SOCIAL',
+            magistratStatuses: ['VERIFIED'],
+            search: 'gauthier',
+            sortBy: 'magistrat',
+            sortDesc: 'true',
+          },
+        }),
+      ),
+    );
+  });
+
+  it('gives no file when the modal closes before the end of the export', async () => {
+    pool([GAUTHIER], 2);
+    vi.mocked(saveBlob).mockClear();
+    const { promise, resolve } = Promise.withResolvers<never>();
+    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplicationsAsExcel').mockReturnValue(promise);
+    renderPage('?q=gauthier');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await act(async () => resolve(exported()));
+
+    expect(saveBlob).not.toHaveBeenCalled();
+  });
+
+  it('tells a failed export in a toast without a filter', async () => {
+    pool([GAUTHIER]);
+    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplicationsAsExcel').mockRejectedValue(new Error('500'));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ title: "L'export n'a pas pu être téléchargé" }),
+      ),
+    );
+  });
+
+  it('tells a failed export in the modal until another choice', async () => {
+    pool([GAUTHIER], 2);
+    vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplicationsAsExcel').mockRejectedValue(failureWith(404));
+    renderPage('?q=gauthier');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "L'export n'a pas pu être téléchargé. Ce que vous exportez n'existe plus. Rechargez la page.",
+    );
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Prendre en compte les filtres et tris en cours' }),
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('leaves an error other than a missing court to the error page', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn($api.veilleDesPostes, 'listCourtPoolApplications').mockRejectedValue(new Error('500'));
@@ -580,7 +734,7 @@ describe('CourtPoolPage', () => {
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
-  it('keeps a member in their space without leading to the call or opening the application', async () => {
+  it('keeps a member in their space without leading to the call nor opening the application nor exporting the pool', async () => {
     pool([GAUTHIER]);
     renderPage(
       '',
@@ -594,6 +748,7 @@ describe('CourtPoolPage', () => {
     expect(screen.getByText('Appel à candidatures général')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Appel à candidatures général' })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exporter le fichier Excel' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Voir la candidature/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
       'href',

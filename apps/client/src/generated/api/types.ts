@@ -7917,6 +7917,27 @@ export type ListCourtPoolApplicationsResponses = {
 
 export type ListCourtPoolApplicationsResponse = ListCourtPoolApplicationsResponses[keyof ListCourtPoolApplicationsResponses];
 
+export type ListCourtPoolApplicationsAsExcelData = {
+    body?: never;
+    path: {
+        courtId: string;
+    };
+    query?: {
+        magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
+        search?: string;
+        sortBy?: 'magistrat' | 'submittedOn';
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+    };
+    url: '/api/veille-des-postes/v1/juridictions/{courtId}/candidatures.xlsx';
+};
+
+export type ListCourtPoolApplicationsAsExcelResponses = {
+    200: unknown;
+};
+
 export type ListCourtOfCassationPoolApplicationsData = {
     body?: never;
     path: {
@@ -7943,6 +7964,29 @@ export type ListCourtOfCassationPoolApplicationsResponses = {
 };
 
 export type ListCourtOfCassationPoolApplicationsResponse = ListCourtOfCassationPoolApplicationsResponses[keyof ListCourtOfCassationPoolApplicationsResponses];
+
+export type ListCourtOfCassationPoolApplicationsAsExcelData = {
+    body?: never;
+    path: {
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+    };
+    query?: {
+        magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
+        search?: string;
+        sortBy?: 'magistrat' | 'submittedOn';
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        profiledPostId?: string;
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+    };
+    url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures.xlsx';
+};
+
+export type ListCourtOfCassationPoolApplicationsAsExcelResponses = {
+    200: unknown;
+};
 
 export type FindCourtCommentData = {
     body?: never;
