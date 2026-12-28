@@ -16,7 +16,7 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedCourtOfCassationHoldersDto } from '@api/types';
-import type { CourtOfCassationPool, CourtOfCassationPosition } from '@queries/veille-des-postes.queries';
+import type { CourtOfCassationPosition, CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
 
 import { CourtOfCassationTab } from './CourtOfCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -109,8 +109,8 @@ const CHAMBERS = [
   { id: 'CRIMINAL', label: 'Chambre criminelle' },
 ] as const;
 
-/** the pools of profiled posts stay apart from the pool of their position */
-const PROFILED_POOLS: Partial<Record<CourtOfCassationPosition, CourtOfCassationPool[]>> = {
+/** the viviers of profiled posts stay apart from the vivier of their position */
+const PROFILED_VIVIERS: Partial<Record<CourtOfCassationPosition, CourtOfCassationVivier[]>> = {
   COUNSELLOR: [
     {
       applicationCount: 3,
@@ -151,13 +151,13 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     positions: POSITIONS.map((position, rank) => ({
       ...position,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
-      pools: [
+      viviers: [
         ...APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
           applicationCount,
           chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
           profiledPost: null,
         })),
-        ...(PROFILED_POOLS[position.id] ?? []),
+        ...(PROFILED_VIVIERS[position.id] ?? []),
       ],
     })),
     totalCount: searched.length,

@@ -10,15 +10,15 @@ import {
 } from '@/features/nomination-files-table/hooks/useExportFailure';
 import { Modal } from '@/shared/ui/modal';
 import {
-  type CourtPoolFilters,
-  type PoolPost,
-  useListCourtPoolApplicationsAsExcelMutation,
+  useListVivierAsExcelMutation,
+  type VivierFilters,
+  type VivierPost,
 } from '@queries/veille-des-postes.queries';
 
-/** exports the pool at once, or asks first whether to keep the filters when the table has some */
-export function CourtPoolExportButton(props: { filters: CourtPoolFilters; post: PoolPost }) {
+/** exports the vivier at once, or asks first whether to keep the filters when the table has some */
+export function VivierExportButton(props: { filters: VivierFilters; post: VivierPost }) {
   const { canExport } = useVeilleDesPostesSpace();
-  const exportAsExcel = useListCourtPoolApplicationsAsExcelMutation();
+  const exportAsExcel = useListVivierAsExcelMutation();
   const onExportFailure = useExportFailure();
   const [isChoosing, setIsChoosing] = useState(false);
 
@@ -40,14 +40,14 @@ export function CourtPoolExportButton(props: { filters: CourtPoolFilters; post: 
       >
         <FormattedMessage defaultMessage="Exporter le fichier Excel" />
       </Button>
-      {isChoosing && <CourtPoolExportModal {...props} onClosed={() => setIsChoosing(false)} />}
+      {isChoosing && <VivierExportModal {...props} onClosed={() => setIsChoosing(false)} />}
     </>
   );
 }
 
-function CourtPoolExportModal(props: { filters: CourtPoolFilters; onClosed: () => void; post: PoolPost }) {
+function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void; post: VivierPost }) {
   const { formatMessage } = useIntl();
-  const exportAsExcel = useListCourtPoolApplicationsAsExcelMutation();
+  const exportAsExcel = useListVivierAsExcelMutation();
   const adviceOf = useExportFailureAdvice();
   const [open, setOpen] = useState(true);
   const [closing] = useState(() => new AbortController());
@@ -107,7 +107,7 @@ function CourtPoolExportModal(props: { filters: CourtPoolFilters; onClosed: () =
     >
       <RadioButtons
         legend={<FormattedMessage defaultMessage="Candidatures à exporter" />}
-        name="court-pool-export-scope"
+        name="vivier-export-scope"
         options={scopes.map(({ label, value }) => ({
           label,
           nativeInputProps: { checked: keepsFilters === value, onChange: () => choose(value) },

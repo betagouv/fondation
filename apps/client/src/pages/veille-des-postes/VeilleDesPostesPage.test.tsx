@@ -102,12 +102,12 @@ describe('VeilleDesPostesPage', () => {
   it.each([
     [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, '/cours-d-appel/CA-LYON/vivier'],
     [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, '/tribunaux-judiciaires/TJ-LYON/vivier'],
-  ])('keeps a member in their space from %s', async (path, pool) => {
+  ])('keeps a member in their space from %s', async (path, vivier) => {
     renderPage(path);
 
     expect(await screen.findByRole('link', { name: /^2 candidatures en cours/ })).toHaveAttribute(
       'href',
-      `${PATHS.VEILLE_DES_POSTES}${pool}`,
+      `${PATHS.VEILLE_DES_POSTES}${vivier}`,
     );
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(links).toEqual(

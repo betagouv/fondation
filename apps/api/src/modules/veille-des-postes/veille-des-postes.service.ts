@@ -3,12 +3,9 @@ import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/comm
 
 import type { DateOnly } from '../../utils/date-only';
 import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
-import type { CourtOfCassationPoolPost } from '../calls-for-applications/domain/pool';
-import type {
-  PoolPost,
-  PoolQuery,
-} from '../calls-for-applications/infrastructure/finders/pool-applications.finder';
-import type { ListedPoolApplicationsDto } from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
+import type { CourtOfCassationVivierPost } from '../calls-for-applications/domain/vivier';
+import type { VivierPost, VivierQuery } from '../calls-for-applications/infrastructure/finders/vivier.finder';
+import type { ListedVivierDto } from '../calls-for-applications/infrastructure/queries/list-vivier.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
 import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
@@ -57,7 +54,7 @@ type StatusAndAlertFilters = {
   statuses: readonly PositionStatus[];
 };
 
-type CourtOfCassationPost = CourtOfCassationPoolPost & { profiledPostId: string | null };
+type CourtOfCassationPost = CourtOfCassationVivierPost & { profiledPostId: string | null };
 
 @Injectable()
 export class VeilleDesPostesService {
@@ -105,37 +102,35 @@ export class VeilleDesPostesService {
     return this.findPositionVacancyQuery.handle(query);
   }
 
-  listCourtPoolApplications(
-    query: PoolQuery & { courtId: string; pagination: Pagination },
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.callsForApplications.internalListPoolApplications({
+  listVivierOfCourt(
+    query: VivierQuery & { courtId: string; pagination: Pagination },
+  ): Promise<ListedVivierDto> {
+    return this.callsForApplications.internalListVivier({
       ...query,
       post: { courtId: query.courtId },
     });
   }
 
-  listCourtPoolApplicationsAsExcel(query: PoolQuery & { courtId: string }): Promise<StreamableFile> {
-    return this.callsForApplications.internalListPoolApplicationsAsExcel({
+  listVivierOfCourtAsExcel(query: VivierQuery & { courtId: string }): Promise<StreamableFile> {
+    return this.callsForApplications.internalListVivierAsExcel({
       ...query,
       post: { courtId: query.courtId },
     });
   }
 
-  listCourtOfCassationPoolApplications(
-    query: PoolQuery & CourtOfCassationPost & { pagination: Pagination },
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.callsForApplications.internalListPoolApplications({
+  listVivierOfCourtOfCassation(
+    query: VivierQuery & CourtOfCassationPost & { pagination: Pagination },
+  ): Promise<ListedVivierDto> {
+    return this.callsForApplications.internalListVivier({
       ...query,
-      post: courtOfCassationPoolPostOf(query),
+      post: courtOfCassationVivierPostOf(query),
     });
   }
 
-  listCourtOfCassationPoolApplicationsAsExcel(
-    query: PoolQuery & CourtOfCassationPost,
-  ): Promise<StreamableFile> {
-    return this.callsForApplications.internalListPoolApplicationsAsExcel({
+  listVivierOfCourtOfCassationAsExcel(query: VivierQuery & CourtOfCassationPost): Promise<StreamableFile> {
+    return this.callsForApplications.internalListVivierAsExcel({
       ...query,
-      post: courtOfCassationPoolPostOf(query),
+      post: courtOfCassationVivierPostOf(query),
     });
   }
 
@@ -219,8 +214,12 @@ export class VeilleDesPostesService {
   }
 }
 
-function courtOfCassationPoolPostOf({ chamber, position, profiledPostId }: CourtOfCassationPost): PoolPost {
-  // a profiled post has no chamber: the address of the pool names one or the other
+function courtOfCassationVivierPostOf({
+  chamber,
+  position,
+  profiledPostId,
+}: CourtOfCassationPost): VivierPost {
+  // a profiled post has no chamber: the address of the vivier names one or the other
   if (profiledPostId && chamber) throw new NotFoundException();
   return profiledPostId ? { position, profiledPostId } : { chamber, position };
 }

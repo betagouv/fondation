@@ -6,11 +6,11 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
 import type { CourtOfCassationPosition } from '../../../shared/court-of-cassation-position.enum';
 import {
-  type CourtOfCassationPool,
-  courtOfCassationPoolsOf,
-  pooled,
-  profiledPostsPooled,
-} from '../../domain/pool';
+  type CourtOfCassationVivier,
+  courtOfCassationViviersOf,
+  vivierAmong,
+  viviersOfProfiledPosts,
+} from '../../domain/vivier';
 import { ProfiledPosts } from '../profiled-posts';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class CourtApplicationsFinder {
   ) {}
 
   /**
-   * the applications of the pool of each court asked, by its code: a court without any is left out
+   * the applications of the vivier of each court asked, by its code: a court without any is left out
    *
    * @param query.on the day the caller reads, so that one response does not mix two days around midnight
    */
@@ -29,22 +29,22 @@ export class CourtApplicationsFinder {
     assertPgParams(query.courtIds);
     const applications = await this.applications({ courtId: { in: [...query.courtIds] } });
 
-    return counted(Map.groupBy(pooled(applications, query.on), ({ courtId }) => courtId!));
+    return counted(Map.groupBy(vivierAmong(applications, query.on), ({ courtId }) => courtId!));
   }
 
-  async courtOfCassationPools(query: {
+  async courtOfCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
+  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationVivier[]>> {
     const applications = await this.applications({ position: { not: null } });
-    const profiledPools = profiledPostsPooled(applications, query.on);
-    const profiledPosts = profiledPools.size > 0 ? await this.profiledPosts.offered() : [];
+    const profiledViviers = viviersOfProfiledPosts(applications, query.on);
+    const profiledPosts = profiledViviers.size > 0 ? await this.profiledPosts.offered() : [];
 
-    return courtOfCassationPoolsOf(
-      pooled(applications, query.on).map(({ position, positionChamber }) => ({
+    return courtOfCassationViviersOf(
+      vivierAmong(applications, query.on).map(({ position, positionChamber }) => ({
         chamber: positionChamber,
         position: position!,
       })),
-      profiledPosts.map((post) => ({ applicationCount: profiledPools.get(post.id)?.length ?? 0, post })),
+      profiledPosts.map((post) => ({ applicationCount: profiledViviers.get(post.id)?.length ?? 0, post })),
     );
   }
 

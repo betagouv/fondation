@@ -4,16 +4,16 @@ import { generatePath } from 'react-router';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { FoundApplicationDto, ListedPoolApplicationsDto } from '@api/types';
+import type { FoundApplicationDto, ListedVivierDto } from '@api/types';
 
 import {
-  CourtOfAppealPoolPage,
-  CourtOfCassationChamberPoolPage,
-  CourtOfCassationPoolPage,
-  CourtOfCassationProfiledPostPoolPage,
-} from './CourtPoolPage';
+  CourtOfAppealVivierPage,
+  CourtOfCassationChamberVivierPage,
+  CourtOfCassationProfiledPostVivierPage,
+  CourtOfCassationVivierPage,
+} from './VivierPage';
 
-type PoolApplication = ListedPoolApplicationsDto['items'][number];
+type VivierItem = ListedVivierDto['items'][number];
 
 const CALLS: FoundApplicationDto['call'][] = [
   {
@@ -67,7 +67,7 @@ const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPos
 };
 
 /** a magistrat answering both calls applies twice */
-function poolOf(applicationCount: number): PoolApplication[] {
+function vivierOf(applicationCount: number): VivierItem[] {
   return Array.from({ length: applicationCount }, (_, index) => ({
     call: CALLS[index % 2]!,
     id: `application-${index}`,
@@ -97,61 +97,61 @@ type StoryArgs = {
   post: 'COUNSELLOR' | 'COURT_OF_APPEAL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
-/** what the API answers for poolOf: the fourth of each seven unverified */
+/** what the API answers for vivierOf: the fourth of each seven unverified */
 const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['applicationCount'], number>;
 
-function CourtPoolPageStory(props: StoryArgs) {
-  // a control changed loads the pool again rather than keeping the one already loaded
+function VivierPageStory(props: StoryArgs) {
+  // a control changed loads the vivier again rather than keeping the one already loaded
   if (props.post === 'COUNSELLOR')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER, {
           position: 'conseillers',
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER}
         view="sg"
       >
-        <CourtOfCassationPoolPage />
+        <CourtOfCassationVivierPage />
       </PageStory>
     );
   if (props.post === 'PROFILED_COUNSELLOR')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER, {
           position: 'conseillers',
           profiledPostId: SRI_PROFILED_POST_ID,
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER}
         view="sg"
       >
-        <CourtOfCassationProfiledPostPoolPage />
+        <CourtOfCassationProfiledPostVivierPage />
       </PageStory>
     );
   if (props.post === 'SOCIAL_CHAMBER')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER, {
           chamber: 'chambre-sociale',
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER}
         view="sg"
       >
-        <CourtOfCassationChamberPoolPage />
+        <CourtOfCassationChamberVivierPage />
       </PageStory>
     );
   return (
     <PageStory
       key={JSON.stringify(props)}
-      location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL, {
+      location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER, {
         courtId: 'CA  AGEN',
       })}
-      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL}
+      path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER}
       view="sg"
     >
-      <CourtOfAppealPoolPage />
+      <CourtOfAppealVivierPage />
     </PageStory>
   );
 }
@@ -177,7 +177,7 @@ const meta = {
     },
   },
   beforeEach: ({ args, msw }) => {
-    const pool = poolOf(args.applicationCount);
+    const vivier = vivierOf(args.applicationCount);
     msw.use(
       http.get('*/api/veille-des-postes/v1/*/candidatures', ({ request }) => {
         if (!args.found) return new HttpResponse(null, { status: 404 });
@@ -185,10 +185,10 @@ const meta = {
         const page = Number(query.get('page') ?? 1);
         const limit = Number(query.get('limit') ?? 20);
         const unverified = UNVERIFIED_COUNTS[args.applicationCount];
-        return HttpResponse.json<ListedPoolApplicationsDto>({
+        return HttpResponse.json<ListedVivierDto>({
           applicationCount: args.applicationCount,
           currentPageIndex: page,
-          items: pool.slice((page - 1) * limit, page * limit),
+          items: vivier.slice((page - 1) * limit, page * limit),
           magistratStatuses: [
             {
               count: args.applicationCount - unverified,
@@ -196,7 +196,7 @@ const meta = {
             },
             { count: unverified, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
           ],
-          nextPageIndex: page * limit < pool.length ? page + 1 : undefined,
+          nextPageIndex: page * limit < vivier.length ? page + 1 : undefined,
           post: {
             COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
             COURT_OF_APPEAL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
@@ -209,7 +209,7 @@ const meta = {
               label: 'Président de la chambre sociale de la Cour de cassation',
             },
           }[args.post],
-          totalCount: pool.length,
+          totalCount: vivier.length,
         });
       }),
       http.get(
@@ -217,7 +217,7 @@ const meta = {
         () => new HttpResponse(null, { status: 500 }),
       ),
       http.get('*/api/calls-for-applications/v1/:callId/applications/:applicationId', ({ params }) => {
-        const application = pool.find(({ id }) => id === params.applicationId)!;
+        const application = vivier.find(({ id }) => id === params.applicationId)!;
         const declared = application.id === 'application-0';
         return HttpResponse.json<FoundApplicationDto>({
           attachment: { name: 'Curriculum vitae.pdf' },
@@ -258,7 +258,7 @@ const meta = {
       }),
     );
   },
-  component: CourtPoolPageStory,
+  component: VivierPageStory,
   parameters: {
     docs: {
       description: {
@@ -268,7 +268,7 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Session/CSM/VeilleDesPostes/CourtPoolPage',
+  title: 'Session/CSM/VeilleDesPostes/VivierPage',
 } satisfies Meta<StoryArgs>;
 
 export default meta;

@@ -4,7 +4,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { ErrorPageLayout } from '@/shared/ui/error-page';
 
-export function CourtPoolNotFound(props: { veilleTab: string }) {
+export function VivierNotFound(props: { veilleTab: string }) {
   return (
     <ErrorPageLayout>
       <h1>

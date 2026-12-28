@@ -42,7 +42,7 @@ export function useFocusOpenButtonOnClose(openedId: string | null) {
 
 export function OpenApplicationButton(props: {
   applicationId: string;
-  /** the pool of a post lists a magistrat once per call: the call tells their rows apart */
+  /** the vivier of a post lists a magistrat once per call: the call tells their rows apart */
   call?: Pick<FoundApplicationDto['call'], 'label' | 'publishedOn'>;
   magistratName: string;
   onClick: () => void;
@@ -80,7 +80,7 @@ export function ApplicationSidePanel(props: {
   callId: string;
   navigation?: { onNext: (() => void) | undefined; onPrevious: (() => void) | undefined };
   onClose: () => void;
-  /** where the applications of several calls meet, such as the pool of a post */
+  /** where the applications of several calls meet, such as the vivier of a post */
   withCall?: boolean;
 }) {
   return (

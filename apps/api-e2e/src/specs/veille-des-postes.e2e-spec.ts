@@ -1178,7 +1178,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should list the pool of a court of appeal from every call, the latest deposits first and without the withdrawn applications', async ({
+  test('should list the vivier of a court of appeal from every call, the latest deposits first and without the withdrawn applications', async ({
     agent,
     expect,
     knownMagistrats,
@@ -1223,7 +1223,7 @@ test.describe('Veille des postes E2E', () => {
     await sendApplication(martinDeposit);
     await sendApplication({ ...martinDeposit, changedAt: '2026-12-08T10:00:00+01:00', status: 'WITHDRAWN' });
 
-    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourt({
       path: { courtId: 'CA  REIMS' },
       throwOnError: true,
     });
@@ -1282,7 +1282,7 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should filter the pool of a court by magistrat status and name and count each status under the search', async ({
+  test('should filter the vivier of a court by magistrat status and name and count each status under the search', async ({
     agent,
     expect,
     knownMagistrats,
@@ -1318,7 +1318,7 @@ test.describe('Veille des postes E2E', () => {
       magistrat: { id: george.id },
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourt({
       path: { courtId: 'CA  GRENOBLE' },
       query: { magistratStatuses: ['VERIFIED'], search: 'zola' },
       throwOnError: true,
@@ -1343,7 +1343,7 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should sort the pool of a court by magistrat from the end of the alphabet', async ({
+  test('should sort the vivier of a court by magistrat from the end of the alphabet', async ({
     agent,
     expect,
     knownMagistrats,
@@ -1376,7 +1376,7 @@ test.describe('Veille des postes E2E', () => {
       submittedAt: '2026-12-03T10:00:00+01:00',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourt({
       path: { courtId: 'CA  MONTPELLIER' },
       query: { sortBy: 'magistrat', sortDesc: true },
       throwOnError: true,
@@ -1385,7 +1385,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.map(({ id }) => id)).toEqual([ofZola, ofSand]);
   });
 
-  test('should export the pool of a court under the filters and the sort of its table', async ({
+  test('should export the vivier of a court under the filters and the sort of its table', async ({
     agent,
     expect,
     knownMagistrats,
@@ -1428,7 +1428,7 @@ test.describe('Veille des postes E2E', () => {
     });
     await sendApplication({ ...toulon, applicationId: crypto.randomUUID(), magistrat: { id: sand.id } });
 
-    const { data, response } = await agent.veilleDesPostes.listCourtPoolApplicationsAsExcel({
+    const { data, response } = await agent.veilleDesPostes.listVivierOfCourtAsExcel({
       parseAs: 'arrayBuffer',
       path: { courtId: 'TJ  TOULON' },
       query: { magistratStatuses: ['VERIFIED'], search: 'zola', sortBy: 'magistrat', sortDesc: true },
@@ -1463,7 +1463,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should export the pool of a profiled post under a file name without its precision', async ({
+  test('should export the vivier of a profiled post under a file name without its precision', async ({
     agent,
     expect,
     magistratId,
@@ -1488,7 +1488,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: posts.get('Conseiller')!.id },
     });
 
-    const { data, response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplicationsAsExcel({
+    const { data, response } = await agent.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
       parseAs: 'arrayBuffer',
       path: { position: 'COUNSELLOR' },
       query: { profiledPostId: profiledPostId! },
@@ -1506,8 +1506,8 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should not find the pool of a court whose head the CSM does not propose', async ({ agent, expect }) => {
-    const { response } = await agent.veilleDesPostes.listCourtPoolApplications({ path: { courtId: 'CC  PARIS' } });
+  test('should not find the vivier of a court whose head the CSM does not propose', async ({ agent, expect }) => {
+    const { response } = await agent.veilleDesPostes.listVivierOfCourt({ path: { courtId: 'CC  PARIS' } });
 
     expect(response?.status).toBe(404);
   });
@@ -1555,7 +1555,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.find(({ court }) => court.id === 'CA  AIX EN PROVENCE')?.applicationCount).toBe(2);
   });
 
-  test('should show a member the pool of a court of appeal', async ({
+  test('should show a member the vivier of a court of appeal', async ({
     expect,
     magistratId,
     member,
@@ -1576,16 +1576,16 @@ test.describe('Veille des postes E2E', () => {
       target: { id: 'CA  LYON' },
     });
 
-    const { data: pool } = await member.veilleDesPostes.listCourtPoolApplications({
+    const { data: vivier } = await member.veilleDesPostes.listVivierOfCourt({
       path: { courtId: 'CA  LYON' },
       query: { limit: 200 },
       throwOnError: true,
     });
 
-    expect(pool.items.map(({ id }) => id)).toContain(applicationId);
+    expect(vivier.items.map(({ id }) => id)).toContain(applicationId);
   });
 
-  test('should leave an application to a profiled post out of the pool of its position but name the post in the application', async ({
+  test('should leave an application to a profiled post out of the vivier of its position but name the post in the application', async ({
     agent,
     expect,
     magistratId,
@@ -1624,7 +1624,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     // other scenarios also apply to the counsellors of the Cour de cassation
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200 },
       throwOnError: true,
@@ -1669,7 +1669,7 @@ test.describe('Veille des postes E2E', () => {
     const target = { id: posts.get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
       const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
-      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.pools[0]!.applicationCount;
+      return data.positions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.viviers[0]!.applicationCount;
     };
     // other scenarios also apply to the referendary counsellors
     const before = await referendaryCounsellors();
@@ -1732,7 +1732,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     const { data: holders } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
-    const { data: pool } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { data: vivier } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200, profiledPostId: profiledPostId! },
       throwOnError: true,
@@ -1741,15 +1741,15 @@ test.describe('Veille des postes E2E', () => {
     expect(
       holders.positions
         .find(({ id }) => id === 'COUNSELLOR')!
-        .pools.find(({ profiledPost }) => profiledPost?.id === profiledPostId),
+        .viviers.find(({ profiledPost }) => profiledPost?.id === profiledPostId),
     ).toEqual({ applicationCount: 2, chamber: null, profiledPost: { id: profiledPostId, precision } });
-    expect({ ids: pool.items.map(({ id }) => id).toSorted(), post: pool.post }).toEqual({
+    expect({ ids: vivier.items.map(({ id }) => id).toSorted(), post: vivier.post }).toEqual({
       ids: [inFirst, inSecond].toSorted(),
       post: { id: profiledPostId, label: `Conseiller (profilé) de la Cour de cassation - ${precision}` },
     });
   });
 
-  test('should not find a profiled post in the pool of another position', async ({
+  test('should not find a profiled post in the vivier of another position', async ({
     agent,
     expect,
     postsOf,
@@ -1763,7 +1763,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
 
-    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'REFERENDARY_COUNSELLOR' },
       query: { profiledPostId: profiledPostId! },
     });
@@ -1771,7 +1771,7 @@ test.describe('Veille des postes E2E', () => {
     expect(response?.status).toBe(404);
   });
 
-  test('should not find a profiled post in the pool of a chamber', async ({
+  test('should not find a profiled post in the vivier of a chamber', async ({
     agent,
     expect,
     postsOf,
@@ -1785,7 +1785,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
 
-    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'COUNSELLOR' },
       query: { chamber: 'SOCIAL', profiledPostId: profiledPostId! },
     });
@@ -1793,7 +1793,7 @@ test.describe('Veille des postes E2E', () => {
     expect(response?.status).toBe(404);
   });
 
-  test('should list in the pool of a chamber the applications of its president only', async ({
+  test('should list in the vivier of a chamber the applications of its president only', async ({
     agent,
     expect,
     magistratId,
@@ -1824,7 +1824,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: targeted.get('Président de la chambre criminelle')!.id },
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'CHAMBER_PRESIDENT' },
       query: { chamber: 'SOCIAL', limit: 200 },
       throwOnError: true,
@@ -1837,8 +1837,8 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.map(({ id }) => id)).not.toContain(criminal);
   });
 
-  test('should not find one pool for all the chamber presidents', async ({ agent, expect }) => {
-    const { response } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+  test('should not find one vivier for all the chamber presidents', async ({ agent, expect }) => {
+    const { response } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'CHAMBER_PRESIDENT' },
     });
 
@@ -1864,7 +1864,7 @@ test.describe('Veille des postes E2E', () => {
       const { data } = await agent.veilleDesPostes.listCourtOfCassationHolders({ throwOnError: true });
       return data.positions
         .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
-        .pools.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount] as const);
+        .viviers.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount] as const);
     };
     // other scenarios apply to the chamber presidents too: only the difference counts
     const before = new Map(await chambers());

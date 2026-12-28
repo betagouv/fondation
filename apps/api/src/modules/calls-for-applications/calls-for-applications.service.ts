@@ -27,8 +27,8 @@ import type { CallForApplicationsPeriod } from './domain/call-for-applications-p
 import type { Recipient } from './domain/call-for-applications-recipients';
 import type { CallForApplicationsSortableColumn } from './domain/call-for-applications-sorting';
 import type { ApplicationState } from './domain/listed-application';
-import type { CourtOfCassationPool } from './domain/pool';
 import type { RequestedTargetPosition } from './domain/target-position';
+import type { CourtOfCassationVivier } from './domain/vivier';
 import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
 import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
@@ -41,7 +41,7 @@ import { CallForCandidatesFinder } from './infrastructure/finders/call-for-candi
 import { CourtApplicationsFinder } from './infrastructure/finders/court-applications.finder';
 import { KnownCourtFinder } from './infrastructure/finders/known-court.finder';
 import { LoggedCallsFinder } from './infrastructure/finders/logged-calls.finder';
-import type { PoolPost, PoolQuery } from './infrastructure/finders/pool-applications.finder';
+import type { VivierPost, VivierQuery } from './infrastructure/finders/vivier.finder';
 import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
 import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
@@ -75,15 +75,12 @@ import {
   ListCallsForApplicationsQuery,
   ListedCallsForApplicationsDto,
 } from './infrastructure/queries/list-calls-for-applications.query';
-import { ListPoolApplicationsAsExcelQuery } from './infrastructure/queries/list-pool-applications-as-excel.query';
-import {
-  ListedPoolApplicationsDto,
-  ListPoolApplicationsQuery,
-} from './infrastructure/queries/list-pool-applications.query';
 import {
   ListPublishedCallsForApplicationsQuery,
   ListedPublishedCallsForApplicationsDto,
 } from './infrastructure/queries/list-published-calls-for-applications.query';
+import { ListVivierAsExcelQuery } from './infrastructure/queries/list-vivier-as-excel.query';
+import { ListedVivierDto, ListVivierQuery } from './infrastructure/queries/list-vivier.query';
 import {
   OpenCallForApplicationsAttachmentQuery,
   OpenedCallForApplicationsAttachmentDto,
@@ -114,8 +111,8 @@ export class CallsForApplicationsService {
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
-    private readonly listPoolApplicationsAsExcelQuery: ListPoolApplicationsAsExcelQuery,
-    private readonly listPoolApplicationsQuery: ListPoolApplicationsQuery,
+    private readonly listVivierAsExcelQuery: ListVivierAsExcelQuery,
+    private readonly listVivierQuery: ListVivierQuery,
     private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly loggedCalls: LoggedCallsFinder,
     private readonly knownCourts: KnownCourtFinder,
@@ -132,7 +129,7 @@ export class CallsForApplicationsService {
     return this.loggedCalls.labels(query);
   }
 
-  /** @internal the applications of the pool of each court of a page of the veille des postes, by its code */
+  /** @internal the applications of the vivier of each court of a page of the veille des postes, by its code */
   internalCountCourtApplications(query: {
     courtIds: readonly string[];
     on: DateOnly;
@@ -140,23 +137,23 @@ export class CallsForApplicationsService {
     return this.courtApplications.countsByCourt(query);
   }
 
-  /** @internal the pools the veille des postes counts for each position of the Cour de cassation */
-  internalCourtOfCassationPools(query: {
+  /** @internal the viviers the veille des postes counts for each position of the Cour de cassation */
+  internalCourtOfCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationPool[]>> {
-    return this.courtApplications.courtOfCassationPools(query);
+  }): Promise<Map<CourtOfCassationPosition, CourtOfCassationVivier[]>> {
+    return this.courtApplications.courtOfCassationViviers(query);
   }
 
-  /** @internal the pool the veille des postes shows for the head of a court or a position of the Cour de cassation */
-  internalListPoolApplications(
-    query: PoolQuery & { pagination: Pagination; post: PoolPost },
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.listPoolApplicationsQuery.handle(query);
+  /** @internal the vivier the veille des postes shows for the head of a court or a position of the Cour de cassation */
+  internalListVivier(
+    query: VivierQuery & { pagination: Pagination; post: VivierPost },
+  ): Promise<ListedVivierDto> {
+    return this.listVivierQuery.handle(query);
   }
 
-  /** @internal the same pool as a file, whole or under the filters of its table */
-  internalListPoolApplicationsAsExcel(query: PoolQuery & { post: PoolPost }): Promise<StreamableFile> {
-    return this.listPoolApplicationsAsExcelQuery.handle(query);
+  /** @internal the same vivier as a file, whole or under the filters of its table */
+  internalListVivierAsExcel(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
+    return this.listVivierAsExcelQuery.handle(query);
   }
 
   @Transactional()

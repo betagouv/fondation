@@ -817,7 +817,7 @@ test.describe('Applications E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourtOfCassationPoolApplications({
+    const { data } = await agent.veilleDesPostes.listVivierOfCourtOfCassation({
       path: { position: 'COUNSELLOR' },
       query: { limit: 200, profiledPostId: profiledPostId! },
       throwOnError: true,

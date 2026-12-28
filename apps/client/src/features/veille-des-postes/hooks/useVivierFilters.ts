@@ -3,32 +3,32 @@ import { useMemo } from 'react';
 import { useDataTableUrlState } from '@/shared/ui/data-table';
 import { knownValues } from '@/utils/known-values.utils';
 import {
-  COURT_POOL_DEFAULT_SORTING,
-  type CourtPoolFilters,
-  type CourtPoolSorting,
-  type PoolMagistratStatus,
+  VIVIER_DEFAULT_SORTING,
+  type VivierFilters,
+  type VivierMagistratStatus,
+  type VivierSorting,
 } from '@queries/veille-des-postes.queries';
 
-const KNOWN_MAGISTRAT_STATUSES: Record<PoolMagistratStatus, true> = { UNVERIFIED: true, VERIFIED: true };
+const KNOWN_MAGISTRAT_STATUSES: Record<VivierMagistratStatus, true> = { UNVERIFIED: true, VERIFIED: true };
 const SORTABLE_COLUMNS = new Set<string>([
   'magistrat',
   'submittedOn',
-] satisfies CourtPoolSorting[number]['id'][]);
+] satisfies VivierSorting[number]['id'][]);
 
-/** the page and its table read the same filters from the address, so they ask the same pool */
-export function useCourtPoolFilters() {
+/** the page and its table read the same filters from the address, so they ask the same vivier */
+export function useVivierFilters() {
   const urlState = useDataTableUrlState({
-    columnFilters: [] as { id: 'magistratStatus'; value: PoolMagistratStatus[] }[],
+    columnFilters: [] as { id: 'magistratStatus'; value: VivierMagistratStatus[] }[],
     globalFilter: '',
-    sorting: COURT_POOL_DEFAULT_SORTING,
+    sorting: VIVIER_DEFAULT_SORTING,
   });
   const { columnFilters, globalFilter } = urlState.tableState;
   // a saved link can carry a sort the API does not accept
   const [sort] = urlState.tableState.sorting;
   const sorting =
-    sort && SORTABLE_COLUMNS.has(sort.id) ? urlState.tableState.sorting : COURT_POOL_DEFAULT_SORTING;
+    sort && SORTABLE_COLUMNS.has(sort.id) ? urlState.tableState.sorting : VIVIER_DEFAULT_SORTING;
 
-  const filters = useMemo<CourtPoolFilters>(
+  const filters = useMemo<VivierFilters>(
     () => ({
       magistratStatuses: knownValues(
         columnFilters.find((filter) => filter.id === 'magistratStatus')?.value,

@@ -23,22 +23,20 @@ import {
 import { applicationMagistratStatusSchema } from '../application-status.dto';
 import { courtOfCassationChamberSchema } from '../call-for-applications.dto';
 import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
-import { PoolApplicationsFinder, type PoolPost, type PoolQuery } from '../finders/pool-applications.finder';
+import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
 
 @Injectable()
-export class ListPoolApplicationsQuery {
+export class ListVivierQuery {
   constructor(
     private readonly clock: Clock,
     private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
-    private readonly poolApplications: PoolApplicationsFinder,
+    private readonly vivierFinder: VivierFinder,
   ) {}
 
   @Transactional()
-  async handle(
-    query: PoolQuery & { pagination: Pagination; post: PoolPost },
-  ): Promise<ListedPoolApplicationsDto> {
+  async handle(query: VivierQuery & { pagination: Pagination; post: VivierPost }): Promise<ListedVivierDto> {
     const now = this.clock.now();
-    const { applicationCount, magistratStatusCounts, matching, post } = await this.poolApplications.find({
+    const { applicationCount, magistratStatusCounts, matching, post } = await this.vivierFinder.find({
       ...query,
       now,
     });
@@ -78,31 +76,31 @@ export class ListPoolApplicationsQuery {
   }
 }
 
-const poolFiltersSchema = z.object({
+const vivierFiltersSchema = z.object({
   magistratStatuses: listOf(z.enum(APPLICATION_MAGISTRAT_STATUSES)),
   search: z.string().optional(),
   sortBy: z.enum(APPLICATION_SORT_FIELDS).optional(),
 });
 
-export class ListPoolApplicationsDto extends createSortableDto(poolFiltersSchema) {}
+export class ListVivierDto extends createSortableDto(vivierFiltersSchema) {}
 
-export const courtOfCassationPoolSchema = z.object({
+export const courtOfCassationVivierSchema = z.object({
   applicationCount: z.number().int(),
   chamber: courtOfCassationChamberSchema.nullable(),
-  /** a profiled post of the position with applications in the running (null for the pool of the position or a chamber) */
+  /** a profiled post of the position with applications in the running (null for the vivier of the position or a chamber) */
   profiledPost: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
 });
 
-export class ListCourtOfCassationPoolApplicationsDto extends createSortableDto(
-  poolFiltersSchema.extend({
+export class ListVivierOfCourtOfCassationDto extends createSortableDto(
+  vivierFiltersSchema.extend({
     chamber: z.enum(COURT_OF_CASSATION_CHAMBERS).optional(),
-    /** one of the profiled posts of the position: its pool stays apart from the pool of the position */
+    /** one of the profiled posts of the position: its vivier stays apart from the vivier of the position */
     profiledPostId: z.uuid().optional(),
   }),
 ) {}
 
 /** one row per application still in the running: a magistrat who applied to the post in two calls has two */
-export class ListedPoolApplicationsDto extends createPaginatedZodDto(
+export class ListedVivierDto extends createPaginatedZodDto(
   z.object({
     call: applicationCallSchema,
     id: z.uuid(),
@@ -116,7 +114,7 @@ export class ListedPoolApplicationsDto extends createPaginatedZodDto(
     submittedOn: dateOnlyJsonSchema,
   }),
   z.object({
-    /** every application of the pool, whatever the filters */
+    /** every application of the vivier, whatever the filters */
     applicationCount: z.number().int(),
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: applicationMagistratStatusSchema }),

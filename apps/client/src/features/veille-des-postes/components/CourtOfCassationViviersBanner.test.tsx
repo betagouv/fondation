@@ -3,18 +3,18 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import type { CourtOfCassationPool } from '@queries/veille-des-postes.queries';
+import type { CourtOfCassationVivier } from '@queries/veille-des-postes.queries';
 
-import { CourtOfCassationPoolBanner } from './CourtOfCassationPoolBanner';
+import { CourtOfCassationViviersBanner } from './CourtOfCassationViviersBanner';
 
-function renderBanner(pools: CourtOfCassationPool[]) {
+function renderBanner(viviers: CourtOfCassationVivier[]) {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <MemoryRouter>
-        <CourtOfCassationPoolBanner
-          poolPathOf={(chamber) => `/vivier/${chamber ?? 'poste'}`}
-          pools={pools}
-          profiledPostPoolPathOf={(profiledPostId) => `/vivier/profile/${profiledPostId}`}
+        <CourtOfCassationViviersBanner
+          profiledPostVivierPathOf={(profiledPostId) => `/vivier/profile/${profiledPostId}`}
+          vivierPathOf={(chamber) => `/vivier/${chamber ?? 'poste'}`}
+          viviers={viviers}
         />
       </MemoryRouter>
     </IntlProvider>,
@@ -33,8 +33,8 @@ const SRI = {
 const sentences = () => screen.getAllByRole('paragraph').map(({ textContent }) => textContent);
 const linkTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
 
-describe('CourtOfCassationPoolBanner', () => {
-  it('counts the applications of the position and leads to its pool', () => {
+describe('CourtOfCassationViviersBanner', () => {
+  it('counts the applications of the position and leads to its vivier', () => {
     renderBanner([{ applicationCount: 2, chamber: null, profiledPost: null }]);
 
     expect(sentences()).toEqual(['2 candidatures en cours pour ce poste']);
@@ -68,7 +68,7 @@ describe('CourtOfCassationPoolBanner', () => {
     expect(linkTo('3 candidatures en cours pour la première chambre civile')).toBe('/vivier/FIRST_CIVIL');
   });
 
-  it('splits the count between the chambers that have applications and leads to their pool', () => {
+  it('splits the count between the chambers that have applications and leads to their vivier', () => {
     renderBanner([
       { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
       { applicationCount: 0, chamber: SOCIAL, profiledPost: null },

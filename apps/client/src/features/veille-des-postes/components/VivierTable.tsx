@@ -4,8 +4,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
-import { useCourtPoolFilters } from '../hooks/useCourtPoolFilters';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
+import { useVivierFilters } from '../hooks/useVivierFilters';
 import {
   ApplicationCall,
   ApplicationMagistratCell,
@@ -20,27 +20,27 @@ import { MagistratGradeAndPosition } from '@/features/magistrats/components/Magi
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import { type PoolApplication, type PoolPost, useCourtPoolQuery } from '@queries/veille-des-postes.queries';
+import { useVivierQuery, type VivierItem, type VivierPost } from '@queries/veille-des-postes.queries';
 
-type PoolFacets = {
-  magistratStatuses: { count: number; magistratStatus: PoolApplication['magistratStatus'] }[];
+type VivierFacets = {
+  magistratStatuses: { count: number; magistratStatus: VivierItem['magistratStatus'] }[];
 };
 
-const NO_FACETS: PoolFacets = { magistratStatuses: [] };
+const NO_FACETS: VivierFacets = { magistratStatuses: [] };
 
-const h = createColumnHelper<PoolApplication>();
-const idOf = (application: PoolApplication) => application.id;
+const h = createColumnHelper<VivierItem>();
+const idOf = (application: VivierItem) => application.id;
 
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, currentPosition: false };
 
-function CurrentPositionCell(props: { magistrat: PoolApplication['magistrat'] }) {
+function CurrentPositionCell(props: { magistrat: VivierItem['magistrat'] }) {
   if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
 
   return <MagistratGradeAndPosition {...props.magistrat} />;
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
-function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, facets: PoolFacets) {
+function useVivierColumns(onOpen: (application: VivierItem) => void, facets: VivierFacets) {
   const { formatMessage } = useIntl();
   const { opensApplications } = useVeilleDesPostesSpace();
 
@@ -115,15 +115,14 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
   }, [facets, formatMessage, onOpen, opensApplications]);
 }
 
-export function CourtPoolTable(props: {
+export function VivierTable(props: {
   filtersSlot: HTMLDivElement | null;
-  post: PoolPost;
+  post: VivierPost;
   postLabel: string;
 }) {
   const { formatMessage } = useIntl();
-  const [opened, setOpened] = useState<PoolApplication | null>(null);
-  const { filters, onColumnFiltersChange, onSortingChange, setTableState, tableState } =
-    useCourtPoolFilters();
+  const [opened, setOpened] = useState<VivierItem | null>(null);
+  const { filters, onColumnFiltersChange, onSortingChange, setTableState, tableState } = useVivierFilters();
   const {
     data,
     fetchNextPage,
@@ -134,7 +133,7 @@ export function CourtPoolTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useCourtPoolQuery({ post: props.post, ...filters });
+  } = useVivierQuery({ post: props.post, ...filters });
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
@@ -142,11 +141,11 @@ export function CourtPoolTable(props: {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
   const facets = useMemo(() => (data ? { magistratStatuses: data.magistratStatuses } : NO_FACETS), [data]);
-  // the filters only offer what the pool holds: an empty pool leaves nothing to choose
-  const isPoolEmpty = data?.applicationCount === 0;
+  // the filters only offer what the vivier holds: an empty vivier leaves nothing to choose
+  const isVivierEmpty = data?.applicationCount === 0;
   const items = useMemo(() => data?.items ?? [], [data]);
   const table = useReactTable({
-    columns: useCourtPoolColumns(setOpened, facets),
+    columns: useVivierColumns(setOpened, facets),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
@@ -175,7 +174,7 @@ export function CourtPoolTable(props: {
   return (
     <>
       {props.filtersSlot &&
-        !isPoolEmpty &&
+        !isVivierEmpty &&
         createPortal(
           <div className="flex items-center justify-between gap-4">
             <DataTableFilters table={table} />
@@ -196,7 +195,7 @@ export function CourtPoolTable(props: {
             { post: props.postLabel },
           )}
           emptyLabel={
-            !isPoolEmpty && (tableState.globalFilter || tableState.columnFilters.length)
+            !isVivierEmpty && (tableState.globalFilter || tableState.columnFilters.length)
               ? formatMessage({ defaultMessage: 'Aucune candidature ne correspond aux filtres fournis' })
               : formatMessage({ defaultMessage: 'Aucune candidature en cours pour ce poste' })
           }

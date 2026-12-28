@@ -52,6 +52,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
+| `Pool`                                                                         | Vivier                                                                                  |
 
 Les autres termes métier traduits suivront (`Report`, `Summary`, `Jurisdiction`…).
 

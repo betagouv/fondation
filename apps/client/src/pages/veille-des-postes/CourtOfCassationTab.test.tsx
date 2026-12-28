@@ -86,13 +86,13 @@ describe('CourtOfCassationTab', () => {
             count: 1,
             id: 'FIRST_PRESIDENT',
             label: 'Premier président',
-            pools: [{ applicationCount: 3, chamber: null, profiledPost: null }],
+            viviers: [{ applicationCount: 3, chamber: null, profiledPost: null }],
           },
           {
             count: 6,
             id: 'CHAMBER_PRESIDENT',
             label: 'Présidents de chambre',
-            pools: [
+            viviers: [
               {
                 applicationCount: 0,
                 chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
@@ -109,7 +109,7 @@ describe('CourtOfCassationTab', () => {
             count: 28,
             id: 'COUNSELLOR',
             label: 'Conseillers',
-            pools: [
+            viviers: [
               { applicationCount: 12, chamber: null, profiledPost: null },
               {
                 applicationCount: 3,
@@ -128,7 +128,7 @@ describe('CourtOfCassationTab', () => {
     } as never);
   }
 
-  it('leads to the pool of the position of its tab with its count', async () => {
+  it('leads to the vivier of the position of its tab with its count', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
@@ -143,7 +143,7 @@ describe('CourtOfCassationTab', () => {
     );
   });
 
-  it('leads to the pool of each chamber from the tab of the chamber presidents', async () => {
+  it('leads to the vivier of each chamber from the tab of the chamber presidents', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
 
@@ -155,7 +155,7 @@ describe('CourtOfCassationTab', () => {
     );
   });
 
-  it('leads to the pool of each profiled post from the tab of its position', async () => {
+  it('leads to the vivier of each profiled post from the tab of its position', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
@@ -167,7 +167,7 @@ describe('CourtOfCassationTab', () => {
     );
   });
 
-  it('keeps a member in their space from a position to its pool', async () => {
+  it('keeps a member in their space from a position to its vivier', async () => {
     holders();
     renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
 

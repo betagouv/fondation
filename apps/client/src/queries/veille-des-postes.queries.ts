@@ -16,17 +16,17 @@ import type {
   FoundPositionVacancyDto,
   ListCourtOfAppealFirstPresidentsData,
   ListCourtOfCassationHoldersData,
-  ListCourtPoolApplicationsData,
   ListedCourtOfAppealFirstPresidentsDto,
   ListedCourtOfCassationHoldersDto,
   ListedJudicialCourtPresidentsDto,
-  ListedPoolApplicationsDto,
+  ListedVivierDto,
   ListJudicialCourtPresidentsData,
+  ListVivierOfCourtData,
 } from '@api/types';
 
 type CourtOfAppealFirstPresidentsQuery = NonNullable<ListCourtOfAppealFirstPresidentsData['query']>;
 type CourtOfCassationHoldersQuery = NonNullable<ListCourtOfCassationHoldersData['query']>;
-type CourtPoolQuery = NonNullable<ListCourtPoolApplicationsData['query']>;
+type VivierQuery = NonNullable<ListVivierOfCourtData['query']>;
 type JudicialCourtPresidentsQuery = NonNullable<ListJudicialCourtPresidentsData['query']>;
 
 export type CourtOfAppealFirstPresident = ListedCourtOfAppealFirstPresidentsDto['items'][number];
@@ -44,8 +44,8 @@ type CourtOfAppealFirstPresidentsList = {
 export type CourtOfCassationHolder = ListedCourtOfCassationHoldersDto['items'][number];
 export type CourtOfCassationPosition = CourtOfCassationPositionCount['id'];
 export type CourtOfCassationPositionCount = ListedCourtOfCassationHoldersDto['positions'][number];
-export type CourtOfCassationPool = CourtOfCassationPositionCount['pools'][number];
-export type CourtOfCassationChamber = NonNullable<CourtOfCassationPool['chamber']>['id'];
+export type CourtOfCassationVivier = CourtOfCassationPositionCount['viviers'][number];
+export type CourtOfCassationChamber = NonNullable<CourtOfCassationVivier['chamber']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
 export type AlertDeadlineCount = ListedCourtOfCassationHoldersDto['deadlines'][number];
 export type HolderAlert = CourtOfCassationHolder['alerts'][number];
@@ -94,26 +94,26 @@ export const JUDICIAL_COURT_PRESIDENTS_DEFAULT_SORTING: JudicialCourtPresidentsS
 ];
 export const JUDICIAL_COURT_PRESIDENTS_PAGE_SIZE = 20;
 
-export type PoolApplication = ListedPoolApplicationsDto['items'][number];
-export type PoolMagistratStatus = PoolApplication['magistratStatus']['id'];
-export type CourtPoolSorting = [] | [{ desc: boolean; id: NonNullable<CourtPoolQuery['sortBy']> }];
-export type CourtPoolFilters = {
-  magistratStatuses: PoolMagistratStatus[];
+export type VivierItem = ListedVivierDto['items'][number];
+export type VivierMagistratStatus = VivierItem['magistratStatus']['id'];
+export type VivierSorting = [] | [{ desc: boolean; id: NonNullable<VivierQuery['sortBy']> }];
+export type VivierFilters = {
+  magistratStatuses: VivierMagistratStatus[];
   search: string;
-  sorting: CourtPoolSorting;
+  sorting: VivierSorting;
 };
 /** the head of a court by its code or a post of the Cour de cassation or one of its profiled posts */
-export type PoolPost =
+export type VivierPost =
   | { courtId: string }
   | { chamber: CourtOfCassationChamber | null; position: CourtOfCassationPosition }
   | { position: CourtOfCassationPosition; profiledPostId: string };
-type CourtPool = CourtPoolFilters & { post: PoolPost };
+type Vivier = VivierFilters & { post: VivierPost };
 
-export function isSamePoolPost(post: PoolPost, other: PoolPost): boolean {
+export function isSameVivierPost(post: VivierPost, other: VivierPost): boolean {
   return hashKey([post]) === hashKey([other]);
 }
-export const COURT_POOL_DEFAULT_SORTING: CourtPoolSorting = [{ desc: true, id: 'submittedOn' }];
-export const COURT_POOL_PAGE_SIZE = 20;
+export const VIVIER_DEFAULT_SORTING: VivierSorting = [{ desc: true, id: 'submittedOn' }];
+export const VIVIER_PAGE_SIZE = 20;
 
 export type CommentedPosition = { courtId: string } | { magistratId: string };
 export type PositionVacancy = NonNullable<FoundPositionVacancyDto['vacancy']>;
@@ -125,11 +125,11 @@ const veilleDesPostesKeys = {
     ['veilleDesPostes', 'courtOfAppealFirstPresidents', props] as const,
   courtOfCassationHolders: (props: CourtOfCassationHoldersList) =>
     ['veilleDesPostes', 'courtOfCassationHolders', props] as const,
-  courtPool: (props: CourtPool) => ['veilleDesPostes', 'courtPool', props] as const,
   judicialCourtPresidents: (props: JudicialCourtPresidentsList) =>
     ['veilleDesPostes', 'judicialCourtPresidents', props] as const,
   positionComment: (position: CommentedPosition) => ['veilleDesPostes', 'positionComment', position] as const,
   positionVacancy: (magistratId: string) => ['veilleDesPostes', 'positionVacancy', magistratId] as const,
+  vivier: (props: Vivier) => ['veilleDesPostes', 'vivier', props] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
@@ -434,7 +434,7 @@ export function useWritePositionCommentMutation() {
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
+function selectVivier(data: InfiniteData<ListedVivierDto>) {
   const lastPage = data.pages.at(-1);
   return {
     applicationCount: lastPage?.applicationCount ?? 0,
@@ -445,7 +445,7 @@ function selectCourtPool(data: InfiniteData<ListedPoolApplicationsDto>) {
   };
 }
 
-function courtPoolFiltersQuery(filters: CourtPoolFilters) {
+function vivierFiltersQuery(filters: VivierFilters) {
   return {
     magistratStatuses: filters.magistratStatuses,
     search: filters.search || undefined,
@@ -454,28 +454,28 @@ function courtPoolFiltersQuery(filters: CourtPoolFilters) {
   };
 }
 
-function courtOfCassationPostQuery(post: Exclude<PoolPost, { courtId: string }>) {
+function courtOfCassationPostQuery(post: Exclude<VivierPost, { courtId: string }>) {
   return 'profiledPostId' in post
     ? { profiledPostId: post.profiledPostId }
     : { chamber: post.chamber ?? undefined };
 }
 
-export function useCourtPoolQuery(props: CourtPool) {
+export function useVivierQuery(props: Vivier) {
   return useInfiniteQuery({
     initialPageParam: 1,
     // the rows stay while a filter loads but never those of another post
     placeholderData: (previous, previousQuery) =>
-      previousQuery && isSamePoolPost(previousQuery.queryKey[2].post, props.post) ? previous : undefined,
+      previousQuery && isSameVivierPost(previousQuery.queryKey[2].post, props.post) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
-      const query = { ...courtPoolFiltersQuery(props), limit: COURT_POOL_PAGE_SIZE, page: pageParam };
+      const query = { ...vivierFiltersQuery(props), limit: VIVIER_PAGE_SIZE, page: pageParam };
       const { data } =
         'courtId' in props.post
-          ? await $api.veilleDesPostes.listCourtPoolApplications({
+          ? await $api.veilleDesPostes.listVivierOfCourt({
               path: { courtId: props.post.courtId },
               query,
               throwOnError: true,
             })
-          : await $api.veilleDesPostes.listCourtOfCassationPoolApplications({
+          : await $api.veilleDesPostes.listVivierOfCourtOfCassation({
               path: { position: props.post.position },
               query: { ...query, ...courtOfCassationPostQuery(props.post) },
               throwOnError: true,
@@ -484,30 +484,30 @@ export function useCourtPoolQuery(props: CourtPool) {
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: veilleDesPostesKeys.courtPool(props),
-    select: selectCourtPool,
-    // the page and its table both read the pool: without it the table would load the first page again
+    queryKey: veilleDesPostesKeys.vivier(props),
+    select: selectVivier,
+    // the page and its table both read the vivier: without it the table would load the first page again
     staleTime: 1_000,
   });
 }
 
-/** without filters, the whole pool in the order the table opens on */
-export function useListCourtPoolApplicationsAsExcelMutation() {
+/** without filters, the whole vivier in the order the table opens on */
+export function useListVivierAsExcelMutation() {
   return useMutation({
     mutationFn: async (props: {
-      filters: CourtPoolFilters | null;
-      post: PoolPost;
+      filters: VivierFilters | null;
+      post: VivierPost;
       signal?: AbortSignal;
     }): Promise<void> => {
-      const query = props.filters ? courtPoolFiltersQuery(props.filters) : {};
+      const query = props.filters ? vivierFiltersQuery(props.filters) : {};
       const { data, response } =
         'courtId' in props.post
-          ? await $api.veilleDesPostes.listCourtPoolApplicationsAsExcel({
+          ? await $api.veilleDesPostes.listVivierOfCourtAsExcel({
               parseAs: 'blob',
               path: { courtId: props.post.courtId },
               query,
             })
-          : await $api.veilleDesPostes.listCourtOfCassationPoolApplicationsAsExcel({
+          : await $api.veilleDesPostes.listVivierOfCourtOfCassationAsExcel({
               parseAs: 'blob',
               path: { position: props.post.position },
               query: { ...query, ...courtOfCassationPostQuery(props.post) },

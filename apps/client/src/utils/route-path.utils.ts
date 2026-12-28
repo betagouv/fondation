@@ -41,19 +41,19 @@ export const ROUTE_PATHS = {
       SELECTION_PROCESS: '/secretariat-general/csm/processus-de-selection',
       VEILLE_DES_POSTES: '/secretariat-general/csm/veille-des-postes',
       VEILLE_DES_POSTES_COURTS_OF_APPEAL: '/secretariat-general/csm/veille-des-postes/cours-d-appel',
-      VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL:
+      VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cours-d-appel/:courtId/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION: '/secretariat-general/csm/veille-des-postes/cour-de-cassation',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL:
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL:
-        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER:
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier',
       VEILLE_DES_POSTES_JUDICIAL_COURTS: '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
-      VEILLE_DES_POSTES_JUDICIAL_COURT_POOL:
+      VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER:
         '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
     },
     DASHBOARD: '/secretariat-general',
@@ -109,21 +109,21 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES: '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes',
       VEILLE_DES_POSTES_COURTS_OF_APPEAL:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel',
-      VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL:
+      VEILLE_DES_POSTES_COURT_OF_APPEAL_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:courtId/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL:
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/vivier',
       VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position',
-      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL:
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
+      VEILLE_DES_POSTES_COURT_OF_CASSATION_VIVIER:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/vivier',
       VEILLE_DES_POSTES_JUDICIAL_COURTS:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
-      VEILLE_DES_POSTES_JUDICIAL_COURT_POOL:
+      VEILLE_DES_POSTES_JUDICIAL_COURT_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:courtId/vivier',
     },
     DASHBOARD: '/transparences',

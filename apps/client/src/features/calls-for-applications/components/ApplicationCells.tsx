@@ -78,7 +78,7 @@ export function ApplicationCall(props: { call: FoundApplicationDto['call']; smal
         {opensCall ? (
           <Link
             className={clsx('fr-link box-decoration-clone', props.small && 'fr-link--sm')}
-            // shown on the pool of a post only: "Retour" on the call comes back to the pool
+            // shown on the vivier of a post only: "Retour" on the call comes back to the vivier
             state={BACK_TO_REFERRER}
             to={generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: id })}
           >

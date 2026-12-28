@@ -13,7 +13,7 @@ import {
 import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
 import type { ApplicationMagistratPosition } from '../application-magistrat';
 import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
-import { PoolApplicationsFinder, type PoolPost, type PoolQuery } from '../finders/pool-applications.finder';
+import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
 
 type Row = {
   call: string[];
@@ -26,19 +26,19 @@ type Row = {
 };
 
 @Injectable()
-export class ListPoolApplicationsAsExcelQuery {
+export class ListVivierAsExcelQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
-    private readonly poolApplications: PoolApplicationsFinder,
+    private readonly vivierFinder: VivierFinder,
     private readonly spreadsheet: Spreadsheet,
   ) {}
 
-  async handle(query: PoolQuery & { post: PoolPost }): Promise<StreamableFile> {
+  async handle(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
     const now = this.clock.now();
     const { currentPositions, matching, post } = await this.db.withTransaction(async () => {
-      const { matching, post } = await this.poolApplications.find({ ...query, now });
+      const { matching, post } = await this.vivierFinder.find({ ...query, now });
       return {
         currentPositions: await this.magistratCurrentPositionFinder.among(
           matching.map(({ magistrat }) => magistrat.currentPositionId),
@@ -111,7 +111,7 @@ export class ListPoolApplicationsAsExcelQuery {
 }
 
 // the sort is left out: it does not change which applications are exported
-function appliedFilters(query: PoolQuery): { label: string; value: string }[] {
+function appliedFilters(query: VivierQuery): { label: string; value: string }[] {
   const search = query.search?.trim();
   return [
     ...(search ? [{ label: 'Recherche', value: search }] : []),
