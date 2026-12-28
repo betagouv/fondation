@@ -15,7 +15,7 @@ const SORTABLE_COLUMNS = new Set<string>([
   'submittedOn',
 ] satisfies VivierSorting[number]['id'][]);
 
-/** the page and its table read the same filters from the address, so they ask the same vivier */
+/** the page and its table read the same filters from the address to ask for the same vivier */
 export function useVivierFilters() {
   const urlState = useDataTableUrlState({
     columnFilters: [] as { id: 'magistratStatus'; value: VivierMagistratStatus[] }[],

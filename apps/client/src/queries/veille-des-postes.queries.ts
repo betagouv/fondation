@@ -491,7 +491,7 @@ export function useVivierQuery(props: Vivier) {
   });
 }
 
-/** without filters, the whole vivier in the order the table opens on */
+/** gives the whole vivier in the default order of the table when `filters` is null */
 export function useListVivierAsExcelMutation() {
   return useMutation({
     mutationFn: async (props: {

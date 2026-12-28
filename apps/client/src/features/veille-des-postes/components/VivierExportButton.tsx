@@ -15,7 +15,7 @@ import {
   type VivierPost,
 } from '@queries/veille-des-postes.queries';
 
-/** exports the vivier at once, or asks first whether to keep the filters when the table has some */
+/** exports the vivier at once or asks first whether to keep the filters when the table has some */
 export function VivierExportButton(props: { filters: VivierFilters; post: VivierPost }) {
   const { canExport } = useVeilleDesPostesSpace();
   const exportAsExcel = useListVivierAsExcelMutation();
@@ -50,7 +50,7 @@ function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void
   const exportAsExcel = useListVivierAsExcelMutation();
   const adviceOf = useExportFailureAdvice();
   const [open, setOpen] = useState(true);
-  const [closing] = useState(() => new AbortController());
+  const [cancellation] = useState(() => new AbortController());
   const [keepsFilters, setKeepsFilters] = useState(false);
 
   const scopes = [
@@ -69,13 +69,13 @@ function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void
 
   const download = () =>
     exportAsExcel.mutate(
-      { filters: keepsFilters ? props.filters : null, post: props.post, signal: closing.signal },
+      { filters: keepsFilters ? props.filters : null, post: props.post, signal: cancellation.signal },
       { onSuccess: () => setOpen(false) },
     );
 
-  // closed before its end, the export gives no file: nobody waits for it anymore
+  // closing the modal drops the export: nobody waits for its file anymore
   const close = () => {
-    closing.abort();
+    cancellation.abort();
     setOpen(false);
   };
 

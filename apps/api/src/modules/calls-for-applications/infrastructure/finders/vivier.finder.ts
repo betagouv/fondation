@@ -129,7 +129,7 @@ export class VivierFinder {
     };
   }
 
-  /** the same search as the veille des postes, on the names and the address of the magistrats */
+  /** searches the names and the address of the magistrats like the veille des postes */
   private async searched<Application extends { magistratId: string }>(
     vivier: Application[],
     search: string | undefined,

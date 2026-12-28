@@ -52,7 +52,7 @@ const GREY_TEXT = 'FF666666';
 const HEADER_FILL = 'FFEEEEEE';
 const STRIPE_FILL = 'FFF6F6F6';
 
-/** a character of the title, bold and in 14, against one in 11, which the widths of the columns count */
+/** how much wider a character of the title is (bold 14) than those the widths of the columns count (11) */
 const TITLE_CHARACTER_WIDTH = 1.4;
 const TITLE_LINE_HEIGHT = 18;
 

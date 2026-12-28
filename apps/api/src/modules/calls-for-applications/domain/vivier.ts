@@ -23,9 +23,9 @@ type VivierItem = {
 };
 
 /**
- * the vivier of a post: its applications still in the running, whatever their call. A withdrawn application leaves it, and
- * so does one the nomination of its magistrat closed, even while another magistrat holds the post. The CSM keeps a profiled
- * post apart from the other posts of its position: its applications stay out of the vivier of the position
+ * the vivier of a post: its applications still in the running whatever their call. A withdrawn application leaves it and
+ * so does one closed by the nomination of its magistrat. The CSM keeps a profiled post apart from the other posts of its
+ * position: its applications stay out of the vivier of the position
  *
  * @param on the day the vivier is read, today in Paris
  */
@@ -80,7 +80,7 @@ export function profiledPostVivierLabelOf(post: ProfiledPost): string {
   return `${profiledPositionVivierLabelOf(post.position)} - ${post.precision}`;
 }
 
-/** without the precision of the post, too long for the name of a file */
+/** the precision of the post is too long for the name of a file */
 export function profiledPositionVivierLabelOf(position: CourtOfCassationPosition): string {
   return `${targetPositionLabelOf({ chamber: null, position, profiled: true })} de la Cour de cassation`;
 }
@@ -93,9 +93,13 @@ export type CourtOfCassationVivier = {
   profiledPost: { id: string; precision: string } | null;
 };
 
-/** each position with its viviers: those of its chambers or its own then those of its profiled posts with applications */
+/**
+ * each position with its viviers: those of its chambers or its own then those of its profiled posts with applications
+ *
+ * @param posts the post of each application: one that several applications target comes back as many times
+ */
 export function courtOfCassationViviersOf(
-  vivier: readonly CourtOfCassationVivierPost[],
+  posts: readonly CourtOfCassationVivierPost[],
   profiledViviers: readonly { applicationCount: number; post: ProfiledPost }[],
 ): Map<CourtOfCassationPosition, CourtOfCassationVivier[]> {
   return new Map(
@@ -103,7 +107,7 @@ export function courtOfCassationViviersOf(
       position,
       [
         ...(headsChamber(position) ? COURT_OF_CASSATION_CHAMBERS : [null]).map((chamber) => ({
-          applicationCount: vivier.filter((post) => post.position === position && post.chamber === chamber)
+          applicationCount: posts.filter((post) => post.position === position && post.chamber === chamber)
             .length,
           chamber: chamber && courtOfCassationChamberOf(chamber),
           profiledPost: null,

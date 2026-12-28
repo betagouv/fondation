@@ -1413,7 +1413,7 @@ test.describe('Veille des postes E2E', () => {
     };
     await sendApplication(ofAlice);
     await sendApplication({ ...ofAlice, changedAt: '2026-12-06T10:00:00+01:00' });
-    // deposited first, so the default order would list Alice before Emile
+    // deposited first: the default order would list Alice before Emile
     await sendApplication({
       ...toulon,
       applicationId: crypto.randomUUID(),

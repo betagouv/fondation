@@ -11,8 +11,8 @@ type ChamberCount = {
 };
 
 /**
- * the applications in progress for the position of the current tab whatever their call: by chamber for its presidents
- * then by profiled post: their viviers stay apart from the vivier of the position
+ * counts the applications in progress for the position of the current tab whatever their call. The chamber presidents have
+ * one vivier per chamber and each profiled post keeps its own apart from the vivier of the position
  */
 export function CourtOfCassationViviersBanner(props: {
   profiledPostVivierPathOf: (profiledPostId: string) => string;
@@ -29,7 +29,7 @@ export function CourtOfCassationViviersBanner(props: {
   );
 
   const besideProfiledPosts = profiledPosts.length > 0;
-  const position =
+  const positionCount =
     chambers.length > 0 ? (
       <ChambersCount
         besideProfiledPosts={besideProfiledPosts}
@@ -51,7 +51,7 @@ export function CourtOfCassationViviersBanner(props: {
       </VivierCount>
     );
   const counts = [
-    position,
+    positionCount,
     ...profiledPosts.map(({ applicationCount, profiledPost }) => (
       <VivierCount
         count={applicationCount}

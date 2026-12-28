@@ -4,7 +4,6 @@ import { useIntl } from 'react-intl';
 import { useToasts } from '@/shared/ui/toast';
 import { isNotFound } from '@/utils/http-exception';
 
-/** what to do after a failed export */
 export function useExportFailureAdvice() {
   const { formatMessage } = useIntl();
 

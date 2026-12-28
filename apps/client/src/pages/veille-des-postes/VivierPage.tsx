@@ -88,7 +88,7 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
                 </Link>
               </div>
               <div className="min-w-0 flex-1">
-                {/* above the title, which runs over several lines for a profiled post */}
+                {/* above the title since it runs over several lines for a profiled post */}
                 <div className="fr-mb-2v flex items-center justify-between gap-4">
                   <p className="fr-text--lg fr-mb-0 font-medium text-(--text-title-blue-france)">
                     {props.veilleTab.label}

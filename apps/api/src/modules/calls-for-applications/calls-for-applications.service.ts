@@ -111,9 +111,9 @@ export class CallsForApplicationsService {
     private readonly listCallForApplicationsAttachmentsQuery: ListCallForApplicationsAttachmentsQuery,
     private readonly listCallForApplicationsPostsQuery: ListCallForApplicationsPostsQuery,
     private readonly listCallsForApplicationsQuery: ListCallsForApplicationsQuery,
+    private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly listVivierAsExcelQuery: ListVivierAsExcelQuery,
     private readonly listVivierQuery: ListVivierQuery,
-    private readonly listPublishedCallsForApplicationsQuery: ListPublishedCallsForApplicationsQuery,
     private readonly loggedCalls: LoggedCallsFinder,
     private readonly knownCourts: KnownCourtFinder,
     private readonly objects: Objects,
@@ -151,7 +151,7 @@ export class CallsForApplicationsService {
     return this.listVivierQuery.handle(query);
   }
 
-  /** @internal the same vivier as a file, whole or under the filters of its table */
+  /** @internal the same vivier as a file (whole or under the filters of its table) */
   internalListVivierAsExcel(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
     return this.listVivierAsExcelQuery.handle(query);
   }

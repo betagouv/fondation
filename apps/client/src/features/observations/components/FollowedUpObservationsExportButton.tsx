@@ -42,7 +42,7 @@ function FollowedUpObservationsExportModal(props: {
   const { formatMessage } = useIntl();
   const exportAsExcel = useListFollowedUpObservationsAsExcelMutation();
   const [open, setOpen] = useState(true);
-  const [closing] = useState(() => new AbortController());
+  const [cancellation] = useState(() => new AbortController());
   const [formation, setFormation] = useState<FormationEnum | null>(null);
   const [isFiltered, setIsFiltered] = useState(false);
 
@@ -71,13 +71,13 @@ function FollowedUpObservationsExportModal(props: {
 
   const download = () =>
     exportAsExcel.mutate(
-      { filters: isFiltered ? props.tableState : null, formation, signal: closing.signal },
+      { filters: isFiltered ? props.tableState : null, formation, signal: cancellation.signal },
       { onSuccess: () => setOpen(false) },
     );
 
-  // closed before its end, the export gives no file: nobody waits for it anymore
+  // closing the modal drops the export: nobody waits for its file anymore
   const close = () => {
-    closing.abort();
+    cancellation.abort();
     setOpen(false);
   };
 
