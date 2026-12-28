@@ -178,7 +178,7 @@ describe('CourtPoolPage', () => {
     expect(within(rows[0]!).getByText('HH').parentElement).toHaveTextContent(
       /^HH - Premier président Cour d'appel de Lyon$/,
     );
-    expect(within(rows[0]!).getByText('CA LYON')).toBeInTheDocument();
+    expect(within(rows[0]!).queryByText(/CA LYON/)).not.toBeInTheDocument();
     expect(within(rows[1]!).getByText('-')).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: /^Voir la candidature/ }).map((button) => button.ariaLabel),
@@ -189,7 +189,7 @@ describe('CourtPoolPage', () => {
     expect(list).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ path: { courtId: 'CA  REIMS' } }));
   });
 
-  it('names a court without label by its code only once', async () => {
+  it('names a court without label by its code', async () => {
     pool([
       {
         ...GAUTHIER,
@@ -208,7 +208,6 @@ describe('CourtPoolPage', () => {
       .getAllByRole('row')
       .slice(1);
     expect(within(row!).getByText('HH').parentElement).toHaveTextContent(/^HH - Premier président CA LYON$/);
-    expect(within(row!).getAllByText(/CA LYON/)).toHaveLength(1);
   });
 
   it('lists the pool of a position of the Cour de cassation', async () => {

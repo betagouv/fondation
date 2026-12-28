@@ -36,16 +36,7 @@ const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, currentP
 function CurrentPositionCell(props: { magistrat: PoolApplication['magistrat'] }) {
   if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
 
-  return (
-    <span className="flex flex-col gap-1">
-      <MagistratGradeAndPosition {...props.magistrat} />
-      {props.magistrat.currentPosition?.jurisdiction.label && (
-        <span className="text-xs leading-4.5 text-(--text-mention-grey)">
-          {props.magistrat.currentPosition.jurisdiction.id}
-        </span>
-      )}
-    </span>
-  );
+  return <MagistratGradeAndPosition {...props.magistrat} />;
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
@@ -79,14 +70,14 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
             })),
           },
         },
-        size: 320,
+        size: 260,
       }),
       h.accessor('magistrat.currentPosition', {
         cell: ({ row }) => <CurrentPositionCell magistrat={row.original.magistrat} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Poste actuel' }),
         id: 'currentPosition',
-        size: 240,
+        size: 280,
       }),
       h.accessor('submittedOn', {
         cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
@@ -115,8 +106,8 @@ function useCourtPoolColumns(onOpen: (application: PoolApplication) => void, fac
               ),
               header: formatMessage({ defaultMessage: 'Actions' }),
               id: 'actions',
-              minSize: 190,
-              size: 190,
+              minSize: 210,
+              size: 210,
             }),
           ]
         : []),
