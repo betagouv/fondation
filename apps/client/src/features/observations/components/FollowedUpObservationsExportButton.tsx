@@ -42,6 +42,7 @@ function FollowedUpObservationsExportModal(props: {
   const { formatMessage } = useIntl();
   const exportAsExcel = useListFollowedUpObservationsAsExcelMutation();
   const [open, setOpen] = useState(true);
+  const [closing] = useState(() => new AbortController());
   const [formation, setFormation] = useState<FormationEnum | null>(null);
   const [isFiltered, setIsFiltered] = useState(false);
 
@@ -70,9 +71,15 @@ function FollowedUpObservationsExportModal(props: {
 
   const download = () =>
     exportAsExcel.mutate(
-      { filters: isFiltered ? props.tableState : null, formation },
+      { filters: isFiltered ? props.tableState : null, formation, signal: closing.signal },
       { onSuccess: () => setOpen(false) },
     );
+
+  // closed before its end, the export gives no file: nobody waits for it anymore
+  const close = () => {
+    closing.abort();
+    setOpen(false);
+  };
 
   return (
     <Modal
@@ -84,7 +91,7 @@ function FollowedUpObservationsExportModal(props: {
               <FormattedMessage defaultMessage="L'export n'a pas pu être téléchargé. Réessayez et prévenez le support si cela persiste." />
             </p>
           )}
-          <Button onClick={() => setOpen(false)} priority="secondary">
+          <Button onClick={close} priority="secondary">
             <FormattedMessage defaultMessage="Annuler" />
           </Button>
           <Button disabled={exportAsExcel.isPending} onClick={download}>
@@ -92,7 +99,7 @@ function FollowedUpObservationsExportModal(props: {
           </Button>
         </>
       }
-      onClose={() => setOpen(false)}
+      onClose={close}
       onClosed={props.onClosed}
       open={open}
       title={<FormattedMessage defaultMessage="Exporter le suivi des observations" />}
