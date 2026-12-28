@@ -37,9 +37,9 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
   saveBlob: vi.fn(),
 }));
 
-const CALL: FoundApplicationDto['call'] = {
+const APPEL: FoundApplicationDto['appel'] = {
   deadline: { day: 15, month: 1, year: 2027 },
-  id: 'call-1',
+  id: 'appel-1',
   label: 'Appel à candidatures général',
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
@@ -47,7 +47,7 @@ const CALL: FoundApplicationDto['call'] = {
 const COUNSELLOR = { label: 'Conseiller' };
 
 const GAUTHIER: ListedVivierDto['items'][number] = {
-  call: CALL,
+  appel: APPEL,
   id: 'application-1',
   magistrat: {
     currentPosition: {
@@ -105,11 +105,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function CallPage() {
+function AppelPage() {
   const { onBackLinkClick } = useBackThroughHistory();
 
   return (
-    <Link onClick={onBackLinkClick} to={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}>
+    <Link onClick={onBackLinkClick} to={ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_ONGOING}>
       Retour
     </Link>
   );
@@ -149,7 +149,7 @@ function renderPage(
                   element={<CourDeCassationProfiledPostVivierPage />}
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER}
                 />
-                <Route element={<CallPage />} path={ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS} />
+                <Route element={<AppelPage />} path={ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS} />
               </Routes>
             </ErrorBoundary>
           </MemoryRouter>
@@ -162,15 +162,15 @@ function renderPage(
 describe('VivierPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists the vivier of the juridiction with the current position of each magistrat and the call they answer', async () => {
+  it('lists the vivier of the juridiction with the current position of each magistrat and the appel they answer', async () => {
     const list = vivier(
       [
         GAUTHIER,
         {
           ...GAUTHIER,
-          call: {
+          appel: {
             deadline: null,
-            id: 'call-0',
+            id: 'appel-0',
             label: 'Appel à candidatures spécifique',
             publishedOn: { day: 27, month: 11, year: 2026 },
           },
@@ -192,7 +192,7 @@ describe('VivierPage', () => {
     expect(rows).toHaveLength(2);
     expect(within(rows[0]!).getByRole('link', { name: 'Appel à candidatures général' })).toHaveAttribute(
       'href',
-      '/secretariat-general/csm/appels-a-candidature/call-1',
+      '/secretariat-general/csm/appels-a-candidature/appel-1',
     );
     expect(within(rows[0]!).getByText('Du 01/12/2026 au 15/01/2027')).toBeInTheDocument();
     expect(within(rows[1]!).getByText('Publié le 27/11/2026')).toBeInTheDocument();
@@ -354,7 +354,7 @@ describe('VivierPage', () => {
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
-    vi.spyOn($api.callsForApplications, 'findApplication').mockResolvedValue({
+    vi.spyOn($api.appelsACandidatures, 'findApplication').mockResolvedValue({
       data: { ...application(), targetPosition: COUNSELLOR },
     } as never);
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
@@ -438,10 +438,10 @@ describe('VivierPage', () => {
     expect(screen.queryByRole('button', { name: 'Exporter le fichier Excel' })).not.toBeInTheDocument();
   });
 
-  it('opens an application of the vivier with its call', async () => {
+  it('opens an application of the vivier with its appel', async () => {
     vivier([GAUTHIER]);
     const find = vi
-      .spyOn($api.callsForApplications, 'findApplication')
+      .spyOn($api.appelsACandidatures, 'findApplication')
       .mockResolvedValue({ data: application() } as never);
     renderPage();
     const user = userEvent.setup();
@@ -455,7 +455,7 @@ describe('VivierPage', () => {
       }),
     ).toBeInTheDocument();
     expect(find).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ path: { applicationId: 'application-1', callId: 'call-1' } }),
+      expect.objectContaining({ path: { appelId: 'appel-1', applicationId: 'application-1' } }),
     );
     const headers = within(screen.getByRole('table')).getAllByRole('columnheader');
     expect(headers).toHaveLength(3);
@@ -500,7 +500,7 @@ describe('VivierPage', () => {
           } satisfies ListedVivierDto,
         }) as never,
     );
-    vi.spyOn($api.callsForApplications, 'findApplication').mockImplementation(
+    vi.spyOn($api.appelsACandidatures, 'findApplication').mockImplementation(
       async (options) =>
         ({
           data: {
@@ -536,7 +536,7 @@ describe('VivierPage', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /MARTIN Paul/ })).toHaveFocus());
   });
 
-  it('comes back to the vivier from the call of an application', async () => {
+  it('comes back to the vivier from the appel of an application', async () => {
     vivier([GAUTHIER]);
     renderPage();
     const user = userEvent.setup();
@@ -737,7 +737,7 @@ describe('VivierPage', () => {
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
-  it('keeps a member in their space without leading to the call nor opening the application nor exporting the vivier', async () => {
+  it('keeps a member in their space without leading to the appel nor opening the application nor exporting the vivier', async () => {
     vivier([GAUTHIER]);
     renderPage(
       '',
@@ -776,8 +776,8 @@ describe('VivierPage', () => {
 
 function application(): FoundApplicationDto {
   return {
+    appel: APPEL,
     attachment: null,
-    call: CALL,
     closedOn: null,
     comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },

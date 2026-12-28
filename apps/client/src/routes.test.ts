@@ -256,7 +256,7 @@ describe('routes', () => {
     );
   });
 
-  it('opens the calls for applications on the ongoing ones, with the filters of its link', async () => {
+  it('opens the appels à candidatures on the ongoing ones, with the filters of its link', async () => {
     const pathname = '/secretariat-general/csm/appels-a-candidature';
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const request = new Request(`http://localhost${pathname}?filters=years%3A%5B%222025%22%5D`);

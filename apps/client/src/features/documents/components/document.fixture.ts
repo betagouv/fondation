@@ -1,11 +1,11 @@
 import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
-import callForApplicationsCourDeCassationProfiledMain from './__fixtures__/call-for-applications-cour-de-cassation-profiled.main.html?raw';
-import callForApplicationsCourDeCassationMain from './__fixtures__/call-for-applications-cour-de-cassation.main.html?raw';
-import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
-import callForApplicationsSpecificSeveralPostsMain from './__fixtures__/call-for-applications-specific-several-posts.main.html?raw';
-import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
-import callForApplicationsMain from './__fixtures__/call-for-applications.main.html?raw';
+import appelACandidaturesCourDeCassationProfiledMain from './__fixtures__/appel-a-candidatures-cour-de-cassation-profiled.main.html?raw';
+import appelACandidaturesCourDeCassationMain from './__fixtures__/appel-a-candidatures-cour-de-cassation.main.html?raw';
+import appelACandidaturesSpecificOnePostMain from './__fixtures__/appel-a-candidatures-specific-one-post.main.html?raw';
+import appelACandidaturesSpecificSeveralPostsMain from './__fixtures__/appel-a-candidatures-specific-several-posts.main.html?raw';
+import appelACandidaturesCss from './__fixtures__/appel-a-candidatures.css?raw';
+import appelACandidaturesMain from './__fixtures__/appel-a-candidatures.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
 import officialReportCss from './__fixtures__/official-report.css?raw';
@@ -35,18 +35,18 @@ export function ordreDuJourDocument(): string {
   return document({ css: ordreDuJourCss, main: ordreDuJourMain });
 }
 
-const CALL_FOR_APPLICATIONS_MAINS = {
-  COUR_DE_CASSATION: callForApplicationsCourDeCassationMain,
-  COUR_DE_CASSATION_PROFILED: callForApplicationsCourDeCassationProfiledMain,
-  GENERAL: callForApplicationsMain,
-  SPECIFIC_ONE_POST: callForApplicationsSpecificOnePostMain,
-  SPECIFIC_SEVERAL_POSTS: callForApplicationsSpecificSeveralPostsMain,
+const APPEL_A_CANDIDATURES_MAINS = {
+  COUR_DE_CASSATION: appelACandidaturesCourDeCassationMain,
+  COUR_DE_CASSATION_PROFILED: appelACandidaturesCourDeCassationProfiledMain,
+  GENERAL: appelACandidaturesMain,
+  SPECIFIC_ONE_POST: appelACandidaturesSpecificOnePostMain,
+  SPECIFIC_SEVERAL_POSTS: appelACandidaturesSpecificSeveralPostsMain,
 };
 
-export function callForApplicationsDocument(
-  call: keyof typeof CALL_FOR_APPLICATIONS_MAINS = 'GENERAL',
+export function appelACandidaturesDocument(
+  appel: keyof typeof APPEL_A_CANDIDATURES_MAINS = 'GENERAL',
 ): string {
-  return document({ css: callForApplicationsCss, main: CALL_FOR_APPLICATIONS_MAINS[call] });
+  return document({ css: appelACandidaturesCss, main: APPEL_A_CANDIDATURES_MAINS[appel] });
 }
 
 export function officialReportDocument(): string {

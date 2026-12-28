@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 import { generatePath, Link } from 'react-router';
 
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
-import { areCallsForApplicationsReleased } from '@/utils/release.utils';
+import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
 import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
 
 type VivierPath = VeilleDesPostesPaths[
@@ -18,7 +18,7 @@ export function JuridictionApplicationsLink(props: {
   vivierPath: VivierPath;
 }) {
   const { formatMessage } = useIntl();
-  if (!areCallsForApplicationsReleased()) return '-';
+  if (!areAppelsACandidaturesReleased()) return '-';
 
   const applications = formatMessage(
     { defaultMessage: '{count, plural, one {# candidature} other {# candidatures}}' },

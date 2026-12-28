@@ -155,19 +155,19 @@ describe('ActionTarget', () => {
       ).toEqual({ label: 'Rapport · T 12/03/2026 (Transparence) · dossier n° 12', page: nominationFile });
     });
 
-    describe('of a call for applications', () => {
-      const call = { callId: 'call-1', type: 'CALL_FOR_APPLICATIONS' } as const;
+    describe('of an appel à candidatures', () => {
+      const appel = { appelId: 'appel-1', type: 'APPEL_A_CANDIDATURES' } as const;
 
       it('tells its label and links to it', () => {
         const label = 'Appel à candidatures général créé le 09/12/2026 à 15:32';
 
-        expect(describeTarget(call, { call: { deleted: false, label } })).toEqual({ label, page: call });
+        expect(describeTarget(appel, { appel: { deleted: false, label } })).toEqual({ label, page: appel });
       });
 
-      it('tells a deleted call without a link', () => {
+      it('tells a deleted appel without a link', () => {
         const label = 'Appel à candidatures créé le 09/12/2026 à 15:32 (supprimé)';
 
-        expect(describeTarget(call, { call: { deleted: true, label } })).toEqual({ label, page: null });
+        expect(describeTarget(appel, { appel: { deleted: true, label } })).toEqual({ label, page: null });
       });
     });
   });

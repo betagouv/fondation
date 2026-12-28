@@ -4,7 +4,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import { fullname } from '../../../../utils/user.util';
-import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { AppelsACandidaturesService } from '../../../appels-a-candidatures/appels-a-candidatures.service';
 import { DocsService } from '../../../docs/docs.service';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
@@ -43,7 +43,7 @@ export class ListActionLogsQuery {
     private readonly docs: DocsService,
     @Inject(forwardRef(() => ObservationService))
     private readonly observations: ObservationService,
-    private readonly calls: CallsForApplicationsService,
+    private readonly appels: AppelsACandidaturesService,
   ) {}
 
   @Transactional()
@@ -106,14 +106,14 @@ export class ListActionLogsQuery {
       where: { id: { in: idsOf(['USER']) } },
     });
     const accountNames = new Map(accounts.map((account) => [account.id, fullname(account)]));
-    const calls = await this.calls.internalFindCallLabels({ callIds: idsOf(['CALL_FOR_APPLICATIONS']) });
+    const appels = await this.appels.internalFindAppelLabels({ appelIds: idsOf(['APPEL_A_CANDIDATURES']) });
 
     return paginate({
       items: lines.map((line, index) => {
         const target = targets[index]!;
         const found = {
           account: accountNames.get(line.targetId),
-          call: calls.get(line.targetId),
+          appel: appels.get(line.targetId),
           document: documents.get(line.targetId),
           observant: observants.get(line.targetId),
           owner:
@@ -157,8 +157,8 @@ function targetOf(line: {
     case 'ORDRE_DU_JOUR':
     case 'OFFICIAL_REPORT':
       return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
-    case 'CALL_FOR_APPLICATIONS':
-      return { callId: line.targetId, type: 'CALL_FOR_APPLICATIONS' };
+    case 'APPEL_A_CANDIDATURES':
+      return { appelId: line.targetId, type: 'APPEL_A_CANDIDATURES' };
     case 'NOMINATION_FILE':
       return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
     case 'OBSERVATION':

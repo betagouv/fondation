@@ -181,10 +181,10 @@ test.describe('public applications routes', () => {
     apiClients,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -195,7 +195,7 @@ test.describe('public applications routes', () => {
 
     const { response } = await applications.sendApplication({
       body: {
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: 'TJ  GRASSE' },
         status: 'SUBMITTED',
@@ -217,7 +217,7 @@ test.describe('public applications routes', () => {
     });
 
     const stored = await sql`
-      select call_id, changed_at, contact_email, contact_phone, juridiction_id, magistrat_id, magistrat_status, position,
+      select appel_id, changed_at, contact_email, contact_phone, juridiction_id, magistrat_id, magistrat_status, position,
         prior_profession, prior_profession_ended_on, prior_workplace, spouse_profession, spouse_workplace, status,
         submitted_at
       from nominations_context.application where id = ${applicationId}
@@ -241,7 +241,7 @@ test.describe('public applications routes', () => {
       status: 204,
       stored: [
         {
-          call_id: callId,
+          appel_id: appelId,
           changed_at: new Date('2026-12-05T17:42:00.123Z'),
           contact_email: 'prenom.nom@exemple.fr',
           contact_phone: '06 12 34 56 78',
@@ -261,20 +261,20 @@ test.describe('public applications routes', () => {
     });
   });
 
-  test('should store a deposit on a general call for the head of the open juridiction it names', async ({
+  test('should store a deposit on a general appel for the head of the open juridiction it names', async ({
     apiClients,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const applicationId = crypto.randomUUID();
 
     await applications.sendApplication({
       body: {
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: 'CA  LYON' },
         status: 'SUBMITTED',
@@ -298,28 +298,28 @@ test.describe('public applications routes', () => {
     expect(stored).toEqual([{ juridiction_id: 'CA  LYON', position: null }]);
   });
 
-  test('should store a deposit on a call of the Cour de cassation for the post it names with what the post is', async ({
+  test('should store a deposit on an appel of the Cour de cassation for the post it names with what the post is', async ({
     apiClients,
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
     const precision = uniquePrecision('chargé de mission');
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
-    const postId = (await postsOf(callId)).get('Conseiller (profilé)')!.id;
+    const postId = (await postsOf(appelId)).get('Conseiller (profilé)')!.id;
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const applicationId = crypto.randomUUID();
 
     await applications.sendApplication({
       body: {
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: postId },
         status: 'SUBMITTED',
@@ -356,10 +356,10 @@ test.describe('public applications routes', () => {
     apiClients,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -370,7 +370,7 @@ test.describe('public applications routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -418,10 +418,10 @@ test.describe('public applications routes', () => {
     baseUrl,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
@@ -431,7 +431,7 @@ test.describe('public applications routes', () => {
     const attachmentId = crypto.randomUUID();
     const applicationIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -484,10 +484,10 @@ test.describe('public applications routes', () => {
     apiClients,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -498,7 +498,7 @@ test.describe('public applications routes', () => {
 
     const { error, response } = await applications.sendApplication({
       body: {
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: 'TJ  GRASSE' },
         status: 'SUBMITTED',
@@ -523,14 +523,14 @@ test.describe('public applications routes', () => {
     });
   });
 
-  test('should withdraw an application after the deadline of its call, dated by its withdrawal', async ({
+  test('should withdraw an application after the deadline of its appel, dated by its withdrawal', async ({
     apiClients,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2020-01-31',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -541,7 +541,7 @@ test.describe('public applications routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -569,10 +569,10 @@ test.describe('public applications routes', () => {
     apiClients,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -584,7 +584,7 @@ test.describe('public applications routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId } });
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -613,10 +613,10 @@ test.describe('public applications routes', () => {
     apiClients,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -628,7 +628,7 @@ test.describe('public applications routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -654,10 +654,10 @@ test.describe('public applications routes', () => {
     baseUrl,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -669,7 +669,7 @@ test.describe('public applications routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId }, throwOnError: true });
     const deposit: SendApplicationDto = {
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
       status: 'SUBMITTED',
@@ -714,10 +714,10 @@ test.describe('purge of the unused files', () => {
     baseUrl,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sql,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -734,7 +734,7 @@ test.describe('purge of the unused files', () => {
     }
     await applications.sendApplication({
       body: {
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: 'TJ  GRASSE' },
         status: 'SUBMITTED',

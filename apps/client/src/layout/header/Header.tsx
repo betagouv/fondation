@@ -13,7 +13,7 @@ import { SurveyHeaderButton } from '@/features/survey/components/SurveyHeaderBut
 import { HelpPageButton } from '@/pages/help/HelpPageButton';
 import { useArchivedSession } from '@/shared/context/archived-session';
 import { usePouvoirDeProposition } from '@/shared/hooks/usePouvoirDeProposition';
-import { areCallsForApplicationsReleased } from '@/utils/release.utils';
+import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
 import { ROUTE_PATHS, type FondationPath } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 
@@ -121,11 +121,11 @@ export const AppHeader = () => {
       linkProps: { to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Veille des postes' }),
     },
-    ...(areCallsForApplicationsReleased()
+    ...(areAppelsACandidaturesReleased()
       ? [
           {
-            isActive: routeMatches([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS]),
-            linkProps: { to: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS, viewTransition: true },
+            isActive: routeMatches([ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES]),
+            linkProps: { to: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES, viewTransition: true },
             text: formatMessage({ defaultMessage: 'Appels à candidatures' }),
           },
         ]

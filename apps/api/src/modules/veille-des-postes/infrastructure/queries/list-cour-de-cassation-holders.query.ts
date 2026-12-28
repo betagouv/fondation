@@ -6,8 +6,8 @@ import { listCourDeCassationHoldersRawQuery } from '../../../../generated/prisma
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
-import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
-import { courDeCassationVivierSchema } from '../../../calls-for-applications/infrastructure/queries/list-vivier.query';
+import { AppelsACandidaturesService } from '../../../appels-a-candidatures/appels-a-candidatures.service';
+import { courDeCassationVivierSchema } from '../../../appels-a-candidatures/infrastructure/queries/list-vivier.query';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
@@ -46,7 +46,7 @@ import {
 @Injectable()
 export class ListCourDeCassationHoldersQuery {
   constructor(
-    private readonly callsForApplications: CallsForApplicationsService,
+    private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly proposals: HolderProposalsFinder,
@@ -138,7 +138,7 @@ export class ListCourDeCassationHoldersQuery {
           )
         : matching;
 
-    const viviers = await this.callsForApplications.internalCourDeCassationViviers({ on: today });
+    const viviers = await this.appelsACandidatures.internalCourDeCassationViviers({ on: today });
 
     return {
       ...paginate({

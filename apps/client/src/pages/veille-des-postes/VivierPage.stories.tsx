@@ -15,16 +15,16 @@ import {
 
 type VivierItem = ListedVivierDto['items'][number];
 
-const CALLS: FoundApplicationDto['call'][] = [
+const APPELS: FoundApplicationDto['appel'][] = [
   {
     deadline: { day: 15, month: 1, year: 2027 },
-    id: 'call-2',
+    id: 'appel-2',
     label: 'Appel à candidatures général',
     publishedOn: { day: 10, month: 12, year: 2026 },
   },
   {
     deadline: { day: 18, month: 12, year: 2026 },
-    id: 'call-1',
+    id: 'appel-1',
     label: 'Appel à candidatures spécifique',
     publishedOn: { day: 27, month: 11, year: 2026 },
   },
@@ -66,10 +66,10 @@ const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPos
   SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
 };
 
-/** a magistrat answering both calls applies twice */
+/** a magistrat answering both appels applies twice */
 function vivierOf(applicationCount: number): VivierItem[] {
   return Array.from({ length: applicationCount }, (_, index) => ({
-    call: CALLS[index % 2]!,
+    appel: APPELS[index % 2]!,
     id: `application-${index}`,
     magistrat: {
       // now and then a magistrat whose grade and position LOLFI does not give
@@ -216,12 +216,12 @@ const meta = {
         '*/api/veille-des-postes/v1/*/candidatures.xlsx',
         () => new HttpResponse(null, { status: 500 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:callId/applications/:applicationId', ({ params }) => {
+      http.get('*/api/calls-for-applications/v1/:appelId/applications/:applicationId', ({ params }) => {
         const application = vivier.find(({ id }) => id === params.applicationId)!;
         const declared = application.id === 'application-0';
         return HttpResponse.json<FoundApplicationDto>({
+          appel: application.appel,
           attachment: { name: 'Curriculum vitae.pdf' },
-          call: application.call,
           closedOn: null,
           comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },

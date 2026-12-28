@@ -6,7 +6,7 @@ import { listCourDAppelFirstPresidentsRawQuery } from '../../../../generated/pri
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
-import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { AppelsACandidaturesService } from '../../../appels-a-candidatures/appels-a-candidatures.service';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
@@ -34,7 +34,7 @@ import {
 @Injectable()
 export class ListCourDAppelFirstPresidentsQuery {
   constructor(
-    private readonly callsForApplications: CallsForApplicationsService,
+    private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly proposals: HolderProposalsFinder,
@@ -127,7 +127,7 @@ export class ListCourDAppelFirstPresidentsQuery {
           )
         : matching;
     const page = pageOf(sorted, query.pagination);
-    const applicationCounts = await this.callsForApplications.internalCountJuridictionApplications({
+    const applicationCounts = await this.appelsACandidatures.internalCountJuridictionApplications({
       juridictionIds: page.map(({ juridiction }) => juridiction.id),
       on: today,
     });
@@ -154,7 +154,7 @@ export class ListCourDAppelFirstPresidentsQuery {
 export class ListedCourDAppelFirstPresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
-    /** the applications still in the running for the post, whatever their call */
+    /** the applications still in the running for the post, whatever their appel */
     applicationCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
     installationDate: dateOnlyJsonSchema.nullable(),

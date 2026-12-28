@@ -46,7 +46,7 @@ describe('JuridictionApplicationsLink', () => {
     expect(screen.getByText('0 candidature')).toBeInTheDocument();
   });
 
-  it('hides the vivier while the calls for applications are not in production', () => {
+  it('hides the vivier while the appels à candidatures are not in production', () => {
     vi.stubEnv('VITE_DEPLOY_ENV', 'production');
     renderLink(2);
 

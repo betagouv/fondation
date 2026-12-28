@@ -5,16 +5,16 @@ import * as seed from '../utils/seed.ts';
 import { sheetsOf } from '../utils/spreadsheet.ts';
 
 test.describe('Applications E2E', () => {
-  test('should show the last version of an application of the call, with what the magistrat typed', async ({
+  test('should show the last version of an application of the appel, with what the magistrat typed', async ({
     agent,
     apiClients,
     baseUrl,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -34,7 +34,7 @@ test.describe('Applications E2E', () => {
     const deposit = {
       applicationId,
       attachment: { id: attachmentId, name: 'CV.pdf' },
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       comment: 'Disponible dès le 1er septembre',
       contact: { email: 'emile.zola@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: zola.id },
@@ -56,18 +56,18 @@ test.describe('Applications E2E', () => {
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
     });
 
-    const { data } = await agent.callsForApplications.findApplication({
-      path: { applicationId, callId },
+    const { data } = await agent.appelsACandidatures.findApplication({
+      path: { appelId, applicationId },
       throwOnError: true,
     });
     expect(data).toEqual({
-      attachment: { name: 'Curriculum vitæ.pdf' },
-      call: {
+      appel: {
         deadline: { day: 15, month: 1, year: 2100 },
-        id: callId,
+        id: appelId,
         label: 'Appel à candidatures spécifique',
         publishedOn: { day: 6, month: 1, year: 2020 },
       },
+      attachment: { name: 'Curriculum vitæ.pdf' },
       closedOn: null,
       comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
@@ -102,10 +102,10 @@ test.describe('Applications E2E', () => {
     agent,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -114,13 +114,13 @@ test.describe('Applications E2E', () => {
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
     });
 
-    const { data } = await agent.callsForApplications.findApplication({
-      path: { applicationId, callId },
+    const { data } = await agent.appelsACandidatures.findApplication({
+      path: { appelId, applicationId },
       throwOnError: true,
     });
     expect(data).toMatchObject({
@@ -133,30 +133,30 @@ test.describe('Applications E2E', () => {
     });
   });
 
-  test('should not find an application through another call than its own', async ({
+  test('should not find an application through another appel than its own', async ({
     agent,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const call = {
+    const appel = {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC' as const,
     };
-    const [callId, otherCallId] = [await publishedCall(call), await publishedCall(call)];
+    const [appelId, otherAppelId] = [await publishedAppel(appel), await publishedAppel(appel)];
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  GRASSE' },
     });
 
-    const { response } = await agent.callsForApplications.findApplication({
-      path: { applicationId, callId: otherCallId },
+    const { response } = await agent.appelsACandidatures.findApplication({
+      path: { appelId: otherAppelId, applicationId },
     });
     expect(response?.status).toBe(404);
   });
@@ -167,10 +167,10 @@ test.describe('Applications E2E', () => {
     baseUrl,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -185,7 +185,7 @@ test.describe('Applications E2E', () => {
     const pdf = Buffer.from('%PDF-1.7\n%âãÏÓ\n', 'latin1');
     await sendAttachment({ baseUrl, body: pdf, id: attachmentId, token: site.token, type: 'application/pdf' });
     const [accented, withoutExtension] = [crypto.randomUUID(), crypto.randomUUID()];
-    const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
+    const grasse = { callForApplications: { id: appelId }, target: { id: 'TJ  GRASSE' } };
     await sendApplication({
       ...grasse,
       applicationId: accented,
@@ -202,9 +202,9 @@ test.describe('Applications E2E', () => {
 
     const downloaded = [];
     for (const applicationId of [accented, withoutExtension]) {
-      const { data, response } = await agent.callsForApplications.findApplicationAttachment({
+      const { data, response } = await agent.appelsACandidatures.findApplicationAttachment({
         parseAs: 'blob',
-        path: { applicationId, callId },
+        path: { appelId, applicationId },
         throwOnError: true,
       });
       downloaded.push({
@@ -227,10 +227,10 @@ test.describe('Applications E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
@@ -241,7 +241,7 @@ test.describe('Applications E2E', () => {
       { firstName: 'ANNE', lastName: 'ABEL' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
     );
-    const grasse = { callForApplications: { id: callId }, target: { id: 'TJ  GRASSE' } };
+    const grasse = { callForApplications: { id: appelId }, target: { id: 'TJ  GRASSE' } };
     const [changed, unverified, withdrawn] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
 
     await sendApplication({
@@ -282,13 +282,13 @@ test.describe('Applications E2E', () => {
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: abel.id },
       target: { id: 'CA  LYON' },
     });
 
-    const { data } = await agent.callsForApplications.listApplications({
-      path: { callId },
+    const { data } = await agent.appelsACandidatures.listApplications({
+      path: { appelId },
       query: { postId: 'TJ  GRASSE' },
       throwOnError: true,
     });
@@ -338,10 +338,10 @@ test.describe('Applications E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -358,15 +358,15 @@ test.describe('Applications E2E', () => {
     ] as const) {
       await sendApplication({
         applicationId,
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistrat.id },
         submittedAt: '2026-12-03T10:00:00+01:00',
         target: { id: 'TJ  GRASSE' },
       });
     }
 
-    const { data } = await agent.callsForApplications.listApplications({
-      path: { callId },
+    const { data } = await agent.appelsACandidatures.listApplications({
+      path: { appelId },
       query: { postId: 'TJ  GRASSE', status: 'CLOSED' },
       throwOnError: true,
     });
@@ -385,10 +385,10 @@ test.describe('Applications E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
@@ -400,7 +400,7 @@ test.describe('Applications E2E', () => {
     for (const [post, applicationId] of Object.entries(posts)) {
       await sendApplication({
         applicationId,
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: nominated.id },
         submittedAt: '2026-12-03T10:00:00+01:00',
         target: { id: post },
@@ -409,8 +409,8 @@ test.describe('Applications E2E', () => {
 
     const listed = [];
     for (const postId of Object.keys(posts)) {
-      const { data } = await agent.callsForApplications.listApplications({
-        path: { callId },
+      const { data } = await agent.appelsACandidatures.listApplications({
+        path: { appelId },
         query: { postId },
         throwOnError: true,
       });
@@ -426,10 +426,10 @@ test.describe('Applications E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -439,14 +439,14 @@ test.describe('Applications E2E', () => {
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       submittedAt: '2026-12-03T10:00:00+01:00',
       target: { id: 'TJ  GRASSE' },
     });
 
-    const { data } = await agent.callsForApplications.findApplication({
-      path: { applicationId, callId },
+    const { data } = await agent.appelsACandidatures.findApplication({
+      path: { appelId, applicationId },
       throwOnError: true,
     });
     expect({ closedOn: data.closedOn, status: data.status }).toEqual({
@@ -460,10 +460,10 @@ test.describe('Applications E2E', () => {
     expect,
     knownMagistrats,
     lolfi,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE'],
@@ -473,14 +473,14 @@ test.describe('Applications E2E', () => {
     const [nominated] = await knownMagistrats({ ...name, nominationDate: '05/12/2026' });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       submittedAt: '2026-12-03T10:00:00+01:00',
       target: { id: 'TJ  GRASSE' },
     });
     const statusOfApplication = async () => {
-      const { data } = await agent.callsForApplications.listApplications({
-        path: { callId },
+      const { data } = await agent.appelsACandidatures.listApplications({
+        path: { appelId },
         query: { postId: 'TJ  GRASSE' },
         throwOnError: true,
       });
@@ -511,12 +511,12 @@ test.describe('Applications E2E', () => {
     expect({ after: await statusOfApplication(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific call by function with an active application first, a juridiction removed from the call since included', async ({
+  test('should list the posts of a specific appel by function with an active application first, a juridiction removed from the appel since included', async ({
     admin,
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const form = {
@@ -525,7 +525,7 @@ test.describe('Applications E2E', () => {
       targetJuridictions: ['TJ  GRASSE', 'TJ  TOULON', 'CA  LYON'],
       type: 'SPECIFIC' as const,
     };
-    const callId = await publishedCall(form);
+    const appelId = await publishedAppel(form);
     const [zola, abel, martin, nominated] = await knownMagistrats(
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ANNE', lastName: 'ABEL' },
@@ -535,25 +535,25 @@ test.describe('Applications E2E', () => {
     const withdrawn = crypto.randomUUID();
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: zola.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: withdrawn,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: abel.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: withdrawn,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       changedAt: '2026-12-04T10:00:00+01:00',
       magistrat: { id: abel.id },
       status: 'WITHDRAWN',
@@ -561,18 +561,18 @@ test.describe('Applications E2E', () => {
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: martin.id },
       target: { id: 'CA  LYON' },
     });
-    await admin.callsForApplications.updateCallForApplications({
+    await admin.appelsACandidatures.updateAppelACandidatures({
       body: { ...form, targetJuridictions: ['TJ  GRASSE', 'TJ  TOULON'] },
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
-    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
-      path: { callId },
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+      path: { appelId },
       throwOnError: true,
     });
     expect(data.groups).toEqual([
@@ -613,14 +613,14 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
-  test('should count the active applications of a call in the list and on its page with all it received', async ({
+  test('should count the active applications of an appel in the list and on its page with all it received', async ({
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2085-03-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
@@ -635,70 +635,70 @@ test.describe('Applications E2E', () => {
     const withdrawn = crypto.randomUUID();
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: zola.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: martin.id },
       target: { id: 'CA  LYON' },
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: nominated.id },
       submittedAt: '2026-12-03T10:00:00+01:00',
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: withdrawn,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: abel.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
       applicationId: withdrawn,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       changedAt: '2026-12-04T10:00:00+01:00',
       magistrat: { id: abel.id },
       status: 'WITHDRAWN',
       target: { id: 'TJ  GRASSE' },
     });
 
-    const { data: listed } = await agent.callsForApplications.listCallsForApplications({
+    const { data: listed } = await agent.appelsACandidatures.listAppelsACandidatures({
       query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2085'] },
       throwOnError: true,
     });
-    const { data: found } = await agent.callsForApplications.findCallForApplications({
-      path: { callId },
+    const { data: found } = await agent.appelsACandidatures.findAppelACandidatures({
+      path: { appelId },
       throwOnError: true,
     });
     // neither the withdrawn application of ABEL nor the one the nomination of VALERY closed is active
     expect({
-      found: { active: found.call.activeApplicationCount, received: found.applicationCount },
-      listed: listed.items.find(({ id }) => id === callId)?.activeApplicationCount,
+      found: { active: found.appel.activeApplicationCount, received: found.applicationCount },
+      listed: listed.items.find(({ id }) => id === appelId)?.activeApplicationCount,
     }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
-  test("should list the head of every open cour d'appel and tribunal judiciaire as the posts of a general call", async ({
+  test("should list the head of every open cour d'appel and tribunal judiciaire as the posts of a general appel", async ({
     agent,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'CA  LYON' },
     });
 
-    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
-      path: { callId },
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+      path: { appelId },
       throwOnError: true,
     });
     const [firstPresidents, presidents] = data.groups;
@@ -720,16 +720,16 @@ test.describe('Applications E2E', () => {
     expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
   });
 
-  test('should list and count the applications to each post of a call of the Cour de cassation', async ({
+  test('should list and count the applications to each post of an appel of the Cour de cassation', async ({
     agent,
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
@@ -738,32 +738,32 @@ test.describe('Applications E2E', () => {
       ],
       type: 'CCASS',
     });
-    const targeted = await postsOf(callId);
+    const targeted = await postsOf(appelId);
     const profiledCounsellor = targeted.get('Conseiller (profilé)')!.id;
     const chamberPresident = targeted.get('Président de la chambre sociale')!.id;
     const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
     for (const applicationId of counsellor) {
       await sendApplication({
         applicationId,
-        callForApplications: { id: callId },
+        callForApplications: { id: appelId },
         magistrat: { id: magistratId },
         target: { id: profiledCounsellor },
       });
     }
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: chamberPresident },
     });
 
-    const applications = await agent.callsForApplications.listApplications({
-      path: { callId },
+    const applications = await agent.appelsACandidatures.listApplications({
+      path: { appelId },
       query: { postId: profiledCounsellor },
       throwOnError: true,
     });
-    const posts = await agent.callsForApplications.listCallForApplicationsPosts({
-      path: { callId },
+    const posts = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+      path: { appelId },
       throwOnError: true,
     });
     expect({
@@ -783,37 +783,37 @@ test.describe('Applications E2E', () => {
   test('should move the applications of a line to the profiled post it picks', async ({
     admin,
     agent,
-    createCall,
+    createAppel,
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission auprès du SDER');
     const otherPrecision = uniquePrecision('chargé de mission au SDER');
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
-    const other = await createCall({
+    const other = await createAppel({
       ...form,
       targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
     });
     const { profiledPostId } = (await postsOf(other)).get('Conseiller (profilé)')!;
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       ...form,
       targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true })],
     });
-    const line = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: line.id },
     });
 
-    await admin.callsForApplications.updateCallForApplications({
+    await admin.appelsACandidatures.updateAppelACandidatures({
       body: { ...form, targetPositions: [{ ...line, profiledPostId }] },
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
@@ -831,30 +831,30 @@ test.describe('Applications E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       ...form,
       targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
     });
-    const profiled = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const profiled = (await postsOf(appelId)).get('Conseiller (profilé)')!;
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: profiled.id },
     });
-    await admin.callsForApplications.updateCallForApplications({
+    await admin.appelsACandidatures.updateAppelACandidatures({
       body: { ...form, targetPositions: [{ ...profiled, profiled: false }] },
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
-    const { data } = await agent.callsForApplications.listCallForApplicationsPosts({
-      path: { callId },
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+      path: { appelId },
       throwOnError: true,
     });
     expect(
@@ -867,30 +867,30 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
-  test('should export the applications of a general call, a sheet per head function, withdrawn and changed ones dated', async ({
+  test('should export the applications of a general appel, a sheet per head function, withdrawn and changed ones dated', async ({
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
     const [zola, abel, martin] = await knownMagistrats(
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ANNE', lastName: 'ABEL' },
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
     );
-    const call = { callForApplications: { id: callId } };
+    const appel = { callForApplications: { id: appelId } };
     const [changed, withdrawn] = [crypto.randomUUID(), crypto.randomUUID()];
     const lyon = {
-      ...call,
+      ...appel,
       magistrat: { id: zola.id },
       submittedAt: '2026-12-03T15:00:00+01:00',
       target: { id: 'CA  LYON' },
     };
     await sendApplication({ ...lyon, applicationId: changed });
     await sendApplication({ ...lyon, applicationId: changed, changedAt: '2026-12-05T18:42:00+01:00' });
-    const grasse = { ...call, target: { id: 'TJ  GRASSE' } };
+    const grasse = { ...appel, target: { id: 'TJ  GRASSE' } };
     const abelInGrasse = { ...grasse, magistrat: { id: abel.id }, submittedAt: '2026-12-04T09:00:00+01:00' };
     await sendApplication({ ...abelInGrasse, applicationId: withdrawn });
     await sendApplication({
@@ -907,9 +907,9 @@ test.describe('Applications E2E', () => {
       submittedAt: '2026-12-03T10:00:00+01:00',
     });
 
-    const { data, response } = await agent.callsForApplications.listApplicationsAsExcel({
+    const { data, response } = await agent.appelsACandidatures.listApplicationsAsExcel({
       parseAs: 'arrayBuffer',
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
@@ -977,12 +977,12 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
-  test('should export the applications of a specific call in one sheet, the posts with an active application first, a juridiction removed since included', async ({
+  test('should export the applications of a specific appel in one sheet, the posts with an active application first, a juridiction removed since included', async ({
     admin,
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const form = {
@@ -991,33 +991,33 @@ test.describe('Applications E2E', () => {
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC' as const,
     };
-    const callId = await publishedCall(form);
+    const appelId = await publishedAppel(form);
     const [martin, nominated] = await knownMagistrats(
       { firstName: 'CLAIRE', lastName: 'MARTIN' },
       { firstName: 'PAUL', lastName: 'VALERY', nominationDate: '05/12/2026' },
     );
-    const call = { callForApplications: { id: callId }, submittedAt: '2026-12-03T10:00:00+01:00' };
+    const appel = { callForApplications: { id: appelId }, submittedAt: '2026-12-03T10:00:00+01:00' };
     await sendApplication({
-      ...call,
+      ...appel,
       applicationId: crypto.randomUUID(),
       magistrat: { id: nominated.id },
       target: { id: 'TJ  GRASSE' },
     });
     await sendApplication({
-      ...call,
+      ...appel,
       applicationId: crypto.randomUUID(),
       magistrat: { id: martin.id },
       target: { id: 'CA  LYON' },
     });
-    await admin.callsForApplications.updateCallForApplications({
+    await admin.appelsACandidatures.updateAppelACandidatures({
       body: { ...form, targetJuridictions: ['TJ  GRASSE'] },
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
-    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+    const { data } = await agent.appelsACandidatures.listApplicationsAsExcel({
       parseAs: 'arrayBuffer',
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
@@ -1035,10 +1035,10 @@ test.describe('Applications E2E', () => {
     expect,
     knownMagistrats,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
@@ -1047,14 +1047,14 @@ test.describe('Applications E2E', () => {
     const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: martin.id },
-      target: { id: (await postsOf(callId)).get('Président de la chambre sociale')!.id },
+      target: { id: (await postsOf(appelId)).get('Président de la chambre sociale')!.id },
     });
 
-    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+    const { data } = await agent.appelsACandidatures.listApplicationsAsExcel({
       parseAs: 'arrayBuffer',
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
@@ -1063,16 +1063,16 @@ test.describe('Applications E2E', () => {
     ).toEqual([{ name: 'Candidatures', rows: [['Président de la chambre sociale', 'MARTIN Claire']] }]);
   });
 
-  test('should export a general call without any application, each sheet telling the call received none', async ({
+  test('should export a general appel without any application, each sheet telling the appel received none', async ({
     agent,
     expect,
-    publishedCall,
+    publishedAppel,
   }) => {
-    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
 
-    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+    const { data } = await agent.appelsACandidatures.listApplicationsAsExcel({
       parseAs: 'arrayBuffer',
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 
@@ -1085,25 +1085,25 @@ test.describe('Applications E2E', () => {
     ]);
   });
 
-  test('should export a general call applied to a tribunal only, the sheet of the first presidents telling its posts received none', async ({
+  test('should export a general appel applied to a tribunal only, the sheet of the first presidents telling its posts received none', async ({
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
+    const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
     const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: martin.id },
       target: { id: 'TJ  GRASSE' },
     });
 
-    const { data } = await agent.callsForApplications.listApplicationsAsExcel({
+    const { data } = await agent.appelsACandidatures.listApplicationsAsExcel({
       parseAs: 'arrayBuffer',
-      path: { callId },
+      path: { appelId },
       throwOnError: true,
     });
 

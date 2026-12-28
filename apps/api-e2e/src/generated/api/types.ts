@@ -3095,7 +3095,7 @@ export type DeclarePositionVacancyDto = {
 
 export type ListedVivierDto = {
     items: Array<{
-        call: {
+        appel: {
             deadline: {
                 year: number;
                 month: number;
@@ -3238,6 +3238,803 @@ export type OpenedPositionVacancyAttachmentDto = {
 
 export type WritePositionCommentDto = {
     comment: string;
+};
+
+export type CreateAppelACandidaturesDto = {
+    comment?: string | null;
+    deadline?: string | null;
+    guidelinesAdaptations?: Array<string> | null;
+    publishedOn?: string | null;
+    targetJuridictions?: Array<string> | null;
+    targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
+    targetPositions?: Array<{
+        adaptsGuidelines: boolean;
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        id?: string | null;
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+        profiled: boolean;
+        profiledPostId?: string | null;
+    }> | null;
+    type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+};
+
+export type CreatedAppelACandidaturesDto = {
+    id: string;
+};
+
+export type FoundAppelACandidaturesFormDto = {
+    commentMaxLength: number;
+    dateRange: {
+        max: string;
+        min: string;
+    };
+    generalAppelHeads: Array<{
+        id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        label: string;
+    }>;
+    positionPrecisionMaxLength: number;
+    targetJuridictionTypes: Array<{
+        juridictions: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        type: {
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+            label: string;
+        };
+        typeInSentence: string;
+    }>;
+    targetPositions: Array<{
+        chamber: {
+            id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            label: string;
+        } | null;
+        label: string;
+        position: {
+            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            label: string;
+        };
+        profiled: boolean;
+        profiledPosts: Array<{
+            id: string;
+            lastAppel: {
+                publishedOn: {
+                    year: number;
+                    month: number;
+                    day: number;
+                };
+            } | null;
+            precision: string;
+        }>;
+        repeatable: boolean;
+        titleInSentence: string;
+    }>;
+    types: Array<{
+        scope: string;
+        targetPick: 'JURIDICTION_TYPES' | 'JURIDICTIONS' | 'POSITIONS';
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+    }>;
+};
+
+export type ListedAppelsACandidaturesDto = {
+    items: Array<{
+        activeApplicationCount: number;
+        canChange: boolean;
+        canChangeType: boolean;
+        canDelete: boolean;
+        canGenerateDocument: boolean;
+        canListApplications: boolean;
+        canPublish: boolean;
+        changeNeedsConfirmation: boolean;
+        comment: string | null;
+        createdOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        deadline: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        deletionRefusal: string | null;
+        document: {
+            editNeedsConfirmation: boolean;
+            isGenerated: boolean;
+            signedVersionOutdated: boolean;
+            status: {
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
+                label: string;
+            };
+            summary: string;
+            typeChangeDiscardsText: boolean;
+        } | null;
+        documentMetadataRequired: boolean;
+        guidelinesAdaptations: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        history: Array<{
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+            changes: Array<{
+                change: {
+                    id: 'ADDED' | 'CHANGED' | 'REMOVED';
+                    label: string;
+                };
+                label: string;
+                targets: Array<{
+                    label: string;
+                }> | null;
+            }>;
+        }>;
+        id: string;
+        lastUpdate: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        publicationRefusal: string | null;
+        published: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        guidelinesAdaptationCheckRequired: boolean;
+        status: {
+            id: 'UNPUBLISHED' | 'PUBLISHED';
+            label: string;
+        };
+        targetJuridictions: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        targetJuridictionTypes: Array<{
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+            label: string;
+        }>;
+        targetLabel: string;
+        targetPositions: Array<{
+            adaptsGuidelines: boolean;
+            chamber: {
+                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                label: string;
+            } | null;
+            id: string;
+            label: string;
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+            precisionLabel: string | null;
+            profiled: boolean;
+            profiledPostId: string | null;
+            title: string;
+        }>;
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        typeChangeRefusal: string | null;
+        typeInSentence: string;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+    statuses: Array<{
+        id: 'UNPUBLISHED' | 'PUBLISHED';
+        label: string;
+    }>;
+    types: Array<{
+        id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+        label: string;
+    }>;
+    years: Array<number>;
+};
+
+export type FoundAppelACandidaturesDto = {
+    appel: {
+        activeApplicationCount: number;
+        canChange: boolean;
+        canChangeType: boolean;
+        canDelete: boolean;
+        canGenerateDocument: boolean;
+        canListApplications: boolean;
+        canPublish: boolean;
+        changeNeedsConfirmation: boolean;
+        comment: string | null;
+        createdOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        deadline: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        deletionRefusal: string | null;
+        document: {
+            editNeedsConfirmation: boolean;
+            isGenerated: boolean;
+            signedVersionOutdated: boolean;
+            status: {
+                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
+                label: string;
+            };
+            summary: string;
+            typeChangeDiscardsText: boolean;
+        } | null;
+        documentMetadataRequired: boolean;
+        guidelinesAdaptations: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        history: Array<{
+            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+            changes: Array<{
+                change: {
+                    id: 'ADDED' | 'CHANGED' | 'REMOVED';
+                    label: string;
+                };
+                label: string;
+                targets: Array<{
+                    label: string;
+                }> | null;
+            }>;
+        }>;
+        id: string;
+        lastUpdate: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        publicationRefusal: string | null;
+        published: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        guidelinesAdaptationCheckRequired: boolean;
+        status: {
+            id: 'UNPUBLISHED' | 'PUBLISHED';
+            label: string;
+        };
+        targetJuridictions: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        targetJuridictionTypes: Array<{
+            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+            label: string;
+        }>;
+        targetLabel: string;
+        targetPositions: Array<{
+            adaptsGuidelines: boolean;
+            chamber: {
+                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                label: string;
+            } | null;
+            id: string;
+            label: string;
+            position: {
+                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                label: string;
+            };
+            precision: string | null;
+            precisionLabel: string | null;
+            profiled: boolean;
+            profiledPostId: string | null;
+            title: string;
+        }>;
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        typeChangeRefusal: string | null;
+        typeInSentence: string;
+    };
+    applicationCount: number;
+    heading: string;
+    period: {
+        id: 'ONGOING' | 'PAST';
+        label: string;
+    };
+    signatories: Array<{
+        id: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
+        label: string;
+    }>;
+    title: string;
+};
+
+export type ListedApplicationsDto = {
+    items: Array<{
+        closedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        id: string;
+        magistrat: {
+            id: string;
+            lolfiId: string;
+            name: string;
+        };
+        magistratStatus: {
+            id: 'VERIFIED' | 'UNVERIFIED';
+            label: string;
+        };
+        modifiedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        status: {
+            id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+            label: string;
+        };
+        submittedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+        withdrawnOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+    }>;
+    totalCount: number;
+    currentPageIndex: number;
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    links?: {
+        next?: string;
+        previous?: string;
+    };
+    statuses: Array<{
+        count: number;
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+    }>;
+};
+
+export type FoundApplicationDto = {
+    magistrat: {
+        currentPosition: {
+            function: {
+                id: string;
+                label: string;
+            } | null;
+            juridiction: {
+                id: string;
+                label: string | null;
+            };
+        } | null;
+        grade: string | null;
+        name: string;
+    };
+    magistratStatus: {
+        id: 'VERIFIED' | 'UNVERIFIED';
+        label: string;
+    };
+    status: {
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+        label: string;
+    };
+    submittedOn: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    modifiedOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    withdrawnOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    closedOn: {
+        year: number;
+        month: number;
+        day: number;
+    } | null;
+    contact: {
+        email: string;
+        phone: string;
+    };
+    spouse: {
+        profession: string;
+        workplace: string;
+    } | null;
+    relatedMagistrats: Array<{
+        firstName: string;
+        lastName: string;
+        relationship: string;
+    }>;
+    priorProfession: {
+        profession: string;
+        workplace: string;
+        endedOn: {
+            year: number;
+            month: number;
+            day: number;
+        };
+    } | null;
+    attachment: {
+        name: string;
+    } | null;
+    comment: string | null;
+    appel: {
+        deadline: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+        id: string;
+        label: string;
+        publishedOn: {
+            year: number;
+            month: number;
+            day: number;
+        } | null;
+    };
+    targetPosition: {
+        label: string;
+    } | null;
+};
+
+export type ListedAppelACandidaturesAttachmentsDto = {
+    items: Array<{
+        addedAt: string;
+        addedBy: {
+            id: string;
+            name: string;
+        } | null;
+        canRemove: boolean;
+        id: string;
+        name: string;
+        size: number | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    }>;
+    signedDocument: {
+        addedAt: string;
+        addedBy: {
+            id: string;
+            name: string;
+        } | null;
+        canRemove: boolean;
+        id: string;
+        name: string;
+        size: number | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    } | null;
+    types: Array<{
+        additionRefusal: string | null;
+        multiple: boolean;
+        pdfOnly: boolean;
+        replaces: {
+            id: string;
+            name: string;
+        } | null;
+        type: {
+            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+            label: string;
+        };
+    }>;
+};
+
+export type AddAppelACandidaturesAttachmentsDto = {
+    files?: Array<Blob | File>;
+    form: {
+        replacedFileId?: string | null;
+        type: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
+    };
+};
+
+export type OpenedAppelACandidaturesAttachmentDto = {
+    id: string;
+    name: string;
+    url: string;
+};
+
+export type ListedAppelACandidaturesPostsDto = {
+    /**
+     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the posts of the Cour de cassation. A group without posts is left out.
+     */
+    groups: Array<{
+        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
+        label: string;
+        /**
+         * The posts with an active application come first. A post the appel no longer targets stays listed when it received applications.
+         */
+        posts: Array<{
+            activeApplicationCount: number;
+            hasApplications: boolean;
+            id: string;
+            label: string;
+            shortLabel: string;
+        }>;
+    }>;
+};
+
+export type UpdateAppelACandidaturesDto = {
+    comment?: string | null;
+    deadline?: string | null;
+    guidelinesAdaptations?: Array<string> | null;
+    publishedOn?: string | null;
+    targetJuridictions?: Array<string> | null;
+    targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
+    targetPositions?: Array<{
+        adaptsGuidelines: boolean;
+        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        id?: string | null;
+        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        precision?: string | null;
+        profiled: boolean;
+        profiledPostId?: string | null;
+    }> | null;
+    type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+};
+
+export type PublishAppelACandidaturesDto = {
+    deadline: string;
+    publishedOn: string;
+};
+
+export type GenerateAppelACandidaturesDocumentDto = {
+    date: string;
+    deadline?: string | null;
+    precisions?: Array<{
+        id: string;
+        precision: string;
+    }> | null;
+    publishedOn?: string | null;
+    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+};
+
+export type FoundAppelACandidaturesDocumentDto = {
+    canDelete: boolean;
+    canEdit: boolean;
+    canValidate: boolean;
+    date: {
+        year: number;
+        month: number;
+        day: number;
+    };
+    editNeedsConfirmation: boolean;
+    headings: Array<{
+        label: string;
+        level: 2 | 3;
+    }>;
+    isEdited: boolean;
+    isOutdated: boolean;
+    pdfUrl: string | null;
+    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'recipients' | 'signatory'>;
+    recipients: Array<{
+        civility: 'MALE' | 'FEMALE';
+        civilities: Array<{
+            id: 'MALE' | 'FEMALE';
+            label: string;
+            line: string;
+        }>;
+        id: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+        name: string;
+    }>;
+    signatory: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
+    status: {
+        id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
+        label: string;
+    };
+    trace: {
+        generated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        updated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        validated: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+    };
+};
+
+export type UpdateAppelACandidaturesDocumentDto = {
+    date: string;
+    deadline?: string | null;
+    precisions?: Array<{
+        id: string;
+        precision: string;
+    }> | null;
+    publishedOn?: string | null;
+    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+};
+
+export type ChangeAppelACandidaturesDocumentRecipientsDto = {
+    recipients: Array<{
+        civility: 'MALE' | 'FEMALE';
+        office: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+    }>;
+};
+
+export type ListedPublishedCallsForApplicationsDto = {
+    /**
+     * the latest publication first
+     */
+    items: Array<{
+        /**
+         * the last day to apply (in Paris), included
+         */
+        deadline: string | null;
+        /**
+         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
+         */
+        documents: Array<{
+            /**
+             * the id of the file: a replaced file comes back under a new `id`, the old one answers 404
+             */
+            id: string;
+            name: string;
+            type: {
+                id: 'CALL' | 'ANNEX';
+                label: string;
+            };
+            /**
+             * the route that downloads it
+             */
+            url: string;
+            /**
+             * changes when the file changes: the site downloads it again only then
+             */
+            updatedAt: string;
+        }>;
+        id: string;
+        /**
+         * - `ONGOING`: until the deadline, included
+         * - `PAST`: after it
+         *
+         * It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call
+         */
+        period: {
+            id: 'ONGOING' | 'PAST';
+            label: string;
+        };
+        /**
+         * the day the call opened (in Paris)
+         */
+        publishedOn: string;
+        target: {
+            /**
+             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours d'appel, tribunaux judiciaires or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             */
+            courts: Array<{
+                /**
+                 * whether the call waives, for this court, the time on the current post the management guidelines ask
+                 */
+                adaptsGuidelines: boolean;
+                /**
+                 * the head of the court, the post a candidate applies to
+                 */
+                function: {
+                    id: 'FIRST_PRESIDENT' | 'PRESIDENT';
+                    label: string;
+                };
+                id: string;
+                label: string;
+            }>;
+            /**
+             * what the call targets, ready to show
+             */
+            label: string;
+            /**
+             * the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others
+             */
+            positions: Array<{
+                /**
+                 * whether the call waives for this post the time on the current post the management guidelines ask
+                 */
+                adaptsGuidelines: boolean;
+                /**
+                 * the chamber a chamber president heads (null for another position)
+                 */
+                chamber: {
+                    id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                    label: string;
+                } | null;
+                /**
+                 * the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same
+                 */
+                id: string;
+                /**
+                 * the post as the candidates read it and ready to show
+                 */
+                label: string;
+                position: {
+                    id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                    label: string;
+                };
+                /**
+                 * the duties of a profiled post as its document prints them (null for another post)
+                 */
+                precision: string | null;
+            }>;
+        };
+        type: {
+            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
+            label: string;
+        };
+        /**
+         * changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
+         */
+        updatedAt: string;
+    }>;
 };
 
 export type InvalidApplicationDto = {
@@ -3401,803 +4198,6 @@ export type SendAttachmentRefusedDto = {
      * - `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark
      */
     error: 'FILE_TOO_LARGE' | 'UNSUPPORTED_FORMAT';
-};
-
-export type CreateCallForApplicationsDto = {
-    comment?: string | null;
-    deadline?: string | null;
-    guidelinesAdaptations?: Array<string> | null;
-    publishedOn?: string | null;
-    targetJuridictions?: Array<string> | null;
-    targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
-    targetPositions?: Array<{
-        adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        id?: string | null;
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-        precision?: string | null;
-        profiled: boolean;
-        profiledPostId?: string | null;
-    }> | null;
-    type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-};
-
-export type CreatedCallForApplicationsDto = {
-    id: string;
-};
-
-export type FoundCallForApplicationsFormDto = {
-    commentMaxLength: number;
-    dateRange: {
-        max: string;
-        min: string;
-    };
-    generalCallHeads: Array<{
-        id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        label: string;
-    }>;
-    positionPrecisionMaxLength: number;
-    targetJuridictionTypes: Array<{
-        juridictions: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
-        type: {
-            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-            label: string;
-        };
-        typeInSentence: string;
-    }>;
-    targetPositions: Array<{
-        chamber: {
-            id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-            label: string;
-        } | null;
-        label: string;
-        position: {
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-            label: string;
-        };
-        profiled: boolean;
-        profiledPosts: Array<{
-            id: string;
-            lastCall: {
-                publishedOn: {
-                    year: number;
-                    month: number;
-                    day: number;
-                };
-            } | null;
-            precision: string;
-        }>;
-        repeatable: boolean;
-        titleInSentence: string;
-    }>;
-    types: Array<{
-        scope: string;
-        targetPick: 'JURIDICTION_TYPES' | 'JURIDICTIONS' | 'POSITIONS';
-        type: {
-            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-            label: string;
-        };
-    }>;
-};
-
-export type ListedCallsForApplicationsDto = {
-    items: Array<{
-        activeApplicationCount: number;
-        canChange: boolean;
-        canChangeType: boolean;
-        canDelete: boolean;
-        canGenerateDocument: boolean;
-        canListApplications: boolean;
-        canPublish: boolean;
-        changeNeedsConfirmation: boolean;
-        comment: string | null;
-        createdOn: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        deadline: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        deletionRefusal: string | null;
-        document: {
-            editNeedsConfirmation: boolean;
-            isGenerated: boolean;
-            signedVersionOutdated: boolean;
-            status: {
-                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
-                label: string;
-            };
-            summary: string;
-            typeChangeDiscardsText: boolean;
-        } | null;
-        documentMetadataRequired: boolean;
-        guidelinesAdaptations: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
-        history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-            changes: Array<{
-                change: {
-                    id: 'ADDED' | 'CHANGED' | 'REMOVED';
-                    label: string;
-                };
-                label: string;
-                targets: Array<{
-                    label: string;
-                }> | null;
-            }>;
-        }>;
-        id: string;
-        lastUpdate: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        publicationRefusal: string | null;
-        published: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        publishedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        guidelinesAdaptationCheckRequired: boolean;
-        status: {
-            id: 'UNPUBLISHED' | 'PUBLISHED';
-            label: string;
-        };
-        targetJuridictions: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
-        targetJuridictionTypes: Array<{
-            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-            label: string;
-        }>;
-        targetLabel: string;
-        targetPositions: Array<{
-            adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-                label: string;
-            } | null;
-            id: string;
-            label: string;
-            position: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-                label: string;
-            };
-            precision: string | null;
-            precisionLabel: string | null;
-            profiled: boolean;
-            profiledPostId: string | null;
-            title: string;
-        }>;
-        type: {
-            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-            label: string;
-        };
-        typeChangeRefusal: string | null;
-        typeInSentence: string;
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-    statuses: Array<{
-        id: 'UNPUBLISHED' | 'PUBLISHED';
-        label: string;
-    }>;
-    types: Array<{
-        id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-        label: string;
-    }>;
-    years: Array<number>;
-};
-
-export type FoundCallForApplicationsDto = {
-    applicationCount: number;
-    call: {
-        activeApplicationCount: number;
-        canChange: boolean;
-        canChangeType: boolean;
-        canDelete: boolean;
-        canGenerateDocument: boolean;
-        canListApplications: boolean;
-        canPublish: boolean;
-        changeNeedsConfirmation: boolean;
-        comment: string | null;
-        createdOn: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        deadline: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        deletionRefusal: string | null;
-        document: {
-            editNeedsConfirmation: boolean;
-            isGenerated: boolean;
-            signedVersionOutdated: boolean;
-            status: {
-                id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
-                label: string;
-            };
-            summary: string;
-            typeChangeDiscardsText: boolean;
-        } | null;
-        documentMetadataRequired: boolean;
-        guidelinesAdaptations: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
-        history: Array<{
-            action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-            changes: Array<{
-                change: {
-                    id: 'ADDED' | 'CHANGED' | 'REMOVED';
-                    label: string;
-                };
-                label: string;
-                targets: Array<{
-                    label: string;
-                }> | null;
-            }>;
-        }>;
-        id: string;
-        lastUpdate: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        publicationRefusal: string | null;
-        published: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        publishedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        guidelinesAdaptationCheckRequired: boolean;
-        status: {
-            id: 'UNPUBLISHED' | 'PUBLISHED';
-            label: string;
-        };
-        targetJuridictions: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
-        targetJuridictionTypes: Array<{
-            id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-            label: string;
-        }>;
-        targetLabel: string;
-        targetPositions: Array<{
-            adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-                label: string;
-            } | null;
-            id: string;
-            label: string;
-            position: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-                label: string;
-            };
-            precision: string | null;
-            precisionLabel: string | null;
-            profiled: boolean;
-            profiledPostId: string | null;
-            title: string;
-        }>;
-        type: {
-            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-            label: string;
-        };
-        typeChangeRefusal: string | null;
-        typeInSentence: string;
-    };
-    heading: string;
-    period: {
-        id: 'ONGOING' | 'PAST';
-        label: string;
-    };
-    signatories: Array<{
-        id: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
-        label: string;
-    }>;
-    title: string;
-};
-
-export type ListedApplicationsDto = {
-    items: Array<{
-        closedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        id: string;
-        magistrat: {
-            id: string;
-            lolfiId: string;
-            name: string;
-        };
-        magistratStatus: {
-            id: 'VERIFIED' | 'UNVERIFIED';
-            label: string;
-        };
-        modifiedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        status: {
-            id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-            label: string;
-        };
-        submittedOn: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        withdrawnOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-    }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
-    links?: {
-        next?: string;
-        previous?: string;
-    };
-    statuses: Array<{
-        count: number;
-        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-    }>;
-};
-
-export type FoundApplicationDto = {
-    magistrat: {
-        currentPosition: {
-            function: {
-                id: string;
-                label: string;
-            } | null;
-            juridiction: {
-                id: string;
-                label: string | null;
-            };
-        } | null;
-        grade: string | null;
-        name: string;
-    };
-    magistratStatus: {
-        id: 'VERIFIED' | 'UNVERIFIED';
-        label: string;
-    };
-    status: {
-        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-        label: string;
-    };
-    submittedOn: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    modifiedOn: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
-    withdrawnOn: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
-    closedOn: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
-    contact: {
-        email: string;
-        phone: string;
-    };
-    spouse: {
-        profession: string;
-        workplace: string;
-    } | null;
-    relatedMagistrats: Array<{
-        firstName: string;
-        lastName: string;
-        relationship: string;
-    }>;
-    priorProfession: {
-        profession: string;
-        workplace: string;
-        endedOn: {
-            year: number;
-            month: number;
-            day: number;
-        };
-    } | null;
-    attachment: {
-        name: string;
-    } | null;
-    comment: string | null;
-    call: {
-        deadline: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        id: string;
-        label: string;
-        publishedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-    };
-    targetPosition: {
-        label: string;
-    } | null;
-};
-
-export type ListedCallForApplicationsAttachmentsDto = {
-    items: Array<{
-        addedAt: string;
-        addedBy: {
-            id: string;
-            name: string;
-        } | null;
-        canRemove: boolean;
-        id: string;
-        name: string;
-        size: number | null;
-        type: {
-            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
-            label: string;
-        };
-    }>;
-    signedDocument: {
-        addedAt: string;
-        addedBy: {
-            id: string;
-            name: string;
-        } | null;
-        canRemove: boolean;
-        id: string;
-        name: string;
-        size: number | null;
-        type: {
-            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
-            label: string;
-        };
-    } | null;
-    types: Array<{
-        additionRefusal: string | null;
-        multiple: boolean;
-        pdfOnly: boolean;
-        replaces: {
-            id: string;
-            name: string;
-        } | null;
-        type: {
-            id: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
-            label: string;
-        };
-    }>;
-};
-
-export type AddCallForApplicationsAttachmentsDto = {
-    files?: Array<Blob | File>;
-    form: {
-        replacedFileId?: string | null;
-        type: 'SIGNED_DOCUMENT' | 'TEMPLATE_ANNEX' | 'OTHER';
-    };
-};
-
-export type OpenedCallForApplicationsAttachmentDto = {
-    id: string;
-    name: string;
-    url: string;
-};
-
-export type ListedCallForApplicationsPostsDto = {
-    /**
-     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the posts of the Cour de cassation. A group without posts is left out.
-     */
-    groups: Array<{
-        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
-        label: string;
-        /**
-         * The posts with an active application come first. A post the call no longer targets stays listed when it received applications.
-         */
-        posts: Array<{
-            activeApplicationCount: number;
-            hasApplications: boolean;
-            id: string;
-            label: string;
-            shortLabel: string;
-        }>;
-    }>;
-};
-
-export type UpdateCallForApplicationsDto = {
-    comment?: string | null;
-    deadline?: string | null;
-    guidelinesAdaptations?: Array<string> | null;
-    publishedOn?: string | null;
-    targetJuridictions?: Array<string> | null;
-    targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
-    targetPositions?: Array<{
-        adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        id?: string | null;
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-        precision?: string | null;
-        profiled: boolean;
-        profiledPostId?: string | null;
-    }> | null;
-    type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-};
-
-export type PublishCallForApplicationsDto = {
-    deadline: string;
-    publishedOn: string;
-};
-
-export type GenerateCallForApplicationsDocumentDto = {
-    date: string;
-    deadline?: string | null;
-    precisions?: Array<{
-        id: string;
-        precision: string;
-    }> | null;
-    publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
-};
-
-export type FoundCallForApplicationsDocumentDto = {
-    canDelete: boolean;
-    canEdit: boolean;
-    canValidate: boolean;
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    editNeedsConfirmation: boolean;
-    headings: Array<{
-        label: string;
-        level: 2 | 3;
-    }>;
-    isEdited: boolean;
-    isOutdated: boolean;
-    pdfUrl: string | null;
-    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'recipients' | 'signatory'>;
-    recipients: Array<{
-        civility: 'MALE' | 'FEMALE';
-        civilities: Array<{
-            id: 'MALE' | 'FEMALE';
-            label: string;
-            line: string;
-        }>;
-        id: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
-        name: string;
-    }>;
-    signatory: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
-    status: {
-        id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
-        label: string;
-    };
-    trace: {
-        generated: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        updated: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        validated: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-    };
-};
-
-export type UpdateCallForApplicationsDocumentDto = {
-    date: string;
-    deadline?: string | null;
-    precisions?: Array<{
-        id: string;
-        precision: string;
-    }> | null;
-    publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
-};
-
-export type ChangeCallForApplicationsDocumentRecipientsDto = {
-    recipients: Array<{
-        civility: 'MALE' | 'FEMALE';
-        office: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
-    }>;
-};
-
-export type ListedPublishedCallsForApplicationsDto = {
-    /**
-     * the latest publication first
-     */
-    items: Array<{
-        /**
-         * the last day to apply (in Paris), included
-         */
-        deadline: string | null;
-        /**
-         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
-         */
-        documents: Array<{
-            /**
-             * the id of the file: a replaced file comes back under a new `id`, the old one answers 404
-             */
-            id: string;
-            name: string;
-            type: {
-                id: 'CALL' | 'ANNEX';
-                label: string;
-            };
-            /**
-             * the route that downloads it
-             */
-            url: string;
-            /**
-             * changes when the file changes: the site downloads it again only then
-             */
-            updatedAt: string;
-        }>;
-        id: string;
-        /**
-         * - `ONGOING`: until the deadline, included
-         * - `PAST`: after it
-         *
-         * It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call
-         */
-        period: {
-            id: 'ONGOING' | 'PAST';
-            label: string;
-        };
-        /**
-         * the day the call opened (in Paris)
-         */
-        publishedOn: string;
-        target: {
-            /**
-             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours d'appel, tribunaux judiciaires or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
-             */
-            courts: Array<{
-                /**
-                 * whether the call waives, for this court, the time on the current post the management guidelines ask
-                 */
-                adaptsGuidelines: boolean;
-                /**
-                 * the head of the court, the post a candidate applies to
-                 */
-                function: {
-                    id: 'FIRST_PRESIDENT' | 'PRESIDENT';
-                    label: string;
-                };
-                id: string;
-                label: string;
-            }>;
-            /**
-             * what the call targets, ready to show
-             */
-            label: string;
-            /**
-             * the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others
-             */
-            positions: Array<{
-                /**
-                 * whether the call waives for this post the time on the current post the management guidelines ask
-                 */
-                adaptsGuidelines: boolean;
-                /**
-                 * the chamber a chamber president heads (null for another position)
-                 */
-                chamber: {
-                    id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-                    label: string;
-                } | null;
-                /**
-                 * the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same
-                 */
-                id: string;
-                /**
-                 * the post as the candidates read it and ready to show
-                 */
-                label: string;
-                position: {
-                    id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
-                    label: string;
-                };
-                /**
-                 * the duties of a profiled post as its document prints them (null for another post)
-                 */
-                precision: string | null;
-            }>;
-        };
-        type: {
-            id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
-            label: string;
-        };
-        /**
-         * changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
-         */
-        updatedAt: string;
-    }>;
 };
 
 export type ListedMagistratNominationFilesDto = {
@@ -4585,7 +4585,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
         target: {
@@ -4612,8 +4612,8 @@ export type ListedActionLogsDto = {
                 type: 'USER';
                 userId: string;
             } | {
-                type: 'CALL_FOR_APPLICATIONS';
-                callId: string;
+                type: 'APPEL_A_CANDIDATURES';
+                appelId: string;
             } | null;
         };
     }>;
@@ -4629,7 +4629,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -8093,6 +8093,533 @@ export type RenamePositionVacancyAttachmentResponses = {
 
 export type RenamePositionVacancyAttachmentResponse = RenamePositionVacancyAttachmentResponses[keyof RenamePositionVacancyAttachmentResponses];
 
+export type ListAppelsACandidaturesData = {
+    body?: never;
+    path?: never;
+    query: {
+        period: 'ONGOING' | 'PAST';
+        sortBy?: 'createdOn' | 'deadline' | 'publishedOn' | 'status' | 'type';
+        statuses?: Array<'UNPUBLISHED' | 'PUBLISHED'>;
+        types?: Array<'GENERAL' | 'SPECIFIC' | 'CCASS'>;
+        years?: Array<string>;
+        /**
+         * 'true' sorts from the highest value
+         */
+        sortDesc?: string | boolean;
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/calls-for-applications/v1';
+};
+
+export type ListAppelsACandidaturesResponses = {
+    200: ListedAppelsACandidaturesDto;
+};
+
+export type ListAppelsACandidaturesResponse = ListAppelsACandidaturesResponses[keyof ListAppelsACandidaturesResponses];
+
+export type CreateAppelACandidaturesData = {
+    body: CreateAppelACandidaturesDto;
+    path?: never;
+    query?: never;
+    url: '/api/calls-for-applications/v1';
+};
+
+export type CreateAppelACandidaturesResponses = {
+    201: CreatedAppelACandidaturesDto;
+};
+
+export type CreateAppelACandidaturesResponse = CreateAppelACandidaturesResponses[keyof CreateAppelACandidaturesResponses];
+
+export type RestoreProfiledPostData = {
+    body?: never;
+    path: {
+        profiledPostId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+};
+
+export type RestoreProfiledPostResponses = {
+    204: void;
+};
+
+export type RestoreProfiledPostResponse = RestoreProfiledPostResponses[keyof RestoreProfiledPostResponses];
+
+export type WithdrawProfiledPostData = {
+    body?: never;
+    path: {
+        profiledPostId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+};
+
+export type WithdrawProfiledPostResponses = {
+    204: void;
+};
+
+export type WithdrawProfiledPostResponse = WithdrawProfiledPostResponses[keyof WithdrawProfiledPostResponses];
+
+export type DeleteAppelACandidaturesData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}';
+};
+
+export type DeleteAppelACandidaturesResponses = {
+    204: void;
+};
+
+export type DeleteAppelACandidaturesResponse = DeleteAppelACandidaturesResponses[keyof DeleteAppelACandidaturesResponses];
+
+export type FindAppelACandidaturesData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}';
+};
+
+export type FindAppelACandidaturesResponses = {
+    200: FoundAppelACandidaturesDto;
+};
+
+export type FindAppelACandidaturesResponse = FindAppelACandidaturesResponses[keyof FindAppelACandidaturesResponses];
+
+export type UpdateAppelACandidaturesData = {
+    body: UpdateAppelACandidaturesDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}';
+};
+
+export type UpdateAppelACandidaturesResponses = {
+    204: void;
+};
+
+export type UpdateAppelACandidaturesResponse = UpdateAppelACandidaturesResponses[keyof UpdateAppelACandidaturesResponses];
+
+export type FindAppelACandidaturesFormData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/calls-for-applications/v1/form';
+};
+
+export type FindAppelACandidaturesFormResponses = {
+    200: FoundAppelACandidaturesFormDto;
+};
+
+export type FindAppelACandidaturesFormResponse = FindAppelACandidaturesFormResponses[keyof FindAppelACandidaturesFormResponses];
+
+export type ListApplicationsData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query: {
+        postId: string;
+        status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
+        page?: number;
+        limit?: number;
+    };
+    url: '/api/calls-for-applications/v1/{appelId}/applications';
+};
+
+export type ListApplicationsResponses = {
+    200: ListedApplicationsDto;
+};
+
+export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
+
+export type ListApplicationsAsExcelData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/applications.xlsx';
+};
+
+export type ListApplicationsAsExcelResponses = {
+    200: unknown;
+};
+
+export type FindApplicationData = {
+    body?: never;
+    path: {
+        appelId: string;
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/applications/{applicationId}';
+};
+
+export type FindApplicationResponses = {
+    200: FoundApplicationDto;
+};
+
+export type FindApplicationResponse = FindApplicationResponses[keyof FindApplicationResponses];
+
+export type FindApplicationAttachmentData = {
+    body?: never;
+    path: {
+        appelId: string;
+        applicationId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/applications/{applicationId}/attachment';
+};
+
+export type FindApplicationAttachmentResponses = {
+    /**
+     * The file under the name the application gives it, 404 for an application without any
+     */
+    200: Blob | File;
+};
+
+export type FindApplicationAttachmentResponse = FindApplicationAttachmentResponses[keyof FindApplicationAttachmentResponses];
+
+export type ListAppelACandidaturesAttachmentsData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/attachments';
+};
+
+export type ListAppelACandidaturesAttachmentsResponses = {
+    200: ListedAppelACandidaturesAttachmentsDto;
+};
+
+export type ListAppelACandidaturesAttachmentsResponse = ListAppelACandidaturesAttachmentsResponses[keyof ListAppelACandidaturesAttachmentsResponses];
+
+export type AddAppelACandidaturesAttachmentsData = {
+    body: AddAppelACandidaturesAttachmentsDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/attachments';
+};
+
+export type AddAppelACandidaturesAttachmentsResponses = {
+    204: void;
+};
+
+export type AddAppelACandidaturesAttachmentsResponse = AddAppelACandidaturesAttachmentsResponses[keyof AddAppelACandidaturesAttachmentsResponses];
+
+export type RemoveAppelACandidaturesAttachmentData = {
+    body?: never;
+    path: {
+        appelId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+};
+
+export type RemoveAppelACandidaturesAttachmentResponses = {
+    204: void;
+};
+
+export type RemoveAppelACandidaturesAttachmentResponse = RemoveAppelACandidaturesAttachmentResponses[keyof RemoveAppelACandidaturesAttachmentResponses];
+
+export type OpenAppelACandidaturesAttachmentData = {
+    body?: never;
+    path: {
+        appelId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+};
+
+export type OpenAppelACandidaturesAttachmentResponses = {
+    200: OpenedAppelACandidaturesAttachmentDto;
+};
+
+export type OpenAppelACandidaturesAttachmentResponse = OpenAppelACandidaturesAttachmentResponses[keyof OpenAppelACandidaturesAttachmentResponses];
+
+export type RenameAppelACandidaturesAttachmentData = {
+    body: RenameAttachmentDto;
+    path: {
+        appelId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+};
+
+export type RenameAppelACandidaturesAttachmentResponses = {
+    204: void;
+};
+
+export type RenameAppelACandidaturesAttachmentResponse = RenameAppelACandidaturesAttachmentResponses[keyof RenameAppelACandidaturesAttachmentResponses];
+
+export type RemoveAppelACandidaturesSignedDocumentData = {
+    body?: never;
+    path: {
+        appelId: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/signed-document/{fileId}';
+};
+
+export type RemoveAppelACandidaturesSignedDocumentResponses = {
+    204: void;
+};
+
+export type RemoveAppelACandidaturesSignedDocumentResponse = RemoveAppelACandidaturesSignedDocumentResponses[keyof RemoveAppelACandidaturesSignedDocumentResponses];
+
+export type ListAppelACandidaturesPostsData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/posts';
+};
+
+export type ListAppelACandidaturesPostsResponses = {
+    200: ListedAppelACandidaturesPostsDto;
+};
+
+export type ListAppelACandidaturesPostsResponse = ListAppelACandidaturesPostsResponses[keyof ListAppelACandidaturesPostsResponses];
+
+export type PublishAppelACandidaturesData = {
+    body: PublishAppelACandidaturesDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/publication';
+};
+
+export type PublishAppelACandidaturesResponses = {
+    204: void;
+};
+
+export type PublishAppelACandidaturesResponse = PublishAppelACandidaturesResponses[keyof PublishAppelACandidaturesResponses];
+
+export type DeleteAppelACandidaturesDocumentData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document';
+};
+
+export type DeleteAppelACandidaturesDocumentResponses = {
+    204: void;
+};
+
+export type DeleteAppelACandidaturesDocumentResponse = DeleteAppelACandidaturesDocumentResponses[keyof DeleteAppelACandidaturesDocumentResponses];
+
+export type FindAppelACandidaturesDocumentData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document';
+};
+
+export type FindAppelACandidaturesDocumentResponses = {
+    200: FoundAppelACandidaturesDocumentDto;
+};
+
+export type FindAppelACandidaturesDocumentResponse = FindAppelACandidaturesDocumentResponses[keyof FindAppelACandidaturesDocumentResponses];
+
+export type GenerateAppelACandidaturesDocumentData = {
+    body: GenerateAppelACandidaturesDocumentDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document';
+};
+
+export type GenerateAppelACandidaturesDocumentResponses = {
+    204: void;
+};
+
+export type GenerateAppelACandidaturesDocumentResponse = GenerateAppelACandidaturesDocumentResponses[keyof GenerateAppelACandidaturesDocumentResponses];
+
+export type UpdateAppelACandidaturesDocumentData = {
+    body: UpdateAppelACandidaturesDocumentDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document';
+};
+
+export type UpdateAppelACandidaturesDocumentResponses = {
+    204: void;
+};
+
+export type UpdateAppelACandidaturesDocumentResponse = UpdateAppelACandidaturesDocumentResponses[keyof UpdateAppelACandidaturesDocumentResponses];
+
+export type FindAppelACandidaturesDocumentHtmlData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document.html';
+};
+
+export type FindAppelACandidaturesDocumentHtmlResponses = {
+    default: unknown;
+};
+
+export type ChangeAppelACandidaturesDocumentRecipientsData = {
+    body: ChangeAppelACandidaturesDocumentRecipientsDto;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document/recipients';
+};
+
+export type ChangeAppelACandidaturesDocumentRecipientsResponses = {
+    204: void;
+};
+
+export type ChangeAppelACandidaturesDocumentRecipientsResponse = ChangeAppelACandidaturesDocumentRecipientsResponses[keyof ChangeAppelACandidaturesDocumentRecipientsResponses];
+
+export type ResetAppelACandidaturesDocumentTextData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document/text';
+};
+
+export type ResetAppelACandidaturesDocumentTextResponses = {
+    204: void;
+};
+
+export type ResetAppelACandidaturesDocumentTextResponse = ResetAppelACandidaturesDocumentTextResponses[keyof ResetAppelACandidaturesDocumentTextResponses];
+
+export type UpdateAppelACandidaturesDocumentTextData = {
+    body?: {
+        html?: Blob | File;
+    };
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document/text';
+};
+
+export type UpdateAppelACandidaturesDocumentTextResponses = {
+    204: void;
+};
+
+export type UpdateAppelACandidaturesDocumentTextResponse = UpdateAppelACandidaturesDocumentTextResponses[keyof UpdateAppelACandidaturesDocumentTextResponses];
+
+export type ValidateAppelACandidaturesDocumentData = {
+    body?: never;
+    path: {
+        appelId: string;
+    };
+    query?: never;
+    url: '/api/calls-for-applications/v1/{appelId}/document/validation';
+};
+
+export type ValidateAppelACandidaturesDocumentResponses = {
+    204: void;
+};
+
+export type ValidateAppelACandidaturesDocumentResponse = ValidateAppelACandidaturesDocumentResponses[keyof ValidateAppelACandidaturesDocumentResponses];
+
+export type ListPublishedCallsForApplicationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/calls-for-applications';
+};
+
+export type ListPublishedCallsForApplicationsErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+};
+
+export type ListPublishedCallsForApplicationsResponses = {
+    200: ListedPublishedCallsForApplicationsDto;
+};
+
+export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
+
+export type FindPublishedCallForApplicationsDocumentData = {
+    body?: never;
+    path: {
+        callId: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}';
+};
+
+export type FindPublishedCallForApplicationsDocumentErrors = {
+    /**
+     * Missing, unknown or expired token, or revoked client: ask for a new token
+     */
+    401: unknown;
+    /**
+     * The request comes from an IP, or asks for a route, the client is not allowed
+     */
+    403: unknown;
+    /**
+     * The call is not published, or the list no longer gives this document for it
+     */
+    404: unknown;
+    /**
+     * Too many calls within the minute
+     */
+    429: unknown;
+    /**
+     * Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay
+     */
+    503: unknown;
+    /**
+     * An error of Fondation: download the document again later
+     */
+    '5XX': unknown;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponses = {
+    /**
+     * The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
+     */
+    200: Blob | File;
+};
+
+export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
+
 export type SendApplicationData = {
     body: SendApplicationDto;
     path: {
@@ -8191,533 +8718,6 @@ export type SendAttachmentResponses = {
 };
 
 export type SendAttachmentResponse = SendAttachmentResponses[keyof SendAttachmentResponses];
-
-export type ListCallsForApplicationsData = {
-    body?: never;
-    path?: never;
-    query: {
-        period: 'ONGOING' | 'PAST';
-        sortBy?: 'createdOn' | 'deadline' | 'publishedOn' | 'status' | 'type';
-        statuses?: Array<'UNPUBLISHED' | 'PUBLISHED'>;
-        types?: Array<'GENERAL' | 'SPECIFIC' | 'CCASS'>;
-        years?: Array<string>;
-        /**
-         * 'true' sorts from the highest value
-         */
-        sortDesc?: string | boolean;
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/calls-for-applications/v1';
-};
-
-export type ListCallsForApplicationsResponses = {
-    200: ListedCallsForApplicationsDto;
-};
-
-export type ListCallsForApplicationsResponse = ListCallsForApplicationsResponses[keyof ListCallsForApplicationsResponses];
-
-export type CreateCallForApplicationsData = {
-    body: CreateCallForApplicationsDto;
-    path?: never;
-    query?: never;
-    url: '/api/calls-for-applications/v1';
-};
-
-export type CreateCallForApplicationsResponses = {
-    201: CreatedCallForApplicationsDto;
-};
-
-export type CreateCallForApplicationsResponse = CreateCallForApplicationsResponses[keyof CreateCallForApplicationsResponses];
-
-export type RestoreProfiledPostData = {
-    body?: never;
-    path: {
-        profiledPostId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
-};
-
-export type RestoreProfiledPostResponses = {
-    204: void;
-};
-
-export type RestoreProfiledPostResponse = RestoreProfiledPostResponses[keyof RestoreProfiledPostResponses];
-
-export type WithdrawProfiledPostData = {
-    body?: never;
-    path: {
-        profiledPostId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
-};
-
-export type WithdrawProfiledPostResponses = {
-    204: void;
-};
-
-export type WithdrawProfiledPostResponse = WithdrawProfiledPostResponses[keyof WithdrawProfiledPostResponses];
-
-export type DeleteCallForApplicationsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}';
-};
-
-export type DeleteCallForApplicationsResponses = {
-    204: void;
-};
-
-export type DeleteCallForApplicationsResponse = DeleteCallForApplicationsResponses[keyof DeleteCallForApplicationsResponses];
-
-export type FindCallForApplicationsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}';
-};
-
-export type FindCallForApplicationsResponses = {
-    200: FoundCallForApplicationsDto;
-};
-
-export type FindCallForApplicationsResponse = FindCallForApplicationsResponses[keyof FindCallForApplicationsResponses];
-
-export type UpdateCallForApplicationsData = {
-    body: UpdateCallForApplicationsDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}';
-};
-
-export type UpdateCallForApplicationsResponses = {
-    204: void;
-};
-
-export type UpdateCallForApplicationsResponse = UpdateCallForApplicationsResponses[keyof UpdateCallForApplicationsResponses];
-
-export type FindCallForApplicationsFormData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/calls-for-applications/v1/form';
-};
-
-export type FindCallForApplicationsFormResponses = {
-    200: FoundCallForApplicationsFormDto;
-};
-
-export type FindCallForApplicationsFormResponse = FindCallForApplicationsFormResponses[keyof FindCallForApplicationsFormResponses];
-
-export type ListApplicationsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query: {
-        postId: string;
-        status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-        page?: number;
-        limit?: number;
-    };
-    url: '/api/calls-for-applications/v1/{callId}/applications';
-};
-
-export type ListApplicationsResponses = {
-    200: ListedApplicationsDto;
-};
-
-export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
-
-export type ListApplicationsAsExcelData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/applications.xlsx';
-};
-
-export type ListApplicationsAsExcelResponses = {
-    200: unknown;
-};
-
-export type FindApplicationData = {
-    body?: never;
-    path: {
-        callId: string;
-        applicationId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/applications/{applicationId}';
-};
-
-export type FindApplicationResponses = {
-    200: FoundApplicationDto;
-};
-
-export type FindApplicationResponse = FindApplicationResponses[keyof FindApplicationResponses];
-
-export type FindApplicationAttachmentData = {
-    body?: never;
-    path: {
-        callId: string;
-        applicationId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment';
-};
-
-export type FindApplicationAttachmentResponses = {
-    /**
-     * The file under the name the application gives it, 404 for an application without any
-     */
-    200: Blob | File;
-};
-
-export type FindApplicationAttachmentResponse = FindApplicationAttachmentResponses[keyof FindApplicationAttachmentResponses];
-
-export type ListCallForApplicationsAttachmentsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/attachments';
-};
-
-export type ListCallForApplicationsAttachmentsResponses = {
-    200: ListedCallForApplicationsAttachmentsDto;
-};
-
-export type ListCallForApplicationsAttachmentsResponse = ListCallForApplicationsAttachmentsResponses[keyof ListCallForApplicationsAttachmentsResponses];
-
-export type AddCallForApplicationsAttachmentsData = {
-    body: AddCallForApplicationsAttachmentsDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/attachments';
-};
-
-export type AddCallForApplicationsAttachmentsResponses = {
-    204: void;
-};
-
-export type AddCallForApplicationsAttachmentsResponse = AddCallForApplicationsAttachmentsResponses[keyof AddCallForApplicationsAttachmentsResponses];
-
-export type RemoveCallForApplicationsAttachmentData = {
-    body?: never;
-    path: {
-        callId: string;
-        fileId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
-};
-
-export type RemoveCallForApplicationsAttachmentResponses = {
-    204: void;
-};
-
-export type RemoveCallForApplicationsAttachmentResponse = RemoveCallForApplicationsAttachmentResponses[keyof RemoveCallForApplicationsAttachmentResponses];
-
-export type OpenCallForApplicationsAttachmentData = {
-    body?: never;
-    path: {
-        callId: string;
-        fileId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
-};
-
-export type OpenCallForApplicationsAttachmentResponses = {
-    200: OpenedCallForApplicationsAttachmentDto;
-};
-
-export type OpenCallForApplicationsAttachmentResponse = OpenCallForApplicationsAttachmentResponses[keyof OpenCallForApplicationsAttachmentResponses];
-
-export type RenameCallForApplicationsAttachmentData = {
-    body: RenameAttachmentDto;
-    path: {
-        callId: string;
-        fileId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/attachments/{fileId}';
-};
-
-export type RenameCallForApplicationsAttachmentResponses = {
-    204: void;
-};
-
-export type RenameCallForApplicationsAttachmentResponse = RenameCallForApplicationsAttachmentResponses[keyof RenameCallForApplicationsAttachmentResponses];
-
-export type RemoveCallForApplicationsSignedDocumentData = {
-    body?: never;
-    path: {
-        callId: string;
-        fileId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/signed-document/{fileId}';
-};
-
-export type RemoveCallForApplicationsSignedDocumentResponses = {
-    204: void;
-};
-
-export type RemoveCallForApplicationsSignedDocumentResponse = RemoveCallForApplicationsSignedDocumentResponses[keyof RemoveCallForApplicationsSignedDocumentResponses];
-
-export type ListCallForApplicationsPostsData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/posts';
-};
-
-export type ListCallForApplicationsPostsResponses = {
-    200: ListedCallForApplicationsPostsDto;
-};
-
-export type ListCallForApplicationsPostsResponse = ListCallForApplicationsPostsResponses[keyof ListCallForApplicationsPostsResponses];
-
-export type PublishCallForApplicationsData = {
-    body: PublishCallForApplicationsDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/publication';
-};
-
-export type PublishCallForApplicationsResponses = {
-    204: void;
-};
-
-export type PublishCallForApplicationsResponse = PublishCallForApplicationsResponses[keyof PublishCallForApplicationsResponses];
-
-export type DeleteCallForApplicationsDocumentData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document';
-};
-
-export type DeleteCallForApplicationsDocumentResponses = {
-    204: void;
-};
-
-export type DeleteCallForApplicationsDocumentResponse = DeleteCallForApplicationsDocumentResponses[keyof DeleteCallForApplicationsDocumentResponses];
-
-export type FindCallForApplicationsDocumentData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document';
-};
-
-export type FindCallForApplicationsDocumentResponses = {
-    200: FoundCallForApplicationsDocumentDto;
-};
-
-export type FindCallForApplicationsDocumentResponse = FindCallForApplicationsDocumentResponses[keyof FindCallForApplicationsDocumentResponses];
-
-export type GenerateCallForApplicationsDocumentData = {
-    body: GenerateCallForApplicationsDocumentDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document';
-};
-
-export type GenerateCallForApplicationsDocumentResponses = {
-    204: void;
-};
-
-export type GenerateCallForApplicationsDocumentResponse = GenerateCallForApplicationsDocumentResponses[keyof GenerateCallForApplicationsDocumentResponses];
-
-export type UpdateCallForApplicationsDocumentData = {
-    body: UpdateCallForApplicationsDocumentDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document';
-};
-
-export type UpdateCallForApplicationsDocumentResponses = {
-    204: void;
-};
-
-export type UpdateCallForApplicationsDocumentResponse = UpdateCallForApplicationsDocumentResponses[keyof UpdateCallForApplicationsDocumentResponses];
-
-export type FindCallForApplicationsDocumentHtmlData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document.html';
-};
-
-export type FindCallForApplicationsDocumentHtmlResponses = {
-    default: unknown;
-};
-
-export type ChangeCallForApplicationsDocumentRecipientsData = {
-    body: ChangeCallForApplicationsDocumentRecipientsDto;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document/recipients';
-};
-
-export type ChangeCallForApplicationsDocumentRecipientsResponses = {
-    204: void;
-};
-
-export type ChangeCallForApplicationsDocumentRecipientsResponse = ChangeCallForApplicationsDocumentRecipientsResponses[keyof ChangeCallForApplicationsDocumentRecipientsResponses];
-
-export type ResetCallForApplicationsDocumentTextData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document/text';
-};
-
-export type ResetCallForApplicationsDocumentTextResponses = {
-    204: void;
-};
-
-export type ResetCallForApplicationsDocumentTextResponse = ResetCallForApplicationsDocumentTextResponses[keyof ResetCallForApplicationsDocumentTextResponses];
-
-export type UpdateCallForApplicationsDocumentTextData = {
-    body?: {
-        html?: Blob | File;
-    };
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document/text';
-};
-
-export type UpdateCallForApplicationsDocumentTextResponses = {
-    204: void;
-};
-
-export type UpdateCallForApplicationsDocumentTextResponse = UpdateCallForApplicationsDocumentTextResponses[keyof UpdateCallForApplicationsDocumentTextResponses];
-
-export type ValidateCallForApplicationsDocumentData = {
-    body?: never;
-    path: {
-        callId: string;
-    };
-    query?: never;
-    url: '/api/calls-for-applications/v1/{callId}/document/validation';
-};
-
-export type ValidateCallForApplicationsDocumentResponses = {
-    204: void;
-};
-
-export type ValidateCallForApplicationsDocumentResponse = ValidateCallForApplicationsDocumentResponses[keyof ValidateCallForApplicationsDocumentResponses];
-
-export type ListPublishedCallsForApplicationsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/public/v1/calls-for-applications';
-};
-
-export type ListPublishedCallsForApplicationsErrors = {
-    /**
-     * Missing, unknown or expired token, or revoked client: ask for a new token
-     */
-    401: unknown;
-    /**
-     * The request comes from an IP, or asks for a route, the client is not allowed
-     */
-    403: unknown;
-    /**
-     * Too many calls within the minute
-     */
-    429: unknown;
-};
-
-export type ListPublishedCallsForApplicationsResponses = {
-    200: ListedPublishedCallsForApplicationsDto;
-};
-
-export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
-
-export type FindPublishedCallForApplicationsDocumentData = {
-    body?: never;
-    path: {
-        callId: string;
-        documentId: string;
-    };
-    query?: never;
-    url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}';
-};
-
-export type FindPublishedCallForApplicationsDocumentErrors = {
-    /**
-     * Missing, unknown or expired token, or revoked client: ask for a new token
-     */
-    401: unknown;
-    /**
-     * The request comes from an IP, or asks for a route, the client is not allowed
-     */
-    403: unknown;
-    /**
-     * The call is not published, or the list no longer gives this document for it
-     */
-    404: unknown;
-    /**
-     * Too many calls within the minute
-     */
-    429: unknown;
-    /**
-     * Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay
-     */
-    503: unknown;
-    /**
-     * An error of Fondation: download the document again later
-     */
-    '5XX': unknown;
-};
-
-export type FindPublishedCallForApplicationsDocumentResponses = {
-    /**
-     * The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
-     */
-    200: Blob | File;
-};
-
-export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
 
 export type ListMagistratNominationFilesData = {
     body?: never;
@@ -9181,7 +9181,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'CALL_FOR_APPLICATIONS_CREATED' | 'CALL_FOR_APPLICATIONS_UPDATED' | 'CALL_FOR_APPLICATIONS_DELETED' | 'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED' | 'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED' | 'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED' | 'CALL_FOR_APPLICATIONS_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'REPORTERS_AUTO_AFFECTED' | 'REPORTERS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

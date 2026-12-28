@@ -1183,16 +1183,16 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test("should list the vivier of a cour d'appel from every call, the latest deposits first and without the withdrawn applications", async ({
+  test("should list the vivier of a cour d'appel from every appel, the latest deposits first and without the withdrawn applications", async ({
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const dates = { deadline: '2100-01-15', publishedOn: '2020-01-06' };
-    const specificCallId = await publishedCall({ ...dates, targetJuridictions: ['CA  REIMS'], type: 'SPECIFIC' });
-    const generalCallId = await publishedCall({
+    const specificAppelId = await publishedAppel({ ...dates, targetJuridictions: ['CA  REIMS'], type: 'SPECIFIC' });
+    const generalAppelId = await publishedAppel({
       ...dates,
       targetJuridictionTypes: ['COUR_D_APPEL'],
       type: 'GENERAL',
@@ -1207,21 +1207,21 @@ test.describe('Veille des postes E2E', () => {
     await sendApplication({
       ...reims,
       applicationId: specific,
-      callForApplications: { id: specificCallId },
+      callForApplications: { id: specificAppelId },
       magistrat: { id: zola.id },
       submittedAt: '2026-12-03T10:00:00+01:00',
     });
     await sendApplication({
       ...reims,
       applicationId: general,
-      callForApplications: { id: generalCallId },
+      callForApplications: { id: generalAppelId },
       magistrat: { id: sand.id },
       submittedAt: '2026-12-05T10:00:00+01:00',
     });
     const martinDeposit = {
       ...reims,
       applicationId: withdrawn,
-      callForApplications: { id: specificCallId },
+      callForApplications: { id: specificAppelId },
       magistrat: { id: martin.id },
       submittedAt: '2026-12-07T10:00:00+01:00',
     };
@@ -1233,7 +1233,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const callOf = (id: string, label: string) => ({
+    const appelOf = (id: string, label: string) => ({
       deadline: { day: 15, month: 1, year: 2100 },
       id,
       label,
@@ -1248,7 +1248,7 @@ test.describe('Veille des postes E2E', () => {
       applicationCount: 2,
       items: [
         {
-          call: callOf(generalCallId, 'Appel à candidatures général'),
+          appel: appelOf(generalAppelId, 'Appel à candidatures général'),
           id: general,
           magistrat: {
             currentPosition: {
@@ -1265,7 +1265,7 @@ test.describe('Veille des postes E2E', () => {
           submittedOn: { day: 5, month: 12, year: 2026 },
         },
         {
-          call: callOf(specificCallId, 'Appel à candidatures spécifique'),
+          appel: appelOf(specificAppelId, 'Appel à candidatures spécifique'),
           id: specific,
           magistrat: {
             currentPosition: {
@@ -1291,11 +1291,11 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const grenoble = { targetJuridictions: ['CA  GRENOBLE'], type: 'SPECIFIC' as const };
-    const callId = await publishedCall({ ...grenoble, deadline: '2100-01-15', publishedOn: '2020-01-06' });
+    const appelId = await publishedAppel({ ...grenoble, deadline: '2100-01-15', publishedOn: '2020-01-06' });
     const [emile, alice, george] = await knownMagistrats(
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'ALICE', lastName: 'ZOLA' },
@@ -1306,20 +1306,20 @@ test.describe('Veille des postes E2E', () => {
     await sendApplication({
       ...sent,
       applicationId: asked,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: emile.id },
     });
     await sendApplication({
       ...sent,
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: alice.id },
       magistratStatus: 'UNVERIFIED',
     });
     await sendApplication({
       ...sent,
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: george.id },
     });
 
@@ -1352,10 +1352,10 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['CA  MONTPELLIER'],
@@ -1366,7 +1366,7 @@ test.describe('Veille des postes E2E', () => {
       { firstName: 'EMILE', lastName: 'ZOLA' },
     );
     const [ofSand, ofZola] = [crypto.randomUUID(), crypto.randomUUID()];
-    const montpellier = { callForApplications: { id: callId }, target: { id: 'CA  MONTPELLIER' } };
+    const montpellier = { callForApplications: { id: appelId }, target: { id: 'CA  MONTPELLIER' } };
     // deposited last, so the default order would list SAND first
     await sendApplication({
       ...montpellier,
@@ -1394,10 +1394,10 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  TOULON'],
@@ -1409,7 +1409,7 @@ test.describe('Veille des postes E2E', () => {
       { firstName: 'PAUL', lastName: 'ZOLA' },
       { firstName: 'GEORGE', lastName: 'SAND' },
     );
-    const toulon = { callForApplications: { id: callId }, target: { id: 'TJ  TOULON' } };
+    const toulon = { callForApplications: { id: appelId }, target: { id: 'TJ  TOULON' } };
     const ofAlice = {
       ...toulon,
       applicationId: crypto.randomUUID(),
@@ -1473,19 +1473,19 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
-    const posts = await postsOf(callId);
+    const posts = await postsOf(appelId);
     const { id, profiledPostId } = posts.get('Conseiller (profilé)')!;
-    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId } };
     await sendApplication({ ...sent, applicationId: crypto.randomUUID(), target: { id } });
     await sendApplication({
       ...sent,
@@ -1521,10 +1521,10 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     knownMagistrats,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['CA  AIX EN PROVENCE'],
@@ -1534,18 +1534,18 @@ test.describe('Veille des postes E2E', () => {
       { firstName: 'EMILE', lastName: 'ZOLA' },
       { firstName: 'GEORGE', lastName: 'SAND' },
     );
-    const generalCallId = await publishedCall({
+    const generalAppelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictionTypes: ['COUR_D_APPEL'],
       type: 'GENERAL',
     });
-    const aix = { callForApplications: { id: callId }, target: { id: 'CA  AIX EN PROVENCE' } };
+    const aix = { callForApplications: { id: appelId }, target: { id: 'CA  AIX EN PROVENCE' } };
     await sendApplication({ ...aix, applicationId: crypto.randomUUID(), magistrat: { id: zola.id } });
     await sendApplication({
       ...aix,
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: generalCallId },
+      callForApplications: { id: generalAppelId },
       magistrat: { id: zola.id },
     });
     const withdrawn = { ...aix, applicationId: crypto.randomUUID(), magistrat: { id: sand.id } };
@@ -1564,10 +1564,10 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     member,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['CA  LYON'],
@@ -1576,7 +1576,7 @@ test.describe('Veille des postes E2E', () => {
     const applicationId = crypto.randomUUID();
     await sendApplication({
       applicationId,
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'CA  LYON' },
     });
@@ -1595,11 +1595,11 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
@@ -1609,13 +1609,13 @@ test.describe('Veille des postes E2E', () => {
       ],
       type: 'CCASS',
     });
-    const targeted = await postsOf(callId);
+    const targeted = await postsOf(appelId);
     const [counsellor, profiledCounsellor, chamberPresident]: [string, string, string] = [
       crypto.randomUUID(),
       crypto.randomUUID(),
       crypto.randomUUID(),
     ];
-    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId } };
     await sendApplication({ ...sent, applicationId: counsellor, target: { id: targeted.get('Conseiller')!.id } });
     await sendApplication({
       ...sent,
@@ -1634,8 +1634,8 @@ test.describe('Veille des postes E2E', () => {
       query: { limit: 200 },
       throwOnError: true,
     });
-    const opened = await agent.callsForApplications.findApplication({
-      path: { applicationId: profiledCounsellor, callId },
+    const opened = await agent.appelsACandidatures.findApplication({
+      path: { appelId, applicationId: profiledCounsellor },
       throwOnError: true,
     });
 
@@ -1657,11 +1657,11 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
@@ -1670,7 +1670,7 @@ test.describe('Veille des postes E2E', () => {
       ],
       type: 'CCASS',
     });
-    const posts = await postsOf(callId);
+    const posts = await postsOf(appelId);
     const target = { id: posts.get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
       const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
@@ -1678,7 +1678,7 @@ test.describe('Veille des postes E2E', () => {
     };
     // other scenarios also apply to the referendary counsellors
     const before = await referendaryCounsellors();
-    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId }, target };
+    const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId }, target };
     await sendApplication({ ...sent, applicationId: crypto.randomUUID() });
     const withdrawn = { ...sent, applicationId: crypto.randomUUID() };
     await sendApplication(withdrawn);
@@ -1692,22 +1692,22 @@ test.describe('Veille des postes E2E', () => {
     expect(await referendaryCounsellors()).toBe(before + 1);
   });
 
-  test('should count and list the applications of a profiled post from one call to the next', async ({
+  test('should count and list the applications of a profiled post from one appel to the next', async ({
     agent,
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
-    const first = await publishedCall({
+    const first = await publishedAppel({
       ...form,
       targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
     });
     const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
-    const second = await publishedCall({
+    const second = await publishedAppel({
       ...form,
       targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true, profiledPostId })],
     });
@@ -1758,15 +1758,15 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     postsOf,
-    publishedCall,
+    publishedAppel,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const { profiledPostId } = (await postsOf(appelId)).get('Conseiller (profilé)')!;
 
     const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'REFERENDARY_COUNSELLOR' },
@@ -1780,15 +1780,15 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     postsOf,
-    publishedCall,
+    publishedAppel,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(callId)).get('Conseiller (profilé)')!;
+    const { profiledPostId } = (await postsOf(appelId)).get('Conseiller (profilé)')!;
 
     const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { position: 'COUNSELLOR' },
@@ -1803,10 +1803,10 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [
@@ -1815,9 +1815,9 @@ test.describe('Veille des postes E2E', () => {
       ],
       type: 'CCASS',
     });
-    const targeted = await postsOf(callId);
+    const targeted = await postsOf(appelId);
     const [social, criminal]: [string, string] = [crypto.randomUUID(), crypto.randomUUID()];
-    const sent = { callForApplications: { id: callId }, magistrat: { id: magistratId } };
+    const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId } };
     await sendApplication({
       ...sent,
       applicationId: social,
@@ -1855,16 +1855,16 @@ test.describe('Veille des postes E2E', () => {
     expect,
     magistratId,
     postsOf,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'THIRD_CIVIL' })],
       type: 'CCASS',
     });
-    const target = { id: (await postsOf(callId)).get('Président de la troisième chambre civile')!.id };
+    const target = { id: (await postsOf(appelId)).get('Président de la troisième chambre civile')!.id };
     const chambers = async () => {
       const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
       return data.positions
@@ -1875,7 +1875,7 @@ test.describe('Veille des postes E2E', () => {
     const before = new Map(await chambers());
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target,
     });
@@ -1892,10 +1892,10 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
     magistratId,
-    publishedCall,
+    publishedAppel,
     sendApplication,
   }) => {
-    const callId = await publishedCall({
+    const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetJuridictions: ['TJ  BEZIERS'],
@@ -1903,7 +1903,7 @@ test.describe('Veille des postes E2E', () => {
     });
     await sendApplication({
       applicationId: crypto.randomUUID(),
-      callForApplications: { id: callId },
+      callForApplications: { id: appelId },
       magistrat: { id: magistratId },
       target: { id: 'TJ  BEZIERS' },
     });

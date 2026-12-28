@@ -10,7 +10,7 @@ model File {
   storageProvider PrismaStorageProviderEnum @default(SCALEWAY) @map("storage_provider") @ignore
 
   attachedToApplications              ApplicationAttachment[]
-  attachedToCallsForApplications      CallForApplicationsAttachment[]
+  attachedToAppelsACandidatures       AppelACandidaturesAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]
   attachedToObservationMemberComments ObservationMemberCommentScreenshot[]
   attachedToObservations              ObservationFile[]
@@ -18,7 +18,7 @@ model File {
   attachedToReports                   ReportFile[]
   attachedToSessions                  SessionAttachment[]
   attachedToSummaries                 SummaryAttachment[]
-  callForApplicationsDocumentPdf      CallForApplicationsDocument?
+  appelACandidaturesDocumentPdf       AppelACandidaturesDocument?
   createdBy                           User?                                @relation("file_creator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   filePublicUrls                      FilePublicUrl[]
   includedInHelpPagesContent          HelpPageScreenshot[]

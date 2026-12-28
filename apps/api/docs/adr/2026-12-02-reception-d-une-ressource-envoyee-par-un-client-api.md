@@ -30,7 +30,7 @@ est remis à Akabia, qui code le site sans lire notre code.
   dépasse pas celui qu'on a reçoit 204 sans effet. À `changedAt` égal, le premier reçu fait foi.
   `fondation.application.outcome` (`STORED` ou `IGNORED`) dit dans l'évènement de requête ce qui
   s'est passé. Une ressource se retire par un statut (`WITHDRAWN`), jamais par un `DELETE`.
-- **Verrou sur le parent en tête de transaction** : `lockCallForApplicationsRawQuery` prend la
+- **Verrou sur le parent en tête de transaction** : `lockAppelACandidaturesRawQuery` prend la
   ligne de l'appel `FOR UPDATE` avant de lire la candidature. Deux envois rapprochés de la même
   candidature passent l'un après l'autre, le second lit ce que le premier a écrit. La
   modification et la suppression de l'appel attendent aussi : la suppression, refusée par le
@@ -84,7 +84,7 @@ est remis à Akabia, qui code le site sans lire notre code.
 - Le même identifiant envoyé en même temps sous deux appels différents finit en 500 (P2002) pour
   le second. C'est accepté : le site tire un UUID par candidature.
 - Un appel qui a reçu une candidature, même retirée, ne se supprime plus. Le contrat sert
-  `canDelete`, calculé par la même règle du domaine que `CallForApplications.delete` : le
+  `canDelete`, calculé par la même règle du domaine que `AppelACandidatures.delete` : le
   Secrétariat général ne voit plus le bouton « Supprimer ». Une candidature arrivée après
   l'affichage de la page reste refusée au clic, avec son message.
 - Une prochaine ressource envoyée par un client API reprend ce motif : identifiant du client, `PUT`

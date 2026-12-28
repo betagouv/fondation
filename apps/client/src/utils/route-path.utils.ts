@@ -28,14 +28,14 @@ export const ROUTE_PATHS = {
   REDIRECT_MAGISTRAT_LOLFI: '/session/:sessionId/dossier/:fileId/lolfi-magistrat',
   SG: {
     CSM: {
-      CALLS_FOR_APPLICATIONS: '/secretariat-general/csm/appels-a-candidature',
-      CALLS_FOR_APPLICATIONS_DETAILS: '/secretariat-general/csm/appels-a-candidature/:callId',
-      CALLS_FOR_APPLICATIONS_DOCUMENT: '/secretariat-general/csm/appels-a-candidature/:callId/document',
-      CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT:
-        '/secretariat-general/csm/appels-a-candidature/:callId/document/texte',
-      CALLS_FOR_APPLICATIONS_ONGOING: '/secretariat-general/csm/appels-a-candidature/en-cours',
-      CALLS_FOR_APPLICATIONS_PAST: '/secretariat-general/csm/appels-a-candidature/passes',
-      CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS:
+      APPELS_A_CANDIDATURES: '/secretariat-general/csm/appels-a-candidature',
+      APPELS_A_CANDIDATURES_DETAILS: '/secretariat-general/csm/appels-a-candidature/:appelId',
+      APPELS_A_CANDIDATURES_DOCUMENT: '/secretariat-general/csm/appels-a-candidature/:appelId/document',
+      APPELS_A_CANDIDATURES_DOCUMENT_TEXT:
+        '/secretariat-general/csm/appels-a-candidature/:appelId/document/texte',
+      APPELS_A_CANDIDATURES_ONGOING: '/secretariat-general/csm/appels-a-candidature/en-cours',
+      APPELS_A_CANDIDATURES_PAST: '/secretariat-general/csm/appels-a-candidature/passes',
+      APPELS_A_CANDIDATURES_UNRECOGNISED_EMAILS:
         '/secretariat-general/csm/appels-a-candidature/adresses-a-rattacher',
       ROOT: '/secretariat-general/csm',
       SELECTION_PROCESS: '/secretariat-general/csm/processus-de-selection',

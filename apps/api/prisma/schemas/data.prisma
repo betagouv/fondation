@@ -13,8 +13,8 @@ model Juridiction {
 
   applications              Application[]
   comments                  JuridictionComment[]
-  targetedByCalls           CallForApplicationsTargetJuridiction[]
-  changedInCalls            CallForApplicationsChangedJuridiction[]
+  targetedByAppels          AppelACandidaturesTargetJuridiction[]
+  changedInAppels           AppelACandidaturesChangedJuridiction[]
   excludedByUserIds         ExcludedJuridiction[]
   positions                 Position[]
   detectedInNominationFiles DossierDeNomination[]

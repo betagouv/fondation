@@ -7,15 +7,15 @@ import { useIntl } from 'react-intl';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { useVivierFilters } from '../hooks/useVivierFilters';
 import {
-  ApplicationCall,
+  ApplicationAppel,
   ApplicationMagistratCell,
   ApplicationSubmittedOnCell,
-} from '@/features/calls-for-applications/components/ApplicationCells';
+} from '@/features/appels-a-candidatures/components/ApplicationCells';
 import {
   ApplicationSidePanel,
   OpenApplicationButton,
   useFocusOpenButtonOnClose,
-} from '@/features/calls-for-applications/components/ApplicationSidePanel';
+} from '@/features/appels-a-candidatures/components/ApplicationSidePanel';
 import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
@@ -31,7 +31,7 @@ const NO_FACETS: VivierFacets = { magistratStatuses: [] };
 const h = createColumnHelper<VivierItem>();
 const idOf = (application: VivierItem) => application.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, call: false, currentPosition: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPosition: false };
 
 function CurrentPositionCell(props: { magistrat: VivierItem['magistrat'] }) {
   if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
@@ -86,11 +86,11 @@ function useVivierColumns(onOpen: (application: VivierItem) => void, facets: Viv
         minSize: 190,
         size: 190,
       }),
-      h.accessor('call', {
-        cell: ({ getValue }) => <ApplicationCall call={getValue()} small />,
+      h.accessor('appel', {
+        cell: ({ getValue }) => <ApplicationAppel appel={getValue()} small />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Appel à candidatures' }),
-        id: 'call',
+        id: 'appel',
         size: 260,
       }),
       ...(opensApplications
@@ -98,8 +98,8 @@ function useVivierColumns(onOpen: (application: VivierItem) => void, facets: Viv
             h.display({
               cell: ({ row }) => (
                 <OpenApplicationButton
+                  appel={row.original.appel}
                   applicationId={row.original.id}
-                  call={row.original.call}
                   magistratName={row.original.magistrat.name}
                   onClick={() => onOpen(row.original)}
                 />
@@ -210,11 +210,11 @@ export function VivierTable(props: {
         />
       </div>
       <ApplicationSidePanel
+        appelId={opened?.appel.id ?? ''}
         applicationId={opened?.id ?? null}
-        callId={opened?.call.id ?? ''}
         navigation={{ onNext: navigation.next, onPrevious: navigation.previous }}
         onClose={() => setOpened(null)}
-        withCall
+        withAppel
       />
     </>
   );

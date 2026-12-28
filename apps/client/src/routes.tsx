@@ -283,62 +283,62 @@ export const routes: RouteObject[] = [
                 // keeps the filters of a saved link
                 loader: ({ request }) =>
                   redirect(
-                    `${ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}${new URL(request.url).search}`,
+                    `${ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_ONGOING}${new URL(request.url).search}`,
                   ),
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ OngoingCallsForApplicationsTab }) => ({ Component: OngoingCallsForApplicationsTab }),
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ OngoingAppelsACandidaturesTab }) => ({ Component: OngoingAppelsACandidaturesTab }),
                   ),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_ONGOING,
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ PastCallsForApplicationsTab }) => ({ Component: PastCallsForApplicationsTab }),
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ PastAppelsACandidaturesTab }) => ({ Component: PastAppelsACandidaturesTab }),
                   ),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_PAST,
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ UnrecognisedEmailsCallsForApplicationsTab }) => ({
-                      Component: UnrecognisedEmailsCallsForApplicationsTab,
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ UnrecognisedEmailsAppelsACandidaturesTab }) => ({
+                      Component: UnrecognisedEmailsAppelsACandidaturesTab,
                     }),
                   ),
                 loader: roleGuard(AUTHORIZED_ROLES.NONE),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_UNRECOGNISED_EMAILS,
               },
             ],
             lazy: () =>
-              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
-                ({ CallsForApplicationsPage }) => ({ Component: CallsForApplicationsPage }),
+              import('@/pages/appels-a-candidatures/AppelsACandidaturesPage').then(
+                ({ AppelsACandidaturesPage }) => ({ Component: AppelsACandidaturesPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDetailsPage').then(
-                ({ CallForApplicationsDetailsPage }) => ({ Component: CallForApplicationsDetailsPage }),
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDetailsPage').then(
+                ({ AppelACandidaturesDetailsPage }) => ({ Component: AppelACandidaturesDetailsPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDocumentPage').then(
-                ({ CallForApplicationsDocumentPage }) => ({ Component: CallForApplicationsDocumentPage }),
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDocumentPage').then(
+                ({ AppelACandidaturesDocumentPage }) => ({ Component: AppelACandidaturesDocumentPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DOCUMENT,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDocumentTextPage').then(
-                ({ CallForApplicationsDocumentTextPage }) => ({
-                  Component: CallForApplicationsDocumentTextPage,
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDocumentTextPage').then(
+                ({ AppelACandidaturesDocumentTextPage }) => ({
+                  Component: AppelACandidaturesDocumentTextPage,
                 }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DOCUMENT_TEXT,
           },
           {
             lazy: () =>

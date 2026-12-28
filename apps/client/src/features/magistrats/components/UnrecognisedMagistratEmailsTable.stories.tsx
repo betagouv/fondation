@@ -134,7 +134,7 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Session/CSM/CallsForApplications/UnrecognisedMagistratEmailsTable',
+  title: 'Session/CSM/AppelsACandidatures/UnrecognisedMagistratEmailsTable',
 } satisfies Meta<typeof UnrecognisedMagistratEmailsTableStory>;
 
 export default meta;

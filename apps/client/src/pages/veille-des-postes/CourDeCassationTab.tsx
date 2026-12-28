@@ -5,7 +5,7 @@ import { CourDeCassationHoldersTable } from '@/features/veille-des-postes/compon
 import { CourDeCassationViviersBanner } from '@/features/veille-des-postes/components/CourDeCassationViviersBanner';
 import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
-import { areCallsForApplicationsReleased } from '@/utils/release.utils';
+import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
 
 import {
   courDeCassationPositionOf,
@@ -31,7 +31,7 @@ export function CourDeCassationTab() {
       onSidePanelToggle={onSidePanelToggle}
       position={position}
       positionHeader={(positions) => {
-        const viviers = areCallsForApplicationsReleased()
+        const viviers = areAppelsACandidaturesReleased()
           ? positions.find(({ id }) => id === position)?.viviers
           : undefined;
         return (

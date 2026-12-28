@@ -218,8 +218,8 @@ describe('AdminActionLogPage', () => {
       page: { type: 'USER' as const, userId: 'user-1' },
     },
     {
-      href: '/secretariat-general/csm/appels-a-candidature/call-1',
-      page: { callId: 'call-1', type: 'CALL_FOR_APPLICATIONS' as const },
+      href: '/secretariat-general/csm/appels-a-candidature/appel-1',
+      page: { appelId: 'appel-1', type: 'APPEL_A_CANDIDATURES' as const },
     },
   ])('opens the $page.type a line is about', async ({ href, page }) => {
     stubFilters();
