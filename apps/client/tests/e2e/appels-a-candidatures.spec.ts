@@ -6,7 +6,7 @@ test.describe('appels à candidatures', () => {
     // Soit un appel précédent sur un poste de conseiller profilé
     const search = crypto.randomUUID();
     const precision = `chargé de mission ${search}`;
-    await http.http.post('/api/calls-for-applications/v1', {
+    await http.http.post('/api/appels-a-candidatures/v1', {
       data: {
         targetPositions: [{ adaptsGuidelines: false, position: 'COUNSELLOR', precision, profiled: true }],
         type: 'CCASS',

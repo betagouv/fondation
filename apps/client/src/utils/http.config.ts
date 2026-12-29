@@ -45,7 +45,7 @@ export const UPLOAD_ROUTES = [
 
 /** the timeout also aborts the reading of the body: a large file takes minutes on a slow line */
 export const DOWNLOAD_ROUTES = [
-  '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}/attachment',
+  '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}/attachment',
   '/api/files/v1/{fileUrlId}',
 ] as const;
 

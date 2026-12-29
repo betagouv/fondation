@@ -65,7 +65,7 @@ en mémoire : vingt envois simultanés de 100 Mio ne tiennent pas dans un conten
   fait déjà pour les autres fichiers sans lien. Les 7 jours et les 120 s sont écrits au contrat
   comme des propositions.
 - **Lecture** : le pôle des nominations télécharge la pièce par la candidature,
-  `GET /api/calls-for-applications/v1/:appelId/applications/:candidatureId/attachment` (FON-915).
+  `GET /api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId/attachment` (FON-915).
   Le nom de téléchargement est `attachment_name` de la candidature, pas `files.name`, qui vaut
   `<attachmentId>.<format>` ; le type MIME est celui du format vérifié à la réception, écrit dans
   le chemin de l'objet, pas celui de l'extension que le magistrat a saisie. Le fichier part en flux

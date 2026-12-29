@@ -751,7 +751,7 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get('*/api/calls-for-applications/v1', ({ request }) => {
+      http.get('*/api/appels-a-candidatures/v1', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
         if (args.loadFails || (args.nextPageFails && page > 1))
           return new HttpResponse(null, { status: 500 });
@@ -767,31 +767,31 @@ const meta = {
           years: [2026, 2025],
         });
       }),
-      http.get('*/api/calls-for-applications/v1/form', () =>
+      http.get('*/api/appels-a-candidatures/v1/form', () =>
         args.formLoadFails
           ? new HttpResponse(null, { status: 500 })
           : HttpResponse.json<FoundAppelACandidaturesFormDto>(FORM),
       ),
-      http.post('*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal', () =>
+      http.post('*/api/appels-a-candidatures/v1/profiled-posts/:profiledPostId/withdrawal', () =>
         args.withdrawalFails
           ? new HttpResponse(null, { status: 500 })
           : new HttpResponse(null, { status: 204 }),
       ),
       http.delete(
-        '*/api/calls-for-applications/v1/profiled-posts/:profiledPostId/withdrawal',
+        '*/api/appels-a-candidatures/v1/profiled-posts/:profiledPostId/withdrawal',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.post(
-        '*/api/calls-for-applications/v1',
+        '*/api/appels-a-candidatures/v1',
         () =>
           saveFailure(args) ??
           HttpResponse.json<CreatedAppelACandidaturesDto>({ id: 'appel-new' }, { status: 201 }),
       ),
       http.put(
-        '*/api/calls-for-applications/v1/:appelId',
+        '*/api/appels-a-candidatures/v1/:appelId',
         () => saveFailure(args) ?? new HttpResponse(null, { status: 204 }),
       ),
-      http.delete('*/api/calls-for-applications/v1/:appelId', () =>
+      http.delete('*/api/appels-a-candidatures/v1/:appelId', () =>
         args.deleteFails ? new HttpResponse(null, { status: 500 }) : new HttpResponse(null, { status: 204 }),
       ),
     );

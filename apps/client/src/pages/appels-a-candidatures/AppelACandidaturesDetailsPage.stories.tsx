@@ -977,8 +977,8 @@ const meta = {
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
     msw.use(
-      http.get('*/api/calls-for-applications/v1/form', () => HttpResponse.json(FORM)),
-      http.get('*/api/calls-for-applications/v1/:appelId/document', () =>
+      http.get('*/api/appels-a-candidatures/v1/form', () => HttpResponse.json(FORM)),
+      http.get('*/api/appels-a-candidatures/v1/:appelId/document', () =>
         HttpResponse.json({
           canDelete: args.document === 'DRAFT',
           pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
@@ -991,7 +991,7 @@ const meta = {
           },
         }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId', () =>
+      http.get('*/api/appels-a-candidatures/v1/:appelId', () =>
         args.found
           ? HttpResponse.json<FoundAppelACandidaturesDto>({
               appel: {
@@ -1090,12 +1090,12 @@ const meta = {
             })
           : new HttpResponse(null, { status: 404 }),
       ),
-      http.delete('*/api/calls-for-applications/v1/:appelId', () => new HttpResponse(null, { status: 204 })),
+      http.delete('*/api/appels-a-candidatures/v1/:appelId', () => new HttpResponse(null, { status: 204 })),
       http.post(
-        '*/api/calls-for-applications/v1/:appelId/publication',
+        '*/api/appels-a-candidatures/v1/:appelId/publication',
         () => new HttpResponse(null, { status: 204 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/attachments', () =>
+      http.get('*/api/appels-a-candidatures/v1/:appelId/attachments', () =>
         HttpResponse.json<ListedAppelACandidaturesAttachmentsDto>({
           items: args.attachments ? ATTACHMENTS : [],
           signedDocument: signed
@@ -1137,10 +1137,10 @@ const meta = {
         }),
       ),
       http.put(
-        '*/api/calls-for-applications/v1/:appelId/attachments',
+        '*/api/appels-a-candidatures/v1/:appelId/attachments',
         () => new HttpResponse(null, { status: 204 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/attachments/:fileId', ({ params }) =>
+      http.get('*/api/appels-a-candidatures/v1/:appelId/attachments/:fileId', ({ params }) =>
         HttpResponse.json({
           id: String(params.fileId),
           name: 'Pièce jointe.pdf',
@@ -1148,18 +1148,18 @@ const meta = {
         }),
       ),
       http.delete(
-        '*/api/calls-for-applications/v1/:appelId/attachments/:fileId',
+        '*/api/appels-a-candidatures/v1/:appelId/attachments/:fileId',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.patch(
-        '*/api/calls-for-applications/v1/:appelId/attachments/:fileId',
+        '*/api/appels-a-candidatures/v1/:appelId/attachments/:fileId',
         () => new HttpResponse(null, { status: 204 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/posts', () =>
+      http.get('*/api/appels-a-candidatures/v1/:appelId/posts', () =>
         HttpResponse.json<ListedAppelACandidaturesPostsDto>({ groups }),
       ),
       http.get(
-        '*/api/calls-for-applications/v1/:appelId/applications.xlsx',
+        '*/api/appels-a-candidatures/v1/:appelId/candidatures.xlsx',
         () =>
           new HttpResponse('PK', {
             headers: {
@@ -1169,7 +1169,7 @@ const meta = {
             },
           }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/applications', ({ request }) => {
+      http.get('*/api/appels-a-candidatures/v1/:appelId/candidatures', ({ request }) => {
         const status = new URL(request.url).searchParams.get('status') as CandidatureStatus | null;
         const items = candidatures[status ?? 'ALL'];
         return HttpResponse.json<ListedCandidaturesDto>({
@@ -1182,13 +1182,13 @@ const meta = {
           totalCount: items.length,
         });
       }),
-      http.get('*/api/calls-for-applications/v1/:appelId/applications/:candidatureId', () =>
+      http.get('*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId', () =>
         args.candidature === 'NOT_FOUND'
           ? new HttpResponse(null, { status: 404 })
           : HttpResponse.json<FoundCandidatureDto>(FOUND_CANDIDATURES[args.candidature]),
       ),
       http.get(
-        '*/api/calls-for-applications/v1/:appelId/applications/:candidatureId/attachment',
+        '*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId/attachment',
         () => new HttpResponse('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } }),
       ),
     );

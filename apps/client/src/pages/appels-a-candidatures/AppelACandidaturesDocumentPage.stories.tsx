@@ -323,35 +323,35 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get('*/api/calls-for-applications/v1/form', () =>
+      http.get('*/api/appels-a-candidatures/v1/form', () =>
         HttpResponse.json({
           positionPrecisionMaxLength: 500,
         } satisfies Partial<FoundAppelACandidaturesFormDto>),
       ),
-      http.get(`*/api/calls-for-applications/v1/${APPEL_ID}`, () => HttpResponse.json(FOUND[args.appel])),
-      http.get(`*/api/calls-for-applications/v1/${APPEL_ID}/document.html`, () =>
+      http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}`, () => HttpResponse.json(FOUND[args.appel])),
+      http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}/document.html`, () =>
         HttpResponse.html(appelACandidaturesDocument(args.appel)),
       ),
-      http.get(`*/api/calls-for-applications/v1/${APPEL_ID}/document`, () =>
+      http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}/document`, () =>
         HttpResponse.json(documentOf(args)),
       ),
       http.put(
-        `*/api/calls-for-applications/v1/${APPEL_ID}/document/recipients`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/recipients`,
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.put(
-        `*/api/calls-for-applications/v1/${APPEL_ID}/document/text`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/text`,
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.delete(
-        `*/api/calls-for-applications/v1/${APPEL_ID}/document/text`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/text`,
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.post(
-        `*/api/calls-for-applications/v1/${APPEL_ID}/document/validation`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/validation`,
         () => new HttpResponse(null, { status: 204 }),
       ),
-      http.get(`*/api/calls-for-applications/v1/${APPEL_ID}/attachments`, () =>
+      http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}/attachments`, () =>
         HttpResponse.json<ListedAppelACandidaturesAttachmentsDto>({
           items: [],
           signedDocument:
@@ -369,7 +369,7 @@ const meta = {
           types: [],
         }),
       ),
-      http.get(`*/api/calls-for-applications/v1/${APPEL_ID}/attachments/:fileId`, () =>
+      http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}/attachments/:fileId`, () =>
         HttpResponse.json({
           id: 'signed',
           name: 'Appel signé.pdf',
