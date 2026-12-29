@@ -70,11 +70,11 @@ export function RepresentantDsjSelector(
   const { mutate: createRepresentantDsjMutation, isPending: isCreating } = useCreateRepresentantDsjMutation();
   const createRepresentantDsj = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: `Créer le contact DSJ\u00A0?` }),
+      title: formatMessage({ defaultMessage: `Créer le représentant DSJ\u00A0?` }),
       content: (
         <p>
           <FormattedMessage
-            defaultMessage={`Le contact «\u00A0{trimmed}\u00A0» sera créé.`}
+            defaultMessage={`Le représentant «\u00A0{trimmed}\u00A0» sera créé.`}
             values={{ trimmed }}
           />
         </p>

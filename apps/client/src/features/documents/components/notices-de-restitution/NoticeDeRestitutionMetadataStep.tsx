@@ -29,7 +29,7 @@ const MetadataSchema = z.object({
   hasRenunciation: z.boolean(),
   membreIds: z.array(z.string()),
   presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
-  representantDsjId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
+  representantDsjId: z.string().min(1, 'Veuillez sélectionner un représentant DSJ'),
   secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
   time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
 });

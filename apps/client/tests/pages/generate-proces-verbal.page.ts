@@ -26,7 +26,7 @@ class RepresentantDsjCombobox {
 
   get confirmButton(): Locator {
     return this.page
-      .getByRole('dialog', { name: 'Créer le contact DSJ' })
+      .getByRole('dialog', { name: 'Créer le représentant DSJ' })
       .getByRole('button', { name: 'Confirmer' });
   }
 
