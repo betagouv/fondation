@@ -4,6 +4,9 @@ import type { SystemUpdateCause } from '@/features/documents/hooks/useSystemUpda
 import { AlertBanner } from '@/shared/ui/alert-banner';
 
 const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
+  DEPORT: {
+    defaultMessage: "Les membres déportés d'une proposition ont changé. Le PV garde ceux de la séance.",
+  },
   DESIGNATION: {
     defaultMessage:
       "La désignation d'un membre déporté ou d'un rapporteur a changé. Si celle du PV est erronée, éditez-le.",
@@ -20,9 +23,6 @@ const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
   OUTCOME: {
     defaultMessage:
       "L'issue d'une proposition a changé. Le PV garde celle décidée en séance : la nouvelle sera restituée par la séance qui l'a décidée.",
-  },
-  RECUSAL: {
-    defaultMessage: "Les membres déportés d'une proposition ont changé. Le PV garde ceux de la séance.",
   },
   REPORTERS: {
     defaultMessage: "Les rapporteurs d'une proposition ont changé. Le PV garde ceux de la séance.",

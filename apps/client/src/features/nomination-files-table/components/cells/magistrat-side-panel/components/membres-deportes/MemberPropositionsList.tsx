@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 import { memberFullName } from '@/utils/user.utils';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
-import { propositionLabel, type MemberPropositions } from './recused-reporters';
+import { propositionLabel, type MemberPropositions } from './reporters-deportes';
 
 function propositionNumber(file: SessionNominationFile): string {
   return file.content.numeroDeDossier === null

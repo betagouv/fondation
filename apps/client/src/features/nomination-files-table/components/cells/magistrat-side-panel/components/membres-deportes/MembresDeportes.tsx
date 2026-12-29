@@ -3,32 +3,40 @@ import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
 import { MemberTagSelect } from '@/shared/components/member-tag-select';
 import { memberFullName } from '@/utils/user.utils';
-import type { RecusedMembersDto } from '@api/types';
+import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMemberListQuery } from '@queries/members.queries';
-import { useRecuseMembersMutation, type SessionNominationFile } from '@queries/nomination-sessions.queries';
+import {
+  useUpdateMembresDeportesMutation,
+  type SessionNominationFile,
+} from '@queries/nomination-sessions.queries';
 
-const NON_RECUSABLE_LABELS = {
+const NON_DEPORTABLE_LABELS = {
   REPORTER: defineMessage({ defaultMessage: '{name} (rapporteur)' }),
-} satisfies Record<SessionNominationFile['nonRecusableMembers'][number]['reason'], MessageDescriptor>;
+} satisfies Record<SessionNominationFile['nonDeportableMembers'][number]['reason'], MessageDescriptor>;
 
-export function RecusedMembers(props: {
+export function MembresDeportes(props: {
+  membresDeportes: UpdatedMembresDeportesDto['membresDeportes'];
   nominationFile: SessionNominationFile;
-  recusedMembers: RecusedMembersDto['recusedMembers'];
 }) {
-  const { nominationFile, recusedMembers } = props;
+  const { membresDeportes, nominationFile } = props;
   const { formation, sessionId } = useNominationFilesTable();
-  const { isError: saveFailed, isPending, mutate, variables } = useRecuseMembersMutation(nominationFile.id);
+  const {
+    isError: saveFailed,
+    isPending,
+    mutate,
+    variables,
+  } = useUpdateMembresDeportesMutation(nominationFile.id);
   const { formatMessage } = useIntl();
   const { data } = useMemberListQuery({
     formations: ['COMMUN', formation],
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
-  const selectedIds = isPending ? variables.memberIds : recusedMembers.map(({ id }) => id);
-  // a member deactivated since stays among the recused members, absent from the member list
-  const members = new Map([...recusedMembers, ...(data?.items ?? [])].map((member) => [member.id, member]));
-  const reasons = new Map(nominationFile.nonRecusableMembers.map(({ id, reason }) => [id, reason]));
-  const recuse = (memberIds: string[]) => mutate({ memberIds, sessionId });
+  const selectedIds = isPending ? variables.memberIds : membresDeportes.map(({ id }) => id);
+  // a member deactivated since stays among the membres déportés, absent from the member list
+  const members = new Map([...membresDeportes, ...(data?.items ?? [])].map((member) => [member.id, member]));
+  const reasons = new Map(nominationFile.nonDeportableMembers.map(({ id, reason }) => [id, reason]));
+  const updateDeports = (memberIds: string[]) => mutate({ memberIds, sessionId });
 
   return (
     <div className="fr-mb-2v">
@@ -40,8 +48,8 @@ export function RecusedMembers(props: {
           )
         }
         label={<FormattedMessage defaultMessage="Ajouter un membre qui se déporte" />}
-        onAdd={(id) => recuse([...selectedIds, id])}
-        onRemove={(id) => recuse(selectedIds.filter((selectedId) => selectedId !== id))}
+        onAdd={(id) => updateDeports([...selectedIds, id])}
+        onRemove={(id) => updateDeports(selectedIds.filter((selectedId) => selectedId !== id))}
         options={(data?.items ?? [])
           .filter(({ id }) => !selectedIds.includes(id))
           .sort((a, b) => a.lastName.localeCompare(b.lastName))
@@ -51,7 +59,7 @@ export function RecusedMembers(props: {
             return {
               disabled: !!reason,
               id: member.id,
-              label: reason ? formatMessage(NON_RECUSABLE_LABELS[reason], { name }) : name,
+              label: reason ? formatMessage(NON_DEPORTABLE_LABELS[reason], { name }) : name,
             };
           })}
         placeholder={<FormattedMessage defaultMessage="Sélectionner" />}

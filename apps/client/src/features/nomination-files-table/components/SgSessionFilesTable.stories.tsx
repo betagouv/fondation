@@ -13,24 +13,24 @@ import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.fac
 
 import { SgSessionFilesTable } from './SgSessionFilesTable';
 
-// a member recused from an unaffected file, which the bulk affectation skips
-const RECUSALS = new Map([
+// a membre déporté on an unaffected file, which the bulk affectation skips
+const DEPORTS = new Map([
   ['dossier-5', sessionMembers.map(({ firstName, id, lastName }) => ({ firstName, id, lastName }))],
 ]);
 
 // as the API serves them to the Secrétariat général: a file editable until it is locked,
-// never a reporter recused nor a recused member affected
+// never a reporter déporté nor a membre déporté affected
 const sgSessionFiles = sessionFiles.map((file) => {
   const canUpdate = file.content.lockedReason === null;
-  const recusedMembers = RECUSALS.get(file.id) ?? file.recusedMembers;
+  const membresDeportes = DEPORTS.get(file.id) ?? file.membresDeportes;
   return {
     ...file,
     canUpdate,
-    nonAffectableMembers: recusedMembers.map(({ id }) => ({ id, reason: 'RECUSED' as const })),
-    nonRecusableMembers: canUpdate
+    membresDeportes,
+    nonAffectableMembers: membresDeportes.map(({ id }) => ({ id, reason: 'DEPORTE' as const })),
+    nonDeportableMembers: canUpdate
       ? file.reporters.map(({ id }) => ({ id, reason: 'REPORTER' as const }))
       : [],
-    recusedMembers,
   };
 });
 
@@ -63,7 +63,7 @@ const bulkActionHandlers = [
   http.put('*/api/sessions/v2/:sessionId/files/outcome', () => new HttpResponse(null, { status: 204 })),
   http.put('*/api/sessions/v2/:sessionId/files/priorities', () => new HttpResponse(null, { status: 204 })),
   http.put(
-    '*/api/sessions/v2/:sessionId/files/recused-members',
+    '*/api/sessions/v2/:sessionId/files/membres-deportes',
     () => new HttpResponse(null, { status: 204 }),
   ),
 ];

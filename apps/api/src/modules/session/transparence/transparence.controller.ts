@@ -38,9 +38,9 @@ import { AutoAffectationDto } from './infrastructure/dtos/auto-affectation.dto';
 import {
   AffectReportersDto,
   ListNominationFilesQueryDto,
-  RecusedMembersDto,
-  RecuseMembersDto,
-  RecuseNominationFilesMembersDto,
+  UpdatedMembresDeportesDto,
+  UpdateMembresDeportesDto,
+  UpdateNominationFilesMembresDeportesDto,
   UpdateAuditionDateDto,
   UpdateAuditionRequestDto,
   UpdateCommentDto,
@@ -479,28 +479,33 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/recused-members')
+  @Put('/:sessionId/files/:nominationFileId/membres-deportes')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ status: HttpStatus.OK, type: RecusedMembersDto })
-  recuseMembers(
+  @ZodResponse({ status: HttpStatus.OK, type: UpdatedMembresDeportesDto })
+  updateMembresDeportes(
     @AuthedUserId() authorId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
-    @Body() body: RecuseMembersDto,
-  ): Promise<RecusedMembersDto> {
-    return this.sessions.recuseMembers({ authorId, memberIds: body.memberIds, nominationFileId, sessionId });
+    @Body() body: UpdateMembresDeportesDto,
+  ): Promise<UpdatedMembresDeportesDto> {
+    return this.sessions.updateMembresDeportes({
+      authorId,
+      memberIds: body.memberIds,
+      nominationFileId,
+      sessionId,
+    });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/recused-members')
+  @Put('/:sessionId/files/membres-deportes')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async recuseNominationFilesMembers(
+  async updateNominationFilesMembresDeportes(
     @AuthedUserId() authorId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Body() body: RecuseNominationFilesMembersDto,
+    @Body() body: UpdateNominationFilesMembresDeportesDto,
   ): Promise<void> {
-    await this.sessions.recuseNominationFilesMembers({ authorId, recusals: body.items, sessionId });
+    await this.sessions.updateNominationFilesMembresDeportes({ authorId, deports: body.items, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')

@@ -32,12 +32,12 @@ enum PrismaDocVersionStatusEnum {
 }
 
 enum PrismaDocSystemUpdateCauseEnum {
+  DEPORT
   DESIGNATION
   ORDRE_DU_JOUR_DATE
   ORDRE_DU_JOUR_PROPOSITIONS
   ORDRE_DU_JOUR_TEXT
   OUTCOME
-  RECUSAL
   REPORTERS
   SESSION_DATE
 
@@ -45,7 +45,7 @@ enum PrismaDocSystemUpdateCauseEnum {
   @@schema("docs")
 }
 
-/// what the slot under a proposition prints: the recusal sentence, a text written in the PV, or nothing
+/// what the slot under a proposition prints: the déport sentence, a text written in the PV, or nothing
 enum PrismaOfficialReportNoteStatusEnum {
   GENERATED
   EDITED
@@ -55,10 +55,10 @@ enum PrismaOfficialReportNoteStatusEnum {
   @@schema("docs")
 }
 
-/// what changed since the slot under a proposition was written or emptied by hand: who is recused, or
-/// only how a recused member is named
+/// what changed since the slot under a proposition was written or emptied by hand: who is déporté, or
+/// only how a membre déporté is named
 enum PrismaOfficialReportNoteOutdatedByEnum {
-  RECUSAL
+  DEPORT
   DESIGNATION
 
   @@map("official_report_note_outdated_by_enum")
@@ -291,7 +291,7 @@ model OfficialReportNominationFile {
   targetedGrade    String                    @map("targeted_grade")
   outcome          PrismaDocsFileOutcomeEnum
   outcomeComment   String?                   @map("outcome_comment")
-  // `{ id, name }[]`, like `recusedMembers`
+  // `{ id, name }[]`, like `membresDeportes`
   reporters        Json                      @db.JsonB
 
   htmlEdited          String?   @map("html_edited")
@@ -302,15 +302,15 @@ model OfficialReportNominationFile {
   htmlFromOrdreDuJour Boolean   @default(false) @map("html_from_ordre_du_jour")
   htmlEditedBy        String?   @map("html_edited_by") @db.Uuid
 
-  // `{ id, name }[]`: the members as the recusal named them when it was last read, printed in
+  // `{ id, name }[]`: the members as the déport named them when it was last read, printed in
   // protocol order. A row written before the ids were kept has `id: null` until the next refresh
-  recusedMembers Json                                    @default("[]") @map("recused_members") @db.JsonB
-  note           String?
-  noteStatus     PrismaOfficialReportNoteStatusEnum      @default(GENERATED) @map("note_status")
+  membresDeportes Json                                    @default("[]") @map("membres_deportes") @db.JsonB
+  note            String?
+  noteStatus      PrismaOfficialReportNoteStatusEnum      @default(GENERATED) @map("note_status")
   // what changed since the slot was written or emptied by hand, null when nothing did
-  noteOutdatedBy PrismaOfficialReportNoteOutdatedByEnum? @map("note_outdated_by")
-  noteEditedAt   DateTime?                               @map("note_edited_at")
-  noteEditedBy   String?                                 @map("note_edited_by") @db.Uuid
+  noteOutdatedBy  PrismaOfficialReportNoteOutdatedByEnum? @map("note_outdated_by")
+  noteEditedAt    DateTime?                               @map("note_edited_at")
+  noteEditedBy    String?                                 @map("note_edited_by") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

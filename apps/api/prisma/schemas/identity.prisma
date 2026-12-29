@@ -55,6 +55,7 @@ model User {
   authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
   authorOfAppelACandidaturesChanges            AppelACandidaturesChange[]
   authorOfCourDeCassationProfiledPosts         CourDeCassationProfiledPost[]               @relation("cour_de_cassation_profiled_post_author")
+  authorOfDeportChanges                        MembreDeporteChange[]                       @relation("membre_deporte_change_author")
   authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")
   authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
@@ -69,11 +70,12 @@ model User {
   authorOfOfficialReports                      OfficialReport[]                            @relation("official_reports_author")
   authorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_author")
   authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
-  authorOfRecusalChanges                       RecusedMemberChange[]                       @relation("recused_member_change_author")
   authorOfSessionCommentVersions               SessionCommentVersion[]                     @relation("session_comment_version_author")
   authorOfSummaries                            Summary[]
   authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
   authorOfUserStatusChanges                    UserStatusChange[]                          @relation("user_status_change_author")
+  deportChanges                                MembreDeporteChange[]                       @relation("membre_deporte_change")
+  deports                                      MembreDeporte[]                             @relation("membre_deporte")
   presidentDeSeanceOfJusticePresentationPlans  JusticePresentationPlan[]                   @relation("justice_presentation_president_de_seance")
   presidentDeSeanceOfOfficialReports           OfficialReportVersion[]                     @relation("official_report_version_president_de_seance")
   presidentDeSeanceOfOrdreDuJourVersions       OrdreDuJourVersion[]
@@ -106,8 +108,6 @@ model User {
   publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")
   publisherOfAuditionPublications              AuditionPublication[]                       @relation("audition_publication_publisher")
   readerOfSummaries                            SummaryReader[]
-  recusalChanges                               RecusedMemberChange[]                       @relation("recused_member_change")
-  recusals                                     RecusedMember[]                             @relation("recused_member")
   removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
   reporterOnNominationFileIds                  NominationFileToReporter[]
   secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")

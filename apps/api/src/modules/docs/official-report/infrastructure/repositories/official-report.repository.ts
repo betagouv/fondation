@@ -244,13 +244,13 @@ export class OfficialReportRepository {
         htmlEdited: string | null;
         htmlFromOrdreDuJour: boolean;
         id: bigint;
+        membresDeportes: Prisma.JsonValue;
         nominationFileId: string | null;
         note: string | null;
         noteOutdatedBy: PrismaOfficialReportNoteOutdatedByEnum | null;
         noteStatus: PrismaOfficialReportNoteStatusEnum;
         outcome: PrismaDocsFileOutcomeEnum;
         outcomeComment: string | null;
-        recusedMembers: Prisma.JsonValue;
         reporters: Prisma.JsonValue;
       }[] = await this.db.tx.officialReportNominationFile.findMany({
         cursor: isDefined(cursor) ? { id: cursor } : undefined,
@@ -259,13 +259,13 @@ export class OfficialReportRepository {
           htmlEdited: true,
           htmlFromOrdreDuJour: true,
           id: true,
+          membresDeportes: true,
           nominationFileId: true,
           note: true,
           noteOutdatedBy: true,
           noteStatus: true,
           outcome: true,
           outcomeComment: true,
-          recusedMembers: true,
           reporters: true,
         } satisfies Prisma.OfficialReportNominationFileSelect,
         skip: isDefined(cursor) ? 1 : 0,
@@ -283,10 +283,10 @@ export class OfficialReportRepository {
           OfficialReportSnapshotFile.from({
             // a sentence taken from the ordre du jour is the ordre du jour's to keep up to date, not the report's
             hasManuallyEditedHtml: !file.htmlFromOrdreDuJour && (file.htmlEdited ?? '').trim().length > 0,
+            membresDeportes: parseNamedMembers(file.membresDeportes),
             nominationFileId: file.nominationFileId,
             note: { html: file.note, outdatedBy: file.noteOutdatedBy, status: file.noteStatus },
             outcome: { comment: file.outcomeComment, value: file.outcome },
-            recusedMembers: parseNamedMembers(file.recusedMembers),
             reporters: parseNamedMembers(file.reporters),
           }),
         );
@@ -468,14 +468,14 @@ export class OfficialReportRepository {
     }
 
     for (const file of message.diff.files) {
-      if (file.action !== 'recuse') continue;
+      if (file.action !== 'updateDeports') continue;
 
       await this.db.tx.officialReportNominationFile.updateMany({
         data: {
+          membresDeportes: [...file.membresDeportes],
           noteOutdatedBy:
             file.note === 'outdate' ? file.outdatedBy : file.note === 'generate' ? null : undefined,
           noteStatus: file.note === 'generate' ? 'GENERATED' : undefined,
-          recusedMembers: [...file.recusedMembers],
         },
         where: { nominationFileId: file.nominationFileId, versionId: editedVersionId },
       });
@@ -598,13 +598,13 @@ export class OfficialReportRepository {
           htmlEditedAt: fromOrdreDuJour?.at ?? null,
           htmlEditedBy: fromOrdreDuJour?.by ?? null,
           htmlFromOrdreDuJour: isDefined(fromOrdreDuJour),
+          membresDeportes: namedMembersOf(f.membresDeportes),
           name: f.magistrat.name,
           nominationFileId: f.id,
           number: f.number,
           outcome: f.outcome.value,
           outcomeComment: f.outcome.comment,
           position: f.magistrat.position.label,
-          recusedMembers: namedMembersOf(f.recusedMembers),
           reporters: namedMembersOf(f.reporters),
           targetedGrade: f.targetPosition.grade,
           targetedPosition: f.targetPosition.label,
@@ -997,8 +997,8 @@ export class OfficialReportRepository {
           createMany: {
             data: nominationFiles.map((file) => ({
               ...file,
+              membresDeportes: parseNamedMembers(file.membresDeportes),
               name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              recusedMembers: parseNamedMembers(file.recusedMembers),
               reporters: parseNamedMembers(file.reporters),
             })),
           },

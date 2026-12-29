@@ -100,14 +100,14 @@ export class UpdateMissingEvaluationCommentDto extends createZodDto(
 // article 65 of the Constitution: 7 magistrates of the formation and the 8 members common to both
 const FORMATION_MEMBERS_COUNT = 15;
 
-const recusedMemberIdsSchema = z.array(z.uuid()).max(FORMATION_MEMBERS_COUNT);
+const membreDeporteIdsSchema = z.array(z.uuid()).max(FORMATION_MEMBERS_COUNT);
 
-export class RecuseMembersDto extends createZodDto(z.object({ memberIds: recusedMemberIdsSchema })) {}
+export class UpdateMembresDeportesDto extends createZodDto(z.object({ memberIds: membreDeporteIdsSchema })) {}
 
-export class RecuseNominationFilesMembersDto extends createZodDto(
+export class UpdateNominationFilesMembresDeportesDto extends createZodDto(
   z.object({
     items: z
-      .array(z.object({ memberIds: recusedMemberIdsSchema, nominationFileId: z.uuid() }))
+      .array(z.object({ memberIds: membreDeporteIdsSchema, nominationFileId: z.uuid() }))
       .nonempty()
       .refine(
         (items) => new Set(items.map(({ nominationFileId }) => nominationFileId)).size === items.length,
@@ -116,11 +116,11 @@ export class RecuseNominationFilesMembersDto extends createZodDto(
   }),
 ) {}
 
-export const RecusedMemberSchema = z.object({ firstName: z.string(), id: z.string(), lastName: z.string() });
-export type RecusedMember = z.infer<typeof RecusedMemberSchema>;
+export const MembreDeporteSchema = z.object({ firstName: z.string(), id: z.string(), lastName: z.string() });
+export type MembreDeporte = z.infer<typeof MembreDeporteSchema>;
 
-export class RecusedMembersDto extends createZodDto(
-  z.object({ recusedMembers: RecusedMemberSchema.array().meta({ description: 'in protocol order' }) }),
+export class UpdatedMembresDeportesDto extends createZodDto(
+  z.object({ membresDeportes: MembreDeporteSchema.array().meta({ description: 'in protocol order' }) }),
 ) {}
 
 export class UpdateAuditionDateDto extends createZodDto(scheduleAuditionSchema) {}

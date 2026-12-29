@@ -103,13 +103,13 @@ export class OfficialReportSnapshot {
           !this.meta.ordreDuJour.date.equals(DateOnly.fromJson(command.payload.previousDate)),
         );
 
-      // a recusal or a renaming never brings a proposition into the report, the ordre du jour does
-      case 'NominationFilesRecusalsUpdated':
+      // a déport or a renaming never brings a proposition into the report, the ordre du jour does
+      case 'NominationFilesDeportsUpdated':
         return this.invalidateFiles(
           command.payload.files.flatMap((file) => this.fileOf(file.nominationFileId)?.diff(file) ?? []),
         );
 
-      // a renaming only renames: who reports or is recused today waits for the update that tells it
+      // a renaming only renames: who reports or is déporté today waits for the update that tells it
       case 'MemberRenamed':
         return this.invalidateFiles(
           command.payload.files.flatMap(
@@ -183,9 +183,9 @@ class OfficialReportSnapshotFilesCollection {
   constructor(readonly files: ReadonlyMap<string, OfficialReportSnapshotFile>) {}
 
   diffFile(next: {
+    membresDeportes?: readonly NamedMember[];
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    recusedMembers?: readonly NamedMember[];
     reporters?: readonly NamedMember[];
   }): OfficialReportSnapshotDiff['files'] {
     const file = this.files.get(next.nominationFileId);
@@ -205,9 +205,9 @@ class OfficialReportSnapshotFilesCollection {
 
   diff(next: {
     files: readonly {
+      membresDeportes?: readonly NamedMember[];
       nominationFileId: string;
       outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      recusedMembers?: readonly NamedMember[];
       reporters?: readonly NamedMember[];
     }[];
   }): OfficialReportSnapshotDiff['files'] {

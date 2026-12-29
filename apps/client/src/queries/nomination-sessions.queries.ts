@@ -21,7 +21,7 @@ import type {
   ListNominationFilesData,
   ListSessionsOfTypeGardeDesSceauxData,
   PaginatedNominationFiles,
-  RecuseNominationFilesMembersDto,
+  UpdateNominationFilesMembresDeportesDto,
   UpdateNominationFilesPrioritiesDto,
   UploadNominationFileAttachmentsDto,
 } from '@api/types';
@@ -225,12 +225,12 @@ export function useAffectNominationFilesReportersMutation() {
   });
 }
 
-export function useRecuseMembersMutation(nominationFileId: string) {
+export function useUpdateMembresDeportesMutation(nominationFileId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: { memberIds: string[]; sessionId: string }) => {
-      const { data } = await $api.sessions.recuseMembers({
+      const { data } = await $api.sessions.updateMembresDeportes({
         body: { memberIds: mutation.memberIds },
         path: { nominationFileId, sessionId: mutation.sessionId },
         throwOnError: true,
@@ -238,30 +238,30 @@ export function useRecuseMembersMutation(nominationFileId: string) {
       return data;
     },
     // each save sends the whole list of the file, so a later one must not overtake an earlier one
-    scope: { id: `recuse-members-${nominationFileId}` },
-    onSuccess: ({ recusedMembers }, { sessionId }) => {
+    scope: { id: `membres-deportes-${nominationFileId}` },
+    onSuccess: ({ membresDeportes }, { sessionId }) => {
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
         mapCachedNominationFiles((file) =>
-          file.id === nominationFileId ? { ...file, recusedMembers } : file,
+          file.id === nominationFileId ? { ...file, membresDeportes } : file,
         ),
       );
       queryClient.setQueryData(
         sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
-        (old: SessionNominationFile | null | undefined) => (old ? { ...old, recusedMembers } : old),
+        (old: SessionNominationFile | null | undefined) => (old ? { ...old, membresDeportes } : old),
       );
     },
   });
 }
 
-export function useRecuseNominationFilesMembersMutation(input: { sessionId: string }) {
+export function useUpdateNominationFilesMembresDeportesMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      items: readonly RecuseNominationFilesMembersDto['items'][number][];
+      items: readonly UpdateNominationFilesMembresDeportesDto['items'][number][];
     }): Promise<void> => {
-      await $api.sessions.recuseNominationFilesMembers({
+      await $api.sessions.updateNominationFilesMembresDeportes({
         body: { items: [...mutation.items] },
         path: { sessionId: input.sessionId },
         throwOnError: true,

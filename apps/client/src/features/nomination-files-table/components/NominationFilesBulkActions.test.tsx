@@ -19,7 +19,7 @@ const defineOutcome = vi.fn();
 const observedNominationFiles = vi.fn();
 let observedNominationFilesStatus: 'error' | 'pending' | 'success' = 'success';
 const refetchObservedNominationFiles = vi.fn();
-const recuseMembers = vi.fn();
+const updateMembresDeportes = vi.fn();
 const updatePriorities = vi.fn();
 
 vi.mock('@queries/members.queries', async (importOriginal) => ({
@@ -82,7 +82,10 @@ vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAffectNominationFilesReportersMutation: () => ({ isPending: false, mutate: affectReporters }),
   useDefineNominationFilesOutcomeMutation: () => ({ isPending: false, mutate: defineOutcome }),
-  useRecuseNominationFilesMembersMutation: () => ({ isPending: false, mutate: recuseMembers }),
+  useUpdateNominationFilesMembresDeportesMutation: () => ({
+    isPending: false,
+    mutate: updateMembresDeportes,
+  }),
   useUpdateNominationFilesPrioritiesMutation: () => ({ isPending: false, mutate: updatePriorities }),
 }));
 
@@ -98,13 +101,13 @@ function file(props: {
   canUpdate?: boolean;
   id: string;
   magistratExcludingIds?: readonly string[];
+  membresDeportes?: SessionNominationFile['membresDeportes'];
   nomMagistrat: string;
   nonAffectableMemberIds?: readonly string[];
-  nonRecusableMemberIds?: readonly string[];
+  nonDeportableMemberIds?: readonly string[];
   numeroDeDossier?: number | null;
   outcome?: 'VALIDATED' | 'NON_VALIDATED';
   priorities?: readonly string[];
-  recusedMembers?: SessionNominationFile['recusedMembers'];
   reporters?: readonly { id: string }[];
 }): SessionNominationFile {
   return {
@@ -118,13 +121,13 @@ function file(props: {
     },
     id: props.id,
     nonAffectableMembers: [
-      ...(props.nonAffectableMemberIds ?? []).map((id) => ({ id, reason: 'RECUSED' })),
+      ...(props.nonAffectableMemberIds ?? []).map((id) => ({ id, reason: 'DEPORTE' })),
       ...(props.magistratExcludingIds ?? []).map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     ],
-    nonRecusableMembers: (props.nonRecusableMemberIds ?? []).map((id) => ({ id, reason: 'REPORTER' })),
+    nonDeportableMembers: (props.nonDeportableMemberIds ?? []).map((id) => ({ id, reason: 'REPORTER' })),
     priorities: props.priorities ?? [],
     excludedJuridictionConflicts: [],
-    recusedMembers: props.recusedMembers ?? [],
+    membresDeportes: props.membresDeportes ?? [],
     reporters: props.reporters ?? [],
   } as unknown as SessionNominationFile;
 }
@@ -170,29 +173,29 @@ describe('NominationFilesBulkActions', () => {
   beforeEach(() => {
     affectReporters.mockReset();
     defineOutcome.mockReset();
-    recuseMembers.mockReset();
+    updateMembresDeportes.mockReset();
     updatePriorities.mockReset();
   });
 
-  it('should show the recused members shared by every selected file', () => {
+  it('should show the membres déportés shared by every selected file', () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', recusedMembers: [SOPHIE] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', recusedMembers: [SOPHIE] }),
+      file({ id: 'file-1', membresDeportes: [SOPHIE], nomMagistrat: 'BOURDIEU Pierre' }),
+      file({ id: 'file-2', membresDeportes: [SOPHIE], nomMagistrat: 'HARENDT Anna' }),
     ]);
 
     expect(screen.getByRole('button', { name: 'Retirer Sophie PARQUET' })).toBeVisible();
   });
 
-  it('should complete the recused members of each file instead of replacing them', async () => {
+  it('should complete the membres déportés of each file instead of replacing them', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', recusedMembers: [SOPHIE] }),
+      file({ id: 'file-1', membresDeportes: [SOPHIE], nomMagistrat: 'BOURDIEU Pierre' }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
     await openDropdown(/Membres déportés/);
     await chooseOption('Camille COMMUN');
 
-    expect(recuseMembers).toHaveBeenCalledWith(
+    expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
           { memberIds: ['member-2', 'member-1'], nominationFileId: 'file-1' },
@@ -203,17 +206,17 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should withdraw a recused member only from the files that carried them', async () => {
+  it('should withdraw a membre déporté only from the files that carried them', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', recusedMembers: [CAMILLE] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', recusedMembers: [SOPHIE] }),
+      file({ id: 'file-1', membresDeportes: [CAMILLE], nomMagistrat: 'BOURDIEU Pierre' }),
+      file({ id: 'file-2', membresDeportes: [SOPHIE], nomMagistrat: 'HARENDT Anna' }),
     ]);
 
     await openDropdown(/Membres déportés/);
     await chooseOption('Camille COMMUN');
     await chooseOption('Camille COMMUN');
 
-    expect(recuseMembers).toHaveBeenLastCalledWith(
+    expect(updateMembresDeportes).toHaveBeenLastCalledWith(
       {
         items: [
           { memberIds: [], nominationFileId: 'file-1' },
@@ -224,9 +227,9 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should recuse a reporter only on the propositions they do not report', async () => {
+  it('should record the déport of a reporter only on the propositions they do not report', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonRecusableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
@@ -242,11 +245,11 @@ describe('NominationFilesBulkActions', () => {
       ),
     ).toBeVisible();
     expect(within(dialog).getByText('Le déport sera enregistré sur les autres propositions.')).toBeVisible();
-    expect(recuseMembers).not.toHaveBeenCalled();
+    expect(updateMembresDeportes).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Déporter' }));
 
-    expect(recuseMembers).toHaveBeenCalledWith(
+    expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
           { memberIds: [], nominationFileId: 'file-1' },
@@ -262,13 +265,13 @@ describe('NominationFilesBulkActions', () => {
       file({
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        nonRecusableMemberIds: [CAMILLE.id],
+        nonDeportableMemberIds: [CAMILLE.id],
         numeroDeDossier: 12,
       }),
       file({
         id: 'file-2',
         nomMagistrat: 'HARENDT Anna',
-        nonRecusableMemberIds: [CAMILLE.id],
+        nonDeportableMemberIds: [CAMILLE.id],
         numeroDeDossier: null,
       }),
     ]);
@@ -283,8 +286,8 @@ describe('NominationFilesBulkActions', () => {
 
   it('should only close when the member reports every selected proposition', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonRecusableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonRecusableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonDeportableMemberIds: [CAMILLE.id] }),
     ]);
 
     await openDropdown(/Membres déportés/);
@@ -297,12 +300,12 @@ describe('NominationFilesBulkActions', () => {
     const [close] = within(dialog).getAllByRole('button', { name: 'Fermer' }).reverse();
     await userEvent.click(close!);
 
-    expect(recuseMembers).not.toHaveBeenCalled();
+    expect(updateMembresDeportes).not.toHaveBeenCalled();
   });
 
-  it('should recuse nobody when the secretariat cancels', async () => {
+  it('should record no déport when the secretariat cancels', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonRecusableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
@@ -310,25 +313,25 @@ describe('NominationFilesBulkActions', () => {
     await chooseOption('Camille COMMUN');
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
 
-    expect(recuseMembers).not.toHaveBeenCalled();
+    expect(updateMembresDeportes).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Retirer Camille COMMUN' })).toBeNull();
   });
 
-  it('should withdraw the recusal of a reporter without asking', async () => {
+  it('should withdraw the déport of a reporter without asking', async () => {
     renderActions([
       file({
         id: 'file-1',
+        membresDeportes: [CAMILLE],
         nomMagistrat: 'BOURDIEU Pierre',
-        recusedMembers: [CAMILLE],
         reporters: [CAMILLE],
       }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', recusedMembers: [CAMILLE] }),
+      file({ id: 'file-2', membresDeportes: [CAMILLE], nomMagistrat: 'HARENDT Anna' }),
     ]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Retirer Camille COMMUN' }));
 
     expect(screen.queryByRole('dialog', { name: /Déport impossible/ })).toBeNull();
-    expect(recuseMembers).toHaveBeenCalledWith(
+    expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
           { memberIds: [], nominationFileId: 'file-1' },
@@ -339,7 +342,7 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should leave out the recusal when the API keeps it from one of the selected files', () => {
+  it('should leave out the déport when the API keeps it from one of the selected files', () => {
     renderActions([
       file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre' }),
       file({ canUpdate: false, id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
@@ -458,13 +461,13 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should affect a recused member only on the propositions they did not recuse from', async () => {
+  it('should affect a membre déporté only on the propositions without their déport', async () => {
     renderActions([
       file({
         id: 'file-1',
+        membresDeportes: [CAMILLE],
         nomMagistrat: 'BOURDIEU Pierre',
         nonAffectableMemberIds: [CAMILLE.id],
-        recusedMembers: [CAMILLE],
       }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
@@ -489,7 +492,7 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should stack the recusals and the exclusions and say once that the rest is saved', async () => {
+  it('should stack the déports and the exclusions and say once that the rest is saved', async () => {
     renderActions([
       file({
         id: 'file-1',
@@ -518,7 +521,7 @@ describe('NominationFilesBulkActions', () => {
     expect(within(dialog).getAllByText(/sera enregistrée sur les autres propositions/)).toHaveLength(1);
   });
 
-  it('should only close when the member recused from every selected proposition', async () => {
+  it('should only close when the member is déporté on every selected proposition', async () => {
     renderActions([
       file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMemberIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonAffectableMemberIds: [CAMILLE.id] }),

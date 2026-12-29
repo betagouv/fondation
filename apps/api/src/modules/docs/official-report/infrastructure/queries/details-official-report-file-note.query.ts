@@ -21,12 +21,12 @@ export class DetailsOfficialReportFileNoteQuery {
   }): Promise<EditedOfficialReportFileNoteDto> {
     const file = await this.db.tx.officialReportNominationFile.findFirst({
       select: {
+        membresDeportes: true,
         note: true,
         noteEditedAt: true,
         noteEditor: { select: { firstName: true, id: true, lastName: true } },
         noteOutdatedBy: true,
         noteStatus: true,
-        recusedMembers: true,
       } satisfies Prisma.OfficialReportNominationFileSelect,
       where: {
         nominationFileId: query.nominationFileId,

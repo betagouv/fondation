@@ -2,7 +2,7 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
 import { useOutcomeCommentDialog } from '../../../nomination-file-outcome/OutcomeCommentModalContext';
-import { RecusedMembers } from '../recused-members/RecusedMembers';
+import { MembresDeportes } from '../membres-deportes/MembresDeportes';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
@@ -16,7 +16,7 @@ import { OutcomeSelect } from './OutcomeSelect';
 export function Outcome(props: { nominationFile: SessionNominationFile }) {
   const { formation } = useNominationFilesTable();
   const isSg = useIsSgNavigation();
-  const { recusedMembers } = props.nominationFile;
+  const { membresDeportes } = props.nominationFile;
   const { outcome } = props.nominationFile.content;
 
   const editable = isSg && props.nominationFile.canUpdate;
@@ -30,7 +30,7 @@ export function Outcome(props: { nominationFile: SessionNominationFile }) {
           <FormattedMessage defaultMessage="Issue" />
         )}
       </h3>
-      {isSg && <RecusedMembers nominationFile={props.nominationFile} recusedMembers={recusedMembers} />}
+      {isSg && <MembresDeportes membresDeportes={membresDeportes} nominationFile={props.nominationFile} />}
       <div className="self-start">
         {editable ? (
           <OutcomeSelect nominationFile={props.nominationFile} />

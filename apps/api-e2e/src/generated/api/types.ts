@@ -621,7 +621,7 @@ export type PaginatedNominationFiles = {
         } | null;
         canScheduleAudition: boolean;
         /**
-         * recusing members, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+         * updating the membres déportés, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
          */
         canUpdate: boolean;
         auditionDate: {
@@ -655,12 +655,12 @@ export type PaginatedNominationFiles = {
         missingEvaluationComment: string | null;
         nonAffectableMembers: Array<{
             id: string;
-            reason: 'RECUSED' | 'EXCLUDED_MAGISTRAT';
+            reason: 'DEPORTE' | 'EXCLUDED_MAGISTRAT';
         }>;
         /**
-         * empty when the user cannot recuse members on this file
+         * empty when the user cannot update the membres déportés on this file
          */
-        nonRecusableMembers: Array<{
+        nonDeportableMembers: Array<{
             id: string;
             reason: 'REPORTER';
         }>;
@@ -679,7 +679,7 @@ export type PaginatedNominationFiles = {
         /**
          * in protocol order
          */
-        recusedMembers: Array<{
+        membresDeportes: Array<{
             firstName: string;
             id: string;
             lastName: string;
@@ -803,22 +803,22 @@ export type UpdateMissingEvaluationCommentDto = {
     comment: string | null;
 };
 
-export type RecuseMembersDto = {
+export type UpdateMembresDeportesDto = {
     memberIds: Array<string>;
 };
 
-export type RecusedMembersDto = {
+export type UpdatedMembresDeportesDto = {
     /**
      * in protocol order
      */
-    recusedMembers: Array<{
+    membresDeportes: Array<{
         firstName: string;
         id: string;
         lastName: string;
     }>;
 };
 
-export type RecuseNominationFilesMembersDto = {
+export type UpdateNominationFilesMembresDeportesDto = {
     items: Array<{
         memberIds: Array<string>;
         nominationFileId: string;
@@ -1000,7 +1000,7 @@ export type DetailedNominationFileDto = {
     } | null;
     canScheduleAudition: boolean;
     /**
-     * recusing members, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+     * updating the membres déportés, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
      */
     canUpdate: boolean;
     auditionDate: {
@@ -1034,12 +1034,12 @@ export type DetailedNominationFileDto = {
     missingEvaluationComment: string | null;
     nonAffectableMembers: Array<{
         id: string;
-        reason: 'RECUSED' | 'EXCLUDED_MAGISTRAT';
+        reason: 'DEPORTE' | 'EXCLUDED_MAGISTRAT';
     }>;
     /**
-     * empty when the user cannot recuse members on this file
+     * empty when the user cannot update the membres déportés on this file
      */
-    nonRecusableMembers: Array<{
+    nonDeportableMembers: Array<{
         id: string;
         reason: 'REPORTER';
     }>;
@@ -1058,7 +1058,7 @@ export type DetailedNominationFileDto = {
     /**
      * in protocol order
      */
-    recusedMembers: Array<{
+    membresDeportes: Array<{
         firstName: string;
         id: string;
         lastName: string;
@@ -1563,7 +1563,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1594,7 +1594,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1711,7 +1711,7 @@ export type DetailedOrdreDuJourMetadata = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1922,7 +1922,7 @@ export type DetailedOfficialReportMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1930,7 +1930,7 @@ export type DetailedOfficialReportMetadataDto = {
             name: string;
         } | null;
     } | null;
-    changedSinceValidation: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+    changedSinceValidation: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
     validation: {
         at: string;
         by: {
@@ -2020,7 +2020,7 @@ export type DetailedOfficialReportDocumentDto = {
             } | null;
             generatedHtml: string | null;
             html: string | null;
-            outdatedBy: 'RECUSAL' | 'DESIGNATION' | null;
+            outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
         };
     } | {
         weight: number;
@@ -2057,7 +2057,7 @@ export type EditedOfficialReportFileNoteDto = {
     } | null;
     generatedHtml: string | null;
     html: string | null;
-    outdatedBy: 'RECUSAL' | 'DESIGNATION' | null;
+    outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
 };
 
 export type ListedPresentedPlansDto = {
@@ -2133,7 +2133,7 @@ export type DetailedPresentationPlanMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RECUSAL' | 'REPORTERS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'REPORTERS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -5583,36 +5583,36 @@ export type UpdateNominationFileMissingEvaluationCommentResponses = {
 
 export type UpdateNominationFileMissingEvaluationCommentResponse = UpdateNominationFileMissingEvaluationCommentResponses[keyof UpdateNominationFileMissingEvaluationCommentResponses];
 
-export type RecuseMembersData = {
-    body: RecuseMembersDto;
+export type UpdateMembresDeportesData = {
+    body: UpdateMembresDeportesDto;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/recused-members';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/membres-deportes';
 };
 
-export type RecuseMembersResponses = {
-    200: RecusedMembersDto;
+export type UpdateMembresDeportesResponses = {
+    200: UpdatedMembresDeportesDto;
 };
 
-export type RecuseMembersResponse = RecuseMembersResponses[keyof RecuseMembersResponses];
+export type UpdateMembresDeportesResponse = UpdateMembresDeportesResponses[keyof UpdateMembresDeportesResponses];
 
-export type RecuseNominationFilesMembersData = {
-    body: RecuseNominationFilesMembersDto;
+export type UpdateNominationFilesMembresDeportesData = {
+    body: UpdateNominationFilesMembresDeportesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/recused-members';
+    url: '/api/sessions/v2/{sessionId}/files/membres-deportes';
 };
 
-export type RecuseNominationFilesMembersResponses = {
+export type UpdateNominationFilesMembresDeportesResponses = {
     204: void;
 };
 
-export type RecuseNominationFilesMembersResponse = RecuseNominationFilesMembersResponses[keyof RecuseNominationFilesMembersResponses];
+export type UpdateNominationFilesMembresDeportesResponse = UpdateNominationFilesMembresDeportesResponses[keyof UpdateNominationFilesMembresDeportesResponses];
 
 export type DetailNominationFileAuditionHistoryData = {
     body?: never;

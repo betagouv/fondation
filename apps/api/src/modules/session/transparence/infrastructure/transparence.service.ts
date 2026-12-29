@@ -30,7 +30,7 @@ import { TypeDeSaisineEnum } from '../../../shared/type-de-saisine.enum';
 import { SessionTransparence } from '../domain/session-transparence';
 import { LodamTransparenceFile } from '../domain/transparence-file';
 
-import { ListNominationFilesQueryDto, type RecusedMembersDto } from './dtos/nomination-file.dto';
+import { ListNominationFilesQueryDto, type UpdatedMembresDeportesDto } from './dtos/nomination-file.dto';
 import { CountedSessionAuditionsDto, ListedSessionAuditionsDto } from './dtos/session-audition.dto';
 import {
   ListArchivedSessionsQueryDto,
@@ -48,12 +48,12 @@ import {
 } from './finders/hydrated-nomination-files.finder';
 import { LolfiNominationSessionFinder } from './finders/lolfi-nomination-session.finder';
 import { MagistratExcludedMembersFinder } from './finders/magistrat-excluded-members.finder';
+import { MembresDeportesFinder } from './finders/membres-deportes.finder';
 import { NominationFileOutcomesFinder } from './finders/nomination-file-outcomes.finder';
 import {
   type NominationFileProgress,
   NominationFilesProgressFinder,
 } from './finders/nomination-files-progress.finder';
-import { RecusedMembersFinder } from './finders/recused-members.finder';
 import { ReportedSessionsFinder } from './finders/reported-sessions.finder';
 import { ReportersAffectationFinder } from './finders/reporters-affectation.finder';
 import { type FoundLabel, SessionLabelsFinder } from './finders/session-labels.finder';
@@ -169,7 +169,7 @@ export class TransparenceService {
     private readonly listArchivedNominationSessionsQuery: ListArchivedNominationSessionsQuery,
     private readonly nominationSessionFileFinder: TransparenceFilesFinder,
     private readonly nominationSessionRepository: SessionTransparenceRepository,
-    private readonly recusedMembersFinder: RecusedMembersFinder,
+    private readonly membresDeportesFinder: MembresDeportesFinder,
     private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
     private readonly listCurrentlyAffectedReportersQuery: ListCurrentlyAffectedReportersQuery,
     private readonly countUnaffectedFilesQuery: CountUnaffectedFilesQuery,
@@ -277,7 +277,7 @@ export class TransparenceService {
     authorId: string;
     sessionId: string;
   }): Promise<void> {
-    await this.lockReportersAndRecusals(command.sessionId);
+    await this.lockReportersAndDeports(command.sessionId);
     const session = await this.nominationSessionRepository.find(command.sessionId, {
       nominationFileIds: new Set(command.affectations.map(({ nominationFileId }) => nominationFileId)),
     });
@@ -295,7 +295,7 @@ export class TransparenceService {
       nominationFileIds: [...nominationFileIds],
       sessionId: command.sessionId,
     });
-    const recusedMemberIdsByFile = await this.recusedMembersFinder.findIds({ nominationFileIds });
+    const membreDeporteIdsByFile = await this.membresDeportesFinder.findIds({ nominationFileIds });
 
     session.affectNominationFileReporters({
       ...command,
@@ -304,7 +304,7 @@ export class TransparenceService {
       magistratExcludedMemberIdsByFile: await this.magistratExcludedMembersFinder.findIds({
         nominationFileIds,
       }),
-      recusedMemberIdsByFile,
+      membreDeporteIdsByFile,
     });
 
     await this.nominationSessionRepository.persist(session);
@@ -373,7 +373,7 @@ export class TransparenceService {
     nominationFileIds: readonly string[] | undefined;
     sessionId: string;
   }): Promise<void> {
-    await this.lockReportersAndRecusals(command.sessionId);
+    await this.lockReportersAndDeports(command.sessionId);
     const session = await this.nominationSessionRepository.find(command.sessionId, {
       nominationFileIds: new Set(command.nominationFileIds),
     });
@@ -460,28 +460,28 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async recuseNominationFilesMembers(command: {
+  async updateNominationFilesMembresDeportes(command: {
     authorId: string;
-    recusals: readonly { memberIds: readonly string[]; nominationFileId: string }[];
+    deports: readonly { memberIds: readonly string[]; nominationFileId: string }[];
     sessionId: string;
   }): Promise<void> {
-    await this.lockReportersAndRecusals(command.sessionId);
-    const nominationFileIds = new Set(command.recusals.map(({ nominationFileId }) => nominationFileId));
+    await this.lockReportersAndDeports(command.sessionId);
+    const nominationFileIds = new Set(command.deports.map(({ nominationFileId }) => nominationFileId));
     const session = await this.nominationSessionRepository.find(command.sessionId, { nominationFileIds });
 
-    const recusedMemberIdsByFile = await this.recusedMembersFinder.findIds({ nominationFileIds });
+    const membreDeporteIdsByFile = await this.membresDeportesFinder.findIds({ nominationFileIds });
     const formationMemberIds = await this.members
       .findMembers({
         formation: session.formation,
-        ids: [...new Set(command.recusals.flatMap(({ memberIds }) => memberIds))],
+        ids: [...new Set(command.deports.flatMap(({ memberIds }) => memberIds))],
       })
       .then((ids) => new Set(ids));
 
-    session.recuseMembers({
+    session.updateMembresDeportes({
       authorId: command.authorId,
+      deports: command.deports,
       formationMemberIds,
-      recusals: command.recusals,
-      recusedMemberIdsByFile,
+      membreDeporteIdsByFile,
       reportersByFile: await this.versions.findPublishedAndLatestReporters({
         nominationFileIds: [...nominationFileIds],
       }),
@@ -490,21 +490,21 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async recuseMembers(command: {
+  async updateMembresDeportes(command: {
     authorId: string;
     memberIds: readonly string[];
     nominationFileId: string;
     sessionId: string;
-  }): Promise<RecusedMembersDto> {
+  }): Promise<UpdatedMembresDeportesDto> {
     const { authorId, memberIds, nominationFileId, sessionId } = command;
-    await this.recuseNominationFilesMembers({
+    await this.updateNominationFilesMembresDeportes({
       authorId,
-      recusals: [{ memberIds, nominationFileId }],
+      deports: [{ memberIds, nominationFileId }],
       sessionId,
     });
 
-    const recusals = await this.recusedMembersFinder.find({ nominationFileIds: new Set([nominationFileId]) });
-    return { recusedMembers: recusals.get(nominationFileId) ?? [] };
+    const deports = await this.membresDeportesFinder.find({ nominationFileIds: new Set([nominationFileId]) });
+    return { membresDeportes: deports.get(nominationFileId) ?? [] };
   }
 
   @Transactional()
@@ -1148,8 +1148,8 @@ export class TransparenceService {
     await this.nominationSessionRepository.persist(session);
   }
 
-  /** an affectation and a recusal sent together wait for each other, so each one sees the other's members */
-  private async lockReportersAndRecusals(sessionId: string): Promise<void> {
+  /** an affectation and a déport sent together wait for each other, so each one sees the other's members */
+  private async lockReportersAndDeports(sessionId: string): Promise<void> {
     await this.db.tx.$queryRawTyped(lockSessionRawQuery(sessionId));
   }
 }

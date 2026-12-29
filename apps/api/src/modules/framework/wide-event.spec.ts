@@ -65,7 +65,7 @@ class KnownClientForbidden implements CanActivate {
   }
 }
 
-class ReporterRecused extends Error {}
+class ReporterDeporte extends Error {}
 
 const slowRequest = { answer: Promise.withResolvers<string>(), received: Promise.withResolvers<void>() };
 
@@ -118,7 +118,7 @@ class TestController {
   refused(): never {
     throw new BadRequestException(
       { validationErrors: ['Un rapporteur ne peut pas se déporter'] },
-      { cause: new ReporterRecused() },
+      { cause: new ReporterDeporte() },
     );
   }
 
@@ -355,7 +355,7 @@ describe('WideEvent', () => {
     const event = await eventOf('/refused');
 
     expect(event).toMatchObject({
-      'error.cause.type': 'ReporterRecused',
+      'error.cause.type': 'ReporterDeporte',
       'error.type': 'BadRequestException',
       'http.response.status_code': 400,
     });

@@ -1,7 +1,7 @@
 import { FormattedMessage } from 'react-intl';
 
 import { MemberPropositionsList } from './MemberPropositionsList';
-import type { MemberPropositions } from './recused-reporters';
+import type { MemberPropositions } from './reporters-deportes';
 
 /** the members who excluded the proposed magistrat of selected propositions, which they cannot be affected to */
 export function AffectedExcludingMembersNotice(props: { members: readonly MemberPropositions[] }) {

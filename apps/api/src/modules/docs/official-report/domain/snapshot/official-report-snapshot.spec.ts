@@ -295,7 +295,7 @@ describe('OfficialReportSnapshot', () => {
               hasManuallyEditedHtml: true,
               nominationFileId: 'file-1',
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
-              recusedMembers: [],
+              membresDeportes: [],
               outcome: { value: 'VALIDATED', comment: null },
               reporters: [helpers.JOHN_DOE],
             }),
@@ -309,15 +309,15 @@ describe('OfficialReportSnapshot', () => {
         payload: {
           files: [
             {
+              membresDeportes: [],
               nominationFileId: `file-1`,
               outcome: { value: 'VALIDATED', comment: null },
-              recusedMembers: [],
               reporters: [helpers.JOHN_DOE],
             },
             {
+              membresDeportes: [],
               nominationFileId: `file-2`,
               outcome: { value: 'VALIDATED', comment: null },
-              recusedMembers: [],
               reporters: [helpers.JOHN_DOE],
             },
           ],
@@ -339,9 +339,9 @@ describe('OfficialReportSnapshot', () => {
         payload: {
           files: [
             {
+              membresDeportes: file.membresDeportes,
               nominationFileId: file.nominationFileId,
               outcome: file.outcome,
-              recusedMembers: file.recusedMembers,
               reporters: file.reporters,
             },
           ],
@@ -377,7 +377,7 @@ describe('OfficialReportSnapshot', () => {
               nominationFileId,
               hasManuallyEditedHtml: false,
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
-              recusedMembers: [],
+              membresDeportes: [],
               outcome: { value: 'VALIDATED', comment: null },
               reporters: [helpers.JOHN_DOE],
             }),
@@ -403,7 +403,7 @@ describe('OfficialReportSnapshot', () => {
               nominationFileId: 'file-1',
               hasManuallyEditedHtml: true,
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
-              recusedMembers: [],
+              membresDeportes: [],
               reporters: [helpers.JOHN_DOE],
               outcome: { value: 'VALIDATED', comment: null },
             }),
@@ -436,9 +436,9 @@ describe('OfficialReportSnapshot', () => {
         payload: {
           files: [
             {
+              membresDeportes: [],
               nominationFileId: 'file-2',
               outcome: { value: 'VALIDATED', comment: null },
-              recusedMembers: [],
               reporters: [],
             },
           ],
@@ -448,23 +448,23 @@ describe('OfficialReportSnapshot', () => {
       expect(diff.files).toContainEqual({ action: 'delete', nominationFileId: 'file-1' });
     });
 
-    it('follows the recusal of the files it holds only', () => {
+    it('follows the déport of the files it holds only', () => {
       const FORGET = { id: 'member-forget', name: 'M. Paul FORGET' };
       const { snapshot } = makeSnapshot();
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'NominationFilesRecusalsUpdated',
+        type: 'NominationFilesDeportsUpdated',
         payload: {
           files: [
-            { nominationFileId: 'file-1', recusedMembers: [FORGET] },
-            { nominationFileId: 'file-2', recusedMembers: [FORGET] },
+            { membresDeportes: [FORGET], nominationFileId: 'file-1' },
+            { membresDeportes: [FORGET], nominationFileId: 'file-2' },
           ],
         },
       });
 
       expect(diff.files).toEqual([
-        { action: 'recuse', nominationFileId: 'file-1', note: 'follow', recusedMembers: [FORGET] },
+        { action: 'updateDeports', membresDeportes: [FORGET], nominationFileId: 'file-1', note: 'follow' },
       ]);
     });
   });
@@ -476,7 +476,7 @@ function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}) {
     hasManuallyEditedHtml: false,
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
     outcome: { value: 'VALIDATED', comment: null },
-    recusedMembers: [],
+    membresDeportes: [],
     reporters: [helpers.JOHN_DOE],
   } as const satisfies PlainOfficialReportSnapshotFile;
 

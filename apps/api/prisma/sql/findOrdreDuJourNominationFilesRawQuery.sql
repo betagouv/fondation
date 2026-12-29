@@ -9,7 +9,7 @@ SELECT
   ddn.outcome,
   ddn.outcome_comment AS "outcomeComment",
   reporter.users AS reporters,
-  recused.users AS "recusedMembers",
+  deporte.users AS "membresDeportes",
 
   JSON_BUILD_OBJECT(
     'arrondissement', CASE WHEN arr.codejur IS NULL THEN NULL ELSE JSON_BUILD_OBJECT('id', arr.codejur, 'label', arr.libelle) END,
@@ -96,10 +96,10 @@ FROM nominations_context.dossier_de_nomination ddn
         )
       ) AS users
 
-    FROM nominations_context.recused_member AS rm
+    FROM nominations_context.membre_deporte AS rm
       INNER JOIN identity_and_access_context.users AS u ON u.id = rm.user_id
     WHERE rm.nomination_file_id = ddn.id
-  ) AS recused ON TRUE
+  ) AS deporte ON TRUE
 
 WHERE (
   ddn.session_id = $1::UUID

@@ -7,7 +7,7 @@ import { FormattedMessage } from 'react-intl';
 import { useAffectation } from '../../hooks/use-affectation/use-affectation.hook';
 import { useAuditionExpectation } from '../../hooks/use-audition-expectation/use-audition-expectation.hook';
 import { useUnsavedGuard } from '../../hooks/use-unsaved-guard/use-unsaved-guard.hook';
-import { nonAffectableReasonOn } from '../recused-members/recused-reporters';
+import { nonAffectableReasonOn } from '../membres-deportes/reporters-deportes';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ExcludedJuridictionIcon } from '@/features/nomination-files-table/components/ExcludedJuridictionIcon';
 import { ExcludedJuridictionNotice } from '@/features/nomination-files-table/components/ExcludedJuridictionNotice';
@@ -194,7 +194,7 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
           )}
         </div>
       )}
-      {!isSgContext && <RecusedMembersStatus recusedMembers={nominationFile.recusedMembers} />}
+      {!isSgContext && <MembresDeportesStatus membresDeportes={nominationFile.membresDeportes} />}
       {isSgContext && reportersMissing && (
         <MissingSecondReporterBanner editable={canEdit && !isEditing} onAffect={affectReporters} />
       )}
@@ -202,16 +202,16 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
   );
 }
 
-function RecusedMembersStatus(props: { recusedMembers: SessionNominationFile['recusedMembers'] }) {
-  if (props.recusedMembers.length === 0) return null;
+function MembresDeportesStatus(props: { membresDeportes: SessionNominationFile['membresDeportes'] }) {
+  if (props.membresDeportes.length === 0) return null;
 
   return (
     <div className="-mt-4 flex flex-wrap items-center gap-1.5 text-base/6 text-(--text-default-grey)">
       <FormattedMessage
         defaultMessage="{count, plural, one {Membre déporté} other {Membres déportés}} :"
-        values={{ count: props.recusedMembers.length }}
+        values={{ count: props.membresDeportes.length }}
       />
-      {props.recusedMembers.map((member) => (
+      {props.membresDeportes.map((member) => (
         <MemberTag key={member.id} member={member} />
       ))}
     </div>

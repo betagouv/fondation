@@ -107,7 +107,7 @@ export class AffectableMember {
 
     return (
       candidate.formation === this.formation &&
-      !candidate.recusedMemberIds.has(this.id) &&
+      !candidate.membreDeporteIds.has(this.id) &&
       !candidate.magistratExcludedMemberIds.has(this.id) &&
       !this.excludedJuridictions?.has(candidate.targetedJuridiction!) &&
       !this.excludedJuridictions?.has(candidate.currentJuridiction!)

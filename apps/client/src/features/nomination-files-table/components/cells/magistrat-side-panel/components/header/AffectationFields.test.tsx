@@ -68,12 +68,12 @@ describe('ReporterSelect', () => {
     expect(onChange).toHaveBeenCalledWith(['a']);
   });
 
-  it('greys out a member recused from the file and tells how to affect them', async () => {
+  it('greys out a membre déporté on the file and tells how to affect them', async () => {
     const user = userEvent.setup();
     renderWithIntl(
       <ReporterSelect
         available={REPORTERS}
-        nonAffectableReason={(memberId) => (memberId === 'a' ? 'RECUSED' : undefined)}
+        nonAffectableReason={(memberId) => (memberId === 'a' ? 'DEPORTE' : undefined)}
         onChange={vi.fn()}
         value={[]}
       />,

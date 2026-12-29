@@ -11,17 +11,17 @@ import { OfficialReportSessionMeeting } from './official-report-session-meeting'
 export const OFFICIAL_REPORT_NOTE_STATUSES = ['GENERATED', 'EDITED', 'REMOVED'] as const;
 export type OfficialReportNoteStatus = (typeof OFFICIAL_REPORT_NOTE_STATUSES)[number];
 
-export const OFFICIAL_REPORT_NOTE_OUTDATED_BY = ['RECUSAL', 'DESIGNATION'] as const;
-/** what changed since the slot was written or emptied by hand: who is recused, or only how one is named */
+export const OFFICIAL_REPORT_NOTE_OUTDATED_BY = ['DEPORT', 'DESIGNATION'] as const;
+/** what changed since the slot was written or emptied by hand: who is déporté, or only how one is named */
 export type OfficialReportNoteOutdatedBy = (typeof OFFICIAL_REPORT_NOTE_OUTDATED_BY)[number];
 
 export type UpdateOfficialReportCommand = {
   authorId: string;
   officialReport: {
     files: readonly {
+      membresDeportes: readonly NamedMember[];
       nominationFileId: string;
       outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      recusedMembers: readonly NamedMember[];
       reporters: readonly NamedMember[];
     }[];
     hasRenunciation: boolean;
@@ -50,7 +50,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       payload: {
         files: readonly {
           nominationFileId: string;
-          recusedMembers: readonly NamedMember[];
+          membresDeportes: readonly NamedMember[];
           reporters: readonly NamedMember[];
           outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
         }[];
@@ -68,17 +68,17 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       payload: {
         change: 'NAME' | 'TITRE_DE_DEPORT';
         files: readonly {
+          membresDeportes: readonly NamedMember[];
           nominationFileId: string;
-          recusedMembers: readonly NamedMember[];
           reporters: readonly NamedMember[];
         }[];
         userId: string;
       };
     }
   | {
-      type: 'NominationFilesRecusalsUpdated';
+      type: 'NominationFilesDeportsUpdated';
       payload: {
-        files: readonly { nominationFileId: string; recusedMembers: readonly NamedMember[] }[];
+        files: readonly { membresDeportes: readonly NamedMember[]; nominationFileId: string }[];
       };
     }
   | {
@@ -104,12 +104,12 @@ export type OfficialReportSnapshotDiff = {
         outcomeComment: string | null | undefined;
       }
     | ({
-        /** `follow`: the sentence reads the new recusal, `outdate`: the hand-written slot is flagged,
+        /** `follow`: the sentence reads the new déport, `outdate`: the hand-written slot is flagged,
          * `generate`: a removal with nothing left to hide gives the slot back to the sentence,
          * `keep`: the slot stays empty, only the names it would bring back follow */
-        action: 'recuse';
+        action: 'updateDeports';
+        membresDeportes: readonly NamedMember[];
         nominationFileId: string;
-        recusedMembers: readonly NamedMember[];
       } & (
         | { note: 'follow' | 'generate' | 'keep' }
         | { note: 'outdate'; outdatedBy: OfficialReportNoteOutdatedBy }

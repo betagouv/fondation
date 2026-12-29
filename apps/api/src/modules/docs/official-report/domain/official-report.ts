@@ -89,7 +89,7 @@ export class OfficialReportFileNoteDeleted {
   ) {}
 }
 
-/** the slot goes back to the sentence the recusal gives */
+/** the slot goes back to the sentence the déport gives */
 export class OfficialReportFileNoteReset {
   constructor(
     readonly officialReportId: Id<'OfficialReportId'>,
@@ -211,8 +211,8 @@ export type OfficialReportEvent =
 
 const INVALIDATION_CAUSES = {
   MemberRenamed: 'DESIGNATION',
+  NominationFilesDeportsUpdated: 'DEPORT',
   NominationFilesOutcomeUpdated: 'OUTCOME',
-  NominationFilesRecusalsUpdated: 'RECUSAL',
   NominationFilesReportersUpdated: 'REPORTERS',
   OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
   OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
@@ -234,7 +234,7 @@ function changesDocument(diff: OfficialReportSnapshotDiff): boolean {
       (file) =>
         file.action !== 'noop' &&
         file.action !== 'rename' &&
-        !(file.action === 'recuse' && file.note === 'keep'),
+        !(file.action === 'updateDeports' && file.note === 'keep'),
     )
   );
 }
@@ -452,7 +452,7 @@ export class OfficialReport {
     this.#messages.push(new OfficialReportFileReset(this.id, command.nominationFileId));
   }
 
-  /** writing the text the slot already reads keeps it, and settles a recusal changed since */
+  /** writing the text the slot already reads keeps it, and settles a déport changed since */
   editFileNote(command: { authorId: string; html: string; nominationFileId: string }): void {
     if (this.heldFile(command).readsNote(command.html)) return;
 
@@ -462,7 +462,7 @@ export class OfficialReport {
     );
   }
 
-  /** the mention leaves the report only: the members stay recused on the file */
+  /** the mention leaves the report only: the members stay déporté on the file */
   deleteFileNote(command: { nominationFileId: string }): void {
     const status = this.heldFile(command).noteStatusOnRemoval();
     if (!status) return;

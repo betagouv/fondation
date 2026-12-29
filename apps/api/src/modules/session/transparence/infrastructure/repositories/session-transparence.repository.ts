@@ -45,7 +45,7 @@ import {
   SessionTransparenceFileAttachmentRemoved,
   SessionTransparenceFileAttachmentRenamed,
   SessionTransparenceFileMemberMemoWritten,
-  SessionTransparenceFileMembersRecused,
+  SessionTransparenceFileMembresDeportesUpdated,
   SessionTransparenceFileMissingEvaluationCommentUpdated,
   SessionTransparenceFileMissingEvaluationUpdated,
   SessionTransparenceFilePrioritiesUpdated,
@@ -205,8 +205,8 @@ export class SessionTransparenceRepository {
         await this.persistSessionTransparenceAuditionUnScheduled(message);
       } else if (message instanceof SessionTransparenceFileMemberMemoWritten) {
         await this.persistSessionTransparenceFileMemberMemoWritten(message);
-      } else if (message instanceof SessionTransparenceFileMembersRecused) {
-        invalidations.push(await this.persistSessionTransparenceFileMembersRecused(message));
+      } else if (message instanceof SessionTransparenceFileMembresDeportesUpdated) {
+        invalidations.push(await this.persistSessionTransparenceFileMembresDeportesUpdated(message));
       } else if (message instanceof SessionTransparenceFileMissingEvaluationUpdated) {
         await this.persistSessionTransparenceFileMissingEvaluationUpdated(message);
       } else if (message instanceof SessionTransparenceFileMissingEvaluationCommentUpdated) {
@@ -749,10 +749,10 @@ export class SessionTransparenceRepository {
     });
   }
 
-  private async persistSessionTransparenceFileMembersRecused(
-    message: SessionTransparenceFileMembersRecused,
+  private async persistSessionTransparenceFileMembresDeportesUpdated(
+    message: SessionTransparenceFileMembresDeportesUpdated,
   ): Promise<SessionDocInvalidation> {
-    await this.db.tx.recusedMember.deleteMany({
+    await this.db.tx.membreDeporte.deleteMany({
       where: {
         OR: message.changes.map(({ nominationFileId, removedMemberIds }) => ({
           nominationFileId,
@@ -760,7 +760,7 @@ export class SessionTransparenceRepository {
         })),
       },
     });
-    await this.db.tx.recusedMember.createMany({
+    await this.db.tx.membreDeporte.createMany({
       data: message.changes.flatMap(({ addedMemberIds, nominationFileId }) =>
         addedMemberIds.map((userId) => ({ nominationFileId, userId })),
       ),
@@ -768,7 +768,7 @@ export class SessionTransparenceRepository {
     });
 
     const changedAt = this.clock.now();
-    await this.db.tx.recusedMemberChange.createMany({
+    await this.db.tx.membreDeporteChange.createMany({
       data: message.changes.flatMap(({ addedMemberIds, nominationFileId, removedMemberIds }) => [
         ...addedMemberIds.map((userId) => ({
           action: 'ADDED' as const,
@@ -792,7 +792,7 @@ export class SessionTransparenceRepository {
         nominationFileIds: message.changes.map(({ nominationFileId }) => nominationFileId),
         sessionId: message.sessionId,
       },
-      type: 'NominationFilesRecusalsUpdated',
+      type: 'NominationFilesDeportsUpdated',
     };
   }
 

@@ -555,7 +555,7 @@ test.describe('Official report', () => {
     expect(await fileOf()).toMatchObject({ note: { editedAt: null, html: null } });
   });
 
-  test('should mention the members recused from a proposition, until the mention is removed from the report only', async ({
+  test('should mention the membres déportés on a proposition, until the mention is removed from the report only', async ({
     agent,
     docs,
     expect,
@@ -573,16 +573,16 @@ test.describe('Official report', () => {
     };
     const colleague = await logIn('MEMBRE_COMMUN');
 
-    const { data } = await agent.sessions.recuseMembers({
+    const { data } = await agent.sessions.updateMembresDeportes({
       body: { memberIds: [colleague['@user']!.id] },
       path: filePath,
     });
-    const [recused] = data!.recusedMembers;
+    const [deporte] = data!.membresDeportes;
 
     const mentioned = await noteOf();
     expect(mentioned).toMatchObject({ editedAt: null, outdatedBy: null });
     // Faker may draw a name like O'Hara, whose apostrophe the mention escapes
-    const lastName = recused!.lastName.toUpperCase().replaceAll("'", '&#39;');
+    const lastName = deporte!.lastName.toUpperCase().replaceAll("'", '&#39;');
     expect(mentioned?.html).toContain(`${lastName} n'a pas délibéré`);
     expect(mentioned?.html).toBe(mentioned?.generatedHtml);
 
@@ -590,10 +590,10 @@ test.describe('Official report', () => {
 
     expect(await noteOf()).toMatchObject({ generatedHtml: mentioned?.generatedHtml, html: null, outdatedBy: null });
     const file = await agent.sessions.detailNominationFile({ path: filePath });
-    expect(file.data?.recusedMembers).toEqual(data!.recusedMembers);
+    expect(file.data?.membresDeportes).toEqual(data!.membresDeportes);
   });
 
-  test('should mention a recused member under the titre de déport an admin gave them', async ({
+  test('should mention a membre déporté under the titre de déport an admin gave them', async ({
     admin,
     agent,
     docs,
@@ -611,21 +611,21 @@ test.describe('Official report', () => {
       path: { userId },
       throwOnError: true,
     });
-    const { data } = await agent.sessions.recuseMembers({
+    const { data } = await agent.sessions.updateMembresDeportes({
       body: { memberIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
-    const [recused] = data.recusedMembers;
+    const [deporte] = data.membresDeportes;
 
     const document = await agent.docs.detailsOfficialReportDocument({ path: { officialReportId } });
     const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
     expect(block?.kind === 'file' && block.note.html).toContain(
-      `le Bâtonnier\u00A0${recused!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
+      `le Bâtonnier\u00A0${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
     );
   });
 
-  test('should mention a recused member under the titre de déport the secretariat gave them', async ({
+  test('should mention a membre déporté under the titre de déport the secretariat gave them', async ({
     agent,
     docs,
     expect,
@@ -642,17 +642,17 @@ test.describe('Official report', () => {
       path: { userId },
       throwOnError: true,
     });
-    const { data } = await agent.sessions.recuseMembers({
+    const { data } = await agent.sessions.updateMembresDeportes({
       body: { memberIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
-    const [recused] = data.recusedMembers;
+    const [deporte] = data.membresDeportes;
 
     const document = await agent.docs.detailsOfficialReportDocument({ path: { officialReportId } });
     const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
     expect(block?.kind === 'file' && block.note.html).toContain(
-      `le Bâtonnier ${recused!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
+      `le Bâtonnier ${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
     );
   });
 
@@ -1011,7 +1011,7 @@ test.describe('Official report', () => {
     expect(block?.kind === 'file' && block.html).toContain('Jeanne RENOMMÉE');
   });
 
-  test('should follow in a draft the titre de déport the secretariat gives a member already recused', async ({
+  test('should follow in a draft the titre de déport the secretariat gives a member already déporté', async ({
     agent,
     docs,
     expect,
@@ -1023,12 +1023,12 @@ test.describe('Official report', () => {
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
-    const { data } = await agent.sessions.recuseMembers({
+    const { data } = await agent.sessions.updateMembresDeportes({
       body: { memberIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
-    const [recused] = data.recusedMembers;
+    const [deporte] = data.membresDeportes;
     await agent.members.updateTitreDeDeport({
       body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
@@ -1040,11 +1040,11 @@ test.describe('Official report', () => {
     const note = block?.kind === 'file' ? block.note : undefined;
     expect(note?.outdatedBy).toBeNull();
     expect(note?.html).toContain(
-      `le Bâtonnier\u00A0${recused!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
+      `le Bâtonnier\u00A0${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
     );
   });
 
-  test('should flag a text written under a proposition once its recusal changes, until the mention is given back', async ({
+  test('should flag a text written under a proposition once its déport changes, until the mention is given back', async ({
     agent,
     docs,
     expect,
@@ -1066,12 +1066,12 @@ test.describe('Official report', () => {
     const colleague = await logIn('MEMBRE_COMMUN');
 
     await agent.docs.editOfficialReportFileNote({ body: { html: '<p>Information du PV</p>' }, path });
-    await agent.sessions.recuseMembers({
+    await agent.sessions.updateMembresDeportes({
       body: { memberIds: [colleague['@user']!.id] },
       path: { nominationFileId, sessionId: session.id },
     });
 
-    expect(await noteOf()).toMatchObject({ html: '<p>Information du PV</p>', outdatedBy: 'RECUSAL' });
+    expect(await noteOf()).toMatchObject({ html: '<p>Information du PV</p>', outdatedBy: 'DEPORT' });
     expect(await isOutdated()).toBe(true);
 
     const reset = await agent.docs.resetOfficialReportFileNote({ path });

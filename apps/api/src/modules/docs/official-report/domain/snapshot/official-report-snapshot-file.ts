@@ -16,7 +16,7 @@ import type {
   OfficialReportSnapshotDiff,
 } from '../official-report-types';
 
-/** the slot under the proposition: the recusal sentence while nobody wrote there, the reader's text after */
+/** the slot under the proposition: the déport sentence while nobody wrote there, the reader's text after */
 export type OfficialReportSnapshotNote = {
   html: string | null;
   outdatedBy: OfficialReportNoteOutdatedBy | null;
@@ -25,13 +25,13 @@ export type OfficialReportSnapshotNote = {
 
 export type PlainOfficialReportSnapshotFile = {
   hasManuallyEditedHtml: boolean;
+  membresDeportes: readonly NamedMember[];
   nominationFileId: string | null;
   note: OfficialReportSnapshotNote;
   outcome: {
     comment: string | null;
     value: DocNominationFileOutcomeEnum;
   };
-  recusedMembers: readonly NamedMember[];
   reporters: readonly NamedMember[];
 };
 
@@ -42,7 +42,7 @@ export class OfficialReportSnapshotFile {
     readonly outcome: { comment: string | null; value: DocNominationFileOutcomeEnum },
     readonly hasManuallyEditedHtml: boolean,
     readonly note: OfficialReportSnapshotNote,
-    readonly recusedMembers: readonly NamedMember[],
+    readonly membresDeportes: readonly NamedMember[],
   ) {}
 
   static from(plain: PlainOfficialReportSnapshotFile): OfficialReportSnapshotFile {
@@ -52,24 +52,24 @@ export class OfficialReportSnapshotFile {
       plain.outcome,
       plain.hasManuallyEditedHtml,
       plain.note,
-      plain.recusedMembers,
+      plain.membresDeportes,
     );
   }
 
   diff(next: {
+    membresDeportes?: readonly NamedMember[];
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    recusedMembers?: readonly NamedMember[];
     reporters?: readonly NamedMember[];
   }): OfficialReportSnapshotDiff['files'] {
-    return [this.blockDiff(next), this.recusalDiff(next)].filter(({ action }) => action !== 'noop');
+    return [this.blockDiff(next), this.deportDiff(next)].filter(({ action }) => action !== 'noop');
   }
 
   /** the same members under the names they bear today */
   diffNames(nominationFileId: string, names: CurrentNames): OfficialReportSnapshotDiff['files'] {
     return this.diff({
+      membresDeportes: namedToday(this.membresDeportes, names.membresDeportes),
       nominationFileId,
-      recusedMembers: namedToday(this.recusedMembers, names.recusedMembers),
       reporters: namedToday(this.reporters, names.reporters),
     });
   }
@@ -79,9 +79,9 @@ export class OfficialReportSnapshotFile {
     return this.note.status === 'EDITED' && this.note.html === html && this.note.outdatedBy === null;
   }
 
-  /** emptying the slot is only remembered while a recusal would otherwise print its sentence there */
+  /** emptying the slot is only remembered while a déport would otherwise print its sentence there */
   noteStatusOnRemoval(): Exclude<OfficialReportNoteStatus, 'EDITED'> | null {
-    const status = this.recusedMembers.length > 0 ? 'REMOVED' : 'GENERATED';
+    const status = this.membresDeportes.length > 0 ? 'REMOVED' : 'GENERATED';
     const isEmpty = this.note.html === null && this.note.outdatedBy === null;
 
     return isEmpty && this.note.status === status ? null : status;
@@ -114,37 +114,37 @@ export class OfficialReportSnapshotFile {
   }
 
   /**
-   * the generated sentence follows the recusal, while a text written or removed by hand is kept and
-   * flagged, a removed one only when who is recused changes. A removal outlives the recusal it hid only
+   * the generated sentence follows the déport, while a text written or removed by hand is kept and
+   * flagged, a removed one only when who is déporté changes. A removal outlives the déport it hid only
    * as long as there is something left to hide.
    */
-  private recusalDiff(next: {
+  private deportDiff(next: {
+    membresDeportes?: readonly NamedMember[];
     nominationFileId: string;
-    recusedMembers?: readonly NamedMember[];
   }): OfficialReportSnapshotDiff['files'][number] {
-    if (!next.recusedMembers) return { action: 'noop' };
+    if (!next.membresDeportes) return { action: 'noop' };
 
-    const whoChanged = !sameMembers(this.recusedMembers, next.recusedMembers);
-    if (!whoChanged && sameNames(this.recusedMembers, next.recusedMembers)) {
+    const whoChanged = !sameMembers(this.membresDeportes, next.membresDeportes);
+    if (!whoChanged && sameNames(this.membresDeportes, next.membresDeportes)) {
       return { action: 'noop' };
     }
 
-    const recuse = {
-      action: 'recuse',
+    const updateDeports = {
+      action: 'updateDeports',
+      membresDeportes: next.membresDeportes,
       nominationFileId: next.nominationFileId,
-      recusedMembers: next.recusedMembers,
     } as const;
 
-    if (this.note.status === 'GENERATED') return { ...recuse, note: 'follow' };
-    if (this.note.status === 'REMOVED' && next.recusedMembers.length === 0) {
-      return { ...recuse, note: 'generate' };
+    if (this.note.status === 'GENERATED') return { ...updateDeports, note: 'follow' };
+    if (this.note.status === 'REMOVED' && next.membresDeportes.length === 0) {
+      return { ...updateDeports, note: 'generate' };
     }
     // a removed mention prints no name: a renaming only changes the names it would bring back
-    if (this.note.status === 'REMOVED' && !whoChanged) return { ...recuse, note: 'keep' };
+    if (this.note.status === 'REMOVED' && !whoChanged) return { ...updateDeports, note: 'keep' };
 
-    // a change of who is recused outranks a renaming, even one flagged before
-    const outdatedBy = whoChanged || this.note.outdatedBy === 'RECUSAL' ? 'RECUSAL' : 'DESIGNATION';
-    return { ...recuse, note: 'outdate', outdatedBy };
+    // a change of who is déporté outranks a renaming, even one flagged before
+    const outdatedBy = whoChanged || this.note.outdatedBy === 'DEPORT' ? 'DEPORT' : 'DESIGNATION';
+    return { ...updateDeports, note: 'outdate', outdatedBy };
   }
 
   outcomeDiffers(next: { comment: string | null; value: DocNominationFileOutcomeEnum }): boolean {

@@ -3,7 +3,7 @@ import { useId, type Ref } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { MEMBER_TAG } from '../member-tag';
-import type { NonAffectableReason } from '../recused-members/recused-reporters';
+import type { NonAffectableReason } from '../membres-deportes/reporters-deportes';
 import { PriorityBadge } from '@/shared/components/priority-badge';
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown, type DropdownHandle } from '@/shared/ui/dropdown';
@@ -86,7 +86,7 @@ export function ReporterSelect(props: {
             )}
             title={title}
           >
-            {reason === 'RECUSED' ? (
+            {reason === 'DEPORTE' ? (
               <FormattedMessage
                 defaultMessage="{member} (déport)"
                 values={{ member: memberFullName(reporter) }}
@@ -148,7 +148,7 @@ export function ReporterSelect(props: {
       />
       {blockedReasons.size > 0 && (
         <p className="fr-hint-text fr-mb-0" id={hintId}>
-          {blockedReasons.has('RECUSED') && (
+          {blockedReasons.has('DEPORTE') && (
             <FormattedMessage defaultMessage="Un membre déporté de ce dossier ne peut pas être affecté : retirez d'abord son déport." />
           )}
           {blockedReasons.size > 1 && ' '}

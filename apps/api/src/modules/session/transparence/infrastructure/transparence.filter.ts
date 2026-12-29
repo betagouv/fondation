@@ -21,10 +21,10 @@ import {
   MemberMemoNotAllowed,
   NominationFilesNotFound,
   NonFormationMemberDefinedAsReporter,
-  NonFormationMemberRecused,
+  NonFormationMemberDeporte,
   PositionAuditionCannotBeDismissed,
-  RecusedMemberAffected,
-  ReporterRecused,
+  MembreDeporteAffected,
+  ReporterDeporte,
   SessionTransparenceAffectationHasUnassignableReporters,
   SessionTransparenceIsArchived,
   SessionTransparenceIsNotArchivable,
@@ -41,7 +41,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
         return throwError(() => {
           if (
             err instanceof NonFormationMemberDefinedAsReporter ||
-            err instanceof NonFormationMemberRecused
+            err instanceof NonFormationMemberDeporte
           ) {
             return new BadRequestException({ message: err.message }, { cause: err });
           }
@@ -80,8 +80,8 @@ export class TransparenceExceptionFilter implements NestInterceptor {
           }
 
           if (
-            err instanceof ReporterRecused ||
-            err instanceof RecusedMemberAffected ||
+            err instanceof ReporterDeporte ||
+            err instanceof MembreDeporteAffected ||
             err instanceof MagistratExcludedMemberAffected
           ) {
             return new BadRequestException({ validationErrors: [err.message] }, { cause: err });

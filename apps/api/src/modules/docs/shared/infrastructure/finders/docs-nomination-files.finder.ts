@@ -158,7 +158,7 @@ export class FoundDocsNominationFiles extends createZodDto(
           }),
         ),
         /** in protocol order */
-        recusedMembers: z.array(z.object({ id: z.string(), fullTitledName: z.string() })),
+        membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string() })),
 
         outcome: z
           .object({

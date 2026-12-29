@@ -10,7 +10,7 @@ export function buildMemberName(member: { firstName: string; gender: GenderEnum;
   return titledName(member, capitalize(member.firstName.toLowerCase()));
 }
 
-export function buildRecusedMemberName(member: {
+export function buildMembreDeporteName(member: {
   firstName: string;
   gender: GenderEnum;
   lastName: string;

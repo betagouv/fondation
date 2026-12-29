@@ -89,35 +89,35 @@ type OfficialReportNoteOutdatedBy = NonNullable<
 >;
 
 const NO_NOTE = { ...NO_EDITION, generatedHtml: null, html: null, outdatedBy: null };
-const RECUSAL_OF_ONE =
+const DEPORT_OF_ONE =
   "<p><em>Étant précisé que M.&nbsp;Paul&nbsp;FORGET n'a pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>";
-const RECUSAL_OF_TWO =
+const DEPORT_OF_TWO =
   "<p><em>Étant précisé que M.&nbsp;Paul&nbsp;FORGET et Mme&nbsp;Anne&nbsp;DUPONT n'ont pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>";
-const RECUSAL_OF_ONE_RENAMED = RECUSAL_OF_ONE.replace('M.&nbsp;Paul', 'M.&nbsp;le&nbsp;Bâtonnier');
+const DEPORT_OF_ONE_RENAMED = DEPORT_OF_ONE.replace('M.&nbsp;Paul', 'M.&nbsp;le&nbsp;Bâtonnier');
 
 /**
- * with `outdated`, the mention was rewritten by hand before a second member recused (`RECUSAL`) or
- * before the recused member was renamed (`DESIGNATION`)
+ * with `outdated`, the mention was rewritten by hand before a second membre déporté (`DEPORT`) or
+ * before the membre déporté was renamed (`DESIGNATION`)
  */
-function recusalNote(
-  state: BlocksState & { noteOutdatedBy?: OfficialReportNoteOutdatedBy; recusal?: boolean },
+function deportNote(
+  state: BlocksState & { deport?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy },
 ) {
-  if (!state.recusal) return NO_NOTE;
+  if (!state.deport) return NO_NOTE;
   if (!state.outdated) {
-    return { ...NO_EDITION, generatedHtml: RECUSAL_OF_TWO, html: RECUSAL_OF_TWO, outdatedBy: null };
+    return { ...NO_EDITION, generatedHtml: DEPORT_OF_TWO, html: DEPORT_OF_TWO, outdatedBy: null };
   }
 
-  const outdatedBy = state.noteOutdatedBy ?? 'RECUSAL';
+  const outdatedBy = state.noteOutdatedBy ?? 'DEPORT';
   return {
     ...EDITION,
-    generatedHtml: outdatedBy === 'RECUSAL' ? RECUSAL_OF_TWO : RECUSAL_OF_ONE_RENAMED,
-    html: RECUSAL_OF_ONE.replace('Paul', 'Paul (bâtonnier)'),
+    generatedHtml: outdatedBy === 'DEPORT' ? DEPORT_OF_TWO : DEPORT_OF_ONE_RENAMED,
+    html: DEPORT_OF_ONE.replace('Paul', 'Paul (bâtonnier)'),
     outdatedBy,
   };
 }
 
 export function officialReportBlocks(
-  state: BlocksState & { note?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy; recusal?: boolean },
+  state: BlocksState & { deport?: boolean; note?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy },
 ): OfficialReportBlock[] {
   return [
     {
@@ -169,7 +169,7 @@ export function officialReportBlocks(
       kind: 'file',
       name: 'MME Sophie GERMAIN',
       nominationFileId: 'file-2',
-      note: recusalNote(state),
+      note: deportNote(state),
       ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
       ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
       ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,

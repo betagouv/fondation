@@ -1,10 +1,10 @@
 import { FormattedMessage } from 'react-intl';
 
 import { MemberPropositionsList } from './MemberPropositionsList';
-import type { MemberPropositions } from './recused-reporters';
+import type { MemberPropositions } from './reporters-deportes';
 
-/** the members who recused from selected propositions, which they cannot be affected to */
-export function AffectedRecusedMembersNotice(props: { members: readonly MemberPropositions[] }) {
+/** the membres déportés on selected propositions, which they cannot be affected to */
+export function AffectedMembresDeportesNotice(props: { members: readonly MemberPropositions[] }) {
   const count = props.members.length;
 
   return (
