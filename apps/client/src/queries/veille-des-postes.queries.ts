@@ -437,7 +437,7 @@ export function useWritePositionCommentMutation() {
 function selectVivier(data: InfiniteData<ListedVivierDto>) {
   const lastPage = data.pages.at(-1);
   return {
-    applicationCount: lastPage?.applicationCount ?? 0,
+    candidatureCount: lastPage?.candidatureCount ?? 0,
     items: data.pages.flatMap((page) => page.items),
     magistratStatuses: lastPage?.magistratStatuses ?? [],
     post: lastPage?.post,

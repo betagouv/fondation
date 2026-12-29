@@ -99,7 +99,7 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(
   VACANT_JURIDICTIONS.has(index)
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
-        applicationCount: index % 4,
+        candidatureCount: index % 4,
         commentPreview:
           index === 17 ? { isCut: false, text: 'Intérim assuré par le premier vice-président' } : null,
         installationDate: null,
@@ -109,7 +109,7 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(
       }
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
-        applicationCount: index % 4,
+        candidatureCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         installationDate:
           index % 11 === 4

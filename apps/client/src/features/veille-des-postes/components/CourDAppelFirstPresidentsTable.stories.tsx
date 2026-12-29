@@ -76,7 +76,7 @@ const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
   index === VACANT_JURIDICTION
     ? {
         ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
-        applicationCount: index % 4,
+        candidatureCount: index % 4,
         commentPreview: { isCut: false, text: 'Intérim assuré par le président de chambre le plus ancien' },
         installationDate: null,
         juridiction: { id: `${index}`, label },
@@ -84,7 +84,7 @@ const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
       }
     : {
         ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
-        applicationCount: index % 4,
+        candidatureCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         installationDate:
           index % 11 === 4

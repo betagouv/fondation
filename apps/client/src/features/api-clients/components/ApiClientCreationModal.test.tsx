@@ -44,12 +44,12 @@ describe('ApiClientCreationModal', () => {
     expect(identification).toHaveAccessibleName(/20 appels par minute par défaut/);
     expect(identification).toHaveAccessibleDescription(/POST \/api\/public\/v1\/magistrats\/identification/);
 
-    const applications = screen.getByRole('checkbox', { name: /^Envoyer les candidatures/ });
-    expect(applications).toHaveAccessibleName(/60 appels par minute par défaut/);
-    expect(applications).toHaveAccessibleDescription(
+    const candidatures = screen.getByRole('checkbox', { name: /^Envoyer les candidatures/ });
+    expect(candidatures).toHaveAccessibleName(/60 appels par minute par défaut/);
+    expect(candidatures).toHaveAccessibleDescription(
       /PUT \/api\/public\/v1\/applications\/\{applicationId\}/,
     );
-    expect(applications).toHaveAccessibleDescription(/PUT \/api\/public\/v1\/attachments\/\{attachmentId\}/);
+    expect(candidatures).toHaveAccessibleDescription(/PUT \/api\/public\/v1\/attachments\/\{attachmentId\}/);
   });
 
   it('keeps the routes out of the name of a scope, which a screen reader would read on each focus', () => {

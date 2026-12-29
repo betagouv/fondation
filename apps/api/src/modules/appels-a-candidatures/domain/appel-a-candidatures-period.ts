@@ -28,7 +28,7 @@ export function periodOf(appel: Pick<DatedAppel, 'deadline'>, today: DateOnly): 
   return appel.deadline && appel.deadline.toDate() < today.toDate() ? 'PAST' : 'ONGOING';
 }
 
-/** an unpublished appel past its deadline would open to applications it can no longer receive */
+/** an unpublished appel past its deadline would open to candidatures it can no longer receive */
 export function expiredBeforePublication(
   appel: Pick<DatedAppel, 'deadline'> & { status: AppelACandidaturesStatus },
   today: DateOnly,

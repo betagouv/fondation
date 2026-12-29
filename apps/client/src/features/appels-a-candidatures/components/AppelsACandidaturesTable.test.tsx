@@ -71,12 +71,12 @@ function renderTable() {
 }
 
 const APPEL: ListedAppelsACandidaturesDto['items'][number] = {
-  activeApplicationCount: 0,
+  activeCandidatureCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
-  canListApplications: false,
+  canListCandidatures: false,
   canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,
@@ -255,12 +255,12 @@ describe('AppelsACandidaturesTable', () => {
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
         {
-          activeApplicationCount: 0,
+          activeCandidatureCount: 0,
           canChange: true,
           canChangeType: true,
           canDelete: true,
           canGenerateDocument: false,
-          canListApplications: false,
+          canListCandidatures: false,
           canPublish: false,
           changeNeedsConfirmation: false,
           comment: null,
@@ -325,12 +325,12 @@ describe('AppelsACandidaturesTable', () => {
 
   it('marks only the appels that have a comment', async () => {
     const appel: Omit<ListedAppelsACandidaturesDto['items'][number], 'comment' | 'id'> = {
-      activeApplicationCount: 0,
+      activeCandidatureCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: true,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListCandidatures: false,
       canPublish: false,
       changeNeedsConfirmation: false,
       createdOn: { day: 26, month: 11, year: 2026 },
@@ -370,12 +370,12 @@ describe('AppelsACandidaturesTable', () => {
 
   it('marks the document of an appel and keeps its deletion greyed with the reason once validated', async () => {
     const appel: ListedAppelsACandidaturesDto['items'][number] = {
-      activeApplicationCount: 0,
+      activeCandidatureCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: false,
       canGenerateDocument: false,
-      canListApplications: false,
+      canListCandidatures: false,
       canPublish: false,
       changeNeedsConfirmation: false,
       comment: null,
@@ -433,12 +433,12 @@ describe('AppelsACandidaturesTable', () => {
     );
   });
 
-  it('counts under its type the active applications of an appel that lists them', async () => {
+  it('counts under its type the active candidatures of an appel that lists them', async () => {
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
-        { ...APPEL, activeApplicationCount: 3, canListApplications: true, id: 'applied' },
-        { ...APPEL, activeApplicationCount: 1, canListApplications: true, id: 'applied-once' },
-        { ...APPEL, activeApplicationCount: 0, canListApplications: true, id: 'published' },
+        { ...APPEL, activeCandidatureCount: 3, canListCandidatures: true, id: 'applied' },
+        { ...APPEL, activeCandidatureCount: 1, canListCandidatures: true, id: 'applied-once' },
+        { ...APPEL, activeCandidatureCount: 0, canListCandidatures: true, id: 'published' },
         { ...APPEL, id: 'unpublished' },
       ]),
     );

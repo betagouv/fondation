@@ -18,7 +18,7 @@ import type {
   AppelACandidaturesPostGroup,
 } from '@queries/appels-a-candidatures.queries';
 
-import { ActiveApplicationCountBadge } from './ApplicationBadges';
+import { ActiveCandidatureCountBadge } from './CandidatureBadges';
 
 type PostItems = { items: AppelACandidaturesPost[]; value: string };
 
@@ -66,14 +66,14 @@ export function PostSelector(props: {
                   <ComboboxItem
                     className={clsx(
                       'flex items-center justify-between gap-4 text-sm!',
-                      post.activeApplicationCount === 0 && 'text-(--text-mention-grey)',
+                      post.activeCandidatureCount === 0 && 'text-(--text-mention-grey)',
                     )}
                     key={post.id}
                     value={post}
                   >
                     <span>{isGrouped ? post.shortLabel : post.label}</span>
-                    {post.activeApplicationCount > 0 && (
-                      <ActiveApplicationCountBadge count={post.activeApplicationCount} />
+                    {post.activeCandidatureCount > 0 && (
+                      <ActiveCandidatureCountBadge count={post.activeCandidatureCount} />
                     )}
                   </ComboboxItem>
                 )}

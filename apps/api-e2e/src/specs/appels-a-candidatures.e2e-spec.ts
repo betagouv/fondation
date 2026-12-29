@@ -40,12 +40,12 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toEqual({
-      activeApplicationCount: 0,
+      activeCandidatureCount: 0,
       canChange: true,
       canChangeType: true,
       canDelete: true,
       canGenerateDocument: true,
-      canListApplications: false,
+      canListCandidatures: false,
       canPublish: false,
       changeNeedsConfirmation: false,
       comment: 'Postes de présidents',
@@ -511,7 +511,7 @@ test.describe('Appels à candidatures E2E', () => {
     expect(data.items.map(({ id }) => id)).not.toContain(created.id);
   });
 
-  test('should keep an appel à candidatures that received an application and tell why', async ({
+  test('should keep an appel à candidatures that received a candidature and tell why', async ({
     admin,
     agent,
     apiClients,
@@ -546,10 +546,10 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
 
-    // the agent may no longer delete a published appel either: only the reason given proves the rule on applications
+    // the agent may no longer delete a published appel either: only the reason given proves the rule on candidatures
     const refused = await agent.appelsACandidatures.deleteAppelACandidatures({ path: { appelId } });
 
-    // an administrator could delete a published appel without applications
+    // an administrator could delete a published appel without candidatures
     const { data: found } = await admin.appelsACandidatures.findAppelACandidatures({
       path: { appelId },
       throwOnError: true,

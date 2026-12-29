@@ -36,13 +36,13 @@ est remis à Akabia, qui code le site sans lire notre code.
   modification et la suppression de l'appel attendent aussi : la suppression, refusée par le
   domaine dès la première candidature, l'est encore par la clé étrangère `RESTRICT` si une
   candidature arrive entre sa lecture et son `DELETE` (P2003 traduit en la même erreur).
-- **Insertion explicite plutôt qu'`upsert`** : le domaine choisit entre `ApplicationReceived`
-  (`create`) et `ApplicationReplaced` (`update` des seules colonnes modifiables). Une ligne
+- **Insertion explicite plutôt qu'`upsert`** : le domaine choisit entre `CandidatureReceived`
+  (`create`) et `CandidatureReplaced` (`update` des seules colonnes modifiables). Une ligne
   apparue entre la lecture et l'écriture, ce que le verrou ne couvre pas quand le même identifiant
   arrive sous deux appels différents, fait échouer l'insertion au lieu d'écraser une candidature
   d'un autre appel sans passer par `APPLICATION_MISMATCH`.
 - **Erreurs `{ error: CODE }` par un intercepteur de domaine** : le domaine lève ses propres
-  erreurs ; `ApplicationsFilter` les traduit en statut HTTP et en code, pris dans le `z.enum` de
+  erreurs ; `CandidaturesFilter` les traduit en statut HTTP et en code, pris dans le `z.enum` de
   `SendApplicationRefusedDto`, avec l'erreur du domaine en `cause` pour l'évènement de requête. Un
   client API teste un code, là où l'interface du Secrétariat général affiche un
   `{ validationError }` en français.

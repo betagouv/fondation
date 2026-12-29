@@ -15,7 +15,6 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { FoundAppelACandidaturesDto } from '@api/types';
 
 import { AppelACandidaturesActions } from './AppelACandidaturesActions';
-import { AppelACandidaturesApplicationsExportButton } from './AppelACandidaturesApplicationsExportButton';
 import {
   AddAppelACandidaturesAttachmentButton,
   AppelACandidaturesAttachments,
@@ -24,7 +23,8 @@ import {
 import { AppelACandidaturesChange } from './AppelACandidaturesChange';
 import { AppelACandidaturesDocumentSection } from './AppelACandidaturesDocumentSection';
 import { AppelACandidaturesStatusBadge } from './AppelACandidaturesStatusBadge';
-import { PostApplications } from './PostApplications';
+import { AppelCandidaturesExportButton } from './AppelCandidaturesExportButton';
+import { PostCandidatures } from './PostCandidatures';
 import { appelTargetsOf, TargetTags, targetsShownOf } from './TargetTags';
 
 type Appel = FoundAppelACandidaturesDto['appel'];
@@ -265,16 +265,16 @@ export function AppelACandidaturesDetailsContent(props: { found: FoundAppelACand
           <AppelACandidaturesAttachments appel={appel} />
         </AppelACandidaturesCard>
         <AppelACandidaturesCard
-          action={<AppelACandidaturesApplicationsExportButton appel={appel} />}
+          action={<AppelCandidaturesExportButton appel={appel} />}
           className="lg:col-span-2"
           title={
-            appel.canListApplications ? (
+            appel.canListCandidatures ? (
               <FormattedMessage
                 defaultMessage="Candidatures reçues ({total, plural, =0 {0} other {{active, plural, one {# active} other {# actives}}{inactive, plural, =0 {} other { sur {total, number}}}}})"
                 values={{
-                  active: appel.activeApplicationCount,
-                  inactive: props.found.applicationCount - appel.activeApplicationCount,
-                  total: props.found.applicationCount,
+                  active: appel.activeCandidatureCount,
+                  inactive: props.found.candidatureCount - appel.activeCandidatureCount,
+                  total: props.found.candidatureCount,
                 }}
               />
             ) : (
@@ -282,8 +282,8 @@ export function AppelACandidaturesDetailsContent(props: { found: FoundAppelACand
             )
           }
         >
-          {appel.canListApplications ? (
-            <PostApplications appelId={appel.id} />
+          {appel.canListCandidatures ? (
+            <PostCandidatures appelId={appel.id} />
           ) : (
             <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
               <FormattedMessage defaultMessage="Aucune candidature : l'appel n'est pas encore publié" />

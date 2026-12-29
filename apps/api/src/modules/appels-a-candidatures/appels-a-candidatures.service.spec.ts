@@ -8,8 +8,8 @@ import { Clock } from '../framework/clock';
 import { Files, Objects } from '../framework/files';
 
 import { AppelsACandidaturesService } from './appels-a-candidatures.service';
-import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge } from './domain/application-attachment';
-import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
+import { CANDIDATURE_ATTACHMENT_MAX_BYTES, FileTooLarge } from './domain/candidature-attachment';
+import { CandidatureAttachmentRepository } from './infrastructure/candidature-attachment.repository';
 
 // the transaction of the insertion needs a database, which the mocked repository does without
 vi.mock('@nestjs-cls/transactional', async (importOriginal) => ({
@@ -19,7 +19,7 @@ vi.mock('@nestjs-cls/transactional', async (importOriginal) => ({
 
 describe('AppelsACandidaturesService', () => {
   describe('receiving an attachment', () => {
-    let attachments: MockProxy<ApplicationAttachmentRepository>;
+    let attachments: MockProxy<CandidatureAttachmentRepository>;
     let files: MockProxy<Files>;
     let objects: MockProxy<Objects>;
     let service: AppelsACandidaturesService;
@@ -108,7 +108,7 @@ describe('AppelsACandidaturesService', () => {
     });
 
     it('should refuse an attachment whose Content-Length is over the limit, before reading it', async () => {
-      const sent = sending({ contentLength: APPLICATION_ATTACHMENT_MAX_BYTES + 1 });
+      const sent = sending({ contentLength: CANDIDATURE_ATTACHMENT_MAX_BYTES + 1 });
 
       await expect(service.receiveAttachment(sent)).rejects.toThrow(FileTooLarge);
       expect({ read: sent.content.readableDidRead, stored }).toEqual({ read: false, stored: [] });

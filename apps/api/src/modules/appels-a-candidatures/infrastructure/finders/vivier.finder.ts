@@ -8,8 +8,8 @@ import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { Db } from '../../../framework/database';
 import { isOpenJuridictionHeadedByCsm } from '../../../shared/juridiction';
 import { juridictionLabelOf } from '../../domain/appel-a-candidatures';
-import type { ApplicationMagistratStatus } from '../../domain/application';
-import { type ApplicationSorting, sortedApplications } from '../../domain/listed-application';
+import type { CandidatureMagistratStatus } from '../../domain/candidature';
+import { type CandidatureSorting, sortedCandidatures } from '../../domain/listed-candidature';
 import {
   type CourDeCassationVivierPost,
   hasVivier,
@@ -20,8 +20,8 @@ import {
   vivierAmong,
   viviersOfProfiledPosts,
 } from '../../domain/vivier';
-import { APPLICATION_APPEL_SELECT } from '../application-appel';
-import { APPLICATION_MAGISTRAT_SELECT } from '../application-magistrat';
+import { CANDIDATURE_APPEL_SELECT } from '../candidature-appel';
+import { CANDIDATURE_MAGISTRAT_SELECT } from '../candidature-magistrat';
 import { ProfiledPosts } from '../profiled-posts';
 
 /** the head of a juridiction by its code or a post of the Cour de cassation */
@@ -31,9 +31,9 @@ export type VivierPost =
   | (Pick<CourDeCassationVivierPost, 'position'> & { profiledPostId: string });
 
 export type VivierQuery = {
-  magistratStatuses: readonly ApplicationMagistratStatus[];
+  magistratStatuses: readonly CandidatureMagistratStatus[];
   search: string | undefined;
-  sorting: ApplicationSorting;
+  sorting: CandidatureSorting;
 };
 
 /** the short label leaves out the precision of a profiled post */
@@ -46,7 +46,7 @@ export class VivierFinder {
     private readonly profiledPosts: ProfiledPosts,
   ) {}
 
-  /** read whole like the applications of a post of an appel: a few dozen applications for a post */
+  /** read whole like the candidatures of a post of an appel: a few dozen candidatures for a post */
   async find(query: VivierQuery & { now: Date; post: VivierPost }) {
     const post =
       'juridictionId' in query.post
@@ -55,12 +55,12 @@ export class VivierFinder {
           ? await this.profiledPost(query.post)
           : courDeCassationPost(query.post);
 
-    const applications = await this.db.tx.application.findMany({
+    const candidatures = await this.db.tx.candidature.findMany({
       select: {
-        appel: { select: APPLICATION_APPEL_SELECT },
+        appel: { select: CANDIDATURE_APPEL_SELECT },
         changedAt: true,
         id: true,
-        magistrat: { select: { ...APPLICATION_MAGISTRAT_SELECT, currentPositionId: true, grade: true } },
+        magistrat: { select: { ...CANDIDATURE_MAGISTRAT_SELECT, currentPositionId: true, grade: true } },
         magistratId: true,
         magistratStatus: true,
         positionProfiled: true,
@@ -68,7 +68,7 @@ export class VivierFinder {
         replacedAt: true,
         status: true,
         submittedAt: true,
-      } satisfies Prisma.ApplicationSelect,
+      } satisfies Prisma.CandidatureSelect,
       where:
         'juridictionId' in query.post
           ? { juridictionId: query.post.juridictionId }
@@ -77,11 +77,11 @@ export class VivierFinder {
             : { position: query.post.position, positionChamber: query.post.chamber },
     });
     const today = DateOnly.fromInstantInParis(query.now);
-    const read = applications.map((application) => ({
-      ...application,
-      magistratNominatedOn: DateOnly.fromOptionalUtcDate(application.magistrat.nominationDate),
+    const read = candidatures.map((candidature) => ({
+      ...candidature,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(candidature.magistrat.nominationDate),
     }));
-    const vivier = sortedApplications(
+    const vivier = sortedCandidatures(
       'profiledPostId' in query.post
         ? (viviersOfProfiledPosts(read, today).get(query.post.profiledPostId) ?? [])
         : vivierAmong(read, today),
@@ -90,10 +90,10 @@ export class VivierFinder {
 
     const searched = await this.searched(vivier, query.search);
     const { counts, matching } = facetedRows(searched, { magistratStatus: query.magistratStatuses }, () => ({
-      magistratStatus: (application) => [application.magistratStatus],
+      magistratStatus: (candidature) => [candidature.magistratStatus],
     }));
 
-    return { applicationCount: vivier.length, magistratStatusCounts: counts.magistratStatus, matching, post };
+    return { candidatureCount: vivier.length, magistratStatusCounts: counts.magistratStatus, matching, post };
   }
 
   private async juridiction(juridictionId: string, now: Date): Promise<FoundVivierPost> {
@@ -113,7 +113,7 @@ export class VivierFinder {
     return { id: juridiction.codejur, label, shortLabel: label };
   }
 
-  /** a profiled post of the position as the veille lists it: none for a post that no appel or application names anymore */
+  /** a profiled post of the position as the veille lists it: none for a post that no appel or candidature names anymore */
   private async profiledPost(
     post: Pick<ProfiledPost, 'position'> & { profiledPostId: string },
   ): Promise<FoundVivierPost> {
@@ -130,10 +130,10 @@ export class VivierFinder {
   }
 
   /** searches the names and the address of the magistrats like the veille des postes */
-  private async searched<Application extends { magistratId: string }>(
-    vivier: Application[],
+  private async searched<Candidature extends { magistratId: string }>(
+    vivier: Candidature[],
     search: string | undefined,
-  ): Promise<Application[]> {
+  ): Promise<Candidature[]> {
     if (!search?.trim() || vivier.length === 0) return vivier;
 
     const found = await this.db.tx.$queryRawTyped(

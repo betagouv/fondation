@@ -97,8 +97,8 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
   })).toSorted((a, b) => a.magistrat.name.localeCompare(b.magistrat.name)),
 );
 
-/** by rank: none for the first president to show a position without application and by chamber for their presidents */
-const APPLICATION_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
+/** by rank: none for the first president to show a position without candidature and by chamber for their presidents */
+const CANDIDATURE_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
 
 const CHAMBERS = [
   { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
@@ -113,7 +113,7 @@ const CHAMBERS = [
 const PROFILED_VIVIERS: Partial<Record<CourDeCassationPosition, CourDeCassationVivier[]>> = {
   COUNSELLOR: [
     {
-      applicationCount: 3,
+      candidatureCount: 3,
       chamber: null,
       profiledPost: {
         id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
@@ -122,7 +122,7 @@ const PROFILED_VIVIERS: Partial<Record<CourDeCassationPosition, CourDeCassationV
       },
     },
     {
-      applicationCount: 1,
+      candidatureCount: 1,
       chamber: null,
       profiledPost: {
         id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
@@ -152,8 +152,8 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
       ...position,
       count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
       viviers: [
-        ...APPLICATION_COUNTS[rank]!.map((applicationCount, chamber) => ({
-          applicationCount,
+        ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chamber) => ({
+          candidatureCount,
           chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
           profiledPost: null,
         })),

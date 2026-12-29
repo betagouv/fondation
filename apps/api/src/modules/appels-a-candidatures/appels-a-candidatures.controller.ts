@@ -38,7 +38,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 import { AppelsACandidaturesService } from './appels-a-candidatures.service';
 import { TARGET_JURIDICTION_TYPES } from './domain/appel-a-candidatures';
 import { signsDocument } from './domain/appel-a-candidatures-attachments';
-import { APPLICATION_ATTACHMENT_FORMATS } from './domain/application-attachment';
+import { CANDIDATURE_ATTACHMENT_FORMATS } from './domain/candidature-attachment';
 import {
   AddAppelACandidaturesAttachmentsDto,
   ChangeAppelACandidaturesDocumentRecipientsDto,
@@ -51,19 +51,19 @@ import {
   UpdateAppelACandidaturesDto,
 } from './infrastructure/appel-a-candidatures.dto';
 import { AppelsACandidaturesFilter } from './infrastructure/appels-a-candidatures.filter';
-import { ListApplicationsDto } from './infrastructure/application.dto';
+import { ListCandidaturesDto } from './infrastructure/candidature.dto';
 import { editedContentOf } from './infrastructure/document/appel-a-candidatures-document.html';
 import { FoundAppelACandidaturesDocumentDto } from './infrastructure/queries/find-appel-a-candidatures-document.query';
 import { FoundAppelACandidaturesFormDto } from './infrastructure/queries/find-appel-a-candidatures-form.query';
 import { FoundAppelACandidaturesDto } from './infrastructure/queries/find-appel-a-candidatures.query';
-import { FoundApplicationDto } from './infrastructure/queries/find-application.query';
+import { FoundCandidatureDto } from './infrastructure/queries/find-candidature.query';
 import { ListedAppelACandidaturesAttachmentsDto } from './infrastructure/queries/list-appel-a-candidatures-attachments.query';
 import { ListedAppelACandidaturesPostsDto } from './infrastructure/queries/list-appel-a-candidatures-posts.query';
 import { ListedAppelsACandidaturesDto } from './infrastructure/queries/list-appels-a-candidatures.query';
-import { ListedApplicationsDto } from './infrastructure/queries/list-applications.query';
+import { ListedCandidaturesDto } from './infrastructure/queries/list-candidatures.query';
 import { OpenedAppelACandidaturesAttachmentDto } from './infrastructure/queries/open-appel-a-candidatures-attachment.query';
 
-const ATTACHMENT_MIME_TYPES = APPLICATION_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]);
+const ATTACHMENT_MIME_TYPES = CANDIDATURE_ATTACHMENT_FORMATS.map((format) => FILE_MIME_TYPES[format]);
 
 function dateOf(date: string | null | undefined): DateOnly | null {
   return date ? DateOnly.fromString(date, 'yyyy-MM-dd') : null;
@@ -199,13 +199,13 @@ export class AppelsACandidaturesController {
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedApplicationsDto })
-  listApplications(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedCandidaturesDto })
+  listCandidatures(
     @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
-    @Query() query: ListApplicationsDto,
+    @Query() query: ListCandidaturesDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-  ): Promise<ListedApplicationsDto> {
-    return this.appelsACandidatures.listApplications({
+  ): Promise<ListedCandidaturesDto> {
+    return this.appelsACandidatures.listCandidatures({
       appelId,
       pagination,
       postId: query.postId,
@@ -216,37 +216,37 @@ export class AppelsACandidaturesController {
   @Get('/:appelId/applications.xlsx')
   @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
-  listApplicationsAsExcel(
+  listCandidaturesAsExcel(
     @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
   ): Promise<StreamableFile> {
-    return this.appelsACandidatures.listApplicationsAsExcel({ appelId });
+    return this.appelsACandidatures.listCandidaturesAsExcel({ appelId });
   }
 
-  @Get('/:appelId/applications/:applicationId')
+  @Get('/:appelId/applications/:candidatureId')
   @HasRole('SECRETARIAT_GENERAL')
-  @ZodResponse({ status: HttpStatus.OK, type: FoundApplicationDto })
-  findApplication(
+  @ZodResponse({ status: HttpStatus.OK, type: FoundCandidatureDto })
+  findCandidature(
     @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
-    @Param('applicationId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
-    applicationId: string,
-  ): Promise<FoundApplicationDto> {
-    return this.appelsACandidatures.findApplication({ appelId, applicationId });
+    @Param('candidatureId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
+    candidatureId: string,
+  ): Promise<FoundCandidatureDto> {
+    return this.appelsACandidatures.findCandidature({ appelId, candidatureId });
   }
 
-  @Get('/:appelId/applications/:applicationId/attachment')
+  @Get('/:appelId/applications/:candidatureId/attachment')
   @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces(...ATTACHMENT_MIME_TYPES)
   @ApiResponse({
     content: Object.fromEntries(ATTACHMENT_MIME_TYPES.map((type) => [type, {}])),
-    description: 'The file under the name the application gives it, 404 for an application without any',
+    description: 'The file under the name the candidature gives it, 404 for a candidature without any',
     status: HttpStatus.OK,
   })
-  findApplicationAttachment(
+  findCandidatureAttachment(
     @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
-    @Param('applicationId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
-    applicationId: string,
+    @Param('candidatureId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
+    candidatureId: string,
   ): Promise<StreamableFile> {
-    return this.appelsACandidatures.findApplicationAttachment({ appelId, applicationId });
+    return this.appelsACandidatures.findCandidatureAttachment({ appelId, candidatureId });
   }
 
   @Get('/:appelId/attachments')

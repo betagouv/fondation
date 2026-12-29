@@ -36,12 +36,12 @@ const STATUSES = {
 
 const GENERAL: FoundAppelACandidaturesDto = {
   appel: {
-    activeApplicationCount: 0,
+    activeCandidatureCount: 0,
     canChange: true,
     canChangeType: true,
     canDelete: true,
     canGenerateDocument: false,
-    canListApplications: false,
+    canListCandidatures: false,
     canPublish: false,
     changeNeedsConfirmation: false,
     comment: null,
@@ -77,7 +77,7 @@ const GENERAL: FoundAppelACandidaturesDto = {
     typeChangeRefusal: null,
     typeInSentence: 'général',
   },
-  applicationCount: 0,
+  candidatureCount: 0,
   heading: 'Appel à candidatures général',
   period: { id: 'ONGOING', label: 'En cours' },
   signatories: [],

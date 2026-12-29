@@ -2881,7 +2881,7 @@ export type ListedCourDAppelFirstPresidentsDto = {
             label: string;
             shortLabel: string;
         }>;
-        applicationCount: number;
+        candidatureCount: number;
         commentPreview: {
             isCut: boolean;
             text: string;
@@ -3000,7 +3000,7 @@ export type ListedCourDeCassationHoldersDto = {
         id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         label: string;
         viviers: Array<{
-            applicationCount: number;
+            candidatureCount: number;
             chamber: {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
@@ -3020,7 +3020,7 @@ export type ListedTribunalJudiciairePresidentsDto = {
             label: string;
             shortLabel: string;
         }>;
-        applicationCount: number;
+        candidatureCount: number;
         commentPreview: {
             isCut: boolean;
             text: string;
@@ -3149,7 +3149,7 @@ export type ListedVivierDto = {
         next?: string;
         previous?: string;
     };
-    applicationCount: number;
+    candidatureCount: number;
     magistratStatuses: Array<{
         count: number;
         magistratStatus: {
@@ -3324,12 +3324,12 @@ export type FoundAppelACandidaturesFormDto = {
 
 export type ListedAppelsACandidaturesDto = {
     items: Array<{
-        activeApplicationCount: number;
+        activeCandidatureCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
-        canListApplications: boolean;
+        canListCandidatures: boolean;
         canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
@@ -3463,12 +3463,12 @@ export type ListedAppelsACandidaturesDto = {
 
 export type FoundAppelACandidaturesDto = {
     appel: {
-        activeApplicationCount: number;
+        activeCandidatureCount: number;
         canChange: boolean;
         canChangeType: boolean;
         canDelete: boolean;
         canGenerateDocument: boolean;
-        canListApplications: boolean;
+        canListCandidatures: boolean;
         canPublish: boolean;
         changeNeedsConfirmation: boolean;
         comment: string | null;
@@ -3581,7 +3581,7 @@ export type FoundAppelACandidaturesDto = {
         typeChangeRefusal: string | null;
         typeInSentence: string;
     };
-    applicationCount: number;
+    candidatureCount: number;
     heading: string;
     period: {
         id: 'ONGOING' | 'PAST';
@@ -3594,7 +3594,7 @@ export type FoundAppelACandidaturesDto = {
     title: string;
 };
 
-export type ListedApplicationsDto = {
+export type ListedCandidaturesDto = {
     items: Array<{
         closedOn: {
             year: number;
@@ -3645,7 +3645,7 @@ export type ListedApplicationsDto = {
     }>;
 };
 
-export type FoundApplicationDto = {
+export type FoundCandidatureDto = {
     magistrat: {
         currentPosition: {
             function: {
@@ -3801,11 +3801,11 @@ export type ListedAppelACandidaturesPostsDto = {
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
-         * The posts with an active application come first. A post the appel no longer targets stays listed when it received applications.
+         * The posts with an active candidature come first. A post the appel no longer targets stays listed when it received candidatures.
          */
         posts: Array<{
-            activeApplicationCount: number;
-            hasApplications: boolean;
+            activeCandidatureCount: number;
+            hasCandidatures: boolean;
             id: string;
             label: string;
             shortLabel: string;
@@ -8219,7 +8219,7 @@ export type FindAppelACandidaturesFormResponses = {
 
 export type FindAppelACandidaturesFormResponse = FindAppelACandidaturesFormResponses[keyof FindAppelACandidaturesFormResponses];
 
-export type ListApplicationsData = {
+export type ListCandidaturesData = {
     body?: never;
     path: {
         appelId: string;
@@ -8233,13 +8233,13 @@ export type ListApplicationsData = {
     url: '/api/calls-for-applications/v1/{appelId}/applications';
 };
 
-export type ListApplicationsResponses = {
-    200: ListedApplicationsDto;
+export type ListCandidaturesResponses = {
+    200: ListedCandidaturesDto;
 };
 
-export type ListApplicationsResponse = ListApplicationsResponses[keyof ListApplicationsResponses];
+export type ListCandidaturesResponse = ListCandidaturesResponses[keyof ListCandidaturesResponses];
 
-export type ListApplicationsAsExcelData = {
+export type ListCandidaturesAsExcelData = {
     body?: never;
     path: {
         appelId: string;
@@ -8248,44 +8248,44 @@ export type ListApplicationsAsExcelData = {
     url: '/api/calls-for-applications/v1/{appelId}/applications.xlsx';
 };
 
-export type ListApplicationsAsExcelResponses = {
+export type ListCandidaturesAsExcelResponses = {
     200: unknown;
 };
 
-export type FindApplicationData = {
+export type FindCandidatureData = {
     body?: never;
     path: {
         appelId: string;
-        applicationId: string;
+        candidatureId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/applications/{applicationId}';
+    url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}';
 };
 
-export type FindApplicationResponses = {
-    200: FoundApplicationDto;
+export type FindCandidatureResponses = {
+    200: FoundCandidatureDto;
 };
 
-export type FindApplicationResponse = FindApplicationResponses[keyof FindApplicationResponses];
+export type FindCandidatureResponse = FindCandidatureResponses[keyof FindCandidatureResponses];
 
-export type FindApplicationAttachmentData = {
+export type FindCandidatureAttachmentData = {
     body?: never;
     path: {
         appelId: string;
-        applicationId: string;
+        candidatureId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/applications/{applicationId}/attachment';
+    url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}/attachment';
 };
 
-export type FindApplicationAttachmentResponses = {
+export type FindCandidatureAttachmentResponses = {
     /**
-     * The file under the name the application gives it, 404 for an application without any
+     * The file under the name the candidature gives it, 404 for a candidature without any
      */
     200: Blob | File;
 };
 
-export type FindApplicationAttachmentResponse = FindApplicationAttachmentResponses[keyof FindApplicationAttachmentResponses];
+export type FindCandidatureAttachmentResponse = FindCandidatureAttachmentResponses[keyof FindCandidatureAttachmentResponses];
 
 export type ListAppelACandidaturesAttachmentsData = {
     body?: never;
@@ -8632,7 +8632,7 @@ export type SendApplicationData = {
 export type SendApplicationErrors = {
     /**
      * Two forms, told apart by `error`:
-     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
+     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the candidature
      * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
      */
     400: SendApplicationRefusedDto | InvalidApplicationDto;

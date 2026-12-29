@@ -51,7 +51,7 @@ en mémoire : vingt envois simultanés de 100 Mio ne tiennent pas dans un conten
   lève pas d'erreur : ni Sentry, ni ligne d'erreur, l'évènement de requête porte
   `fondation.request.interrupted`. Le stockage ne journalise en erreur que ses propres pannes : un
   contenu qui échoue (refus, client parti) n'y est qu'un avertissement, son appelant dit pourquoi.
-- **Une table `application_attachment` à côté de `files`** : son `id` est celui du site, son
+- **Une table `candidature_attachment` à côté de `files`** : son `id` est celui du site, son
   `file_id` un `FileId` neuf à chaque envoi, qui nomme aussi l'objet sur S3. Deux envois
   simultanés du même identifiant téléversent chacun ; celui dont l'insertion ne passe pas
   (`skipDuplicates`) supprime son propre fichier par `Files.deleteNow` (l'objet S3, puis sa ligne
@@ -65,7 +65,7 @@ en mémoire : vingt envois simultanés de 100 Mio ne tiennent pas dans un conten
   fait déjà pour les autres fichiers sans lien. Les 7 jours et les 120 s sont écrits au contrat
   comme des propositions.
 - **Lecture** : le pôle des nominations télécharge la pièce par la candidature,
-  `GET /api/calls-for-applications/v1/:appelId/applications/:applicationId/attachment` (FON-915).
+  `GET /api/calls-for-applications/v1/:appelId/applications/:candidatureId/attachment` (FON-915).
   Le nom de téléchargement est `attachment_name` de la candidature, pas `files.name`, qui vaut
   `<attachmentId>.<format>` ; le type MIME est celui du format vérifié à la réception, écrit dans
   le chemin de l'objet, pas celui de l'extension que le magistrat a saisie. Le fichier part en flux

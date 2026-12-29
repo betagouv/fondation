@@ -1,12 +1,12 @@
 import { Transform, type TransformCallback } from 'node:stream';
 
 import {
-  type ApplicationAttachmentFormat,
+  type CandidatureAttachmentFormat,
   FileTooLarge,
   hasSignatureOf,
   SIGNATURE_BYTES,
   UnsupportedFormat,
-} from '../domain/application-attachment';
+} from '../domain/candidature-attachment';
 
 /**
  * Lets the content through while it is of its format and within its limit, whatever the `Content-Length` says. Its
@@ -19,7 +19,7 @@ class CheckedContent extends Transform {
   #size = 0;
 
   constructor(
-    private readonly format: ApplicationAttachmentFormat,
+    private readonly format: CandidatureAttachmentFormat,
     private readonly maxBytes: number,
   ) {
     super();
@@ -55,6 +55,6 @@ class CheckedContent extends Transform {
   }
 }
 
-export function checkedContent(format: ApplicationAttachmentFormat, maxBytes: number): CheckedContent {
+export function checkedContent(format: CandidatureAttachmentFormat, maxBytes: number): CheckedContent {
   return new CheckedContent(format, maxBytes);
 }

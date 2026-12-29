@@ -183,7 +183,7 @@ export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
         count: z.number(),
         id: z.enum(COUR_DE_CASSATION_POSITIONS),
         label: z.string(),
-        /** one per chamber for the chamber presidents: their applications still in the running whatever the filters */
+        /** one per chamber for the chamber presidents: their candidatures still in the running whatever the filters */
         viviers: z.array(courDeCassationVivierSchema),
       }),
     ),

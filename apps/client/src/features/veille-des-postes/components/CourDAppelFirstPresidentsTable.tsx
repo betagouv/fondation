@@ -36,7 +36,7 @@ import {
   useCourDAppelFirstPresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
-import { JuridictionApplicationsLink } from './JuridictionApplicationsLink';
+import { JuridictionCandidaturesLink } from './JuridictionCandidaturesLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
@@ -49,7 +49,7 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
 ] satisfies CourDAppelFirstPresidentsSorting[number]['id'][]);
 
-const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false, status: false };
 
 const h = createColumnHelper<CourDAppelFirstPresident>();
 
@@ -150,10 +150,10 @@ function useCourDAppelFirstPresidentsColumns(props: {
         size: 240,
         sortDescFirst: false,
       }),
-      h.accessor('applicationCount', {
+      h.accessor('candidatureCount', {
         cell: ({ getValue, row }) => (
-          <JuridictionApplicationsLink
-            applicationCount={getValue()}
+          <JuridictionCandidaturesLink
+            candidatureCount={getValue()}
             juridiction={row.original.juridiction}
             onClick={onRowLinkClick}
             rowId={rowIdOf(row.original)}
@@ -162,7 +162,7 @@ function useCourDAppelFirstPresidentsColumns(props: {
         ),
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Candidatures' }),
-        id: 'applications',
+        id: 'candidatures',
         size: 160,
       }),
     ],

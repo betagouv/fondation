@@ -378,8 +378,8 @@ export function appelACandidaturesStatusOf(id: AppelACandidaturesStatus) {
 }
 
 export class AppelAlreadyPublished extends Error {}
-/** a withdrawn application counts: the appel stays the trace of what the magistrats applied to */
-export class AppelHasApplications extends Error {}
+/** a withdrawn candidature counts: the appel stays the trace of what the magistrats applied to */
+export class AppelHasCandidatures extends Error {}
 export class DeadlineBeforePublication extends Error {}
 /** the document of an appel prints both its dates */
 export class DocumentDatesRequired extends Error {}
@@ -496,15 +496,15 @@ export function canChange(appel: { status: AppelACandidaturesStatus }, actor: { 
   return appel.status === 'UNPUBLISHED' || actor.isAdmin;
 }
 
-type Reach = { hasApplications: boolean; status: AppelACandidaturesStatus };
+type Reach = { hasCandidatures: boolean; status: AppelACandidaturesStatus };
 
-/** the magistrats read a published appel and apply to it: a withdrawn application counts */
+/** the magistrats read a published appel and apply to it: a withdrawn candidature counts */
 function reachedCandidates(appel: Reach): boolean {
-  return appel.status === 'PUBLISHED' || appel.hasApplications;
+  return appel.status === 'PUBLISHED' || appel.hasCandidatures;
 }
 
-/** the website of the CSM sends applications to a published appel only: one it holds stays listed */
-export function canListApplications(appel: Reach): boolean {
+/** the website of the CSM sends candidatures to a published appel only: one it holds stays listed */
+export function canListCandidatures(appel: Reach): boolean {
   return reachedCandidates(appel);
 }
 
@@ -520,7 +520,7 @@ export function typeChangeRefusalOf(appel: Reach): string | null {
   return canChangeType(appel) ? null : TYPE_KEPT;
 }
 
-export const APPEL_WITH_APPLICATIONS_KEPT =
+export const APPEL_WITH_CANDIDATURES_KEPT =
   'Cet appel a déjà reçu des candidatures. Il ne peut plus être supprimé';
 export const PUBLISHED_APPEL_KEPT = 'Seul un administrateur peut supprimer un appel publié';
 export const VALIDATED_DOCUMENT_KEEPS_APPEL =
@@ -528,16 +528,16 @@ export const VALIDATED_DOCUMENT_KEEPS_APPEL =
 
 type DeletableAppel = {
   documentStatus: AppelACandidaturesDocumentStatus | null;
-  hasApplications: boolean;
+  hasCandidatures: boolean;
   status: AppelACandidaturesStatus;
 };
 
 /** why the actor may not delete the appel (null when they may) */
 function deletionErrorOf(appel: DeletableAppel, actor: { isAdmin: boolean }): Error | null {
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
-  if (appel.hasApplications) return new AppelHasApplications();
+  if (appel.hasCandidatures) return new AppelHasCandidatures();
   if (!canChange(appel, actor)) return new PublishedAppelLocked();
-  // an administrator withdraws any appel without applications: a published one leaves the website of the CSM
+  // an administrator withdraws any appel without candidatures: a published one leaves the website of the CSM
   if (actor.isAdmin) return null;
   if (appel.documentStatus !== null && appel.documentStatus !== 'DRAFT') return new ValidatedDocumentLocked();
   return null;
@@ -579,7 +579,7 @@ export function canDelete(appel: DeletableAppel, actor: { isAdmin: boolean }): b
 
 export function deletionRefusalOf(appel: DeletableAppel, actor: { isAdmin: boolean }): string | null {
   const error = deletionErrorOf(appel, actor);
-  if (error instanceof AppelHasApplications) return APPEL_WITH_APPLICATIONS_KEPT;
+  if (error instanceof AppelHasCandidatures) return APPEL_WITH_CANDIDATURES_KEPT;
   if (error instanceof PublishedAppelLocked) return PUBLISHED_APPEL_KEPT;
   if (error instanceof ValidatedDocumentLocked) return VALIDATED_DOCUMENT_KEEPS_APPEL;
   return null;
@@ -591,9 +591,9 @@ function uniqueJuridictions(juridictions: readonly string[]): string[] {
 }
 
 /**
- * A line keeps the id its applications name as long as it stays the same post. A post not profiled appears once in an appel:
+ * A line keeps the id its candidatures name as long as it stays the same post. A post not profiled appears once in an appel:
  * added again it is the same post whatever the id sent. A profiled post repeats: only its id tells it, so a profiled post
- * added again is another post. Another chamber or a post profiled or no longer makes another post and its applications
+ * added again is another post. Another chamber or a post profiled or no longer makes another post and its candidatures
  * stay on the former one. Only a profiled post keeps a precision
  */
 function targetPositionsOf(
@@ -736,7 +736,7 @@ export function precisionChangesOf(
     });
 }
 
-/** the lines kept profiled that name another profiled post: their applications follow it */
+/** the lines kept profiled that name another profiled post: their candidatures follow it */
 export function profiledPostChangesOf(
   before: readonly TargetPosition[],
   after: readonly TargetPosition[],
@@ -920,7 +920,7 @@ export class AppelACandidatures {
     private readonly status: AppelACandidaturesStatus,
     private readonly metadata: Metadata,
     private readonly document: DocumentState | null,
-    private readonly hasApplications = false,
+    private readonly hasCandidatures = false,
   ) {}
 
   get messages(): readonly AppelACandidaturesEvent[] {
@@ -930,12 +930,12 @@ export class AppelACandidatures {
   static from(
     props: Metadata & {
       document: DocumentState | null;
-      hasApplications: boolean;
+      hasCandidatures: boolean;
       id: string;
       status: AppelACandidaturesStatus;
     },
   ): AppelACandidatures {
-    const { document, hasApplications, id, status, ...metadata } = props;
+    const { document, hasCandidatures, id, status, ...metadata } = props;
     return new AppelACandidatures(
       id,
       status,
@@ -949,7 +949,7 @@ export class AppelACandidatures {
         targetPositions: sortedTargetPositions(metadata.targetPositions),
       },
       document,
-      hasApplications,
+      hasCandidatures,
     );
   }
 
@@ -985,7 +985,7 @@ export class AppelACandidatures {
     if (!canChange({ status: this.status }, actor)) throw new PublishedAppelLocked();
     if (
       requested.type !== this.metadata.type &&
-      !canChangeType({ hasApplications: this.hasApplications, status: this.status })
+      !canChangeType({ hasCandidatures: this.hasCandidatures, status: this.status })
     )
       throw new TypeLocked();
 
@@ -1090,7 +1090,7 @@ export class AppelACandidatures {
     const refusal = deletionErrorOf(
       {
         documentStatus: this.document?.status ?? null,
-        hasApplications: this.hasApplications,
+        hasCandidatures: this.hasCandidatures,
         status: this.status,
       },
       actor,

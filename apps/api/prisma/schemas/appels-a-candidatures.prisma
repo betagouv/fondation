@@ -10,8 +10,8 @@ model AppelACandidatures {
   status                PrismaAppelACandidaturesStatusEnum @default(UNPUBLISHED)
   type                  PrismaAppelACandidaturesTypeEnum
 
-  applications           Application[]
   attachments            AppelACandidaturesAttachment[]
+  candidatures           Candidature[]
   document               AppelACandidaturesDocument?
   targetJuridictions     AppelACandidaturesTargetJuridiction[]
   targetJuridictionTypes AppelACandidaturesTargetJuridictionType[]
@@ -275,8 +275,8 @@ model CourDeCassationProfiledPost {
   withdrawnAt   DateTime?                         @map("withdrawn_at") @db.Timestamp(3)
   withdrawnById String?                           @map("withdrawn_by_id") @db.Uuid
 
-  applications Application[]
   author       User?                              @relation("cour_de_cassation_profiled_post_author", fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  candidatures Candidature[]
   lines        AppelACandidaturesTargetPosition[]
   withdrawnBy  User?                              @relation("cour_de_cassation_profiled_post_withdrawer", fields: [withdrawnById], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
@@ -290,7 +290,7 @@ model AppelACandidaturesTargetPosition {
   appelId          String                            @map("appel_id") @db.Uuid
   // a chamber president only
   chamber          PrismaCourDeCassationChamberEnum?
-  // kept while the line stays the same post: the applications name it
+  // kept while the line stays the same post: the candidatures name it
   id               String                            @id @db.Uuid
   position         PrismaCourDeCassationPositionEnum
   precision        String?
@@ -334,15 +334,15 @@ enum PrismaCourDeCassationPositionEnum {
   @@schema("nominations_context")
 }
 
-// an application the CSM website sent for one post of an appel, in its last version only. Its post is the head of a juridiction
+// a candidature the CSM website sent for one post of an appel, in its last version only. Its post is the head of a juridiction
 // or a position of the Cour de cassation, never both. Withdrawn, it is dated by changedAt
-model Application {
+model Candidature {
   appelId                String                               @map("appel_id") @db.Uuid
-  // the file the application cites, with or without its name: the CHECK of the table holds it
+  // the file the candidature cites, with or without its name: the CHECK of the table holds it
   attachmentId           String?                              @map("attachment_id") @db.Uuid
-  // the name the last version of the application gives the file: the file itself comes without one
+  // the name the last version of the candidature gives the file: the file itself comes without one
   attachmentName         String?                              @map("attachment_name")
-  // the change on the website the application carries: the latest one wins, whatever the order it comes in
+  // the change on the website the candidature carries: the latest one wins, whatever the order it comes in
   changedAt              DateTime                             @map("changed_at") @db.Timestamp(3)
   comment                String?
   contactEmail           String                               @map("contact_email")
@@ -351,7 +351,7 @@ model Application {
   id                     String                               @id @db.Uuid
   juridictionId          String?                              @map("juridiction_id")
   magistratId            String                               @map("magistrat_id") @db.Uuid
-  magistratStatus        PrismaApplicationMagistratStatusEnum @map("magistrat_status")
+  magistratStatus        PrismaCandidatureMagistratStatusEnum @map("magistrat_status")
   // the post of the Cour de cassation as the line of the appel named it: it outlives a line removed since
   position               PrismaCourDeCassationPositionEnum?
   positionChamber        PrismaCourDeCassationChamberEnum?    @map("position_chamber")
@@ -363,70 +363,70 @@ model Application {
   priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date
   priorWorkplace         String?                              @map("prior_workplace")
   // the change of the latest sending that replaced the one Fondation had, a withdrawal included; none while the
-  // application is as Fondation first received it
+  // candidature is as Fondation first received it
   replacedAt             DateTime?                            @map("replaced_at") @db.Timestamp(3)
   spouseProfession       String?                              @map("spouse_profession")
   spouseWorkplace        String?                              @map("spouse_workplace")
-  status                 PrismaApplicationStatusEnum
+  status                 PrismaCandidatureStatusEnum
   submittedAt            DateTime                             @map("submitted_at") @db.Timestamp(3)
   // the line of the appel it targets without a key to it since the line may leave the appel
   targetPositionId       String?                              @map("target_position_id") @db.Uuid
 
   appel             AppelACandidatures            @relation(fields: [appelId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  attachment        ApplicationAttachment?        @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attachment        CandidatureAttachment?        @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   juridiction       Juridiction?                  @relation(fields: [juridictionId], references: [codejur], onDelete: Restrict, onUpdate: NoAction)
   magistrat         Magistrat                     @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   profiledPost      CourDeCassationProfiledPost?  @relation(fields: [profiledPostId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  relatedMagistrats ApplicationRelatedMagistrat[]
+  relatedMagistrats CandidatureRelatedMagistrat[]
 
-  // each listed appel counts its applications, and deleting an appel checks it has none
+  // each listed appel counts its candidatures, and deleting an appel checks it has none
   @@index([appelId])
-  @@map("application")
+  @@map("candidature")
   @@schema("nominations_context")
 }
 
-// a file the CSM website sent before the application that names it, kept once whatever the times it is sent again
-model ApplicationAttachment {
+// a file the CSM website sent before the candidature that names it, kept once whatever the times it is sent again
+model CandidatureAttachment {
   fileId     String   @unique @map("file_id") @db.Uuid
   // chosen by the website
   id         String   @id @db.Uuid
   receivedAt DateTime @map("received_at") @db.Timestamp(3)
 
-  applications Application[]
+  candidatures Candidature[]
   file         File          @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@map("application_attachment")
+  @@map("candidature_attachment")
   @@schema("nominations_context")
 }
 
-enum PrismaApplicationStatusEnum {
+enum PrismaCandidatureStatusEnum {
   SUBMITTED
   WITHDRAWN
 
-  @@map("application_status_enum")
+  @@map("candidature_status_enum")
   @@schema("nominations_context")
 }
 
-// whether the website checked that the magistrat was active when it deposited the application
-enum PrismaApplicationMagistratStatusEnum {
+// whether the website checked that the magistrat was active when it deposited the candidature
+enum PrismaCandidatureMagistratStatusEnum {
   UNVERIFIED
   VERIFIED
 
-  @@map("application_magistrat_status_enum")
+  @@map("candidature_magistrat_status_enum")
   @@schema("nominations_context")
 }
 
 // the magistrats an applicant names as relatives or in-laws, in the order the website sent them
-model ApplicationRelatedMagistrat {
-  applicationId String @map("application_id") @db.Uuid
+model CandidatureRelatedMagistrat {
+  candidatureId String @map("candidature_id") @db.Uuid
   firstName     String @map("first_name")
   lastName      String @map("last_name")
   rank          Int    @db.SmallInt
   relationship  String
 
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  candidature Candidature @relation(fields: [candidatureId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([applicationId, rank], name: "primaryKey")
-  @@map("application_related_magistrat")
+  @@id([candidatureId, rank], name: "primaryKey")
+  @@map("candidature_related_magistrat")
   @@schema("nominations_context")
 }

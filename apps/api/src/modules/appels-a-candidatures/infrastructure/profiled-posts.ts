@@ -22,7 +22,7 @@ export class ProfiledPosts {
     private readonly db: Db,
   ) {}
 
-  /** those a line or an application still names with the precision a line typed last */
+  /** those a line or a candidature still names with the precision a line typed last */
   offered(positions?: readonly CourDeCassationPosition[]): Promise<OfferedProfiledPost[]> {
     return this.named({ ...(positions && { position: { in: [...positions] } }) });
   }
@@ -89,7 +89,7 @@ export class ProfiledPosts {
         position: true,
         precision: true,
       } satisfies Prisma.CourDeCassationProfiledPostSelect,
-      where: { ...where, OR: [{ lines: { some: {} } }, { applications: { some: {} } }] },
+      where: { ...where, OR: [{ lines: { some: {} } }, { candidatures: { some: {} } }] },
     });
     return posts.map(({ id, lines, position, precision }) => ({
       id,
@@ -110,7 +110,7 @@ export class ProfiledPosts {
   }
 
   /**
-   * after each write of the lines of an appel: a line still without post adds one and the applications follow their line
+   * after each write of the lines of an appel: a line still without post adds one and the candidatures follow their line
    *
    * @param found the posts lines found by their precision, which come back in the suggestions
    */

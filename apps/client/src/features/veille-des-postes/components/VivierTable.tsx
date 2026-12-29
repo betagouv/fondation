@@ -7,15 +7,15 @@ import { useIntl } from 'react-intl';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { useVivierFilters } from '../hooks/useVivierFilters';
 import {
-  ApplicationAppel,
-  ApplicationMagistratCell,
-  ApplicationSubmittedOnCell,
-} from '@/features/appels-a-candidatures/components/ApplicationCells';
+  CandidatureAppel,
+  CandidatureMagistratCell,
+  CandidatureSubmittedOnCell,
+} from '@/features/appels-a-candidatures/components/CandidatureCells';
 import {
-  ApplicationSidePanel,
-  OpenApplicationButton,
+  CandidatureSidePanel,
+  OpenCandidatureButton,
   useFocusOpenButtonOnClose,
-} from '@/features/appels-a-candidatures/components/ApplicationSidePanel';
+} from '@/features/appels-a-candidatures/components/CandidatureSidePanel';
 import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
@@ -29,7 +29,7 @@ type VivierFacets = {
 const NO_FACETS: VivierFacets = { magistratStatuses: [] };
 
 const h = createColumnHelper<VivierItem>();
-const idOf = (application: VivierItem) => application.id;
+const idOf = (candidature: VivierItem) => candidature.id;
 
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPosition: false };
 
@@ -40,9 +40,9 @@ function CurrentPositionCell(props: { magistrat: VivierItem['magistrat'] }) {
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
-function useVivierColumns(onOpen: (application: VivierItem) => void, facets: VivierFacets) {
+function useVivierColumns(onOpen: (candidature: VivierItem) => void, facets: VivierFacets) {
   const { formatMessage } = useIntl();
-  const { opensApplications } = useVeilleDesPostesSpace();
+  const { opensCandidatures } = useVeilleDesPostesSpace();
 
   return useMemo(() => {
     const counted = (label: string, count: number) =>
@@ -56,7 +56,7 @@ function useVivierColumns(onOpen: (application: VivierItem) => void, facets: Viv
         size: 120,
       }),
       h.accessor('magistrat.name', {
-        cell: ({ row }) => <ApplicationMagistratCell {...row.original} />,
+        cell: ({ row }) => <CandidatureMagistratCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Magistrat' }),
         id: 'magistrat',
         meta: {
@@ -80,26 +80,26 @@ function useVivierColumns(onOpen: (application: VivierItem) => void, facets: Viv
         size: 280,
       }),
       h.accessor('submittedOn', {
-        cell: ({ row }) => <ApplicationSubmittedOnCell {...row.original} />,
+        cell: ({ row }) => <CandidatureSubmittedOnCell {...row.original} />,
         header: formatMessage({ defaultMessage: 'Date de candidature' }),
         id: 'submittedOn',
         minSize: 190,
         size: 190,
       }),
       h.accessor('appel', {
-        cell: ({ getValue }) => <ApplicationAppel appel={getValue()} small />,
+        cell: ({ getValue }) => <CandidatureAppel appel={getValue()} small />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Appel à candidatures' }),
         id: 'appel',
         size: 260,
       }),
-      ...(opensApplications
+      ...(opensCandidatures
         ? [
             h.display({
               cell: ({ row }) => (
-                <OpenApplicationButton
+                <OpenCandidatureButton
                   appel={row.original.appel}
-                  applicationId={row.original.id}
+                  candidatureId={row.original.id}
                   magistratName={row.original.magistrat.name}
                   onClick={() => onOpen(row.original)}
                 />
@@ -112,7 +112,7 @@ function useVivierColumns(onOpen: (application: VivierItem) => void, facets: Viv
           ]
         : []),
     ];
-  }, [facets, formatMessage, onOpen, opensApplications]);
+  }, [facets, formatMessage, onOpen, opensCandidatures]);
 }
 
 export function VivierTable(props: {
@@ -142,14 +142,14 @@ export function VivierTable(props: {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
   const facets = useMemo(() => (data ? { magistratStatuses: data.magistratStatuses } : NO_FACETS), [data]);
   // the filters only offer what the vivier holds: an empty vivier leaves nothing to choose
-  const isVivierEmpty = data?.applicationCount === 0;
+  const isVivierEmpty = data?.candidatureCount === 0;
   const items = useMemo(() => data?.items ?? [], [data]);
   const table = useReactTable({
     columns: useVivierColumns(setOpened, facets),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (application) => application.id,
+    getRowId: (candidature) => candidature.id,
     manualFiltering: true,
     manualSorting: true,
     onColumnFiltersChange,
@@ -209,9 +209,9 @@ export function VivierTable(props: {
           table={table}
         />
       </div>
-      <ApplicationSidePanel
+      <CandidatureSidePanel
         appelId={opened?.appel.id ?? ''}
-        applicationId={opened?.id ?? null}
+        candidatureId={opened?.id ?? null}
         navigation={{ onNext: navigation.next, onPrevious: navigation.previous }}
         onClose={() => setOpened(null)}
         withAppel

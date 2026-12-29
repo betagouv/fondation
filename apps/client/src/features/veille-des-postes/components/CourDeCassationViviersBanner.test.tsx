@@ -34,45 +34,45 @@ const sentences = () => screen.getAllByRole('paragraph').map(({ textContent }) =
 const linkTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
 
 describe('CourDeCassationViviersBanner', () => {
-  it('counts the applications of the position and leads to its vivier', () => {
-    renderBanner([{ applicationCount: 2, chamber: null, profiledPost: null }]);
+  it('counts the candidatures of the position and leads to its vivier', () => {
+    renderBanner([{ candidatureCount: 2, chamber: null, profiledPost: null }]);
 
     expect(sentences()).toEqual(['2 candidatures en cours pour ce poste']);
     expect(linkTo('2 candidatures en cours pour ce poste')).toBe('/vivier/poste');
   });
 
-  it('leaves a position without application unlinked', () => {
-    renderBanner([{ applicationCount: 0, chamber: null, profiledPost: null }]);
+  it('leaves a position without candidature unlinked', () => {
+    renderBanner([{ candidatureCount: 0, chamber: null, profiledPost: null }]);
 
     expect(sentences()).toEqual(['Aucune candidature en cours pour ce poste']);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('says no chamber has applications without listing them', () => {
+  it('says no chamber has candidatures without listing them', () => {
     renderBanner([
-      { applicationCount: 0, chamber: FIRST_CIVIL, profiledPost: null },
-      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
+      { candidatureCount: 0, chamber: FIRST_CIVIL, profiledPost: null },
+      { candidatureCount: 0, chamber: SOCIAL, profiledPost: null },
     ]);
 
     expect(sentences()).toEqual(['Aucune candidature en cours pour ce poste']);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('names the only chamber that has applications', () => {
+  it('names the only chamber that has candidatures', () => {
     renderBanner([
-      { applicationCount: 3, chamber: FIRST_CIVIL, profiledPost: null },
-      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
+      { candidatureCount: 3, chamber: FIRST_CIVIL, profiledPost: null },
+      { candidatureCount: 0, chamber: SOCIAL, profiledPost: null },
     ]);
 
     expect(sentences()).toEqual(['3 candidatures en cours pour la première chambre civile']);
     expect(linkTo('3 candidatures en cours pour la première chambre civile')).toBe('/vivier/FIRST_CIVIL');
   });
 
-  it('splits the count between the chambers that have applications and leads to their vivier', () => {
+  it('splits the count between the chambers that have candidatures and leads to their vivier', () => {
     renderBanner([
-      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
-      { applicationCount: 0, chamber: SOCIAL, profiledPost: null },
-      { applicationCount: 1, chamber: CRIMINAL, profiledPost: null },
+      { candidatureCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { candidatureCount: 0, chamber: SOCIAL, profiledPost: null },
+      { candidatureCount: 1, chamber: CRIMINAL, profiledPost: null },
     ]);
 
     expect(sentences()).toEqual([
@@ -86,8 +86,8 @@ describe('CourDeCassationViviersBanner', () => {
 
   it('counts a single profiled post in the sentence of the other posts', () => {
     renderBanner([
-      { applicationCount: 0, chamber: null, profiledPost: null },
-      { applicationCount: 2, chamber: null, profiledPost: SDER },
+      { candidatureCount: 0, chamber: null, profiledPost: null },
+      { candidatureCount: 2, chamber: null, profiledPost: SDER },
     ]);
 
     expect(sentences()).toEqual([
@@ -101,9 +101,9 @@ describe('CourDeCassationViviersBanner', () => {
 
   it('gives each of several profiled posts its own line', () => {
     renderBanner([
-      { applicationCount: 1, chamber: null, profiledPost: null },
-      { applicationCount: 1, chamber: null, profiledPost: SRI },
-      { applicationCount: 1, chamber: null, profiledPost: SDER },
+      { candidatureCount: 1, chamber: null, profiledPost: null },
+      { candidatureCount: 1, chamber: null, profiledPost: SRI },
+      { candidatureCount: 1, chamber: null, profiledPost: SDER },
     ]);
 
     expect(sentences()).toEqual([
@@ -119,9 +119,9 @@ describe('CourDeCassationViviersBanner', () => {
 
   it('keeps a profiled post apart from the chambers', () => {
     renderBanner([
-      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
-      { applicationCount: 1, chamber: CRIMINAL, profiledPost: null },
-      { applicationCount: 1, chamber: null, profiledPost: SDER },
+      { candidatureCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { candidatureCount: 1, chamber: CRIMINAL, profiledPost: null },
+      { candidatureCount: 1, chamber: null, profiledPost: SDER },
     ]);
 
     expect(sentences()).toEqual([
@@ -130,10 +130,10 @@ describe('CourDeCassationViviersBanner', () => {
     ]);
   });
 
-  it('keeps a profiled post apart from the only chamber that has applications', () => {
+  it('keeps a profiled post apart from the only chamber that has candidatures', () => {
     renderBanner([
-      { applicationCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
-      { applicationCount: 1, chamber: null, profiledPost: SDER },
+      { candidatureCount: 2, chamber: FIRST_CIVIL, profiledPost: null },
+      { candidatureCount: 1, chamber: null, profiledPost: SDER },
     ]);
 
     expect(sentences()).toEqual([

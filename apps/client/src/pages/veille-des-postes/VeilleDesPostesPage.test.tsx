@@ -38,7 +38,7 @@ const PAGE = {
 
 const ROW = {
   alerts: [],
-  applicationCount: 2,
+  candidatureCount: 2,
   commentPreview: null,
   installationDate: null,
   magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },

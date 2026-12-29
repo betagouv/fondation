@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { currentPositionIdOf } from '../../../shared/current-position';
-import type { ApplicationMagistratPosition } from '../application-magistrat';
+import type { CandidatureMagistratPosition } from '../candidature-magistrat';
 
 @Injectable()
 export class MagistratCurrentPositionFinder {
@@ -12,7 +12,7 @@ export class MagistratCurrentPositionFinder {
   /** keyed by the current position id as LOLFI sends it and read in one query for a whole page */
   async among(
     currentPositionIds: readonly (string | null)[],
-  ): Promise<ReadonlyMap<string, ApplicationMagistratPosition>> {
+  ): Promise<ReadonlyMap<string, CandidatureMagistratPosition>> {
     const sentIds = currentPositionIds.filter((id) => id !== null);
     const ids = sentIds.map(currentPositionIdOf).filter(Number.isFinite);
     const positions =

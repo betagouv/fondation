@@ -14,7 +14,7 @@ import {
   canChange,
   canChangeType,
   canDelete,
-  canListApplications,
+  canListCandidatures,
   canPublish,
   changeNeedsConfirmation,
   deletionRefusalOf,
@@ -57,7 +57,7 @@ import type { appelACandidaturesSchema } from '../appel-a-candidatures.dto';
 import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
 export const APPEL_SELECT = {
-  _count: { select: { applications: true } },
+  _count: { select: { candidatures: true } },
   attachments: SIGNED_DOCUMENT_SELECT,
   comment: true,
   createdOn: true,
@@ -89,12 +89,12 @@ export const APPEL_SELECT = {
   type: true,
 } satisfies Prisma.AppelACandidaturesSelect;
 
-export const COUNTED_APPLICATION_SELECT = {
+export const COUNTED_CANDIDATURE_SELECT = {
   appelId: true,
   magistrat: { select: { nominationDate: true } },
   status: true,
   submittedAt: true,
-} satisfies Prisma.ApplicationSelect;
+} satisfies Prisma.CandidatureSelect;
 
 export const CHANGE_SELECT = {
   action: true,
@@ -196,7 +196,7 @@ export function appelOf({ _count, attachments, ...row }: AppelRow) {
       .filter(({ adaptsGuidelines }) => adaptsGuidelines)
       .map(targetJuridictionOf),
     // a withdrawn one included
-    hasApplications: _count.applications > 0,
+    hasCandidatures: _count.candidatures > 0,
     /** with their LOLFI type for the posts they head: never served as is */
     juridictions,
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
@@ -213,7 +213,7 @@ function dayOf(change: { at: Date } | null): DateOnly | null {
 }
 
 export function appelDtoOf(command: {
-  activeApplicationCount: number;
+  activeCandidatureCount: number;
   actor: { isAdmin: boolean };
   appel: ReturnType<typeof appelOf>;
   /** its changes the latest first */
@@ -226,12 +226,12 @@ export function appelDtoOf(command: {
   const published = publicationOf(command.changes);
   const withDocumentStatus = { ...appel, documentStatus: appel.document?.status ?? null };
   return {
-    activeApplicationCount: command.activeApplicationCount,
+    activeCandidatureCount: command.activeCandidatureCount,
     canChange: canChange(appel, command.actor),
     canChangeType: canChangeType(appel),
     canDelete: canDelete(withDocumentStatus, command.actor),
     canGenerateDocument: canGenerateDocument(appel, appel.document, command.today),
-    canListApplications: canListApplications(appel),
+    canListCandidatures: canListCandidatures(appel),
     canPublish: canPublish(withDocumentStatus, command.today),
     changeNeedsConfirmation: changeNeedsConfirmation(appel),
     comment: appel.comment,

@@ -12,7 +12,7 @@ import {
 
 const TODAY = new DateOnly(2026, 12, 15);
 
-function applicationOf(
+function candidatureOf(
   id: string,
   props: Partial<{ magistratNominatedOn: DateOnly; status: 'SUBMITTED' | 'WITHDRAWN' }> = {},
 ) {
@@ -27,48 +27,48 @@ function applicationOf(
 }
 
 describe('vivierAmong', () => {
-  it('keeps a deposited application however old it is', () => {
-    const application = { ...applicationOf('deposited'), submittedAt: new Date('2024-01-08T09:00:00Z') };
+  it('keeps a deposited candidature however old it is', () => {
+    const candidature = { ...candidatureOf('deposited'), submittedAt: new Date('2024-01-08T09:00:00Z') };
 
-    expect(vivierAmong([application], TODAY)).toEqual([application]);
+    expect(vivierAmong([candidature], TODAY)).toEqual([candidature]);
   });
 
-  it('leaves out a withdrawn application', () => {
-    expect(vivierAmong([applicationOf('withdrawn', { status: 'WITHDRAWN' })], TODAY)).toEqual([]);
+  it('leaves out a withdrawn candidature', () => {
+    expect(vivierAmong([candidatureOf('withdrawn', { status: 'WITHDRAWN' })], TODAY)).toEqual([]);
   });
 
-  it('leaves out an application the nomination of its magistrat closed', () => {
-    const closed = applicationOf('closed', { magistratNominatedOn: new DateOnly(2026, 12, 10) });
+  it('leaves out a candidature the nomination of its magistrat closed', () => {
+    const closed = candidatureOf('closed', { magistratNominatedOn: new DateOnly(2026, 12, 10) });
 
     expect(vivierAmong([closed], TODAY)).toEqual([]);
   });
 
-  it('leaves out an application to a profiled post', () => {
-    expect(vivierAmong([{ ...applicationOf('profiled'), positionProfiled: true }], TODAY)).toEqual([]);
+  it('leaves out a candidature to a profiled post', () => {
+    expect(vivierAmong([{ ...candidatureOf('profiled'), positionProfiled: true }], TODAY)).toEqual([]);
   });
 
-  it('keeps an application to a post of the Cour de cassation that is not profiled', () => {
-    const application = { ...applicationOf('not-profiled'), positionProfiled: false };
+  it('keeps a candidature to a post of the Cour de cassation that is not profiled', () => {
+    const candidature = { ...candidatureOf('not-profiled'), positionProfiled: false };
 
-    expect(vivierAmong([application], TODAY)).toEqual([application]);
+    expect(vivierAmong([candidature], TODAY)).toEqual([candidature]);
   });
 
-  it('keeps an application whose magistrat was nominated before the deposit', () => {
-    const application = applicationOf('nominated-before', { magistratNominatedOn: new DateOnly(2026, 6, 1) });
+  it('keeps a candidature whose magistrat was nominated before the deposit', () => {
+    const candidature = candidatureOf('nominated-before', { magistratNominatedOn: new DateOnly(2026, 6, 1) });
 
-    expect(vivierAmong([application], TODAY)).toEqual([application]);
+    expect(vivierAmong([candidature], TODAY)).toEqual([candidature]);
   });
 });
 
 describe('viviersOfProfiledPosts', () => {
-  it('groups by profiled post the applications still in the running', () => {
-    const sri = { ...applicationOf('sri'), positionProfiled: true, profiledPostId: 'sri' };
+  it('groups by profiled post the candidatures still in the running', () => {
+    const sri = { ...candidatureOf('sri'), positionProfiled: true, profiledPostId: 'sri' };
     const withdrawn = {
-      ...applicationOf('withdrawn', { status: 'WITHDRAWN' }),
+      ...candidatureOf('withdrawn', { status: 'WITHDRAWN' }),
       positionProfiled: true,
       profiledPostId: 'sri',
     };
-    const notProfiled = { ...applicationOf('not-profiled'), positionProfiled: false };
+    const notProfiled = { ...candidatureOf('not-profiled'), positionProfiled: false };
 
     expect(viviersOfProfiledPosts([sri, withdrawn, notProfiled], TODAY)).toEqual(new Map([['sri', [sri]]]));
   });
@@ -120,7 +120,7 @@ describe('hasVivier', () => {
 });
 
 describe('courDeCassationViviersOf', () => {
-  it('counts the applications of each chamber in their order and of each other position', () => {
+  it('counts the candidatures of each chamber in their order and of each other position', () => {
     const viviers = courDeCassationViviersOf(
       [
         { chamber: 'SOCIAL', position: 'CHAMBER_PRESIDENT' },
@@ -134,7 +134,7 @@ describe('courDeCassationViviersOf', () => {
     expect(
       viviers
         .get('CHAMBER_PRESIDENT')
-        ?.map(({ applicationCount, chamber }) => [chamber?.id, applicationCount]),
+        ?.map(({ candidatureCount, chamber }) => [chamber?.id, candidatureCount]),
     ).toEqual([
       ['FIRST_CIVIL', 1],
       ['SECOND_CIVIL', 0],
@@ -144,25 +144,25 @@ describe('courDeCassationViviersOf', () => {
       ['CRIMINAL', 0],
     ]);
     expect([viviers.get('COUNSELLOR'), viviers.get('FIRST_PRESIDENT')]).toEqual([
-      [{ applicationCount: 1, chamber: null, profiledPost: null }],
-      [{ applicationCount: 0, chamber: null, profiledPost: null }],
+      [{ candidatureCount: 1, chamber: null, profiledPost: null }],
+      [{ candidatureCount: 0, chamber: null, profiledPost: null }],
     ]);
   });
 
-  it('adds after the vivier of a position those of its profiled posts with applications', () => {
+  it('adds after the vivier of a position those of its profiled posts with candidatures', () => {
     const post = (id: string) => ({ id, position: 'COUNSELLOR' as const, precision: `chef du ${id}` });
 
     const viviers = courDeCassationViviersOf(
       [],
       [
-        { applicationCount: 2, post: post('SRI') },
-        { applicationCount: 0, post: post('SDER') },
+        { candidatureCount: 2, post: post('SRI') },
+        { candidatureCount: 0, post: post('SDER') },
       ],
     );
 
     expect(viviers.get('COUNSELLOR')).toEqual([
-      { applicationCount: 0, chamber: null, profiledPost: null },
-      { applicationCount: 2, chamber: null, profiledPost: { id: 'SRI', precision: 'chef du SRI' } },
+      { candidatureCount: 0, chamber: null, profiledPost: null },
+      { candidatureCount: 2, chamber: null, profiledPost: { id: 'SRI', precision: 'chef du SRI' } },
     ]);
   });
 });

@@ -20,7 +20,7 @@ import type {
   CreateAppelACandidaturesDto,
   GenerateAppelACandidaturesDocumentDto,
   ListAppelsACandidaturesData,
-  ListedApplicationsDto,
+  ListedCandidaturesDto,
   ListedAppelACandidaturesAttachmentsDto,
   ListedAppelACandidaturesPostsDto,
   ListedAppelsACandidaturesDto,
@@ -33,15 +33,15 @@ export type AppelACandidaturesAttachment = ListedAppelACandidaturesAttachmentsDt
 export type AppelACandidaturesAttachmentType = AddAppelACandidaturesAttachmentsDto['form']['type'];
 export type AppelACandidaturesPostGroup = ListedAppelACandidaturesPostsDto['groups'][number];
 export type AppelACandidaturesPost = AppelACandidaturesPostGroup['posts'][number];
-export type PostApplication = ListedApplicationsDto['items'][number];
-export type ApplicationStatus = PostApplication['status']['id'];
-export const LISTED_APPLICATION_STATUSES = [
+export type PostCandidature = ListedCandidaturesDto['items'][number];
+export type CandidatureStatus = PostCandidature['status']['id'];
+export const LISTED_CANDIDATURE_STATUSES = [
   'ACTIVE',
   'INACTIVE',
   'CLOSED',
   'ALL',
-] as const satisfies readonly (ApplicationStatus | 'ALL')[];
-export type ListedApplicationStatus = (typeof LISTED_APPLICATION_STATUSES)[number];
+] as const satisfies readonly (CandidatureStatus | 'ALL')[];
+export type ListedCandidatureStatus = (typeof LISTED_CANDIDATURE_STATUSES)[number];
 export type AppelsACandidaturesPeriod = ListAppelsACandidaturesData['query']['period'];
 export type AppelACandidaturesStatus = AppelACandidatures['status']['id'];
 export type AppelACandidaturesType = AppelACandidatures['type']['id'];
@@ -57,7 +57,7 @@ type AppelsACandidaturesList = {
 };
 
 const APPELS_A_CANDIDATURES_PAGE_SIZE = 20;
-const POST_APPLICATIONS_PAGE_SIZE = 20;
+const POST_CANDIDATURES_PAGE_SIZE = 20;
 
 export function defaultAppelsACandidaturesYears(): string[] {
   return [String(new Date().getFullYear())];
@@ -77,14 +77,14 @@ export function useAppelsACandidaturesCountQuery(period: AppelsACandidaturesPeri
   }).data?.totalCount;
 }
 
-// the posts and their applications sit under the details of their appel: a change of its targets changes its posts
+// the posts and their candidatures sit under the details of their appel: a change of its targets changes its posts
 const appelsACandidaturesKeys = {
-  applicationOf: (appelId: string, applicationId: string) =>
-    ['appelsACandidatures', 'details', appelId, 'application', applicationId] as const,
-  /** a prefix: the status listed completes it */
-  applicationsOf: (appelId: string, postId: string) =>
-    ['appelsACandidatures', 'details', appelId, 'applications', postId] as const,
   attachmentsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId, 'attachments'] as const,
+  /** a prefix: the status listed completes it */
+  candidatureOf: (appelId: string, candidatureId: string) =>
+    ['appelsACandidatures', 'details', appelId, 'candidature', candidatureId] as const,
+  candidaturesOf: (appelId: string, postId: string) =>
+    ['appelsACandidatures', 'details', appelId, 'candidatures', postId] as const,
   details: () => ['appelsACandidatures', 'details'] as const,
   detailsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId] as const,
   documentHtmlOf: (appelId: string) => ['appelsACandidatures', 'document', appelId, 'html'] as const,
@@ -175,7 +175,7 @@ export function useAppelACandidaturesAttachmentsQuery(appelId: string) {
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectPostApplications(data: InfiniteData<ListedApplicationsDto>) {
+function selectPostCandidatures(data: InfiniteData<ListedCandidaturesDto>) {
   return {
     items: data.pages.flatMap((page) => page.items),
     statuses: data.pages.at(-1)?.statuses ?? [],
@@ -184,23 +184,23 @@ function selectPostApplications(data: InfiniteData<ListedApplicationsDto>) {
 }
 
 /** the post id goes as served: the SDK encodes the double spaces of a juridiction code, which a trim would break */
-export function usePostApplicationsQuery(props: {
+export function usePostCandidaturesQuery(props: {
   appelId: string;
   postId: string;
-  status: ListedApplicationStatus;
+  status: ListedCandidatureStatus;
 }) {
   const { appelId, postId, status } = props;
-  const postKey = appelsACandidaturesKeys.applicationsOf(appelId, postId);
+  const postKey = appelsACandidaturesKeys.candidaturesOf(appelId, postId);
   return useInfiniteQuery({
     initialPageParam: 1,
     // the counts of the tabs hold from one status to the next but not for another post
     placeholderData: (previous, previousQuery) =>
       previousQuery && partialMatchKey(previousQuery.queryKey, postKey) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.appelsACandidatures.listApplications({
+      const { data } = await $api.appelsACandidatures.listCandidatures({
         path: { appelId },
         query: {
-          limit: POST_APPLICATIONS_PAGE_SIZE,
+          limit: POST_CANDIDATURES_PAGE_SIZE,
           page: pageParam,
           postId,
           status: status === 'ALL' ? undefined : status,
@@ -212,40 +212,40 @@ export function usePostApplicationsQuery(props: {
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: [...postKey, status] as const,
-    select: selectPostApplications,
+    select: selectPostCandidatures,
   });
 }
 
-function applicationQuery(props: { appelId: string; applicationId: string }) {
-  const { appelId, applicationId } = props;
+function candidatureQuery(props: { appelId: string; candidatureId: string }) {
+  const { appelId, candidatureId } = props;
   return queryOptions({
     queryFn: async () => {
-      const { data } = await $api.appelsACandidatures.findApplication({
-        path: { appelId, applicationId },
+      const { data } = await $api.appelsACandidatures.findCandidature({
+        path: { appelId, candidatureId },
         throwOnError: true,
       });
       return data;
     },
-    queryKey: appelsACandidaturesKeys.applicationOf(appelId, applicationId),
+    queryKey: appelsACandidaturesKeys.candidatureOf(appelId, candidatureId),
   });
 }
 
-export function useApplicationQuery(props: { appelId: string; applicationId: string }) {
-  return useQuery(applicationQuery(props));
+export function useCandidatureQuery(props: { appelId: string; candidatureId: string }) {
+  return useQuery(candidatureQuery(props));
 }
 
-export function useApplicationStatusQuery(props: { appelId: string; applicationId: string | null }) {
+export function useCandidatureStatusQuery(props: { appelId: string; candidatureId: string | null }) {
   return useQuery({
-    ...applicationQuery({ appelId: props.appelId, applicationId: props.applicationId ?? '' }),
-    enabled: props.applicationId !== null,
-    select: (application) => application.status.id,
+    ...candidatureQuery({ appelId: props.appelId, candidatureId: props.candidatureId ?? '' }),
+    enabled: props.candidatureId !== null,
+    select: (candidature) => candidature.status.id,
   });
 }
 
-export const useListApplicationsAsExcelMutation = () =>
+export const useListCandidaturesAsExcelMutation = () =>
   useMutation({
     mutationFn: async (props: { appelId: string }): Promise<void> => {
-      const { data, response } = await $api.appelsACandidatures.listApplicationsAsExcel({
+      const { data, response } = await $api.appelsACandidatures.listCandidaturesAsExcel({
         parseAs: 'blob',
         path: props,
       });
@@ -253,40 +253,40 @@ export const useListApplicationsAsExcelMutation = () =>
     },
   });
 
-/** the API answers 404 to an attachment a newer version of the application removed as to a file lost in storage */
-export class ApplicationAttachmentRemovedError extends Error {}
+/** the API answers 404 to an attachment a newer version of the candidature removed as to a file lost in storage */
+export class CandidatureAttachmentRemovedError extends Error {}
 
-export function useDownloadApplicationAttachmentMutation() {
+export function useDownloadCandidatureAttachmentMutation() {
   const queryClient = useQueryClient();
 
-  // the application reloaded tells which of the two a 404 is: a failed reload leaves the 404 to the support
-  async function isAttachmentRemoved(options: { appelId: string; applicationId: string }) {
-    return queryClient.fetchQuery(applicationQuery(options)).then(
-      (application) => application.attachment === null,
+  // the candidature reloaded tells which of the two a 404 is: a failed reload leaves the 404 to the support
+  async function isAttachmentRemoved(options: { appelId: string; candidatureId: string }) {
+    return queryClient.fetchQuery(candidatureQuery(options)).then(
+      (candidature) => candidature.attachment === null,
       () => false,
     );
   }
 
   return useMutation({
-    mutationFn: async (options: { appelId: string; applicationId: string; name: string }): Promise<void> => {
+    mutationFn: async (options: { appelId: string; candidatureId: string; name: string }): Promise<void> => {
       const { data, response } = await $api.appelsACandidatures
-        .findApplicationAttachment({
+        .findCandidatureAttachment({
           parseAs: 'blob',
-          path: { appelId: options.appelId, applicationId: options.applicationId },
+          path: { appelId: options.appelId, candidatureId: options.candidatureId },
         })
         .catch(async (error: unknown) => {
           throw isNotFound(error) && (await isAttachmentRemoved(options))
-            ? new ApplicationAttachmentRemovedError()
+            ? new CandidatureAttachmentRemovedError()
             : error;
         });
 
-      // the name of the file sent, which a newer version of the application may have replaced since the panel opened
+      // the name of the file sent, which a newer version of the candidature may have replaced since the panel opened
       saveBlob(data as Blob, fileNameFromResponse(response, options.name));
     },
-    // a new version of the application may have replaced or removed the attachment meanwhile
+    // a new version of the candidature may have replaced or removed the attachment meanwhile
     onSettled: (_data, _error, options) =>
       queryClient.invalidateQueries({
-        queryKey: appelsACandidaturesKeys.applicationOf(options.appelId, options.applicationId),
+        queryKey: appelsACandidaturesKeys.candidatureOf(options.appelId, options.candidatureId),
       }),
   });
 }

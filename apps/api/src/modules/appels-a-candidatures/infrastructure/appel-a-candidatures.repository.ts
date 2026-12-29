@@ -19,7 +19,7 @@ import {
   AppelACandidaturesDeleted,
   AppelACandidaturesPublished,
   AppelACandidaturesUpdated,
-  AppelHasApplications,
+  AppelHasCandidatures,
 } from '../domain/appel-a-candidatures';
 import { documentStatusOf } from '../domain/appel-a-candidatures-document';
 import type { TargetPosition } from '../domain/target-position';
@@ -42,7 +42,7 @@ export class AppelACandidaturesRepository {
     await this.db.tx.$queryRawTyped(lockAppelACandidaturesRawQuery(id));
     const appel = await this.db.tx.appelACandidatures.findUnique({
       select: {
-        _count: { select: { applications: true } },
+        _count: { select: { candidatures: true } },
         attachments: SIGNED_DOCUMENT_SELECT,
         comment: true,
         deadline: true,
@@ -85,7 +85,7 @@ export class AppelACandidaturesRepository {
         .filter(({ adaptsGuidelines }) => adaptsGuidelines)
         .map(({ juridictionId }) => juridictionId),
       // a withdrawn one included
-      hasApplications: _count.applications > 0,
+      hasCandidatures: _count.candidatures > 0,
       publishedOn: DateOnly.fromOptionalUtcDate(appel.publishedOn),
       targetJuridictions: appel.targetJuridictions.map(({ juridictionId }) => juridictionId),
       targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
@@ -132,7 +132,7 @@ export class AppelACandidaturesRepository {
   }
 
   private async persistDeleted(message: AppelACandidaturesDeleted) {
-    // since the appel was read, another deletion may have gone first, or a sending stored an application
+    // since the appel was read, another deletion may have gone first, or a sending stored a candidature
     // (it held the lock on the appel: this deletion waited for it, then the foreign key refuses it)
     const attachments = await this.db.tx.appelACandidaturesAttachment.findMany({
       select: {
@@ -150,7 +150,7 @@ export class AppelACandidaturesRepository {
       .deleteMany({ where: { id: message.id } })
       .catch((err: unknown) => {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003')
-          throw new AppelHasApplications();
+          throw new AppelHasCandidatures();
         throw err;
       });
     if (count === 0) throw new NotFoundException();
