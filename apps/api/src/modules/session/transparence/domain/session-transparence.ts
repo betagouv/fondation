@@ -18,7 +18,7 @@ import { UserStatus } from '../../../shared/user-status.enum';
 
 import type { PublishableAuditions } from './audition-publication';
 import { AutoAffectations } from './auto-affectation';
-import { type FileReporters, nonRecusableMembers, refusedReporters } from './member-recusal';
+import { type FileReporters, nonDeportableMembers, refusedReporters } from './member-deport';
 import { NominationFileSnapshot } from './nomination-file-snapshot';
 import {
   LodamTransparenceFile,
@@ -223,7 +223,7 @@ export class SessionTransparenceFileMemberMemoWritten {
   ) {}
 }
 
-export class SessionTransparenceFileMembersRecused {
+export class SessionTransparenceFileMembresDeportesUpdated {
   constructor(
     readonly sessionId: string,
     readonly changes: readonly {
@@ -288,7 +288,7 @@ type NominationSessionEvent =
   | SessionTransparenceAuditionUnScheduled
   | SessionTransparenceCommentWritten
   | SessionTransparenceFileMemberMemoWritten
-  | SessionTransparenceFileMembersRecused
+  | SessionTransparenceFileMembresDeportesUpdated
   | SessionTransparenceFileMissingEvaluationUpdated
   | SessionTransparenceFileMissingEvaluationCommentUpdated
   | SessionTransparenceOutcomeDefined
@@ -322,13 +322,13 @@ export class NonFormationMemberDefinedAsReporter extends Error {
   }
 }
 
-export class NonFormationMemberRecused extends Error {
+export class NonFormationMemberDeporte extends Error {
   constructor() {
     super(`Seul un membre actif de la formation du dossier peut se déporter`);
   }
 }
 
-export class ReporterRecused extends Error {
+export class ReporterDeporte extends Error {
   constructor() {
     super(
       `Un rapporteur ne peut pas se déporter : retirez-le d'abord de l'affectation, puis publiez-la s'il est rapporteur dans la version publiée`,
@@ -336,7 +336,7 @@ export class ReporterRecused extends Error {
   }
 }
 
-export class RecusedMemberAffected extends Error {
+export class MembreDeporteAffected extends Error {
   constructor() {
     super(`Un membre déporté d'un dossier ne peut pas y être affecté : retirez d'abord son déport`);
   }
@@ -583,8 +583,8 @@ export class SessionTransparence {
         // the magistrat is identified when the files are inserted: an imported reporter who excluded
         // them stays in place with a warning, like one who excludes them afterwards
         magistratExcludedMemberIdsByFile: new Map(),
-        // nobody can be recused from a session that does not exist yet
-        recusedMemberIdsByFile: new Map(),
+        // nobody can be déporté on a session that does not exist yet
+        membreDeporteIdsByFile: new Map(),
       });
     }
 
@@ -612,7 +612,7 @@ export class SessionTransparence {
     authorId: string | null;
     formationMemberIds: Set<string>;
     magistratExcludedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
-    recusedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
   }) {
     this.assertsCanUpdateFiles(...command.affectations.map(({ nominationFileId }) => nominationFileId));
     this.assertsNoRefusedReporter(command);
@@ -668,7 +668,7 @@ export class SessionTransparence {
       authorId: command.authorId,
       formationMemberIds: command.formationMemberIds,
       magistratExcludedMemberIdsByFile: command.autoAffectations.magistratExcludedMemberIdsByFile,
-      recusedMemberIdsByFile: command.autoAffectations.recusedMemberIdsByFile,
+      membreDeporteIdsByFile: command.autoAffectations.membreDeporteIdsByFile,
     });
   }
 
@@ -873,33 +873,33 @@ export class SessionTransparence {
     );
   }
 
-  recuseMembers(command: {
+  updateMembresDeportes(command: {
     authorId: string;
+    deports: readonly { memberIds: readonly string[]; nominationFileId: string }[];
     formationMemberIds: ReadonlySet<string>;
-    recusals: readonly { memberIds: readonly string[]; nominationFileId: string }[];
-    recusedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
     reportersByFile: ReadonlyMap<string, FileReporters>;
   }) {
-    this.assertsCanUpdateFiles(...command.recusals.map(({ nominationFileId }) => nominationFileId));
+    this.assertsCanUpdateFiles(...command.deports.map(({ nominationFileId }) => nominationFileId));
 
-    const recusals = command.recusals.map(({ memberIds, nominationFileId }) => ({
+    const deports = command.deports.map(({ memberIds, nominationFileId }) => ({
       memberIds: [...new Set(memberIds)],
       nominationFileId,
     }));
-    const allRecusedAreFormationMembers = recusals.every(({ memberIds, nominationFileId }) =>
+    const allDeportesAreFormationMembers = deports.every(({ memberIds, nominationFileId }) =>
       memberIds.every((id) =>
         isFormationMemberOrKept(
           id,
           command.formationMemberIds,
-          command.recusedMemberIdsByFile.get(nominationFileId),
+          command.membreDeporteIdsByFile.get(nominationFileId),
         ),
       ),
     );
-    if (!allRecusedAreFormationMembers) throw new NonFormationMemberRecused();
+    if (!allDeportesAreFormationMembers) throw new NonFormationMemberDeporte();
 
-    const changes = recusals
+    const changes = deports
       .map(({ memberIds, nominationFileId }) => {
-        const formerMemberIds = command.recusedMemberIdsByFile.get(nominationFileId) ?? new Set<string>();
+        const formerMemberIds = command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set<string>();
         return {
           addedMemberIds: memberIds.filter((id) => !formerMemberIds.has(id)),
           nominationFileId,
@@ -912,13 +912,15 @@ export class SessionTransparence {
     const addsAReporter = changes.some(({ addedMemberIds, nominationFileId }) => {
       const reporters = command.reportersByFile.get(nominationFileId);
       if (!reporters) return false;
-      const nonRecusableIds = new Set(nonRecusableMembers(reporters).map(({ id }) => id));
-      return addedMemberIds.some((id) => nonRecusableIds.has(id));
+      const nonDeportableIds = new Set(nonDeportableMembers(reporters).map(({ id }) => id));
+      return addedMemberIds.some((id) => nonDeportableIds.has(id));
     });
-    if (addsAReporter) throw new ReporterRecused();
+    if (addsAReporter) throw new ReporterDeporte();
     if (changes.length === 0) return;
 
-    this.#messages.push(new SessionTransparenceFileMembersRecused(this.id, changes, command.authorId));
+    this.#messages.push(
+      new SessionTransparenceFileMembresDeportesUpdated(this.id, changes, command.authorId),
+    );
   }
 
   hideAlert(command: { nominationFileId: string }) {
@@ -993,17 +995,17 @@ export class SessionTransparence {
     affectations: readonly { nominationFileId: string; reporterIds: readonly string[] }[];
     assignedReporterIds?: ReadonlyMap<string, ReadonlySet<string>>;
     magistratExcludedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
-    recusedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
   }): void {
     const refused = command.affectations.flatMap(({ nominationFileId, reporterIds }) =>
       refusedReporters({
         assignedIds: command.assignedReporterIds?.get(nominationFileId) ?? new Set(),
+        deporteIds: command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set(),
         magistratExcludedIds: command.magistratExcludedMemberIdsByFile.get(nominationFileId) ?? new Set(),
-        recusedIds: command.recusedMemberIdsByFile.get(nominationFileId) ?? new Set(),
         reporterIds,
       }),
     );
-    if (refused.some(({ reason }) => reason === 'RECUSED')) throw new RecusedMemberAffected();
+    if (refused.some(({ reason }) => reason === 'DEPORTE')) throw new MembreDeporteAffected();
     if (refused.length > 0) throw new MagistratExcludedMemberAffected();
   }
 

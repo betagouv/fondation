@@ -136,11 +136,11 @@ describe('Header reporter status', () => {
     );
   });
 
-  it('lists the recused members to a member, under the reporters', () => {
+  it('lists the membres déportés to a member, under the reporters', () => {
     renderHeader({
       isSg: false,
       nominationFile: makeSessionNominationFile({
-        recusedMembers: [OTHER_REPORTER],
+        membresDeportes: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
     });
@@ -149,10 +149,10 @@ describe('Header reporter status', () => {
     expect(screen.getByText('Marie LEFEVRE')).toBeVisible();
   });
 
-  it('leaves the recused members to the outcome section for the secretariat general', () => {
+  it('leaves the membres déportés to the outcome section for the secretariat general', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        recusedMembers: [OTHER_REPORTER],
+        membresDeportes: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
     });
@@ -317,7 +317,7 @@ describe('Header edition', () => {
       canManage: true,
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
-        nonAffectableMembers: [{ id: OTHER_REPORTER.id, reason: 'RECUSED' }],
+        nonAffectableMembers: [{ id: OTHER_REPORTER.id, reason: 'DEPORTE' }],
         reporters: [],
       }),
     });
@@ -478,7 +478,7 @@ describe('Header accessibility', () => {
     const { container } = renderHeader({
       myReport: { id: 'report-1', state: 'IN_PROGRESS' },
       nominationFile: makeSessionNominationFile({
-        recusedMembers: [OTHER_REPORTER],
+        membresDeportes: [OTHER_REPORTER],
         reporters: [CURRENT_USER],
       }),
       priorFollowUps: [

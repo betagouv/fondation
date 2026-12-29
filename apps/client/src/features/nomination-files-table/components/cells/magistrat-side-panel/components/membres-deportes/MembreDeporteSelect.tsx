@@ -6,14 +6,14 @@ import { MEMBER_TAG } from '../member-tag';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
 import { Dropdown } from '@/shared/ui/dropdown';
 import { memberFullName } from '@/utils/user.utils';
-import type { RecusedMembersDto } from '@api/types';
+import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMemberListQuery } from '@queries/members.queries';
 
-export function RecusedMemberSelect(props: {
+export function MembreDeporteSelect(props: {
   disabled?: boolean;
   label: ReactNode;
+  membresDeportes: UpdatedMembresDeportesDto['membresDeportes'];
   onChange: (memberIds: string[]) => void;
-  recusedMembers: RecusedMembersDto['recusedMembers'];
   value: readonly string[];
 }) {
   const { formation } = useNominationFilesTable();
@@ -22,12 +22,12 @@ export function RecusedMemberSelect(props: {
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
-  // the recused members come first, in the protocol order the official report prints, and a member deactivated since stays among them
-  const recusedIds = props.recusedMembers.map(({ id }) => id);
+  // the membres déportés come first, in the protocol order the official report prints, and a member deactivated since stays among them
+  const deporteIds = props.membresDeportes.map(({ id }) => id);
   const otherMembers = (data?.items ?? [])
-    .filter(({ id }) => !recusedIds.includes(id))
+    .filter(({ id }) => !deporteIds.includes(id))
     .sort((a, b) => a.lastName.localeCompare(b.lastName));
-  const options = [...props.recusedMembers, ...otherMembers].map((member) => ({
+  const options = [...props.membresDeportes, ...otherMembers].map((member) => ({
     label: (
       <span className={clsx(MEMBER_TAG, 'text-(--text-action-high-blue-france)!')}>
         {memberFullName(member)}

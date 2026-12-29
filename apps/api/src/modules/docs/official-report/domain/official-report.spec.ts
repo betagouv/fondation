@@ -65,9 +65,9 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
   return {
     files: [
       {
+        membresDeportes: [],
         nominationFileId: 'file-1',
         outcome: { comment: null, value: 'VALIDATED' },
-        recusedMembers: [],
         reporters: [helpers.JOHN_DOE],
       },
     ],
@@ -183,7 +183,7 @@ describe('OfficialReport', () => {
   describe('a note under a proposition', () => {
     const withFile = (
       state: { actorId?: string | null; currentNames?: CurrentNames; isValidated?: boolean },
-      file: Pick<PlainOfficialReportSnapshotFile, 'note' | 'recusedMembers'>,
+      file: Pick<PlainOfficialReportSnapshotFile, 'membresDeportes' | 'note'>,
     ) =>
       makeReport({
         ...state,
@@ -204,13 +204,13 @@ describe('OfficialReport', () => {
       });
     const withNote = (state: { isValidated?: boolean } = {}) =>
       withFile(state, {
+        membresDeportes: [],
         note: { html: '<p>note</p>', outdatedBy: null, status: 'EDITED' },
-        recusedMembers: [],
       });
-    const withRecusal = (state: { actorId?: string | null; isValidated?: boolean } = {}) =>
+    const withDeport = (state: { actorId?: string | null; isValidated?: boolean } = {}) =>
       withFile(state, {
+        membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
         note: { html: null, outdatedBy: null, status: 'GENERATED' },
-        recusedMembers: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
       });
 
     it('should be written by the person who edits the report', () => {
@@ -243,8 +243,8 @@ describe('OfficialReport', () => {
       ]);
     });
 
-    it('should remove the recusal mention from the report only', () => {
-      const report = withRecusal();
+    it('should remove the déport mention from the report only', () => {
+      const report = withDeport();
 
       report.deleteFileNote({ nominationFileId: 'file-1' });
 
@@ -254,7 +254,7 @@ describe('OfficialReport', () => {
       ]);
     });
 
-    it('should give the slot back to the recusal sentence', () => {
+    it('should give the slot back to the déport sentence', () => {
       const report = withNote();
 
       report.resetFileNote({ nominationFileId: 'file-1' });
@@ -265,24 +265,24 @@ describe('OfficialReport', () => {
       ]);
     });
 
-    it('should leave a slot that already follows the recusal as it is', () => {
-      const report = withRecusal({ isValidated: true });
+    it('should leave a slot that already follows the déport as it is', () => {
+      const report = withDeport({ isValidated: true });
 
       report.resetFileNote({ nominationFileId: 'file-1' });
 
       expect(report.messages).toEqual([]);
     });
 
-    it('should keep the recusal it reports once validated and only say it changed', () => {
-      const report = withRecusal({ actorId: null, isValidated: true });
+    it('should keep the déport it reports once validated and only say it changed', () => {
+      const report = withDeport({ actorId: null, isValidated: true });
 
       report.invalidate({
         id: report.id,
-        payload: { files: [{ nominationFileId: 'file-1', recusedMembers: [] }] },
-        type: 'NominationFilesRecusalsUpdated',
+        payload: { files: [{ membresDeportes: [], nominationFileId: 'file-1' }] },
+        type: 'NominationFilesDeportsUpdated',
       });
 
-      expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'RECUSAL')]);
+      expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'DEPORT')]);
     });
 
     describe('when a member is renamed', () => {
@@ -292,8 +292,8 @@ describe('OfficialReport', () => {
           payload: {
             files: [
               {
+                membresDeportes: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
                 nominationFileId: 'file-1',
-                recusedMembers: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
                 reporters: [helpers.JOHN_DOE],
               },
             ],
@@ -371,7 +371,7 @@ describe('OfficialReport', () => {
       });
 
       it('should follow the new designation in a draft, saying why', () => {
-        const report = withRecusal({ actorId: null });
+        const report = withDeport({ actorId: null });
 
         renamed(report);
 
@@ -379,7 +379,7 @@ describe('OfficialReport', () => {
           new OfficialReportDraftUpdatedBySystem(report.id, 'DESIGNATION'),
           expect.objectContaining({
             diff: expect.objectContaining({
-              files: [expect.objectContaining({ action: 'recuse', note: 'follow' })],
+              files: [expect.objectContaining({ action: 'updateDeports', note: 'follow' })],
             }),
           }),
         ]);
@@ -389,8 +389,8 @@ describe('OfficialReport', () => {
         const report = withFile(
           { actorId: null },
           {
+            membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
             note: { html: null, outdatedBy: null, status: 'REMOVED' },
-            recusedMembers: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
           },
         );
 
@@ -400,14 +400,14 @@ describe('OfficialReport', () => {
           expect.objectContaining({
             changesDocument: false,
             diff: expect.objectContaining({
-              files: [expect.objectContaining({ action: 'recuse', note: 'keep' })],
+              files: [expect.objectContaining({ action: 'updateDeports', note: 'keep' })],
             }),
           }),
         ]);
       });
 
-      it('should only rename in a draft, leaving who reports or is recused to the update that tells it', () => {
-        const report = withRecusal({ actorId: null });
+      it('should only rename in a draft, leaving who reports or is déporté to the update that tells it', () => {
+        const report = withDeport({ actorId: null });
         const other = { id: 'member-other', name: 'Mme Anne AUTRE' };
 
         report.invalidate({
@@ -415,8 +415,8 @@ describe('OfficialReport', () => {
           payload: {
             files: [
               {
+                membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }, other],
                 nominationFileId: 'file-1',
-                recusedMembers: [{ id: 'member-forget', name: 'M. Paul FORGET' }, other],
                 reporters: [other],
               },
             ],
@@ -430,7 +430,7 @@ describe('OfficialReport', () => {
       });
 
       it('should leave a validated report as the meeting was held, without saying the designation changed', () => {
-        const report = withRecusal({ actorId: null, isValidated: true });
+        const report = withDeport({ actorId: null, isValidated: true });
 
         renamed(report);
 
@@ -441,14 +441,14 @@ describe('OfficialReport', () => {
         const report = withFile(
           {
             currentNames: {
-              recusedMembers: new Map([['member-forget', 'M. le Bâtonnier FORGET']]),
+              membresDeportes: new Map([['member-forget', 'M. le Bâtonnier FORGET']]),
               reporters: new Map(),
             },
             isValidated: true,
           },
           {
+            membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
             note: { html: '<p>M. Paul FORGET se déporte</p>', outdatedBy: null, status: 'EDITED' },
-            recusedMembers: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
           },
         );
 
@@ -461,10 +461,10 @@ describe('OfficialReport', () => {
             diff: expect.objectContaining({
               files: [
                 expect.objectContaining({
-                  action: 'recuse',
+                  action: 'updateDeports',
+                  membresDeportes: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
                   note: 'outdate',
                   outdatedBy: 'DESIGNATION',
-                  recusedMembers: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
                 }),
               ],
             }),
@@ -636,10 +636,10 @@ describe('OfficialReport', () => {
               'file-1',
               OfficialReportSnapshotFile.from({
                 hasManuallyEditedHtml: false,
+                membresDeportes: [],
                 nominationFileId: 'file-1',
                 note: { html: null, outdatedBy: null, status: 'GENERATED' },
                 outcome: { comment: null, value: 'SUSPENDED' },
-                recusedMembers: [],
                 reporters: [helpers.JOHN_DOE],
               }),
             ],
@@ -669,10 +669,10 @@ describe('OfficialReport', () => {
                 'file-1',
                 OfficialReportSnapshotFile.from({
                   hasManuallyEditedHtml: false,
+                  membresDeportes: [],
                   nominationFileId: 'file-1',
                   note: { html: null, outdatedBy: null, status: 'GENERATED' },
                   outcome: { comment: null, value: 'VALIDATED' },
-                  recusedMembers: [],
                   reporters: [helpers.JOHN_DOE],
                 }),
               ],
@@ -684,9 +684,9 @@ describe('OfficialReport', () => {
           id: report.id,
           payload: {
             files: nominationFileIds.map((nominationFileId) => ({
+              membresDeportes: [],
               nominationFileId,
               outcome: { comment: null, value: 'VALIDATED' },
-              recusedMembers: [],
               reporters: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
             })),
           },

@@ -80,7 +80,7 @@ export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): 
           nominationFileId: 'file-1',
           hasManuallyEditedHtml: false,
           note: { html: null, outdatedBy: null, status: 'GENERATED' },
-          recusedMembers: [],
+          membresDeportes: [],
           reporters: [JOHN_DOE],
           outcome: { value: 'VALIDATED', comment: null },
         }),

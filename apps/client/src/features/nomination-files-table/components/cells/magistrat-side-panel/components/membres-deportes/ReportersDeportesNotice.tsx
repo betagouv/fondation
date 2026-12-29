@@ -1,10 +1,10 @@
 import { FormattedMessage } from 'react-intl';
 
 import { MemberPropositionsList } from './MemberPropositionsList';
-import type { MemberPropositions } from './recused-reporters';
+import type { MemberPropositions } from './reporters-deportes';
 
-/** the members who report selected propositions, which they cannot recuse from */
-export function RecusedReportersNotice(props: { reporters: readonly MemberPropositions[] }) {
+/** the members who report selected propositions, on which they cannot take a déport */
+export function ReportersDeportesNotice(props: { reporters: readonly MemberPropositions[] }) {
   const count = props.reporters.length;
 
   return (

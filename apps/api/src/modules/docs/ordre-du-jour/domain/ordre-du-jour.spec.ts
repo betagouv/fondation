@@ -486,7 +486,7 @@ describe('OrdreDuJour', () => {
 
     it('should name the reporters as they are today in a draft someone opens, without telling the application did', () => {
       const ordreDuJour = makeOrdreDuJour({
-        currentNames: { recusedMembers: new Map(), reporters: new Map([[DURAND.id, RENAMED.name]]) },
+        currentNames: { membresDeportes: new Map(), reporters: new Map([[DURAND.id, RENAMED.name]]) },
         isValidated: true,
         snapshot: {
           nominationFiles: [

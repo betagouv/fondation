@@ -60,23 +60,23 @@ import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-
 import {
   type FileReporters,
   NON_AFFECTABLE_REASONS,
-  NON_RECUSABLE_REASONS,
+  NON_DEPORTABLE_REASONS,
   nonAffectableMembers,
-  nonRecusableMembers,
+  nonDeportableMembers,
   REPORTER_WARNING_REASONS,
   reporterWarnings,
-} from '../../domain/member-recusal';
+} from '../../domain/member-deport';
 import {
   NOMINATION_SESSION_FILE_STATUSES,
   transparenceFileStatus,
 } from '../../domain/session-transparence-file-status';
-import { ListNominationFilesQueryDto, RecusedMemberSchema } from '../dtos/nomination-file.dto';
+import { ListNominationFilesQueryDto, MembreDeporteSchema } from '../dtos/nomination-file.dto';
 import { AffectationVersionFinder, OptionalAffectationVersion } from '../finders/affectation-version.finder';
 import { AuditionsSeenFinder } from '../finders/auditions-seen.finder';
 import { MagistratExcludedMembersFinder } from '../finders/magistrat-excluded-members.finder';
+import { MembresDeportesFinder } from '../finders/membres-deportes.finder';
 import { NominationFileCommentChangesFinder } from '../finders/nomination-file-comment-changes.finder';
 import { NominationFileJuridictionsFinder } from '../finders/nomination-file-juridictions.finder';
-import { RecusedMembersFinder } from '../finders/recused-members.finder';
 import { SessionReportedFilesFinder } from '../finders/session-reported-files.finder';
 
 @Injectable()
@@ -88,7 +88,7 @@ export class ListNominationFilesQuery {
     private readonly versionFinder: AffectationVersionFinder,
     private readonly juridictionsFinder: NominationFileJuridictionsFinder,
     private readonly members: MembersService,
-    private readonly recusedMembersFinder: RecusedMembersFinder,
+    private readonly membresDeportesFinder: MembresDeportesFinder,
     private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
 
     @Inject(forwardRef(() => DocsService))
@@ -254,7 +254,7 @@ export class ListNominationFilesQuery {
     const juridictions = await this.juridictionsFinder.find({
       nominationFileIds: [...nominationFileIds],
     });
-    const recusedMembers = await this.recusedMembersFinder.find({ nominationFileIds });
+    const membresDeportes = await this.membresDeportesFinder.find({ nominationFileIds });
     // a personal tie stays with the secretariat: this route is open to the members too
     const magistratExcludedMembers = isSecretariat(query.user.role)
       ? await this.magistratExcludedMembersFinder.findIds({ nominationFileIds })
@@ -365,13 +365,13 @@ export class ListNominationFilesQuery {
         missingEvaluationComment: x.missingEvaluationComment,
         nonAffectableMembers: nonAffectableMembers({
           ...affectability,
+          deporteIds: new Set(membresDeportes.get(x.id)?.map(({ id }) => id)),
           magistratExcludedIds: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
             ? affectability.magistratExcludedIds
             : new Set(),
-          recusedIds: new Set(recusedMembers.get(x.id)?.map(({ id }) => id)),
         }),
-        nonRecusableMembers: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
-          ? nonRecusableMembers(reporters.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
+        nonDeportableMembers: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
+          ? nonDeportableMembers(reporters.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
           : [],
         observations: (observations.get(x.id) ?? []).map((obs) => ({
           audition: observantAuditions.get(obs.magistrat.id) ?? null,
@@ -383,7 +383,7 @@ export class ListNominationFilesQuery {
           magistrat: obs.magistrat,
         })),
         priorities: x.priorities.map(prismaPrioriteEnumToPriorityEnum),
-        recusedMembers: recusedMembers.get(x.id) ?? [],
+        membresDeportes: membresDeportes.get(x.id) ?? [],
         reporterWarnings: reporterWarnings(affectability),
         reporters: x.reporters.map(({ user: { id, firstName, lastName } }) => ({
           firstName,
@@ -573,7 +573,7 @@ const NominationFileAffectationItemSchema = z.object({
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
-      'recusing members, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
+      'updating the membres déportés, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),
@@ -594,9 +594,9 @@ const NominationFileAffectationItemSchema = z.object({
   missingEvaluation: z.boolean(),
   missingEvaluationComment: z.string().nullable(),
   nonAffectableMembers: z.array(z.object({ id: z.string(), reason: z.enum(NON_AFFECTABLE_REASONS) })),
-  nonRecusableMembers: z
-    .array(z.object({ id: z.string(), reason: z.enum(NON_RECUSABLE_REASONS) }))
-    .meta({ description: 'empty when the user cannot recuse members on this file' }),
+  nonDeportableMembers: z
+    .array(z.object({ id: z.string(), reason: z.enum(NON_DEPORTABLE_REASONS) }))
+    .meta({ description: 'empty when the user cannot update the membres déportés on this file' }),
   reporterWarnings: z.array(z.object({ id: z.string(), reason: z.enum(REPORTER_WARNING_REASONS) })).meta({
     description: 'the reporters in place who keep the file despite a warning, for the secretariat only',
   }),
@@ -607,7 +607,7 @@ const NominationFileAffectationItemSchema = z.object({
       lastName: z.string(),
     }),
   ),
-  recusedMembers: RecusedMemberSchema.array().meta({ description: 'in protocol order' }),
+  membresDeportes: MembreDeporteSchema.array().meta({ description: 'in protocol order' }),
   observations: z.array(
     z.object({
       id: z.string(),

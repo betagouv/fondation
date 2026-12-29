@@ -17,7 +17,7 @@ import { GradeEnum } from '../../../../shared/grade.enum';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { buildMemberName, buildPosition, buildRecusedMemberName } from '../helpers/magistrat.helper';
+import { buildMemberName, buildPosition, buildMembreDeporteName } from '../helpers/magistrat.helper';
 
 @Injectable()
 export class InternalFindDocsNominationFilesQuery {
@@ -109,7 +109,7 @@ const SqlNominationFilesSchema = z
         }),
       ),
     ),
-    recusedMembers: z.preprocess(
+    membresDeportes: z.preprocess(
       (x) => x ?? [],
       z.array(
         z.object({
@@ -160,9 +160,9 @@ const SqlNominationFilesSchema = z
       lastName: u.lastName,
     }));
 
-    const recusedMembers = item.recusedMembers
+    const membresDeportes = item.membresDeportes
       .sort(byProtocolOrder)
-      .map((u) => ({ fullTitledName: buildRecusedMemberName(u), id: u.id }));
+      .map((u) => ({ fullTitledName: buildMembreDeporteName(u), id: u.id }));
 
     return {
       id: item.id,
@@ -178,6 +178,7 @@ const SqlNominationFilesSchema = z
           label: currentPosition,
         },
       },
+      membresDeportes,
       number: item.number,
       outcome: nominationFileOutcome
         ? {
@@ -185,7 +186,6 @@ const SqlNominationFilesSchema = z
             value: nominationFileOutcome.outcome,
           }
         : null,
-      recusedMembers,
       reporters,
       targetPosition: {
         functionId: item.targetPosition.function?.id ?? null,
@@ -234,7 +234,7 @@ export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
             fullTitledName: z.string().trim().nonempty(),
           }),
         ),
-        recusedMembers: z.array(z.object({ id: z.string(), fullTitledName: z.string().trim().nonempty() })),
+        membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string().trim().nonempty() })),
         outcome: z
           .object({
             value: z.enum(NominationFileOutcome.enum),

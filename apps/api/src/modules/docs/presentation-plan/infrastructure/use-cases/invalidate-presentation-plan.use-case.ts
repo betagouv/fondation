@@ -33,7 +33,7 @@ export class InvalidatePresentationPlanUseCase {
       case 'OrdreDuJourDateUpdated':
       case 'OrdreDuJourFileBlockEdited':
       case 'MemberRenamed':
-      case 'NominationFilesRecusalsUpdated':
+      case 'NominationFilesDeportsUpdated':
       case 'SessionAffectationVersionPublished':
       case 'SessionDateUpdated':
         return;

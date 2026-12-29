@@ -39,7 +39,7 @@ export type DocInvalidation =
       };
     }
   | {
-      type: 'NominationFilesRecusalsUpdated';
+      type: 'NominationFilesDeportsUpdated';
       payload: { nominationFileIds: readonly string[]; sessionId: string };
     }
   | {
@@ -51,8 +51,8 @@ export type SessionDocInvalidation = Extract<
   DocInvalidation,
   {
     type:
+      | 'NominationFilesDeportsUpdated'
       | 'NominationFilesOutcomeUpdated'
-      | 'NominationFilesRecusalsUpdated'
       | 'SessionAffectationVersionPublished'
       | 'SessionDateUpdated';
   }

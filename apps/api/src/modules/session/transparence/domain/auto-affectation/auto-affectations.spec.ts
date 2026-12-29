@@ -277,7 +277,7 @@ describe('automated affectation', () => {
     ]);
   });
 
-  it('should exchange files between members when the first member is recused from a file', () => {
+  it('should exchange files between members when the first member is déporté on a file', () => {
     const members = [
       AutoAffectationMember.from({
         session,
@@ -296,7 +296,7 @@ describe('automated affectation', () => {
     // oxfmt-ignore
     const files: AutoAffectationNominationFile[] = [
       AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', recusedMemberIds: new Set(['memberId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationNominationFile.from({ id: 'file-2', membreDeporteIds: new Set(['memberId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
       AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 3, session }),
       AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];

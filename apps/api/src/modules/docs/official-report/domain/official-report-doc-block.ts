@@ -32,11 +32,11 @@ const BlockSectionIntroSchema = z.object({
   kind: z.literal('section-intro'),
 });
 
-/** the slot under the proposition, shared by the recusal sentence and the text written in the report */
+/** the slot under the proposition, shared by the déport sentence and the text written in the report */
 export const OfficialReportFileNoteSchema = z.object({
   editedAt: z.iso.datetime().nullable(),
   editedBy: writerSchema,
-  /** the sentence the file's recusal gives today, null without recusal */
+  /** the sentence the file's déport gives today, null without déport */
   generatedHtml: z.string().nullable(),
   /** what the report prints under the proposition, null when nothing */
   html: z.string().nullable(),

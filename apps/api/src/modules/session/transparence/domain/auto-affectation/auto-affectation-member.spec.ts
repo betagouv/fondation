@@ -59,7 +59,7 @@ describe('auto affectation member', () => {
       ).toBe(false);
     });
 
-    it('should not allow an affectation to a member recused from the file', () => {
+    it('should not allow an affectation to a membre déporté on the file', () => {
       const member = new AffectableMember(3, 'member-1', 'SIEGE', new Set());
 
       expect(
@@ -68,7 +68,7 @@ describe('auto affectation member', () => {
             session,
             number: 1,
             id: 'file-1',
-            recusedMemberIds: new Set(['member-1']),
+            membreDeporteIds: new Set(['member-1']),
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
             currentJuridiction: 'CA  LYON',

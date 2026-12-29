@@ -18,8 +18,8 @@ import {
 } from '../../domain/auto-affectation';
 
 import { MagistratExcludedMembersFinder } from './magistrat-excluded-members.finder';
+import { MembresDeportesFinder } from './membres-deportes.finder';
 import { NominationFileJuridictionsFinder } from './nomination-file-juridictions.finder';
-import { RecusedMembersFinder } from './recused-members.finder';
 import { UnaffectedFilesFinder } from './unaffected-files.finder';
 
 @Injectable()
@@ -31,7 +31,7 @@ export class AutoAffectationsFinder {
     private readonly membersService: MembersService,
     private readonly unaffectedFilesFinder: UnaffectedFilesFinder,
     private readonly juridictionsFinder: NominationFileJuridictionsFinder,
-    private readonly recusedMembersFinder: RecusedMembersFinder,
+    private readonly membresDeportesFinder: MembresDeportesFinder,
     private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
   ) {}
 
@@ -67,7 +67,7 @@ export class AutoAffectationsFinder {
 
     const nominationFileIds = nominationFiles.items.map(({ id }) => id);
     const juridictions = await this.juridictionsFinder.find({ nominationFileIds });
-    const recusedMemberIds = await this.recusedMembersFinder.findIds({
+    const membreDeporteIds = await this.membresDeportesFinder.findIds({
       nominationFileIds: new Set(nominationFileIds),
     });
     const magistratExcludedMemberIds = await this.magistratExcludedMembersFinder.findIds({
@@ -81,7 +81,7 @@ export class AutoAffectationsFinder {
           ...file,
           currentJuridiction: current?.id ?? null,
           magistratExcludedMemberIds: magistratExcludedMemberIds.get(file.id) ?? new Set(),
-          recusedMemberIds: recusedMemberIds.get(file.id) ?? new Set(),
+          membreDeporteIds: membreDeporteIds.get(file.id) ?? new Set(),
           targetedJuridiction: targeted?.id ?? null,
         };
       }),
@@ -100,7 +100,7 @@ export class AutoAffectationsFinder {
       targetedGrade: string | null;
       currentJuridiction: string | null;
       magistratExcludedMemberIds: ReadonlySet<string>;
-      recusedMemberIds: ReadonlySet<string>;
+      membreDeporteIds: ReadonlySet<string>;
       targetedJuridiction: string | null;
       number: number | null;
     }[],
@@ -112,8 +112,8 @@ export class AutoAffectationsFinder {
           currentJuridiction,
           id,
           magistratExcludedMemberIds,
+          membreDeporteIds,
           number,
-          recusedMemberIds,
           targetedGrade,
           targetedJuridiction,
         }) => {
@@ -129,8 +129,8 @@ export class AutoAffectationsFinder {
             currentJuridiction,
             id,
             magistratExcludedMemberIds,
+            membreDeporteIds,
             number,
-            recusedMemberIds,
             session,
             targetedGrade,
             targetedJuridiction,

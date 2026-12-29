@@ -31,8 +31,8 @@ import type {
   ListedObservationsAttachmentsDto,
   ListObservationsResponseDto,
   PaginatedMemberListItemDto,
-  RecusedMembersDto,
-  RecuseMembersDto,
+  UpdatedMembresDeportesDto,
+  UpdateMembresDeportesDto,
   SearchMagistratsResponseDto,
   UpdateObservationDto,
 } from '@api/types';
@@ -60,8 +60,8 @@ type SidePanelArgs = {
   audition: (typeof AUDITIONS)[number];
   hasAnnouncedObservers: boolean;
   hasAttachments: boolean;
+  hasMembresDeportes: boolean;
   hasObservations: boolean;
-  hasRecusedMembers: boolean;
   isImpersonated: boolean;
   lockedReason: (typeof LOCKED_REASONS)[number];
   missingEvaluation: boolean;
@@ -285,10 +285,11 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
     id,
     isArchived: lockedReason === 'ARCHIVED_SESSION',
     juridictionSheetRequired: false,
+    membresDeportes: args.hasMembresDeportes ? [READER] : [],
     memo: personalContent.memo,
     missingEvaluation: args.missingEvaluation,
-    nonAffectableMembers: args.hasRecusedMembers ? [{ id: READER.id, reason: 'RECUSED' }] : [],
-    nonRecusableMembers: canUpdate ? REPORTERS.map(({ id }) => ({ id, reason: 'REPORTER' })) : [],
+    nonAffectableMembers: args.hasMembresDeportes ? [{ id: READER.id, reason: 'DEPORTE' }] : [],
+    nonDeportableMembers: canUpdate ? REPORTERS.map(({ id }) => ({ id, reason: 'REPORTER' })) : [],
     observations: args.hasObservations
       ? OBSERVATIONS.map(({ description, followUp, id, magistrat }) => ({
           audition: null,
@@ -301,7 +302,6 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
         }))
       : [],
     priorities: ['ETOILE'],
-    recusedMembers: args.hasRecusedMembers ? [READER] : [],
     reporters: REPORTERS,
     summary: args.summary === NONE ? null : { ...personalContent.summary, canWrite: isSg, id },
   });
@@ -343,11 +343,11 @@ const handlers = [
     }),
   ),
   http.post('*/api/sessions/v2/:sessionId/files/reporters', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/recused-members', async ({ request }) => {
-    const { memberIds } = (await request.json()) as RecuseMembersDto;
+  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/membres-deportes', async ({ request }) => {
+    const { memberIds } = (await request.json()) as UpdateMembresDeportesDto;
 
-    return HttpResponse.json<RecusedMembersDto>({
-      recusedMembers: MEMBERS.filter(({ id }) => memberIds.includes(id)).map(
+    return HttpResponse.json<UpdatedMembresDeportesDto>({
+      membresDeportes: MEMBERS.filter(({ id }) => memberIds.includes(id)).map(
         ({ firstName, id, lastName }) => ({
           firstName,
           id,
@@ -573,8 +573,8 @@ const meta = {
     audition: 'missing',
     hasAnnouncedObservers: false,
     hasAttachments: true,
+    hasMembresDeportes: true,
     hasObservations: true,
-    hasRecusedMembers: true,
     isImpersonated: false,
     lockedReason: NONE,
     missingEvaluation: false,
@@ -592,11 +592,11 @@ const meta = {
     },
     hasAnnouncedObservers: { control: 'boolean' },
     hasAttachments: { control: 'boolean' },
-    hasObservations: { control: 'boolean' },
-    hasRecusedMembers: {
+    hasMembresDeportes: {
       control: 'boolean',
       description: 'edited by the SG beside the outcome, listed to a member under the reporters',
     },
+    hasObservations: { control: 'boolean' },
     isImpersonated: {
       control: 'boolean',
       description:

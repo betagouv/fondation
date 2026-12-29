@@ -26,7 +26,7 @@ vi.mock('../../../nomination-file-outcome/OutcomeCommentModalContext', () => ({
   useOutcomeCommentDialog: () => ({ waitForOutcomeComment: vi.fn() }),
 }));
 
-vi.mock('../recused-members/RecusedMembers', () => ({ RecusedMembers: () => <p>Membres déportés</p> }));
+vi.mock('../membres-deportes/MembresDeportes', () => ({ MembresDeportes: () => <p>Membres déportés</p> }));
 
 vi.mock('@queries/nomination-sessions.queries', async (orig) => ({
   ...(await orig<object>()),
@@ -61,14 +61,14 @@ describe('Outcome', () => {
     expect(screen.getByText('Avis favorable')).toBeVisible();
   });
 
-  it('gathers the recusal with the outcome for the secretariat general', () => {
+  it('gathers the déport with the outcome for the secretariat general', () => {
     renderOutcome(true);
 
     expect(screen.getByRole('heading', { name: 'Déport et issue' })).toBeVisible();
     expect(screen.getByText('Membres déportés')).toBeVisible();
   });
 
-  it('shows a member the outcome alone, the recused members being listed under the reporters', () => {
+  it('shows a member the outcome alone, the membres déportés being listed under the reporters', () => {
     mocks.isSg.mockReturnValue(false);
     renderOutcome(false);
 

@@ -9,8 +9,8 @@ export function propositionLabel({ content }: SessionNominationFile): string {
   return content.posteCible ? `${content.nomMagistrat} (${content.posteCible})` : content.nomMagistrat;
 }
 
-export function isNonRecusableOn(file: SessionNominationFile, memberId: string): boolean {
-  return file.nonRecusableMembers.some(({ id }) => id === memberId);
+export function isNonDeportableOn(file: SessionNominationFile, memberId: string): boolean {
+  return file.nonDeportableMembers.some(({ id }) => id === memberId);
 }
 
 export type NonAffectableReason = SessionNominationFile['nonAffectableMembers'][number]['reason'];
@@ -27,8 +27,8 @@ export function isNonAffectableOn(file: SessionNominationFile, memberId: string)
 }
 
 /**
- * the added members the API refuses, with the files concerned, by isNonRecusableOn or isNonAffectableOn;
- * a non-recusable reporter may be a published one, missing from the file reporters
+ * the added members the API refuses, with the files concerned, by isNonDeportableOn or isNonAffectableOn;
+ * a non-deportable reporter may be a published one, missing from the file reporters
  */
 export function blockedMembers(
   files: readonly SessionNominationFile[],

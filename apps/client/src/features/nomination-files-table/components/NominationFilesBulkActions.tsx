@@ -12,12 +12,12 @@ import type { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-o
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown } from '@/shared/ui/dropdown';
 import { useToasts } from '@/shared/ui/toast';
-import type { RecusedMembersDto } from '@api/types';
+import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMemberListQuery } from '@queries/members.queries';
 import {
   useAffectNominationFilesReportersMutation,
   useDefineNominationFilesOutcomeMutation,
-  useRecuseNominationFilesMembersMutation,
+  useUpdateNominationFilesMembresDeportesMutation,
   useUpdateNominationFilesPrioritiesMutation,
   type SessionNominationFile,
 } from '@queries/nomination-sessions.queries';
@@ -26,17 +26,17 @@ import {
   PrioritySelect,
   ReporterSelect,
 } from './cells/magistrat-side-panel/components/header/AffectationFields';
-import { AffectedExcludingMembersNotice } from './cells/magistrat-side-panel/components/recused-members/AffectedExcludingMembersNotice';
-import { AffectedRecusedMembersNotice } from './cells/magistrat-side-panel/components/recused-members/AffectedRecusedMembersNotice';
+import { AffectedExcludingMembersNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedExcludingMembersNotice';
+import { AffectedMembresDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedMembresDeportesNotice';
+import { MembreDeporteSelect } from './cells/magistrat-side-panel/components/membres-deportes/MembreDeporteSelect';
 import {
   blockedMembers,
   isNonAffectableOn,
-  isNonRecusableOn,
+  isNonDeportableOn,
   nonAffectableReasonOn,
   type NonAffectableReason,
-} from './cells/magistrat-side-panel/components/recused-members/recused-reporters';
-import { RecusedMemberSelect } from './cells/magistrat-side-panel/components/recused-members/RecusedMemberSelect';
-import { RecusedReportersNotice } from './cells/magistrat-side-panel/components/recused-members/RecusedReportersNotice';
+} from './cells/magistrat-side-panel/components/membres-deportes/reporters-deportes';
+import { ReportersDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/ReportersDeportesNotice';
 import { outcomeRequiresComment } from './cells/nomination-file-outcome/nomination-file-outcome.utils';
 import { RequiredOutcomeCommentsModal, type OutcomeComment } from './RequiredOutcomeCommentsModal';
 
@@ -76,14 +76,16 @@ function sharedList<T extends string>(
   return isShared ? first : [];
 }
 
-function recusedIdsOf(file: SessionNominationFile): string[] {
-  return file.recusedMembers.map(({ id }) => id);
+function deporteIdsOf(file: SessionNominationFile): string[] {
+  return file.membresDeportes.map(({ id }) => id);
 }
 
-function sharedRecusedMembers(files: readonly SessionNominationFile[]): RecusedMembersDto['recusedMembers'] {
-  const isShared = sharedList(files, recusedIdsOf).length > 0;
+function sharedMembresDeportes(
+  files: readonly SessionNominationFile[],
+): UpdatedMembresDeportesDto['membresDeportes'] {
+  const isShared = sharedList(files, deporteIdsOf).length > 0;
 
-  return isShared ? files[0]!.recusedMembers : [];
+  return isShared ? files[0]!.membresDeportes : [];
 }
 
 function sharedOutcome(files: readonly SessionNominationFile[]): NominationFileOutcomeEnum | null {
@@ -107,7 +109,7 @@ export function NominationFilesBulkActions(props: {
 
   const affectReporters = useAffectNominationFilesReportersMutation();
   const defineOutcome = useDefineNominationFilesOutcomeMutation({ sessionId });
-  const recuseMembers = useRecuseNominationFilesMembersMutation({ sessionId });
+  const updateMembresDeportes = useUpdateNominationFilesMembresDeportesMutation({ sessionId });
   const updatePriorities = useUpdateNominationFilesPrioritiesMutation();
 
   const { data: members } = useMemberListQuery({
@@ -146,9 +148,9 @@ export function NominationFilesBulkActions(props: {
 
   const shared = useMemo(
     () => ({
+      membresDeportes: sharedMembresDeportes(props.selectedFiles),
       outcome: sharedOutcome(props.selectedFiles),
       priorities: sharedList(props.selectedFiles, (file) => file.priorities),
-      recusedMembers: sharedRecusedMembers(props.selectedFiles),
       reporterIds: sharedList(props.selectedFiles, (file) => file.reporters.map(({ id }) => id)),
     }),
     [props.selectedFiles],
@@ -156,7 +158,7 @@ export function NominationFilesBulkActions(props: {
 
   const [reporterIds, setReporterIds] = useState(shared.reporterIds);
   const [priorities, setPriorities] = useState(shared.priorities);
-  const [recusedMemberIds, setRecusedMemberIds] = useState(shared.recusedMembers.map(({ id }) => id));
+  const [membreDeporteIds, setMembreDeporteIds] = useState(shared.membresDeportes.map(({ id }) => id));
   const [outcome, setOutcome] = useState(shared.outcome);
   const [commentedOutcome, setCommentedOutcome] = useState<NominationFileOutcomeEnum | null>(null);
 
@@ -166,14 +168,14 @@ export function NominationFilesBulkActions(props: {
   const isApplying =
     affectReporters.isPending ||
     defineOutcome.isPending ||
-    recuseMembers.isPending ||
+    updateMembresDeportes.isPending ||
     updatePriorities.isPending;
   const isUpdateDisabled = isApplying || hasFrozenFiles;
 
   useEffect(() => {
     setReporterIds(shared.reporterIds);
     setPriorities(shared.priorities);
-    setRecusedMemberIds(shared.recusedMembers.map(({ id }) => id));
+    setMembreDeporteIds(shared.membresDeportes.map(({ id }) => id));
     setOutcome(shared.outcome);
   }, [shared]);
 
@@ -202,14 +204,14 @@ export function NominationFilesBulkActions(props: {
           members?.items ?? [],
           (file, memberId) => nonAffectableReasonOn(file, memberId) === reason,
         );
-      const recusedMembers = blockedBy('RECUSED');
+      const membresDeportes = blockedBy('DEPORTE');
       const excludingMembers = blockedBy('EXCLUDED_MAGISTRAT');
-      if (recusedMembers.length > 0 || excludingMembers.length > 0) {
+      if (membresDeportes.length > 0 || excludingMembers.length > 0) {
         const hasOtherPropositions = changedAffectations.length > 0;
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
-              {recusedMembers.length > 0 && <AffectedRecusedMembersNotice members={recusedMembers} />}
+              {membresDeportes.length > 0 && <AffectedMembresDeportesNotice members={membresDeportes} />}
               {excludingMembers.length > 0 && <AffectedExcludingMembersNotice members={excludingMembers} />}
               {hasOtherPropositions && (
                 <p>
@@ -294,15 +296,15 @@ export function NominationFilesBulkActions(props: {
     [hasSelection, onFailure, priorities, props.selectedFiles, sessionId, updatePriorities],
   );
 
-  const changeRecusedMembers = useCallback(
+  const changeMembresDeportes = useCallback(
     async (next: string[]) => {
       if (!hasSelection) return;
 
-      const change = diff(recusedMemberIds, next);
+      const change = diff(membreDeporteIds, next);
       const items = props.selectedFiles.map((file) => ({
-        before: recusedIdsOf(file),
-        memberIds: applyChange(recusedIdsOf(file), {
-          added: change.added.filter((id) => !isNonRecusableOn(file, id)),
+        before: deporteIdsOf(file),
+        memberIds: applyChange(deporteIdsOf(file), {
+          added: change.added.filter((id) => !isNonDeportableOn(file, id)),
           removed: change.removed,
         }),
         nominationFileId: file.id,
@@ -311,14 +313,14 @@ export function NominationFilesBulkActions(props: {
         props.selectedFiles,
         change.added,
         members?.items ?? [],
-        isNonRecusableOn,
+        isNonDeportableOn,
       );
       if (reporters.length > 0) {
         const hasOtherPropositions = items.some(({ before, memberIds }) => isChanged(before, memberIds));
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
-              <RecusedReportersNotice reporters={reporters} />
+              <ReportersDeportesNotice reporters={reporters} />
               {hasOtherPropositions && (
                 <p>
                   <FormattedMessage defaultMessage="Le déport sera enregistré sur les autres propositions." />
@@ -339,9 +341,9 @@ export function NominationFilesBulkActions(props: {
         if (!isConfirmed) return;
       }
 
-      setRecusedMemberIds(next);
+      setMembreDeporteIds(next);
 
-      recuseMembers.mutate(
+      updateMembresDeportes.mutate(
         { items: items.map(({ memberIds, nominationFileId }) => ({ memberIds, nominationFileId })) },
         { onError: onFailure },
       );
@@ -352,8 +354,8 @@ export function NominationFilesBulkActions(props: {
       members,
       onFailure,
       props.selectedFiles,
-      recuseMembers,
-      recusedMemberIds,
+      updateMembresDeportes,
+      membreDeporteIds,
       waitForConfirmation,
     ],
   );
@@ -402,12 +404,12 @@ export function NominationFilesBulkActions(props: {
           value={reporterIds}
         />
         {canUpdateSelection && (
-          <RecusedMemberSelect
+          <MembreDeporteSelect
             disabled={isApplying}
             label={<FormattedMessage defaultMessage="Membres déportés" />}
-            onChange={changeRecusedMembers}
-            recusedMembers={shared.recusedMembers}
-            value={recusedMemberIds}
+            membresDeportes={shared.membresDeportes}
+            onChange={changeMembresDeportes}
+            value={membreDeporteIds}
           />
         )}
         <Dropdown

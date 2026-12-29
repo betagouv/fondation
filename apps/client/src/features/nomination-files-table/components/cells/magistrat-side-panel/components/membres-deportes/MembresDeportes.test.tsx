@@ -10,19 +10,19 @@ import { FormationEnum } from '@/shared/enums/formation.enum';
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import * as $api from '@api/sdk';
-import type { RecusedMembersDto } from '@api/types';
+import type { UpdatedMembresDeportesDto } from '@api/types';
 import { memberKeys } from '@queries/members.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
-import { RecusedMembers } from './RecusedMembers';
+import { MembresDeportes } from './MembresDeportes';
 
 const SESSION_ID = 'session-1';
 const PRESIDENT = { firstName: 'Zoé', id: 'president', lastName: 'Zola' };
 const MEMBER = { firstName: 'Jean', id: 'member', lastName: 'Albert' };
 
-function renderRecusedMembers(
-  recusedMembers: RecusedMembersDto['recusedMembers'],
-  file: Partial<Pick<SessionNominationFile, 'canUpdate' | 'nonRecusableMembers'>> = {},
+function renderMembresDeportes(
+  membresDeportes: UpdatedMembresDeportesDto['membresDeportes'],
+  file: Partial<Pick<SessionNominationFile, 'canUpdate' | 'nonDeportableMembers'>> = {},
 ) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
@@ -41,7 +41,7 @@ function renderRecusedMembers(
     },
   );
 
-  const panel = (members: RecusedMembersDto['recusedMembers']) => (
+  const panel = (members: UpdatedMembresDeportesDto['membresDeportes']) => (
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
         <NominationFilesTableProvider
@@ -50,57 +50,57 @@ function renderRecusedMembers(
           outcomes={makeSessionOutcomes(FormationEnum.SIEGE)}
           sessionId={SESSION_ID}
         >
-          <RecusedMembers
+          <MembresDeportes
+            membresDeportes={members}
             nominationFile={makeSessionNominationFile({
               canUpdate: true,
-              nonRecusableMembers: [],
+              nonDeportableMembers: [],
               ...file,
-              recusedMembers: members,
+              membresDeportes: members,
             })}
-            recusedMembers={members}
           />
         </NominationFilesTableProvider>
       </QueryClientProvider>
     </IntlProvider>
   );
-  const result = render(panel(recusedMembers));
+  const result = render(panel(membresDeportes));
 
   return {
     ...result,
-    rerender: (members: RecusedMembersDto['recusedMembers']) => result.rerender(panel(members)),
+    rerender: (members: UpdatedMembresDeportesDto['membresDeportes']) => result.rerender(panel(members)),
   };
 }
 
-function mockRecusal(recusedMembers: RecusedMembersDto['recusedMembers']) {
+function mockDeport(membresDeportes: UpdatedMembresDeportesDto['membresDeportes']) {
   return vi
-    .spyOn($api.sessions, 'recuseMembers')
-    .mockResolvedValue({ data: { recusedMembers } } as Awaited<
-      ReturnType<typeof $api.sessions.recuseMembers>
+    .spyOn($api.sessions, 'updateMembresDeportes')
+    .mockResolvedValue({ data: { membresDeportes } } as Awaited<
+      ReturnType<typeof $api.sessions.updateMembresDeportes>
     >);
 }
 
 const field = () => screen.getByRole('combobox', { name: /Ajouter un membre qui se déporte/ });
 
-describe('RecusedMembers', () => {
+describe('MembresDeportes', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('keeps the recused members in the order the API serves them', async () => {
-    const { container } = renderRecusedMembers([PRESIDENT, MEMBER]);
+  it('keeps the membres déportés in the order the API serves them', async () => {
+    const { container } = renderMembresDeportes([PRESIDENT, MEMBER]);
 
     const removals = screen.getAllByRole('button', { name: /^Retirer le déport/ });
     expect(removals.map((button) => button.textContent)).toEqual(['Zoé ZOLA', 'Jean ALBERT']);
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('saves every recused member when one more is added', async () => {
-    const recuse = mockRecusal([PRESIDENT, MEMBER]);
+  it('saves every membre déporté when one more is added', async () => {
+    const updateDeports = mockDeport([PRESIDENT, MEMBER]);
     const user = userEvent.setup();
-    renderRecusedMembers([PRESIDENT]);
+    renderMembresDeportes([PRESIDENT]);
 
     await user.selectOptions(field(), 'Jean ALBERT');
 
-    await waitFor(() => expect(recuse).toHaveBeenCalledTimes(1));
-    expect(recuse).toHaveBeenCalledWith(
+    await waitFor(() => expect(updateDeports).toHaveBeenCalledTimes(1));
+    expect(updateDeports).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { memberIds: [PRESIDENT.id, MEMBER.id] },
         path: { nominationFileId: 'nomination-file', sessionId: SESSION_ID },
@@ -109,7 +109,7 @@ describe('RecusedMembers', () => {
   });
 
   it('greys out a reporter of the file and tells why', () => {
-    renderRecusedMembers([], { nonRecusableMembers: [{ id: MEMBER.id, reason: 'REPORTER' }] });
+    renderMembresDeportes([], { nonDeportableMembers: [{ id: MEMBER.id, reason: 'REPORTER' }] });
 
     expect(screen.getByRole('option', { name: 'Jean ALBERT (rapporteur)' })).toBeDisabled();
     expect(screen.getByRole('option', { name: 'Zoé ZOLA' })).toBeEnabled();
@@ -118,35 +118,35 @@ describe('RecusedMembers', () => {
     );
   });
 
-  it('keeps the recused members another action saved while the panel was open', async () => {
-    const recuse = mockRecusal([PRESIDENT, MEMBER]);
+  it('keeps the membres déportés another action saved while the panel was open', async () => {
+    const updateDeports = mockDeport([PRESIDENT, MEMBER]);
     const user = userEvent.setup();
-    const { rerender } = renderRecusedMembers([]);
+    const { rerender } = renderMembresDeportes([]);
     rerender([PRESIDENT]);
 
     await user.selectOptions(field(), 'Jean ALBERT');
 
     await waitFor(() =>
-      expect(recuse).toHaveBeenCalledWith(
+      expect(updateDeports).toHaveBeenCalledWith(
         expect.objectContaining({ body: { memberIds: [PRESIDENT.id, MEMBER.id] } }),
       ),
     );
   });
 
-  it('withdraws a recused member', async () => {
-    const recuse = mockRecusal([]);
+  it('withdraws a membre déporté', async () => {
+    const updateDeports = mockDeport([]);
     const user = userEvent.setup();
-    renderRecusedMembers([MEMBER]);
+    renderMembresDeportes([MEMBER]);
 
     await user.click(screen.getByRole('button', { name: 'Retirer le déport de Jean ALBERT' }));
 
     await waitFor(() =>
-      expect(recuse).toHaveBeenCalledWith(expect.objectContaining({ body: { memberIds: [] } })),
+      expect(updateDeports).toHaveBeenCalledWith(expect.objectContaining({ body: { memberIds: [] } })),
     );
   });
 
-  it('no longer changes the recused members once the API locks them', () => {
-    renderRecusedMembers([MEMBER], { canUpdate: false });
+  it('no longer changes the membres déportés once the API locks them', () => {
+    renderMembresDeportes([MEMBER], { canUpdate: false });
 
     expect(screen.getByRole('button', { name: 'Retirer le déport de Jean ALBERT' })).toBeDisabled();
     expect(field()).toBeDisabled();

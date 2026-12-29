@@ -154,10 +154,10 @@ test.describe('Session E2E', () => {
         missingEvaluation: false,
         missingEvaluationComment: null,
         nonAffectableMembers: [],
-        nonRecusableMembers: [{ id: expect.any(String), reason: 'REPORTER' }],
+        nonDeportableMembers: [{ id: expect.any(String), reason: 'REPORTER' }],
         observations: [],
         priorities: [],
-        recusedMembers: [],
+        membresDeportes: [],
         reporterWarnings: [],
         reporters: [
           expect.objectContaining({
@@ -214,13 +214,13 @@ test.describe('Session E2E', () => {
         missingEvaluation: false,
         missingEvaluationComment: null,
         nonAffectableMembers: [],
-        nonRecusableMembers: [
+        nonDeportableMembers: [
           { id: expect.any(String), reason: 'REPORTER' },
           { id: expect.any(String), reason: 'REPORTER' },
         ],
         observations: [],
         priorities: [],
-        recusedMembers: [],
+        membresDeportes: [],
         reporterWarnings: [],
         reporters: expect.arrayContaining([
           expect.objectContaining({
@@ -920,7 +920,7 @@ test.describe('Session E2E', () => {
       expect(await missingEvaluationOf(nominationFileId)).toBe(false);
     });
 
-    test('should list a recused member to the members until the secretariat withdraws them', async ({
+    test('should list a membre déporté to the members until the secretariat withdraws them', async ({
       agent,
       logIn,
       sessions,
@@ -931,16 +931,16 @@ test.describe('Session E2E', () => {
       const member = await logIn('MEMBRE_COMMUN');
       const memberId = member['@user']!.id;
 
-      const recused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
-      expect(recused.data?.recusedMembers.map(({ id }) => id)).toEqual([memberId]);
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([memberId]);
       const file = await member.sessions.detailNominationFile({ path });
-      expect(file.data?.recusedMembers).toEqual(recused.data?.recusedMembers);
+      expect(file.data?.membresDeportes).toEqual(deporte.data?.membresDeportes);
 
-      const withdrawn = await agent.sessions.recuseMembers({ body: { memberIds: [] }, path });
-      expect(withdrawn.data?.recusedMembers).toEqual([]);
+      const withdrawn = await agent.sessions.updateMembresDeportes({ body: { memberIds: [] }, path });
+      expect(withdrawn.data?.membresDeportes).toEqual([]);
     });
 
-    test('should record the recusals of several nomination files at once', async ({
+    test('should record the déports of several nomination files at once', async ({
       agent,
       member,
       sessions,
@@ -953,30 +953,30 @@ test.describe('Session E2E', () => {
       });
       const [keptFileId, withdrawnFileId] = session.files.map(({ id }) => id);
       const memberId = member['@user']!.id;
-      const recuse = (items: { memberIds: string[]; nominationFileId: string }[]) =>
-        agent.sessions.recuseNominationFilesMembers({ body: { items }, path: { sessionId: session.id } });
-      const recusedIdsByFile = async () => {
+      const updateDeports = (items: { memberIds: string[]; nominationFileId: string }[]) =>
+        agent.sessions.updateNominationFilesMembresDeportes({ body: { items }, path: { sessionId: session.id } });
+      const deporteIdsByFile = async () => {
         const { data } = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return new Map(data!.items.map((file) => [file.id, file.recusedMembers!.map(({ id }) => id)]));
+        return new Map(data!.items.map((file) => [file.id, file.membresDeportes!.map(({ id }) => id)]));
       };
 
-      const recused = await recuse([
+      const deporte = await updateDeports([
         { memberIds: [memberId], nominationFileId: keptFileId! },
         { memberIds: [memberId], nominationFileId: withdrawnFileId! },
       ]);
-      expect(recused.response?.status).toBe(204);
-      expect(await recusedIdsByFile()).toEqual(
+      expect(deporte.response?.status).toBe(204);
+      expect(await deporteIdsByFile()).toEqual(
         new Map([
           [keptFileId, [memberId]],
           [withdrawnFileId, [memberId]],
         ]),
       );
 
-      await recuse([
+      await updateDeports([
         { memberIds: [memberId], nominationFileId: keptFileId! },
         { memberIds: [], nominationFileId: withdrawnFileId! },
       ]);
-      expect(await recusedIdsByFile()).toEqual(
+      expect(await deporteIdsByFile()).toEqual(
         new Map([
           [keptFileId, [memberId]],
           [withdrawnFileId, []],
@@ -984,7 +984,7 @@ test.describe('Session E2E', () => {
       );
     });
 
-    test('should record the recusal once when it is sent twice at the same time', async ({
+    test('should record the déport once when it is sent twice at the same time', async ({
       agent,
       member,
       sessions,
@@ -996,18 +996,18 @@ test.describe('Session E2E', () => {
       const memberId = member['@user']!.id;
 
       const responses = await Promise.all([
-        agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path }),
-        agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path }),
       ]);
       expect(responses.map(({ response }) => response?.status)).toEqual([200, 200]);
 
       const changes = await sql`
-        select action from nominations_context.recused_member_change
+        select action from nominations_context.membre_deporte_change
         where nomination_file_id = ${path.nominationFileId}`;
       expect(changes).toEqual([{ action: 'ADDED' }]);
     });
 
-    test('should serve a reporter of the unpublished affectation as a member who cannot recuse themselves', async ({
+    test('should serve a reporter of the unpublished affectation as a member who cannot take a déport', async ({
       agent,
       member,
       sessions,
@@ -1023,10 +1023,10 @@ test.describe('Session E2E', () => {
       });
 
       const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonRecusableMembers).toEqual([{ id: memberId, reason: 'REPORTER' }]);
+      expect(file.data.nonDeportableMembers).toEqual([{ id: memberId, reason: 'REPORTER' }]);
     });
 
-    test('should refuse to recuse a reporter of the unpublished affectation', async ({
+    test('should refuse the déport of a reporter of the unpublished affectation', async ({
       agent,
       member,
       sessions,
@@ -1041,7 +1041,7 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
 
-      const refused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
       expect(refused.response?.status).toBe(400);
       expect(refused.error).toMatchObject({
         validationErrors: [
@@ -1050,7 +1050,7 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should refuse to recuse a published reporter removed from a version not published yet', async ({
+    test('should refuse the déport of a published reporter removed from a version not published yet', async ({
       agent,
       member,
       sessions,
@@ -1072,11 +1072,11 @@ test.describe('Session E2E', () => {
       });
       await affect([]);
 
-      const refused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
       expect(refused.response?.status).toBe(400);
     });
 
-    test('should recuse a published reporter once a version without them is published', async ({
+    test('should record the déport of a published reporter once a version without them is published', async ({
       agent,
       member,
       sessions,
@@ -1099,11 +1099,11 @@ test.describe('Session E2E', () => {
       await affectAndPublish([memberId]);
       await affectAndPublish([]);
 
-      const recused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
-      expect(recused.data?.recusedMembers.map(({ id }) => id)).toEqual([memberId]);
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([memberId]);
     });
 
-    test('should serve a recused member as a member who cannot be affected', async ({
+    test('should serve a membre déporté as a member who cannot be affected', async ({
       agent,
       member,
       sessions,
@@ -1112,17 +1112,17 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const memberId = member['@user']!.id;
-      await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path, throwOnError: true });
 
       const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonAffectableMembers).toEqual([{ id: memberId, reason: 'RECUSED' }]);
+      expect(file.data.nonAffectableMembers).toEqual([{ id: memberId, reason: 'DEPORTE' }]);
     });
 
-    test('should refuse to affect a recused member', async ({ agent, member, sessions, expect }) => {
+    test('should refuse to affect a membre déporté', async ({ agent, member, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const memberId = member['@user']!.id;
-      await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path, throwOnError: true });
 
       const refused = await agent.sessions.affectReporters({
         body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },

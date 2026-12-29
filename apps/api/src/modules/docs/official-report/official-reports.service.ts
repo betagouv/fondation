@@ -206,9 +206,9 @@ export class OfficialReportsService {
           file.outcome !== null
             ? [
                 {
+                  membresDeportes: namedMembersOf(file.membresDeportes),
                   nominationFileId: file.id,
                   outcome: file.outcome,
-                  recusedMembers: namedMembersOf(file.recusedMembers),
                   reporters: namedMembersOf(file.reporters),
                 },
               ]

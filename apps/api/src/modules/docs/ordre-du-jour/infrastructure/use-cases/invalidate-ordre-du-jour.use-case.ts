@@ -30,7 +30,7 @@ export class InvalidateOrdresDuJourUseCase {
       case 'OrdreDuJourNominationFilesUpdated':
       case 'OrdreDuJourValidated':
       case 'NominationFilesOutcomeUpdated':
-      case 'NominationFilesRecusalsUpdated':
+      case 'NominationFilesDeportsUpdated':
       case 'SessionDateUpdated':
         return;
 

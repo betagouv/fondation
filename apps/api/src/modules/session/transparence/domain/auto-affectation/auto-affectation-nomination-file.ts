@@ -13,7 +13,7 @@ export class AutoAffectationNominationFile {
     readonly formation: FormationEnum,
     readonly targetedGrade: GradeEnum,
     readonly workload: AutoAffectationWorkload,
-    readonly recusedMemberIds: ReadonlySet<string>,
+    readonly membreDeporteIds: ReadonlySet<string>,
     readonly magistratExcludedMemberIds: ReadonlySet<string>,
   ) {}
 
@@ -23,7 +23,7 @@ export class AutoAffectationNominationFile {
     currentJuridiction: string | null;
     targetedJuridiction: string | null;
     targetedGrade: GradeEnum;
-    recusedMemberIds?: ReadonlySet<string>;
+    membreDeporteIds?: ReadonlySet<string>;
     magistratExcludedMemberIds?: ReadonlySet<string>;
     session: { formation: FormationEnum; date: DateOnly };
   }): AutoAffectationNominationFile {
@@ -38,7 +38,7 @@ export class AutoAffectationNominationFile {
         sessionDate: props.session.date,
         grade: props.targetedGrade,
       }),
-      props.recusedMemberIds ?? new Set(),
+      props.membreDeporteIds ?? new Set(),
       props.magistratExcludedMemberIds ?? new Set(),
     );
   }

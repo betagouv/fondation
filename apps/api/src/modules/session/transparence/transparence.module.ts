@@ -17,11 +17,11 @@ import { HydratedNominationFilesFinder } from './infrastructure/finders/hydrated
 import { LolfiTransparenceFilesFinder } from './infrastructure/finders/lolfi-nomination-files.finder';
 import { LolfiNominationSessionFinder } from './infrastructure/finders/lolfi-nomination-session.finder';
 import { MagistratExcludedMembersFinder } from './infrastructure/finders/magistrat-excluded-members.finder';
+import { MembresDeportesFinder } from './infrastructure/finders/membres-deportes.finder';
 import { NominationFileCommentChangesFinder } from './infrastructure/finders/nomination-file-comment-changes.finder';
 import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomination-file-juridictions.finder';
 import { NominationFileOutcomesFinder } from './infrastructure/finders/nomination-file-outcomes.finder';
 import { NominationFilesProgressFinder } from './infrastructure/finders/nomination-files-progress.finder';
-import { RecusedMembersFinder } from './infrastructure/finders/recused-members.finder';
 import { ReportedSessionsFinder } from './infrastructure/finders/reported-sessions.finder';
 import { ReportersAffectationFinder } from './infrastructure/finders/reporters-affectation.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
@@ -113,7 +113,7 @@ import { SessionController } from './transparence.controller';
     NominationFileOutcomesFinder,
     NominationFilesProgressFinder,
     NominationSessionFinder,
-    RecusedMembersFinder,
+    MembresDeportesFinder,
     ReportedSessionsFinder,
     SessionLabelsFinder,
     SessionReportedFilesFinder,

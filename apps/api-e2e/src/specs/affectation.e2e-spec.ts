@@ -137,19 +137,19 @@ test.describe('Session Affectations E2E', () => {
     });
   });
 
-  test('never auto-affects a member a file they recused from', async ({ agent, expect, registerUser }) => {
-    const recused = await registerUser('MEMBRE_COMMUN');
-    await agent.sessions.recuseMembers({
-      body: { memberIds: [recused.id] },
+  test('never auto-affects a member a file they are déporté on', async ({ agent, expect, registerUser }) => {
+    const deporte = await registerUser('MEMBRE_COMMUN');
+    await agent.sessions.updateMembresDeportes({
+      body: { memberIds: [deporte.id] },
       path: { nominationFileId, sessionId },
       throwOnError: true,
     });
 
-    // every other member of the test database stays out, for the recused one to be the only candidate
+    // every other member of the test database stays out, for the déporté one to be the only candidate
     const otherMemberIds: string[] = [];
     for (let page = 1; ; page++) {
       const members = await agent.members.listMembers({ query: { formations: [], limit: 200, page } });
-      otherMemberIds.push(...members.data!.items.map(({ id }) => id).filter((id) => id !== recused.id));
+      otherMemberIds.push(...members.data!.items.map(({ id }) => id).filter((id) => id !== deporte.id));
       if (members.data!.items.length < 200) break;
     }
 

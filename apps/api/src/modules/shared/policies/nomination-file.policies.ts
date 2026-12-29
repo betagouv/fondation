@@ -27,7 +27,7 @@ export function canScheduleAudition(
   return !session.isArchived && NominationFileOutcome.allowsAudition(file.outcome);
 }
 
-/** any change the secretariat makes to a dossier, from recusing members to managing its attachments */
+/** any change the secretariat makes to a dossier, from updating the membres déportés to managing its attachments */
 export function canUpdateNominationFile(
   file: { lockedReason: NominationFileLockEnum | null },
   user: { role: RoleEnum },

@@ -1,13 +1,13 @@
 /** a member as a document names them: `id` is null when a name written before the ids were kept matched no single member */
 export type NamedMember = { id: string | null; name: string };
 
-/** how the members are printed today, by id: a recused member's name carries their titre de déport */
+/** how the members are printed today, by id: a membre déporté's name carries their titre de déport */
 export type CurrentNames = {
-  recusedMembers: ReadonlyMap<string, string>;
+  membresDeportes: ReadonlyMap<string, string>;
   reporters: ReadonlyMap<string, string>;
 };
 
-export const NO_CURRENT_NAMES: CurrentNames = { recusedMembers: new Map(), reporters: new Map() };
+export const NO_CURRENT_NAMES: CurrentNames = { membresDeportes: new Map(), reporters: new Map() };
 
 /** the same members under the names they bear today: one no longer found keeps the name it was stored with */
 export function namedToday(
@@ -22,13 +22,13 @@ export function namedToday(
 
 /** how the members a document is sent bear their names, by id */
 export function namesOf(members: {
-  recusedMembers: readonly NamedMember[];
+  membresDeportes: readonly NamedMember[];
   reporters: readonly NamedMember[];
 }): CurrentNames {
   const byId = (list: readonly NamedMember[]) =>
     new Map(list.flatMap(({ id, name }) => (id === null ? [] : [[id, name] as const])));
 
-  return { recusedMembers: byId(members.recusedMembers), reporters: byId(members.reporters) };
+  return { membresDeportes: byId(members.membresDeportes), reporters: byId(members.reporters) };
 }
 
 /**

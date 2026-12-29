@@ -1,12 +1,12 @@
-export const NON_RECUSABLE_REASONS = ['REPORTER'] as const;
+export const NON_DEPORTABLE_REASONS = ['REPORTER'] as const;
 
-export type NonRecusableReasonEnum = (typeof NON_RECUSABLE_REASONS)[number];
+export type NonDeportableReasonEnum = (typeof NON_DEPORTABLE_REASONS)[number];
 
-export type NonRecusableMember = { id: string; reason: NonRecusableReasonEnum };
+export type NonDeportableMember = { id: string; reason: NonDeportableReasonEnum };
 
 export type FileReporters = { latestIds: ReadonlySet<string>; publishedIds: ReadonlySet<string> };
 
-export const NON_AFFECTABLE_REASONS = ['RECUSED', 'EXCLUDED_MAGISTRAT'] as const;
+export const NON_AFFECTABLE_REASONS = ['DEPORTE', 'EXCLUDED_MAGISTRAT'] as const;
 
 export type NonAffectableReasonEnum = (typeof NON_AFFECTABLE_REASONS)[number];
 
@@ -21,20 +21,20 @@ export type ReporterWarning = { id: string; reason: ReporterWarningReasonEnum };
 type FileAffectability = {
   /** the reporters of the latest version */
   assignedIds: ReadonlySet<string>;
+  deporteIds: ReadonlySet<string>;
   magistratExcludedIds: ReadonlySet<string>;
-  recusedIds: ReadonlySet<string>;
 };
 
 /**
- * the mirror of nonRecusableMembers: a member recused from a file, or who excluded its proposed
- * magistrat, never becomes its reporter; a recusal says more, so it wins when both apply. A reporter
+ * the mirror of nonDeportableMembers: a membre déporté on a file, or who excluded its proposed
+ * magistrat, never becomes its reporter; a déport says more, so it wins when both apply. A reporter
  * in place keeps the file when they exclude its magistrat afterwards, until the secretariat removes
- * them, but nobody keeps a file they are recused from
+ * them, but nobody keeps a file they are déporté on
  */
 export function nonAffectableMembers(file: FileAffectability): NonAffectableMember[] {
   return [
-    ...[...file.recusedIds].map((id) => ({ id, reason: 'RECUSED' as const })),
-    ...[...file.magistratExcludedIds.difference(file.recusedIds).difference(file.assignedIds)].map((id) => ({
+    ...[...file.deporteIds].map((id) => ({ id, reason: 'DEPORTE' as const })),
+    ...[...file.magistratExcludedIds.difference(file.deporteIds).difference(file.assignedIds)].map((id) => ({
       id,
       reason: 'EXCLUDED_MAGISTRAT' as const,
     })),
@@ -42,7 +42,7 @@ export function nonAffectableMembers(file: FileAffectability): NonAffectableMemb
 }
 
 /** the reporters in place the secretariat is warned about, who keep the file until removed */
-export function reporterWarnings(file: Omit<FileAffectability, 'recusedIds'>): ReporterWarning[] {
+export function reporterWarnings(file: Omit<FileAffectability, 'deporteIds'>): ReporterWarning[] {
   return [...file.magistratExcludedIds.intersection(file.assignedIds)].map((id) => ({
     id,
     reason: 'EXCLUDED_MAGISTRAT',
@@ -61,6 +61,6 @@ export function refusedReporters(
  * a published reporter keeps their report until a version without them is published,
  * and a reporter of the latest version becomes one once it is
  */
-export function nonRecusableMembers(reporters: FileReporters): NonRecusableMember[] {
+export function nonDeportableMembers(reporters: FileReporters): NonDeportableMember[] {
   return [...reporters.publishedIds.union(reporters.latestIds)].map((id) => ({ id, reason: 'REPORTER' }));
 }

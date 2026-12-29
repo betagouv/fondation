@@ -50,8 +50,8 @@ export class InvalidateOfficialReportUseCase {
       case 'NominationFilesOutcomeUpdated':
         return this.invalidate(await this.mapNominationFilesOutcomeUpdated({ invalidation }));
 
-      case 'NominationFilesRecusalsUpdated':
-        return this.invalidate(await this.mapNominationFilesRecusalsUpdated({ invalidation }));
+      case 'NominationFilesDeportsUpdated':
+        return this.invalidate(await this.mapNominationFilesDeportsUpdated({ invalidation }));
 
       case 'MemberRenamed':
         return this.invalidate(await this.mapMemberRenamed({ invalidation }));
@@ -128,8 +128,8 @@ export class InvalidateOfficialReportUseCase {
     }));
   }
 
-  private async mapNominationFilesRecusalsUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'NominationFilesRecusalsUpdated' }>;
+  private async mapNominationFilesDeportsUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'NominationFilesDeportsUpdated' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
     const reportFiles = await this.db.tx.officialReportNominationFile.findMany({
       where: { nominationFileId: { in: [...query.invalidation.payload.nominationFileIds] } },
@@ -154,14 +154,14 @@ export class InvalidateOfficialReportUseCase {
       );
 
     return [...nominationFileIdsPerReport].map(([officialReportId, nominationFileIds]) => ({
-      type: 'NominationFilesRecusalsUpdated',
+      type: 'NominationFilesDeportsUpdated',
       id: officialReportId,
       payload: {
         files: items
           .filter(({ id }) => nominationFileIds.has(id))
           .map((file) => ({
+            membresDeportes: namedMembersOf(file.membresDeportes),
             nominationFileId: file.id,
-            recusedMembers: namedMembersOf(file.recusedMembers),
           })),
       },
     }));
@@ -175,7 +175,7 @@ export class InvalidateOfficialReportUseCase {
     const member = [{ id: userId }];
     const reportFiles = await this.db.tx.officialReportNominationFile.findMany({
       where: {
-        OR: [{ recusedMembers: { array_contains: member } }, { reporters: { array_contains: member } }],
+        OR: [{ membresDeportes: { array_contains: member } }, { reporters: { array_contains: member } }],
       },
       select: {
         nominationFileId: true,
@@ -241,8 +241,8 @@ export class InvalidateOfficialReportUseCase {
 
           return [
             {
+              membresDeportes: namedMembersOf(file.membresDeportes),
               nominationFileId,
-              recusedMembers: namedMembersOf(file.recusedMembers),
               reporters: namedMembersOf(file.reporters),
             },
           ];
@@ -343,7 +343,7 @@ export class InvalidateOfficialReportUseCase {
             .map((file) => ({
               outcome: file.outcome,
               nominationFileId: file.id,
-              recusedMembers: namedMembersOf(file.recusedMembers),
+              membresDeportes: namedMembersOf(file.membresDeportes),
               reporters: namedMembersOf(file.reporters),
             })),
         },

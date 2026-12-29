@@ -189,7 +189,7 @@ export function OfficialReportFileNote(props: {
       <OfficialReportFileNoteDeleteModal
         hasFailed={deletion.isError}
         isDeleting={deletion.isPending}
-        mentionsRecusal={props.note.generatedHtml !== null}
+        mentionsDeport={props.note.generatedHtml !== null}
         name={props.name}
         onClose={() => setIsConfirmingDeletion(false)}
         onClosed={() => {
@@ -265,7 +265,7 @@ function OfficialReportFileNoteEditor(props: {
 }
 
 /**
- * the recusal, or only how a recused member is named, changed since the slot was written or emptied:
+ * the déport, or only how a membre déporté is named, changed since the slot was written or emptied:
  * the reader keeps it or takes the mention
  */
 function OfficialReportFileNoteDriftBanner(props: {
@@ -279,18 +279,18 @@ function OfficialReportFileNoteDriftBanner(props: {
   const { formatMessage } = useIntl();
   // a new cause breaks the build here rather than borrowing the words of another one
   const { badge, tooltip } = {
+    DEPORT: {
+      badge: formatMessage({ defaultMessage: 'le déport a changé' }),
+      tooltip: formatMessage({
+        defaultMessage:
+          "Le déport de ce dossier a changé depuis que l'information a été modifiée ou supprimée. Acceptez la mention proposée pour remplacer l'information, ignorez-la pour la conserver.",
+      }),
+    },
     DESIGNATION: {
       badge: formatMessage({ defaultMessage: 'la désignation a changé' }),
       tooltip: formatMessage({
         defaultMessage:
           "La désignation d'un membre déporté a changé depuis que l'information a été modifiée. Acceptez la mention proposée pour remplacer l'information, ignorez-la pour la conserver.",
-      }),
-    },
-    RECUSAL: {
-      badge: formatMessage({ defaultMessage: 'le déport a changé' }),
-      tooltip: formatMessage({
-        defaultMessage:
-          "Le déport de ce dossier a changé depuis que l'information a été modifiée ou supprimée. Acceptez la mention proposée pour remplacer l'information, ignorez-la pour la conserver.",
       }),
     },
   }[props.outdatedBy];
@@ -342,7 +342,7 @@ function OfficialReportFileNoteDriftBanner(props: {
 function OfficialReportFileNoteDeleteModal(props: {
   hasFailed: boolean;
   isDeleting: boolean;
-  mentionsRecusal: boolean;
+  mentionsDeport: boolean;
   name: string;
   onClose: () => void;
   onClosed: () => void;
@@ -374,7 +374,7 @@ function OfficialReportFileNoteDeleteModal(props: {
       title={formatMessage({ defaultMessage: "Supprimer l'information" })}
     >
       <p className="fr-mb-0">
-        {props.mentionsRecusal ? (
+        {props.mentionsDeport ? (
           <FormattedMessage
             defaultMessage="Attention, vous êtes sur le point de supprimer une information de déport sous la proposition {elided, select, true {d’} other {de }}{name}. Les membres resteront déportés sur le dossier. Confirmez-vous votre action ?"
             values={{ elided: requiresElision(props.name), name: props.name }}
