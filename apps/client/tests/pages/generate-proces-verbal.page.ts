@@ -9,7 +9,7 @@ class RepresentantDsjCombobox {
   }
 
   get input(): Locator {
-    return this.page.getByLabel('Représentant DSJ');
+    return this.page.getByRole('combobox', { name: 'Représentant DSJ' });
   }
 
   fill(name: string): Promise<void> {
