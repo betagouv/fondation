@@ -1,7 +1,7 @@
 import type { LolfiArchiveContent } from 'lolfi';
 
 import type {
-  CreateOfficialReportDto,
+  CreateProcesVerbalDto,
   CreateOrUpdateOrdreDuJourDto,
   CreateOrUpdateJusticePresentationPlanDto,
 } from '../generated/api/types.ts';
@@ -105,14 +105,11 @@ export async function makeDocsFixture({
     return { id: data.id, sessionId };
   }
 
-  async function officialReport(
+  async function procesVerbal(
     { id: ordreDuJourId, sessionId }: CreatedOrdreDuJour,
-    {
-      status = 'DRAFT',
-      ...body
-    }: Partial<Omit<CreateOfficialReportDto, 'ordreDuJourId'>> & { status?: DocStatus } = {},
+    { status = 'DRAFT', ...body }: Partial<Omit<CreateProcesVerbalDto, 'ordreDuJourId'>> & { status?: DocStatus } = {},
   ): Promise<{ id: string }> {
-    const { data } = await agent.docs.createOfficialReport({
+    const { data } = await agent.docs.createProcesVerbal({
       body: {
         absentMembreIds: [],
         hasRenunciation: true,
@@ -129,7 +126,7 @@ export async function makeDocsFixture({
       throwOnError: true,
     });
     if (status === 'VALIDATED') {
-      await agent.docs.validateOfficialReport({ path: { officialReportId: data.id }, throwOnError: true });
+      await agent.docs.validateProcesVerbal({ path: { procesVerbalId: data.id }, throwOnError: true });
     }
 
     return { id: data.id };
@@ -183,9 +180,9 @@ export async function makeDocsFixture({
   return {
     justiceContact,
     notice,
-    officialReport,
     ordreDuJour,
     presidentDeSeance: { id: presidentDeSeance.id },
+    procesVerbal,
     secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };

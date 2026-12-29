@@ -66,7 +66,7 @@ export function MembresDeportes(props: {
         removeTitle={(membre) =>
           formatMessage({ defaultMessage: 'Retirer le déport de {membre}' }, { membre })
         }
-        // in protocol order, the one the official report prints, once saved: a membre being added shows last until then
+        // in protocol order, the one the procès-verbal prints, once saved: a membre being added shows last until then
         selected={selectedIds.flatMap((id) => {
           const membre = membres.get(id);
           return membre ? [{ id, label: membreFullName(membre) }] : [];

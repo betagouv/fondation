@@ -62,8 +62,8 @@ export const observationOfRoute: ActionTargets = (request, responseBody) => [
   },
 ];
 
-/** The ordre du jour or the official report the path names: its session is read before writing the line */
-export function documentOfRoute(type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR', param: string): ActionTargets {
+/** The ordre du jour or the procès-verbal the path names: its session is read before writing the line */
+export function documentOfRoute(type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL', param: string): ActionTargets {
   return (request) => [{ documentId: pathParam(request, param), type }];
 }
 
@@ -73,7 +73,7 @@ export const presentationPlanOfRoute: ActionTargets = (request) => [
 
 /** The document the route created, in the session its path names when it has one */
 export function createdDocument(
-  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN',
+  type: 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN' | 'PROCES_VERBAL',
 ): ActionTargets {
   return (request, responseBody) => {
     const documentId = createdId(responseBody);

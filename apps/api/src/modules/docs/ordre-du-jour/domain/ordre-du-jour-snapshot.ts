@@ -68,7 +68,7 @@ export class OrdreDuJourSnapshot {
     const hasAny = dateChanged || sessionMeetingDateChanged || presidentDeSeanceChanged;
     if (!hasAny) return { hasAny: false };
 
-    const officialReportInvalidations: DocInvalidation[] = dateChanged
+    const procesVerbalInvalidations: DocInvalidation[] = dateChanged
       ? [
           {
             payload: {
@@ -81,7 +81,7 @@ export class OrdreDuJourSnapshot {
         ]
       : [];
 
-    return { hasAny: true, metadata: next, officialReportInvalidations };
+    return { hasAny: true, metadata: next, procesVerbalInvalidations };
   }
 
   /**
@@ -105,11 +105,11 @@ export class OrdreDuJourSnapshot {
 
     if (!hasAny) return { hasAny: false };
 
-    const officialReportInvalidations: DocInvalidation[] = [
+    const procesVerbalInvalidations: DocInvalidation[] = [
       { payload: { ordreDuJourId: this.ordreDuJourId }, type: 'OrdreDuJourNominationFilesUpdated' },
     ];
 
-    return { added, hasAny, officialReportInvalidations, removed };
+    return { added, hasAny, procesVerbalInvalidations, removed };
   }
 
   /** the files whose rapporteurs bear another name today */
@@ -147,7 +147,7 @@ export type OrdreDuJourMetadataDiff =
   | {
       hasAny: true;
       metadata: { date: DateOnly; presidentDeSeanceId: string; sessionMeetingDate: DateOnly };
-      officialReportInvalidations: readonly DocInvalidation[];
+      procesVerbalInvalidations: readonly DocInvalidation[];
     };
 
 export type OrdreDuJourFilesDiff =
@@ -155,7 +155,7 @@ export type OrdreDuJourFilesDiff =
   | {
       added: readonly string[];
       hasAny: true;
-      officialReportInvalidations: readonly DocInvalidation[];
+      procesVerbalInvalidations: readonly DocInvalidation[];
       removed: readonly string[];
     };
 

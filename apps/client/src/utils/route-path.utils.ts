@@ -66,12 +66,6 @@ export const ROUTE_PATHS = {
       MANAGE_SESSION: '/secretariat-general/gds/sessions',
       OBSERVATION_DETAILS:
         '/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId',
-      OFFICIAL_REPORT_EDIT:
-        '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId/validation/edition',
-      OFFICIAL_REPORT_NEW: '/secretariat-general/gds/session/:sessionId/docs/pv',
-      OFFICIAL_REPORT_PREVIEW:
-        '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId/validation',
-      OFFICIAL_REPORT_UPDATE: '/secretariat-general/gds/session/:sessionId/docs/pv/:officialReportId',
       ORDRE_DU_JOUR_EDIT:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition',
       ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
@@ -88,6 +82,11 @@ export const ROUTE_PATHS = {
       PRESENTATIONS_PREVIEW: '/secretariat-general/gds/restitutions/:planId/validation',
       PRESENTATIONS_READY: '/secretariat-general/gds/restitutions/a-restituer',
       PRESENTATIONS_UPDATE: '/secretariat-general/gds/restitutions/:planId',
+      PROCES_VERBAL_EDIT:
+        '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId/validation/edition',
+      PROCES_VERBAL_NEW: '/secretariat-general/gds/session/:sessionId/docs/pv',
+      PROCES_VERBAL_PREVIEW: '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId/validation',
+      PROCES_VERBAL_UPDATE: '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId',
       ROOT: '/secretariat-general/gds',
       SESSION_ID: '/secretariat-general/gds/session/:sessionId',
       SESSION_ID_ATTACHMENTS: '/secretariat-general/gds/session/:sessionId/pieces-jointes',

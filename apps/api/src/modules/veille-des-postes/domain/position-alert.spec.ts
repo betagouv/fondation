@@ -142,7 +142,7 @@ describe('alertRulesOf', () => {
 describe('proposalStageOf', () => {
   const NOT_REPORTED = { isArchived: false, isOnTargetedPosition: false, isReported: false, outcome: null };
 
-  it('leaves a proposal proposed until a validated official report gives it a final outcome', () => {
+  it('leaves a proposal proposed until a validated procès-verbal gives it a final outcome', () => {
     expect(proposalStageOf(NOT_REPORTED)).toBe('PROPOSED');
   });
 

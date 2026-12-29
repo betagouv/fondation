@@ -10,7 +10,7 @@ import {
   type NominationFileOutcomeEnum,
 } from '../../../../shared/nomination-file-outcome.enum';
 
-/** a file is reported once a validated official report acts it and it still holds a final outcome */
+/** a file is reported once a validated procès-verbal acts it and it still holds a final outcome */
 @Injectable()
 export class SessionReportedFilesFinder {
   constructor(

@@ -9,16 +9,16 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { printedPresidentDeSeanceName } from '../../../official-report/infrastructure/recorded-signatories';
 import {
   presentationPlanStatusOf,
   presentationPlanStatusSchema,
 } from '../../../presentation-plan/infrastructure/presentation-plan-status';
+import { printedPresidentDeSeanceName } from '../../../proces-verbal/infrastructure/recorded-signatories';
 import { docFileName } from '../../domain/doc-file-name';
 import { DOC_SYSTEM_UPDATE_CAUSES } from '../../domain/doc-system-update-cause';
 import { presentationTraceOf, presentationTraceSchema } from '../document-trace';
 import { draftChangesBy, draftChangesBySchema, draftLastChange } from '../draft-changes-by';
-import { OrdreDuJourFinder, officialReportReadinessSchema } from '../finders/ordre-du-jour.finder';
+import { OrdreDuJourFinder, procesVerbalReadinessSchema } from '../finders/ordre-du-jour.finder';
 
 const draftUpdateSchema = z
   .object({
@@ -67,7 +67,7 @@ export class FindSessionDocsQuery {
             },
           },
         },
-        officialReportId: true,
+        procesVerbalId: true,
         // an ordre du jour holds at most its validated version and the draft opened on top of it
         versions: {
           take: 2,
@@ -117,15 +117,15 @@ export class FindSessionDocsQuery {
         },
       ];
     });
-    const officialReportReadiness = await this.ordresDuJour.findOfficialReportReadiness(query);
+    const procesVerbalReadiness = await this.ordresDuJour.findProcesVerbalReadiness(query);
 
-    const officialReports = await this.db.tx.officialReport.findMany({
+    const procesVerbaux = await this.db.tx.procesVerbal.findMany({
       where: { ordreDuJour: { is: { sessionId: query.sessionId } } },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
         id: true,
-        // a report holds at most its validated version and the draft opened on top of it
+        // a procès-verbal holds at most its validated version and the draft opened on top of it
         versions: {
           take: 2,
           orderBy: { version: 'desc' },
@@ -148,10 +148,10 @@ export class FindSessionDocsQuery {
             validator: { select: { firstName: true, id: true, lastName: true } },
           },
         },
-      } satisfies Prisma.OfficialReportSelect,
+      } satisfies Prisma.ProcesVerbalSelect,
     });
 
-    const officialReportFiles = officialReports.flatMap(({ author, versions, ...report }) => {
+    const procesVerbalFiles = procesVerbaux.flatMap(({ author, versions, ...procesVerbal }) => {
       const published = versions.find(({ status }) => status === 'VALIDATED');
       const draft = versions.find(({ status }) => status === 'DRAFT');
       const shown = published ?? versions[0];
@@ -159,9 +159,9 @@ export class FindSessionDocsQuery {
 
       return [
         {
-          ...report,
+          ...procesVerbal,
           ...shown,
-          createdAt: report.createdAt,
+          createdAt: procesVerbal.createdAt,
           creator: author,
           draftChange: draft ? draftLastChange(draft, { overValidated: Boolean(published) }) : null,
           draftChangesBy: draft ? draftChangesBy(draft) : null,
@@ -181,8 +181,8 @@ export class FindSessionDocsQuery {
         type: 'ordreDuJour' as const,
         date: file.sessionMeetingDate,
         meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
-        officialReportId: file.officialReportId,
-        officialReportReadiness: officialReportReadiness.get(file.id) ?? null,
+        procesVerbalId: file.procesVerbalId,
+        procesVerbalReadiness: procesVerbalReadiness.get(file.id) ?? null,
         presentationPlans: file.justicePresentationPlans.map(({ plan }) => ({
           id: plan.id,
           date: DateOnly.fromUtcDate(plan.date).toJson(),
@@ -223,12 +223,12 @@ export class FindSessionDocsQuery {
           typeDeSaisine,
         }),
       })),
-      ...officialReportFiles.map((file) => ({
+      ...procesVerbalFiles.map((file) => ({
         id: file.id,
         outdated: file.outdated,
         date: file.sessionMeetingDate,
         meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
-        type: 'officialReport' as const,
+        type: 'procesVerbal' as const,
         status: file.status,
         draftChangesBy: file.draftChangesBy,
         draftUpdate: file.draftChange
@@ -248,15 +248,15 @@ export class FindSessionDocsQuery {
           formation: null,
           presidentDeSeance: printedPresidentDeSeanceName(file),
           sessionName: null,
-          type: 'OFFICIAL_REPORT',
+          type: 'PROCES_VERBAL',
           typeDeSaisine,
         }),
       })),
     ];
 
-    // an ordre du jour and the official report made from it stay side by side, newest group first
+    // an ordre du jour and the procès-verbal made from it stay side by side, newest group first
     const groups = Map.groupBy(documents, (document) =>
-      document.type === 'ordreDuJour' ? (document.officialReportId ?? document.id) : document.id,
+      document.type === 'ordreDuJour' ? (document.procesVerbalId ?? document.id) : document.id,
     );
 
     const ordered = [...groups.values()]
@@ -272,7 +272,7 @@ export class FindSessionDocsQuery {
   }
 }
 
-/** the validated notice, as for the official report, the only one that holds the ordre du jour for good */
+/** the validated notice, as for the procès-verbal, the only one that holds the ordre du jour for good */
 function presentationOf(
   plans: readonly {
     plan: {
@@ -300,9 +300,9 @@ export class FoundSessionDocsDto extends createZodDto(
           id: z.string(),
           name: z.string(),
           meetingDate: dateOnlyJsonSchema,
-          officialReportId: z.string().nullable(),
-          /** null once the ordre du jour has its report */
-          officialReportReadiness: officialReportReadinessSchema.nullable(),
+          procesVerbalId: z.string().nullable(),
+          /** null once the ordre du jour has its procès-verbal */
+          procesVerbalReadiness: procesVerbalReadinessSchema.nullable(),
           presentationPlans: z.array(
             z.object({
               id: z.string(),
@@ -333,12 +333,12 @@ export class FoundSessionDocsDto extends createZodDto(
           validatedBy: writerSchema,
         }),
         z.object({
-          type: z.enum(['officialReport']),
+          type: z.enum(['procesVerbal']),
           id: z.string(),
           name: z.string(),
           meetingDate: dateOnlyJsonSchema,
           outdated: z.boolean(),
-          /** DRAFT while the report has never been validated */
+          /** DRAFT while the procès-verbal has never been validated */
           status: z.enum(['DRAFT', 'VALIDATED']),
           draftChangesBy: draftChangesBySchema,
           draftUpdate: draftUpdateSchema,

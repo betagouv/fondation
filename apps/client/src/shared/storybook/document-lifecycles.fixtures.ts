@@ -18,7 +18,7 @@ type DocumentLifecycle = Pick<
   | 'validation'
 >;
 
-// the ordre du jour and the official report share their lifecycle, as the API tells it in their metadata
+// the ordre du jour and the procès-verbal share their lifecycle, as the API tells it in their metadata
 export const DOCUMENT_LIFECYCLES = {
   neverValidated: {
     canDiscardDraft: false,

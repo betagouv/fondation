@@ -103,7 +103,7 @@ export class OrdreDuJourRepository {
           select: { htmlEdited: true, id: true, nominationFileId: true, rapporteurs: true },
           where: { nominationFileId: { not: null } },
         },
-        ordreDuJour: { select: { id: true, officialReportId: true, sessionId: true } },
+        ordreDuJour: { select: { id: true, procesVerbalId: true, sessionId: true } },
         pdfFileId: true,
         presidentDeSeance: { select: { firstName: true, id: true, lastName: true } },
         presidentDeSeanceFirstName: true,
@@ -161,8 +161,8 @@ export class OrdreDuJourRepository {
       id: makeId('OrdreDuJourId', foundOrdreDuJour.id),
       isDocumentStored: isDefined(foundVersion.pdfFileId),
       isValidated,
-      officialReportId: foundOrdreDuJour.officialReportId
-        ? makeId('OfficialReportId', foundOrdreDuJour.officialReportId)
+      procesVerbalId: foundOrdreDuJour.procesVerbalId
+        ? makeId('ProcesVerbalId', foundOrdreDuJour.procesVerbalId)
         : null,
       sessionId: makeId('SessionId', foundOrdreDuJour.sessionId),
       snapshot,
@@ -301,7 +301,7 @@ export class OrdreDuJourRepository {
         justicePresentationPlans: {
           select: { plan: { select: { pdf: { select: { id: true, path: true } } } }, planId: true },
         },
-        officialReport: {
+        procesVerbal: {
           select: {
             versions: {
               select: { pdf: { select: { id: true, path: true } } },
@@ -309,7 +309,7 @@ export class OrdreDuJourRepository {
             },
           },
         },
-        officialReportId: true,
+        procesVerbalId: true,
         versions: {
           select: { pdf: { select: { id: true, path: true } } },
           where: { pdfFileId: { not: null } },
@@ -319,8 +319,7 @@ export class OrdreDuJourRepository {
     });
     if (!found) return;
 
-    if (found.officialReportId)
-      await this.db.tx.officialReport.delete({ where: { id: found.officialReportId } });
+    if (found.procesVerbalId) await this.db.tx.procesVerbal.delete({ where: { id: found.procesVerbalId } });
     // every notice the ordre du jour belongs to goes with it, the other ordres du jour it held included
     const planIds = found.justicePresentationPlans.map(({ planId }) => planId);
     await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({ where: { planId: { in: planIds } } });
@@ -330,7 +329,7 @@ export class OrdreDuJourRepository {
 
     const pdfs = [
       ...found.versions,
-      ...(found.officialReport?.versions ?? []),
+      ...(found.procesVerbal?.versions ?? []),
       ...found.justicePresentationPlans.map(({ plan }) => plan),
     ].flatMap(({ pdf }) => (pdf ? [pdf] : []));
 

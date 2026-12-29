@@ -8,11 +8,11 @@ import { ToastProvider } from '@/shared/ui/toast';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 
 import { DocActionDetails } from './DocActionDetails';
-import { NewOfficialReportButton } from './NewOfficialReportButton';
+import { NewProcesVerbalButton } from './NewProcesVerbalButton';
 import {
   groupSessionDocuments,
   type OrdreDuJourDocument,
-  type OfficialReportDocument,
+  type ProcesVerbalDocument,
 } from './session-document-groups';
 import { SessionDocumentActions } from './SessionDocumentActions';
 import { SessionDocumentsTable, type SessionDocument } from './SessionDocumentsTable';
@@ -30,7 +30,7 @@ function fileName(type: 'ODJ' | 'PV', date: PlainDateOnly, initials = 'PP') {
 function anOrdreDuJour(
   props: Pick<OrdreDuJourDocument, 'id' | 'meetingDate'> & Partial<OrdreDuJourDocument>,
 ): OrdreDuJourDocument {
-  const officialReportId = props.officialReportId ?? null;
+  const procesVerbalId = props.procesVerbalId ?? null;
 
   return {
     createdAt: '2026-08-20T09:00:00.000Z',
@@ -38,12 +38,12 @@ function anOrdreDuJour(
     draftChangesBy: null,
     draftUpdate: null,
     name: fileName('ODJ', props.meetingDate),
-    officialReportId,
-    officialReportReadiness: officialReportId ? null : { status: 'READY' },
     outdated: false,
-    // an ordre du jour never validated has nothing to present yet
     presentation: props.status === 'DRAFT' ? null : { status: 'TO_PRESENT' },
     presentationPlans: [],
+    // an ordre du jour never validated has nothing to present yet
+    procesVerbalId,
+    procesVerbalReadiness: procesVerbalId ? null : { status: 'READY' },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: '2026-08-21T14:30:00.000Z',
@@ -52,9 +52,9 @@ function anOrdreDuJour(
   };
 }
 
-function anOfficialReport(
-  props: Pick<OfficialReportDocument, 'id' | 'meetingDate'> & Partial<OfficialReportDocument>,
-): OfficialReportDocument {
+function aProcesVerbal(
+  props: Pick<ProcesVerbalDocument, 'id' | 'meetingDate'> & Partial<ProcesVerbalDocument>,
+): ProcesVerbalDocument {
   return {
     createdAt: '2026-09-01T09:00:00.000Z',
     createdBy: LUCAS,
@@ -63,7 +63,7 @@ function anOfficialReport(
     name: fileName('PV', props.meetingDate),
     outdated: false,
     status: 'VALIDATED',
-    type: 'officialReport',
+    type: 'procesVerbal',
     validatedAt: '2026-09-02T16:00:00.000Z',
     validatedBy: CAMILLE,
     ...props,
@@ -93,7 +93,7 @@ const DOCS: SessionDocument[] = [
   anOrdreDuJour({
     id: 'ordreDuJour-29-09',
     meetingDate: { day: 29, month: 9, year: 2026 },
-    officialReportReadiness: {
+    procesVerbalReadiness: {
       filesWithoutOutcome: 2,
       filesWithoutRapporteur: 1,
       filesWithUnpublishedRapporteur: 0,
@@ -103,36 +103,36 @@ const DOCS: SessionDocument[] = [
   anOrdreDuJour({
     id: 'ordreDuJour-28-09',
     meetingDate: { day: 28, month: 9, year: 2026 },
-    officialReportReadiness: { status: 'NEVER_PUBLISHED' },
+    procesVerbalReadiness: { status: 'NEVER_PUBLISHED' },
   }),
   anOrdreDuJour({
     ...PRESENTED,
     id: 'ordre-du-jour-pp',
     meetingDate: { day: 23, month: 9, year: 2026 },
-    officialReportId: 'pv-23-09',
+    procesVerbalId: 'pv-23-09',
   }),
   anOrdreDuJour({
     id: 'ordre-du-jour-rmbl',
     meetingDate: { day: 23, month: 9, year: 2026 },
     name: fileName('ODJ', { day: 23, month: 9, year: 2026 }, 'RMBL'),
   }),
-  anOfficialReport({ id: 'pv-23-09', meetingDate: { day: 23, month: 9, year: 2026 } }),
+  aProcesVerbal({ id: 'pv-23-09', meetingDate: { day: 23, month: 9, year: 2026 } }),
   anOrdreDuJour({
     draftChangesBy: 'PERSON',
     draftUpdate: { at: '2026-09-22T17:40:00.000Z', by: CAMILLE, causes: [], origin: 'PERSON' },
     id: 'ordreDuJour-16-09',
     meetingDate: { day: 16, month: 9, year: 2026 },
-    officialReportId: 'pv-16-09',
+    procesVerbalId: 'pv-16-09',
   }),
-  anOfficialReport({ id: 'pv-16-09', meetingDate: { day: 16, month: 9, year: 2026 }, outdated: true }),
+  aProcesVerbal({ id: 'pv-16-09', meetingDate: { day: 16, month: 9, year: 2026 }, outdated: true }),
   anOrdreDuJour({ ...DRAFT, id: 'ordreDuJour-09-09', meetingDate: { day: 9, month: 9, year: 2026 } }),
   anOrdreDuJour({
     id: 'ordreDuJour-02-09',
     meetingDate: { day: 2, month: 9, year: 2026 },
-    officialReportId: 'pv-02-09',
     outdated: true,
+    procesVerbalId: 'pv-02-09',
   }),
-  anOfficialReport({ ...DRAFT, id: 'pv-02-09', meetingDate: { day: 2, month: 9, year: 2026 } }),
+  aProcesVerbal({ ...DRAFT, id: 'pv-02-09', meetingDate: { day: 2, month: 9, year: 2026 } }),
 ];
 
 const CHANGES_IN_PROGRESS = {
@@ -143,31 +143,28 @@ const CHANGES_IN_PROGRESS = {
 function aMeeting(index: number): SessionDocument[] {
   const meetingDate = { day: 25 - index, month: 9, year: 2026 };
   const ordreDuJour = { id: `ordreDuJour-${index}`, meetingDate };
-  const officialReport = { id: `pv-${index}`, meetingDate };
-  const reported = { ...ordreDuJour, officialReportId: officialReport.id };
+  const procesVerbal = { id: `pv-${index}`, meetingDate };
+  const reported = { ...ordreDuJour, procesVerbalId: procesVerbal.id };
 
   switch (index % 8) {
     case 0:
       return [anOrdreDuJour(ordreDuJour)];
     case 1:
-      return [anOrdreDuJour({ ...reported, ...PRESENTED }), anOfficialReport(officialReport)];
+      return [anOrdreDuJour({ ...reported, ...PRESENTED }), aProcesVerbal(procesVerbal)];
     case 2:
       return [
         anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
-        anOfficialReport({ ...officialReport, outdated: true }),
+        aProcesVerbal({ ...procesVerbal, outdated: true }),
       ];
     case 3:
       return [anOrdreDuJour({ ...ordreDuJour, ...DRAFT })];
     case 4:
-      return [
-        anOrdreDuJour({ ...reported, outdated: true }),
-        anOfficialReport({ ...officialReport, ...DRAFT }),
-      ];
+      return [anOrdreDuJour({ ...reported, outdated: true }), aProcesVerbal({ ...procesVerbal, ...DRAFT })];
     case 5:
       return [
         anOrdreDuJour({
           ...ordreDuJour,
-          officialReportReadiness: {
+          procesVerbalReadiness: {
             filesWithoutOutcome: 3,
             filesWithoutRapporteur: 0,
             filesWithUnpublishedRapporteur: 0,
@@ -178,8 +175,8 @@ function aMeeting(index: number): SessionDocument[] {
     case 6:
       return [
         anOrdreDuJour(reported),
-        anOfficialReport({
-          ...officialReport,
+        aProcesVerbal({
+          ...procesVerbal,
           draftChangesBy: 'SYSTEM',
           draftUpdate: {
             at: '2026-09-23T08:00:00.000Z',
@@ -192,7 +189,7 @@ function aMeeting(index: number): SessionDocument[] {
     default:
       return [
         anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
-        anOfficialReport({ ...officialReport, ...CHANGES_IN_PROGRESS }),
+        aProcesVerbal({ ...procesVerbal, ...CHANGES_IN_PROGRESS }),
       ];
   }
 }
@@ -218,9 +215,9 @@ function SessionDocumentsTableStory(props: { documents: Documents; isArchived: b
               )
             }
             groups={groupSessionDocuments(DOCUMENTS[props.documents])}
-            newOfficialReport={(ordreDuJour) =>
+            newProcesVerbal={(ordreDuJour) =>
               props.isArchived ? null : (
-                <NewOfficialReportButton ordreDuJour={ordreDuJour} sessionId={SESSION_ID} />
+                <NewProcesVerbalButton ordreDuJour={ordreDuJour} sessionId={SESSION_ID} />
               )
             }
             renderName={(doc) => (

@@ -21,7 +21,7 @@ type Lifecycle = Pick<
   'canEdit' | 'canValidate' | 'draft' | 'isPresented' | 'presentation' | 'status' | 'validation'
 >;
 
-// a notice is validated once only: no draft over a validated version, unlike the ordre du jour and the report
+// a notice is validated once only: no draft over a validated version, unlike the ordre du jour and the procès-verbal
 const LIFECYCLES = {
   draft: {
     canEdit: true,

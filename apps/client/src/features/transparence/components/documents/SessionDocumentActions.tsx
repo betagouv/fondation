@@ -1,7 +1,7 @@
 import { DocActionDelete } from './DocActionDelete';
-import { DocActionOfficialReportMetadata } from './DocActionOfficialReportMetadata';
 import { DocActionOrdreDuJourFiles } from './DocActionOrdreDuJourFiles';
 import { DocActionOrdreDuJourMetadata } from './DocActionOrdreDuJourMetadata';
+import { DocActionProcesVerbalMetadata } from './DocActionProcesVerbalMetadata';
 import { DocActionUpdate } from './DocActionUpdate';
 import type { SessionDocument } from './session-document-groups';
 
@@ -30,7 +30,7 @@ export function SessionDocumentActions(props: {
           />
         </>
       ) : (
-        <DocActionOfficialReportMetadata disabled={disabled} officialReport={doc} sessionId={sessionId} />
+        <DocActionProcesVerbalMetadata disabled={disabled} procesVerbal={doc} sessionId={sessionId} />
       )}
       <DocActionUpdate disabled={disabled} doc={doc} sessionId={sessionId} />
       <DocActionDelete disabled={disabled} doc={doc} sessionId={sessionId} />

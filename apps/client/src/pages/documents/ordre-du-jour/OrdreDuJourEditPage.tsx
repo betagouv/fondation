@@ -21,7 +21,7 @@ import { ValidationError, withValidationError } from '@/utils/validation-error';
 import { sessionKeys } from '@queries/nomination-sessions.queries';
 import {
   ordreDuJourKeys,
-  officialReportKeys,
+  procesVerbalKeys,
   useOrdreDuJourDocumentBlocksQuery,
   useDetailsOrdreDuJourMetadataQuery,
   useValidateOrdreDuJourMutation,
@@ -37,8 +37,8 @@ export function OrdreDuJourEditPage() {
   const describeFailure = useDocumentFailure();
   const { ordreDuJourId, sessionId } = useParams<{ ordreDuJourId: string; sessionId: string }>();
   const { state } = useLocation();
-  const officialReportPath: string | null =
-    typeof state?.officialReportPath === 'string' ? state.officialReportPath : null;
+  const procesVerbalPath: string | null =
+    typeof state?.procesVerbalPath === 'string' ? state.procesVerbalPath : null;
 
   const {
     data: document,
@@ -64,23 +64,23 @@ export function OrdreDuJourEditPage() {
     sessionId: sessionId!,
   });
 
-  // the report only follows a validated ordre du jour: going back to it validates first, or the reader
-  // would find the report still reading the former sentence
-  const validateAndReturnToOfficialReport = useCallback(async () => {
-    if (!officialReportPath) return;
+  // the procès-verbal only follows a validated ordre du jour: going back to it validates first, or the reader
+  // would find the procès-verbal still reading the former sentence
+  const validateAndReturnToProcesVerbal = useCallback(async () => {
+    if (!procesVerbalPath) return;
 
     setIsValidating(true);
     setSaveError(null);
     try {
       const { data: latest } = await refetchMetadata();
       if (latest?.canValidate) await validateOrdreDuJour();
-      await navigate(officialReportPath);
+      await navigate(procesVerbalPath);
     } catch (error) {
       setSaveError(ValidationError.messageOf(error) ?? describeFailure(error));
     } finally {
       setIsValidating(false);
     }
-  }, [describeFailure, navigate, officialReportPath, refetchMetadata, validateOrdreDuJour]);
+  }, [describeFailure, navigate, procesVerbalPath, refetchMetadata, validateOrdreDuJour]);
 
   const rebuildEditorOnStoredBlocks = useCallback(() => setEditorKey(crypto.randomUUID()), []);
 
@@ -110,13 +110,13 @@ export function OrdreDuJourEditPage() {
         await queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId: sessionId! }),
         });
-        await queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+        await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
       }
 
       rebuildEditorOnStoredBlocks();
 
       toasts.success({
-        action: officialReportPath
+        action: procesVerbalPath
           ? undefined
           : {
               label: formatMessage({ defaultMessage: "Voir l'aperçu" }),
@@ -128,7 +128,7 @@ export function OrdreDuJourEditPage() {
                   }),
                 ),
             },
-        description: officialReportPath
+        description: procesVerbalPath
           ? formatMessage({ defaultMessage: "Validez l'ODJ pour qu'elles apparaissent dans le PV." })
           : undefined,
         title: formatMessage({ defaultMessage: 'Vos modifications ont bien été enregistrées.' }),
@@ -148,7 +148,7 @@ export function OrdreDuJourEditPage() {
     describeFailure,
     formatMessage,
     navigate,
-    officialReportPath,
+    procesVerbalPath,
     queryClient,
     rebuildEditorOnStoredBlocks,
     sessionId,
@@ -183,7 +183,7 @@ export function OrdreDuJourEditPage() {
           <Button
             disabled={isSaving || !isDirty}
             onClick={() => void save().catch(() => {})}
-            priority={!officialReportPath || isDirty ? 'primary' : 'secondary'}
+            priority={!procesVerbalPath || isDirty ? 'primary' : 'secondary'}
           >
             {isSaving ? (
               <FormattedMessage defaultMessage="Enregistrement..." />
@@ -191,10 +191,10 @@ export function OrdreDuJourEditPage() {
               <FormattedMessage defaultMessage="Enregistrer les changements" />
             )}
           </Button>
-          {officialReportPath && (
+          {procesVerbalPath && (
             <Button
               disabled={!canValidate}
-              onClick={() => void validateAndReturnToOfficialReport()}
+              onClick={() => void validateAndReturnToProcesVerbal()}
               priority={canValidate ? 'primary' : 'secondary'}
             >
               <FormattedMessage defaultMessage="Valider" />
@@ -203,8 +203,8 @@ export function OrdreDuJourEditPage() {
         </>
       }
       backLink={
-        officialReportPath && (
-          <Link className="fr-link fr-link--icon-left fr-icon-arrow-left-line" to={officialReportPath}>
+        procesVerbalPath && (
+          <Link className="fr-link fr-link--icon-left fr-icon-arrow-left-line" to={procesVerbalPath}>
             <FormattedMessage defaultMessage="Revenir au PV" />
           </Link>
         )
@@ -251,7 +251,7 @@ export function OrdreDuJourEditPage() {
           onPendingRevalidationChange={setPendingRevalidations}
           ordreDuJourId={ordreDuJourId}
           sessionId={sessionId!}
-          withPreview={!officialReportPath}
+          withPreview={!procesVerbalPath}
         />
       )}
     </DocumentScreen>

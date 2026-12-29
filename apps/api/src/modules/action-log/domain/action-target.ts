@@ -1,5 +1,5 @@
-/** An ordre du jour or an official report: its routes name the document, not its session */
-export type SessionDocumentTarget = { type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR'; documentId: string };
+/** An ordre du jour or a procès-verbal: its routes name the document, not its session */
+export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL'; documentId: string };
 
 /** A report: its routes name it, not its nomination file nor its session */
 export type ReportTarget = { type: 'REPORT'; reportId: string };
@@ -22,7 +22,7 @@ export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'REPORT' 
 
 export function isWithoutSession(target: RoutedTarget): target is ReportTarget | SessionDocumentTarget {
   return (
-    (target.type === 'ORDRE_DU_JOUR' || target.type === 'OFFICIAL_REPORT' || target.type === 'REPORT') &&
+    (target.type === 'ORDRE_DU_JOUR' || target.type === 'PROCES_VERBAL' || target.type === 'REPORT') &&
     !('sessionId' in target)
   );
 }
@@ -36,7 +36,7 @@ export function targetIdOf(target: ActionTarget): string {
     case 'USER':
       return target.userId;
     case 'ORDRE_DU_JOUR':
-    case 'OFFICIAL_REPORT':
+    case 'PROCES_VERBAL':
     case 'PRESENTATION_PLAN':
       return target.documentId;
     case 'NOMINATION_FILE':
@@ -89,9 +89,9 @@ export type FoundOwners = {
 };
 
 const GONE_DOCUMENTS = {
-  OFFICIAL_REPORT: 'Procès-verbal supprimé',
   ORDRE_DU_JOUR: 'Ordre du jour supprimé',
   PRESENTATION_PLAN: 'Notice de restitution supprimée',
+  PROCES_VERBAL: 'Procès-verbal supprimé',
 } as const;
 
 /** The label shows the current values of the target, not those of the day of the action */
@@ -125,7 +125,7 @@ export function describeTarget(
       // accounts are deactivated, never deleted
       return { label: `Compte de ${account ?? 'personne inconnue'}`, page: account ? target : null };
     case 'ORDRE_DU_JOUR':
-    case 'OFFICIAL_REPORT': {
+    case 'PROCES_VERBAL': {
       const session = describeOwner({ sessionId: target.sessionId, type: 'SESSION' }, owner);
       return {
         label: `${document ?? GONE_DOCUMENTS[target.type]} · ${session.label}`,

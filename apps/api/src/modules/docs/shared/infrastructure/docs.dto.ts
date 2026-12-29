@@ -6,7 +6,7 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { PRESIDENCES } from '../../../shared/user-fonction-au-csm.enum';
 
-export class CreateOfficialReportJusticeContactDto extends createZodDto(
+export class CreateProcesVerbalJusticeContactDto extends createZodDto(
   z
     .object({
       name: z.string().trim().nonempty(),
@@ -20,7 +20,7 @@ export class CreateJusticeContactDto extends createZodDto(
   }),
 ) {}
 
-export class CreatedOfficialReportJusticeContactDto extends createZodDto(
+export class CreatedProcesVerbalJusticeContactDto extends createZodDto(
   z
     .object({
       id: z.string(),

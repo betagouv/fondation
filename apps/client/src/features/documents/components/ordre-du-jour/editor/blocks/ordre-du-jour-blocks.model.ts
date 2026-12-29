@@ -63,7 +63,7 @@ export class OrdreDuJourBlocksModel {
    */
   async save(): Promise<{ hasRemovedPropositions: boolean }> {
     // emptying the last block would leave a document with nothing to say, which deleting the
-    // ordre du jour does far better, and deleting it carries the official report away too
+    // ordre du jour does far better, and deleting it carries the procès-verbal away too
     if (this.isEmptied) throw new OrdreDuJourEmptied();
 
     const hasRemovedPropositions = this.removedNominationFileIds.length > 0;
@@ -316,7 +316,7 @@ class OrdreDuJourEditorDiff implements Iterable<OrdreDuJourEditionBlock> {
 export class OrdreDuJourEditionBlockPersistor {
   constructor(private readonly ordreDuJourId: string) {}
 
-  /** reuses the propositions screen operation, which carries the guards and warns the official report */
+  /** reuses the propositions screen operation, which carries the guards and warns the procès-verbal */
   keepOnly(nominationFileIds: readonly string[]): Promise<unknown> {
     return $api.docs.updateOrdreDuJourFiles({
       body: { nominationFileIds: [...nominationFileIds] },

@@ -227,12 +227,12 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
 
     http.get('*/api/docs/v1/sessions/:sessionId/readiness', ({ params }) =>
       HttpResponse.json<DocGenerationSessionReadinessDto>({
-        canCreateOfficialReport: false,
         canCreateOrdreDuJour: datasetOf(params.sessionId).files.length > 0,
+        canCreateProcesVerbal: false,
         isReady: datasetOf(params.sessionId).files.length > 0,
-        officialReportBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
         ordreDuJourBlocker: null,
         ordreDuJourWarning: null,
+        procesVerbalBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
       }),
     ),
 

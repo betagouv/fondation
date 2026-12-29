@@ -178,7 +178,7 @@ export class OrdreDuJourFilesOutsideSession extends Error {
 
 /**
  * false when only the names behind a block written by hand changed: the ordre du jour reads the same.
- * TODO: see changesDocument in OfficialReport, which tells a renaming apart the same way
+ * TODO: see changesDocument in ProcesVerbal, which tells a renaming apart the same way
  */
 function changesDocument(diff: Extract<OrdreDuJourFilesRapporteursDiff, { hasAny: true }>): boolean {
   return diff.updated.some((file) => file.whoChanged || !file.isManuallyEdited);
@@ -193,7 +193,7 @@ export class OrdreDuJour {
   private constructor(
     readonly id: Id<'OrdreDuJourId'>,
     readonly sessionId: Id<'SessionId'>,
-    readonly officialReportId: Id<'OfficialReportId'> | null,
+    readonly procesVerbalId: Id<'ProcesVerbalId'> | null,
     actorId: string | null,
     isDocumentStored: boolean,
     isValidated: boolean,
@@ -217,20 +217,20 @@ export class OrdreDuJour {
     currentNames?: CurrentNames;
     /**
      * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
-     * TODO: see FON-805, for the official report to follow the name of its président de séance the same way
+     * TODO: see FON-805, for the procès-verbal to follow the name of its président de séance the same way
      */
     currentPresidentDeSeance?: OrdreDuJourPresidentDeSeanceName | null;
     id: Id<'OrdreDuJourId'>;
     isDocumentStored?: boolean;
     isValidated?: boolean;
-    officialReportId: Id<'OfficialReportId'> | null;
+    procesVerbalId: Id<'ProcesVerbalId'> | null;
     sessionId: Id<'SessionId'>;
     snapshot?: OrdreDuJourSnapshot;
   }): OrdreDuJour {
     return new OrdreDuJour(
       props.id,
       props.sessionId,
-      props.officialReportId,
+      props.procesVerbalId,
       props.actorId ?? null,
       props.isDocumentStored ?? false,
       props.isValidated ?? false,
@@ -449,7 +449,7 @@ export class OrdreDuJour {
 
     const ordreDuJour = OrdreDuJour.from({
       id: makeId('OrdreDuJourId'),
-      officialReportId: null,
+      procesVerbalId: null,
       sessionId: makeId('SessionId', props.sessionId),
     });
 

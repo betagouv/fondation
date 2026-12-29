@@ -44,7 +44,7 @@ describe('NominationFileStatusCell', () => {
     ]);
   });
 
-  it('shows the official report acronym, spells it out for assistive tech, and dates it', () => {
+  it('shows the procès-verbal acronym, spells it out for assistive tech, and dates it', () => {
     renderCell({ value: 'DSJ_REPORTED', dates: [{ year: 2026, month: 6, day: 8 }] });
 
     expect(screen.getByText('PV')).toHaveAttribute('aria-hidden');

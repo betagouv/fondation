@@ -17,7 +17,7 @@ async function listedOrdreDuJour(agent: TestStepsAgent, { id: ordreDuJourId, ses
 const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
 
 test.describe('OrdreDuJour', () => {
-  test('should plan a file listed in an ordre du jour, and keep it planned until its official report is validated', async ({
+  test('should plan a file listed in an ordre du jour, and keep it planned until its procès-verbal is validated', async ({
     agent,
     docs,
     expect,
@@ -59,7 +59,7 @@ test.describe('OrdreDuJour', () => {
     });
 
     const todayDate = new Date();
-    await docs.officialReport(
+    await docs.procesVerbal(
       { id: ordreDuJour.data!.id, sessionId },
       {
         sessionMeetingDate: {
@@ -70,8 +70,8 @@ test.describe('OrdreDuJour', () => {
       },
     );
 
-    const afterOfficialReport = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(statusOf(afterOfficialReport.data!.items, plannedFile!.id)).toEqual({
+    const afterProcesVerbal = await agent.sessions.listNominationFiles({ path: { sessionId } });
+    expect(statusOf(afterProcesVerbal.data!.items, plannedFile!.id)).toEqual({
       dates: [{ day: 10, month: 2, year: 2026 }],
       value: 'DSJ_PLANNED',
     });
@@ -98,7 +98,7 @@ test.describe('OrdreDuJour', () => {
     const firstOrdreDuJour = await docs.ordreDuJour(session, { files: [file!] });
     expect(await statusOfFile()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_PLANNED' });
 
-    await docs.officialReport(firstOrdreDuJour, { status: 'VALIDATED' });
+    await docs.procesVerbal(firstOrdreDuJour, { status: 'VALIDATED' });
     expect(await statusOfFile()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_REPORTED' });
 
     const laterMeetingDate = { day: 20, month: 2, year: 2026 };
@@ -111,7 +111,7 @@ test.describe('OrdreDuJour', () => {
     });
     expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
 
-    await docs.officialReport(laterOrdreDuJour, { sessionMeetingDate: laterMeetingDate, status: 'VALIDATED' });
+    await docs.procesVerbal(laterOrdreDuJour, { sessionMeetingDate: laterMeetingDate, status: 'VALIDATED' });
     expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_REPORTED' });
   });
 

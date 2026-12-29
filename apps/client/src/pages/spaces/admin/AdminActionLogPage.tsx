@@ -76,9 +76,9 @@ function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
       });
     case 'NOMINATION_FILE':
       return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedDossierSearch(page.nominationFileId)}`;
-    case 'OFFICIAL_REPORT':
-      return generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW, {
-        officialReportId: page.documentId,
+    case 'PROCES_VERBAL':
+      return generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW, {
+        procesVerbalId: page.documentId,
         sessionId: page.sessionId,
       });
     case 'PRESENTATION_PLAN':

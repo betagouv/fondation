@@ -6,11 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/shared/ui/toast';
 
 import { DocActionDelete } from './DocActionDelete';
-import type { OfficialReportDocument } from './session-document-groups';
+import type { ProcesVerbalDocument } from './session-document-groups';
 import { SessionDocumentsTableContext, type SessionDocument } from './SessionDocumentsTable';
 
 const deleteOrdreDuJour = vi.fn();
-const deleteOfficialReport = vi.fn();
+const deleteProcesVerbal = vi.fn();
 const waitForConfirmation = vi.fn();
 
 vi.mock('@/shared/context/confirm-modal', () => ({
@@ -18,11 +18,11 @@ vi.mock('@/shared/context/confirm-modal', () => ({
 }));
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
-  useDeleteOfficialReportMutation: () => ({
-    mutate: deleteOfficialReport,
+  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
+  useDeleteProcesVerbalMutation: () => ({
+    mutate: deleteProcesVerbal,
     isPending: false,
   }),
-  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
 }));
 
 const ORDRE_DU_JOUR: SessionDocument = {
@@ -33,28 +33,28 @@ const ORDRE_DU_JOUR: SessionDocument = {
   id: 'ordreDuJour-1',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'Ordre du jour du 12 mars 2028',
-  officialReportId: null,
-  officialReportReadiness: { status: 'READY' },
   outdated: false,
   presentation: { status: 'TO_PRESENT' },
   presentationPlans: [],
+  procesVerbalId: null,
+  procesVerbalReadiness: { status: 'READY' },
   status: 'VALIDATED',
   type: 'ordreDuJour',
   validatedAt: '2028-03-10T11:00:00.000Z',
   validatedBy: null,
 };
 
-const OFFICIAL_REPORT: OfficialReportDocument = {
+const PROCES_VERBAL: ProcesVerbalDocument = {
   createdAt: '2028-03-13T09:00:00.000Z',
   createdBy: null,
   draftChangesBy: null,
   draftUpdate: null,
-  id: 'official-report-1',
+  id: 'proces-verbal-1',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'Procès-verbal du 12 mars 2028',
   outdated: false,
   status: 'VALIDATED',
-  type: 'officialReport',
+  type: 'procesVerbal',
   validatedAt: '2028-03-13T11:00:00.000Z',
   validatedBy: null,
 };
@@ -75,13 +75,13 @@ function aPresentationPlan(
   };
 }
 
-async function clickDelete(doc: SessionDocument, officialReport?: OfficialReportDocument) {
+async function clickDelete(doc: SessionDocument, procesVerbal?: ProcesVerbalDocument) {
   const user = userEvent.setup();
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <ToastProvider>
         <SessionDocumentsTableContext.Provider
-          value={{ officialReports: officialReport && new Map([[doc.id, officialReport]]) }}
+          value={{ procesVerbaux: procesVerbal && new Map([[doc.id, procesVerbal]]) }}
         >
           <DocActionDelete disabled={false} doc={doc} sessionId="session-1" />
         </SessionDocumentsTableContext.Provider>
@@ -95,7 +95,7 @@ async function clickDelete(doc: SessionDocument, officialReport?: OfficialReport
 describe('DocActionDelete', () => {
   beforeEach(() => {
     deleteOrdreDuJour.mockReset();
-    deleteOfficialReport.mockReset();
+    deleteProcesVerbal.mockReset();
     waitForConfirmation.mockReset().mockResolvedValue({ isConfirmed: true });
   });
 
@@ -115,23 +115,20 @@ describe('DocActionDelete', () => {
     await clickDelete(ORDRE_DU_JOUR);
 
     expect(deleteOrdreDuJour).not.toHaveBeenCalled();
-    expect(deleteOfficialReport).not.toHaveBeenCalled();
+    expect(deleteProcesVerbal).not.toHaveBeenCalled();
   });
 
   it('should delete an ordre du jour', async () => {
     await clickDelete(ORDRE_DU_JOUR);
 
     expect(deleteOrdreDuJour).toHaveBeenCalledWith({ ordreDuJourId: ORDRE_DU_JOUR.id }, expect.anything());
-    expect(deleteOfficialReport).not.toHaveBeenCalled();
+    expect(deleteProcesVerbal).not.toHaveBeenCalled();
   });
 
-  it('should delete an official report', async () => {
-    await clickDelete(OFFICIAL_REPORT);
+  it('should delete a procès-verbal', async () => {
+    await clickDelete(PROCES_VERBAL);
 
-    expect(deleteOfficialReport).toHaveBeenCalledWith(
-      { officialReportId: OFFICIAL_REPORT.id },
-      expect.anything(),
-    );
+    expect(deleteProcesVerbal).toHaveBeenCalledWith({ procesVerbalId: PROCES_VERBAL.id }, expect.anything());
     expect(deleteOrdreDuJour).not.toHaveBeenCalled();
   });
 
@@ -144,11 +141,11 @@ describe('DocActionDelete', () => {
     );
   }
 
-  it('should say the linked official report is validated', async () => {
-    const officialReport = { ...OFFICIAL_REPORT, status: 'VALIDATED' as const };
+  it('should say the linked procès-verbal is validated', async () => {
+    const procesVerbal = { ...PROCES_VERBAL, status: 'VALIDATED' as const };
     await clickDelete(
-      { ...ORDRE_DU_JOUR, officialReportId: officialReport.id, officialReportReadiness: null },
-      officialReport,
+      { ...ORDRE_DU_JOUR, procesVerbalId: procesVerbal.id, procesVerbalReadiness: null },
+      procesVerbal,
     );
     await confirmationContent();
 
@@ -180,11 +177,11 @@ describe('DocActionDelete', () => {
       ),
     ).toBeInTheDocument();
   });
-  it('should warn that the linked official report goes with the ordre du jour', async () => {
+  it('should warn that the linked procès-verbal goes with the ordre du jour', async () => {
     await clickDelete({
       ...ORDRE_DU_JOUR,
-      officialReportId: 'official-report-1',
-      officialReportReadiness: null,
+      procesVerbalId: 'proces-verbal-1',
+      procesVerbalReadiness: null,
     });
 
     const { content } = waitForConfirmation.mock.calls[0][0];

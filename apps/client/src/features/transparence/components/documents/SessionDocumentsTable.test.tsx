@@ -10,7 +10,7 @@ import { frFormat } from '@/i18n/formats';
 import {
   groupSessionDocuments,
   type OrdreDuJourDocument,
-  type OfficialReportDocument,
+  type ProcesVerbalDocument,
 } from './session-document-groups';
 import { SessionDocumentsTable, type SessionDocument } from './SessionDocumentsTable';
 
@@ -25,7 +25,7 @@ function MountProbe(props: { name: string; onMount: () => void }) {
   return <span>{props.name}</span>;
 }
 
-const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
+const DOCS: [OrdreDuJourDocument, ProcesVerbalDocument] = [
   {
     createdAt: CREATED_AT,
     createdBy: null,
@@ -34,11 +34,11 @@ const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
     id: 'ordreDuJour-1',
     meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Ordre du jour du 12 mars',
-    officialReportId: null,
-    officialReportReadiness: { status: 'READY' },
     outdated: false,
     presentation: { status: 'TO_PRESENT' },
     presentationPlans: [],
+    procesVerbalId: null,
+    procesVerbalReadiness: { status: 'READY' },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: VALIDATED_AT,
@@ -54,7 +54,7 @@ const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
     name: 'Procès-verbal du 12 mars',
     outdated: true,
     status: 'VALIDATED',
-    type: 'officialReport',
+    type: 'procesVerbal',
     validatedAt: '2028-03-13T11:00:00.000Z',
     validatedBy: null,
   },
@@ -63,14 +63,14 @@ const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
 function table(
   docs: readonly SessionDocument[],
   renderName?: (doc: SessionDocument) => ReactNode,
-  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode,
+  newProcesVerbal?: (ordreDuJour: OrdreDuJourDocument) => ReactNode,
 ) {
   return (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <MemoryRouter>
         <SessionDocumentsTable
           groups={groupSessionDocuments(docs)}
-          newOfficialReport={newOfficialReport}
+          newProcesVerbal={newProcesVerbal}
           renderName={renderName}
         />
       </MemoryRouter>
@@ -112,7 +112,7 @@ describe('SessionDocumentsTable', () => {
   });
 
   describe('the restitution of an ordre du jour', () => {
-    const [ordreDuJour, officialReport] = DOCS;
+    const [ordreDuJour, procesVerbal] = DOCS;
     const PRESENTED = {
       by: { id: 'user-1', name: 'Camille Martin' },
       date: { day: 15, month: 3, year: 2028 },
@@ -157,9 +157,9 @@ describe('SessionDocumentsTable', () => {
       ]);
     });
 
-    it('should not badge an ordre du jour never validated, nor an official report', () => {
+    it('should not badge an ordre du jour never validated, nor a procès-verbal', () => {
       render(
-        table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }, officialReport]),
+        table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }, procesVerbal]),
       );
 
       expect(screen.queryByText('À restituer')).not.toBeInTheDocument();
@@ -174,12 +174,12 @@ describe('SessionDocumentsTable', () => {
       );
     });
 
-    it('should lead to no notice from an ordre du jour still to present, never validated, nor from an official report', () => {
+    it('should lead to no notice from an ordre du jour still to present, never validated, nor from a procès-verbal', () => {
       render(
         table([
           ordreDuJour,
           { ...ordreDuJour, id: 'ordreDuJour-2', presentation: null, status: 'DRAFT', validatedAt: null },
-          officialReport,
+          procesVerbal,
         ]),
       );
 
@@ -271,7 +271,7 @@ describe('SessionDocumentsTable', () => {
     expect(onMount.mock.calls.length).toBe(mountsAfterFirstRender);
   });
 
-  it('should show a meeting on a single row, its ordre du jour beside its official report', () => {
+  it('should show a meeting on a single row, its ordre du jour beside its procès-verbal', () => {
     render(
       table([
         {
@@ -282,11 +282,11 @@ describe('SessionDocumentsTable', () => {
           id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: 'pv-1',
-          officialReportReadiness: null,
           outdated: false,
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
+          procesVerbalId: 'pv-1',
+          procesVerbalReadiness: null,
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -300,11 +300,11 @@ describe('SessionDocumentsTable', () => {
           id: 'ordre-du-jour-orphan',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ sans PV',
-          officialReportId: null,
-          officialReportReadiness: { status: 'READY' },
           outdated: false,
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
+          procesVerbalId: null,
+          procesVerbalReadiness: { status: 'READY' },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -320,7 +320,7 @@ describe('SessionDocumentsTable', () => {
           name: 'PV du 12 mars',
           outdated: false,
           status: 'VALIDATED',
-          type: 'officialReport',
+          type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -333,14 +333,14 @@ describe('SessionDocumentsTable', () => {
     ]);
   });
 
-  it('should tell an ordre du jour still waiting for its official report', () => {
+  it('should tell an ordre du jour still waiting for its procès-verbal', () => {
     render(table(DOCS));
 
     expect(screen.getByText('pv attendu')).toBeVisible();
     expect(screen.getByText('À vérifier')).toBeVisible();
   });
 
-  it('should offer to generate the official report an ordre du jour is waiting for', () => {
+  it('should offer to generate the procès-verbal an ordre du jour is waiting for', () => {
     render(
       table(DOCS, undefined, (ordreDuJour) => (
         <button type="button">Générer le procès-verbal de {ordreDuJour.name}</button>
@@ -378,7 +378,7 @@ describe('SessionDocumentsTable', () => {
     expect(rowTexts()).toEqual([expect.stringContaining('ODJ janvier'), expect.stringContaining('ODJ mars')]);
   });
 
-  it('should badge the official report rather than its ordre du jour', () => {
+  it('should badge the procès-verbal rather than its ordre du jour', () => {
     render(
       table([
         {
@@ -389,11 +389,11 @@ describe('SessionDocumentsTable', () => {
           id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: 'pv-1',
-          officialReportReadiness: null,
           outdated: false,
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
+          procesVerbalId: 'pv-1',
+          procesVerbalReadiness: null,
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -409,7 +409,7 @@ describe('SessionDocumentsTable', () => {
           name: 'PV du 12 mars',
           outdated: true,
           status: 'VALIDATED',
-          type: 'officialReport',
+          type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -431,11 +431,11 @@ describe('SessionDocumentsTable', () => {
           id: 'ordre-du-jour-siege',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: null,
-          officialReportReadiness: { status: 'READY' },
           outdated: true,
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
+          procesVerbalId: null,
+          procesVerbalReadiness: { status: 'READY' },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,

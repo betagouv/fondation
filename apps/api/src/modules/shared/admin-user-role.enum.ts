@@ -63,7 +63,7 @@ export function adminUserRoleLabel(role: AdminUserRoleEnum, gender: GenderEnum |
   return ADMIN_USER_ROLE_LABELS[role][gender ?? 'neutral'];
 }
 
-/** the introduction of the official report names the président de séance without the formation, asked by the CSM on 2026-10-30 */
+/** the introduction of the procès-verbal names the président de séance without the formation, asked by the CSM on 2026-10-30 */
 const PRESIDENT_DE_SEANCE_ROLE_LABELS = {
   PRESIDENT: { FEMALE: 'présidente de la formation', MALE: 'président de la formation' },
   PRESIDENT_SUPPLEANT: {
@@ -77,7 +77,7 @@ export function presidentDeSeanceRoleLabel(role: PresidentDeSeanceRole, gender: 
   return PRESIDENT_DE_SEANCE_ROLE_LABELS[role][gender];
 }
 
-/** the signatures of the official report keep their article and drop the formation */
+/** the signatures of the procès-verbal keep their article and drop the formation */
 const SIGNATORY_ROLE_LABELS = {
   PRESIDENT_PARQUET: { FEMALE: 'la présidente', MALE: 'le président' },
   PRESIDENT_SIEGE: { FEMALE: 'la présidente', MALE: 'le président' },

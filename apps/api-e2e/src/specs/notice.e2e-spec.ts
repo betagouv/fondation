@@ -295,7 +295,7 @@ test.describe('Notice', () => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
-    await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
+    await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
     const { id: planId } = await docs.notice([ordreDuJour], { status: 'PRESENTED' });
 
     const ordreDuJourBlocker = async () => {

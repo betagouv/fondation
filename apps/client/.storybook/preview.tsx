@@ -85,7 +85,7 @@ export default definePreview({
           ],
           'Pages',
           'Features',
-          ['DocumentEditor', ['OrdreDuJour', 'OfficialReport', 'PresentationNotice']],
+          ['DocumentEditor', ['OrdreDuJour', 'ProcesVerbal', 'PresentationNotice']],
           'Layout',
           'Shared',
         ],

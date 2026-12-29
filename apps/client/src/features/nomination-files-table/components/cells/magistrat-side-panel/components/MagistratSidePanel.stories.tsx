@@ -233,7 +233,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
   const isReported = lockedReason === 'REPORTED';
 
   const chosenOutcome = args.outcome === NONE ? null : args.outcome;
-  // a validated official report only acts final outcomes, so a reported file never holds a pending one
+  // a validated procès-verbal only acts final outcomes, so a reported file never holds a pending one
   const outcome =
     isReported && (!chosenOutcome || PENDING_OUTCOMES.has(chosenOutcome)) ? 'VALIDATED' : chosenOutcome;
 

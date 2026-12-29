@@ -5,19 +5,6 @@ import { TransparenceModule } from '../session/transparence/transparence.module'
 import { SimpleAuthModule } from '../simple-auth';
 
 import { DocsService } from './docs.service';
-import { OfficialReportRenderContextFinder } from './official-report/infrastructure/finders/official-report-render-context.finder';
-import { OfficialReportVersionFinder } from './official-report/infrastructure/finders/official-report-version.finder';
-import { DetailsOfficialReportDocumentQuery } from './official-report/infrastructure/queries/details-official-report-document.query';
-import { DetailsOfficialReportFileNoteQuery } from './official-report/infrastructure/queries/details-official-report-file-note.query';
-import { DetailsOfficialReportQuery } from './official-report/infrastructure/queries/details-official-report.query';
-import { DetailsSessionOfficialReportQuery } from './official-report/infrastructure/queries/details-session-official-report.query';
-import { FindOfficialReportDocumentPdfQuery } from './official-report/infrastructure/queries/find-official-report-document-pdf.query';
-import { FindOfficialReportDocumentQuery } from './official-report/infrastructure/queries/find-official-report-document.query';
-import { OfficialReportRepository } from './official-report/infrastructure/repositories/official-report.repository';
-import { OfficialReportRenderer } from './official-report/infrastructure/services/renderers/official-report.renderer';
-import { InvalidateOfficialReportUseCase } from './official-report/infrastructure/use-cases/invalidate-official-report.use-case';
-import { OfficialReportsController } from './official-report/official-reports.controller';
-import { OfficialReportsService } from './official-report/official-reports.service';
 import { OrdreDuJourRenderContextFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-render-context.finder';
 import { OrdreDuJourVersionFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-version.finder';
 import { DetailsOrdreDuJourDocumentBlocksQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-document-blocks.query';
@@ -43,6 +30,19 @@ import { InvalidatePresentationPlanUseCase } from './presentation-plan/infrastru
 import { ValidatePresentationPlanUseCase } from './presentation-plan/infrastructure/use-cases/validate-presentation-plan.use-case';
 import { PresentationPlansController } from './presentation-plan/presentation-plans.controller';
 import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
+import { ProcesVerbalRenderContextFinder } from './proces-verbal/infrastructure/finders/proces-verbal-render-context.finder';
+import { ProcesVerbalVersionFinder } from './proces-verbal/infrastructure/finders/proces-verbal-version.finder';
+import { DetailsProcesVerbalDocumentQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-document.query';
+import { DetailsProcesVerbalFileNoteQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-file-note.query';
+import { DetailsProcesVerbalQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal.query';
+import { DetailsSessionProcesVerbalQuery } from './proces-verbal/infrastructure/queries/details-session-proces-verbal.query';
+import { FindProcesVerbalDocumentPdfQuery } from './proces-verbal/infrastructure/queries/find-proces-verbal-document-pdf.query';
+import { FindProcesVerbalDocumentQuery } from './proces-verbal/infrastructure/queries/find-proces-verbal-document.query';
+import { ProcesVerbalRepository } from './proces-verbal/infrastructure/repositories/proces-verbal.repository';
+import { ProcesVerbalRenderer } from './proces-verbal/infrastructure/services/renderers/proces-verbal.renderer';
+import { InvalidateProcesVerbalUseCase } from './proces-verbal/infrastructure/use-cases/invalidate-proces-verbal.use-case';
+import { ProcesVerbauxController } from './proces-verbal/proces-verbaux.controller';
+import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { DocsController } from './shared/infrastructure/docs.controller';
 import { ActedNominationFilesFinder } from './shared/infrastructure/finders/acted-nomination-files.finder';
 import { DocsNominationFilesFinder } from './shared/infrastructure/finders/docs-nomination-files.finder';
@@ -58,12 +58,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
 
 @Module({
   imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembresModule],
-  controllers: [
-    DocsController,
-    OrdresDuJourController,
-    OfficialReportsController,
-    PresentationPlansController,
-  ],
+  controllers: [DocsController, OrdresDuJourController, ProcesVerbauxController, PresentationPlansController],
   providers: [
     OrdreDuJourFinder,
     OrdreDuJourRenderContextFinder,
@@ -74,27 +69,27 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     DetailsOrdreDuJourDocumentBlocksQuery,
     DetailsOrdreDuJourFilesQuery,
     DetailsOrdreDuJourMetadataQuery,
-    DetailsOfficialReportDocumentQuery,
-    DetailsOfficialReportFileNoteQuery,
-    DetailsOfficialReportQuery,
+    DetailsProcesVerbalDocumentQuery,
+    DetailsProcesVerbalFileNoteQuery,
+    DetailsProcesVerbalQuery,
     DetailsPresentationPlanMetadataQuery,
     DetailsPresentationPlanPdfDocumentQuery,
     DetailsSessionOrdreDuJourQuery,
-    DetailsSessionOfficialReportQuery,
+    DetailsSessionProcesVerbalQuery,
     DocsNominationFilesFinder,
     DocsService,
     FindOrdreDuJourDocumentPdfQuery,
     FindOrdreDuJourDocumentQuery,
     FindJusticeContactsQuery,
-    FindOfficialReportDocumentPdfQuery,
-    FindOfficialReportDocumentQuery,
+    FindProcesVerbalDocumentPdfQuery,
+    FindProcesVerbalDocumentQuery,
     FindPresentationPlanDocumentPdfQuery,
     FindPresentationPlanDocumentQuery,
     FindSessionDocsQuery,
-    InvalidateOfficialReportUseCase,
+    InvalidateProcesVerbalUseCase,
     InvalidatePresentationPlanUseCase,
     ValidatePresentationPlanUseCase,
-    OfficialReportVersionFinder,
+    ProcesVerbalVersionFinder,
     InvalidateOrdresDuJourUseCase,
     InvalidateDocsUseCase,
     IsSessionReadyForDocGenerationQuery,
@@ -104,10 +99,10 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,
-    OfficialReportRenderContextFinder,
-    OfficialReportRenderer,
-    OfficialReportRepository,
-    OfficialReportsService,
+    ProcesVerbalRenderContextFinder,
+    ProcesVerbalRenderer,
+    ProcesVerbalRepository,
+    ProcesVerbauxService,
     PresentationPlanRenderer,
     PresentationPlansService,
     ReportedNominationFilesFinder,

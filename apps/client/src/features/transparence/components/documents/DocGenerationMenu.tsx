@@ -28,8 +28,8 @@ function OrdreDuJourBlockerHint(props: { blocker: DocGenerationSessionReadinessD
   return null;
 }
 
-function OfficialReportBlockerHint(props: {
-  blocker: DocGenerationSessionReadinessDto['officialReportBlocker'];
+function ProcesVerbalBlockerHint(props: {
+  blocker: DocGenerationSessionReadinessDto['procesVerbalBlocker'];
 }) {
   const { blocker } = props;
 
@@ -120,16 +120,16 @@ export function DocGenerationMenu(props: { sessionId: string }) {
     sessionId: props.sessionId,
   });
 
-  const officialReportPath = useMemo(
+  const procesVerbalPath = useMemo(
     () =>
-      generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_NEW, {
+      generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_NEW, {
         sessionId: props.sessionId,
       }),
     [props.sessionId],
   );
 
   const canCreateOrdreDuJour = !!readiness?.canCreateOrdreDuJour;
-  const canCreateOfficialReport = !!readiness?.canCreateOfficialReport;
+  const canCreateProcesVerbal = !!readiness?.canCreateProcesVerbal;
 
   return (
     <MenuRoot>
@@ -171,8 +171,8 @@ export function DocGenerationMenu(props: { sessionId: string }) {
           </MenuItem>
         )}
 
-        {!readiness ? null : canCreateOfficialReport ? (
-          <MenuItem className="px-3! py-2!" linkProps={{ to: officialReportPath }}>
+        {!readiness ? null : canCreateProcesVerbal ? (
+          <MenuItem className="px-3! py-2!" linkProps={{ to: procesVerbalPath }}>
             <span className="flex items-center gap-2">
               <i aria-hidden className="ri-file-text-line fr-icon--sm" />
               <FormattedMessage defaultMessage="Procès-verbal" />
@@ -186,7 +186,7 @@ export function DocGenerationMenu(props: { sessionId: string }) {
                 <FormattedMessage defaultMessage="Procès-verbal" />
               </span>
               <span className="text-xs leading-5 font-normal text-(--text-mention-grey)">
-                <OfficialReportBlockerHint blocker={readiness?.officialReportBlocker ?? null} />
+                <ProcesVerbalBlockerHint blocker={readiness?.procesVerbalBlocker ?? null} />
               </span>
             </span>
           </MenuItem>

@@ -544,41 +544,41 @@ export const routes: RouteObject[] = [
             children: [
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPage').then(
-                    ({ CreateOrUpdateOfficialReportPage }) => ({
-                      Component: CreateOrUpdateOfficialReportPage,
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPage').then(
+                    ({ CreateOrUpdateProcesVerbalPage }) => ({
+                      Component: CreateOrUpdateProcesVerbalPage,
                     }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_NEW,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_NEW,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPage').then(
-                    ({ CreateOrUpdateOfficialReportPage }) => ({
-                      Component: CreateOrUpdateOfficialReportPage,
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPage').then(
+                    ({ CreateOrUpdateProcesVerbalPage }) => ({
+                      Component: CreateOrUpdateProcesVerbalPage,
                     }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_UPDATE,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_UPDATE,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPreviewPage').then(
-                    ({ OfficialReportPreviewPage }) => ({ Component: OfficialReportPreviewPage }),
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPreviewPage').then(
+                    ({ ProcesVerbalPreviewPage }) => ({ Component: ProcesVerbalPreviewPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportEditPage').then(
-                    ({ OfficialReportEditPage }) => ({ Component: OfficialReportEditPage }),
+                  import('@/pages/documents/proces-verbal/ProcesVerbalEditPage').then(
+                    ({ ProcesVerbalEditPage }) => ({ Component: ProcesVerbalEditPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_EDIT,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_EDIT,
               },
             ],
             lazy: () =>
-              import('@/pages/documents/official-report/OfficialReportLayout').then(
-                ({ OfficialReportLayout }) => ({ Component: OfficialReportLayout }),
-              ),
+              import('@/pages/documents/proces-verbal/ProcesVerbalLayout').then(({ ProcesVerbalLayout }) => ({
+                Component: ProcesVerbalLayout,
+              })),
           },
           {
             children: [

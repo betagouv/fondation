@@ -67,9 +67,9 @@ model User {
   authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_author")
   authorOfNominationFileCommentVersions        NominationFileCommentVersion[]              @relation("nomination_file_comment_version_author")
   authorOfObservantAuditionVersions            ObservantAuditionVersion[]                  @relation("observant_audition_version_author")
-  authorOfOfficialReports                      OfficialReport[]                            @relation("official_reports_author")
-  authorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_author")
   authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
+  authorOfProcesVerbalVersions                 ProcesVerbalVersion[]                       @relation("proces_verbal_version_author")
+  authorOfProcesVerbaux                        ProcesVerbal[]                              @relation("proces_verbaux_author")
   authorOfSessionCommentVersions               SessionCommentVersion[]                     @relation("session_comment_version_author")
   authorOfSummaries                            Summary[]
   authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
@@ -77,19 +77,19 @@ model User {
   deportChanges                                MembreDeporteChange[]                       @relation("membre_deporte_change")
   deports                                      MembreDeporte[]                             @relation("membre_deporte")
   presidentDeSeanceOfJusticePresentationPlans  JusticePresentationPlan[]                   @relation("justice_presentation_president_de_seance")
-  presidentDeSeanceOfOfficialReports           OfficialReportVersion[]                     @relation("official_report_version_president_de_seance")
   presidentDeSeanceOfOrdreDuJourVersions       OrdreDuJourVersion[]
+  presidentDeSeanceOfProcesVerbaux             ProcesVerbalVersion[]                       @relation("proces_verbal_version_president_de_seance")
   commentAccess                                CommentAccess[]                             @ignore
   createdObservations                          Observation[]                               @relation("user_to_observation")
   creatorOfFiles                               File[]                                      @relation("file_creator")
   deletorOfSessions                            Session[]                                   @relation("session_deletion_author")
   editorOfHelpPages                            HelpPage[]
   editorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_editor")
-  editorOfOfficialReportBlocks                 OfficialReportNominationFile[]              @relation("official_report_block_editor")
-  editorOfOfficialReportNotes                  OfficialReportNominationFile[]              @relation("official_report_note_editor")
-  editorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_editor")
   editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
   editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
+  editorOfProcesVerbalBlocks                   ProcesVerbalNominationFile[]                @relation("proces_verbal_block_editor")
+  editorOfProcesVerbalNotes                    ProcesVerbalNominationFile[]                @relation("proces_verbal_note_editor")
+  editorOfProcesVerbalVersions                 ProcesVerbalVersion[]                       @relation("proces_verbal_version_editor")
   excludedJuridictionIds                       ExcludedJuridiction[]
   excludedMagistrats                           ExcludedMagistrat[]
   attachedMagistratEmails                      AttachedMagistratEmail[]
@@ -111,7 +111,7 @@ model User {
   readerOfSummaries                            SummaryReader[]
   removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
   secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")
-  secretaireDeSeanceOfOfficialReports          OfficialReportVersion[]                     @relation("official_report_version_secretaire_de_seance")
+  secretaireDeSeanceOfProcesVerbaux            ProcesVerbalVersion[]                       @relation("proces_verbal_version_secretaire_de_seance")
   sessions                                     AuthSession[]
   statusChangerOfFeedbacks                     Feedback[]                                  @relation("feedback_status_changer")
   statusChanges                                UserStatusChange[]                          @relation("user_status_change_user")
@@ -119,8 +119,8 @@ model User {
   technicalAccountChanges                      TechnicalAccountChange[]                    @relation("technical_account_change_user")
   validatedSessions                            Session[]
   validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
-  validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
   validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
+  validatorOfProcesVerbalVersions              ProcesVerbalVersion[]                       @relation("proces_verbal_version_validator")
   withdrawerOfCourDeCassationProfiledPosts     CourDeCassationProfiledPost[]               @relation("cour_de_cassation_profiled_post_withdrawer")
 
   @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))

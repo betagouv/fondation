@@ -25,8 +25,8 @@ model File {
   includedInSummariesContent          SummaryScreenshot[]
   ingestionJobFile                    IngestionJobFile[]
   justicePresentationPdf              JusticePresentationPlan[]            @relation("justice_presentation_pdf")
-  officialReportPdf                   OfficialReportVersion[]              @relation("official_report_pdf_file")
   ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")
+  procesVerbalPdf                     ProcesVerbalVersion[]                @relation("proces_verbal_pdf_file")
 
   @@map("files")
   @@schema("files_context")

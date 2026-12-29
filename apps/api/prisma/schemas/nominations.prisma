@@ -114,7 +114,7 @@ model DossierDeNomination {
   attachments                NominationFileAttachment[]
   ordreDuJourInclusions      OrdreDuJourNominationFile[]
   presentationPlanInclusions JusticePresentationPlanNominationFile[]
-  officialReportInclusions   OfficialReportNominationFile[]
+  procesVerbalInclusions     ProcesVerbalNominationFile[]
 
   detectedMagistrat        Magistrat?   @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   detectedJuridiction      Juridiction? @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)

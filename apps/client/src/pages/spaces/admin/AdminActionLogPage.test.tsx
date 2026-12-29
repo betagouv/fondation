@@ -207,7 +207,7 @@ describe('AdminActionLogPage', () => {
     },
     {
       href: `/secretariat-general/gds/session/${SESSION_ID}/docs/pv/document-1/validation`,
-      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'OFFICIAL_REPORT' as const },
+      page: { documentId: 'document-1', sessionId: SESSION_ID, type: 'PROCES_VERBAL' as const },
     },
     {
       href: '/secretariat-general/gds/restitutions/document-1/validation',

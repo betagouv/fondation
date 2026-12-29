@@ -64,8 +64,8 @@ test.describe('Générer un ordre du jour', () => {
 
     // Et que je génère son procès-verbal
     await app.pages.session.goto(session.id);
-    const officialReportPage = await app.pages.session.startOfficialReportGeneration();
-    const justiceContact = await officialReportPage.fill({
+    const procesVerbalPage = await app.pages.session.startProcesVerbalGeneration();
+    const justiceContact = await procesVerbalPage.fill({
       ordreDuJourId,
       startTime: '10:00',
       endTime: '10:10',
@@ -80,7 +80,7 @@ test.describe('Générer un ordre du jour', () => {
     await expect(justiceContact.input).toHaveValue(contact);
 
     // Alors il est prêt à être validé
-    await officialReportPage.submit();
+    await procesVerbalPage.submit();
   });
 
   test('sélectionne les propositions depuis le tableau de génération', async ({
