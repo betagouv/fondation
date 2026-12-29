@@ -8632,7 +8632,7 @@ export type SendApplicationData = {
 export type SendApplicationErrors = {
     /**
      * Two forms, told apart by `error`:
-     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the candidature
+     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
      * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
      */
     400: SendApplicationRefusedDto | InvalidApplicationDto;
