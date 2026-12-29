@@ -24,7 +24,7 @@ export class ProcesVerbalOrdreDuJour {
       props.ordreDuJour.procesVerbalId !== null &&
       props.ordreDuJour.procesVerbalId !== props.ignoreProcesVerbalId
     ) {
-      throw new ProcesVerbalOrdreDuJourAlreadyReported(props.ordreDuJour.id);
+      throw new OrdreDuJourAlreadyInProcesVerbal(props.ordreDuJour.id);
     }
 
     return new ProcesVerbalOrdreDuJour(
@@ -36,7 +36,7 @@ export class ProcesVerbalOrdreDuJour {
   }
 }
 
-export class ProcesVerbalOrdreDuJourAlreadyReported extends Error {
+export class OrdreDuJourAlreadyInProcesVerbal extends Error {
   constructor(readonly ordreDuJourId: string) {
     super();
   }

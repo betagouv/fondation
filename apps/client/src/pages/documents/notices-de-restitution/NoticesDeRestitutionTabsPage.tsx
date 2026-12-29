@@ -8,9 +8,9 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
+  useListNoticesDeRestitutionARestituerQuery,
   useListNoticesDeRestitutionOrdresDuJourQuery,
   useListNoticesDeRestitutionRestitueesQuery,
-  useListNoticesDeRestitutionToRestituerQuery,
 } from '@queries/ordre-du-jour.queries';
 
 const TAB_PATHS = {
@@ -43,7 +43,7 @@ export function NoticesDeRestitutionTabsPage() {
   const pastPathMatch = useMatch(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST);
 
   const { data: ordresDuJour } = useListNoticesDeRestitutionOrdresDuJourQuery();
-  const { data: noticesDeRestitution } = useListNoticesDeRestitutionToRestituerQuery();
+  const { data: noticesDeRestitution } = useListNoticesDeRestitutionARestituerQuery();
   const { data: restituees } = useListNoticesDeRestitutionRestitueesQuery();
 
   const tabId = ordresDuJourPathMatch !== null ? 'ordresDuJour' : pastPathMatch !== null ? 'past' : 'ready';

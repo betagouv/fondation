@@ -12,14 +12,14 @@ import {
   nominationFileLock,
 } from '../../../../shared/policies/nomination-file.policies';
 import type { RoleEnum } from '../../../../shared/role.enum';
-import { SessionReportedFilesFinder } from '../finders/session-reported-files.finder';
+import { RestitueFilesFinder } from '../finders/restitue-files.finder';
 import { NominationSessionFinder } from '../finders/transparence-session.finder';
 
 @Injectable()
 export class ListNominationFileAttachmentsQuery {
   constructor(
     private readonly db: Db,
-    private readonly reportedFiles: SessionReportedFilesFinder,
+    private readonly restitueFiles: RestitueFilesFinder,
     private readonly sessions: NominationSessionFinder,
   ) {}
 
@@ -53,11 +53,11 @@ export class ListNominationFileAttachmentsQuery {
 
     if (!nominationFile) throw new NotFoundException();
 
-    const reportedFileIds = await this.reportedFiles.find({
+    const restitueFileIds = await this.restitueFiles.find({
       nominationFileIds: new Set([query.nominationFileId]),
     });
     const lockedReason = nominationFileLock(
-      { isReported: reportedFileIds.has(query.nominationFileId) },
+      { isRestitue: restitueFileIds.has(query.nominationFileId) },
       session,
     );
     return {

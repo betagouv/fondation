@@ -55,7 +55,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -95,7 +95,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -127,7 +127,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -172,7 +172,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -203,7 +203,7 @@ describe('SessionTransparence', () => {
       nominationFiles: ['nomination-file-id-1', 'nomination-file-id-2'].map((id) => ({
         auditionRequired: false,
         id,
-        isReported: false,
+        isRestitue: false,
         outcome: null,
         positionRequiresAudition: false,
       })),
@@ -244,7 +244,7 @@ describe('SessionTransparence', () => {
         nominationFiles: ['nomination-file-id-1', 'nomination-file-id-2'].map((id) => ({
           auditionRequired: false,
           id,
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         })),
@@ -304,7 +304,7 @@ describe('SessionTransparence', () => {
         nominationFiles: ['nomination-file-id-1'].map((id) => ({
           auditionRequired: false,
           id,
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         })),
@@ -375,7 +375,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -402,7 +402,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -426,7 +426,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -687,7 +687,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nf-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -732,7 +732,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -756,7 +756,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -786,7 +786,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -816,7 +816,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -841,7 +841,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: true,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -878,7 +878,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -904,7 +904,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -933,7 +933,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -967,7 +967,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -993,7 +993,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: true,
         },
@@ -1019,7 +1019,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1080,7 +1080,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -1106,7 +1106,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -1133,7 +1133,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -1163,7 +1163,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1187,7 +1187,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1211,7 +1211,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -1247,7 +1247,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: false,
+          isRestitue: false,
           outcome: null,
           positionRequiresAudition: false,
         },
@@ -1273,7 +1273,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1298,7 +1298,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1322,7 +1322,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1364,7 +1364,7 @@ describe('SessionTransparence', () => {
         {
           auditionRequired: false,
           id: 'nomination-file-id-1',
-          isReported: true,
+          isRestitue: true,
           outcome: 'VALIDATED',
           positionRequiresAudition: false,
         },
@@ -1387,7 +1387,7 @@ describe('SessionTransparence', () => {
           {
             auditionRequired: false,
             id: 'nomination-file-id-1',
-            isReported: false,
+            isRestitue: false,
             outcome: null,
             positionRequiresAudition: false,
           },
@@ -1465,7 +1465,7 @@ describe('SessionTransparence', () => {
   describe('updateMembresDeportes', () => {
     const FILE_1 = 'nomination-file-id-1';
     const FILE_2 = 'nomination-file-id-2';
-    const session = (...files: { isReported: boolean; outcome: NominationFileOutcomeEnum | null }[]) =>
+    const session = (...files: { isRestitue: boolean; outcome: NominationFileOutcomeEnum | null }[]) =>
       SessionTransparence.from({
         formation: 'SIEGE',
         id: 'session-id',
@@ -1477,7 +1477,7 @@ describe('SessionTransparence', () => {
         })),
         version: null,
       });
-    const pendingFile = { isReported: false, outcome: null };
+    const pendingFile = { isRestitue: false, outcome: null };
 
     it('records each membre who takes a déport once', () => {
       const transparence = session(pendingFile);
@@ -1524,7 +1524,7 @@ describe('SessionTransparence', () => {
     });
 
     it('records a déport on a file whose decision is final', () => {
-      const transparence = session({ isReported: false, outcome: 'VALIDATED' });
+      const transparence = session({ isRestitue: false, outcome: 'VALIDATED' });
       transparence.updateMembresDeportes({
         authorId: 'sg-1',
         deports: [{ membreIds: ['membre-1'], nominationFileId: FILE_1 }],
@@ -1645,8 +1645,8 @@ describe('SessionTransparence', () => {
       ).toThrow(NonFormationMembreDeporte);
     });
 
-    it('refuses the whole batch when one file is reported', () => {
-      const transparence = session(pendingFile, { isReported: true, outcome: 'VALIDATED' });
+    it('refuses the whole batch when one file is restitué', () => {
+      const transparence = session(pendingFile, { isRestitue: true, outcome: 'VALIDATED' });
 
       expect(() =>
         transparence.updateMembresDeportes({

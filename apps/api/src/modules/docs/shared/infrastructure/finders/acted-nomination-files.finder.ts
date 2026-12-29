@@ -9,7 +9,7 @@ import { TransparenceService } from '../../../../session/transparence/infrastruc
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { FINAL_DOC_NOMINATION_FILE_OUTCOMES } from '../../domain/doc-nomination-file-outcome';
 
-/** the business closes a proposition with its notice restituée, not with the procès-verbal, see ReportedNominationFilesFinder */
+/** the business closes a proposition with its notice restituée, not with the procès-verbal, see FilesInProcesVerbalFinder */
 @Injectable()
 export class ActedNominationFilesFinder {
   constructor(

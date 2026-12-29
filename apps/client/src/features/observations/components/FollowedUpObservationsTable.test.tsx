@@ -96,6 +96,12 @@ describe('FollowedUpObservationsTable', () => {
     });
   });
 
+  it('should leave out a former session status held by a saved link', () => {
+    expect(renderTable('?filters=sessionStatuses:["REPORTED","RESTITUE"]')).toMatchObject({
+      sessionStatuses: ['RESTITUE'],
+    });
+  });
+
   it('should open on the observations still to track, unless the link holds an empty filter list', () => {
     expect(renderTable('')).toMatchObject({ trackingStatuses: ['IN_PROGRESS'] });
     expect(renderTable('?filters=')).toMatchObject({ trackingStatuses: [] });

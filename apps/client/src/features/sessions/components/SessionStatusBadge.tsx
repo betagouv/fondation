@@ -1,12 +1,12 @@
 import { colors } from '@codegouvfr/react-dsfr';
 import Badge from '@codegouvfr/react-dsfr/Badge';
 
-const reportedBgColor = colors.decisions.artwork.background.purpleGlycine.default;
-const reportedTextColor = colors.decisions.text.actionHigh.purpleGlycine.default;
+const restitueBgColor = colors.decisions.artwork.background.purpleGlycine.default;
+const restitueTextColor = colors.decisions.text.actionHigh.purpleGlycine.default;
 
 // the sessions list knows READY, the tables across sessions ONGOING and ARCHIVED; both know TO_VALIDATE
 export function SessionStatusBadge(props: {
-  status: 'ARCHIVED' | 'ONGOING' | 'READY' | 'REPORTED' | 'TO_VALIDATE';
+  status: 'ARCHIVED' | 'ONGOING' | 'READY' | 'RESTITUE' | 'TO_VALIDATE';
 }) {
   switch (props.status) {
     case 'TO_VALIDATE':
@@ -15,9 +15,9 @@ export function SessionStatusBadge(props: {
           NOUVEAU
         </Badge>
       );
-    case 'REPORTED':
+    case 'RESTITUE':
       return (
-        <Badge noIcon as="span" small style={{ color: reportedTextColor, background: reportedBgColor }}>
+        <Badge noIcon as="span" small style={{ color: restitueTextColor, background: restitueBgColor }}>
           RESTITUÉE
         </Badge>
       );

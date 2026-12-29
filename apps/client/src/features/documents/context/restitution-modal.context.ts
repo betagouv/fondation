@@ -1,13 +1,13 @@
 import { createContext, useContext } from 'react';
 
-export type NoticeDeRestitutionToRestituer = {
+export type NoticeDeRestitutionARestituer = {
   name: string;
   noticeDeRestitutionId: string;
   startTime: { hours: number; minutes: number };
 };
 
 type RestitutionModalContextType = {
-  restituerNoticesDeRestitution: (noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[]) => void;
+  restituerNoticesDeRestitution: (noticesDeRestitution: readonly NoticeDeRestitutionARestituer[]) => void;
 };
 
 /** @internal */

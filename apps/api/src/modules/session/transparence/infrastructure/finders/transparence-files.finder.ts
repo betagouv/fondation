@@ -11,14 +11,14 @@ import {
 } from '../../../../shared/policies/auditioned-position.policy';
 import { NominationFileSnapshot } from '../../domain/nomination-file-snapshot';
 
-import { SessionReportedFilesFinder } from './session-reported-files.finder';
+import { RestitueFilesFinder } from './restitue-files.finder';
 
 @Injectable()
 export class TransparenceFilesFinder {
   constructor(
     private readonly db: Db,
 
-    private readonly reportedFiles: SessionReportedFilesFinder,
+    private readonly restitueFiles: RestitueFilesFinder,
   ) {}
 
   @Transactional()
@@ -73,7 +73,7 @@ export class TransparenceFilesFinder {
       where: { id: inIds, sessionId: query.sessionId },
     });
 
-    const reportedFileIds = await this.reportedFiles.find({
+    const restitueFileIds = await this.restitueFiles.find({
       nominationFileIds: new Set(snapshots.map(({ id }) => id)),
     });
 
@@ -82,7 +82,7 @@ export class TransparenceFilesFinder {
       return {
         auditionRequired: isAuditionRequired(position),
         id: file.id,
-        isReported: reportedFileIds.has(file.id),
+        isRestitue: restitueFileIds.has(file.id),
         outcome: file.outcome,
         positionRequiresAudition: isAuditionExpected(position),
       };

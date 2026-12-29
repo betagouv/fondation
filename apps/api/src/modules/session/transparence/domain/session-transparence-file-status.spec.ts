@@ -22,7 +22,7 @@ function makeDoc(props: {
 
 describe('transparenceFileStatus', () => {
   it('waits as long as the file belongs to no document', () => {
-    expect(transparenceFileStatus({ docs: [] })).toEqual({ dates: [], value: 'TO_REPORT' });
+    expect(transparenceFileStatus({ docs: [] })).toEqual({ dates: [], value: 'A_RESTITUER' });
   });
 
   it('is planned once listed in an ordre du jour, dated after that ordre du jour', () => {
@@ -38,16 +38,16 @@ describe('transparenceFileStatus', () => {
     expect(transparenceFileStatus({ docs })).toEqual({ dates: [ORDRE_DU_JOUR_DATE], value: 'DSJ_PLANNED' });
   });
 
-  it('is reported once the procès-verbal is validated, dated after it', () => {
+  it('is restitué once the procès-verbal is validated, dated after it', () => {
     const docs = [makeDoc({ procesVerbal: { isValidated: true } })];
 
     expect(transparenceFileStatus({ docs })).toEqual({
       dates: [PROCES_VERBAL_DATE],
-      value: 'DSJ_REPORTED',
+      value: 'DSJ_RESTITUE',
     });
   });
 
-  it('is planned again when a later ordre du jour lists a reported file', () => {
+  it('is planned again when a later ordre du jour lists a dossier restitué', () => {
     const docs = [
       makeDoc({ procesVerbal: { isValidated: true } }),
       makeDoc({ ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE }),
@@ -59,7 +59,7 @@ describe('transparenceFileStatus', () => {
     });
   });
 
-  it('is reported again once the later ordre du jour has its procès-verbal validated', () => {
+  it('is restitué again once the later ordre du jour has its procès-verbal validated', () => {
     const docs = [
       makeDoc({ procesVerbal: { isValidated: true } }),
       makeDoc({
@@ -70,7 +70,7 @@ describe('transparenceFileStatus', () => {
 
     expect(transparenceFileStatus({ docs })).toEqual({
       dates: [LATER_PROCES_VERBAL_DATE],
-      value: 'DSJ_REPORTED',
+      value: 'DSJ_RESTITUE',
     });
   });
 
@@ -85,7 +85,7 @@ describe('transparenceFileStatus', () => {
 
     expect(transparenceFileStatus({ docs })).toEqual({
       dates: [LATER_PROCES_VERBAL_DATE],
-      value: 'DSJ_REPORTED',
+      value: 'DSJ_RESTITUE',
     });
   });
 

@@ -9,7 +9,7 @@ import { FINAL_DOC_NOMINATION_FILE_OUTCOMES } from '../../domain/doc-nomination-
 
 /** the files a validated procès-verbal acts with a final outcome: whether the file still holds one is for its session to tell */
 @Injectable()
-export class ReportedNominationFilesFinder {
+export class FilesInProcesVerbalFinder {
   constructor(private readonly db: Db) {}
 
   @Transactional()

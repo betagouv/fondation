@@ -17,7 +17,7 @@ function renderCell(status: SessionNominationFileStatus) {
 
 describe('NominationFileStatusCell', () => {
   it('waits when the file belongs to no document', () => {
-    renderCell({ value: 'TO_REPORT', dates: [] });
+    renderCell({ value: 'A_RESTITUER', dates: [] });
 
     expect(screen.getByText('En attente')).toBeInTheDocument();
   });
@@ -45,7 +45,7 @@ describe('NominationFileStatusCell', () => {
   });
 
   it('shows the procès-verbal acronym, spells it out for assistive tech, and dates it', () => {
-    renderCell({ value: 'DSJ_REPORTED', dates: [{ year: 2026, month: 6, day: 8 }] });
+    renderCell({ value: 'DSJ_RESTITUE', dates: [{ year: 2026, month: 6, day: 8 }] });
 
     expect(screen.getByText('PV')).toHaveAttribute('aria-hidden');
     expect(screen.getByText('Procès-verbal')).toHaveClass('fr-sr-only');

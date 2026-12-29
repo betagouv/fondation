@@ -8,12 +8,12 @@ export type NominationFileLockEnum = NonNullable<
 
 export const NominationFileLockEnum = {
   ARCHIVED_SESSION: 'ARCHIVED_SESSION',
-  REPORTED: 'REPORTED',
+  RESTITUE: 'RESTITUE',
 } as const satisfies Record<NominationFileLockEnum, NominationFileLockEnum>;
 
 export const NominationFileLockEnumMessages = defineMessages({
   ARCHIVED_SESSION: { defaultMessage: "Session archivée : ce dossier n'est plus modifiable" },
-  REPORTED: {
+  RESTITUE: {
     defaultMessage:
       "Cette proposition figure avec une issue définitive dans un procès-verbal validé. Elle n'est plus modifiable",
   },

@@ -19,7 +19,7 @@ function OrdreDuJourBlockerHint(props: { blocker: DocGenerationSessionReadinessD
     );
   }
 
-  if (props.blocker === 'ALL_FILES_REPORTED') {
+  if (props.blocker === 'ALL_FILES_IN_NOTICE') {
     return (
       <FormattedMessage defaultMessage="Toutes les propositions ont déjà été actées dans des ordres du jour restitués" />
     );
@@ -41,7 +41,7 @@ function ProcesVerbalBlockerHint(props: {
     return <FormattedMessage defaultMessage="Vous devez d'abord générer un ordre du jour" />;
   }
 
-  if (blocker.reason === 'ALL_ORDRES_DU_JOUR_REPORTED') {
+  if (blocker.reason === 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL') {
     return <FormattedMessage defaultMessage="Tous les ordres du jour ont déjà un procès-verbal" />;
   }
 

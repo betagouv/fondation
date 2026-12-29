@@ -48,7 +48,7 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
           outdated: false,
           procesVerbalId: null,
           procesVerbalReadiness: { status: 'READY' },
-          restitution: { status: 'TO_RESTITUER' },
+          restitution: { status: 'A_RESTITUER' },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: '2028-03-10T11:00:00.000Z',

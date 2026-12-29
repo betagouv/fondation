@@ -86,7 +86,7 @@ export class UnknownNoticeDeRestitutionPresidentDeSeance extends Error {}
 export class OrdreDuJourIsNotCompatibleWithNoticeDeRestitution extends Error {}
 export class EmptyOrdreDuJourList extends Error {}
 export class NoticeDeRestitutionEndTimeShouldBeBeforeStartTime extends Error {}
-export class NoticeDeRestitutionOrdreDuJourAlreadyReported extends Error {}
+export class OrdreDuJourAlreadyInNoticeDeRestitution extends Error {}
 export class EmptyNoticeDeRestitutionMembreList extends Error {}
 export class NoticeDeRestitutionNotValidated extends Error {}
 export class NoticeDeRestitutionAlreadyRestituee extends Error {}
@@ -309,7 +309,7 @@ export class NoticeDeRestitution {
         ({ noticeDeRestitution }) => noticeDeRestitution?.id && noticeDeRestitution.id !== this.id,
       )
     ) {
-      throw new NoticeDeRestitutionOrdreDuJourAlreadyReported();
+      throw new OrdreDuJourAlreadyInNoticeDeRestitution();
     }
   }
 

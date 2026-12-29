@@ -28,7 +28,7 @@ const FOLLOW_UP_LABELS = {
 const SESSION_STATUS_LABELS = {
   ARCHIVED: 'Sessions archivées',
   ONGOING: 'Sessions en cours',
-  REPORTED: 'Sessions restituées',
+  RESTITUE: 'Sessions restituées',
   TO_VALIDATE: 'Nouvelles sessions',
 } as const satisfies Record<SessionStatus, string>;
 

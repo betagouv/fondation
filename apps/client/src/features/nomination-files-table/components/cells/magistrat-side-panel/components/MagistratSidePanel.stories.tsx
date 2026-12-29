@@ -230,12 +230,12 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
   const isSg = args.view === 'sg';
   const personalContent = PERSONAL_CONTENT[args.isImpersonated ? 'impersonated' : args.view];
   const lockedReason = args.lockedReason === NONE ? null : args.lockedReason;
-  const isReported = lockedReason === 'REPORTED';
+  const isRestitue = lockedReason === 'RESTITUE';
 
   const chosenOutcome = args.outcome === NONE ? null : args.outcome;
-  // a validated procès-verbal only acts final outcomes, so a reported file never holds a pending one
+  // a validated procès-verbal only acts final outcomes, so a dossier restitué never holds a pending one
   const outcome =
-    isReported && (!chosenOutcome || PENDING_OUTCOMES.has(chosenOutcome)) ? 'VALIDATED' : chosenOutcome;
+    isRestitue && (!chosenOutcome || PENDING_OUTCOMES.has(chosenOutcome)) ? 'VALIDATED' : chosenOutcome;
 
   const id = ['dossier', ...Object.values(args)].join('-');
 
@@ -275,9 +275,9 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
       posteActuel: 'Vice-présidente au tribunal judiciaire de LYON',
       posteCible: 'Conseillère à la cour d’appel de PARIS',
       rang: '(12 sur 45)',
-      status: isReported
-        ? { dates: [{ day: 5, month: 10, year: 2026 }], value: 'DSJ_REPORTED' }
-        : { dates: [], value: 'TO_REPORT' },
+      status: isRestitue
+        ? { dates: [{ day: 5, month: 10, year: 2026 }], value: 'DSJ_RESTITUE' }
+        : { dates: [], value: 'A_RESTITUER' },
     },
     excludedJuridictionConflicts: [],
     expectedRapporteursCount: isAuditionedPosition ? 2 : null,
@@ -605,7 +605,7 @@ const meta = {
     lockedReason: {
       control: 'inline-radio',
       description:
-        'a reported file always holds a final outcome: VALIDATED stands in for a pending or no outcome',
+        'a dossier restitué always holds a final outcome: VALIDATED stands in for a pending or no outcome',
       options: LOCKED_REASONS,
     },
     missingEvaluation: { control: 'boolean' },

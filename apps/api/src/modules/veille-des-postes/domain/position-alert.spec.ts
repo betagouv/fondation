@@ -140,25 +140,25 @@ describe('alertRulesOf', () => {
 });
 
 describe('proposalStageOf', () => {
-  const NOT_REPORTED = { isArchived: false, isOnTargetedPosition: false, isReported: false, outcome: null };
+  const NOT_RESTITUE = { isArchived: false, isOnTargetedPosition: false, isRestitue: false, outcome: null };
 
   it('leaves a proposal proposed until a validated procès-verbal gives it a final outcome', () => {
-    expect(proposalStageOf(NOT_REPORTED)).toBe('PROPOSED');
+    expect(proposalStageOf(NOT_RESTITUE)).toBe('PROPOSED');
   });
 
-  it('awaits nothing more of a proposal reported with an outcome other than favorable', () => {
-    expect(proposalStageOf({ ...NOT_REPORTED, isReported: true, outcome: 'NON_VALIDATED' })).toBeNull();
+  it('awaits nothing more of a proposal restituée with an outcome other than favorable', () => {
+    expect(proposalStageOf({ ...NOT_RESTITUE, isRestitue: true, outcome: 'NON_VALIDATED' })).toBeNull();
   });
 
-  it('names the holder of a proposal reported as favorable until they are on the position it targets', () => {
-    const favorable = { ...NOT_REPORTED, isReported: true, outcome: 'VALIDATED' } as const;
+  it('names the holder of a proposal restituée as favorable until they are on the position it targets', () => {
+    const favorable = { ...NOT_RESTITUE, isRestitue: true, outcome: 'VALIDATED' } as const;
 
     expect(proposalStageOf(favorable)).toBe('NOMINATED');
     expect(proposalStageOf({ ...favorable, isOnTargetedPosition: true })).toBeNull();
   });
 
   it('awaits nothing of an archived session', () => {
-    expect(proposalStageOf({ ...NOT_REPORTED, isArchived: true })).toBeNull();
+    expect(proposalStageOf({ ...NOT_RESTITUE, isArchived: true })).toBeNull();
   });
 });
 

@@ -18,7 +18,7 @@ import {
   OrdreDuJourFileBlockEdited,
   OrdreDuJourFileBlockReset,
   UnknownOrdreDuJourFileBlock,
-  OrdreDuJourFilesAlreadyReported,
+  OrdreDuJourFilesAlreadyInNotice,
   OrdreDuJourFilesOutsideSession,
   OrdreDuJourFilesRapporteursUpdated,
   OrdreDuJourFilesUpdated,
@@ -29,17 +29,17 @@ import {
 import { OrdreDuJourSnapshot } from './ordre-du-jour-snapshot';
 
 const AUTHOR = 'author-1';
-const NO_RESTITUE_FILE: ReadonlySet<string> = new Set();
+const NO_FILE_IN_NOTICE: ReadonlySet<string> = new Set();
 const DURAND = { id: 'user-durand', name: 'Mme Lucie DURAND' };
 const MARTIN = { id: 'user-martin', name: 'M. Paul MARTIN' };
 
-function restituesFiles(...nominationFileIds: string[]): ReadonlySet<string> {
+function filesInNotice(...nominationFileIds: string[]): ReadonlySet<string> {
   return new Set(nominationFileIds);
 }
 
 describe('OrdreDuJour', () => {
   const props = Object.freeze({
-    actedNominationFileIds: NO_RESTITUE_FILE,
+    actedNominationFileIds: NO_FILE_IN_NOTICE,
     authorId: 'author-1',
     date: DateOnly.fromJson({ day: 2, month: 2, year: 2026 }),
     nominationFileIds: new Set(['nf-1']),
@@ -117,10 +117,10 @@ describe('OrdreDuJour', () => {
     const act = () =>
       OrdreDuJour.create({
         ...props,
-        actedNominationFileIds: restituesFiles(props.nominationFiles[0].id),
+        actedNominationFileIds: filesInNotice(props.nominationFiles[0].id),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesAlreadyReported);
+    expect(act).toThrow(OrdreDuJourFilesAlreadyInNotice);
   });
 
   it('should prevent creating an ordre du jour with a file of another session', () => {
@@ -138,13 +138,13 @@ describe('OrdreDuJour', () => {
 
     const act = () =>
       ordreDuJour.updateFiles({
-        actedNominationFileIds: restituesFiles('nf-2'),
+        actedNominationFileIds: filesInNotice('nf-2'),
         authorId: props.authorId,
         nominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
         sessionNominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesAlreadyReported);
+    expect(act).toThrow(OrdreDuJourFilesAlreadyInNotice);
   });
 
   it('should allow keeping a file of the ordre du jour that became restitué', () => {
@@ -152,7 +152,7 @@ describe('OrdreDuJour', () => {
 
     const act = () =>
       ordreDuJour.updateFiles({
-        actedNominationFileIds: restituesFiles(props.nominationFiles[0].id),
+        actedNominationFileIds: filesInNotice(props.nominationFiles[0].id),
         authorId: props.authorId,
         nominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
         sessionNominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
@@ -166,7 +166,7 @@ describe('OrdreDuJour', () => {
 
     const act = () =>
       ordreDuJour.updateFiles({
-        actedNominationFileIds: restituesFiles(props.nominationFiles[0].id),
+        actedNominationFileIds: filesInNotice(props.nominationFiles[0].id),
         authorId: props.authorId,
         nominationFileIds: new Set(['nf-2']),
         sessionNominationFileIds: new Set(['nf-2']),
@@ -180,7 +180,7 @@ describe('OrdreDuJour', () => {
 
     const act = () =>
       ordreDuJour.updateFiles({
-        actedNominationFileIds: NO_RESTITUE_FILE,
+        actedNominationFileIds: NO_FILE_IN_NOTICE,
         authorId: props.authorId,
         nominationFileIds: new Set([props.nominationFiles[0].id, 'nf-2']),
         sessionNominationFileIds: new Set([props.nominationFiles[0].id]),
@@ -194,7 +194,7 @@ describe('OrdreDuJour', () => {
 
     const act = () =>
       ordreDuJour.updateFiles({
-        actedNominationFileIds: NO_RESTITUE_FILE,
+        actedNominationFileIds: NO_FILE_IN_NOTICE,
         authorId: props.authorId,
         nominationFileIds: new Set([props.nominationFiles[0].id, 'nf-2']),
         sessionNominationFileIds: new Set(['nf-2']),
@@ -286,7 +286,7 @@ describe('OrdreDuJour', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     ordreDuJour.updateFiles({
-      actedNominationFileIds: NO_RESTITUE_FILE,
+      actedNominationFileIds: NO_FILE_IN_NOTICE,
       authorId: props.authorId,
       nominationFileIds: new Set(props.nominationFiles.map(({ id }) => id)),
       sessionNominationFileIds: new Set(props.nominationFiles.map(({ id }) => id)),
@@ -299,7 +299,7 @@ describe('OrdreDuJour', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     ordreDuJour.updateFiles({
-      actedNominationFileIds: NO_RESTITUE_FILE,
+      actedNominationFileIds: NO_FILE_IN_NOTICE,
       authorId: props.authorId,
       nominationFileIds: new Set(['nf-2']),
       sessionNominationFileIds: new Set(['nf-2']),

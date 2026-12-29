@@ -10,9 +10,9 @@ import {
   type NominationFileOutcomeEnum,
 } from '../../../../shared/nomination-file-outcome.enum';
 
-/** a file is reported once a validated procès-verbal acts it and it still holds a final outcome */
+/** a dossier is restitué once a validated procès-verbal acts it and it still holds a final outcome */
 @Injectable()
-export class SessionReportedFilesFinder {
+export class RestitueFilesFinder {
   constructor(
     private readonly db: Db,
     @Inject(forwardRef(() => DocsService))
@@ -28,12 +28,12 @@ export class SessionReportedFilesFinder {
       select: { id: true, outcome: true } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });
-    return this.reportedAmong(files);
+    return this.restitueAmong(files);
   }
 
-  /** sessions with every file reported are left out */
+  /** sessions with every dossier restitué are left out */
   @Transactional()
-  async unreportedCountBySession(query: { sessionIds: readonly string[] }): Promise<Map<string, number>> {
+  async remainingFilesCountBySession(query: { sessionIds: readonly string[] }): Promise<Map<string, number>> {
     if (query.sessionIds.length === 0) return new Map();
     assertPgParams(query.sessionIds);
 
@@ -41,17 +41,17 @@ export class SessionReportedFilesFinder {
       select: { id: true, outcome: true, sessionId: true } satisfies Prisma.DossierDeNominationSelect,
       where: { sessionId: { in: [...query.sessionIds] } },
     });
-    const reportedFileIds = await this.reportedAmong(files);
+    const restitueFileIds = await this.restitueAmong(files);
 
-    const unreported = new Map<string, number>();
+    const remaining = new Map<string, number>();
     for (const file of files) {
-      if (reportedFileIds.has(file.id)) continue;
-      unreported.set(file.sessionId, (unreported.get(file.sessionId) ?? 0) + 1);
+      if (restitueFileIds.has(file.id)) continue;
+      remaining.set(file.sessionId, (remaining.get(file.sessionId) ?? 0) + 1);
     }
-    return unreported;
+    return remaining;
   }
 
-  private async reportedAmong(
+  private async restitueAmong(
     files: readonly { id: string; outcome: NominationFileOutcomeEnum | null }[],
   ): Promise<Set<string>> {
     const finalFileIds = new Set(
@@ -59,6 +59,6 @@ export class SessionReportedFilesFinder {
     );
     if (finalFileIds.size === 0) return new Set();
 
-    return this.docs.internalFindReportedNominationFiles({ nominationFileIds: finalFileIds });
+    return this.docs.internalFindFilesInProcesVerbal({ nominationFileIds: finalFileIds });
   }
 }

@@ -43,7 +43,7 @@ function anOrdreDuJour(
     // an ordre du jour never validated has nothing to restituer yet
     procesVerbalId,
     procesVerbalReadiness: procesVerbalId ? null : { status: 'READY' },
-    restitution: props.status === 'DRAFT' ? null : { status: 'TO_RESTITUER' },
+    restitution: props.status === 'DRAFT' ? null : { status: 'A_RESTITUER' },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: '2026-08-21T14:30:00.000Z',
@@ -144,22 +144,25 @@ function aMeeting(index: number): SessionDocument[] {
   const meetingDate = { day: 25 - index, month: 9, year: 2026 };
   const ordreDuJour = { id: `ordreDuJour-${index}`, meetingDate };
   const procesVerbal = { id: `pv-${index}`, meetingDate };
-  const reported = { ...ordreDuJour, procesVerbalId: procesVerbal.id };
+  const withProcesVerbal = { ...ordreDuJour, procesVerbalId: procesVerbal.id };
 
   switch (index % 8) {
     case 0:
       return [anOrdreDuJour(ordreDuJour)];
     case 1:
-      return [anOrdreDuJour({ ...reported, ...RESTITUE }), aProcesVerbal(procesVerbal)];
+      return [anOrdreDuJour({ ...withProcesVerbal, ...RESTITUE }), aProcesVerbal(procesVerbal)];
     case 2:
       return [
-        anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
+        anOrdreDuJour({ ...withProcesVerbal, ...CHANGES_IN_PROGRESS }),
         aProcesVerbal({ ...procesVerbal, outdated: true }),
       ];
     case 3:
       return [anOrdreDuJour({ ...ordreDuJour, ...DRAFT })];
     case 4:
-      return [anOrdreDuJour({ ...reported, outdated: true }), aProcesVerbal({ ...procesVerbal, ...DRAFT })];
+      return [
+        anOrdreDuJour({ ...withProcesVerbal, outdated: true }),
+        aProcesVerbal({ ...procesVerbal, ...DRAFT }),
+      ];
     case 5:
       return [
         anOrdreDuJour({
@@ -174,7 +177,7 @@ function aMeeting(index: number): SessionDocument[] {
       ];
     case 6:
       return [
-        anOrdreDuJour(reported),
+        anOrdreDuJour(withProcesVerbal),
         aProcesVerbal({
           ...procesVerbal,
           draftChangesBy: 'SYSTEM',
@@ -188,7 +191,7 @@ function aMeeting(index: number): SessionDocument[] {
       ];
     default:
       return [
-        anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),
+        anOrdreDuJour({ ...withProcesVerbal, ...CHANGES_IN_PROGRESS }),
         aProcesVerbal({ ...procesVerbal, ...CHANGES_IN_PROGRESS }),
       ];
   }

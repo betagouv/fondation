@@ -531,7 +531,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    // the other file keeps the session from being reported as a whole
+    // the other file keeps the session from being restituée as a whole
     expect(data.items).toEqual([
       expect.objectContaining({ alerts: [], juridiction: expect.objectContaining({ id: 'TJ  GRASSE' }) }),
       expect.objectContaining({

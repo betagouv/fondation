@@ -11,16 +11,16 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { ListGdsNominationSessionsQueryDto } from '../dtos/transparence-session.dto';
-import { ReportedSessionsFinder } from '../finders/reported-sessions.finder';
+import { RestitueSessionsFinder } from '../finders/restitue-sessions.finder';
 
-const SESSION_STATUSES = ['TO_VALIDATE', 'READY', 'REPORTED'] as const;
+const SESSION_STATUSES = ['TO_VALIDATE', 'READY', 'RESTITUE'] as const;
 type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 @Injectable()
 export class ListNominationSessionsQuery {
   constructor(
     private readonly db: Db,
-    private readonly reportedSessionsFinder: ReportedSessionsFinder,
+    private readonly restitueSessionsFinder: RestitueSessionsFinder,
   ) {}
 
   async handle(query: {
@@ -51,7 +51,7 @@ export class ListNominationSessionsQuery {
           ? [{ date: direction }]
           : [{ date: 'desc' as const }, { createdAt: 'asc' as const }];
 
-    const [totalCount, sessions, reportedIds] = await this.db.withTransaction(async () => {
+    const [totalCount, sessions, restitueIds] = await this.db.withTransaction(async () => {
       const txCount = await this.db.tx.session.count({ where });
       const txSessions = await this.db.tx.session.findMany({
         where,
@@ -70,11 +70,11 @@ export class ListNominationSessionsQuery {
         } satisfies Prisma.SessionSelect,
       });
 
-      const txReportedIds = await this.reportedSessionsFinder.reportedSessionIds({
+      const txRestitueIds = await this.restitueSessionsFinder.restitueSessionIds({
         sessionIds: txSessions.map((s) => s.id),
       });
 
-      return [txCount, txSessions, txReportedIds];
+      return [txCount, txSessions, txRestitueIds];
     });
 
     const items = sessions.map((s) => ({
@@ -84,7 +84,7 @@ export class ListNominationSessionsQuery {
       date: DateOnly.fromUtcDate(s.date).toJson(),
       dueDate: DateOnly.fromOptionalUtcDate(s.transparenceGds?.dueDate)?.toJson() ?? null,
       typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(s.typeDeSaisine),
-      status: ListNominationSessionsQuery.computeStatus(s, reportedIds),
+      status: ListNominationSessionsQuery.computeStatus(s, restitueIds),
     }));
 
     return paginate({ items, totalCount, pagination: query.pagination });
@@ -92,10 +92,10 @@ export class ListNominationSessionsQuery {
 
   private static computeStatus(
     session: { id: string; validatedAt: Date | null },
-    reportedIds: ReadonlySet<string>,
+    restitueIds: ReadonlySet<string>,
   ): SessionStatus {
     if (!session.validatedAt) return 'TO_VALIDATE';
-    if (reportedIds.has(session.id)) return 'REPORTED';
+    if (restitueIds.has(session.id)) return 'RESTITUE';
     return 'READY';
   }
 }

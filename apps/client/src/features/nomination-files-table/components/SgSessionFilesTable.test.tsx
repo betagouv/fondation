@@ -66,7 +66,7 @@ describe('SgSessionFilesTable', () => {
   });
 
   it('should offer only the observation on a selection holding a frozen file', async () => {
-    listFiles('REPORTED');
+    listFiles('RESTITUE');
     renderTable();
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /^Ligne 1 : / }));
@@ -82,7 +82,7 @@ describe('SgSessionFilesTable', () => {
     const { reload } = renderTable();
 
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Sélectionner la ligne 1' }));
-    listFiles('REPORTED');
+    listFiles('RESTITUE');
     await reload();
 
     expect(await screen.findByRole('checkbox', { name: /^Ligne 1 : / })).toBeChecked();

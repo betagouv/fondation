@@ -18,7 +18,7 @@ import {
   NoticeDeRestitutionEndTimeShouldBeBeforeStartTime,
   NoticeDeRestitutionNotRestituee,
   NoticeDeRestitutionNotValidated,
-  NoticeDeRestitutionOrdreDuJourAlreadyReported,
+  OrdreDuJourAlreadyInNoticeDeRestitution,
   UnknownNoticeDeRestitutionPresidentDeSeance,
   UnknownNoticeDeRestitutionSecretaireDeSeance,
 } from '../domain/notice-de-restitution';
@@ -83,7 +83,7 @@ export class NoticesDeRestitutionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof NoticeDeRestitutionOrdreDuJourAlreadyReported) {
+          if (err instanceof OrdreDuJourAlreadyInNoticeDeRestitution) {
             return new BadRequestException({
               validationError: `Un des ordre du jour sélectionnés fait déjà partie d'une notice de restitution`,
             });

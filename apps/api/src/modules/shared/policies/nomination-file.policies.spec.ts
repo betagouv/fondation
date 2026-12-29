@@ -13,24 +13,24 @@ describe('nominationFileLock', () => {
   describe('given a non-archived session', () => {
     const session = { isArchived: false };
 
-    it('leaves a file open while it has not been reported', () => {
-      expect(nominationFileLock({ isReported: false }, session)).toBeNull();
+    it('leaves a file open while it has not been restitué', () => {
+      expect(nominationFileLock({ isRestitue: false }, session)).toBeNull();
     });
 
     it('locks a file already acted in a restituted procès-verbal', () => {
-      expect(nominationFileLock({ isReported: true }, session)).toBe('REPORTED');
+      expect(nominationFileLock({ isRestitue: true }, session)).toBe('RESTITUE');
     });
   });
 
   describe('given an archived session', () => {
     const session = { isArchived: true };
 
-    it('locks a file that was never reported', () => {
-      expect(nominationFileLock({ isReported: false }, session)).toBe('ARCHIVED_SESSION');
+    it('locks a file that was never restitué', () => {
+      expect(nominationFileLock({ isRestitue: false }, session)).toBe('ARCHIVED_SESSION');
     });
 
     it('blames the archive first', () => {
-      expect(nominationFileLock({ isReported: true }, session)).toBe('ARCHIVED_SESSION');
+      expect(nominationFileLock({ isRestitue: true }, session)).toBe('ARCHIVED_SESSION');
     });
   });
 });
@@ -97,7 +97,7 @@ describe('canUpdateNominationFile', () => {
     expect(canUpdateNominationFile({ lockedReason: null }, secretariat)).toBe(true);
   });
 
-  it.each(['ARCHIVED_SESSION', 'REPORTED'] as const)('freezes a locked file (%s)', (lockedReason) => {
+  it.each(['ARCHIVED_SESSION', 'RESTITUE'] as const)('freezes a locked file (%s)', (lockedReason) => {
     expect(canUpdateNominationFile({ lockedReason }, secretariat)).toBe(false);
   });
 
@@ -137,7 +137,7 @@ describe('juridictionSheetRequired', () => {
   });
 
   it('asks nothing of whoever cannot update the dossier', () => {
-    expect(juridictionSheetRequired({ ...awaited, lockedReason: 'REPORTED' }, secretariat)).toBe(false);
+    expect(juridictionSheetRequired({ ...awaited, lockedReason: 'RESTITUE' }, secretariat)).toBe(false);
     expect(juridictionSheetRequired(awaited, { role: 'MEMBRE_COMMUN' })).toBe(false);
   });
 });

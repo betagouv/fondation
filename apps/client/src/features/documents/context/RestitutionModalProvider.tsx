@@ -22,12 +22,12 @@ import {
   type RestitutionsResult,
 } from '@queries/ordre-du-jour.queries';
 
-import { RestitutionModalContext, type NoticeDeRestitutionToRestituer } from './restitution-modal.context';
+import { RestitutionModalContext, type NoticeDeRestitutionARestituer } from './restitution-modal.context';
 
 const FORM_ID = 'restitution-form';
 
 function RestitutionModal(props: {
-  noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[];
+  noticesDeRestitution: readonly NoticeDeRestitutionARestituer[];
   onClose: () => void;
   onClosed: () => void;
   open: boolean;
@@ -173,7 +173,7 @@ function RestitutionModal(props: {
 
 type RestitutionModalSession = {
   id: number;
-  noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[];
+  noticesDeRestitution: readonly NoticeDeRestitutionARestituer[];
 };
 
 type RestitutionModalState =
@@ -186,7 +186,7 @@ export function RestitutionModalProvider({ children }: PropsWithChildren) {
   const lastSessionId = useRef(0);
 
   const restituerNoticesDeRestitution = useCallback(
-    (noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[]) => {
+    (noticesDeRestitution: readonly NoticeDeRestitutionARestituer[]) => {
       lastSessionId.current += 1;
       setState({ session: { id: lastSessionId.current, noticesDeRestitution }, status: 'open' });
     },

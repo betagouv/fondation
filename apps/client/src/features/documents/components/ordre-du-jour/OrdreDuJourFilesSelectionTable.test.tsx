@@ -120,7 +120,7 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should preselect the files of the ordre du jour but never one that cannot join it', async () => {
     mockQueries({
-      ineligible: [{ id: 'dossier-2', reason: 'REPORTED' }],
+      ineligible: [{ id: 'dossier-2', reason: 'RESTITUE' }],
       items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 
@@ -131,7 +131,7 @@ describe('OrdreDuJourFilesSelectionTable', () => {
 
   it('should leave the files that cannot join an ordre du jour out of a global selection', async () => {
     mockQueries({
-      ineligible: [{ id: 'dossier-2', reason: 'REPORTED' }],
+      ineligible: [{ id: 'dossier-2', reason: 'RESTITUE' }],
       items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
     });
 

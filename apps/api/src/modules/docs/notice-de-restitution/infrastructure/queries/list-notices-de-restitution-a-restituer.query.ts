@@ -17,10 +17,10 @@ import {
 } from '../notice-de-restitution-status';
 
 @Injectable()
-export class ListNoticesDeRestitutionToRestituerQuery {
+export class ListNoticesDeRestitutionARestituerQuery {
   constructor(private readonly db: Db) {}
 
-  async handle(): Promise<ListedNoticesDeRestitutionToRestituerDto> {
+  async handle(): Promise<ListedNoticesDeRestitutionARestituerDto> {
     const noticesDeRestitution = await this.db.tx.noticeDeRestitution.findMany({
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
@@ -78,7 +78,7 @@ export class ListNoticesDeRestitutionToRestituerQuery {
   }
 }
 
-export class ListedNoticesDeRestitutionToRestituerDto extends createZodDto(
+export class ListedNoticesDeRestitutionARestituerDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({

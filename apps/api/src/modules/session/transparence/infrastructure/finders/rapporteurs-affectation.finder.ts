@@ -5,7 +5,7 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 
 import { AffectationVersionFinder } from './affectation-version.finder';
-import { SessionReportedFilesFinder } from './session-reported-files.finder';
+import { RestitueFilesFinder } from './restitue-files.finder';
 
 @Injectable()
 export class RapporteursAffectationFinder {
@@ -13,7 +13,7 @@ export class RapporteursAffectationFinder {
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
 
-    private readonly reportedFiles: SessionReportedFilesFinder,
+    private readonly restitueFiles: RestitueFilesFinder,
   ) {}
 
   // the secretariat works on the last version of the affectations, published or not
@@ -28,11 +28,11 @@ export class RapporteursAffectationFinder {
       : await this.db.tx.nominationFileToRapporteur.count({
           where: { nominationFileId: query.nominationFileId, versionId: version.id },
         } satisfies Prisma.NominationFileToRapporteurCountArgs);
-    const reportedFileIds = await this.reportedFiles.find({
+    const restitueFileIds = await this.restitueFiles.find({
       nominationFileIds: new Set([query.nominationFileId]),
     });
 
-    return { isLocked: reportedFileIds.has(query.nominationFileId), rapporteursCount };
+    return { isLocked: restitueFileIds.has(query.nominationFileId), rapporteursCount };
   }
 
   @Transactional()

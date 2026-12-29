@@ -66,7 +66,7 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
     posteActuel: 'Conseillère à la cour d’appel de Lyon',
     posteCible: 'Présidente de chambre à la cour d’appel de Paris',
     rang: '12 sur 45',
-    status: { dates: [], value: 'TO_REPORT' },
+    status: { dates: [], value: 'A_RESTITUER' },
     version: 2,
   },
   excludedJuridictionConflicts: [],

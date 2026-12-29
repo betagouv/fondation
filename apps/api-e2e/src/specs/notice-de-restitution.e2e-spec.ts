@@ -102,7 +102,7 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour]);
 
-    const created = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const created = await agent.docs.listNoticesDeRestitutionARestituer();
     expect(created.data!.items.find(({ id }) => id === noticeDeRestitutionId)).toMatchObject({
       canRestituer: false,
       status: 'DRAFT',
@@ -110,7 +110,7 @@ test.describe('Notice', () => {
 
     await agent.docs.generateNoticeDeRestitutionHtml({ path: { noticeDeRestitutionId } });
 
-    const listed = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     const written = listed.data!.items.find(({ id }) => id === noticeDeRestitutionId);
     expect(written?.status).toBe('DRAFT');
     expect(written?.createdBy?.name).toEqual(expect.any(String));
@@ -126,7 +126,7 @@ test.describe('Notice', () => {
 
     await agent.docs.validateNoticeDeRestitution({ path: { noticeDeRestitutionId } });
 
-    const validated = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const validated = await agent.docs.listNoticesDeRestitutionARestituer();
     const ready = validated.data!.items.find(({ id }) => id === noticeDeRestitutionId);
     expect(ready).toMatchObject({ canRestituer: true, status: 'VALIDATED' });
     // validating settles the notice, it does not rewrite it
@@ -146,7 +146,7 @@ test.describe('Notice', () => {
       path: { noticeDeRestitutionId },
     });
 
-    const edited = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const edited = await agent.docs.listNoticesDeRestitutionARestituer();
     const afterEdition = edited.data!.items.find(({ id }) => id === noticeDeRestitutionId);
     expect(afterEdition?.updatedAt).toEqual(expect.any(String));
     expect(afterEdition?.updatedBy?.id).toBe(afterEdition?.createdBy?.id);
@@ -220,7 +220,7 @@ test.describe('Notice', () => {
     });
     expect(saved.response?.status).toBe(204);
 
-    const listed = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     expect(listed.data!.items.find(({ id }) => id === noticeDeRestitutionId)).toMatchObject({
       status: 'VALIDATED',
       updatedAt: null,
@@ -284,7 +284,7 @@ test.describe('Notice', () => {
     });
     expect(saved.response?.status).toBe(204);
 
-    const listed = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     expect(listed.data!.items.find(({ id }) => id === noticeDeRestitutionId)).toMatchObject({
       status: 'VALIDATED',
       updatedAt: null,
@@ -307,13 +307,13 @@ test.describe('Notice', () => {
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
       return readiness.data!.ordreDuJourBlocker;
     };
-    expect(await ordreDuJourBlocker()).toBe('ALL_FILES_REPORTED');
+    expect(await ordreDuJourBlocker()).toBe('ALL_FILES_IN_NOTICE');
 
     const cancelled = await agent.docs.cancelRestitution({ path: { noticeDeRestitutionId } });
     expect(cancelled.response?.status).toBe(204);
 
-    expect(await ordreDuJourBlocker()).not.toBe('ALL_FILES_REPORTED');
-    const listed = await agent.docs.listNoticesDeRestitutionToRestituer();
+    expect(await ordreDuJourBlocker()).not.toBe('ALL_FILES_IN_NOTICE');
+    const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     expect(listed.data!.items.find(({ id }) => id === noticeDeRestitutionId)?.status).toBe('VALIDATED');
     const metadata = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
     expect(metadata.data!.restitution).toBeNull();
@@ -369,7 +369,7 @@ test.describe('Notice', () => {
       expect.objectContaining({ takenBy: expect.objectContaining({ id: firstNoticeDeRestitutionId }) }),
     ]);
 
-    const listed = await agent.docs.listNoticesDeRestitutionToRestituer();
+    const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     const hasRemovedOrdresDuJour = (noticeDeRestitutionId: string) =>
       listed.data!.items.find(({ id }) => id === noticeDeRestitutionId)?.hasRemovedOrdresDuJour;
     expect(hasRemovedOrdresDuJour(sharingNoticeDeRestitutionId)).toBe(true);

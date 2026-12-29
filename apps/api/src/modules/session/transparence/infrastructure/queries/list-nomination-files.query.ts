@@ -77,7 +77,7 @@ import { MagistratExcludedMembresFinder } from '../finders/magistrat-excluded-me
 import { MembresDeportesFinder } from '../finders/membres-deportes.finder';
 import { NominationFileCommentChangesFinder } from '../finders/nomination-file-comment-changes.finder';
 import { NominationFileJuridictionsFinder } from '../finders/nomination-file-juridictions.finder';
-import { SessionReportedFilesFinder } from '../finders/session-reported-files.finder';
+import { RestitueFilesFinder } from '../finders/restitue-files.finder';
 
 @Injectable()
 export class ListNominationFilesQuery {
@@ -93,7 +93,7 @@ export class ListNominationFilesQuery {
 
     @Inject(forwardRef(() => DocsService))
     private readonly docs: DocsService,
-    private readonly reportedFiles: SessionReportedFilesFinder,
+    private readonly restitueFiles: RestitueFilesFinder,
     @Inject(forwardRef(() => ObservationService))
     private readonly observations: ObservationService,
   ) {}
@@ -234,7 +234,7 @@ export class ListNominationFilesQuery {
 
     const nominationFileIds = new Set(txFiles.map(({ id }) => id));
     const linkedDocs = await this.docs.internalFindNominationFilesLinkedDocs({ nominationFileIds });
-    const reportedFileIds = await this.reportedFiles.find({ nominationFileIds });
+    const restitueFileIds = await this.restitueFiles.find({ nominationFileIds });
     const auditions = await this.auditionsSeen.findNominationFiles({
       nominationFileIds: [...nominationFileIds],
       role: query.user.role,
@@ -284,7 +284,7 @@ export class ListNominationFilesQuery {
       ...file,
       juridictions: juridictions.get(file.id) ?? { current: null, targeted: null },
       lockedReason: nominationFilesPolicies.nominationFileLock(
-        { isReported: reportedFileIds.has(file.id) },
+        { isRestitue: restitueFileIds.has(file.id) },
         { isArchived },
       ),
       status: transparenceFileStatus({ docs: linkedDocs.get(file.id) ?? [] }),

@@ -16,14 +16,14 @@ import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { sessionLabel } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { ReportedSessionsFinder } from '../finders/reported-sessions.finder';
+import { RestitueSessionsFinder } from '../finders/restitue-sessions.finder';
 
 @Injectable()
 export class DetailNominationSessionQuery {
   constructor(
     private readonly db: Db,
     private readonly affectationVersionFinder: AffectationVersionFinder,
-    private readonly reportedSessionsFinder: ReportedSessionsFinder,
+    private readonly restitueSessionsFinder: RestitueSessionsFinder,
   ) {}
 
   @Transactional()
@@ -67,10 +67,10 @@ export class DetailNominationSessionQuery {
     const affectationsCount = session.affectationVersions[0]?._count.affectations ?? 0;
     const isDeletable = session._count.attachments === 0 && affectationsCount === 0;
 
-    const unreportedCount = await this.reportedSessionsFinder.unreportedFilesCount({
+    const remainingFilesCount = await this.restitueSessionsFinder.remainingFilesCount({
       sessionId: query.sessionId,
     });
-    const isArchivable = !!session.validatedAt && !session.archivedAt && unreportedCount === 0;
+    const isArchivable = !!session.validatedAt && !session.archivedAt && remainingFilesCount === 0;
 
     const formation = prismaFormationEnumToFormationEnum(session.formation);
     const date = DateOnly.fromUtcDate(session.date);

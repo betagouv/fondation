@@ -50,6 +50,12 @@ const h = createColumnHelper<FollowedUpObservation>();
 // the sessions never move: the reception date only orders the blocs inside each one, most recent first
 // as the API does without a sort
 const DEFAULT_SORTING: FollowedUpObservationsSorting = [{ desc: true, id: 'dateReception' }];
+const SESSION_STATUSES = new Set<string>([
+  'ARCHIVED',
+  'ONGOING',
+  'RESTITUE',
+  'TO_VALIDATE',
+] satisfies SessionStatus[]);
 const SORTABLE_COLUMNS = new Set<string>(['dateReception']);
 const YEAR = /^\d{4}$/;
 
@@ -104,9 +110,10 @@ export function FollowedUpObservationsTable(props: {
   const filters: FollowedUpObservationsTableState = {
     followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
     search: tableState.globalFilter ?? '',
-    sessionStatuses: tableState.columnFilters.flatMap((filter) =>
-      filter.id === 'sessionStatuses' ? filter.value : [],
-    ),
+    // a saved link can carry a former status: the API would refuse the whole list
+    sessionStatuses: tableState.columnFilters
+      .flatMap((filter) => (filter.id === 'sessionStatuses' ? filter.value : []))
+      .filter((status) => SESSION_STATUSES.has(status)),
     sessionYears: checkedYears.filter((year) => YEAR.test(year)),
     sorting,
     trackingStatuses,
@@ -140,7 +147,7 @@ export function FollowedUpObservationsTable(props: {
       values: [
         { id: 'TO_VALIDATE', label: intl.formatMessage({ defaultMessage: 'Nouvelles sessions' }) },
         { id: 'ONGOING', label: intl.formatMessage({ defaultMessage: 'Sessions en cours' }) },
-        { id: 'REPORTED', label: intl.formatMessage({ defaultMessage: 'Sessions restituées' }) },
+        { id: 'RESTITUE', label: intl.formatMessage({ defaultMessage: 'Sessions restituées' }) },
         { id: 'ARCHIVED', label: intl.formatMessage({ defaultMessage: 'Sessions archivées' }) },
       ] satisfies { id: SessionStatus; label: string }[],
     };

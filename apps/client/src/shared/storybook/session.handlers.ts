@@ -201,7 +201,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
           .filter(({ id }) => !!ordreDuJourEligibleFileIds && !ordreDuJourEligibleFileIds.includes(id))
           .map(({ content, id }) => ({
             id,
-            reason: content.status.value === 'DSJ_REPORTED' ? 'REPORTED' : 'UNIDENTIFIED',
+            reason: content.status.value === 'DSJ_RESTITUE' ? 'RESTITUE' : 'UNIDENTIFIED',
           }));
       const unidentifiedIds = new Set(
         ineligible.flatMap(({ id, reason }) => (reason === 'UNIDENTIFIED' ? [id] : [])),
@@ -209,7 +209,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
 
       return HttpResponse.json<FoundOrdreDuJourNominationFiles>({
         ineligible: [...ineligible],
-        // like the API, an unidentified file is never an item, a reported one stays one
+        // like the API, an unidentified file is never an item, one restitué stays one
         items: files.flatMap(({ content, id, rapporteurs }) =>
           unidentifiedIds.has(id) || !content.detectedMagistratId || content.numeroDeDossier === null
             ? []

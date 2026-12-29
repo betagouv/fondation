@@ -15,13 +15,13 @@ import { ActedNominationFilesFinder } from '../finders/acted-nomination-files.fi
 import { OrdreDuJourFinder } from '../finders/ordre-du-jour.finder';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
-const ORDRE_DU_JOUR_BLOCKERS = ['ARCHIVED', 'NO_AFFECTATION', 'ALL_FILES_REPORTED'] as const;
+const ORDRE_DU_JOUR_BLOCKERS = ['ARCHIVED', 'NO_AFFECTATION', 'ALL_FILES_IN_NOTICE'] as const;
 
 const ORDRE_DU_JOUR_WARNINGS = ['NEVER_PUBLISHED', 'UNPUBLISHED_CHANGES'] as const;
 
 const PROCES_VERBAL_BLOCKERS = [
   'NO_ORDRE_DU_JOUR',
-  'ALL_ORDRES_DU_JOUR_REPORTED',
+  'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL',
   'NEVER_PUBLISHED',
   'INCOMPLETE_ORDRE_DU_JOUR',
 ] as const;
@@ -96,7 +96,7 @@ export class IsSessionReadyForDocGenerationQuery {
 
     const canCreateProcesVerbal =
       !publishedVersion.isNone() &&
-      (await this.ordresDuJour.hasAnyReportableInProcesVerbal({
+      (await this.ordresDuJour.hasAnyReadyForProcesVerbal({
         affectationVersionId: publishedVersion.id,
         sessionId: query.sessionId,
       }));
@@ -155,21 +155,23 @@ export class IsSessionReadyForDocGenerationQuery {
 
     if (ordresDuJour.length === 0) return blocker('NO_ORDRE_DU_JOUR');
 
-    const unreportedOrdresDuJour = ordresDuJour.filter(({ procesVerbalId }) => !isDefined(procesVerbalId));
-    if (unreportedOrdresDuJour.length === 0) return blocker('ALL_ORDRES_DU_JOUR_REPORTED');
+    const ordresDuJourWithoutProcesVerbal = ordresDuJour.filter(
+      ({ procesVerbalId }) => !isDefined(procesVerbalId),
+    );
+    if (ordresDuJourWithoutProcesVerbal.length === 0) return blocker('ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL');
 
     const progress = await this.transparences.internalFindNominationFilesProgress({
       affectationVersionId: query.affectationVersionId,
       nominationFileIds: [
         ...new Set(
-          unreportedOrdresDuJour.flatMap(({ published }) =>
+          ordresDuJourWithoutProcesVerbal.flatMap(({ published }) =>
             published.nominationFiles.map(({ nominationFileId }) => nominationFileId).filter(isDefined),
           ),
         ),
       ],
     });
 
-    const incompleteOrdresDuJour = unreportedOrdresDuJour.flatMap((ordreDuJour) => {
+    const incompleteOrdresDuJour = ordresDuJourWithoutProcesVerbal.flatMap((ordreDuJour) => {
       const { filesCount, filesWithoutOutcome, filesWithoutRapporteur, filesWithUnpublishedRapporteur } =
         ordreDuJourProgressOf(
           ordreDuJour.published.nominationFiles.map(({ nominationFileId }) =>
@@ -214,7 +216,7 @@ function ordreDuJourBlockerOf(session: {
   hasAnyUnactedFile: boolean;
 }): (typeof ORDRE_DU_JOUR_BLOCKERS)[number] | null {
   if (!session.hasAnyRapporteur) return 'NO_AFFECTATION';
-  if (!session.hasAnyUnactedFile) return 'ALL_FILES_REPORTED';
+  if (!session.hasAnyUnactedFile) return 'ALL_FILES_IN_NOTICE';
 
   return null;
 }

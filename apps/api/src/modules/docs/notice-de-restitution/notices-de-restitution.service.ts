@@ -27,13 +27,13 @@ import { DetailsNoticeDeRestitutionPdfDocumentQuery } from './infrastructure/que
 import { FindNoticeDeRestitutionDocumentPdfQuery } from './infrastructure/queries/find-notice-de-restitution-document-pdf.query';
 import { FindNoticeDeRestitutionDocumentQuery } from './infrastructure/queries/find-notice-de-restitution-document.query';
 import {
+  ListedNoticesDeRestitutionARestituerDto,
+  ListNoticesDeRestitutionARestituerQuery,
+} from './infrastructure/queries/list-notices-de-restitution-a-restituer.query';
+import {
   ListedNoticesDeRestitutionRestitueesDto,
   ListNoticesDeRestitutionRestitueesQuery,
 } from './infrastructure/queries/list-notices-de-restitution-restituees.query';
-import {
-  ListedNoticesDeRestitutionToRestituerDto,
-  ListNoticesDeRestitutionToRestituerQuery,
-} from './infrastructure/queries/list-notices-de-restitution-to-restituer.query';
 import { NoticeDeRestitutionRepository } from './infrastructure/repositories/notice-de-restitution.repository';
 import {
   removeNoticeDeRestitutionMeetingSessionEndingTime,
@@ -55,7 +55,7 @@ export class NoticesDeRestitutionService {
     private readonly findNoticeDeRestitutionDocumentPdfQuery: FindNoticeDeRestitutionDocumentPdfQuery,
     private readonly findNoticeDeRestitutionDocumentQuery: FindNoticeDeRestitutionDocumentQuery,
     private readonly noticeDeRestitutionRepository: NoticeDeRestitutionRepository,
-    private readonly listNoticesDeRestitutionToRestituerQuery: ListNoticesDeRestitutionToRestituerQuery,
+    private readonly listNoticesDeRestitutionARestituerQuery: ListNoticesDeRestitutionARestituerQuery,
     private readonly listNoticesDeRestitutionRestitueesQuery: ListNoticesDeRestitutionRestitueesQuery,
     private readonly validateNoticeDeRestitutionUseCase: ValidateNoticeDeRestitutionUseCase,
     private readonly auth: SimpleAuthService,
@@ -223,8 +223,8 @@ export class NoticesDeRestitutionService {
     return this.validateNoticeDeRestitutionUseCase.handle(command);
   }
 
-  listNoticesDeRestitutionToRestituer(): Promise<ListedNoticesDeRestitutionToRestituerDto> {
-    return this.listNoticesDeRestitutionToRestituerQuery.handle();
+  listNoticesDeRestitutionARestituer(): Promise<ListedNoticesDeRestitutionARestituerDto> {
+    return this.listNoticesDeRestitutionARestituerQuery.handle();
   }
 
   listNoticesDeRestitutionRestituees(query: {

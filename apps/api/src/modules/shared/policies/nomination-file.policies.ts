@@ -11,11 +11,11 @@ import {
 } from './personal-content.policies';
 
 export function nominationFileLock(
-  file: { isReported: boolean },
+  file: { isRestitue: boolean },
   session: { isArchived: boolean },
 ): NominationFileLockEnum | null {
   if (session.isArchived) return 'ARCHIVED_SESSION';
-  if (file.isReported) return 'REPORTED';
+  if (file.isRestitue) return 'RESTITUE';
 
   return null;
 }

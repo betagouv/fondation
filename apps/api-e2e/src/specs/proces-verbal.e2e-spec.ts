@@ -142,9 +142,9 @@ test.describe('Procès-verbal', () => {
     // the files stay open to another ordre du jour until a notice restituée holds them
     expect(await ruleAcrossEndpoints()).toEqual({
       isArchivable: true,
-      lockedReasons: ['REPORTED', 'REPORTED'],
+      lockedReasons: ['RESTITUE', 'RESTITUE'],
       ordreDuJourBlocker: null,
-      status: 'REPORTED',
+      status: 'RESTITUE',
     });
 
     // a 409, not a 400: a page loaded before the validation explains that the dossier got figé
@@ -160,7 +160,7 @@ test.describe('Procès-verbal', () => {
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
     await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
 
-    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_REPORTED');
+    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_IN_NOTICE');
 
     const rapports = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membre['@user']!.id },
@@ -1126,7 +1126,7 @@ test.describe('Procès-verbal', () => {
     };
 
     expect(await freeOrdreDuJourIds()).not.toContain(ordreDuJour.id);
-    expect(await statusOfFile()).toBe('DSJ_REPORTED');
+    expect(await statusOfFile()).toBe('DSJ_RESTITUE');
 
     const deleted = await agent.docs.deleteProcesVerbal({ path: { procesVerbalId } });
     expect(deleted.response?.status).toBe(204);

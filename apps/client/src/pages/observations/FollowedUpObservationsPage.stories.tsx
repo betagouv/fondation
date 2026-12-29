@@ -97,7 +97,7 @@ const OBSERVATIONS: Observations = [
       date: { day: 2, month: 3, year: 2028 },
       id: 'session-march',
       name: 'Transparence du 2 mars 2028',
-      status: 'REPORTED',
+      status: 'RESTITUE',
     },
     tracking: UNTRACKED,
   },

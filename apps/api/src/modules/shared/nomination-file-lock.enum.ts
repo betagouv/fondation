@@ -1,5 +1,5 @@
 export const NominationFileLockEnum = {
   ARCHIVED_SESSION: 'ARCHIVED_SESSION',
-  REPORTED: 'REPORTED',
+  RESTITUE: 'RESTITUE',
 } as const;
 export type NominationFileLockEnum = (typeof NominationFileLockEnum)[keyof typeof NominationFileLockEnum];

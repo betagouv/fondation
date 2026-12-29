@@ -23,10 +23,10 @@ import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomin
 import { NominationFileOutcomesFinder } from './infrastructure/finders/nomination-file-outcomes.finder';
 import { NominationFilesProgressFinder } from './infrastructure/finders/nomination-files-progress.finder';
 import { RapporteursAffectationFinder } from './infrastructure/finders/rapporteurs-affectation.finder';
-import { ReportedSessionsFinder } from './infrastructure/finders/reported-sessions.finder';
+import { RestitueFilesFinder } from './infrastructure/finders/restitue-files.finder';
+import { RestitueSessionsFinder } from './infrastructure/finders/restitue-sessions.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
 import { SessionLabelsFinder } from './infrastructure/finders/session-labels.finder';
-import { SessionReportedFilesFinder } from './infrastructure/finders/session-reported-files.finder';
 import { SessionStatusesFinder } from './infrastructure/finders/session-statuses.finder';
 import { SynchronisedLolfiSessionsFinder } from './infrastructure/finders/synchronised-lolfi-sessions.finder';
 import { TransparenceFilesFinder } from './infrastructure/finders/transparence-files.finder';
@@ -114,9 +114,9 @@ import { SessionController } from './transparence.controller';
     NominationFilesProgressFinder,
     NominationSessionFinder,
     MembresDeportesFinder,
-    ReportedSessionsFinder,
+    RestitueFilesFinder,
+    RestitueSessionsFinder,
     SessionLabelsFinder,
-    SessionReportedFilesFinder,
     SessionStatusesFinder,
     RapporteursAffectationFinder,
     SessionAuditionsFinder,

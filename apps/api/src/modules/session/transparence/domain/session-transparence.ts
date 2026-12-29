@@ -394,7 +394,7 @@ export class SessionTransparenceIsNotDeletable extends Error {
 }
 
 export class SessionTransparenceIsNotArchivable extends Error {
-  constructor(readonly unreportedFileCount: number) {
+  constructor(readonly remainingFilesCount: number) {
     super();
   }
 }
@@ -964,9 +964,9 @@ export class SessionTransparence {
     this.#messages.push(new SessionTransparenceValidated(this.id, command.userId));
   }
 
-  archive(command: { userId: string; unreportedFileCount: number }): void {
-    if (command.unreportedFileCount > 0) {
-      throw new SessionTransparenceIsNotArchivable(command.unreportedFileCount);
+  archive(command: { userId: string; remainingFilesCount: number }): void {
+    if (command.remainingFilesCount > 0) {
+      throw new SessionTransparenceIsNotArchivable(command.remainingFilesCount);
     }
 
     this.#messages.push(new SessionTransparenceArchived(this.id, command.userId));
