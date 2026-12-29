@@ -44,7 +44,7 @@ test.describe('Session Affectations E2E', () => {
     expect(membreSessions.data!.items).not.toContainEqual(expect.objectContaining({ id: sessionId }));
   });
 
-  test("counts the membre's files of a session by the state of their report", async ({ agent, expect, membre }) => {
+  test("counts the membre's files of a session by the state of their rapport", async ({ agent, expect, membre }) => {
     await agent.sessions.affectRapporteurs({
       body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
@@ -52,13 +52,13 @@ test.describe('Session Affectations E2E', () => {
     });
     await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
 
-    const { data: membreReports } = await membre.membres.listMembreSessionReports({
+    const { data: membreRapports } = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membreId },
       throwOnError: true,
     });
-    await membre.reports.updateReport({
+    await membre.rapports.updateRapport({
       body: { status: 'IN_PROGRESS' },
-      path: { reportId: membreReports.items[0]!.report.id },
+      path: { rapportId: membreRapports.items[0]!.rapport.id },
       throwOnError: true,
     });
 
@@ -70,7 +70,7 @@ test.describe('Session Affectations E2E', () => {
         id: sessionId,
         isAffected: true,
         propositionCount: 1,
-        reportCounts: { IN_PROGRESS: 1, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+        rapportCounts: { IN_PROGRESS: 1, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
       }),
     );
   });
@@ -328,7 +328,7 @@ test.describe('Session Affectations E2E', () => {
     });
   });
 
-  test('the affectation lifecycle preserves the report edition', async ({ agent, expect, membre }) => {
+  test('the affectation lifecycle preserves the rapport edition', async ({ agent, expect, membre }) => {
     await agent.sessions.affectRapporteurs({
       body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
@@ -343,14 +343,14 @@ test.describe('Session Affectations E2E', () => {
     const affected = await membre.membres.listMembreSessions({ path: { userId: membreId } });
     expect(affected.data!.items).toContainEqual(expect.objectContaining({ id: sessionId, isAffected: true }));
 
-    const { data: membreReports } = await membre.membres.listMembreSessionReports({
+    const { data: membreRapports } = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membreId },
     });
-    const reportId = membreReports!.items[0]!.report.id;
+    const rapportId = membreRapports!.items[0]!.rapport.id;
 
-    await membre.reports.updateReport({
+    await membre.rapports.updateRapport({
       body: { status: 'IN_PROGRESS' },
-      path: { reportId },
+      path: { rapportId },
       throwOnError: true,
     });
 
@@ -374,10 +374,10 @@ test.describe('Session Affectations E2E', () => {
     const unaffected = await membre.membres.listMembreSessions({ path: { userId: membreId } });
     expect(unaffected.data!.items).toContainEqual(expect.objectContaining({ id: sessionId, isAffected: false }));
 
-    const { data: removedReports } = await membre.membres.listMembreSessionReports({
+    const { data: removedRapports } = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membreId },
     });
-    expect(removedReports!.items).toEqual([]);
+    expect(removedRapports!.items).toEqual([]);
 
     await agent.sessions.affectRapporteurs({
       body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
@@ -390,13 +390,13 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
 
-    const { data: reaffected } = await membre.membres.listMembreSessionReports({
+    const { data: reaffected } = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membreId },
     });
-    const restoredReport = await membre.reports.detailReport({
-      path: { reportId: reaffected!.items[0]!.report.id },
+    const restoredRapport = await membre.rapports.detailRapport({
+      path: { rapportId: reaffected!.items[0]!.rapport.id },
     });
-    expect(restoredReport.data!.state).toBe('IN_PROGRESS');
+    expect(restoredRapport.data!.state).toBe('IN_PROGRESS');
   });
 
   test('waits for a first publication even without a rapporteur', async ({ agent, expect }) => {

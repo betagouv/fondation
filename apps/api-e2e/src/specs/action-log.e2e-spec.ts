@@ -437,7 +437,7 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('keeps one line a day of the report a membre keeps working on, and one for each status', async ({
+  test('keeps one line a day of the rapport a membre keeps working on, and one for each status', async ({
     admin,
     expect,
     membre,
@@ -448,13 +448,13 @@ test.describe('Action log E2E', () => {
       { candidates: [CANDIDATE], createdAt: '26/04/2026', name: 'Journal' },
       { rapporteurs: [membre['@user']!] },
     );
-    const reports = await membre.membres.listMembreSessionReports({
+    const rapports = await membre.membres.listMembreSessionRapports({
       path: { sessionId: session.id, userId: membreId },
       throwOnError: true,
     });
-    const path = { reportId: reports.data.items[0]!.report.id };
-    // an attachment is part of the report, like its text
-    await membre.reports.attachFiles({
+    const path = { rapportId: rapports.data.items[0]!.rapport.id };
+    // an attachment is part of the rapport, like its text
+    await membre.rapports.attachFiles({
       body: { files: [makeFile({ name: `evaluation_${crypto.randomUUID()}.png`, type: 'image/png' })] },
       path,
       query: { usage: 'ATTACHMENT' },
@@ -466,7 +466,7 @@ test.describe('Action log E2E', () => {
         throwOnError: true,
       });
     const first = await lines();
-    await membre.reports.updateReport({
+    await membre.rapports.updateRapport({
       body: { comment: '<p>Avis</p>', status: 'IN_PROGRESS' },
       path,
       throwOnError: true,
@@ -479,11 +479,11 @@ test.describe('Action log E2E', () => {
       page: { nominationFileId: session.files[0]!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
     };
     // written by the same request, at the same time: their order is not the log's to tell
-    const updated = data.items.find(({ action }) => action.id === 'REPORT_UPDATED');
+    const updated = data.items.find(({ action }) => action.id === 'RAPPORT_UPDATED');
     expect(data.items).toHaveLength(2);
     expect(data.items).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ action: expect.objectContaining({ id: 'REPORT_STATUS_DEFINED' }), target }),
+        expect.objectContaining({ action: expect.objectContaining({ id: 'RAPPORT_STATUS_DEFINED' }), target }),
         expect.objectContaining({ id: first.data.items[0]!.id, target }),
       ]),
     );

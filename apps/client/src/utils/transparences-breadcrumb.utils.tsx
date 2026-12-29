@@ -8,19 +8,19 @@ import { getSessionPath, ROUTE_PATHS, SESSION_SPACES, type SessionSpace } from '
 import { assertNever } from './types.util';
 
 export enum TransparencesCurrentPage {
-  perGdsTransparencyReports = 'per-gds-transparency-reports',
-  gdsReport = 'gds-report',
+  perGdsTransparencyRapports = 'per-gds-transparency-rapports',
+  gdsRapport = 'gds-rapport',
 }
 
 type BreadcrumbSession = { isArchived: boolean; name: string };
 
 type TransparencesCurrentPageType =
   | {
-      name: typeof TransparencesCurrentPage.perGdsTransparencyReports;
+      name: typeof TransparencesCurrentPage.perGdsTransparencyRapports;
       session: BreadcrumbSession;
     }
   | {
-      name: typeof TransparencesCurrentPage.gdsReport;
+      name: typeof TransparencesCurrentPage.gdsRapport;
       nominationFileName: string;
       session: BreadcrumbSession & { id: string };
     };
@@ -63,10 +63,10 @@ export function useTransparencesBreadCrumb(): (currentPage: TransparencesCurrent
   return useCallback(
     (currentPage: TransparencesCurrentPageType): BreadcrumbVM => {
       switch (currentPage.name) {
-        case TransparencesCurrentPage.perGdsTransparencyReports:
+        case TransparencesCurrentPage.perGdsTransparencyRapports:
           return { currentPageLabel: currentPage.session.name, segments: sessionRootOf(currentPage.session) };
 
-        case TransparencesCurrentPage.gdsReport:
+        case TransparencesCurrentPage.gdsRapport:
           return {
             currentPageLabel: currentPage.nominationFileName,
             segments: [

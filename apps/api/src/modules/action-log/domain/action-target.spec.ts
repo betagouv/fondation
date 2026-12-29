@@ -145,11 +145,11 @@ describe('ActionTarget', () => {
       });
     });
 
-    // the content of a report is not the log's: its nomination file tells it
-    it('tells a report by its nomination file, and links to it', () => {
+    // the content of a rapport is not the log's: its nomination file tells it
+    it('tells a rapport by its nomination file, and links to it', () => {
       expect(
         describeTarget(
-          { ...nominationFile, reportId: 'report-1', type: 'REPORT' },
+          { ...nominationFile, rapportId: 'rapport-1', type: 'RAPPORT' },
           { owner: { deleted: false, label: 'T 12/03/2026 (Transparence) · dossier n° 12' } },
         ),
       ).toEqual({ label: 'Rapport · T 12/03/2026 (Transparence) · dossier n° 12', page: nominationFile });

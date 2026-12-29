@@ -58,7 +58,7 @@ export function refusedRapporteurs(
 }
 
 /**
- * a published rapporteur keeps their report until a version without them is published,
+ * a published rapporteur keeps their rapport until a version without them is published,
  * and a rapporteur of the latest version becomes one once it is
  */
 export function nonDeportableMembres(rapporteurs: FileRapporteurs): NonDeportableMembre[] {

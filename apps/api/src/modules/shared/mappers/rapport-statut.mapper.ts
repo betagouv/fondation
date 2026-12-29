@@ -1,8 +1,8 @@
-import { PrismaReportStateEnum } from '../../../generated/prisma/enums';
+import { PrismaRapportStateEnum } from '../../../generated/prisma/enums';
 import { assertNever } from '../../../utils/assert-never';
-import { ReportStateEnum } from '../report-state.enum';
+import { RapportStateEnum } from '../rapport-state.enum';
 
-export function reportStateToPrismaReportStateEnum(value: ReportStateEnum): PrismaReportStateEnum {
+export function rapportStateToPrismaRapportStateEnum(value: RapportStateEnum): PrismaRapportStateEnum {
   switch (value) {
     case 'IN_PROGRESS':
       return 'IN_PROGRESS';
@@ -17,7 +17,7 @@ export function reportStateToPrismaReportStateEnum(value: ReportStateEnum): Pris
   }
 }
 
-export function prismaReportStateEnumToReportState(value: PrismaReportStateEnum): ReportStateEnum {
+export function prismaRapportStateEnumToRapportState(value: PrismaRapportStateEnum): RapportStateEnum {
   switch (value) {
     case 'IN_PROGRESS':
       return 'IN_PROGRESS';

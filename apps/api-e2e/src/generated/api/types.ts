@@ -264,26 +264,26 @@ export type RotatedApiClientSecretDto = {
     previousSecretValidUntil: string;
 };
 
-export type ListedMembreSessionReportsDto = {
+export type ListedMembreSessionRapportsDto = {
     items: Array<{
         name: string;
         nominationFileId: string;
         number: number | null;
-        report: {
+        rapport: {
             id: string;
             state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
         };
     }>;
 };
 
-export type FoundNominationFileMembresReportDto = {
-    report: {
+export type FoundNominationFileMembresRapportDto = {
+    rapport: {
         id: string;
         state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
     } | null;
 };
 
-export type AttachReportFileDto = {
+export type AttachRapportFileDto = {
     files: Array<Blob | File>;
 };
 
@@ -299,13 +299,13 @@ export type AttachedScreenshotsDto = {
     }>;
 };
 
-export type GeneratedReportAttachmentUrlDto = {
+export type GeneratedRapportAttachmentUrlDto = {
     id: string;
     name: string;
     url: string;
 };
 
-export type DetailedReportDto = {
+export type DetailedRapportDto = {
     id: string;
     sessionId: string;
     nominationFileId: string;
@@ -319,7 +319,7 @@ export type DetailedReportDto = {
         url: string;
     }>;
     /**
-     * null when the user reads the report without opening its attachments
+     * null when the user reads the rapport without opening its attachments
      */
     attachmentsVisibility: 'PRIVATE' | 'VISIBLE' | null;
     attachments: Array<{
@@ -335,12 +335,12 @@ export type DetailedReportDto = {
     }>;
 };
 
-export type UpdateReportDto = {
+export type UpdateRapportDto = {
     comment?: string;
     status?: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
 };
 
-export type UpdateReportRuleValidationDto = {
+export type UpdateRapportRuleValidationDto = {
     isValidated: boolean;
 };
 
@@ -387,7 +387,7 @@ export type ListedMembreSessionsDto = {
         isAffected: boolean;
         name: string;
         propositionCount: number;
-        reportCounts: {
+        rapportCounts: {
             IN_PROGRESS: number;
             NEW: number;
             READY_TO_SUPPORT: number;
@@ -4585,7 +4585,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
         target: {
@@ -4629,7 +4629,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -4953,23 +4953,23 @@ export type RevokeApiClientResponses = {
 
 export type RevokeApiClientResponse = RevokeApiClientResponses[keyof RevokeApiClientResponses];
 
-export type ListMembreSessionReportsData = {
+export type ListMembreSessionRapportsData = {
     body?: never;
     path: {
         userId: string;
         sessionId: string;
     };
     query?: never;
-    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/reports';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/rapports';
 };
 
-export type ListMembreSessionReportsResponses = {
-    200: ListedMembreSessionReportsDto;
+export type ListMembreSessionRapportsResponses = {
+    200: ListedMembreSessionRapportsDto;
 };
 
-export type ListMembreSessionReportsResponse = ListMembreSessionReportsResponses[keyof ListMembreSessionReportsResponses];
+export type ListMembreSessionRapportsResponse = ListMembreSessionRapportsResponses[keyof ListMembreSessionRapportsResponses];
 
-export type SearchNominationFileMembresReportData = {
+export type SearchNominationFileMembresRapportData = {
     body?: never;
     path: {
         userId: string;
@@ -4977,24 +4977,24 @@ export type SearchNominationFileMembresReportData = {
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/reports';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/rapports';
 };
 
-export type SearchNominationFileMembresReportResponses = {
-    200: FoundNominationFileMembresReportDto;
+export type SearchNominationFileMembresRapportResponses = {
+    200: FoundNominationFileMembresRapportDto;
 };
 
-export type SearchNominationFileMembresReportResponse = SearchNominationFileMembresReportResponses[keyof SearchNominationFileMembresReportResponses];
+export type SearchNominationFileMembresRapportResponse = SearchNominationFileMembresRapportResponses[keyof SearchNominationFileMembresRapportResponses];
 
 export type AttachFilesData = {
-    body: AttachReportFileDto;
+    body: AttachRapportFileDto;
     path: {
-        reportId: string;
+        rapportId: string;
     };
     query: {
         usage: 'ATTACHMENT' | 'EMBEDDED_SCREENSHOT';
     };
-    url: '/api/reports/v2/{reportId}/files';
+    url: '/api/rapports/v2/{rapportId}/files';
 };
 
 export type AttachFilesResponses = {
@@ -5006,11 +5006,11 @@ export type AttachFilesResponse = AttachFilesResponses[keyof AttachFilesResponse
 export type DetachAttachmentData = {
     body?: never;
     path: {
-        reportId: string;
+        rapportId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}/files/{fileId}';
+    url: '/api/rapports/v2/{rapportId}/files/{fileId}';
 };
 
 export type DetachAttachmentResponses = {
@@ -5022,10 +5022,10 @@ export type DetachAttachmentResponse = DetachAttachmentResponses[keyof DetachAtt
 export type AttachScreenshotsData = {
     body: AttachScreenshotsDto;
     path: {
-        reportId: string;
+        rapportId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}/screenshots';
+    url: '/api/rapports/v2/{rapportId}/screenshots';
 };
 
 export type AttachScreenshotsResponses = {
@@ -5037,64 +5037,64 @@ export type AttachScreenshotsResponse = AttachScreenshotsResponses[keyof AttachS
 export type GetAttachmentUrlData = {
     body?: never;
     path: {
-        reportId: string;
+        rapportId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}/files/{fileId}/url';
+    url: '/api/rapports/v2/{rapportId}/files/{fileId}/url';
 };
 
 export type GetAttachmentUrlResponses = {
-    200: GeneratedReportAttachmentUrlDto;
+    200: GeneratedRapportAttachmentUrlDto;
 };
 
 export type GetAttachmentUrlResponse = GetAttachmentUrlResponses[keyof GetAttachmentUrlResponses];
 
-export type DetailReportData = {
+export type DetailRapportData = {
     body?: never;
     path: {
-        reportId: string;
+        rapportId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}';
+    url: '/api/rapports/v2/{rapportId}';
 };
 
-export type DetailReportResponses = {
-    200: DetailedReportDto;
+export type DetailRapportResponses = {
+    200: DetailedRapportDto;
 };
 
-export type DetailReportResponse = DetailReportResponses[keyof DetailReportResponses];
+export type DetailRapportResponse = DetailRapportResponses[keyof DetailRapportResponses];
 
-export type UpdateReportData = {
-    body: UpdateReportDto;
+export type UpdateRapportData = {
+    body: UpdateRapportDto;
     path: {
-        reportId: string;
+        rapportId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}';
+    url: '/api/rapports/v2/{rapportId}';
 };
 
-export type UpdateReportResponses = {
+export type UpdateRapportResponses = {
     204: void;
 };
 
-export type UpdateReportResponse = UpdateReportResponses[keyof UpdateReportResponses];
+export type UpdateRapportResponse = UpdateRapportResponses[keyof UpdateRapportResponses];
 
-export type UpdateReportRuleValidationData = {
-    body: UpdateReportRuleValidationDto;
+export type UpdateRapportRuleValidationData = {
+    body: UpdateRapportRuleValidationDto;
     path: {
-        reportId: string;
+        rapportId: string;
         ruleId: string;
     };
     query?: never;
-    url: '/api/reports/v2/{reportId}/rules/{ruleId}';
+    url: '/api/rapports/v2/{rapportId}/rules/{ruleId}';
 };
 
-export type UpdateReportRuleValidationResponses = {
+export type UpdateRapportRuleValidationResponses = {
     204: void;
 };
 
-export type UpdateReportRuleValidationResponse = UpdateReportRuleValidationResponses[keyof UpdateReportRuleValidationResponses];
+export type UpdateRapportRuleValidationResponse = UpdateRapportRuleValidationResponses[keyof UpdateRapportRuleValidationResponses];
 
 export type ListArchivedSessionsData = {
     body?: never;
@@ -9181,7 +9181,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

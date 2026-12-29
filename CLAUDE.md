@@ -58,6 +58,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Ordre du jour
 - Procès-verbal
 - Proposition
+- Rapport
 - Rapporteur
 - Représentant de la DSJ
 - Secrétariat général

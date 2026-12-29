@@ -20,11 +20,11 @@ import { LolfiLink } from '@/shared/components/lolfi-link';
 import { PriorityBadgeList } from '@/shared/components/priority-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import type { DropdownHandle } from '@/shared/ui/dropdown';
-import { type FromFilesListState, getGdsReportPath } from '@/utils/route-path.utils';
+import { type FromFilesListState, getGdsRapportPath } from '@/utils/route-path.utils';
 import { membreFullName } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
-import { useMyReportQuery } from '@queries/reports.queries';
+import { useMyRapportQuery } from '@queries/rapports.queries';
 
 import { PrioritySelect, RapporteurSelect } from './AffectationFields';
 import { MagistratPriorFollowUps } from './MagistratPriorFollowUps';
@@ -86,7 +86,7 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
   const selectedConflicts = conflicts.filter(({ membreId }) => displayedRapporteurIds.includes(membreId));
 
   const isRapporteur = !!user && nominationFile.rapporteurs.some((rapporteur) => rapporteur.id === user.id);
-  const { data: myReport } = useMyReportQuery({
+  const { data: myRapport } = useMyRapportQuery({
     enabled: isRapporteur,
     nominationFileId: nominationFile.id,
     sessionId,
@@ -178,13 +178,13 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
             nominationFile={nominationFile}
             warningByMembreId={warningByMembreId}
           />
-          {myReport && (
+          {myRapport && (
             <Button
               className="btn-compact"
               linkProps={{
                 // nuqs writes the filters to the URL without telling React Router: its location lags behind
                 state: { filesListSearch: window.location.search } satisfies FromFilesListState,
-                to: getGdsReportPath(myReport.id),
+                to: getGdsRapportPath(myRapport.id),
               }}
               priority="secondary"
               size="small"

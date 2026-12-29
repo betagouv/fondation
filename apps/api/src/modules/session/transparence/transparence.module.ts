@@ -5,7 +5,7 @@ import { IngestModule } from '../../ingest/ingest.module';
 import { MagistratModule } from '../../magistrat/magistrat.module';
 import { MembresModule } from '../../membres';
 import { ObservationModule } from '../../observation/observation.module';
-import { ReportModule } from '../../report/report.module';
+import { RapportModule } from '../../rapport/rapport.module';
 import { SummaryModule } from '../summaries/summary.module';
 
 import { ArchivedSessionsController } from './archived-sessions.controller';
@@ -72,7 +72,7 @@ import { SessionController } from './transparence.controller';
     forwardRef(() => DocsModule),
     MagistratModule,
     forwardRef(() => ObservationModule),
-    forwardRef(() => ReportModule),
+    forwardRef(() => RapportModule),
   ],
   providers: [
     AffectationVersionFinder,

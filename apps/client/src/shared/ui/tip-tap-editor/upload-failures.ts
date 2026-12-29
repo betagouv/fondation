@@ -9,7 +9,7 @@ const REFUSED = defineMessage({
   defaultMessage: "Une capture d'écran pèse 5 Mo au plus, au format {formats}.",
 });
 
-/** what the editor tells when an image of a report, a summary or an observation comment is refused */
+/** what the editor tells when an image of a rapport, a summary or an observation comment is refused */
 export const SCREENSHOT_FAILURES: UploadFailures = {
   refused: REFUSED,
   timeout: defineMessage({ defaultMessage: 'Le serveur a mis trop de temps à répondre.' }),

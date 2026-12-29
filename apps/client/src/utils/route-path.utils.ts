@@ -129,7 +129,7 @@ export const ROUTE_PATHS = {
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:juridictionId/vivier',
     },
     DASHBOARD: '/transparences',
-    DETAILS_REPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',
+    DETAILS_RAPPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',
     DETAIL_SESSION_GDS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId`,
     DETAIL_SESSION_GDS_ATTACHMENTS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/pieces-jointes`,
     DETAIL_SESSION_GDS_AUDITIONS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/auditions`,
@@ -167,14 +167,14 @@ export const getSessionPath = (props: { context: 'sg' | 'membre'; sessionId: str
     sessionId: props.sessionId,
   });
 
-export const getGdsReportPath = (id: string) => {
-  return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS, { id });
+export const getGdsRapportPath = (id: string) => {
+  return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS, { id });
 };
 
 export const openedDossierSearch = (nominationFileId: string): string =>
   `?${new URLSearchParams({ [SIDE_PANEL_DOSSIER_PARAM]: nominationFileId })}`;
 
-/** the files list a report was opened from: going back keeps its filters */
+/** the files list a rapport was opened from: going back keeps its filters */
 export type FromFilesListState = { filesListSearch: string };
 
 function isFromFilesList(state: unknown): state is FromFilesListState {

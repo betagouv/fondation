@@ -13,7 +13,7 @@ import { from, mergeMap, type Observable } from 'rxjs';
 
 import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
-import { ReportService } from '../../report/report.service';
+import { RapportService } from '../../rapport/rapport.service';
 import { actorsOf } from '../domain/action-line';
 import { isWithoutSession } from '../domain/action-target';
 import type { ActionTarget, RoutedTarget } from '../domain/action-target';
@@ -34,8 +34,8 @@ export class ActionLogInterceptor implements NestInterceptor {
     private readonly repository: ActionLogRepository,
     @Inject(forwardRef(() => DocsService))
     private readonly docs: DocsService,
-    @Inject(forwardRef(() => ReportService))
-    private readonly reports: ReportService,
+    @Inject(forwardRef(() => RapportService))
+    private readonly rapports: RapportService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -111,33 +111,33 @@ export class ActionLogInterceptor implements NestInterceptor {
   }
 
   /**
-   * The routes of an ordre du jour, a procès-verbal or a report name it only: its line keeps its session, and the
-   * nomination file of a report
+   * The routes of an ordre du jour, a procès-verbal or a rapport name it only: its line keeps its session, and the
+   * nomination file of a rapport
    */
   private async withSessions(targets: readonly RoutedTarget[]): Promise<ActionTarget[]> {
     const withoutSession = targets.filter(isWithoutSession);
     if (withoutSession.length === 0) return targets as ActionTarget[];
 
-    const idsOf = (type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL' | 'REPORT') =>
+    const idsOf = (type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL' | 'RAPPORT') =>
       withoutSession.flatMap((target) =>
-        target.type !== type ? [] : target.type === 'REPORT' ? [target.reportId] : [target.documentId],
+        target.type !== type ? [] : target.type === 'RAPPORT' ? [target.rapportId] : [target.documentId],
       );
     const ordreDuJourIds = idsOf('ORDRE_DU_JOUR');
     const procesVerbalIds = idsOf('PROCES_VERBAL');
-    const reportIds = idsOf('REPORT');
+    const rapportIds = idsOf('RAPPORT');
     const sessions =
       ordreDuJourIds.length + procesVerbalIds.length > 0
         ? await this.docs.internalFindDocumentSessions({ ordreDuJourIds, procesVerbalIds })
         : new Map<string, string>();
-    const reports =
-      reportIds.length > 0 ? await this.reports.internalFindReportOwners({ reportIds }) : new Map();
+    const rapports =
+      rapportIds.length > 0 ? await this.rapports.internalFindRapportOwners({ rapportIds }) : new Map();
 
     return targets.map((target) => {
       if (!isWithoutSession(target)) return target;
 
-      if (target.type === 'REPORT') {
-        const owners = reports.get(target.reportId);
-        if (!owners) throw new Error(`The report ${target.reportId} has no session`);
+      if (target.type === 'RAPPORT') {
+        const owners = rapports.get(target.rapportId);
+        if (!owners) throw new Error(`The rapport ${target.rapportId} has no session`);
         return { ...target, ...owners };
       }
 

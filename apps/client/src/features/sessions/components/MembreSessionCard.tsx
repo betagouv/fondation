@@ -2,25 +2,25 @@ import type { BadgeProps } from '@codegouvfr/react-dsfr/Badge';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
-import { getMySessionFilesPath } from '@/features/reports/hooks/useMyFilesFilter';
+import { getMySessionFilesPath } from '@/features/rapports/hooks/useMyFilesFilter';
 import { FormationBadge } from '@/shared/components/formation-badge';
 import {
-  REPORT_STATUSES,
-  type ReportStatusEnum,
-  ReportStatusEnumMessages,
-} from '@/shared/enums/report-status.enum';
+  RAPPORT_STATUSES,
+  type RapportStatusEnum,
+  RapportStatusEnumMessages,
+} from '@/shared/enums/rapport-status.enum';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { dateOnlyToIso, formatLongDateOnly } from '@/utils/date-only.util';
 import { getSessionPath } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 import type { ListedMembreSession } from '@queries/membres.queries';
 
-const REPORT_STATUS_SEVERITIES = {
+const RAPPORT_STATUS_SEVERITIES = {
   IN_PROGRESS: 'new',
   NEW: 'error',
   READY_TO_SUPPORT: 'info',
   SUPPORTED: 'success',
-} as const satisfies Record<ReportStatusEnum, BadgeProps['severity']>;
+} as const satisfies Record<RapportStatusEnum, BadgeProps['severity']>;
 
 export function MembreSessionCard(props: { session: ListedMembreSession }) {
   const { formatMessage } = useIntl();
@@ -81,13 +81,13 @@ export function MembreSessionCard(props: { session: ListedMembreSession }) {
               aria-label={formatMessage({ defaultMessage: 'Vos dossiers par état' })}
               className="m-0 flex list-none flex-wrap gap-x-3 gap-y-2 p-0"
             >
-              {REPORT_STATUSES.map((status) => (
+              {RAPPORT_STATUSES.map((status) => (
                 <li className="p-0" key={status}>
                   <TotalBadge
-                    severity={REPORT_STATUS_SEVERITIES[status]}
-                    value={props.session.reportCounts[status]}
+                    severity={RAPPORT_STATUS_SEVERITIES[status]}
+                    value={props.session.rapportCounts[status]}
                   >
-                    <FormattedMessage {...ReportStatusEnumMessages[status]} />
+                    <FormattedMessage {...RapportStatusEnumMessages[status]} />
                   </TotalBadge>
                 </li>
               ))}

@@ -14,15 +14,15 @@ type Complement<T, U> = RemoveEmpty<
 >;
 
 export type TestSteps = typeof api & { ['@client']: Client; ['@user']: { id: string } | undefined };
-export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'reports' | 'files' | '@client' | '@user'> & {
+export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'rapports' | 'files' | '@client' | '@user'> & {
   auth: Pick<(typeof api)['auth'], 'introspectSession' | 'logout'>;
   feedbacks: Pick<TestSteps['feedbacks'], 'sendFeedback'>;
   help: Pick<TestSteps['help'], 'detailHelpPage' | 'detailReaderHelpPage'>;
   membres: Pick<
     TestSteps['membres'],
-    | 'listMembreSessionReports'
+    | 'listMembreSessionRapports'
     | 'listMembreSessions'
-    | 'searchNominationFileMembresReport'
+    | 'searchNominationFileMembresRapport'
     | 'writeNominationFileMembreMemo'
   >;
   // every reader reads the news of its space
@@ -53,7 +53,7 @@ export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'reports' | '
 export type TestStepsAdmin = Omit<TestSteps, 'membres'> & {
   membres: Omit<
     (typeof api)['membres'],
-    'listMembreSessionReports' | 'listMembreSessions' | 'writeNominationFileMembreMemo'
+    'listMembreSessionRapports' | 'listMembreSessions' | 'writeNominationFileMembreMemo'
   >;
 };
 

@@ -1,7 +1,7 @@
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
-import type { ListedMembreSessionReportsDto, PaginatedMembreListItemDto } from '@api/types';
+import type { ListedMembreSessionRapportsDto, PaginatedMembreListItemDto } from '@api/types';
 
-/** `user-1` is the membre logged in by `authHandlers` so the membre view shows their own reports */
+/** `user-1` is the membre logged in by `authHandlers` so the membre view shows their own rapports */
 const sessionRapporteurs = {
   bernard: { id: 'user-2', firstName: 'Rachel', lastName: 'Bernard' },
   lemoine: { id: 'user-1', firstName: 'Nadia', lastName: 'Lemoine' },
@@ -113,23 +113,23 @@ export const sessionMembres: PaginatedMembreListItemDto['items'] = [
   },
 ];
 
-export const sessionMembreReports: ListedMembreSessionReportsDto['items'] = [
+export const sessionMembreRapports: ListedMembreSessionRapportsDto['items'] = [
   {
     name: 'KOFFI Aminata',
     nominationFileId: 'dossier-1',
     number: 1,
-    report: { id: 'report-1', state: 'READY_TO_SUPPORT' },
+    rapport: { id: 'rapport-1', state: 'READY_TO_SUPPORT' },
   },
   {
     name: 'AUBRY Gaspard',
     nominationFileId: 'dossier-3',
     number: 3,
-    report: { id: 'report-2', state: 'IN_PROGRESS' },
+    rapport: { id: 'rapport-2', state: 'IN_PROGRESS' },
   },
   {
     name: 'BENALI Sofia',
     nominationFileId: 'dossier-4',
     number: 4,
-    report: { id: 'report-3', state: 'SUPPORTED' },
+    rapport: { id: 'rapport-3', state: 'SUPPORTED' },
   },
 ];

@@ -32,8 +32,8 @@ export function routeToPattern(route: string): RegExp {
 /** an upload lasts as long as the line is slow, whatever the server does: a video takes minutes */
 export const UPLOAD_ROUTES = [
   '/api/help/v1/pages/{page}/screenshots',
-  '/api/reports/v2/{reportId}/files',
-  '/api/reports/v2/{reportId}/screenshots',
+  '/api/rapports/v2/{rapportId}/files',
+  '/api/rapports/v2/{rapportId}/screenshots',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}',

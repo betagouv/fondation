@@ -7,7 +7,7 @@ import type {
   DocGenerationSessionReadinessDto,
   FoundOrdreDuJourNominationFiles,
   ListedCurrentlyAffectedRapporteursDto,
-  ListedMembreSessionReportsDto,
+  ListedMembreSessionRapportsDto,
   NominationFilesStatusCountDto,
   PaginatedMembreListItemDto,
   PaginatedNominationFiles,
@@ -22,7 +22,7 @@ export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
   files: readonly SessionNominationFile[];
   isOrdreDuJourEligibilityUnavailable?: boolean;
-  membreReports?: ListedMembreSessionReportsDto['items'];
+  membreRapports?: ListedMembreSessionRapportsDto['items'];
   membres?: readonly ListedMembre[];
   ordreDuJourEligibleFileIds?: readonly string[];
   ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
@@ -179,10 +179,10 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
     ),
 
     http.get(
-      '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
+      '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/rapports',
       ({ params }) =>
-        HttpResponse.json<ListedMembreSessionReportsDto>({
-          items: datasetOf(params.sessionId).membreReports ?? [],
+        HttpResponse.json<ListedMembreSessionRapportsDto>({
+          items: datasetOf(params.sessionId).membreRapports ?? [],
         }),
     ),
 

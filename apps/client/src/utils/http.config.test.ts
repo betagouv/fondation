@@ -62,7 +62,7 @@ describe('timeoutFor', () => {
   });
 
   it.each([
-    'https://api.dev/api/reports/v2/r1/screenshots',
+    'https://api.dev/api/rapports/v2/r1/screenshots',
     'https://api.dev/api/sessions/v2/s1/files/f1/summary/screenshots',
     'https://api.dev/api/sessions/v2/s1/files/f1/observations/o1/membre-comments/screenshots',
   ])('gives five minutes to the upload of a screenshot pasted in a text: %s', (url) => {

@@ -4,8 +4,8 @@ import { useMemo, type PropsWithChildren, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useNominationFilesTable, type SessionOutcome } from '../context/files-table.context';
-import { useMembreReports } from '../context/membre-reports.context';
-import { MembreReportsProvider } from '../context/MembreReportsProvider';
+import { useMembreRapports } from '../context/membre-rapports.context';
+import { MembreRapportsProvider } from '../context/MembreRapportsProvider';
 import { NominationFilesTableProvider } from '../context/NominationFilesTableProvider';
 import { useSessionFilesFilters } from '../hooks/useSessionFilesFilters';
 import { useSessionFilesTable } from '../hooks/useSessionFilesTable';
@@ -16,7 +16,7 @@ import { SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePanelTrigger';
-import { MembreReportStateCell } from './cells/MembreReportStateCell';
+import { MembreRapportStateCell } from './cells/MembreRapportStateCell';
 import { NominationFileOutcome } from './cells/nomination-file-outcome/NominationFileOutcome';
 import { ObservantsCell } from './cells/ObservantsCell';
 import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
@@ -91,7 +91,7 @@ function useMembreSessionFilesColumns() {
 
       h.display({
         id: 'state',
-        cell: ({ row }) => <MembreReportStateCell nominationFileId={row.original.id} />,
+        cell: ({ row }) => <MembreRapportStateCell nominationFileId={row.original.id} />,
         header: formatMessage({ defaultMessage: 'Statut' }),
         size: 120,
       }),
@@ -125,7 +125,7 @@ function MembreSessionFilesTableInner(
     columnVisibility: openedDossier ? COLUMNS_HIDDEN_BESIDE_SIDE_PANEL : undefined,
     sessionId,
   });
-  const membreReports = useMembreReports();
+  const membreRapports = useMembreRapports();
 
   return (
     <SessionFilesTable
@@ -139,7 +139,7 @@ function MembreSessionFilesTableInner(
           <TotalBadge value={filesTable.totalCount}>
             <FormattedMessage defaultMessage="Total" />
           </TotalBadge>
-          <TotalBadge value={membreReports.assignedFilesCount}>
+          <TotalBadge value={membreRapports.assignedFilesCount}>
             <FormattedMessage defaultMessage="Mes dossiers" />
           </TotalBadge>
         </div>
@@ -164,7 +164,7 @@ export function MembreSessionFilesTable(
 ) {
   return (
     <NominationFilesTableProvider {...props} canManage={false}>
-      <MembreReportsProvider>
+      <MembreRapportsProvider>
         <MembreSessionFilesTableInner
           filtersEnd={props.filtersEnd}
           filtersSlot={props.filtersSlot}
@@ -173,7 +173,7 @@ export function MembreSessionFilesTable(
         >
           {props.children}
         </MembreSessionFilesTableInner>
-      </MembreReportsProvider>
+      </MembreRapportsProvider>
     </NominationFilesTableProvider>
   );
 }

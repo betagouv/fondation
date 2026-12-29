@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
-import { getMySessionFilesPath } from '@/features/reports/hooks/useMyFilesFilter';
+import { getMySessionFilesPath } from '@/features/rapports/hooks/useMyFilesFilter';
 import { frFormat } from '@/i18n/formats';
 import type { ListedMembreSession } from '@queries/membres.queries';
 
@@ -21,7 +21,7 @@ const REPORTED: ListedMembreSession = {
   isAffected: true,
   name: 'Transparence ABC',
   propositionCount: 120,
-  reportCounts: { IN_PROGRESS: 1, NEW: 2, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+  rapportCounts: { IN_PROGRESS: 1, NEW: 2, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
 };
 
 const NOT_REPORTED: ListedMembreSession = {
@@ -30,7 +30,7 @@ const NOT_REPORTED: ListedMembreSession = {
   id: 'not-reported',
   isAffected: false,
   name: 'Transparence XYZ',
-  reportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+  rapportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
 };
 
 function renderSessions(sessions: ListedMembreSession[]) {

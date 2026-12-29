@@ -15,7 +15,7 @@ model File {
   attachedToObservationMembreComments ObservationMembreCommentScreenshot[]
   attachedToObservations              ObservationFile[]
   attachedToPositionVacancies         PositionVacancyAttachment[]
-  attachedToReports                   ReportFile[]
+  attachedToRapports                  RapportFile[]
   attachedToSessions                  SessionAttachment[]
   attachedToSummaries                 SummaryAttachment[]
   appelACandidaturesDocumentPdf       AppelACandidaturesDocument?

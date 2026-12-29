@@ -4,7 +4,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AppelsACandidaturesModule } from '../appels-a-candidatures/appels-a-candidatures.module';
 import { DocsModule } from '../docs/docs.module';
 import { ObservationModule } from '../observation/observation.module';
-import { ReportModule } from '../report/report.module';
+import { RapportModule } from '../rapport/rapport.module';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { ActionLogWriterModule } from './action-log-writer.module';
@@ -22,7 +22,7 @@ import { ListActionLogsQuery } from './infrastructure/queries/list-action-logs.q
     AppelsACandidaturesModule,
     forwardRef(() => DocsModule),
     forwardRef(() => ObservationModule),
-    forwardRef(() => ReportModule),
+    forwardRef(() => RapportModule),
     forwardRef(() => TransparenceModule),
   ],
   providers: [

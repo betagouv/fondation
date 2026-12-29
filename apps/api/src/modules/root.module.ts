@@ -15,7 +15,7 @@ import { MaintenanceModule } from './maintenance/maintenance.module';
 import { MembresModule } from './membres';
 import { NewsModule } from './news/news.module';
 import { ObservationModule } from './observation/observation.module';
-import { ReportModule } from './report/report.module';
+import { RapportModule } from './rapport/rapport.module';
 import { TransparenceModule } from './session/transparence/transparence.module';
 import { SimpleAuthModule } from './simple-auth';
 import { SurveyModule } from './survey/survey.module';
@@ -25,7 +25,7 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
   imports: [
     SimpleAuthModule,
     ApiClientsModule,
-    ReportModule,
+    RapportModule,
     IngestModule,
     TransparenceModule,
     MembresModule,

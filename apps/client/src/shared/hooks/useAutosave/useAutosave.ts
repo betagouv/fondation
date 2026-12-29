@@ -15,7 +15,7 @@ import {
 import type { SaveStatus } from '@/shared/ui/tip-tap-editor';
 import { useToasts } from '@/shared/ui/toast';
 
-/** the text a save carries, beside what may share its request, such as the status of a report */
+/** the text a save carries, beside what may share its request, such as the status of a rapport */
 export type TextSave = { text?: string };
 
 export function carriesText(save: MutationState<unknown, Error, TextSave>): boolean {

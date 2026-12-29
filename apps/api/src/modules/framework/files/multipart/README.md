@@ -37,14 +37,14 @@ stateDiagram-v2
 
 ### Examples:
 
-I want to attach pictures to an existing report.
+I want to attach pictures to an existing rapport.
 
 ```ts
-// src/modules/reports/infrastructure/report.controller.ts
+// src/modules/rapports/infrastructure/rapport.controller.ts
 import { FILE_EXTENSIONS, type FileMimeType } from '../../framework/files';
 import { UseMultipartBody, type Multipart } from '../../framework/files/multipart';
 
-const ReportPictureDto = {
+const RapportPictureDto = {
   files: z
     .array(
       // only allow max 5 images, of less than 5Mb each
@@ -56,19 +56,19 @@ const ReportPictureDto = {
     .max(5),
 };
 
-@Post('/reports/:reportId/images')
+@Post('/rapports/:rapportId/images')
 @UseMultipartBody({
   // Will delete all files, if the request fails
   // Overrides the `request.body.files` with
   //       `{ id: string; name: string; path: string; mimeType: FileMimeType }`
-  schema: ReportPicturesDto,
+  schema: RapportPicturesDto,
   destination: ({ id, request, mimeType }) =>
-    `reports/${request.params.reportId}/${id}.${FILE_EXTENSIONS[mimeType]}`,
+    `reports/${request.params.rapportId}/${id}.${FILE_EXTENSIONS[mimeType]}`,
 })
-attachReportImages(
-  @Body() { files }: Multipart<z.infer<typeof ReportPictureDto>>
+attachRapportImages(
+  @Body() { files }: Multipart<z.infer<typeof RapportPictureDto>>
 ) {
-  return this.reports.attach({ fileIds: files.map(({ id }) => id)});
+  return this.rapports.attach({ fileIds: files.map(({ id }) => id)});
 }
 ```
 

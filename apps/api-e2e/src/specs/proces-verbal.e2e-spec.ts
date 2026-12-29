@@ -162,7 +162,7 @@ test.describe('Procès-verbal', () => {
 
     expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_REPORTED');
 
-    const reports = await membre.membres.listMembreSessionReports({
+    const rapports = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membre['@user']!.id },
     });
     const archived = await agent.sessions.archiveSession({ path: { sessionId } });
@@ -170,10 +170,10 @@ test.describe('Procès-verbal', () => {
     const archivedSessions = await agent.archivedSessions.listArchivedSessions({ query: { search: session.name } });
     expect(archivedSessions.data!.items.map(({ id }) => id)).toContain(sessionId);
 
-    // an archived session freezes the reports written for it
-    const frozen = await membre.reports.updateReport({
+    // an archived session freezes the rapports written for it
+    const frozen = await membre.rapports.updateRapport({
       body: { comment: 'Relu après la session' },
-      path: { reportId: reports.data!.items[0]!.report.id },
+      path: { rapportId: rapports.data!.items[0]!.rapport.id },
     });
     expect(frozen.response?.status).toBe(403);
   });
