@@ -14,7 +14,7 @@ const updateProcesVerbalDtoSchema = z.object({
   sessionMeetingTime: timeOnlySchema,
   sessionMeetingEndingTime: timeOnlySchema,
   hasRenunciation: z.boolean(),
-  justiceDepartmentContactId: z.string(),
+  representantDsjId: z.string(),
   presidentDeSeanceId: z.uuid(),
   secretaireDeSeanceId: z.uuid(),
   absentMembreIds: z.array(z.uuid()),

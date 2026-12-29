@@ -69,10 +69,10 @@ function sameMetadataOf(procesVerbal: ProcesVerbal): UpdateProcesVerbalCommand['
       },
     ],
     hasRenunciation: meta.hasRenunciation,
-    justiceDepartmentContactId: meta.justiceDepartmentContactId,
     membres: meta.membres,
     ordreDuJour: meta.ordreDuJour,
     presidentDeSeance: meta.presidentDeSeance,
+    representantDsjId: meta.representantDsjId,
     secretaireDeSeance: meta.secretaireDeSeance,
     sessionMeeting: meta.sessionMeeting,
   };

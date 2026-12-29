@@ -96,7 +96,6 @@ export class ProcesVerbalRepository {
         conclusionHtml: true,
         hasRenunciation: true,
         introHtml: true,
-        justiceDepartmentContactId: true,
         membres: {
           select: {
             firstName: true,
@@ -128,6 +127,7 @@ export class ProcesVerbalRepository {
             },
           },
         },
+        representantDsjId: true,
         sessionMeetingDate: true,
         sessionMeetingEndingTime: true,
         sessionMeetingStartingTime: true,
@@ -191,7 +191,6 @@ export class ProcesVerbalRepository {
     const snapshot = ProcesVerbalSnapshot.from({
       files,
       hasRenunciation: procesVerbal.hasRenunciation,
-      justiceDepartmentContactId: procesVerbal.justiceDepartmentContactId,
       manuallyEditedPart: {
         conclusion: isDefined(procesVerbal.conclusionHtml?.trim() || undefined),
         intro: isDefined(procesVerbal.introHtml?.trim() || undefined),
@@ -200,6 +199,7 @@ export class ProcesVerbalRepository {
       ordreDuJour,
       presidentDeSeance,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
+      representantDsjId: procesVerbal.representantDsjId,
       secretaireDeSeance,
       sessionMeeting,
     });
@@ -350,7 +350,7 @@ export class ProcesVerbalRepository {
   }
 
   private async persistProcesVerbalCreated(message: ProcesVerbalCreated) {
-    const justiceContact = await this.resolveJusticeContact(message.snapshot.meta.justiceDepartmentContactId);
+    const representantDsj = await this.resolveRepresentantDsj(message.snapshot.meta.representantDsjId);
     const nominationFiles = await this.resolveOrdreDuJourNominationFiles(message);
 
     await this.db.tx.procesVerbal.create({
@@ -360,7 +360,7 @@ export class ProcesVerbalRepository {
         ordreDuJour: { connect: { id: message.snapshot.meta.ordreDuJour.id } },
         versions: {
           create: {
-            ...this.versionContent({ justiceContact, snapshot: message.snapshot.meta }),
+            ...this.versionContent({ representantDsj, snapshot: message.snapshot.meta }),
             createdBy: message.authorId,
             id: makeId('ProcesVerbalVersionId'),
             membres: { createMany: { data: this.membreData(message.snapshot.meta) } },
@@ -373,13 +373,13 @@ export class ProcesVerbalRepository {
   }
 
   private async persistProcesVerbalUpdated(message: ProcesVerbalUpdated) {
-    const justiceContact = await this.resolveJusticeContact(message.snapshot.justiceDepartmentContactId);
+    const representantDsj = await this.resolveRepresentantDsj(message.snapshot.representantDsjId);
     const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: message.id });
 
     await this.db.tx.procesVerbalMembre.deleteMany({ where: { versionId } });
     await this.db.tx.procesVerbalVersion.update({
       data: {
-        ...this.versionContent({ justiceContact, snapshot: message.snapshot }),
+        ...this.versionContent({ representantDsj, snapshot: message.snapshot }),
         membres: { createMany: { data: this.membreData(message.snapshot) } },
       },
       where: { id: versionId },
@@ -500,25 +500,23 @@ export class ProcesVerbalRepository {
     if (message.changesDocument) await this.recomputeState(editedVersionId);
   }
 
-  private async resolveJusticeContact(
-    justiceDepartmentContactId: bigint,
-  ): Promise<{ id: bigint; name: string }> {
-    const justiceContact = await this.db.tx.justiceDepartmentContact.findUnique({
-      select: { id: true, name: true } satisfies Prisma.JusticeDepartmentContactSelect,
-      where: { id: justiceDepartmentContactId },
+  private async resolveRepresentantDsj(representantDsjId: bigint): Promise<{ id: bigint; name: string }> {
+    const representantDsj = await this.db.tx.representantDsj.findUnique({
+      select: { id: true, name: true } satisfies Prisma.RepresentantDsjSelect,
+      where: { id: representantDsjId },
     });
 
-    if (!justiceContact) {
-      this.logger.error(`Unknown justice contact "${justiceDepartmentContactId}"`);
+    if (!representantDsj) {
+      this.logger.error(`Unknown représentant de la DSJ "${representantDsjId}"`);
       throw new InternalServerErrorException();
     }
 
-    if (!justiceContact.name.trim()) {
-      this.logger.error(`justice contact "${justiceDepartmentContactId}" name is empty`);
+    if (!representantDsj.name.trim()) {
+      this.logger.error(`représentant de la DSJ "${representantDsjId}" name is empty`);
       throw new InternalServerErrorException();
     }
 
-    return justiceContact;
+    return representantDsj;
   }
 
   private async resolveOrdreDuJourNominationFiles(
@@ -611,21 +609,21 @@ export class ProcesVerbalRepository {
   }
 
   private versionContent(props: {
-    justiceContact: { id: bigint; name: string };
+    representantDsj: { id: bigint; name: string };
     snapshot: ProcesVerbalSnapshotMeta;
   }) {
-    const { justiceContact, snapshot } = props;
+    const { representantDsj, snapshot } = props;
 
     return {
       hasRenunciation: snapshot.hasRenunciation,
-      justiceDepartmentContactId: justiceContact.id,
-      justiceDepartmentContactName: justiceContact.name,
       presidentDeSeanceFirstName: snapshot.presidentDeSeance.firstName,
       presidentDeSeanceFonctionAuCsm: snapshot.presidentDeSeance.fonctionAuCsm,
       presidentDeSeanceGender: snapshot.presidentDeSeance.gender,
       presidentDeSeanceId: snapshot.presidentDeSeance.id,
       presidentDeSeanceLastName: snapshot.presidentDeSeance.lastName,
       presidentDeSeanceTitre: snapshot.presidentDeSeance.titre,
+      representantDsjId: representantDsj.id,
+      representantDsjName: representantDsj.name,
       secretaireDeSeanceFirstName: snapshot.secretaireDeSeance.firstName,
       secretaireDeSeanceFonctionAuCsm: snapshot.secretaireDeSeance.fonctionAuCsm,
       secretaireDeSeanceGender: snapshot.secretaireDeSeance.gender,

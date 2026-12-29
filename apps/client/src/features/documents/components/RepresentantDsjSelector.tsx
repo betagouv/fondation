@@ -16,10 +16,10 @@ import {
   type ComboboxChangeEventDetails,
 } from '@/shared/ui/combobox';
 import { unaccent } from '@/utils/string.utils';
-import { useCreateJusticeContactMutation, useFindJusticeContacts } from '@queries/ordre-du-jour.queries';
+import { useCreateRepresentantDsjMutation, useFindRepresentantsDsj } from '@queries/ordre-du-jour.queries';
 
-export function JusticeContactSelector(
-  props: UseControllerProps<{ justiceContactId: string; [x: string]: unknown }, 'justiceContactId'> & {
+export function RepresentantDsjSelector(
+  props: UseControllerProps<{ representantDsjId: string; [x: string]: unknown }, 'representantDsjId'> & {
     label: ReactNode;
     defaultValueId?: string | null;
   },
@@ -30,7 +30,7 @@ export function JusticeContactSelector(
   const [search, setSearch] = useState('');
 
   const trimmed = search.trim();
-  const { data, isFetching } = useFindJusticeContacts({ search: undefined });
+  const { data, isFetching } = useFindRepresentantsDsj({ search: undefined });
 
   const items = useMemo(() => data?.items ?? [], [data]);
 
@@ -67,8 +67,8 @@ export function JusticeContactSelector(
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [field.value, select]);
 
-  const { mutate: createJusticeContactMutation, isPending: isCreating } = useCreateJusticeContactMutation();
-  const createJusticeContact = useCallback(async () => {
+  const { mutate: createRepresentantDsjMutation, isPending: isCreating } = useCreateRepresentantDsjMutation();
+  const createRepresentantDsj = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
       title: formatMessage({ defaultMessage: `Créer le contact DSJ\u00A0?` }),
       content: (
@@ -83,7 +83,7 @@ export function JusticeContactSelector(
 
     if (!isConfirmed) return;
 
-    createJusticeContactMutation(
+    createRepresentantDsjMutation(
       { name: trimmed },
       {
         onSuccess(created) {
@@ -92,15 +92,15 @@ export function JusticeContactSelector(
         },
       },
     );
-  }, [trimmed, confirmation, formatMessage, createJusticeContactMutation, select]);
+  }, [trimmed, confirmation, formatMessage, createRepresentantDsjMutation, select]);
 
   const onValueChange = useCallback(
     (item: ViewItem | null, details: ComboboxChangeEventDetails) => {
       if (details.reason === 'input-clear') return;
-      if (item?.isCreatable) return createJusticeContact();
+      if (item?.isCreatable) return createRepresentantDsj();
       select(item);
     },
-    [createJusticeContact, select],
+    [createRepresentantDsj, select],
   );
 
   const addTitle = useMemo(

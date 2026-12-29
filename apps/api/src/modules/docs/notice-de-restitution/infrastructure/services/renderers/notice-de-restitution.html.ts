@@ -282,7 +282,7 @@ function endingTime(time: TimeOnly): SafeHtml {
 
 function content(ctx: {
   hasRenunciation: boolean;
-  justiceContactName: string;
+  representantDsjName: string;
   secretaireDeSeance: { firstName: string; lastName: string };
   sessions: readonly {
     id: string;
@@ -311,7 +311,7 @@ function content(ctx: {
 
     <h3>Informations administratives</h3>
     <ul>
-      <li>DSJ&nbsp;: ${ctx.justiceContactName}</li>
+      <li>DSJ&nbsp;: ${ctx.representantDsjName}</li>
       <li>SG&nbsp;: ${fullname(ctx.secretaireDeSeance)}</li>
       <li>Heure de début de la séance de restitution&nbsp;: ${timeOnlyToString(ctx.time)}</li>
     </ul>

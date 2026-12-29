@@ -1,4 +1,4 @@
-model JusticeDepartmentContact {
+model RepresentantDsj {
   id   BigInt @id @default(autoincrement())
   name String
 
@@ -9,7 +9,7 @@ model JusticeDepartmentContact {
   author               User?                 @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   noticesDeRestitution NoticeDeRestitution[]
 
-  @@map("justice_department_contact")
+  @@map("representant_dsj")
   @@schema("docs")
 }
 
@@ -200,8 +200,8 @@ model ProcesVerbalVersion {
   ordreDuJourPropositionCount Int?      @map("ordre_du_jour_proposition_count")
   sessionDate                 DateTime? @map("session_date") @db.Date
 
-  justiceDepartmentContactId   BigInt? @map("justice_department_contact_id")
-  justiceDepartmentContactName String  @map("justice_department_contact_name")
+  representantDsjId   BigInt? @map("representant_dsj_id")
+  representantDsjName String  @map("representant_dsj_name")
 
   presidentDeSeanceId            String?                      @map("president_de_seance_id") @db.Uuid
   presidentDeSeanceFirstName     String                       @map("president_de_seance_first_name")
@@ -238,20 +238,20 @@ model ProcesVerbalVersion {
   // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
-  membres                  ProcesVerbalMembre[]
-  nominationFiles          ProcesVerbalNominationFile[]
-  sectionTitles            ProcesVerbalSectionTitle[]
-  sectionIntros            ProcesVerbalSectionIntro[]
-  procesVerbal             ProcesVerbal                       @relation(fields: [procesVerbalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  presidentDeSeance        User?                              @relation(fields: [presidentDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_president_de_seance")
-  secretaireDeSeance       User?                              @relation(fields: [secretaireDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_secretaire_de_seance")
-  author                   User?                              @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_author")
-  validator                User?                              @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_validator")
-  editor                   User?                              @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_editor")
-  justiceDepartmentContact JusticeDepartmentContact?          @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  pdf                      File?                              @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "proces_verbal_pdf_file")
-  systemUpdates            ProcesVerbalVersionSystemUpdate[]
-  skippedUpdates           ProcesVerbalVersionSkippedUpdate[]
+  membres            ProcesVerbalMembre[]
+  nominationFiles    ProcesVerbalNominationFile[]
+  sectionTitles      ProcesVerbalSectionTitle[]
+  sectionIntros      ProcesVerbalSectionIntro[]
+  procesVerbal       ProcesVerbal                       @relation(fields: [procesVerbalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  presidentDeSeance  User?                              @relation(fields: [presidentDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_president_de_seance")
+  secretaireDeSeance User?                              @relation(fields: [secretaireDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_secretaire_de_seance")
+  author             User?                              @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_author")
+  validator          User?                              @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_validator")
+  editor             User?                              @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_editor")
+  representantDsj    RepresentantDsj?                   @relation(fields: [representantDsjId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  pdf                File?                              @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "proces_verbal_pdf_file")
+  systemUpdates      ProcesVerbalVersionSystemUpdate[]
+  skippedUpdates     ProcesVerbalVersionSkippedUpdate[]
 
   @@unique([procesVerbalId, version])
   @@map("proces_verbal_version")
@@ -391,8 +391,8 @@ model NoticeDeRestitution {
   secretaireDeSeanceTitre         String?                      @map("secretaire_de_seance_titre")
   secretaireDeSeanceGender        PrismaGenderEnum             @map("secretaire_de_seance_gender")
 
-  justiceDepartmentContactId   BigInt? @map("justice_department_contact_id")
-  justiceDepartmentContactName String  @map("justice_department_contact_name")
+  representantDsjId   BigInt? @map("representant_dsj_id")
+  representantDsjName String  @map("representant_dsj_name")
 
   nominationFiles     NoticeDeRestitutionNominationFile[]
   ordresDuJour        NoticeDeRestitutionToOrdreDuJour[]
@@ -404,7 +404,7 @@ model NoticeDeRestitution {
   editor              User?                                   @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "notice_de_restitution_editor")
   restitutionAuthor   User?                                   @relation(fields: [restitutionBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "notice_de_restitution_restitution_author")
   validator           User?                                   @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "notice_de_restitution_validator")
-  justiceContact      JusticeDepartmentContact?               @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  representantDsj     RepresentantDsj?                        @relation(fields: [representantDsjId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   pdf                 File?                                   @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "notice_de_restitution_pdf")
   membres             NoticeDeRestitutionMembre[]
 

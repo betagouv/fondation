@@ -39,10 +39,10 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
     setState((s) => ({
       ...s,
       hasRenunciation: procesVerbalMetadata.hasRenunciation,
-      justiceContactId: procesVerbalMetadata.justiceDepartmentContactId ?? '',
       membreIds: procesVerbalMetadata.absentMembres,
       ordreDuJourId: procesVerbalMetadata.ordreDuJourId,
       presidentDeSeanceId: procesVerbalMetadata.presidentDeSeanceId ?? '',
+      representantDsjId: procesVerbalMetadata.representantDsjId ?? '',
       secretaireDeSeanceId: procesVerbalMetadata.secretaireDeSeanceId ?? '',
       sessionMeetingDate: procesVerbalMetadata.sessionMeetingDate,
       sessionMeetingEndingTime: procesVerbalMetadata.sessionMeetingEndingTime,
@@ -85,10 +85,10 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
     async (metadata: ProcesVerbal) => {
       const payload = {
         hasRenunciation: metadata.hasRenunciation,
-        justiceDepartmentContactId: metadata.justiceContactId,
         membres: metadata.membreIds,
         ordreDuJourId: metadata.ordreDuJourId,
         presidentDeSeanceId: metadata.presidentDeSeanceId,
+        representantDsjId: metadata.representantDsjId,
         secretaireDeSeanceId: metadata.secretaireDeSeanceId,
         sessionMeetingDate: metadata.sessionMeetingDate,
         sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,

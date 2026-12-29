@@ -10,8 +10,8 @@ import { useLocation } from 'react-router';
 import z from 'zod';
 
 import { AbsentMembreSelector } from '@/features/documents/components/AbsentMembreSelector';
-import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
 import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
+import { RepresentantDsjSelector } from '@/features/documents/components/RepresentantDsjSelector';
 import { useProcesVerbal } from '@/features/documents/context/ProcesVerbalContext';
 import { FormationEnumMessages } from '@/shared/enums/formation.enum';
 import { RequiredLabel } from '@/shared/ui/required-label';
@@ -29,10 +29,10 @@ import {
 const ProcesVerbalMetadataSchema = z
   .object({
     hasRenunciation: z.boolean(),
-    justiceContactId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
     membreIds: z.array(z.uuid()),
     ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
     presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+    representantDsjId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
     secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
     sessionMeetingDate: dateOnlyCodec,
     sessionMeetingEndingTime: formTimeOnlyCodec,
@@ -111,10 +111,10 @@ export function ProcesVerbalForm() {
   const defaultValues = useMemo(
     () => ({
       hasRenunciation: metadata?.hasRenunciation ?? true,
-      justiceContactId: metadata?.justiceContactId ?? '',
       membreIds: metadata?.membreIds ?? ([] as string[]),
       ordreDuJourId: metadata?.ordreDuJourId ?? '',
       presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
+      representantDsjId: metadata?.representantDsjId ?? '',
       secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
       sessionMeetingDate: dateOnlyToIso(metadata?.sessionMeetingDate) ?? format(new Date(), 'yyyy-MM-dd'),
       sessionMeetingEndingTime: metadata?.sessionMeetingEndingTime
@@ -185,8 +185,8 @@ export function ProcesVerbalForm() {
             ...(noticeDeRestitution && !noticeDeRestitution.hasRenunciation
               ? { hasRenunciation: false }
               : {}),
-            ...(noticeDeRestitution?.justiceContactId
-              ? { justiceContactId: noticeDeRestitution.justiceContactId }
+            ...(noticeDeRestitution?.representantDsjId
+              ? { representantDsjId: noticeDeRestitution.representantDsjId }
               : {}),
             ...(noticeDeRestitution?.absentMembres
               ? { membreIds: [...noticeDeRestitution.absentMembres] }
@@ -386,7 +386,7 @@ export function ProcesVerbalForm() {
         )}
       />
 
-      <JusticeContactSelector
+      <RepresentantDsjSelector
         label={
           <RequiredLabel>
             <FormattedMessage defaultMessage={`Représentant DSJ`} />
@@ -394,7 +394,7 @@ export function ProcesVerbalForm() {
         }
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
-        name="justiceContactId"
+        name="representantDsjId"
       />
 
       <Controller

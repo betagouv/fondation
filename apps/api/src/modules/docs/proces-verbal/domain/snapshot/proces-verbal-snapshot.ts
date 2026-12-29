@@ -222,12 +222,12 @@ export type PlainProcesVerbalSnapshotManuallyEditedParts = { conclusion: boolean
 export type PlainProcesVerbalSnapshot = {
   files: ReadonlyMap<string, ProcesVerbalSnapshotFile>;
   hasRenunciation: boolean;
-  justiceDepartmentContactId: bigint | null;
   manuallyEditedPart: PlainProcesVerbalSnapshotManuallyEditedParts;
   membres: ProcesVerbalMembresList;
   ordreDuJour: ProcesVerbalOrdreDuJour;
   presidentDeSeance: ProcesVerbalPresidentDeSeance;
-  printedDates?: ProcesVerbalPrintedDates | null;
+  printedDates?: null | ProcesVerbalPrintedDates;
+  representantDsjId: bigint | null;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
   sessionMeeting: ProcesVerbalSessionMeeting;
 };

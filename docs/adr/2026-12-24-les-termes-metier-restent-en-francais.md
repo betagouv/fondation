@@ -50,7 +50,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `RecusedMember`                                                                | Membre déporté                                                                          |
 | `Member`                                                                       | Membre                                                                                  |
 | `Reporter`                                                                     | Rapporteur                                                                              |
-| `JusticeDepartmentContact`                                                     | Contact de la DSJ                                                                       |
+| `JusticeDepartmentContact`                                                     | Représentant de la DSJ                                                                  |
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |

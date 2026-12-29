@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { TestApp } from './test-app';
 
-class JusticeContactCombobox {
+class RepresentantDsjCombobox {
   private readonly page: Page;
   constructor(app: TestApp) {
     this.page = app.page;
@@ -12,8 +12,8 @@ class JusticeContactCombobox {
     return this.page.getByLabel('Représentant DSJ');
   }
 
-  fill(contact: string): Promise<void> {
-    return this.input.fill(contact);
+  fill(name: string): Promise<void> {
+    return this.input.fill(name);
   }
 
   blur(): Promise<void> {
@@ -31,9 +31,9 @@ class JusticeContactCombobox {
   }
 
   async confirm(): Promise<void> {
-    const contactCreated = this.page.waitForResponse(/justice-contacts/);
+    const representantCreated = this.page.waitForResponse(/representants-dsj/);
     await this.confirmButton.click();
-    await contactCreated;
+    await representantCreated;
   }
 }
 
@@ -79,7 +79,7 @@ export class GenerateProcesVerbalPage {
     secretaireDeSeance?: string;
     sessionMeetingDate?: Date;
     startTime: string;
-  }): Promise<JusticeContactCombobox> {
+  }): Promise<RepresentantDsjCombobox> {
     await this.ordreDuJourSelect.selectOption(options.ordreDuJourId);
     await this.startTimeInput.fill(options.startTime);
     await this.endTimeInput.fill(options.endTime);
@@ -96,7 +96,7 @@ export class GenerateProcesVerbalPage {
       await this.secretaireDeSeanceSelect.selectOption(options.secretaireDeSeance);
     }
 
-    const combobox = new JusticeContactCombobox(this.app);
+    const combobox = new RepresentantDsjCombobox(this.app);
     return combobox;
   }
 

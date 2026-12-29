@@ -423,8 +423,8 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et dat
 | Lister les dossiers d'une session pour un document | `GET /docs/v1/sessions/:sessionId/files`     | —      | ✓                   | ✓              | —       |
 | Lister les membres pour un document                | `GET /docs/v1/membres`                       | —      | ✓                   | ✓              | —       |
 | Lister les secrétaires de séance                   | `GET /docs/v1/secretaires-de-seance`         | —      | ✓                   | ✓              | —       |
-| Rechercher un contact de la Chancellerie           | `GET /docs/v1/justice-contacts`              | —      | ✓                   | ✓              | —       |
-| Ajouter un contact de la Chancellerie              | `POST /docs/v1/justice-contacts`             | —      | ✓                   | ✓              | —       |
+| Rechercher un représentant de la DSJ               | `GET /docs/v1/representants-dsj`             | —      | ✓                   | ✓              | —       |
+| Ajouter un représentant de la DSJ                  | `POST /docs/v1/representants-dsj`            | —      | ✓                   | ✓              | —       |
 
 ### Ordres du jour
 

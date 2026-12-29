@@ -11,8 +11,8 @@ import { useNavigate } from 'react-router';
 import z from 'zod';
 
 import { AbsentMembreSelector } from '@/features/documents/components/AbsentMembreSelector';
-import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
 import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
+import { RepresentantDsjSelector } from '@/features/documents/components/RepresentantDsjSelector';
 import { useNoticeDeRestitution } from '@/features/documents/context/notice-de-restitution.context';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
@@ -27,9 +27,9 @@ import {
 const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
   hasRenunciation: z.boolean(),
-  justiceContactId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
   membreIds: z.array(z.string()),
   presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+  representantDsjId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
   secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
   time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
 });
@@ -63,9 +63,9 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
     defaultValues: {
       date: defaultDate,
       hasRenunciation: state.hasRenunciation,
-      justiceContactId: state.justiceContactId ?? '',
       membreIds: state.absentMembreIds,
       presidentDeSeanceId: state.presidentDeSeanceId ?? '',
+      representantDsjId: state.representantDsjId ?? '',
       secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
       time: defaultTime,
     },
@@ -119,8 +119,8 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
       absentMembreIds: values.membreIds,
       date: { year, month, day },
       hasRenunciation: values.hasRenunciation,
-      justiceContactId: values.justiceContactId,
       presidentDeSeanceId: values.presidentDeSeanceId,
+      representantDsjId: values.representantDsjId,
       secretaireDeSeanceId: values.secretaireDeSeanceId,
       time: { hours, minutes },
     });
@@ -197,7 +197,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
         name="membreIds"
       />
 
-      <JusticeContactSelector
+      <RepresentantDsjSelector
         label={
           <RequiredLabel>
             <FormattedMessage defaultMessage="Représentant DSJ" />
@@ -205,7 +205,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
         }
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
-        name="justiceContactId"
+        name="representantDsjId"
       />
 
       <Controller

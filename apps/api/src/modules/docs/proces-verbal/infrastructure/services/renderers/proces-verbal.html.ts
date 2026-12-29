@@ -53,7 +53,6 @@ export type ProcesVerbalRenderContext = {
   fileOrdresDuJour: ReadonlyMap<string, string>;
   files: readonly ProcesVerbalRenderContextNominationFile[];
   hasRenouncement: boolean;
-  justiceDepartmentContact: string;
   membres: ProcesVerbalMembresList;
   ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
   /** the sentence the ordre du jour carries for a file: what the procès-verbal's block is offered when they part ways */
@@ -62,6 +61,7 @@ export type ProcesVerbalRenderContext = {
     { at: Date | null; by: { id: string; name: string } | null; html: string }
   >;
   presidentDeSeance: ProcesVerbalPresidentDeSeance;
+  representantDsj: string;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
   session: { date: DateOnly; id: string };
   sessionMeeting: ProcesVerbalSessionMeeting;
@@ -187,9 +187,8 @@ function displayIntroduction(
 
   const renouncement = ctx.hasRenouncement
     ? html`<p>
-        ${ctx.justiceDepartmentContact}, indique renoncer au délai de convocation de huit jours prévus par
-        l'article 35 du décret n°94-199 du 9&nbsp;mars&nbsp;1994 relatif au Conseil supérieur de la
-        magistrature.
+        ${ctx.representantDsj}, indique renoncer au délai de convocation de huit jours prévus par l'article 35
+        du décret n°94-199 du 9&nbsp;mars&nbsp;1994 relatif au Conseil supérieur de la magistrature.
       </p>`
     : html``;
 
@@ -209,7 +208,7 @@ function displayIntroduction(
 
   const attendees = html`<ul>
     <li>${secretaireDeSeance}</li>
-    <li>${ctx.justiceDepartmentContact}</li>
+    <li>${ctx.representantDsj}</li>
   </ul>`;
 
   return SafeHtml.join([

@@ -30,7 +30,6 @@ describe('NoticeDeRestitution', () => {
       authorId: 'user-1',
       date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
       hasRenunciation: false,
-      justiceContactId: 'contact-1',
       membres: [
         { id: presidentDeSeance.id, isAbsent: false },
         { id: 'membre-1', isAbsent: false },
@@ -45,6 +44,7 @@ describe('NoticeDeRestitution', () => {
         },
       ],
       presidentDeSeance,
+      representantDsjId: 'representant-1',
       secretaireDeSeance: {
         firstName: 'Louis',
         fonctionAuCsm: 'SECRETAIRE_GENERAL',
@@ -154,7 +154,6 @@ describe('NoticeDeRestitution', () => {
       authorId: 'user-1',
       date: new DateOnly(2026, 2, 10),
       hasRenunciation: true,
-      justiceContactId: '12',
       membres: [
         { id: 'presidentDeSeance-1', isAbsent: false },
         { id: 'membre-1', isAbsent: false },
@@ -170,6 +169,7 @@ describe('NoticeDeRestitution', () => {
         },
       ],
       presidentDeSeance,
+      representantDsjId: '12',
       secretaireDeSeance,
       time: { hours: 9, minutes: 30, seconds: 0 },
     };
@@ -248,13 +248,13 @@ describe('NoticeDeRestitution', () => {
 const STORED_SETTINGS = NoticeDeRestitutionSettings.from({
   date: new DateOnly(2026, 2, 10),
   hasRenunciation: true,
-  justiceContactId: '12',
   membres: [
     { id: 'membre-1', isAbsent: false },
     { id: 'membre-2', isAbsent: true },
   ],
   ordresDuJour: [{ comment: 'hors délai', id: 'ordreDuJour-1' }],
   presidentDeSeanceId: 'presidentDeSeance-1',
+  representantDsjId: '12',
   secretaireDeSeanceId: 'secretaireDeSeance-1',
   time: { hours: 9, minutes: 30, seconds: 0 },
 });

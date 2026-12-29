@@ -23,9 +23,9 @@ import {
 } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
 import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
 import {
-  FindJusticeContactsQuery,
-  FoundJusticeContactsDto,
-} from './shared/infrastructure/queries/find-justice-contacts.query';
+  FindRepresentantsDsjQuery,
+  FoundRepresentantsDsjDto,
+} from './shared/infrastructure/queries/find-representants-dsj.query';
 import {
   FindSessionDocsQuery,
   FoundSessionDocsDto,
@@ -52,7 +52,7 @@ export class DocsService {
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
     private readonly loggedDocumentsFinder: LoggedDocumentsFinder,
 
-    private readonly findJusticeContactsQuery: FindJusticeContactsQuery,
+    private readonly findRepresentantsDsjQuery: FindRepresentantsDsjQuery,
     private readonly findSessionDocsQuery: FindSessionDocsQuery,
     private readonly invalidateDocsUseCase: InvalidateDocsUseCase,
     private readonly isSessionReadyForDocGenerationQuery: IsSessionReadyForDocGenerationQuery,
@@ -78,15 +78,15 @@ export class DocsService {
     return this.listSecretairesDeSeanceQuery.handle();
   }
 
-  searchJusticeContacts(query: { search: string }): Promise<FoundJusticeContactsDto> {
-    return this.findJusticeContactsQuery.handle(query);
+  searchRepresentantsDsj(query: { search: string }): Promise<FoundRepresentantsDsjDto> {
+    return this.findRepresentantsDsjQuery.handle(query);
   }
 
-  async createJusticeContact(command: {
+  async createRepresentantDsj(command: {
     name: string;
     authorId: string;
   }): Promise<{ id: string; name: string }> {
-    const result = await this.db.tx.justiceDepartmentContact.create({
+    const result = await this.db.tx.representantDsj.create({
       data: { name: command.name, authorId: command.authorId },
     });
 

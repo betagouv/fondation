@@ -16,7 +16,7 @@ const SCHEMAS_KEPT = ['drizzle', 'identity_and_access_context', 'information_sch
 const EXCLUDED_JURIDICTIONS = 'identity_and_access_context.excluded_juridictions';
 // files_context.files is only kept for the files a kept table references, see FILES_NOT_KEPT
 const TABLES_KEPT = [
-  'docs.justice_department_contact',
+  'docs.representant_dsj',
   'files_context.file_public_url',
   'files_context.files',
   'nominations_context.feedback',

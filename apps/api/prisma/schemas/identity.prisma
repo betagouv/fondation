@@ -58,7 +58,6 @@ model User {
   authorOfDeportChanges                        MembreDeporteChange[]                   @relation("membre_deporte_change_author")
   authorOfFeedbacks                            Feedback[]                              @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                  @relation("feedback_status_change_author")
-  authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
   authorOfMagistratPhoneNumbers                MagistratPhoneNumber[]
   authorOfJuridictionComments                  JuridictionComment[]
   authorOfPositionComments                     PositionComment[]
@@ -70,6 +69,7 @@ model User {
   authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_author")
   authorOfProcesVerbalVersions                 ProcesVerbalVersion[]                   @relation("proces_verbal_version_author")
   authorOfProcesVerbaux                        ProcesVerbal[]                          @relation("proces_verbaux_author")
+  authorOfRepresentantsDsj                     RepresentantDsj[]
   authorOfSessionCommentVersions               SessionCommentVersion[]                 @relation("session_comment_version_author")
   authorOfSummaries                            Summary[]
   authorOfTechnicalAccountChanges              TechnicalAccountChange[]                @relation("technical_account_change_author")

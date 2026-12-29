@@ -99,13 +99,13 @@ function NoticeDeRestitutionPreviewPageStory(props: {
     hasRenunciation: false,
     id: NOTICE_DE_RESTITUTION_ID,
     isManuallyEdited: props.manuallyEdited,
-    justiceDepartmentContactId: null,
     ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     outdated: props.outdated,
     presidentDeSeanceId: null,
     recordedMembreIds: [],
     removedOrdresDuJour:
       props.ordreDuJourRemoved && props.lifecycle === 'draft' ? [REMOVED_ORDRE_DU_JOUR] : [],
+    representantDsjId: null,
     secretaireDeSeanceId: null,
     time: { hours: 10, minutes: 0, seconds: 0 },
   };

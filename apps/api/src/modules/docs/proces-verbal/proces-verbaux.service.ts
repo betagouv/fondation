@@ -88,9 +88,9 @@ export class ProcesVerbauxService {
     absentMembreIds: readonly string[];
     authorId: string;
     hasRenunciation: boolean;
-    justiceDepartmentContactId: string;
     ordreDuJourId: string;
     presidentDeSeanceId: string;
+    representantDsjId: string;
     secretaireDeSeanceId: string;
     sessionId: string;
     sessionMeetingDate: DateOnlyJson;
@@ -119,8 +119,6 @@ export class ProcesVerbauxService {
       authorId: command.authorId,
       snapshot: {
         hasRenunciation: command.hasRenunciation,
-        justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
-
         membres: ProcesVerbalMembresList.from(
           membres.map((membre) =>
             ProcesVerbalMembre.from({
@@ -137,10 +135,12 @@ export class ProcesVerbauxService {
           id: ordreDuJour.id,
           session: { date: DateOnly.fromJson(ordreDuJour.session.date), id: ordreDuJour.session.id },
         },
+
         presidentDeSeance: ProcesVerbalPresidentDeSeance.from({
           ...presidentDeSeance, // oxlint-disable-line typescript/no-misused-spread
           expectedFormation: ordreDuJour.formation,
         }),
+        representantDsjId: BigInt(command.representantDsjId),
         secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
           ...secretaireDeSeance, // oxlint-disable-line typescript/no-misused-spread
           id: secretaireDeSeance.userId,
@@ -164,8 +164,8 @@ export class ProcesVerbauxService {
     authorId: string;
     hasRenunciation: boolean;
     id: string;
-    justiceDepartmentContactId: string;
     presidentDeSeanceId: string;
+    representantDsjId: string;
     secretaireDeSeanceId: string;
     sessionMeetingDate: DateOnlyJson;
     sessionMeetingEndingTime: { hours: number; minutes: number; seconds: number };
@@ -218,7 +218,6 @@ export class ProcesVerbauxService {
             : [],
         ),
         hasRenunciation: command.hasRenunciation,
-        justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
         membres: ProcesVerbalMembresList.from(
           membres.map((membre) =>
             ProcesVerbalMembre.from({
@@ -238,6 +237,7 @@ export class ProcesVerbauxService {
           ...presidentDeSeance, // oxlint-disable-line typescript/no-misused-spread
           expectedFormation: procesVerbal.formation,
         }),
+        representantDsjId: BigInt(command.representantDsjId),
         secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
           ...secretaireDeSeance, // oxlint-disable-line typescript/no-misused-spread
           id: secretaireDeSeance.userId,
