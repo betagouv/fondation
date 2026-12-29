@@ -106,7 +106,7 @@ function metadataOf(body: CreateAppelACandidaturesDto | UpdateAppelACandidatures
 
 @ApiTags('Appels a candidatures')
 @UseInterceptors(AppelsACandidaturesFilter)
-@Controller('/api/calls-for-applications/v1')
+@Controller('/api/appels-a-candidatures/v1')
 export class AppelsACandidaturesController {
   constructor(private readonly appelsACandidatures: AppelsACandidaturesService) {}
 
@@ -195,7 +195,7 @@ export class AppelsACandidaturesController {
     return this.appelsACandidatures.findAppelACandidatures({ actor, id: appelId });
   }
 
-  @Get('/:appelId/applications')
+  @Get('/:appelId/candidatures')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
@@ -213,7 +213,7 @@ export class AppelsACandidaturesController {
     });
   }
 
-  @Get('/:appelId/applications.xlsx')
+  @Get('/:appelId/candidatures.xlsx')
   @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   listCandidaturesAsExcel(
@@ -222,7 +222,7 @@ export class AppelsACandidaturesController {
     return this.appelsACandidatures.listCandidaturesAsExcel({ appelId });
   }
 
-  @Get('/:appelId/applications/:candidatureId')
+  @Get('/:appelId/candidatures/:candidatureId')
   @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: FoundCandidatureDto })
   findCandidature(
@@ -233,7 +233,7 @@ export class AppelsACandidaturesController {
     return this.appelsACandidatures.findCandidature({ appelId, candidatureId });
   }
 
-  @Get('/:appelId/applications/:candidatureId/attachment')
+  @Get('/:appelId/candidatures/:candidatureId/attachment')
   @HasRole('SECRETARIAT_GENERAL')
   @ApiProduces(...ATTACHMENT_MIME_TYPES)
   @ApiResponse({

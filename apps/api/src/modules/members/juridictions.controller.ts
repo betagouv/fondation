@@ -7,7 +7,7 @@ import { SearchJuridictionQueryDto } from './infrastructure/dtos/juridictions.dt
 import { JuridictionsService } from './infrastructure/juridictions.service';
 import { ListedJuridictions } from './infrastructure/queries/search-juridictions.query';
 
-@Controller('/api/jurisdictions/v1')
+@Controller('/api/juridictions/v1')
 export class JuridictionsController {
   constructor(private readonly juridictions: JuridictionsService) {}
 

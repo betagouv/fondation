@@ -41,7 +41,7 @@ describe('timeoutFor', () => {
 
   it('gives five minutes to the download of an attachment of a candidature, up to 100 MiB', () => {
     expect(
-      timeoutFor(new Request('https://api.dev/api/calls-for-applications/v1/c1/applications/a1/attachment')),
+      timeoutFor(new Request('https://api.dev/api/appels-a-candidatures/v1/c1/candidatures/a1/attachment')),
     ).toBe(300_000);
   });
 

@@ -6153,7 +6153,7 @@ export type ExcludeJuridictionsData = {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/excluded-jurisdictions';
+    url: '/api/members/v1/{userId}/excluded-juridictions';
 };
 
 export type ExcludeJuridictionsResponses = {
@@ -6199,7 +6199,7 @@ export type SearchData = {
         search?: string;
         includeIds?: string;
     };
-    url: '/api/jurisdictions/v1';
+    url: '/api/juridictions/v1';
 };
 
 export type SearchResponses = {
@@ -8109,7 +8109,7 @@ export type ListAppelsACandidaturesData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/calls-for-applications/v1';
+    url: '/api/appels-a-candidatures/v1';
 };
 
 export type ListAppelsACandidaturesResponses = {
@@ -8122,7 +8122,7 @@ export type CreateAppelACandidaturesData = {
     body: CreateAppelACandidaturesDto;
     path?: never;
     query?: never;
-    url: '/api/calls-for-applications/v1';
+    url: '/api/appels-a-candidatures/v1';
 };
 
 export type CreateAppelACandidaturesResponses = {
@@ -8137,7 +8137,7 @@ export type RestoreProfiledPostData = {
         profiledPostId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+    url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal';
 };
 
 export type RestoreProfiledPostResponses = {
@@ -8152,7 +8152,7 @@ export type WithdrawProfiledPostData = {
         profiledPostId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal';
+    url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal';
 };
 
 export type WithdrawProfiledPostResponses = {
@@ -8167,7 +8167,7 @@ export type DeleteAppelACandidaturesData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}';
 };
 
 export type DeleteAppelACandidaturesResponses = {
@@ -8182,7 +8182,7 @@ export type FindAppelACandidaturesData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}';
 };
 
 export type FindAppelACandidaturesResponses = {
@@ -8197,7 +8197,7 @@ export type UpdateAppelACandidaturesData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}';
 };
 
 export type UpdateAppelACandidaturesResponses = {
@@ -8210,7 +8210,7 @@ export type FindAppelACandidaturesFormData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/calls-for-applications/v1/form';
+    url: '/api/appels-a-candidatures/v1/form';
 };
 
 export type FindAppelACandidaturesFormResponses = {
@@ -8230,7 +8230,7 @@ export type ListCandidaturesData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/calls-for-applications/v1/{appelId}/applications';
+    url: '/api/appels-a-candidatures/v1/{appelId}/candidatures';
 };
 
 export type ListCandidaturesResponses = {
@@ -8245,7 +8245,7 @@ export type ListCandidaturesAsExcelData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/applications.xlsx';
+    url: '/api/appels-a-candidatures/v1/{appelId}/candidatures.xlsx';
 };
 
 export type ListCandidaturesAsExcelResponses = {
@@ -8259,7 +8259,7 @@ export type FindCandidatureData = {
         candidatureId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}';
 };
 
 export type FindCandidatureResponses = {
@@ -8275,7 +8275,7 @@ export type FindCandidatureAttachmentData = {
         candidatureId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}/attachment';
+    url: '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}/attachment';
 };
 
 export type FindCandidatureAttachmentResponses = {
@@ -8293,7 +8293,7 @@ export type ListAppelACandidaturesAttachmentsData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/attachments';
+    url: '/api/appels-a-candidatures/v1/{appelId}/attachments';
 };
 
 export type ListAppelACandidaturesAttachmentsResponses = {
@@ -8308,7 +8308,7 @@ export type AddAppelACandidaturesAttachmentsData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/attachments';
+    url: '/api/appels-a-candidatures/v1/{appelId}/attachments';
 };
 
 export type AddAppelACandidaturesAttachmentsResponses = {
@@ -8324,7 +8324,7 @@ export type RemoveAppelACandidaturesAttachmentData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}';
 };
 
 export type RemoveAppelACandidaturesAttachmentResponses = {
@@ -8340,7 +8340,7 @@ export type OpenAppelACandidaturesAttachmentData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}';
 };
 
 export type OpenAppelACandidaturesAttachmentResponses = {
@@ -8356,7 +8356,7 @@ export type RenameAppelACandidaturesAttachmentData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}';
 };
 
 export type RenameAppelACandidaturesAttachmentResponses = {
@@ -8372,7 +8372,7 @@ export type RemoveAppelACandidaturesSignedDocumentData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/signed-document/{fileId}';
+    url: '/api/appels-a-candidatures/v1/{appelId}/signed-document/{fileId}';
 };
 
 export type RemoveAppelACandidaturesSignedDocumentResponses = {
@@ -8387,7 +8387,7 @@ export type ListAppelACandidaturesPostsData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/posts';
+    url: '/api/appels-a-candidatures/v1/{appelId}/posts';
 };
 
 export type ListAppelACandidaturesPostsResponses = {
@@ -8402,7 +8402,7 @@ export type PublishAppelACandidaturesData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/publication';
+    url: '/api/appels-a-candidatures/v1/{appelId}/publication';
 };
 
 export type PublishAppelACandidaturesResponses = {
@@ -8417,7 +8417,7 @@ export type DeleteAppelACandidaturesDocumentData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document';
 };
 
 export type DeleteAppelACandidaturesDocumentResponses = {
@@ -8432,7 +8432,7 @@ export type FindAppelACandidaturesDocumentData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document';
 };
 
 export type FindAppelACandidaturesDocumentResponses = {
@@ -8447,7 +8447,7 @@ export type GenerateAppelACandidaturesDocumentData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document';
 };
 
 export type GenerateAppelACandidaturesDocumentResponses = {
@@ -8462,7 +8462,7 @@ export type UpdateAppelACandidaturesDocumentData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document';
 };
 
 export type UpdateAppelACandidaturesDocumentResponses = {
@@ -8477,7 +8477,7 @@ export type FindAppelACandidaturesDocumentHtmlData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document.html';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document.html';
 };
 
 export type FindAppelACandidaturesDocumentHtmlResponses = {
@@ -8490,7 +8490,7 @@ export type ChangeAppelACandidaturesDocumentRecipientsData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document/recipients';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/recipients';
 };
 
 export type ChangeAppelACandidaturesDocumentRecipientsResponses = {
@@ -8505,7 +8505,7 @@ export type ResetAppelACandidaturesDocumentTextData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document/text';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/text';
 };
 
 export type ResetAppelACandidaturesDocumentTextResponses = {
@@ -8522,7 +8522,7 @@ export type UpdateAppelACandidaturesDocumentTextData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document/text';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/text';
 };
 
 export type UpdateAppelACandidaturesDocumentTextResponses = {
@@ -8537,7 +8537,7 @@ export type ValidateAppelACandidaturesDocumentData = {
         appelId: string;
     };
     query?: never;
-    url: '/api/calls-for-applications/v1/{appelId}/document/validation';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/validation';
 };
 
 export type ValidateAppelACandidaturesDocumentResponses = {
@@ -8632,7 +8632,7 @@ export type SendApplicationData = {
 export type SendApplicationErrors = {
     /**
      * Two forms, told apart by `error`:
-     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the candidature
+     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
      * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
      */
     400: SendApplicationRefusedDto | InvalidApplicationDto;

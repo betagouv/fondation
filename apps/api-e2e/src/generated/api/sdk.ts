@@ -185,7 +185,7 @@ export class members {
     
     public static excludeJuridictions<ThrowOnError extends boolean = false>(options: Options<ExcludeJuridictionsData, ThrowOnError>): RequestResult<ExcludeJuridictionsResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<ExcludeJuridictionsResponses, unknown, ThrowOnError>({
-            url: '/api/members/v1/{userId}/excluded-jurisdictions',
+            url: '/api/members/v1/{userId}/excluded-juridictions',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -721,7 +721,7 @@ export class summaries {
 
 export class juridictions {
     public static search<ThrowOnError extends boolean = false>(options?: Options<SearchData, ThrowOnError>): RequestResult<SearchResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<SearchResponses, unknown, ThrowOnError>({ url: '/api/jurisdictions/v1', ...options });
+        return (options?.client ?? client).get<SearchResponses, unknown, ThrowOnError>({ url: '/api/juridictions/v1', ...options });
     }
 }
 
@@ -1456,12 +1456,12 @@ export class veilleDesPostes {
 
 export class appelsACandidatures {
     public static listAppelsACandidatures<ThrowOnError extends boolean = false>(options: Options<ListAppelsACandidaturesData, ThrowOnError>): RequestResult<ListAppelsACandidaturesResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<ListAppelsACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1', ...options });
+        return (options.client ?? client).get<ListAppelsACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1', ...options });
     }
     
     public static createAppelACandidatures<ThrowOnError extends boolean = false>(options: Options<CreateAppelACandidaturesData, ThrowOnError>): RequestResult<CreateAppelACandidaturesResponses, unknown, ThrowOnError> {
         return (options.client ?? client).post<CreateAppelACandidaturesResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1',
+            url: '/api/appels-a-candidatures/v1',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1471,24 +1471,24 @@ export class appelsACandidatures {
     }
     
     public static restoreProfiledPost<ThrowOnError extends boolean = false>(options: Options<RestoreProfiledPostData, ThrowOnError>): RequestResult<RestoreProfiledPostResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RestoreProfiledPostResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal', ...options });
+        return (options.client ?? client).delete<RestoreProfiledPostResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal', ...options });
     }
     
     public static withdrawProfiledPost<ThrowOnError extends boolean = false>(options: Options<WithdrawProfiledPostData, ThrowOnError>): RequestResult<WithdrawProfiledPostResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<WithdrawProfiledPostResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/profiled-posts/{profiledPostId}/withdrawal', ...options });
+        return (options.client ?? client).post<WithdrawProfiledPostResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal', ...options });
     }
     
     public static deleteAppelACandidatures<ThrowOnError extends boolean = false>(options: Options<DeleteAppelACandidaturesData, ThrowOnError>): RequestResult<DeleteAppelACandidaturesResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<DeleteAppelACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}', ...options });
+        return (options.client ?? client).delete<DeleteAppelACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}', ...options });
     }
     
     public static findAppelACandidatures<ThrowOnError extends boolean = false>(options: Options<FindAppelACandidaturesData, ThrowOnError>): RequestResult<FindAppelACandidaturesResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindAppelACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}', ...options });
+        return (options.client ?? client).get<FindAppelACandidaturesResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}', ...options });
     }
     
     public static updateAppelACandidatures<ThrowOnError extends boolean = false>(options: Options<UpdateAppelACandidaturesData, ThrowOnError>): RequestResult<UpdateAppelACandidaturesResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<UpdateAppelACandidaturesResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}',
+            url: '/api/appels-a-candidatures/v1/{appelId}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1498,33 +1498,33 @@ export class appelsACandidatures {
     }
     
     public static findAppelACandidaturesForm<ThrowOnError extends boolean = false>(options?: Options<FindAppelACandidaturesFormData, ThrowOnError>): RequestResult<FindAppelACandidaturesFormResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<FindAppelACandidaturesFormResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/form', ...options });
+        return (options?.client ?? client).get<FindAppelACandidaturesFormResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/form', ...options });
     }
     
     public static listCandidatures<ThrowOnError extends boolean = false>(options: Options<ListCandidaturesData, ThrowOnError>): RequestResult<ListCandidaturesResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<ListCandidaturesResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/applications', ...options });
+        return (options.client ?? client).get<ListCandidaturesResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/candidatures', ...options });
     }
     
     public static listCandidaturesAsExcel<ThrowOnError extends boolean = false>(options: Options<ListCandidaturesAsExcelData, ThrowOnError>): RequestResult<ListCandidaturesAsExcelResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<ListCandidaturesAsExcelResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/applications.xlsx', ...options });
+        return (options.client ?? client).get<ListCandidaturesAsExcelResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/candidatures.xlsx', ...options });
     }
     
     public static findCandidature<ThrowOnError extends boolean = false>(options: Options<FindCandidatureData, ThrowOnError>): RequestResult<FindCandidatureResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindCandidatureResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}', ...options });
+        return (options.client ?? client).get<FindCandidatureResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}', ...options });
     }
     
     public static findCandidatureAttachment<ThrowOnError extends boolean = false>(options: Options<FindCandidatureAttachmentData, ThrowOnError>): RequestResult<FindCandidatureAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindCandidatureAttachmentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/applications/{candidatureId}/attachment', ...options });
+        return (options.client ?? client).get<FindCandidatureAttachmentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}/attachment', ...options });
     }
     
     public static listAppelACandidaturesAttachments<ThrowOnError extends boolean = false>(options: Options<ListAppelACandidaturesAttachmentsData, ThrowOnError>): RequestResult<ListAppelACandidaturesAttachmentsResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<ListAppelACandidaturesAttachmentsResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/attachments', ...options });
+        return (options.client ?? client).get<ListAppelACandidaturesAttachmentsResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/attachments', ...options });
     }
     
     public static addAppelACandidaturesAttachments<ThrowOnError extends boolean = false>(options: Options<AddAppelACandidaturesAttachmentsData, ThrowOnError>): RequestResult<AddAppelACandidaturesAttachmentsResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<AddAppelACandidaturesAttachmentsResponses, unknown, ThrowOnError>({
             ...formDataBodySerializer,
-            url: '/api/calls-for-applications/v1/{appelId}/attachments',
+            url: '/api/appels-a-candidatures/v1/{appelId}/attachments',
             ...options,
             headers: {
                 'Content-Type': null,
@@ -1534,16 +1534,16 @@ export class appelsACandidatures {
     }
     
     public static removeAppelACandidaturesAttachment<ThrowOnError extends boolean = false>(options: Options<RemoveAppelACandidaturesAttachmentData, ThrowOnError>): RequestResult<RemoveAppelACandidaturesAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RemoveAppelACandidaturesAttachmentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}', ...options });
+        return (options.client ?? client).delete<RemoveAppelACandidaturesAttachmentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}', ...options });
     }
     
     public static openAppelACandidaturesAttachment<ThrowOnError extends boolean = false>(options: Options<OpenAppelACandidaturesAttachmentData, ThrowOnError>): RequestResult<OpenAppelACandidaturesAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<OpenAppelACandidaturesAttachmentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}', ...options });
+        return (options.client ?? client).get<OpenAppelACandidaturesAttachmentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}', ...options });
     }
     
     public static renameAppelACandidaturesAttachment<ThrowOnError extends boolean = false>(options: Options<RenameAppelACandidaturesAttachmentData, ThrowOnError>): RequestResult<RenameAppelACandidaturesAttachmentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).patch<RenameAppelACandidaturesAttachmentResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}/attachments/{fileId}',
+            url: '/api/appels-a-candidatures/v1/{appelId}/attachments/{fileId}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1553,16 +1553,16 @@ export class appelsACandidatures {
     }
     
     public static removeAppelACandidaturesSignedDocument<ThrowOnError extends boolean = false>(options: Options<RemoveAppelACandidaturesSignedDocumentData, ThrowOnError>): RequestResult<RemoveAppelACandidaturesSignedDocumentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RemoveAppelACandidaturesSignedDocumentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/signed-document/{fileId}', ...options });
+        return (options.client ?? client).delete<RemoveAppelACandidaturesSignedDocumentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/signed-document/{fileId}', ...options });
     }
     
     public static listAppelACandidaturesPosts<ThrowOnError extends boolean = false>(options: Options<ListAppelACandidaturesPostsData, ThrowOnError>): RequestResult<ListAppelACandidaturesPostsResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<ListAppelACandidaturesPostsResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/posts', ...options });
+        return (options.client ?? client).get<ListAppelACandidaturesPostsResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/posts', ...options });
     }
     
     public static publishAppelACandidatures<ThrowOnError extends boolean = false>(options: Options<PublishAppelACandidaturesData, ThrowOnError>): RequestResult<PublishAppelACandidaturesResponses, unknown, ThrowOnError> {
         return (options.client ?? client).post<PublishAppelACandidaturesResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}/publication',
+            url: '/api/appels-a-candidatures/v1/{appelId}/publication',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1572,16 +1572,16 @@ export class appelsACandidatures {
     }
     
     public static deleteAppelACandidaturesDocument<ThrowOnError extends boolean = false>(options: Options<DeleteAppelACandidaturesDocumentData, ThrowOnError>): RequestResult<DeleteAppelACandidaturesDocumentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<DeleteAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/document', ...options });
+        return (options.client ?? client).delete<DeleteAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/document', ...options });
     }
     
     public static findAppelACandidaturesDocument<ThrowOnError extends boolean = false>(options: Options<FindAppelACandidaturesDocumentData, ThrowOnError>): RequestResult<FindAppelACandidaturesDocumentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/document', ...options });
+        return (options.client ?? client).get<FindAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/document', ...options });
     }
     
     public static generateAppelACandidaturesDocument<ThrowOnError extends boolean = false>(options: Options<GenerateAppelACandidaturesDocumentData, ThrowOnError>): RequestResult<GenerateAppelACandidaturesDocumentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).post<GenerateAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}/document',
+            url: '/api/appels-a-candidatures/v1/{appelId}/document',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1592,7 +1592,7 @@ export class appelsACandidatures {
     
     public static updateAppelACandidaturesDocument<ThrowOnError extends boolean = false>(options: Options<UpdateAppelACandidaturesDocumentData, ThrowOnError>): RequestResult<UpdateAppelACandidaturesDocumentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<UpdateAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}/document',
+            url: '/api/appels-a-candidatures/v1/{appelId}/document',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1602,12 +1602,12 @@ export class appelsACandidatures {
     }
     
     public static findAppelACandidaturesDocumentHtml<ThrowOnError extends boolean = false>(options: Options<FindAppelACandidaturesDocumentHtmlData, ThrowOnError>): RequestResult<FindAppelACandidaturesDocumentHtmlResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindAppelACandidaturesDocumentHtmlResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/document.html', ...options });
+        return (options.client ?? client).get<FindAppelACandidaturesDocumentHtmlResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/document.html', ...options });
     }
     
     public static changeAppelACandidaturesDocumentRecipients<ThrowOnError extends boolean = false>(options: Options<ChangeAppelACandidaturesDocumentRecipientsData, ThrowOnError>): RequestResult<ChangeAppelACandidaturesDocumentRecipientsResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<ChangeAppelACandidaturesDocumentRecipientsResponses, unknown, ThrowOnError>({
-            url: '/api/calls-for-applications/v1/{appelId}/document/recipients',
+            url: '/api/appels-a-candidatures/v1/{appelId}/document/recipients',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1617,13 +1617,13 @@ export class appelsACandidatures {
     }
     
     public static resetAppelACandidaturesDocumentText<ThrowOnError extends boolean = false>(options: Options<ResetAppelACandidaturesDocumentTextData, ThrowOnError>): RequestResult<ResetAppelACandidaturesDocumentTextResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<ResetAppelACandidaturesDocumentTextResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/document/text', ...options });
+        return (options.client ?? client).delete<ResetAppelACandidaturesDocumentTextResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/document/text', ...options });
     }
     
     public static updateAppelACandidaturesDocumentText<ThrowOnError extends boolean = false>(options: Options<UpdateAppelACandidaturesDocumentTextData, ThrowOnError>): RequestResult<UpdateAppelACandidaturesDocumentTextResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<UpdateAppelACandidaturesDocumentTextResponses, unknown, ThrowOnError>({
             ...formDataBodySerializer,
-            url: '/api/calls-for-applications/v1/{appelId}/document/text',
+            url: '/api/appels-a-candidatures/v1/{appelId}/document/text',
             ...options,
             headers: {
                 'Content-Type': null,
@@ -1633,7 +1633,7 @@ export class appelsACandidatures {
     }
     
     public static validateAppelACandidaturesDocument<ThrowOnError extends boolean = false>(options: Options<ValidateAppelACandidaturesDocumentData, ThrowOnError>): RequestResult<ValidateAppelACandidaturesDocumentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<ValidateAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/calls-for-applications/v1/{appelId}/document/validation', ...options });
+        return (options.client ?? client).post<ValidateAppelACandidaturesDocumentResponses, unknown, ThrowOnError>({ url: '/api/appels-a-candidatures/v1/{appelId}/document/validation', ...options });
     }
 }
 

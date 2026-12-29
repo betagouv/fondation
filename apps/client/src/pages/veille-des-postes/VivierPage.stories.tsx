@@ -216,7 +216,7 @@ const meta = {
         '*/api/veille-des-postes/v1/*/candidatures.xlsx',
         () => new HttpResponse(null, { status: 500 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/applications/:candidatureId', ({ params }) => {
+      http.get('*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId', ({ params }) => {
         const candidature = vivier.find(({ id }) => id === params.candidatureId)!;
         const declared = candidature.id === 'candidature-0';
         return HttpResponse.json<FoundCandidatureDto>({

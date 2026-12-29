@@ -59,7 +59,7 @@ export class MembersController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:userId/excluded-jurisdictions')
+  @Put('/:userId/excluded-juridictions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   excludeJuridictions(
