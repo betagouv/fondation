@@ -158,7 +158,7 @@ test.describe('Procès-verbal', () => {
     expect(attached.response?.status).toBe(409);
 
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
-    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_IN_NOTICE');
 
@@ -241,7 +241,7 @@ test.describe('Procès-verbal', () => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const noticeDate = { day: 11, month: 2, year: 2026 };
-    await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUE' });
 
     const listed = await agent.docs.listOrdresDuJourForNewProcesVerbal({ path: { sessionId: session.id } });
     expect(listed.data!.items.find(({ id }) => id === ordreDuJour.id)?.noticeDeRestitution).toEqual(

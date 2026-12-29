@@ -153,25 +153,25 @@ test.describe('Notice', () => {
 
     await agent.docs.validateNoticeDeRestitution({ path: { noticeDeRestitutionId } });
 
-    const restituee = await agent.docs.restituerNoticeDeRestitution({
+    const restitue = await agent.docs.restituerNoticeDeRestitution({
       body: { endTime: { hours: 11, minutes: 0, seconds: 0 } },
       path: { noticeDeRestitutionId },
     });
-    expect(restituee.response?.status).toBe(204);
+    expect(restitue.response?.status).toBe(204);
 
-    const restitueeMetadata = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
-    expect(restitueeMetadata.data).toMatchObject({
+    const restitueMetadata = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
+    expect(restitueMetadata.data).toMatchObject({
       canEdit: false,
       canValidate: false,
       restitution: { by: ready?.createdBy, date: MEETING_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 } },
     });
 
     // marking it as restituée twice would append a second ending time to the text and its pdf
-    const restitueeAgain = await agent.docs.restituerNoticeDeRestitution({
+    const restitueAgain = await agent.docs.restituerNoticeDeRestitution({
       body: { endTime: { hours: 11, minutes: 0, seconds: 0 } },
       path: { noticeDeRestitutionId },
     });
-    expect(restitueeAgain.response?.status).toBe(400);
+    expect(restitueAgain.response?.status).toBe(400);
 
     const rewrittenAfterRestitution = await agent.docs.updateNoticeDeRestitutionHtml({
       body: { html: new File([rewritten], 'notice.html', { type: 'text/html' }) },
@@ -197,8 +197,8 @@ test.describe('Notice', () => {
     });
     expect(updated.response?.status).toBe(400);
 
-    const stillRestituee = await agent.docs.listNoticesDeRestitutionRestituees();
-    expect(stillRestituee.data!.items.find(({ id }) => id === noticeDeRestitutionId)).toBeDefined();
+    const stillRestitue = await agent.docs.listNoticesDeRestitutionRestitue();
+    expect(stillRestitue.data!.items.find(({ id }) => id === noticeDeRestitutionId)).toBeDefined();
   });
 
   test('should keep a validated notice as it is when it is saved unchanged', async ({ agent, docs, expect }) => {
@@ -301,7 +301,7 @@ test.describe('Notice', () => {
     const sessionId = session.id;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
-    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     const ordreDuJourBlocker = async () => {
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });

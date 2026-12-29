@@ -226,7 +226,7 @@ describe('routes', () => {
 
   it.each([
     ['/secretariat-general/gds', ROUTE_PATHS.SG.GDS.MANAGE_SESSION],
-    ['/secretariat-general/restitutions/passees', ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST],
+    ['/secretariat-general/restitutions/passees', ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE],
   ])('redirect %s to %s', async (pathname, location) => {
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const response = (await loader({} as LoaderFunctionArgs)) as Response;

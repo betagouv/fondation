@@ -243,7 +243,7 @@ test.describe('Action log E2E', () => {
   test('tells a notice the secretariat marked as restituée', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
     const notice = await docs.notice([await docs.ordreDuJour(session, { status: 'VALIDATED' })], {
-      status: 'RESTITUEE',
+      status: 'RESTITUE',
     });
 
     const { data } = await admin.actionLogs.listActionLogs({

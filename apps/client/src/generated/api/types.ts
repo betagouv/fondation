@@ -2063,7 +2063,7 @@ export type EditedProcesVerbalFileNoteDto = {
     outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
 };
 
-export type ListedNoticesDeRestitutionRestitueesDto = {
+export type ListedNoticesDeRestitutionRestitueDto = {
     items: Array<{
         id: string;
         time: {
@@ -6971,7 +6971,7 @@ export type ValidateNoticeDeRestitutionResponses = {
 
 export type ValidateNoticeDeRestitutionResponse = ValidateNoticeDeRestitutionResponses[keyof ValidateNoticeDeRestitutionResponses];
 
-export type ListNoticesDeRestitutionRestitueesData = {
+export type ListNoticesDeRestitutionRestitueData = {
     body?: never;
     path?: never;
     query?: {
@@ -6981,11 +6981,11 @@ export type ListNoticesDeRestitutionRestitueesData = {
     url: '/api/docs/v1/notices-de-restitution/restituees';
 };
 
-export type ListNoticesDeRestitutionRestitueesResponses = {
-    200: ListedNoticesDeRestitutionRestitueesDto;
+export type ListNoticesDeRestitutionRestitueResponses = {
+    200: ListedNoticesDeRestitutionRestitueDto;
 };
 
-export type ListNoticesDeRestitutionRestitueesResponse = ListNoticesDeRestitutionRestitueesResponses[keyof ListNoticesDeRestitutionRestitueesResponses];
+export type ListNoticesDeRestitutionRestitueResponse = ListNoticesDeRestitutionRestitueResponses[keyof ListNoticesDeRestitutionRestitueResponses];
 
 export type DeleteNoticeDeRestitutionData = {
     body?: never;

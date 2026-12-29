@@ -17,7 +17,7 @@ import {
   FoundOrdresDuJourDto,
 } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
-import { NoticeDeRestitution, NoticeDeRestitutionAlreadyRestituee } from './domain/notice-de-restitution';
+import { NoticeDeRestitution, NoticeDeRestitutionAlreadyRestitue } from './domain/notice-de-restitution';
 import { canEditNoticeDeRestitution } from './domain/notice-de-restitution.policies';
 import {
   DetailedNoticeDeRestitutionMetadataDto,
@@ -31,9 +31,9 @@ import {
   ListNoticesDeRestitutionARestituerQuery,
 } from './infrastructure/queries/list-notices-de-restitution-a-restituer.query';
 import {
-  ListedNoticesDeRestitutionRestitueesDto,
-  ListNoticesDeRestitutionRestitueesQuery,
-} from './infrastructure/queries/list-notices-de-restitution-restituees.query';
+  ListedNoticesDeRestitutionRestitueDto,
+  ListNoticesDeRestitutionRestitueQuery,
+} from './infrastructure/queries/list-notices-de-restitution-restitue.query';
 import { NoticeDeRestitutionRepository } from './infrastructure/repositories/notice-de-restitution.repository';
 import {
   removeNoticeDeRestitutionMeetingSessionEndingTime,
@@ -56,7 +56,7 @@ export class NoticesDeRestitutionService {
     private readonly findNoticeDeRestitutionDocumentQuery: FindNoticeDeRestitutionDocumentQuery,
     private readonly noticeDeRestitutionRepository: NoticeDeRestitutionRepository,
     private readonly listNoticesDeRestitutionARestituerQuery: ListNoticesDeRestitutionARestituerQuery,
-    private readonly listNoticesDeRestitutionRestitueesQuery: ListNoticesDeRestitutionRestitueesQuery,
+    private readonly listNoticesDeRestitutionRestitueQuery: ListNoticesDeRestitutionRestitueQuery,
     private readonly validateNoticeDeRestitutionUseCase: ValidateNoticeDeRestitutionUseCase,
     private readonly auth: SimpleAuthService,
     private readonly db: Db,
@@ -227,10 +227,10 @@ export class NoticesDeRestitutionService {
     return this.listNoticesDeRestitutionARestituerQuery.handle();
   }
 
-  listNoticesDeRestitutionRestituees(query: {
+  listNoticesDeRestitutionRestitue(query: {
     pagination: Pagination;
-  }): Promise<ListedNoticesDeRestitutionRestitueesDto> {
-    return this.listNoticesDeRestitutionRestitueesQuery.handle(query);
+  }): Promise<ListedNoticesDeRestitutionRestitueDto> {
+    return this.listNoticesDeRestitutionRestitueQuery.handle(query);
   }
 
   async restituerNoticeDeRestitution(command: {
@@ -307,7 +307,7 @@ export class NoticesDeRestitutionService {
       where: { id: command.id },
     });
     if (!noticeDeRestitution) throw new NotFoundException();
-    if (!canEditNoticeDeRestitution(noticeDeRestitution)) throw new NoticeDeRestitutionAlreadyRestituee();
+    if (!canEditNoticeDeRestitution(noticeDeRestitution)) throw new NoticeDeRestitutionAlreadyRestitue();
 
     await this.db.tx.noticeDeRestitution.update({
       data: {
@@ -336,7 +336,7 @@ export class NoticesDeRestitutionService {
       where: { id: command.id },
     });
     if (!noticeDeRestitution) throw new NotFoundException();
-    if (!canEditNoticeDeRestitution(noticeDeRestitution)) throw new NoticeDeRestitutionAlreadyRestituee();
+    if (!canEditNoticeDeRestitution(noticeDeRestitution)) throw new NoticeDeRestitutionAlreadyRestitue();
 
     const html = await this.findNoticeDeRestitutionDocumentQuery.handle({ forceNew: true, id: command.id });
     await this.db.tx.noticeDeRestitution.update({

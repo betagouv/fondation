@@ -10,7 +10,7 @@ import { DetailsNoticeDeRestitutionPdfDocumentQuery } from './notice-de-restitut
 import { FindNoticeDeRestitutionDocumentPdfQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document-pdf.query';
 import { FindNoticeDeRestitutionDocumentQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document.query';
 import { ListNoticesDeRestitutionARestituerQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-a-restituer.query';
-import { ListNoticesDeRestitutionRestitueesQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-restituees.query';
+import { ListNoticesDeRestitutionRestitueQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-restitue.query';
 import { NoticeDeRestitutionRepository } from './notice-de-restitution/infrastructure/repositories/notice-de-restitution.repository';
 import { NoticeDeRestitutionRenderer } from './notice-de-restitution/infrastructure/services/renderers/notice-de-restitution.renderer';
 import { InvalidateNoticeDeRestitutionUseCase } from './notice-de-restitution/infrastructure/use-cases/invalidate-notice-de-restitution.use-case';
@@ -100,7 +100,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     IsSessionReadyForDocGenerationQuery,
     NoticeDeRestitutionRepository,
     ListNoticesDeRestitutionARestituerQuery,
-    ListNoticesDeRestitutionRestitueesQuery,
+    ListNoticesDeRestitutionRestitueQuery,
     ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,

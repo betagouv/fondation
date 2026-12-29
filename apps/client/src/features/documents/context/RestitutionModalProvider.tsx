@@ -76,24 +76,24 @@ function RestitutionModal(props: {
   });
 
   const reportFailure = useCallback(
-    ({ failure, restitueeIds }: RestitutionsResult) => {
+    ({ failure, restitueIds }: RestitutionsResult) => {
       if (!failure) return;
 
       const nameOf = (noticeDeRestitutionId: string) =>
         props.noticesDeRestitution.find(
           (noticeDeRestitution) => noticeDeRestitution.noticeDeRestitutionId === noticeDeRestitutionId,
         )?.name ?? noticeDeRestitutionId;
-      const restitueeNames = restitueeIds.map(nameOf);
+      const restitueNames = restitueIds.map(nameOf);
 
       toasts.error({
         description: [
-          restitueeNames.length > 0
+          restitueNames.length > 0
             ? formatMessage(
                 {
                   defaultMessage:
                     '{count, plural, one {{names} est restituée.} other {{names} sont restituées.}}',
                 },
-                { count: restitueeNames.length, names: formatList(restitueeNames) },
+                { count: restitueNames.length, names: formatList(restitueNames) },
               )
             : null,
           describeFailure(failure.error),

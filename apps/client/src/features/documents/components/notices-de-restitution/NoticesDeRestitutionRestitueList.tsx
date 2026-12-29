@@ -12,17 +12,17 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { inFrenchHours, timeOnlyToDate } from '@/utils/time-only.util';
 import { toInitials } from '@/utils/user.utils';
 import {
-  useListNoticesDeRestitutionRestitueesQuery,
+  useListNoticesDeRestitutionRestitueQuery,
   useOpenNoticeDeRestitutionPdfDocumentMutation,
 } from '@queries/ordre-du-jour.queries';
 
-export function NoticesDeRestitutionRestitueesList() {
+export function NoticesDeRestitutionRestitueList() {
   const { formatMessage } = useIntl();
-  const { data: restituees, isSuccess } = useListNoticesDeRestitutionRestitueesQuery();
+  const { data: restitue, isSuccess } = useListNoticesDeRestitutionRestitueQuery();
 
   const openNoticeDeRestitutionPdf = useOpenNoticeDeRestitutionPdfDocumentMutation();
 
-  const viewItems = (restituees?.items ?? []).map((item) => ({
+  const viewItems = (restitue?.items ?? []).map((item) => ({
     authoring: { createdAt: item.createdAt, createdBy: item.createdBy },
     date: formatDateOnly(item.date),
     formation: item.formation,

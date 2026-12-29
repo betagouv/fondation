@@ -12,11 +12,11 @@ import {
   OrdreDuJourIsNotCompatibleWithNoticeDeRestitution,
   EmptyOrdreDuJourList,
   EmptyNoticeDeRestitutionMembreList,
-  NoticeDeRestitutionAlreadyRestituee,
+  NoticeDeRestitutionAlreadyRestitue,
   NoticeDeRestitutionAlreadyValidated,
   NoticeDeRestitutionChangedWhileValidated,
   NoticeDeRestitutionEndTimeShouldBeBeforeStartTime,
-  NoticeDeRestitutionNotRestituee,
+  NoticeDeRestitutionNotRestitue,
   NoticeDeRestitutionNotValidated,
   OrdreDuJourAlreadyInNoticeDeRestitution,
   UnknownNoticeDeRestitutionPresidentDeSeance,
@@ -71,13 +71,13 @@ export class NoticesDeRestitutionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof NoticeDeRestitutionAlreadyRestituee) {
+          if (err instanceof NoticeDeRestitutionAlreadyRestitue) {
             return new BadRequestException({
               validationError: `Une notice restituée ne peut plus être modifiée`,
             });
           }
 
-          if (err instanceof NoticeDeRestitutionNotRestituee) {
+          if (err instanceof NoticeDeRestitutionNotRestitue) {
             return new BadRequestException({
               validationError: `La notice n'a pas été restituée`,
             });

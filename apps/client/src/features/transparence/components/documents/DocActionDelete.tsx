@@ -41,7 +41,7 @@ function deletionConsequences(query: {
       key: `notice-de-restitution-${noticeDeRestitution.id}`,
       message: (
         <FormattedMessage
-          defaultMessage="La notice {name}, {status, select, RESTITUEE {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
+          defaultMessage="La notice {name}, {status, select, RESTITUE {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
           values={{
             name: (
               <FormattedMessage
@@ -54,7 +54,7 @@ function deletionConsequences(query: {
               />
             ),
             others: noticeDeRestitution.otherOrdresDuJourCount,
-            status: noticeDeRestitution.hasRestitution ? 'RESTITUEE' : noticeDeRestitution.status,
+            status: noticeDeRestitution.hasRestitution ? 'RESTITUE' : noticeDeRestitution.status,
           }}
         />
       ),

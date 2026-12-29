@@ -594,22 +594,26 @@ export const routes: RouteObject[] = [
                     path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR,
                   },
                   {
-                    loader: () => redirect(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST),
+                    loader: () => redirect(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE),
                     path: '/secretariat-general/restitutions/passees',
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabPast').then(
-                        ({ NoticesDeRestitutionTabPast }) => ({ Component: NoticesDeRestitutionTabPast }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabRestitue').then(
+                        ({ NoticesDeRestitutionTabRestitue }) => ({
+                          Component: NoticesDeRestitutionTabRestitue,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabReady').then(
-                        ({ NoticesDeRestitutionTabReady }) => ({ Component: NoticesDeRestitutionTabReady }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabARestituer').then(
+                        ({ NoticesDeRestitutionTabARestituer }) => ({
+                          Component: NoticesDeRestitutionTabARestituer,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER,
                   },
                 ],
                 lazy: () =>

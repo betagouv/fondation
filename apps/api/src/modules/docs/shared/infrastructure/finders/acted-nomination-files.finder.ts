@@ -32,15 +32,15 @@ export class ActedNominationFilesFinder {
       distinct: ['nominationFileId'],
     });
 
-    const restitueeIds = new Set(
+    const restitueIds = new Set(
       files.flatMap(({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : [])),
     );
-    if (restitueeIds.size === 0) return restitueeIds;
+    if (restitueIds.size === 0) return restitueIds;
 
     // a file restitué once may since have been given a non final outcome again
     const outcomes = await this.sessions.internalFindNominationFileOutcomes({
-      nominationFileIds: restitueeIds,
+      nominationFileIds: restitueIds,
     });
-    return new Set([...restitueeIds].filter((id) => NominationFileOutcome.isFinal(outcomes.get(id) ?? null)));
+    return new Set([...restitueIds].filter((id) => NominationFileOutcome.isFinal(outcomes.get(id) ?? null)));
   }
 }

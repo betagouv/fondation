@@ -64,14 +64,14 @@ export const ROUTE_PATHS = {
       FOLLOWED_UP_OBSERVATIONS_PARQUET: '/secretariat-general/gds/suivi-des-observations/parquet',
       FOLLOWED_UP_OBSERVATIONS_SIEGE: '/secretariat-general/gds/suivi-des-observations/siege',
       MANAGE_SESSION: '/secretariat-general/gds/sessions',
+      NOTICES_DE_RESTITUTION_A_RESTITUER: '/secretariat-general/gds/restitutions/a-restituer',
       NOTICES_DE_RESTITUTION_EDIT:
         '/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation/edition',
       NOTICES_DE_RESTITUTION_NEW: '/secretariat-general/gds/restitutions/nouvelle-notice',
       NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
-      NOTICES_DE_RESTITUTION_PAST: '/secretariat-general/gds/restitutions/restituees',
       NOTICES_DE_RESTITUTION_PREVIEW:
         '/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation',
-      NOTICES_DE_RESTITUTION_READY: '/secretariat-general/gds/restitutions/a-restituer',
+      NOTICES_DE_RESTITUTION_RESTITUE: '/secretariat-general/gds/restitutions/restituees',
       NOTICES_DE_RESTITUTION_UPDATE: '/secretariat-general/gds/restitutions/:noticeDeRestitutionId',
       OBSERVATION_DETAILS:
         '/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId',

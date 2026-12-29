@@ -624,7 +624,7 @@ test.describe('OrdreDuJour', () => {
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     await agent.docs.cancelRestitution({ path: { noticeDeRestitutionId } });
 
@@ -637,7 +637,7 @@ test.describe('OrdreDuJour', () => {
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {

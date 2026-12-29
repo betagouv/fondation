@@ -551,8 +551,8 @@ export const noticeDeRestitutionKeys = {
     ['noticeDeRestitution', 'metadata', query.id ?? undefined] as const,
   ordresDuJour: (query: { ignore: null | string | undefined }) =>
     ['noticeDeRestitution', 'ordresDuJour', query.ignore || undefined] as const,
-  restituees: (query: { pageIndex?: number; pageSize?: number } = {}) =>
-    ['noticeDeRestitution', 'restituees', query.pageIndex, query.pageSize] as const,
+  restitue: (query: { pageIndex?: number; pageSize?: number } = {}) =>
+    ['noticeDeRestitution', 'restitue', query.pageIndex, query.pageSize] as const,
 };
 
 export const useListNoticesDeRestitutionOrdresDuJourQuery = (
@@ -743,7 +743,7 @@ export function useDeleteNoticeDeRestitutionMutation() {
 
 export type RestitutionsResult = {
   failure: { error: unknown; noticeDeRestitutionId: string } | null;
-  restitueeIds: string[];
+  restitueIds: string[];
 };
 
 export function useRestituerNoticesDeRestitutionMutation() {
@@ -753,7 +753,7 @@ export function useRestituerNoticesDeRestitutionMutation() {
       endTime: { hours: number; minutes: number };
       noticeDeRestitutionIds: readonly string[];
     }): Promise<RestitutionsResult> => {
-      const restitueeIds: string[] = [];
+      const restitueIds: string[] = [];
 
       for (const noticeDeRestitutionId of mutation.noticeDeRestitutionIds) {
         try {
@@ -761,17 +761,17 @@ export function useRestituerNoticesDeRestitutionMutation() {
             body: { endTime: mutation.endTime },
             path: { noticeDeRestitutionId },
           });
-          restitueeIds.push(noticeDeRestitutionId);
+          restitueIds.push(noticeDeRestitutionId);
         } catch (error: unknown) {
-          return { failure: { error, noticeDeRestitutionId }, restitueeIds };
+          return { failure: { error, noticeDeRestitutionId }, restitueIds };
         }
       }
 
-      return { failure: null, restitueeIds };
+      return { failure: null, restitueIds };
     },
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.restituees() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.restitue() }),
         queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() }),
         queryClient.invalidateQueries({
           queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
@@ -792,18 +792,18 @@ export const useListNoticesDeRestitutionARestituerQuery = () =>
     queryKey: noticeDeRestitutionKeys.aRestituer(),
   });
 
-export const useListNoticesDeRestitutionRestitueesQuery = (
+export const useListNoticesDeRestitutionRestitueQuery = (
   query: Partial<{ pageIndex: number; pageSize: number }> = {},
 ) =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listNoticesDeRestitutionRestituees({
+      const { data = null } = await $api.docs.listNoticesDeRestitutionRestitue({
         query: { limit: query.pageSize, page: (query.pageIndex ?? 0) + 1 },
       });
 
       return data;
     },
-    queryKey: noticeDeRestitutionKeys.restituees(query),
+    queryKey: noticeDeRestitutionKeys.restitue(query),
   });
 
 export function useOpenNoticeDeRestitutionPdfDocumentMutation() {
