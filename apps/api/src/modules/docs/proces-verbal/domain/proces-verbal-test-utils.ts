@@ -87,12 +87,11 @@ export function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}): Pl
       ],
     ]),
     hasRenunciation: true,
-    justiceDepartmentContactId: 1000n,
     manuallyEditedPart: { conclusion: false, intro: false },
-
     membres: ProcesVerbalMembresList.from(
       [0, 1, 2].map((id) => ProcesVerbalMembre.from(makeMembre({ id: `membre-${id}` }))),
     ),
+
     ordreDuJour: ProcesVerbalOrdreDuJour.from({
       ignoreProcesVerbalId: makeId('ProcesVerbalId', 'or-1'),
       ordreDuJour: {
@@ -103,8 +102,9 @@ export function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}): Pl
         session: { id: 'session-1', date: new DateOnly(2026, 2, 20) },
       },
     }),
-
     presidentDeSeance: ProcesVerbalPresidentDeSeance.from(makePresidentDeSeance()),
+
+    representantDsjId: 1000n,
 
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from(makeSecretaireDeSeance()),
 

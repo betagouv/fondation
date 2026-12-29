@@ -4,10 +4,10 @@ import { TimeOnly } from '../../../../utils/time-only';
 export type PlainNoticeDeRestitutionSettings = {
   date: DateOnly;
   hasRenunciation: boolean;
-  justiceContactId: string;
   membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly { comment: string | null; id: string }[];
   presidentDeSeanceId: string | null;
+  representantDsjId: string;
   secretaireDeSeanceId: string | null;
   time: TimeOnly;
 };
@@ -35,7 +35,7 @@ export class NoticeDeRestitutionSettings {
     return (
       mine.presidentDeSeanceId === theirs.presidentDeSeanceId &&
       mine.secretaireDeSeanceId === theirs.secretaireDeSeanceId &&
-      mine.justiceContactId === theirs.justiceContactId &&
+      mine.representantDsjId === theirs.representantDsjId &&
       mine.hasRenunciation === theirs.hasRenunciation &&
       mine.date.equals(theirs.date) &&
       mine.time.hours === theirs.time.hours &&

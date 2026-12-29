@@ -12,14 +12,14 @@ import type {
 } from './proces-verbal-snapshot';
 
 export class ProcesVerbalSnapshotMeta {
-  get justiceDepartmentContactId(): bigint {
-    return assertIsDefined(this._justiceDepartmentContactId, `unknown justice contact`);
+  get representantDsjId(): bigint {
+    return assertIsDefined(this._representantDsjId, `unknown représentant de la DSJ`);
   }
 
   constructor(
     readonly hasRenunciation: boolean,
     readonly ordreDuJour: ProcesVerbalOrdreDuJour,
-    private readonly _justiceDepartmentContactId: bigint | null,
+    private readonly _representantDsjId: bigint | null,
     readonly sessionMeeting: ProcesVerbalSessionMeeting,
     readonly presidentDeSeance: ProcesVerbalPresidentDeSeance,
     readonly secretaireDeSeance: ProcesVerbalSecretaireDeSeance,
@@ -61,7 +61,7 @@ export class ProcesVerbalSnapshotMeta {
   private introEquals(next: UpdateProcesVerbalCommand['procesVerbal']): boolean {
     return (
       this.hasRenunciation === next.hasRenunciation &&
-      this._justiceDepartmentContactId === next.justiceDepartmentContactId &&
+      this._representantDsjId === next.representantDsjId &&
       this.membres.equals(next.membres) &&
       this.sessionMeeting.scheduledOn(next.sessionMeeting.date) &&
       this.sessionMeeting.startsAt(next.sessionMeeting.start) &&
@@ -90,7 +90,7 @@ export class ProcesVerbalSnapshotMeta {
     return new ProcesVerbalSnapshotMeta(
       props.hasRenunciation,
       props.ordreDuJour,
-      props.justiceDepartmentContactId,
+      props.representantDsjId,
       props.sessionMeeting,
       props.presidentDeSeance,
       props.secretaireDeSeance,

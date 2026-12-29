@@ -80,9 +80,9 @@ export class NoticesDeRestitutionService {
     authorId: string;
     date: DateOnlyJson;
     hasRenunciation: boolean;
-    justiceContactId: string;
     ordresDuJour: { id: string; comment: string | null }[];
     presidentDeSeanceId: string;
+    representantDsjId: string;
     secretaireDeSeanceId: string;
     time: TimeOnly;
   }): Promise<{ id: string }> {
@@ -123,10 +123,10 @@ export class NoticesDeRestitutionService {
       authorId: command.authorId,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
-      justiceContactId: command.justiceContactId,
       membres: noticeDeRestitutionMembres,
       ordresDuJour,
       presidentDeSeance,
+      representantDsjId: command.representantDsjId,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,
@@ -144,9 +144,9 @@ export class NoticesDeRestitutionService {
     date: DateOnlyJson;
     hasRenunciation: boolean;
     id: string;
-    justiceContactId: string;
     ordresDuJour: { id: string; comment: string | null }[];
     presidentDeSeanceId: string;
+    representantDsjId: string;
     secretaireDeSeanceId: string;
     time: TimeOnly;
   }): Promise<void> {
@@ -194,10 +194,10 @@ export class NoticesDeRestitutionService {
       authorId: command.authorId,
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
-      justiceContactId: command.justiceContactId,
       membres: noticeDeRestitutionMembres,
       ordresDuJour,
       presidentDeSeance,
+      representantDsjId: command.representantDsjId,
       // oxlint-disable-next-line typescript/no-misused-spread
       secretaireDeSeance: { ...secretaireDeSeance, id: secretaireDeSeance.userId },
       time: command.time,

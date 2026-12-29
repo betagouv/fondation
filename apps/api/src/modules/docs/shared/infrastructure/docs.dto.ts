@@ -6,7 +6,7 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { PRESIDENCES } from '../../../shared/user-fonction-au-csm.enum';
 
-export class CreateProcesVerbalJusticeContactDto extends createZodDto(
+export class CreateProcesVerbalRepresentantDsjDto extends createZodDto(
   z
     .object({
       name: z.string().trim().nonempty(),
@@ -14,13 +14,13 @@ export class CreateProcesVerbalJusticeContactDto extends createZodDto(
     .meta({ deprecated: true }),
 ) {}
 
-export class CreateJusticeContactDto extends createZodDto(
+export class CreateRepresentantDsjDto extends createZodDto(
   z.object({
     name: z.string().trim().nonempty(),
   }),
 ) {}
 
-export class CreatedProcesVerbalJusticeContactDto extends createZodDto(
+export class CreatedProcesVerbalRepresentantDsjDto extends createZodDto(
   z
     .object({
       id: z.string(),
@@ -29,14 +29,14 @@ export class CreatedProcesVerbalJusticeContactDto extends createZodDto(
     .meta({ deprecated: true }),
 ) {}
 
-export class CreatedJusticeContactDto extends createZodDto(
+export class CreatedRepresentantDsjDto extends createZodDto(
   z.object({
     id: z.string(),
     name: z.string(),
   }),
 ) {}
 
-export class SearchJusticeContactsQueryDto extends createZodDto(
+export class SearchRepresentantsDsjQueryDto extends createZodDto(
   z.object({ search: z.string().default('') }),
 ) {}
 

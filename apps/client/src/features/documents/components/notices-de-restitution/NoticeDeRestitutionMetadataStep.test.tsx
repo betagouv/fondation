@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { NoticeDeRestitutionMetadataStep } from './NoticeDeRestitutionMetadataStep';
 
 vi.mock('@/features/documents/components/AbsentMembreSelector', () => ({ AbsentMembreSelector: () => null }));
-vi.mock('@/features/documents/components/JusticeContactSelector', () => ({
-  JusticeContactSelector: () => null,
+vi.mock('@/features/documents/components/RepresentantDsjSelector', () => ({
+  RepresentantDsjSelector: () => null,
 }));
 vi.mock('@/features/documents/components/PresidentDeSeanceSelector', () => ({
   PresidentDeSeanceSelector: () => null,
@@ -23,9 +23,9 @@ vi.mock('@/features/documents/context/notice-de-restitution.context', () => ({
       date: null,
       formation: 'SIEGE',
       hasRenunciation: false,
-      justiceContactId: null,
       ordresDuJour: { 'ordreDuJour-1': {} },
       presidentDeSeanceId: null,
+      representantDsjId: null,
       secretaireDeSeanceId: null,
       time: null,
     },

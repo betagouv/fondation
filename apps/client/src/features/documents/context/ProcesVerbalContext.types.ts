@@ -5,10 +5,10 @@ import type { PlainTimeOnly } from '@/utils/time-only.util';
 
 export type ProcesVerbal = {
   hasRenunciation: boolean;
-  justiceContactId: string;
   membreIds: string[];
   ordreDuJourId: string;
   presidentDeSeanceId: string;
+  representantDsjId: string;
   secretaireDeSeanceId: string;
   sessionMeetingDate: PlainDateOnly;
   sessionMeetingEndingTime: PlainTimeOnly;

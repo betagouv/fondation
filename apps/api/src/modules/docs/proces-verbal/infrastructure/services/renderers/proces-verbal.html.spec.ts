@@ -84,7 +84,6 @@ describe('procesVerbalTemplate', () => {
     ],
 
     hasRenouncement: true,
-    justiceDepartmentContact: 'MME Marie CURIE, représentante de la DSJ',
     membres: ProcesVerbalMembresList.from([
       ProcesVerbalMembre.from({
         expectedFormation: 'SIEGE',
@@ -111,13 +110,13 @@ describe('procesVerbalTemplate', () => {
         titre: null,
       }),
     ]),
-
     ordreDuJour: {
       date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
       formation: 'SIEGE',
       id: makeId('OrdreDuJourId'),
       propositionCount: 5,
     },
+
     ordreDuJourProposals: new Map<
       string,
       { at: Date | null; by: { id: string; name: string } | null; html: string }
@@ -133,6 +132,7 @@ describe('procesVerbalTemplate', () => {
       sort: 0,
       titre: 'co-fondatrice du réseau Action PTT',
     }),
+    representantDsj: 'MME Marie CURIE, représentante de la DSJ',
 
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
       firstName: 'ada',

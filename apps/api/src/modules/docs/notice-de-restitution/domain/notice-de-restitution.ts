@@ -185,10 +185,10 @@ export class NoticeDeRestitution {
     return {
       date: state.date,
       hasRenunciation: state.hasRenunciation,
-      justiceContactId: state.justiceContactId,
       membres: state.membres,
       ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
       presidentDeSeanceId: state.presidentDeSeance.id,
+      representantDsjId: state.representantDsjId,
       secretaireDeSeanceId: state.secretaireDeSeance.id,
       time: state.time,
     };
@@ -359,7 +359,6 @@ export type NoticeDeRestitutionState = {
   authorId: string;
   date: DateOnly;
   hasRenunciation: boolean;
-  justiceContactId: string;
   membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
@@ -367,6 +366,7 @@ export type NoticeDeRestitutionState = {
     comment: string | null;
   }[];
   presidentDeSeance: PresidentDeSeance;
+  representantDsjId: string;
   secretaireDeSeance: SecretaireDeSeance;
   time: TimeOnly;
 };
@@ -375,7 +375,6 @@ export type CreateNoticeDeRestitutionCommand = {
   authorId: string;
   date: DateOnly;
   hasRenunciation: boolean;
-  justiceContactId: string;
   membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
@@ -385,6 +384,7 @@ export type CreateNoticeDeRestitutionCommand = {
     noticeDeRestitution: { id: string } | null;
   }[];
   presidentDeSeance: NoticeDeRestitutionUser;
+  representantDsjId: string;
   secretaireDeSeance: NoticeDeRestitutionUser;
   time: TimeOnly;
 };
@@ -393,7 +393,6 @@ export type UpdateNoticeDeRestitutionCommand = {
   authorId: string;
   date: DateOnly;
   hasRenunciation: boolean;
-  justiceContactId: string;
   membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
@@ -403,6 +402,7 @@ export type UpdateNoticeDeRestitutionCommand = {
     noticeDeRestitution: { id: string } | null;
   }[];
   presidentDeSeance: NoticeDeRestitutionUser;
+  representantDsjId: string;
   secretaireDeSeance: NoticeDeRestitutionUser;
   time: TimeOnly;
 };

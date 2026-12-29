@@ -6,11 +6,11 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 
 @Injectable()
-export class FindJusticeContactsQuery {
+export class FindRepresentantsDsjQuery {
   constructor(private readonly db: Db) {}
 
-  async handle(query: { search: string }): Promise<FoundJusticeContactsDto> {
-    const contacts = await this.db.tx.justiceDepartmentContact.findMany({
+  async handle(query: { search: string }): Promise<FoundRepresentantsDsjDto> {
+    const representants = await this.db.tx.representantDsj.findMany({
       where: {
         name: query.search.trim() ? { contains: query.search, mode: 'insensitive' } : undefined,
       },
@@ -22,11 +22,11 @@ export class FindJusticeContactsQuery {
           orderBy: [{ createdAt: 'desc' }],
           take: 1,
         },
-      } satisfies Prisma.JusticeDepartmentContactSelect,
+      } satisfies Prisma.RepresentantDsjSelect,
     });
 
     return {
-      items: contacts
+      items: representants
         .sort(
           (a, b) =>
             (b.procesVerbalVersions[0]?.createdAt.getTime() ?? Infinity) -
@@ -37,7 +37,7 @@ export class FindJusticeContactsQuery {
   }
 }
 
-export class FoundJusticeContactsDto extends createZodDto(
+export class FoundRepresentantsDsjDto extends createZodDto(
   z.object({
     items: z.array(z.object({ id: z.string(), name: z.string() })),
   }),

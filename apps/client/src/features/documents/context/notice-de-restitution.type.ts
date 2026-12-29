@@ -12,9 +12,9 @@ export type NoticeDeRestitutionContextType = {
     date: { day: number; month: number; year: number } | null;
     formation: FormationEnum | null;
     hasRenunciation: boolean;
-    justiceContactId: string | null;
     ordresDuJour: Record<string, string | null>;
     presidentDeSeanceId: string | null;
+    representantDsjId: string | null;
     secretaireDeSeanceId: string | null;
     step: 'METADATA' | 'ORDRE_DU_JOUR_COMMENTS';
     time: { hours: number; minutes: number } | null;
@@ -28,8 +28,8 @@ export type NoticeDeRestitutionContextType = {
     absentMembreIds: readonly string[];
     date: { day: number; month: number; year: number };
     hasRenunciation: boolean;
-    justiceContactId: string;
     presidentDeSeanceId: string;
+    representantDsjId: string;
     secretaireDeSeanceId: string;
     time: { hours: number; minutes: number };
   }): void;

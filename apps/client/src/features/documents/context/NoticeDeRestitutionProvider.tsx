@@ -16,7 +16,7 @@ import type { NoticeDeRestitutionContextType } from './notice-de-restitution.typ
 const MANDATORY_METADATA = [
   'presidentDeSeanceId',
   'date',
-  'justiceContactId',
+  'representantDsjId',
   'secretaireDeSeanceId',
   'time',
 ] as const;
@@ -49,9 +49,9 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
     date: null,
     formation: null,
     hasRenunciation: true,
-    justiceContactId: null,
     ordresDuJour: {},
     presidentDeSeanceId: null,
+    representantDsjId: null,
     secretaireDeSeanceId: null,
     step: 'METADATA',
     time: null,
@@ -67,12 +67,12 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
       date: s.date ?? metadata.date,
       formation: s.formation ?? metadata.formation,
       hasRenunciation: !metadata.hasRenunciation ? metadata.hasRenunciation : s.hasRenunciation,
-      justiceContactId: s.justiceContactId ?? metadata.justiceDepartmentContactId,
       ordresDuJour:
         Object.keys(s.ordresDuJour).length > 0
           ? s.ordresDuJour
           : Object.fromEntries(metadata.ordresDuJour.map(({ id, comment }) => [id, comment])),
       presidentDeSeanceId: s.presidentDeSeanceId ?? metadata.presidentDeSeanceId,
+      representantDsjId: s.representantDsjId ?? metadata.representantDsjId,
       secretaireDeSeanceId: s.secretaireDeSeanceId ?? metadata.secretaireDeSeanceId,
       time: s.time ?? metadata.time,
     }));
@@ -94,9 +94,9 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
         date: null,
         formation: options.formation,
         hasRenunciation: true,
-        justiceContactId: null,
         ordresDuJour: Object.fromEntries(options.ordreDuJourIds.map((id) => [id, null])),
         presidentDeSeanceId: null,
+        representantDsjId: null,
         secretaireDeSeanceId: null,
         step: 'METADATA',
         time: null,
@@ -111,8 +111,8 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
       absentMembreIds: readonly string[];
       date: { day: number; month: number; year: number };
       hasRenunciation: boolean;
-      justiceContactId: string;
       presidentDeSeanceId: string;
+      representantDsjId: string;
       secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) => {
@@ -131,9 +131,9 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
           absentMembres: [...options.absentMembreIds],
           date: options.date,
           hasRenunciation: options.hasRenunciation,
-          justiceContactId: options.justiceContactId,
           ordresDuJour: Object.entries(state.ordresDuJour).map(([id, comment]) => ({ comment, id })),
           presidentDeSeanceId: options.presidentDeSeanceId,
+          representantDsjId: options.representantDsjId,
           secretaireDeSeanceId: options.secretaireDeSeanceId,
           time: options.time,
         },
@@ -181,7 +181,7 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
         sameOrdresDuJour &&
         state.presidentDeSeanceId === metadata.presidentDeSeanceId &&
         state.secretaireDeSeanceId === metadata.secretaireDeSeanceId &&
-        state.justiceContactId === metadata.justiceDepartmentContactId &&
+        state.representantDsjId === metadata.representantDsjId &&
         state.hasRenunciation === metadata.hasRenunciation &&
         state.date?.day === metadata.date.day &&
         state.date?.month === metadata.date.month &&
@@ -200,7 +200,7 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
       if (
         !state.presidentDeSeanceId ||
         !state.secretaireDeSeanceId ||
-        !state.justiceContactId ||
+        !state.representantDsjId ||
         !state.date ||
         !state.time
       ) {
@@ -245,12 +245,12 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
         absentMembres: [...state.absentMembreIds],
         date: state.date,
         hasRenunciation: state.hasRenunciation,
-        justiceContactId: state.justiceContactId,
         ordresDuJour: Object.entries(options.ordresDuJour).map(([id, comment]) => ({
           id,
           comment: comment?.trim() || null,
         })),
         presidentDeSeanceId: state.presidentDeSeanceId,
+        representantDsjId: state.representantDsjId,
         secretaireDeSeanceId: state.secretaireDeSeanceId,
         time: state.time,
       };

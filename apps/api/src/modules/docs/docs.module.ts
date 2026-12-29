@@ -50,7 +50,7 @@ import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-do
 import { NominationFilesLinkedDocsFinder } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
 import { OrdreDuJourFinder } from './shared/infrastructure/finders/ordre-du-jour.finder';
 import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
-import { FindJusticeContactsQuery } from './shared/infrastructure/queries/find-justice-contacts.query';
+import { FindRepresentantsDsjQuery } from './shared/infrastructure/queries/find-representants-dsj.query';
 import { FindSessionDocsQuery } from './shared/infrastructure/queries/find-session-docs.query';
 import { IsSessionReadyForDocGenerationQuery } from './shared/infrastructure/queries/is-session-ready-for-doc-generation.query';
 import { ListSecretairesDeSeanceQuery } from './shared/infrastructure/queries/list-secretaires-de-seance.query';
@@ -85,7 +85,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     DocsService,
     FindOrdreDuJourDocumentPdfQuery,
     FindOrdreDuJourDocumentQuery,
-    FindJusticeContactsQuery,
+    FindRepresentantsDsjQuery,
     FindProcesVerbalDocumentPdfQuery,
     FindProcesVerbalDocumentQuery,
     FindNoticeDeRestitutionDocumentPdfQuery,

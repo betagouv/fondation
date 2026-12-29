@@ -24,8 +24,8 @@ vi.mock('@/features/documents/components/AbsentMembreSelector', () => ({ AbsentM
 vi.mock('@/features/documents/components/PresidentDeSeanceSelector', () => ({
   PresidentDeSeanceSelector: () => null,
 }));
-vi.mock('@/features/documents/components/JusticeContactSelector', () => ({
-  JusticeContactSelector: () => null,
+vi.mock('@/features/documents/components/RepresentantDsjSelector', () => ({
+  RepresentantDsjSelector: () => null,
 }));
 
 function ordreDuJourList(noticeDeRestitution: NoticeDeRestitution): FoundOrdresDuJourDto {
@@ -58,10 +58,10 @@ function ordreDuJourList(noticeDeRestitution: NoticeDeRestitution): FoundOrdresD
 
 const EXISTING_PROCES_VERBAL: ProcesVerbalContextType['procesVerbal'] = {
   hasRenunciation: true,
-  justiceContactId: '12',
   membreIds: [],
   ordreDuJourId: 'ordreDuJour-1',
   presidentDeSeanceId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
+  representantDsjId: '12',
   secretaireDeSeanceId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
   sessionMeetingDate: { day: 12, month: 3, year: 2026 },
   sessionMeetingEndingTime: { hours: 12, minutes: 15, seconds: 0 },
@@ -114,7 +114,7 @@ describe('ProcesVerbalForm', () => {
         endTime: { hours: 12, minutes: 15, seconds: 0 },
         hasRenunciation: true,
         id: 'notice-1',
-        justiceContactId: 'contact-1',
+        representantDsjId: 'representant-1',
         secretaireDeSeanceId: 'secretaireDeSeance-1',
         startTime: { hours: 10, minutes: 30, seconds: 0 },
       }),

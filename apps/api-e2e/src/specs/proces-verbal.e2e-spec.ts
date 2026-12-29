@@ -1091,9 +1091,9 @@ test.describe('Procès-verbal', () => {
       body: {
         absentMembreIds: [],
         hasRenunciation: true,
-        justiceDepartmentContactId: docs.justiceContact.id,
         ordreDuJourId: ordreDuJour.id,
         presidentDeSeanceId: docs.presidentDeSeance.id,
+        representantDsjId: docs.representantDsj.id,
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1149,8 +1149,8 @@ test.describe('Procès-verbal', () => {
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
-      justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
+      representantDsjId: docs.representantDsj.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1204,8 +1204,8 @@ test.describe('Procès-verbal', () => {
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
-      justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
+      representantDsjId: docs.representantDsj.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1243,8 +1243,8 @@ test.describe('Procès-verbal', () => {
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
-      justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
+      representantDsjId: docs.representantDsj.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1288,8 +1288,8 @@ test.describe('Procès-verbal', () => {
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
-      justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
+      representantDsjId: docs.representantDsj.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1320,14 +1320,14 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
-    const secondContact = await agent.docs.createJusticeContact({
+    const secondRepresentant = await agent.docs.createRepresentantDsj({
       body: { name: `Mme Claire Fontaine, adjointe ${crypto.randomUUID()}` },
     });
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
-      justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
+      representantDsjId: docs.representantDsj.id,
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
       sessionMeetingDate: MEETING_DATE,
       sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -1337,7 +1337,7 @@ test.describe('Procès-verbal', () => {
     await agent.docs.generateProcesVerbalHtml({ parseAs: 'text', path: { procesVerbalId } });
 
     await agent.docs.updateProcesVerbal({
-      body: { ...metadata, justiceDepartmentContactId: secondContact.data!.id },
+      body: { ...metadata, representantDsjId: secondRepresentant.data!.id },
       path: { procesVerbalId },
     });
 
@@ -1345,8 +1345,8 @@ test.describe('Procès-verbal', () => {
       parseAs: 'text',
       path: { procesVerbalId },
     });
-    expect(rendered.data).toContain(secondContact.data!.name);
-    expect(rendered.data).not.toContain(docs.justiceContact.name);
+    expect(rendered.data).toContain(secondRepresentant.data!.name);
+    expect(rendered.data).not.toContain(docs.representantDsj.name);
   });
 
   test('should find a validated procès-verbal under the session of its ordre du jour only', async ({

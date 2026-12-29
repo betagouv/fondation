@@ -48,7 +48,6 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
         hasRestitution: true,
         id: true,
         isManuallyEdited: true,
-        justiceDepartmentContactId: true,
         membres: { select: { isAbsent: true, membreId: true } },
         ordresDuJour: {
           select: {
@@ -90,6 +89,7 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
             },
           },
         },
+        representantDsjId: true,
         restitutionAuthor: { select: { firstName: true, id: true, lastName: true } },
         secretaireDeSeanceId: true,
         time: true,
@@ -130,7 +130,7 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
         comment,
         id: ordreDuJourId,
       })),
-      justiceDepartmentContactId: noticeDeRestitution.justiceDepartmentContactId?.toString() ?? null,
+      representantDsjId: noticeDeRestitution.representantDsjId?.toString() ?? null,
       absentMembreIds: noticeDeRestitution.membres.filter((m) => m.isAbsent).map((m) => m.membreId),
       recordedMembreIds: noticeDeRestitution.membres.map(({ membreId }) => membreId),
       removedOrdresDuJour: noticeDeRestitution.removedOrdresDuJour.flatMap(
@@ -186,7 +186,7 @@ export class DetailedNoticeDeRestitutionMetadataDto extends createZodDto(
     ordresDuJour: z.array(z.object({ id: z.string(), comment: z.string() })),
     presidentDeSeanceId: z.string().nullable(),
     secretaireDeSeanceId: z.string().nullable(),
-    justiceDepartmentContactId: z.string().nullable(),
+    representantDsjId: z.string().nullable(),
     hasRenunciation: z.boolean(),
     absentMembreIds: z.array(z.string()),
     recordedMembreIds: z.array(z.string()),

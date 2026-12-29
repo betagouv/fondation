@@ -109,15 +109,15 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.files).toEqual([]);
   });
 
-  it('should detect the justiceDepartmentContactId difference', () => {
-    const { snapshot, update } = makeSnapshot({ justiceDepartmentContactId: 1001n });
+  it('should detect the representantDsjId difference', () => {
+    const { snapshot, update } = makeSnapshot({ representantDsjId: 1001n });
 
     const { diff, next } = snapshot.update({
       ...update,
-      justiceDepartmentContactId: 2002n,
+      representantDsjId: 2002n,
     });
 
-    expect(next.justiceDepartmentContactId).toBe(2002n);
+    expect(next.representantDsjId).toBe(2002n);
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
@@ -491,10 +491,10 @@ function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}) {
   const update: UpdateProcesVerbalCommand['procesVerbal'] = {
     files: [file],
     hasRenunciation: snapshot.meta.hasRenunciation,
-    justiceDepartmentContactId: snapshot.meta.justiceDepartmentContactId,
     membres: snapshot.meta.membres,
     ordreDuJour: snapshot.meta.ordreDuJour,
     presidentDeSeance: snapshot.meta.presidentDeSeance,
+    representantDsjId: snapshot.meta.representantDsjId,
     secretaireDeSeance: snapshot.meta.secretaireDeSeance,
     sessionMeeting: snapshot.meta.sessionMeeting,
   };

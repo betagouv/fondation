@@ -13,7 +13,7 @@ const baseCtx = {
   date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
   formation: 'SIEGE',
   hasRenunciation: true,
-  justiceContactName: 'MME Marie CURIE, représentante de la DSJ',
+  representantDsjName: 'MME Marie CURIE, représentante de la DSJ',
   secretaireDeSeance: {
     firstName: 'ada',
     lastName: 'lovelace',

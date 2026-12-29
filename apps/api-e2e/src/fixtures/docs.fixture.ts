@@ -35,7 +35,7 @@ type DocStatus = 'DRAFT' | 'VALIDATED';
 
 export type CreatedOrdreDuJour = { id: string; sessionId: string };
 
-/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and justice contact */
+/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and représentant de la DSJ */
 export async function makeDocsFixture({
   admin,
   agent,
@@ -63,7 +63,7 @@ export async function makeDocsFixture({
     throwOnError: true,
   });
 
-  const { data: justiceContact } = await agent.docs.createJusticeContact({
+  const { data: representantDsj } = await agent.docs.createRepresentantDsj({
     body: { name: `M. Vincent de la Porte, adjoint ${crypto.randomUUID()}` },
     throwOnError: true,
   });
@@ -113,9 +113,9 @@ export async function makeDocsFixture({
       body: {
         absentMembreIds: [],
         hasRenunciation: true,
-        justiceDepartmentContactId: justiceContact.id,
         ordreDuJourId,
         presidentDeSeanceId: presidentDeSeance.id,
+        representantDsjId: representantDsj.id,
         secretaireDeSeanceId: secretaireDeSeance.id,
         sessionMeetingDate: MEETING_DATE,
         sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -150,9 +150,9 @@ export async function makeDocsFixture({
         absentMembres: [],
         date: MEETING_DATE,
         hasRenunciation: true,
-        justiceContactId: justiceContact.id,
         ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
         presidentDeSeanceId: presidentDeSeance.id,
+        representantDsjId: representantDsj.id,
         secretaireDeSeanceId: secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
@@ -178,11 +178,11 @@ export async function makeDocsFixture({
   }
 
   return {
-    justiceContact,
     notice,
     ordreDuJour,
     presidentDeSeance: { id: presidentDeSeance.id },
     procesVerbal,
+    representantDsj,
     secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };

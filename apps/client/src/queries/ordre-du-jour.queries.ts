@@ -5,7 +5,7 @@ import { useTab } from '@/shared/hooks/useTab';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
-import type { FoundDocsMembresDto, FoundJusticeContactsDto } from '@api/types';
+import type { FoundDocsMembresDto, FoundRepresentantsDsjDto } from '@api/types';
 
 import { sessionKeys } from './nomination-sessions.queries';
 
@@ -326,10 +326,10 @@ export function useCreateProcesVerbalMutation() {
   return useMutation({
     mutationFn: (command: {
       hasRenunciation: boolean;
-      justiceDepartmentContactId: string;
       membres: string[];
       ordreDuJourId: string;
       presidentDeSeanceId: string;
+      representantDsjId: string;
       secretaireDeSeanceId: string;
       sessionId: string;
       sessionMeetingDate: { year: number; month: number; day: number };
@@ -341,9 +341,9 @@ export function useCreateProcesVerbalMutation() {
           body: {
             absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
-            justiceDepartmentContactId: command.justiceDepartmentContactId,
             ordreDuJourId: command.ordreDuJourId,
             presidentDeSeanceId: command.presidentDeSeanceId,
+            representantDsjId: command.representantDsjId,
             secretaireDeSeanceId: command.secretaireDeSeanceId,
             sessionMeetingDate: command.sessionMeetingDate,
             sessionMeetingEndingTime: command.sessionMeetingEndingTime,
@@ -508,10 +508,10 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
   return useMutation({
     mutationFn: (command: {
       hasRenunciation: boolean;
-      justiceDepartmentContactId: string;
       membres: string[];
       presidentDeSeanceId: string;
       procesVerbalId: string;
+      representantDsjId: string;
       secretaireDeSeanceId: string;
       sessionMeetingDate: { year: number; month: number; day: number };
       sessionMeetingEndingTime: { hours: number; minutes?: number };
@@ -522,8 +522,8 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
           body: {
             absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
-            justiceDepartmentContactId: command.justiceDepartmentContactId,
             presidentDeSeanceId: command.presidentDeSeanceId,
+            representantDsjId: command.representantDsjId,
             secretaireDeSeanceId: command.secretaireDeSeanceId,
             sessionMeetingDate: command.sessionMeetingDate,
             sessionMeetingEndingTime: command.sessionMeetingEndingTime,
@@ -575,9 +575,9 @@ export function useCreateNoticeDeRestitutionMutation() {
       absentMembres: string[];
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
-      justiceContactId: string;
       ordresDuJour: { comment: string | null; id: string }[];
       presidentDeSeanceId: string;
+      representantDsjId: string;
       secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
@@ -603,9 +603,9 @@ export function useUpdateNoticeDeRestitutionMutation() {
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
       id: string;
-      justiceContactId: string;
       ordresDuJour: { comment: string | null; id: string }[];
       presidentDeSeanceId: string;
+      representantDsjId: string;
       secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
@@ -821,13 +821,13 @@ export function useOpenNoticeDeRestitutionPdfDocumentMutation() {
 }
 
 export const docsKeys = {
-  justiceContacts: (query: { search?: string } = {}) => [
-    'docs',
-    'justiceContacts',
-    query.search ? { search: query.search } : undefined,
-  ],
   membres: (formation?: 'PARQUET' | 'SIEGE', includeIds?: readonly string[]) =>
-    ['docs', 'membres', formation, includeIds?.length ? includeIds : undefined].filter(Boolean),
+    ['docs', formation, includeIds?.length ? includeIds : undefined, 'membres'].filter(Boolean),
+  representantsDsj: (query: { search?: string } = {}) => [
+    'docs',
+    query.search ? { search: query.search } : undefined,
+    'representantsDsj',
+  ],
 };
 
 const MINUTES = 60 * 1_000;
@@ -854,34 +854,34 @@ export const useDocsMembresQuery = <T = FoundDocsMembresDto | null>(query: {
     staleTime: 20 * MINUTES,
   });
 
-export const useFindJusticeContacts = (query: { search: string | undefined }) =>
+export const useFindRepresentantsDsj = (query: { search: string | undefined }) =>
   useQuery({
     queryFn: () =>
       $api.docs
-        .searchJusticeContact({
+        .searchRepresentantDsj({
           query: { search: query.search },
         })
         .then(({ data = null }) => data),
-    queryKey: docsKeys.justiceContacts(query),
+    queryKey: docsKeys.representantsDsj(query),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 
-export function useCreateJusticeContactMutation() {
+export function useCreateRepresentantDsjMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: { name: string }) =>
-      $api.docs.createJusticeContact({ body: { name: command.name } }).then(({ data = null }) => data),
+      $api.docs.createRepresentantDsj({ body: { name: command.name } }).then(({ data = null }) => data),
 
     onSuccess(data) {
       if (!data) return;
 
       return queryClient.setQueryData(
-        docsKeys.justiceContacts(),
-        (justiceContacts: FoundJusticeContactsDto) => {
-          if (!justiceContacts) return undefined;
+        docsKeys.representantsDsj(),
+        (representantsDsj: FoundRepresentantsDsjDto) => {
+          if (!representantsDsj) return undefined;
 
-          const { items } = justiceContacts;
+          const { items } = representantsDsj;
           if (!items.some((item) => item.id === data.id)) {
             return { items: items.concat(data) };
           }

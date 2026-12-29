@@ -61,7 +61,6 @@ export class ProcesVerbalRenderContextFinder {
         hasRenunciation: true,
         introHtml: true,
         introOutdated: true,
-        justiceDepartmentContactName: true,
         membres: {
           select: {
             firstName: true,
@@ -129,6 +128,7 @@ export class ProcesVerbalRenderContextFinder {
             },
           },
         },
+        representantDsjName: true,
         secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
         sectionIntros: { select: { html: true, outcome: true } },
         sectionTitles: { select: { outcome: true, title: true } },
@@ -288,7 +288,6 @@ export class ProcesVerbalRenderContextFinder {
         targetedPosition: f.targetedPosition ?? '',
       })),
       hasRenouncement: procesVerbal.hasRenunciation,
-      justiceDepartmentContact: procesVerbal.justiceDepartmentContactName,
       membres: membresList,
       ordreDuJour: {
         date: printed.ordreDuJourDate,
@@ -298,6 +297,7 @@ export class ProcesVerbalRenderContextFinder {
       },
       ordreDuJourProposals,
       presidentDeSeance,
+      representantDsj: procesVerbal.representantDsjName,
       secretaireDeSeance,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,

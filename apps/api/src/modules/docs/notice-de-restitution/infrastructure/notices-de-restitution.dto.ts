@@ -12,7 +12,7 @@ export class CreateOrUpdateNoticeDeRestitutionDto extends createZodDto(
     time: timeOnlySchema,
     presidentDeSeanceId: z.string(),
     secretaireDeSeanceId: z.string(),
-    justiceContactId: z.string(),
+    representantDsjId: z.string(),
     absentMembres: z.array(z.string()),
     hasRenunciation: z.boolean(),
     ordresDuJour: z.array(

@@ -50,7 +50,6 @@ export class NoticeDeRestitutionRepository {
         hasRenunciation: true,
         hasRestitution: true,
         id: true,
-        justiceDepartmentContactId: true,
         membres: { select: { isAbsent: true, membreId: true } },
         nominationFiles: {
           select: {
@@ -69,6 +68,7 @@ export class NoticeDeRestitutionRepository {
         outdated: true,
         pdfId: true,
         presidentDeSeanceId: true,
+        representantDsjId: true,
         secretaireDeSeanceId: true,
         time: true,
       } satisfies Prisma.NoticeDeRestitutionSelect,
@@ -92,13 +92,13 @@ export class NoticeDeRestitutionRepository {
       settings: NoticeDeRestitutionSettings.from({
         date: DateOnly.fromUtcDate(found.date),
         hasRenunciation: found.hasRenunciation,
-        justiceContactId: String(found.justiceDepartmentContactId),
         membres: found.membres.map(({ isAbsent, membreId }) => ({ id: membreId, isAbsent })),
         ordresDuJour: found.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
           comment: comment || null,
           id: ordreDuJourId,
         })),
         presidentDeSeanceId: found.presidentDeSeanceId,
+        representantDsjId: String(found.representantDsjId),
         secretaireDeSeanceId: found.secretaireDeSeanceId,
         time: dateToTimeOnly(found.time),
       }),
@@ -130,13 +130,13 @@ export class NoticeDeRestitutionRepository {
   private async persistNoticeDeRestitutionUpserted(
     message: NoticeDeRestitutionCreated | NoticeDeRestitutionUpdated,
   ) {
-    const justiceContact = await this.db.tx.justiceDepartmentContact.findUnique({
-      where: { id: BigInt(message.state.justiceContactId) },
-      select: { id: true, name: true } satisfies Prisma.JusticeDepartmentContactSelect,
+    const representantDsj = await this.db.tx.representantDsj.findUnique({
+      where: { id: BigInt(message.state.representantDsjId) },
+      select: { id: true, name: true } satisfies Prisma.RepresentantDsjSelect,
     });
 
-    if (!justiceContact) {
-      this.logger.error(`unknown justice contact: ${message.state.justiceContactId}`);
+    if (!representantDsj) {
+      this.logger.error(`unknown représentant de la DSJ: ${message.state.representantDsjId}`);
       throw new InternalServerErrorException();
     }
 
@@ -196,17 +196,17 @@ export class NoticeDeRestitutionRepository {
       date: message.state.date.toDate(),
       hasRenunciation: message.state.hasRenunciation,
       isManuallyEdited: false,
-      justiceDepartmentContactId: justiceContact.id,
-      justiceDepartmentContactName: justiceContact.name,
-
       outdated: false,
       presidentDeSeanceFirstName: message.state.presidentDeSeance.firstName,
+
       presidentDeSeanceFonctionAuCsm: message.state.presidentDeSeance.fonctionAuCsm,
       presidentDeSeanceGender: message.state.presidentDeSeance.gender,
       presidentDeSeanceId: message.state.presidentDeSeance.id,
       presidentDeSeanceLastName: message.state.presidentDeSeance.lastName,
-
       presidentDeSeanceTitre: message.state.presidentDeSeance.titre,
+      representantDsjId: representantDsj.id,
+
+      representantDsjName: representantDsj.name,
       secretaireDeSeanceFirstName: message.state.secretaireDeSeance.firstName,
       secretaireDeSeanceFonctionAuCsm: message.state.secretaireDeSeance.fonctionAuCsm,
       secretaireDeSeanceGender: message.state.secretaireDeSeance.gender,

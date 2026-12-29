@@ -40,8 +40,6 @@ export class FindNoticeDeRestitutionDocumentQuery {
         date: true,
         hasRenunciation: true,
         id: true,
-        justiceDepartmentContactName: true,
-
         nominationFiles: {
           select: {
             ordreDuJourId: true,
@@ -79,6 +77,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
             },
           },
         },
+
+        representantDsjName: true,
 
         secretaireDeSeanceFirstName: true,
 
@@ -147,7 +147,7 @@ export class FindNoticeDeRestitutionDocumentQuery {
       date: DateOnly.fromUtcDate(noticeDeRestitution.date),
       formation: sessions[0]!.formation,
       hasRenunciation: noticeDeRestitution.hasRenunciation,
-      justiceContactName: noticeDeRestitution.justiceDepartmentContactName,
+      representantDsjName: noticeDeRestitution.representantDsjName,
       secretaireDeSeance: {
         firstName: noticeDeRestitution.secretaireDeSeanceFirstName,
         lastName: noticeDeRestitution.secretaireDeSeanceLastName,

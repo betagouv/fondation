@@ -25,10 +25,10 @@ export type UpdateProcesVerbalCommand = {
       rapporteurs: readonly NamedMembre[];
     }[];
     hasRenunciation: boolean;
-    justiceDepartmentContactId: bigint;
     membres: ProcesVerbalMembresList;
     ordreDuJour: ProcesVerbalOrdreDuJour;
     presidentDeSeance: ProcesVerbalPresidentDeSeance;
+    representantDsjId: bigint;
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
     sessionMeeting: ProcesVerbalSessionMeeting;
   };

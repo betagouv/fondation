@@ -1469,18 +1469,18 @@ export type ListedSecretairesDeSeanceDto = {
     }>;
 };
 
-export type FoundJusticeContactsDto = {
+export type FoundRepresentantsDsjDto = {
     items: Array<{
         id: string;
         name: string;
     }>;
 };
 
-export type CreateJusticeContactDto = {
+export type CreateRepresentantDsjDto = {
     name: string;
 };
 
-export type CreatedJusticeContactDto = {
+export type CreatedRepresentantDsjDto = {
     id: string;
     name: string;
 };
@@ -1793,7 +1793,7 @@ export type CreateProcesVerbalDto = {
         seconds?: number;
     };
     hasRenunciation: boolean;
-    justiceDepartmentContactId: string;
+    representantDsjId: string;
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
     absentMembreIds: Array<string>;
@@ -1881,7 +1881,7 @@ export type FoundOrdresDuJourDto = {
             } | null;
             hasRenunciation: boolean;
             secretaireDeSeanceId: string | null;
-            justiceContactId: string | null;
+            representantDsjId: string | null;
             absentMembres: Array<string>;
         } | null;
     }>;
@@ -1943,7 +1943,7 @@ export type DetailedProcesVerbalMetadataDto = {
     } | null;
     presidentDeSeanceId: string | null;
     secretaireDeSeanceId: string | null;
-    justiceDepartmentContactId: string | null;
+    representantDsjId: string | null;
 };
 
 export type UpdateProcesVerbalDto = {
@@ -1963,7 +1963,7 @@ export type UpdateProcesVerbalDto = {
         seconds?: number;
     };
     hasRenunciation: boolean;
-    justiceDepartmentContactId: string;
+    representantDsjId: string;
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
     absentMembreIds: Array<string>;
@@ -2175,7 +2175,7 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
     }>;
     presidentDeSeanceId: string | null;
     secretaireDeSeanceId: string | null;
-    justiceDepartmentContactId: string | null;
+    representantDsjId: string | null;
     hasRenunciation: boolean;
     absentMembreIds: Array<string>;
     recordedMembreIds: Array<string>;
@@ -2230,7 +2230,7 @@ export type CreateOrUpdateNoticeDeRestitutionDto = {
     };
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    justiceContactId: string;
+    representantDsjId: string;
     absentMembres: Array<string>;
     hasRenunciation: boolean;
     ordresDuJour: Array<{
@@ -6274,33 +6274,33 @@ export type ListSecretairesDeSeanceResponses = {
 
 export type ListSecretairesDeSeanceResponse = ListSecretairesDeSeanceResponses[keyof ListSecretairesDeSeanceResponses];
 
-export type SearchJusticeContactData = {
+export type SearchRepresentantDsjData = {
     body?: never;
     path?: never;
     query?: {
         search?: string;
     };
-    url: '/api/docs/v1/justice-contacts';
+    url: '/api/docs/v1/representants-dsj';
 };
 
-export type SearchJusticeContactResponses = {
-    200: FoundJusticeContactsDto;
+export type SearchRepresentantDsjResponses = {
+    200: FoundRepresentantsDsjDto;
 };
 
-export type SearchJusticeContactResponse = SearchJusticeContactResponses[keyof SearchJusticeContactResponses];
+export type SearchRepresentantDsjResponse = SearchRepresentantDsjResponses[keyof SearchRepresentantDsjResponses];
 
-export type CreateJusticeContactData = {
-    body: CreateJusticeContactDto;
+export type CreateRepresentantDsjData = {
+    body: CreateRepresentantDsjDto;
     path?: never;
     query?: never;
-    url: '/api/docs/v1/justice-contacts';
+    url: '/api/docs/v1/representants-dsj';
 };
 
-export type CreateJusticeContactResponses = {
-    201: CreatedJusticeContactDto;
+export type CreateRepresentantDsjResponses = {
+    201: CreatedRepresentantDsjDto;
 };
 
-export type CreateJusticeContactResponse = CreateJusticeContactResponses[keyof CreateJusticeContactResponses];
+export type CreateRepresentantDsjResponse = CreateRepresentantDsjResponses[keyof CreateRepresentantDsjResponses];
 
 export type FindDocsMembresData = {
     body?: never;

@@ -201,11 +201,11 @@ export class OrdreDuJourFinder {
                 endTime: true,
                 hasRenunciation: true,
                 id: true,
-                justiceDepartmentContactId: true,
                 membres: { select: { isAbsent: true, membreId: true } },
                 pdfId: true,
                 presidentDeSeanceFirstName: true,
                 presidentDeSeanceLastName: true,
+                representantDsjId: true,
                 secretaireDeSeanceId: true,
                 time: true,
               },
@@ -304,8 +304,7 @@ export class OrdreDuJourFinder {
                 ? dateToTimeOnly(item.validatedNoticeDeRestitution.endTime)
                 : null,
               secretaireDeSeanceId: item.validatedNoticeDeRestitution.secretaireDeSeanceId,
-              justiceContactId:
-                item.validatedNoticeDeRestitution.justiceDepartmentContactId?.toString() ?? null,
+              representantDsjId: item.validatedNoticeDeRestitution.representantDsjId?.toString() ?? null,
               absentMembres: item.validatedNoticeDeRestitution.membres.flatMap((m) =>
                 m.isAbsent ? [m.membreId] : [],
               ),
@@ -360,7 +359,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
             endTime: timeOnlySchema.nullable(),
             hasRenunciation: z.boolean(),
             secretaireDeSeanceId: z.string().nullable(),
-            justiceContactId: z.string().nullable(),
+            representantDsjId: z.string().nullable(),
             absentMembres: z.array(z.string()),
           })
           .nullable(),
