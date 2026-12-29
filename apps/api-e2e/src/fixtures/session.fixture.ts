@@ -22,6 +22,14 @@ export type SessionStage = {
 /** the nomination files come in the order of the candidates, the name is unique to find the session in a list */
 export type CreatedSession = { files: { id: string; magistratId: string }[]; id: string; name: string };
 
+/** padded with spaces to only match whole words: a random last name may contain a first name */
+function asWords(name: string): string {
+  return ` ${name
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+}
+
 export function makeCreateSessionFixture(steps: TestStepsAdmin, lolfi: LolfiFixture) {
   async function findFiles(sessionId: string, candidates: readonly Candidate[]): Promise<CreatedSession['files']> {
     const { data } = await steps.sessions.listNominationFiles({
@@ -35,8 +43,8 @@ export function makeCreateSessionFixture(steps: TestStepsAdmin, lolfi: LolfiFixt
 
     return candidates.map(({ firstName, lastName }) => {
       const match = data.items.find(({ content, id }) => {
-        const name = content.nomMagistrat.toLowerCase();
-        return !taken.has(id) && name.includes(firstName.toLowerCase()) && name.includes(lastName.toLowerCase());
+        const name = asWords(content.nomMagistrat);
+        return !taken.has(id) && name.includes(asWords(firstName)) && name.includes(asWords(lastName));
       });
       assert.ok(match, `${firstName} ${lastName} matches no nomination file left`);
       taken.add(match.id);
