@@ -55,7 +55,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           attachedToObservationMembreComments: { none: embedding },
           attachedToObservations: { none: {} },
           attachedToPositionVacancies: { none: {} },
-          attachedToReports: { none: embedding },
+          attachedToRapports: { none: embedding },
           attachedToSessions: { none: {} },
           attachedToSummaries: { none: {} },
           bucket: this.config.s3.bucket,

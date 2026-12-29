@@ -12,8 +12,8 @@ class MembreFilePanel {
     return this.app.page.getByRole('dialog', { name: new RegExp(`^${this.magistrat}$`, 'i') });
   }
 
-  /** The panel also lists the observations, and stays until the report is loaded: left there, it would pass for it */
-  async openReport(): Promise<void> {
+  /** The panel also lists the observations, and stays until the rapport is loaded: left there, it would pass for it */
+  async openRapport(): Promise<void> {
     await this.dialog.getByRole('link', { name: 'Voir mon rapport' }).click();
     await this.dialog.waitFor({ state: 'hidden' });
   }

@@ -34,7 +34,7 @@ async function truncate() {
       "nominations_context"."appel_a_candidatures",
       "nominations_context"."appel_a_candidatures_recipient",
       "nominations_context"."news_publications",
-      "reports_context"."reports",
+      "reports_context"."rapports",
       "files_context"."files",
       "jobs"."ingestion_job",
       "jobs"."lolfi_transparence_anomaly",

@@ -19,7 +19,7 @@ src/
 │  ├─ guards/
 │  ├─ layout/
 │  ├─ login/
-│  ├─ reports/
+│  ├─ rapports/
 │  ├─ secretariat-general/
 │  ├─ shared/
 │  └─ summary/
@@ -29,8 +29,8 @@ src/
 
 Conséquences :
 
-1. Pour travailler sur une fonctionnalité (ex. `reports`), il fallait sauter entre
-   `components/reports`, `hooks/`, `utils/`, `constants/`... un même domaine était éparpillé.
+1. Pour travailler sur une fonctionnalité (ex. `rapports`), il fallait sauter entre
+   `components/rapports`, `hooks/`, `utils/`, `constants/`... un même domaine était éparpillé.
 2. `components/secretariat-general` mélangeait plusieurs domaines (sessions, observations,
    membres, documents) dans un seul dossier fourre-tout.
 3. Le front ne ressemblait pas au back, qui lui est déjà découpé par `modules` métier.
@@ -39,11 +39,11 @@ Conséquences :
 
 On distingue **trois zones**, selon la nature du fichier :
 
-| Zone                            | Question à se poser                                                                                                        | Exemple                                          |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `features/<domaine>/`           | Ce fichier appartient-il à **un** domaine métier ?                                                                         | `features/reports/components/ReportOverview.tsx` |
-| `shared/`                       | Est-ce une **brique React** (composant, hook, context) réutilisée par plusieurs domaines, **sans** logique métier propre ? | `shared/ui/card`                                 |
-| Dossiers techniques à la racine | Est-ce une **couche technique** ou une **primitive** transverse (accès aux données, types, fonctions pures, constantes) ?  | `queries/`, `utils/`                             |
+| Zone                            | Question à se poser                                                                                                        | Exemple                                            |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `features/<domaine>/`           | Ce fichier appartient-il à **un** domaine métier ?                                                                         | `features/rapports/components/RapportOverview.tsx` |
+| `shared/`                       | Est-ce une **brique React** (composant, hook, context) réutilisée par plusieurs domaines, **sans** logique métier propre ? | `shared/ui/card`                                   |
+| Dossiers techniques à la racine | Est-ce une **couche technique** ou une **primitive** transverse (accès aux données, types, fonctions pures, constantes) ?  | `queries/`, `utils/`                               |
 
 > [!NOTE]
 > Règle d'or : on classe par **nature** du fichier, pas par "est-ce partagé ?".
@@ -66,23 +66,23 @@ src/features/
 ├─ membres/
 ├─ nomination-files-table/
 ├─ observations/
-├─ reports/
+├─ rapports/
 ├─ sessions/
 ├─ summary/
 └─ transparence/
 ```
 
-Structure interne d'une feature (ex. `reports`) :
+Structure interne d'une feature (ex. `rapports`) :
 
 ```txt
-src/features/reports/
+src/features/rapports/
 ├─ components/
 ├─ constants/
 └─ hooks/
 ```
 
 **Critère d'appartenance** : un fichier qui disparaîtrait avec le domaine appartient à la
-feature. Un formateur propre aux rapports irait dans `features/reports/utils`, pas dans le
+feature. Un formateur propre aux rapports irait dans `features/rapports/utils`, pas dans le
 `utils/` global.
 
 ## `shared/` : les briques React réutilisables
@@ -139,7 +139,7 @@ src/pages/
 ├─ magistrats/
 ├─ membres/
 ├─ observations/
-├─ reports/
+├─ rapports/
 ├─ sessions/
 ├─ spaces/
 ├─ summary/
@@ -216,7 +216,7 @@ de comportement**. Chaque PR suit la même procédure :
 | #   | PR                                                     | Périmètre                                                     |
 | --- | ------------------------------------------------------ | ------------------------------------------------------------- |
 | 1   | [#427](https://github.com/betagouv/fondation/pull/427) | `summary` (pilote, valide la convention)                      |
-| 2   | [#428](https://github.com/betagouv/fondation/pull/428) | `reports`                                                     |
+| 2   | [#428](https://github.com/betagouv/fondation/pull/428) | `rapports`                                                    |
 | 3   | [#429](https://github.com/betagouv/fondation/pull/429) | dissolution de `secretariat-general` dans les features métier |
 | 4   | [#430](https://github.com/betagouv/fondation/pull/430) | `admin`                                                       |
 | 5   | [#431](https://github.com/betagouv/fondation/pull/431) | `auth` (login + guards)                                       |

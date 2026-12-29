@@ -170,12 +170,12 @@ function targetOf(line: {
         sessionId: sessionId(),
         type: 'OBSERVATION',
       };
-    case 'REPORT':
+    case 'RAPPORT':
       return {
         nominationFileId: nominationFileId(),
-        reportId: line.targetId,
+        rapportId: line.targetId,
         sessionId: sessionId(),
-        type: 'REPORT',
+        type: 'RAPPORT',
       };
     case 'SESSION':
       return { sessionId: line.targetId, type: 'SESSION' };

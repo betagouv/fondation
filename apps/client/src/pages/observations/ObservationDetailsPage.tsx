@@ -39,7 +39,7 @@ export function ObservationDetailsPage() {
   }>();
 
   const [searchParams] = useSearchParams();
-  const reportId = searchParams.get('reportId');
+  const rapportId = searchParams.get('rapportId');
 
   const isSgContext = useIsSgNavigation();
   const context = isSgContext ? 'sg' : 'membre';
@@ -149,8 +149,8 @@ export function ObservationDetailsPage() {
   const openedSidePanel = openedDossierSearch(nominationFileId);
 
   const backTo =
-    reportId && !isSgContext
-      ? ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS.replace(':id', reportId)
+    rapportId && !isSgContext
+      ? ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS.replace(':id', rapportId)
       : `${getSessionPath({ context, sessionId })}${openedSidePanel}`;
 
   return (

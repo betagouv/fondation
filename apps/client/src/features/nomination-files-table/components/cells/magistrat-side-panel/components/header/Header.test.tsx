@@ -13,14 +13,14 @@ import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { ToastProvider } from '@/shared/ui/toast';
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
-import { getGdsReportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getGdsRapportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundNominationFileMembresReportDto, FoundPriorFollowUpsDto } from '@api/types';
+import type { FoundNominationFileMembresRapportDto, FoundPriorFollowUpsDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 import { membreKeys, type ListMembresOptions } from '@queries/membres.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 import { observationKeys } from '@queries/observations.queries';
-import { reportKeys } from '@queries/reports.queries';
+import { rapportKeys } from '@queries/rapports.queries';
 
 import { Header } from './Header';
 
@@ -35,7 +35,7 @@ const RENNES = { id: 'CA  RENNES', label: "Cour d'appel de Rennes" };
 function renderHeader(options: {
   canManage?: boolean;
   isSg?: boolean;
-  myReport?: FoundNominationFileMembresReportDto['report'];
+  myRapport?: FoundNominationFileMembresRapportDto['rapport'];
   nominationFile: SessionNominationFile;
   /** `fetched` leaves the follow-ups to the API, mocked by the test */
   priorFollowUps?: FoundPriorFollowUpsDto['followUps'] | 'fetched';
@@ -56,8 +56,8 @@ function renderHeader(options: {
   };
   client.setQueryData(membreKeys.listMembres(membreListOptions), membres);
   client.setQueryData(
-    reportKeys.myReport({ nominationFileId: options.nominationFile.id }),
-    options.myReport ?? null,
+    rapportKeys.myRapport({ nominationFileId: options.nominationFile.id }),
+    options.myRapport ?? null,
   );
   if (options.priorFollowUps !== 'fetched') {
     client.setQueryData(
@@ -123,16 +123,16 @@ describe('Header rapporteur status', () => {
     expect(screen.queryByText('Jean PETIT')).not.toBeInTheDocument();
   });
 
-  it('links to the report of the current user when they have one', () => {
+  it('links to the rapport of the current user when they have one', () => {
     renderHeader({
       isSg: false,
-      myReport: { id: 'report-1', state: 'IN_PROGRESS' },
+      myRapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
       nominationFile: makeSessionNominationFile({ rapporteurs: [CURRENT_USER] }),
     });
 
     expect(screen.getByRole('link', { name: 'Voir mon rapport' })).toHaveAttribute(
       'href',
-      getGdsReportPath('report-1'),
+      getGdsRapportPath('rapport-1'),
     );
   });
 
@@ -160,7 +160,7 @@ describe('Header rapporteur status', () => {
     expect(screen.queryByText('Membre déporté :')).not.toBeInTheDocument();
   });
 
-  it('hides the report link when the current user has no report', () => {
+  it('hides the rapport link when the current user has no rapport', () => {
     renderHeader({ nominationFile: makeSessionNominationFile({ rapporteurs: [OTHER_RAPPORTEUR] }) });
 
     expect(screen.queryByRole('link', { name: 'Voir mon rapport' })).not.toBeInTheDocument();
@@ -476,7 +476,7 @@ describe('Header prior follow-ups', () => {
 describe('Header accessibility', () => {
   it('passes basic accessibility checks', async () => {
     const { container } = renderHeader({
-      myReport: { id: 'report-1', state: 'IN_PROGRESS' },
+      myRapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
       nominationFile: makeSessionNominationFile({
         membresDeportes: [OTHER_RAPPORTEUR],
         rapporteurs: [CURRENT_USER],

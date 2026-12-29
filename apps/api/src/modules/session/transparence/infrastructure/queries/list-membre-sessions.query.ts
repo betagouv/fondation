@@ -6,10 +6,10 @@ import z from 'zod';
 import { listMembreGardeDesSceauxSessions } from '../../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
-import { ReportService } from '../../../../report/report.service';
+import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { noReportStates, type ReportStateCounts } from '../../../../shared/report-state.enum';
+import { noRapportStates, type RapportStateCounts } from '../../../../shared/rapport-state.enum';
 import { roleToFormation, type RoleEnum } from '../../../../shared/role.enum';
 import type { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 
@@ -17,8 +17,8 @@ import type { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum'
 export class ListMembreSessionsQuery {
   constructor(
     private readonly db: Db,
-    @Inject(forwardRef(() => ReportService))
-    private readonly reports: ReportService,
+    @Inject(forwardRef(() => RapportService))
+    private readonly rapports: RapportService,
   ) {}
 
   @Transactional()
@@ -30,7 +30,7 @@ export class ListMembreSessionsQuery {
     const sessions = await this.db.tx.$queryRawTyped(
       listMembreGardeDesSceauxSessions(query.user.id, userFormationRestriction),
     );
-    const reportCounts = await this.reports.internalCountMembreReportStates({
+    const rapportCounts = await this.rapports.internalCountMembreRapportStates({
       rapporteurId: query.user.id,
       sessionIds: sessions.map(({ id }) => id),
     });
@@ -43,7 +43,7 @@ export class ListMembreSessionsQuery {
       isAffected: (session.rapporteurIds ?? []).length > 0,
       name: session.name,
       propositionCount: Number(session.propositionCount ?? 0),
-      reportCounts: reportCounts.get(session.id) ?? noReportStates(),
+      rapportCounts: rapportCounts.get(session.id) ?? noRapportStates(),
     }));
 
     return { items };
@@ -61,12 +61,12 @@ export class ListedMembreSessionsDto extends createZodDto(
         isAffected: z.boolean(),
         name: z.string(),
         propositionCount: z.number(),
-        reportCounts: z.object({
+        rapportCounts: z.object({
           IN_PROGRESS: z.number(),
           NEW: z.number(),
           READY_TO_SUPPORT: z.number(),
           SUPPORTED: z.number(),
-        }) satisfies z.ZodType<ReportStateCounts>,
+        }) satisfies z.ZodType<RapportStateCounts>,
       }),
     ),
   }),

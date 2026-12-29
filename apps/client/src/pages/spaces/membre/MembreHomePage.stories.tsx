@@ -21,7 +21,7 @@ const SESSIONS: ListedMembreSessionsDto['items'] = [
     isAffected: true,
     name: 'Transparence ABC',
     propositionCount: 120,
-    reportCounts: { IN_PROGRESS: 0, NEW: 20, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+    rapportCounts: { IN_PROGRESS: 0, NEW: 20, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
   },
   {
     date: { day: 20, month: 2, year: 2028 },
@@ -31,7 +31,7 @@ const SESSIONS: ListedMembreSessionsDto['items'] = [
     isAffected: false,
     name: 'Transparence XYZ',
     propositionCount: 120,
-    reportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+    rapportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
   },
   {
     date: { day: 12, month: 2, year: 2028 },
@@ -41,7 +41,7 @@ const SESSIONS: ListedMembreSessionsDto['items'] = [
     isAffected: true,
     name: 'Auditeurs de justice',
     propositionCount: 62,
-    reportCounts: { IN_PROGRESS: 1, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 1 },
+    rapportCounts: { IN_PROGRESS: 1, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 1 },
   },
 ];
 

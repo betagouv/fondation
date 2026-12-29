@@ -85,9 +85,9 @@ export function createdDocument(
   };
 }
 
-/** The report the path names: its nomination file and its session are read before writing the line */
-export const reportOfRoute: ActionTargets = (request) => [
-  { reportId: pathParam(request, 'reportId'), type: 'REPORT' },
+/** The rapport the path names: its nomination file and its session are read before writing the line */
+export const rapportOfRoute: ActionTargets = (request) => [
+  { rapportId: pathParam(request, 'rapportId'), type: 'RAPPORT' },
 ];
 
 /** The appel à candidatures the path names */

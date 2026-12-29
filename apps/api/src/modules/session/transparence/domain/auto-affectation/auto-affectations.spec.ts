@@ -11,7 +11,7 @@ describe('automated affectation', () => {
     date: new DateOnly(2025, 12, 10),
   };
 
-  it('should use the report contributions count to auto affect membres to nomination files', () => {
+  it('should use the rapport contributions count to auto affect membres to nomination files', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,

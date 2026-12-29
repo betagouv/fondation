@@ -51,6 +51,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Member`                                                                       | Membre                                                                                  |
 | `Reporter`                                                                     | Rapporteur                                                                              |
 | `JusticeDepartmentContact`                                                     | Représentant de la DSJ                                                                  |
+| `Report`                                                                       | Rapport                                                                                 |
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
@@ -59,7 +60,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
 | `CallForApplications`, `callId`                                                | Appel à candidatures                                                                    |
 
-Les autres termes métier traduits suivront (`Report`, `Summary`…).
+Les autres termes métier traduits suivront (`Summary`…).
 
 ## Alternatives écartées
 

@@ -102,7 +102,7 @@ describe('refusedRapporteurs', () => {
 });
 
 describe('nonDeportableMembres', () => {
-  it('keeps a published rapporteur removed from the latest version, whose report still exists', () => {
+  it('keeps a published rapporteur removed from the latest version, whose rapport still exists', () => {
     expect(nonDeportableMembres({ latestIds: new Set(), publishedIds: new Set(['membre-1']) })).toEqual([
       { id: 'membre-1', reason: 'RAPPORTEUR' },
     ]);

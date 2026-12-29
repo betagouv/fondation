@@ -1,28 +1,28 @@
 /** An ordre du jour or a procès-verbal: its routes name the document, not its session */
 export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL'; documentId: string };
 
-/** A report: its routes name it, not its nomination file nor its session */
-export type ReportTarget = { type: 'REPORT'; reportId: string };
+/** A rapport: its routes name it, not its nomination file nor its session */
+export type RapportTarget = { type: 'RAPPORT'; rapportId: string };
 
 export type ActionTarget =
   | { type: 'APPEL_A_CANDIDATURES'; appelId: string }
   | { type: 'NOMINATION_FILE'; nominationFileId: string; sessionId: string }
   | { type: 'NOTICE_DE_RESTITUTION'; documentId: string }
   | { type: 'OBSERVATION'; nominationFileId: string; observationId: string; sessionId: string }
-  | (ReportTarget & { nominationFileId: string; sessionId: string })
+  | (RapportTarget & { nominationFileId: string; sessionId: string })
   | { type: 'SESSION'; sessionId: string }
   | { type: 'USER'; userId: string }
   | (SessionDocumentTarget & { sessionId: string });
 
-/** What a route tells of its target: the session of a document or a report is read before the line is written */
-export type RoutedTarget = ActionTarget | ReportTarget | SessionDocumentTarget;
+/** What a route tells of its target: the session of a document or a rapport is read before the line is written */
+export type RoutedTarget = ActionTarget | RapportTarget | SessionDocumentTarget;
 
-/** The targets the log links to: an observation or a report is shown on its nomination file */
-export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'REPORT' }>;
+/** The targets the log links to: an observation or a rapport is shown on its nomination file */
+export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'RAPPORT' }>;
 
-export function isWithoutSession(target: RoutedTarget): target is ReportTarget | SessionDocumentTarget {
+export function isWithoutSession(target: RoutedTarget): target is RapportTarget | SessionDocumentTarget {
   return (
-    (target.type === 'ORDRE_DU_JOUR' || target.type === 'PROCES_VERBAL' || target.type === 'REPORT') &&
+    (target.type === 'ORDRE_DU_JOUR' || target.type === 'PROCES_VERBAL' || target.type === 'RAPPORT') &&
     !('sessionId' in target)
   );
 }
@@ -31,8 +31,8 @@ export function targetIdOf(target: ActionTarget): string {
   switch (target.type) {
     case 'APPEL_A_CANDIDATURES':
       return target.appelId;
-    case 'REPORT':
-      return target.reportId;
+    case 'RAPPORT':
+      return target.rapportId;
     case 'USER':
       return target.userId;
     case 'ORDRE_DU_JOUR':
@@ -107,14 +107,14 @@ export function describeTarget(
     case 'SESSION':
       return describeOwner(target, owner);
     case 'OBSERVATION':
-    case 'REPORT': {
+    case 'RAPPORT': {
       // the observations of a nomination file are told apart by their observant, one per magistrat; a deleted
       // observation is gone from the database with its observant: only its nomination file tells it. The content of a
-      // report is not the log's: its nomination file tells it
+      // rapport is not the log's: its nomination file tells it
       const { nominationFileId, sessionId } = target;
       const file = describeOwner({ nominationFileId, sessionId, type: 'NOMINATION_FILE' }, owner);
       const kind =
-        target.type === 'REPORT'
+        target.type === 'RAPPORT'
           ? 'Rapport'
           : observant
             ? `Observation de ${observant}`

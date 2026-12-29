@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { authHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembreReports } from '@/shared/storybook/session-files.fixtures';
+import { sessionFiles, sessionMembreRapports } from '@/shared/storybook/session-files.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -12,8 +12,8 @@ import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.fac
 import { MembreSessionFilesTable } from './MembreSessionFilesTable';
 
 const sessions: Record<string, SessionDataset> = {
-  'with-reports': { files: sessionFiles, membreReports: sessionMembreReports },
-  'without-report': { files: sessionFiles },
+  'with-rapports': { files: sessionFiles, membreRapports: sessionMembreRapports },
+  'without-rapport': { files: sessionFiles },
   empty: { files: [] },
 };
 
@@ -36,7 +36,7 @@ function MembreSessionFilesTableStory(props: { formation: FormationEnum; session
 }
 
 const meta = {
-  args: { formation: FormationEnum.SIEGE, sessionId: 'with-reports' },
+  args: { formation: FormationEnum.SIEGE, sessionId: 'with-rapports' },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
@@ -48,7 +48,7 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
     router: {
-      initialEntries: ['/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/with-reports'],
+      initialEntries: ['/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/with-rapports'],
     },
   },
   title: 'Session/GDS/MembreSessionFilesTable',

@@ -87,7 +87,7 @@ test.describe('Membres E2E', () => {
       expect(emptied.data.excludedMagistrats).toEqual([]);
     });
 
-    test('details a membre with the count of their reports', async ({ agent, expect, sessions }) => {
+    test('details a membre with the count of their rapports', async ({ agent, expect, sessions }) => {
       await sessions.createOne(
         {
           candidates: [

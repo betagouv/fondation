@@ -13,6 +13,6 @@ export {
   observationOfRoute,
   ownAccount,
   pathParam,
-  reportOfRoute,
+  rapportOfRoute,
   when,
 } from './log-action.decorator';

@@ -1,1 +1,0 @@
-export { ReportStateTag } from './ReportStateTag';

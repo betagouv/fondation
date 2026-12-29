@@ -42,7 +42,7 @@ export type MembresSorting =
 export const membreKeys = {
   allListMembreGdsSessions: () => ['listMembreGdsSessions'] as const,
 
-  allListMembreSessionReports: () => ['listMembreSessionReports'] as const,
+  allListMembreSessionRapports: () => ['listMembreSessionRapports'] as const,
 
   allListedMembres: () => ['listMembres'] as const,
 
@@ -54,8 +54,8 @@ export const membreKeys = {
   listMembreGdsSessions: (props: { userId: string | undefined }) =>
     ['listMembreGdsSessions', props.userId] as const,
 
-  listMembreSessionReports: (props: { sessionId: string | undefined; userId: string | undefined }) =>
-    ['listMembreSessionReports', props.userId, props.sessionId] as const,
+  listMembreSessionRapports: (props: { sessionId: string | undefined; userId: string | undefined }) =>
+    ['listMembreSessionRapports', props.userId, props.sessionId] as const,
 
   listMembres: (props: ListMembresOptions) => ['listMembres', props] as const,
 };
@@ -231,7 +231,7 @@ export function useListMembreGdsSessions(input: { userId: string | undefined }) 
   });
 }
 
-export function useListMembreSessionReports(input: {
+export function useListMembreSessionRapports(input: {
   sessionId: string | undefined;
   userId: string | undefined;
 }) {
@@ -240,13 +240,13 @@ export function useListMembreSessionReports(input: {
     queryFn: async () => {
       if (!input.sessionId || !input.userId) return null;
 
-      const { data } = await $api.membres.listMembreSessionReports({
+      const { data } = await $api.membres.listMembreSessionRapports({
         path: { sessionId: input.sessionId, userId: input.userId },
       });
 
       return data ?? null;
     },
-    queryKey: membreKeys.listMembreSessionReports(input),
+    queryKey: membreKeys.listMembreSessionRapports(input),
   });
 }
 

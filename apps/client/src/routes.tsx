@@ -182,27 +182,27 @@ export const routes: RouteObject[] = [
                   {
                     index: true,
                     lazy: () =>
-                      import('@/pages/reports/ReportListPage').then(({ default: ReportListPage }) => ({
-                        Component: ReportListPage,
+                      import('@/pages/rapports/RapportListPage').then(({ default: RapportListPage }) => ({
+                        Component: RapportListPage,
                       })),
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MembreAuditionsTab').then(({ MembreAuditionsTab }) => ({
+                      import('@/pages/rapports/MembreAuditionsTab').then(({ MembreAuditionsTab }) => ({
                         Component: MembreAuditionsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_AUDITIONS,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MembreAttachmentsTab').then(({ MembreAttachmentsTab }) => ({
+                      import('@/pages/rapports/MembreAttachmentsTab').then(({ MembreAttachmentsTab }) => ({
                         Component: MembreAttachmentsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_ATTACHMENTS,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/reports/MembreSessionLayout').then(({ MembreSessionLayout }) => ({
+                  import('@/pages/rapports/MembreSessionLayout').then(({ MembreSessionLayout }) => ({
                     Component: MembreSessionLayout,
                   })),
                 path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS,
@@ -215,10 +215,10 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
-              import('@/pages/reports/ReportOverviewPage').then(({ default: ReportOverviewPage }) => ({
-                Component: ReportOverviewPage,
+              import('@/pages/rapports/RapportOverviewPage').then(({ default: RapportOverviewPage }) => ({
+                Component: RapportOverviewPage,
               })),
-            path: ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS,
+            path: ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS,
           },
           {
             lazy: () =>

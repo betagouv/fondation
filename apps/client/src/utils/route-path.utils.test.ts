@@ -31,13 +31,13 @@ describe('redirectToGdsPath', () => {
 });
 
 describe('backToFilesListSearch', () => {
-  it('keeps the filters of the list the report was opened from', () => {
+  it('keeps the filters of the list the rapport was opened from', () => {
     expect(
       backToFilesListSearch({ filesListSearch: '?filters=rapporteurs:user-1&dossier=file-1' }, 'file-2'),
     ).toBe('?filters=rapporteurs%3Auser-1&dossier=file-2');
   });
 
-  it('only opens the file when the report was reached otherwise', () => {
+  it('only opens the file when the rapport was reached otherwise', () => {
     expect(backToFilesListSearch(null, 'file-2')).toBe('?dossier=file-2');
   });
 });

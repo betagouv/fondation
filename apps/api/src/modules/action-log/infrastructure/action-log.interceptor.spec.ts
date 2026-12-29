@@ -6,8 +6,8 @@ import { mock } from 'vitest-mock-extended';
 
 import { DocsService } from '../../docs/docs.service';
 import { Clock } from '../../framework/clock';
-import { ReportService } from '../../report/report.service';
-import { documentOfRoute, impersonatedAccount, LogAction, reportOfRoute } from '../log-action.decorator';
+import { RapportService } from '../../rapport/rapport.service';
+import { documentOfRoute, impersonatedAccount, LogAction, rapportOfRoute } from '../log-action.decorator';
 
 import { ActionLogInterceptor } from './action-log.interceptor';
 import { ActionLogRepository } from './action-log.repository';
@@ -29,8 +29,8 @@ class SessionController {
 
   detailSession(): void {}
 
-  @LogAction('REPORT_STATUS_DEFINED', reportOfRoute)
-  updateReport(): void {}
+  @LogAction('RAPPORT_STATUS_DEFINED', rapportOfRoute)
+  updateRapport(): void {}
 
   @LogAction('IMPERSONATION_ENDED', impersonatedAccount)
   logout(): void {}
@@ -72,9 +72,9 @@ const IMPERSONATED = {
 function interceptorOf(
   repository: ActionLogRepository,
   docs = mock<DocsService>(),
-  reports = mock<ReportService>(),
+  rapports = mock<RapportService>(),
 ): ActionLogInterceptor {
-  return new ActionLogInterceptor(mock<Clock>({ now: () => AT }), repository, docs, reports);
+  return new ActionLogInterceptor(mock<Clock>({ now: () => AT }), repository, docs, rapports);
 }
 
 describe('ActionLogInterceptor', () => {
@@ -141,22 +141,22 @@ describe('ActionLogInterceptor', () => {
     ]);
   });
 
-  describe('of a report', () => {
-    const updateReport = {
-      handler: SessionController.prototype.updateReport,
-      params: { reportId: 'report-1' },
+  describe('of a rapport', () => {
+    const updateRapport = {
+      handler: SessionController.prototype.updateRapport,
+      params: { rapportId: 'rapport-1' },
     };
 
-    it('keeps the nomination file and the session of the report the route names', async () => {
+    it('keeps the nomination file and the session of the rapport the route names', async () => {
       const repository = mock<ActionLogRepository>();
-      const reports = mock<ReportService>();
-      reports.internalFindReportOwners.mockResolvedValue(
-        new Map([['report-1', { nominationFileId: 'file-1', sessionId: 'session-1' }]]),
+      const rapports = mock<RapportService>();
+      rapports.internalFindRapportOwners.mockResolvedValue(
+        new Map([['rapport-1', { nominationFileId: 'file-1', sessionId: 'session-1' }]]),
       );
 
       await firstValueFrom(
-        interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARIAT_GENERAL, updateReport),
+        interceptorOf(repository, mock<DocsService>(), rapports).intercept(
+          contextOf(SECRETARIAT_GENERAL, updateRapport),
           handler,
         ),
       );
@@ -165,22 +165,22 @@ describe('ActionLogInterceptor', () => {
         expect.objectContaining({
           target: {
             nominationFileId: 'file-1',
-            reportId: 'report-1',
+            rapportId: 'rapport-1',
             sessionId: 'session-1',
-            type: 'REPORT',
+            type: 'RAPPORT',
           },
         }),
       ]);
     });
 
-    it('writes no line for a report whose session cannot be found, and keeps the response', async () => {
+    it('writes no line for a rapport whose session cannot be found, and keeps the response', async () => {
       const repository = mock<ActionLogRepository>();
-      const reports = mock<ReportService>();
-      reports.internalFindReportOwners.mockResolvedValue(new Map());
+      const rapports = mock<RapportService>();
+      rapports.internalFindRapportOwners.mockResolvedValue(new Map());
 
       const response = firstValueFrom(
-        interceptorOf(repository, mock<DocsService>(), reports).intercept(
-          contextOf(SECRETARIAT_GENERAL, updateReport),
+        interceptorOf(repository, mock<DocsService>(), rapports).intercept(
+          contextOf(SECRETARIAT_GENERAL, updateRapport),
           handler,
         ),
       );

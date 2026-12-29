@@ -20,7 +20,7 @@ import { SessionDocInvalidation } from '../../../../docs/shared/domain/doc-inval
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
-import { ReportService } from '../../../../report/report.service';
+import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { PriorityEnum } from '../../../../shared/priority.enum';
@@ -76,8 +76,8 @@ export class SessionTransparenceRepository {
     private readonly affectationVersionFinder: AffectationVersionFinder,
     private readonly files: Files,
     private readonly transparenceFilesFinder: TransparenceFilesFinder,
-    @Inject(forwardRef(() => ReportService))
-    private readonly reports: ReportService,
+    @Inject(forwardRef(() => RapportService))
+    private readonly rapports: RapportService,
   ) {}
 
   @Transactional()
@@ -318,7 +318,7 @@ export class SessionTransparenceRepository {
           },
           where: { id: message.versionId },
         },
-        // TODO: remove once report.formation is removed
+        // TODO: remove once rapport.formation is removed
         formation: true,
         id: true,
       } satisfies Prisma.SessionSelect,
@@ -326,7 +326,7 @@ export class SessionTransparenceRepository {
     });
 
     if (!session) {
-      this.logger.error(`tried assigning reports to unknown session "${message.sessionId}"`);
+      this.logger.error(`tried assigning rapports to unknown session "${message.sessionId}"`);
       throw new InternalServerErrorException();
     }
 
@@ -357,7 +357,7 @@ export class SessionTransparenceRepository {
       versionId = affectationVersion.id;
     }
 
-    await this.reports.internalSyncReportsWithAffectations({
+    await this.rapports.internalSyncRapportsWithAffectations({
       affectations: session.affectationVersions.flatMap(({ affectations }) =>
         affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, rapporteurId: userId })),
       ),

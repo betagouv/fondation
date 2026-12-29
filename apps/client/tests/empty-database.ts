@@ -17,7 +17,7 @@ export async function emptyDatabase(): Promise<void> {
         "data_administration_context"."grade",
         "data_administration_context"."magistrat",
         "nominations_context"."session",
-        "reports_context"."reports",
+        "reports_context"."rapports",
         "files_context"."files",
         "jobs"."ingestion_job",
         "jobs"."lolfi_transparence_anomaly",
