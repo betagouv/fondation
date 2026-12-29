@@ -19,7 +19,7 @@ const SYSTEM_UPDATE_CAUSES = defineMessages<SystemUpdateCause>({
   },
   ORDRE_DU_JOUR_TEXT: { defaultMessage: "à la modification du texte d'une proposition dans l'ordre du jour" },
   OUTCOME: { defaultMessage: "au changement d'issue d'une proposition" },
-  REPORTERS: { defaultMessage: 'au changement de rapporteurs' },
+  RAPPORTEURS: { defaultMessage: 'au changement de rapporteurs' },
   SESSION_DATE: { defaultMessage: 'au changement de date de la session' },
 });
 

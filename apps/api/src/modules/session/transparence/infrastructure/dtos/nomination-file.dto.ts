@@ -7,9 +7,9 @@ import { createSortableDto } from '../../../../framework/sorting';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { PriorityEnum } from '../../../../shared/priority.enum';
 
-export class AffectReportersDto extends createZodDto(
+export class AffectRapporteursDto extends createZodDto(
   z.object({
-    items: z.array(z.object({ nominationFileId: z.uuid(), reporterIds: z.array(z.uuid()) })).nonempty(),
+    items: z.array(z.object({ nominationFileId: z.uuid(), rapporteurIds: z.array(z.uuid()) })).nonempty(),
   }),
 ) {}
 
@@ -52,7 +52,7 @@ export class ListNominationFilesQueryDto extends createSortableDto(
       .optional()
       .transform((x) => (x === undefined ? x : x.map((y) => (y === 'null' ? null : (y as PriorityEnum))))),
 
-    reporterIds: z
+    rapporteurIds: z
       .preprocess(
         (x) => toNullableArray(x)?.map((val) => (val === 'null' ? null : val)),
         z.array(z.uuid().nullable()).optional(),

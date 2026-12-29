@@ -2,7 +2,7 @@ import { makeSessionNominationFile } from '@/test-utils/factories/session-nomina
 import type { ListedMembreSessionReportsDto, PaginatedMembreListItemDto } from '@api/types';
 
 /** `user-1` is the membre logged in by `authHandlers` so the membre view shows their own reports */
-const sessionReporters = {
+const sessionRapporteurs = {
   bernard: { id: 'user-2', firstName: 'Rachel', lastName: 'Bernard' },
   lemoine: { id: 'user-1', firstName: 'Nadia', lastName: 'Lemoine' },
   roche: { id: 'user-3', firstName: 'Antoine', lastName: 'Roche' },
@@ -22,7 +22,7 @@ export const sessionFiles = [
     },
     hasAttachment: true,
     id: 'dossier-1',
-    reporters: [sessionReporters.bernard, sessionReporters.lemoine],
+    rapporteurs: [sessionRapporteurs.bernard, sessionRapporteurs.lemoine],
   }),
 
   makeSessionNominationFile({
@@ -39,7 +39,7 @@ export const sessionFiles = [
     },
     id: 'dossier-2',
     priorities: ['ETOILE'],
-    reporters: [sessionReporters.bernard, sessionReporters.roche],
+    rapporteurs: [sessionRapporteurs.bernard, sessionRapporteurs.roche],
   }),
 
   makeSessionNominationFile({
@@ -55,7 +55,7 @@ export const sessionFiles = [
     },
     id: 'dossier-3',
     priorities: ['OUTRE_MER'],
-    reporters: [sessionReporters.lemoine],
+    rapporteurs: [sessionRapporteurs.lemoine],
   }),
 
   makeSessionNominationFile({
@@ -70,7 +70,7 @@ export const sessionFiles = [
       status: { value: 'TO_REPORT', dates: [] },
     },
     id: 'dossier-4',
-    reporters: [sessionReporters.roche, sessionReporters.lemoine],
+    rapporteurs: [sessionRapporteurs.roche, sessionRapporteurs.lemoine],
   }),
 
   makeSessionNominationFile({
@@ -84,7 +84,7 @@ export const sessionFiles = [
       status: { value: 'TO_REPORT', dates: [] },
     },
     id: 'dossier-5',
-    reporters: [],
+    rapporteurs: [],
   }),
 
   makeSessionNominationFile({
@@ -100,13 +100,13 @@ export const sessionFiles = [
     id: 'dossier-6',
     missingEvaluation: true,
     priorities: ['PROFILE'],
-    reporters: [],
+    rapporteurs: [],
   }),
 ];
 
 export const sessionMembres: PaginatedMembreListItemDto['items'] = [
   {
-    ...sessionReporters.bernard,
+    ...sessionRapporteurs.bernard,
     excludedJuridictions: [{ id: 'juridiction-1', label: 'CA AIX EN PROVENCE' }],
     formation: { id: 'SIEGE', label: 'Siège' },
     status: 'ACTIVE',

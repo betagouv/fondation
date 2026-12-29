@@ -20,7 +20,7 @@ const OBSERVATION: ListedMagistratObservationsDto['items'][number] = {
     name: 'VALROSE Honorine',
     number: 12,
     outcome: null,
-    reporters: [],
+    rapporteurs: [],
     session: {
       canOpen: true,
       date: { day: 20, month: 2, year: 2026 },

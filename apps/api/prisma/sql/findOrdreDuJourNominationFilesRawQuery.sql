@@ -8,7 +8,7 @@ SELECT
   ddn.number,
   ddn.outcome,
   ddn.outcome_comment AS "outcomeComment",
-  reporter.users AS reporters,
+  rapporteur.users AS rapporteurs,
   deporte.users AS "membresDeportes",
 
   JSON_BUILD_OBJECT(
@@ -77,11 +77,11 @@ FROM nominations_context.dossier_de_nomination ddn
         ORDER BY u.sort, u.last_name
       ) AS users
 
-    FROM nominations_context.nomination_file_to_reporter AS nfr
+    FROM nominations_context.nomination_file_to_rapporteur AS nfr
       LEFT JOIN identity_and_access_context.users AS u ON u.id = nfr.user_id
     WHERE (nfr.version_id = $2::UUID AND nfr.nomination_file_id = ddn.id)
     GROUP BY nfr.nomination_file_id
-  ) AS reporter ON TRUE
+  ) AS rapporteur ON TRUE
 
   LEFT JOIN LATERAL (
     SELECT

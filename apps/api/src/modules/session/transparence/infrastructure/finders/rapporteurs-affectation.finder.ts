@@ -8,7 +8,7 @@ import { AffectationVersionFinder } from './affectation-version.finder';
 import { SessionReportedFilesFinder } from './session-reported-files.finder';
 
 @Injectable()
-export class ReportersAffectationFinder {
+export class RapporteursAffectationFinder {
   constructor(
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
@@ -21,18 +21,18 @@ export class ReportersAffectationFinder {
   async find(query: {
     nominationFileId: string;
     sessionId: string;
-  }): Promise<{ isLocked: boolean; reportersCount: number }> {
+  }): Promise<{ isLocked: boolean; rapporteursCount: number }> {
     const version = await this.versions.last({ sessionId: query.sessionId });
-    const reportersCount = version.isNone()
+    const rapporteursCount = version.isNone()
       ? 0
-      : await this.db.tx.nominationFileToReporter.count({
+      : await this.db.tx.nominationFileToRapporteur.count({
           where: { nominationFileId: query.nominationFileId, versionId: version.id },
-        } satisfies Prisma.NominationFileToReporterCountArgs);
+        } satisfies Prisma.NominationFileToRapporteurCountArgs);
     const reportedFileIds = await this.reportedFiles.find({
       nominationFileIds: new Set([query.nominationFileId]),
     });
 
-    return { isLocked: reportedFileIds.has(query.nominationFileId), reportersCount };
+    return { isLocked: reportedFileIds.has(query.nominationFileId), rapporteursCount };
   }
 
   @Transactional()
@@ -43,13 +43,13 @@ export class ReportersAffectationFinder {
     const version = await this.versions.last({ sessionId: query.sessionId });
     if (version.isNone()) return new Map();
 
-    const reporters = await this.db.tx.nominationFileToReporter.findMany({
-      select: { nominationFileId: true, userId: true } satisfies Prisma.NominationFileToReporterSelect,
+    const rapporteurs = await this.db.tx.nominationFileToRapporteur.findMany({
+      select: { nominationFileId: true, userId: true } satisfies Prisma.NominationFileToRapporteurSelect,
       where: { nominationFileId: { in: query.nominationFileIds as string[] }, versionId: version.id },
     });
 
     const assigned = new Map<string, Set<string>>();
-    for (const { nominationFileId, userId } of reporters) {
+    for (const { nominationFileId, userId } of rapporteurs) {
       assigned.set(nominationFileId, (assigned.get(nominationFileId) ?? new Set()).add(userId));
     }
     return assigned;

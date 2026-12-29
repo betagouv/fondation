@@ -81,7 +81,7 @@ export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): 
           hasManuallyEditedHtml: false,
           note: { html: null, outdatedBy: null, status: 'GENERATED' },
           membresDeportes: [],
-          reporters: [JOHN_DOE],
+          rapporteurs: [JOHN_DOE],
           outcome: { value: 'VALIDATED', comment: null },
         }),
       ],

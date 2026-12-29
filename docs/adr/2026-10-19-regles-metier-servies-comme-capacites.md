@@ -56,7 +56,7 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
   et le client a perdu sa copie des libellés et de la règle du commentaire obligatoire.
   `outcomeRequiresComment` ne fait plus que lire le `commentRequired` servi.
 - Des prédicats restent dans le client, chacun suivi par un ticket :
-  - `isAuditionMissing` et `areReportersMissing` (`utils/audition-expectation.util.ts`) : FON-646 ;
+  - `isAuditionMissing` et `areRapporteursMissing` (`utils/audition-expectation.util.ts`) : FON-646 ;
   - `hasSomethingToLose` (`PresentationPlanProvider`) : FON-647 ;
 - `PROMOTABLE_ROLES` a disparu avec FON-699. Le toggle administrateur lit `canHoldAdminRight` depuis
   FON-658, le bouton d'usurpation lit `canImpersonate`, qui refuse un compte du Secrétariat général, et

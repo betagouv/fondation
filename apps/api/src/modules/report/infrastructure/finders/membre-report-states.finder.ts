@@ -12,7 +12,7 @@ export class MembreReportStatesFinder {
 
   @Transactional()
   async find(query: {
-    reporterId: string;
+    rapporteurId: string;
     sessionIds: readonly string[];
   }): Promise<Map<string, ReportStateCounts>> {
     assertPgParams(query.sessionIds);
@@ -20,7 +20,7 @@ export class MembreReportStatesFinder {
     const groups = await this.db.tx.report.groupBy({
       _count: { _all: true },
       by: ['sessionId', 'state'],
-      where: { isDeleted: false, reporterId: query.reporterId, sessionId: { in: [...query.sessionIds] } },
+      where: { isDeleted: false, rapporteurId: query.rapporteurId, sessionId: { in: [...query.sessionIds] } },
     });
 
     const countsBySession = new Map<string, ReportStateCounts>();

@@ -1,11 +1,11 @@
 import { FormattedMessage } from 'react-intl';
 
 import { MembrePropositionsList } from './MembrePropositionsList';
-import type { MembrePropositions } from './reporters-deportes';
+import type { MembrePropositions } from './rapporteurs-deportes';
 
 /** the membres who report selected propositions, on which they cannot take a déport */
-export function ReportersDeportesNotice(props: { reporters: readonly MembrePropositions[] }) {
-  const count = props.reporters.length;
+export function RapporteursDeportesNotice(props: { rapporteurs: readonly MembrePropositions[] }) {
+  const count = props.rapporteurs.length;
 
   return (
     <>
@@ -15,7 +15,7 @@ export function ReportersDeportesNotice(props: { reporters: readonly MembrePropo
           values={{ count }}
         />
       </p>
-      <MembrePropositionsList membres={props.reporters} />
+      <MembrePropositionsList membres={props.rapporteurs} />
       <p>
         <FormattedMessage
           defaultMessage="{count, plural, one {Retirez-le d'abord de l'affectation, puis publiez-la s'il est rapporteur dans la version publiée.} other {Retirez-les d'abord de l'affectation, puis publiez-la s'ils sont rapporteurs dans la version publiée.}}"

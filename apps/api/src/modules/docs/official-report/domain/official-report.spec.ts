@@ -68,7 +68,7 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
         membresDeportes: [],
         nominationFileId: 'file-1',
         outcome: { comment: null, value: 'VALIDATED' },
-        reporters: [helpers.JOHN_DOE],
+        rapporteurs: [helpers.JOHN_DOE],
       },
     ],
     hasRenunciation: meta.hasRenunciation,
@@ -196,7 +196,7 @@ describe('OfficialReport', () => {
                 hasManuallyEditedHtml: false,
                 nominationFileId: 'file-1',
                 outcome: { comment: null, value: 'VALIDATED' },
-                reporters: [helpers.JOHN_DOE],
+                rapporteurs: [helpers.JOHN_DOE],
               }),
             ],
           ]),
@@ -294,7 +294,7 @@ describe('OfficialReport', () => {
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
                 nominationFileId: 'file-1',
-                reporters: [helpers.JOHN_DOE],
+                rapporteurs: [helpers.JOHN_DOE],
               },
             ],
             change: 'NAME',
@@ -417,7 +417,7 @@ describe('OfficialReport', () => {
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }, other],
                 nominationFileId: 'file-1',
-                reporters: [other],
+                rapporteurs: [other],
               },
             ],
             change: 'NAME',
@@ -442,7 +442,7 @@ describe('OfficialReport', () => {
           {
             currentNames: {
               membresDeportes: new Map([['membre-forget', 'M. le Bâtonnier FORGET']]),
-              reporters: new Map(),
+              rapporteurs: new Map(),
             },
             isValidated: true,
           },
@@ -640,7 +640,7 @@ describe('OfficialReport', () => {
                 nominationFileId: 'file-1',
                 note: { html: null, outdatedBy: null, status: 'GENERATED' },
                 outcome: { comment: null, value: 'SUSPENDED' },
-                reporters: [helpers.JOHN_DOE],
+                rapporteurs: [helpers.JOHN_DOE],
               }),
             ],
           ]),
@@ -673,7 +673,7 @@ describe('OfficialReport', () => {
                   nominationFileId: 'file-1',
                   note: { html: null, outdatedBy: null, status: 'GENERATED' },
                   outcome: { comment: null, value: 'VALIDATED' },
-                  reporters: [helpers.JOHN_DOE],
+                  rapporteurs: [helpers.JOHN_DOE],
                 }),
               ],
             ]),
@@ -687,7 +687,7 @@ describe('OfficialReport', () => {
               membresDeportes: [],
               nominationFileId,
               outcome: { comment: null, value: 'VALIDATED' },
-              reporters: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
+              rapporteurs: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
             })),
           },
           type: 'OrdreDuJourNominationFilesUpdated',
@@ -703,7 +703,7 @@ describe('OfficialReport', () => {
         ]);
       });
 
-      it('should not say its propositions changed when only a reporter was renamed', () => {
+      it('should not say its propositions changed when only a rapporteur was renamed', () => {
         const report = withProposition();
 
         ordreDuJourValidated(report, ['file-1']);
@@ -797,7 +797,7 @@ describe('OfficialReport', () => {
         const report = makeReport();
 
         expect(() =>
-          report.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['REPORTERS'] }),
+          report.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['RAPPORTEURS'] }),
         ).toThrow(OfficialReportDraftChangedByTheApplication);
         expect(report.messages).toEqual([]);
       },

@@ -108,8 +108,8 @@ describe('MembresDeportes', () => {
     );
   });
 
-  it('greys out a reporter of the file and tells why', () => {
-    renderMembresDeportes([], { nonDeportableMembres: [{ id: MEMBRE.id, reason: 'REPORTER' }] });
+  it('greys out a rapporteur of the file and tells why', () => {
+    renderMembresDeportes([], { nonDeportableMembres: [{ id: MEMBRE.id, reason: 'RAPPORTEUR' }] });
 
     expect(screen.getByRole('option', { name: 'Jean ALBERT (rapporteur)' })).toBeDisabled();
     expect(screen.getByRole('option', { name: 'Zoé ZOLA' })).toBeEnabled();

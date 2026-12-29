@@ -20,7 +20,7 @@ SELECT
   r.user_id AS "userId",
   a."version" = lv.latest AS "isLatest",
   a."version" = lv.published AS "isPublished"
-FROM nominations_context.nomination_file_to_reporter AS r
+FROM nominations_context.nomination_file_to_rapporteur AS r
   INNER JOIN nominations_context.affectation AS a
     ON a.id = r.version_id
   INNER JOIN last_versions AS lv

@@ -209,7 +209,7 @@ export class OfficialReportsService {
                   membresDeportes: namedMembresOf(file.membresDeportes),
                   nominationFileId: file.id,
                   outcome: file.outcome,
-                  reporters: namedMembresOf(file.reporters),
+                  rapporteurs: namedMembresOf(file.rapporteurs),
                 },
               ]
             : [],

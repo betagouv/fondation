@@ -1,6 +1,6 @@
 import {
   auditionRequirementOf,
-  expectedReportersCount,
+  expectedRapporteursCount,
   isAuditionExpected,
   isAuditionRequired,
 } from './auditioned-position.policy';
@@ -131,42 +131,51 @@ describe('auditionRequirementOf', () => {
   });
 });
 
-describe('expectedReportersCount', () => {
-  it('expects two reporters on an auditioned position', () => {
+describe('expectedRapporteursCount', () => {
+  it('expects two rapporteurs on an auditioned position', () => {
     expect(
-      expectedReportersCount(file({ detectedJuridictionId: 'CA  LYON', detectedTargetedFunctionId: 'PG' })),
+      expectedRapporteursCount(file({ detectedJuridictionId: 'CA  LYON', detectedTargetedFunctionId: 'PG' })),
     ).toBe(2);
   });
 
-  it('expects a single reporter on a referendary advocate general at the Cour de cassation', () => {
+  it('expects a single rapporteur on a referendary advocate general at the Cour de cassation', () => {
     expect(
-      expectedReportersCount(file({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFunctionId: 'AGR' })),
+      expectedRapporteursCount(
+        file({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFunctionId: 'AGR' }),
+      ),
     ).toBeNull();
   });
 
-  it('expects two reporters on the public prosecutor of Paris', () => {
+  it('expects two rapporteurs on the public prosecutor of Paris', () => {
     expect(
-      expectedReportersCount(file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: 'PR' })),
-    ).toBe(2);
-  });
-
-  it('expects a single reporter on a public prosecutor outside Paris', () => {
-    expect(
-      expectedReportersCount(file({ detectedJuridictionId: 'TJ  GRASSE', detectedTargetedFunctionId: 'PR' })),
-    ).toBeNull();
-  });
-
-  it.each(['PR F', 'PRACO', 'PRAT'])('expects two reporters on the national prosecutor %s', (functionId) => {
-    expect(
-      expectedReportersCount(
-        file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: functionId }),
+      expectedRapporteursCount(
+        file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: 'PR' }),
       ),
     ).toBe(2);
   });
 
+  it('expects a single rapporteur on a public prosecutor outside Paris', () => {
+    expect(
+      expectedRapporteursCount(
+        file({ detectedJuridictionId: 'TJ  GRASSE', detectedTargetedFunctionId: 'PR' }),
+      ),
+    ).toBeNull();
+  });
+
+  it.each(['PR F', 'PRACO', 'PRAT'])(
+    'expects two rapporteurs on the national prosecutor %s',
+    (functionId) => {
+      expect(
+        expectedRapporteursCount(
+          file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFunctionId: functionId }),
+        ),
+      ).toBe(2);
+    },
+  );
+
   it('expects nothing in particular on a regular position', () => {
     expect(
-      expectedReportersCount(file({ targetedPosition: 'Président de chambre CA AIX EN PROVENCE' })),
+      expectedRapporteursCount(file({ targetedPosition: 'Président de chambre CA AIX EN PROVENCE' })),
     ).toBeNull();
   });
 });

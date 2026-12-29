@@ -34,7 +34,7 @@ export class UnaffectedFilesFinder {
         outcome: null,
         sessionId: predicate.sessionId,
         id: { in: predicate.nominationFileIds as string[] | undefined },
-        reporterIds: {
+        rapporteurIds: {
           none: { versionId: version.optionalId },
         },
       },

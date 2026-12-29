@@ -44,18 +44,18 @@ describe('SummaryAlerts', () => {
     expect(screen.queryByText(/une synthèse n'est probablement plus nécessaire/)).not.toBeInTheDocument();
   });
 
-  it('reminds the secretariat of the audition and the reporters expected on the position', () => {
+  it('reminds the secretariat of the audition and the rapporteurs expected on the position', () => {
     mocks.isSg = true;
-    renderAlerts({ auditionRequired: true, reportersMissing: true });
+    renderAlerts({ auditionRequired: true, rapporteursMissing: true });
 
     expect(
       screen.getByText('Une audition est à prévoir et 2 rapporteurs sont attendus pour ce poste'),
     ).toBeInTheDocument();
   });
 
-  it('keeps these reminders from membres, who neither schedule auditions nor affect reporters', () => {
+  it('keeps these reminders from membres, who neither schedule auditions nor affect rapporteurs', () => {
     mocks.isSg = false;
-    renderAlerts({ auditionRequired: true, reportersMissing: true });
+    renderAlerts({ auditionRequired: true, rapporteursMissing: true });
 
     expect(screen.queryByText(/à prévoir|rapporteurs sont attendus/)).not.toBeInTheDocument();
   });
@@ -67,13 +67,13 @@ describe('SummaryAlerts', () => {
     expect(screen.getByText('Magistrat à convoquer en audition')).toBeInTheDocument();
   });
 
-  it('reminds the secretariat of the reporters alone once the audition is scheduled', () => {
+  it('reminds the secretariat of the rapporteurs alone once the audition is scheduled', () => {
     mocks.isSg = true;
     renderAlerts({
       auditionDate: { day: 12, month: 12, year: 2099 },
       auditionRequired: true,
       auditionTime: { hours: 12, minutes: 30, seconds: 0 },
-      reportersMissing: true,
+      rapporteursMissing: true,
     });
 
     expect(screen.getByText('2 rapporteurs sont attendus pour ce poste')).toBeInTheDocument();

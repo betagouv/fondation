@@ -117,10 +117,10 @@ export class GetObservationDetailsQuery {
       const observedFile = files.get(query.nominationFileId);
       if (!observedFile) throw new NotFoundException();
 
-      const reporters = await this.transparences.internalFindPublishedReporters({
+      const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
         nominationFileIds: [query.nominationFileId],
       });
-      const reporterIds = (reporters.get(query.nominationFileId) ?? []).map(({ id }) => id);
+      const rapporteurIds = (rapporteurs.get(query.nominationFileId) ?? []).map(({ id }) => id);
 
       const observedNominationFiles = await this.transparences.internalFindAuditionStates({
         nominationFileIds: [query.nominationFileId, ...relatedFileIds],
@@ -138,7 +138,7 @@ export class GetObservationDetailsQuery {
         // mutations refuse a session that is not open: ObservationRepository.findById, ObservationFinder
         canComment:
           !session.isArchived &&
-          Observation.canComment({ impersonation: query.impersonation, reporterIds, userId: query.userId }),
+          Observation.canComment({ impersonation: query.impersonation, rapporteurIds, userId: query.userId }),
         canEdit,
         canManageAttachments: Observation.canManageAttachments({ canEdit, isNominationFileLocked }),
         description: observation.description,
@@ -155,7 +155,7 @@ export class GetObservationDetailsQuery {
         isArchived: session.isArchived,
         membreComment: await this.membreCommentOf(observation.membreComments, {
           impersonation: query.impersonation,
-          reporterIds,
+          rapporteurIds,
           userId: query.userId,
         }),
         observant: {
@@ -188,7 +188,7 @@ export class GetObservationDetailsQuery {
     comments: readonly { comment: string; screenshots: readonly { file: { id: string; name: string } }[] }[],
     reader: {
       impersonation: Impersonation | undefined;
-      reporterIds: readonly string[];
+      rapporteurIds: readonly string[];
       userId: string;
     },
   ): Promise<z.infer<typeof MembreCommentSchema> | null> {

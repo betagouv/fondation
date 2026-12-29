@@ -41,7 +41,7 @@ const LINES: ListedActionLog[] = [
   lineOf(
     'line-2',
     '2026-11-30T08:47:00.000Z',
-    { id: 'REPORTERS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },
+    { id: 'RAPPORTEURS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },
     {
       label: `${SESSION.label} · dossier n° 12`,
       page: {
@@ -75,8 +75,8 @@ const LINES: ListedActionLog[] = [
 const FILTERS: ListedActionLogFiltersDto = {
   // in the order of their label, as the API sends them
   actions: [
-    { id: 'REPORTERS_AUTO_AFFECTED', label: 'Affectation automatique des rapporteurs' },
-    { id: 'REPORTERS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },
+    { id: 'RAPPORTEURS_AUTO_AFFECTED', label: 'Affectation automatique des rapporteurs' },
+    { id: 'RAPPORTEURS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },
     { id: 'OBSERVATION_ADDED', label: "Ajout d'une observation" },
     { id: 'SESSION_ARCHIVED', label: "Archivage d'une session" },
     { id: 'LOGGED_IN', label: 'Connexion' },

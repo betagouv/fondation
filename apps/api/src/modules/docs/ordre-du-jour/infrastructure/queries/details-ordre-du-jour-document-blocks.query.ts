@@ -17,7 +17,7 @@ const OrdreDuJourBlockFileDtoSchema = z.object({
   generatedHtml: z.string().optional(),
   html: z.string(),
   id: z.string(),
-  reporters: z.array(z.string()),
+  rapporteurs: z.array(z.string()),
 });
 
 @Injectable()
@@ -33,7 +33,7 @@ export class DetailsOrdreDuJourDocumentBlocksQuery {
         id: block.id.toString(),
         editedAt: block.editedAt?.toISOString() ?? null,
         editedBy: block.editedBy,
-        reporters: [...block.reporters],
+        rapporteurs: [...block.rapporteurs],
       })),
     };
   }

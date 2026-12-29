@@ -56,7 +56,7 @@ test.describe('Affectations', () => {
       // Quand j'affecte le membre du siège "Sabine Siege" à un dossier depuis son panneau
       const { firstName, lastName } = siegeMembreApp.membre;
       await page.editAffectation('DUPOND ANTOINE', {
-        reporters: [new RegExp(`${firstName} ${lastName}`, 'i')],
+        rapporteurs: [new RegExp(`${firstName} ${lastName}`, 'i')],
       });
 
       await page

@@ -5,10 +5,10 @@ import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { Db } from '../../../../framework/database';
 
 export type NominationFileProgress = {
-  /** a reporter in any version of the affectations, published or not */
-  hasAnyReporter: boolean;
+  /** a rapporteur in any version of the affectations, published or not */
+  hasAnyRapporteur: boolean;
   hasOutcome: boolean;
-  /** a reporter in the given version of the affectations */
+  /** a rapporteur in the given version of the affectations */
   isAffected: boolean;
 };
 
@@ -26,18 +26,18 @@ export class NominationFilesProgressFinder {
       select: {
         id: true,
         outcome: true,
-        reporterIds: { select: { versionId: true } },
+        rapporteurIds: { select: { versionId: true } },
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });
 
     return new Map(
-      files.map(({ id, outcome, reporterIds }) => [
+      files.map(({ id, outcome, rapporteurIds }) => [
         id,
         {
-          hasAnyReporter: reporterIds.length > 0,
+          hasAnyRapporteur: rapporteurIds.length > 0,
           hasOutcome: outcome !== null,
-          isAffected: reporterIds.some(({ versionId }) => versionId === query.affectationVersionId),
+          isAffected: rapporteurIds.some(({ versionId }) => versionId === query.affectationVersionId),
         },
       ]),
     );

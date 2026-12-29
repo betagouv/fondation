@@ -16,7 +16,7 @@ describe('MembreReportStatesFinder', () => {
     const { db, inTransaction } = await transactionalTest(prisma);
     const finder = new MembreReportStatesFinder(db);
 
-    find = (sessionIds) => inTransaction(() => finder.find({ reporterId: 'membre', sessionIds }));
+    find = (sessionIds) => inTransaction(() => finder.find({ rapporteurId: 'membre', sessionIds }));
   });
 
   it("counts the membre's reports of each session by state", async () => {
@@ -41,7 +41,7 @@ describe('MembreReportStatesFinder', () => {
 
     expect(prisma.report.groupBy).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { isDeleted: false, reporterId: 'membre', sessionId: { in: ['abc'] } },
+        where: { isDeleted: false, rapporteurId: 'membre', sessionId: { in: ['abc'] } },
       }),
     );
   });

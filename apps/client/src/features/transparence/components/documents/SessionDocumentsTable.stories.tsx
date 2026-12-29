@@ -95,8 +95,8 @@ const DOCS: SessionDocument[] = [
     meetingDate: { day: 29, month: 9, year: 2026 },
     officialReportReadiness: {
       filesWithoutOutcome: 2,
-      filesWithoutReporter: 1,
-      filesWithUnpublishedReporter: 0,
+      filesWithoutRapporteur: 1,
+      filesWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     },
   }),
@@ -169,8 +169,8 @@ function aMeeting(index: number): SessionDocument[] {
           ...ordreDuJour,
           officialReportReadiness: {
             filesWithoutOutcome: 3,
-            filesWithoutReporter: 0,
-            filesWithUnpublishedReporter: 0,
+            filesWithoutRapporteur: 0,
+            filesWithUnpublishedRapporteur: 0,
             status: 'INCOMPLETE',
           },
         }),
@@ -184,7 +184,7 @@ function aMeeting(index: number): SessionDocument[] {
           draftUpdate: {
             at: '2026-09-23T08:00:00.000Z',
             by: null,
-            causes: ['ORDRE_DU_JOUR_TEXT', 'REPORTERS'],
+            causes: ['ORDRE_DU_JOUR_TEXT', 'RAPPORTEURS'],
             origin: 'SYSTEM',
           },
         }),

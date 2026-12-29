@@ -14,7 +14,7 @@ import { HttpException } from '@/utils/http-exception';
 import { multipartJson } from '@/utils/multipart-json';
 import * as $api from '@api/sdk';
 import type {
-  AffectReportersDto,
+  AffectRapporteursDto,
   ImportNominationSessionFromLodamXlsxDto,
   ListedNominationFileAttachmentDto,
   ListedNominationSessionsDto,
@@ -72,8 +72,8 @@ export const sessionKeys = {
     nominationFileId: string | undefined;
     sessionId: string | undefined;
   }) => key('sessions', 'detailSessionNominationFile', props.sessionId, props.nominationFileId),
-  listCurrentlyAffectedReporters: (props?: { sessionId: string }) =>
-    key('sessions', 'listCurrentlyAffectedReporters', props?.sessionId),
+  listCurrentlyAffectedRapporteurs: (props?: { sessionId: string }) =>
+    key('sessions', 'listCurrentlyAffectedRapporteurs', props?.sessionId),
   listGdsSessions: (props?: { filters: GdsSessionsFilters; sorting: GdsSessionsSorting }) =>
     key('sessions', 'listGdsSessions', props),
   listNominationFileAttachments: (props: { nominationFileId: string; sessionId: string }) =>
@@ -129,7 +129,7 @@ export type SessionNominationFilesFilters = {
   nominationFileIds?: readonly string[];
   outcomes?: (NominationFileOutcomeEnum | null)[];
   priorities?: (PrioriteEnum | 'null')[];
-  reporterIds?: string[];
+  rapporteurIds?: string[];
   search?: string | null;
 };
 
@@ -155,7 +155,7 @@ export const useInfiniteSessionNominationFilesQuery = (options: {
             outcomes: options.filters?.outcomes?.join(','),
             page: pageParam,
             priorities: options.filters?.priorities,
-            reporterIds: options.filters?.reporterIds,
+            rapporteurIds: options.filters?.rapporteurIds,
             search: options.filters?.search?.trim() || undefined,
             sortBy: options.sorting?.[0]?.id,
             sortDesc: options.sorting?.[0]?.desc ? 'true' : undefined,
@@ -199,15 +199,15 @@ export const mapCachedNominationFiles =
     };
   };
 
-export function useAffectNominationFilesReportersMutation() {
+export function useAffectNominationFilesRapporteursMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      affectations: readonly AffectReportersDto['items'][number][];
+      affectations: readonly AffectRapporteursDto['items'][number][];
       sessionId: string;
     }): Promise<void> => {
-      await $api.sessions.affectReporters({
+      await $api.sessions.affectRapporteurs({
         body: { items: [...mutation.affectations] },
         path: { sessionId: mutation.sessionId },
       });
@@ -219,7 +219,7 @@ export function useAffectNominationFilesReportersMutation() {
           sessionKeys.detailAffectationHistory({ sessionId }),
           sessionKeys.countUnaffectedFiles({ sessionId }),
           sessionKeys.nominationFilesStatusCounts({ sessionId }),
-          sessionKeys.listCurrentlyAffectedReporters({ sessionId }),
+          sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId }),
         ),
       }),
   });
@@ -336,7 +336,7 @@ export function useAutoAffectationMutation() {
           sessionKeys.detailAffectationHistory({ sessionId }),
           sessionKeys.countUnaffectedFiles({ sessionId }),
           sessionKeys.nominationFilesStatusCounts({ sessionId }),
-          sessionKeys.listCurrentlyAffectedReporters({ sessionId }),
+          sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId }),
         ),
       }),
   });
@@ -762,15 +762,15 @@ export const useLolfiMagistratUrlQuery = (input: { nominationFileId: string; ses
     queryKey: sessionKeys.lolfiMagistratUrl(input),
   });
 
-export const getListCurrentlyAffectedReportersQueryOptions = (options: { sessionId: string }) =>
+export const getListCurrentlyAffectedRapporteursQueryOptions = (options: { sessionId: string }) =>
   ({
     queryFn: async () => {
-      const { data } = await $api.sessions.listCurrentlyAffectedReporters({
+      const { data } = await $api.sessions.listCurrentlyAffectedRapporteurs({
         path: { sessionId: options.sessionId },
       });
       return data ?? null;
     },
-    queryKey: sessionKeys.listCurrentlyAffectedReporters(options),
+    queryKey: sessionKeys.listCurrentlyAffectedRapporteurs(options),
   }) as const;
 
 export const useCountUnaffectedFilesQuery = (options: { enabled?: boolean; sessionId: string }) =>
@@ -896,7 +896,7 @@ export function useDeleteNominationSessionMutation(input: { sessionId: string })
           sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId: input.sessionId }),
           sessionKeys.detailSession({ sessionId: input.sessionId }),
-          sessionKeys.listCurrentlyAffectedReporters({ sessionId: input.sessionId }),
+          sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId: input.sessionId }),
           sessionKeys.listSessionAttachments({ sessionId: input.sessionId }),
           sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
           sessionKeys.lolfiMagistratUrl({ sessionId: input.sessionId }),

@@ -212,7 +212,7 @@ describe('SessionDocumentsTable', () => {
           draftUpdate: {
             at: '2028-03-12T15:30:00.000Z',
             by: null,
-            causes: ['REPORTERS', 'ORDRE_DU_JOUR_TEXT'],
+            causes: ['RAPPORTEURS', 'ORDRE_DU_JOUR_TEXT'],
             origin: 'SYSTEM',
           },
         },

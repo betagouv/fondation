@@ -19,7 +19,7 @@ import { AuditionsSeenFinder } from './auditions-seen.finder';
 const AUDITION_ROLES = ['OBSERVANT', 'PROPOSED'] as const;
 export type AuditionRole = (typeof AUDITION_ROLES)[number];
 
-type Reporter = { firstName: string; id: string; lastName: string };
+type Rapporteur = { firstName: string; id: string; lastName: string };
 
 export type SessionAudition = {
   audition: AuditionSchedule | null;
@@ -27,7 +27,7 @@ export type SessionAudition = {
   id: string;
   magistrat: { currentPosition: string | null; id: string | null; name: string };
   propositions: { label: string; nominationFileId: string; observationId: string | null }[];
-  reporters: Reporter[];
+  rapporteurs: Rapporteur[];
   role: AuditionRole;
 };
 
@@ -103,7 +103,7 @@ export class SessionAuditionsFinder {
       observations: observations.get(magistratId) ?? [],
     }));
 
-    const reporters = await this.findReporters(query);
+    const rapporteurs = await this.findRapporteurs(query);
     // only the secretariat reaches the magistrats to schedule their audition
     const contactOf = (
       profile:
@@ -138,7 +138,7 @@ export class SessionAuditionsFinder {
           name: proposedMagistratName(file),
         },
         propositions: [{ label: propositionLabel(file.id), nominationFileId: file.id, observationId: null }],
-        reporters: reporters.get(file.id) ?? [],
+        rapporteurs: rapporteurs.get(file.id) ?? [],
         role: 'PROPOSED',
       };
     });
@@ -147,8 +147,8 @@ export class SessionAuditionsFinder {
       const profile = profiles.get(observant.magistratId);
       if (!profile) return [];
 
-      const observedReporters = observant.observations.flatMap(
-        ({ nominationFileId }) => reporters.get(nominationFileId) ?? [],
+      const observedRapporteurs = observant.observations.flatMap(
+        ({ nominationFileId }) => rapporteurs.get(nominationFileId) ?? [],
       );
       return [
         {
@@ -165,7 +165,9 @@ export class SessionAuditionsFinder {
             nominationFileId,
             observationId,
           })),
-          reporters: [...new Map(observedReporters.map((reporter) => [reporter.id, reporter])).values()],
+          rapporteurs: [
+            ...new Map(observedRapporteurs.map((rapporteur) => [rapporteur.id, rapporteur])).values(),
+          ],
           role: 'OBSERVANT',
         },
       ];
@@ -175,27 +177,27 @@ export class SessionAuditionsFinder {
   }
 
   // the secretariat works on the last version of the affectations, published or not
-  private async findReporters(query: {
+  private async findRapporteurs(query: {
     role: RoleEnum;
     sessionId: string;
-  }): Promise<Map<string, Reporter[]>> {
+  }): Promise<Map<string, Rapporteur[]>> {
     const version = isSecretariat(query.role)
       ? await this.versions.last(query)
       : await this.versions.lastPublished(query);
     if (version.isNone()) return new Map();
 
-    const affectations = await this.db.tx.nominationFileToReporter.findMany({
+    const affectations = await this.db.tx.nominationFileToRapporteur.findMany({
       select: {
         nominationFileId: true,
         user: { select: { firstName: true, id: true, lastName: true } },
-      } satisfies Prisma.NominationFileToReporterSelect,
+      } satisfies Prisma.NominationFileToRapporteurSelect,
       where: { versionId: version.id },
     });
 
-    const reporters = new Map<string, Reporter[]>();
+    const rapporteurs = new Map<string, Rapporteur[]>();
     for (const { nominationFileId, user } of affectations) {
-      reporters.set(nominationFileId, [...(reporters.get(nominationFileId) ?? []), user]);
+      rapporteurs.set(nominationFileId, [...(rapporteurs.get(nominationFileId) ?? []), user]);
     }
-    return reporters;
+    return rapporteurs;
   }
 }

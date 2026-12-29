@@ -6,7 +6,7 @@ import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { useToasts } from '@/shared/ui/toast';
 import { useMembreListQuery } from '@queries/membres.queries';
 import {
-  useAffectNominationFilesReportersMutation,
+  useAffectNominationFilesRapporteursMutation,
   useUpdateNominationFilesPrioritiesMutation,
   type SessionNominationFile,
 } from '@queries/nomination-sessions.queries';
@@ -20,8 +20,8 @@ export function useAffectation(props: {
   const { canManage, formation } = useNominationFilesTable();
 
   const [priorities, setPriorities] = useState<PrioriteEnum[]>(() => [...nominationFile.priorities]);
-  const [reporterIds, setReporterIds] = useState<string[]>(() =>
-    nominationFile.reporters.map((reporter) => reporter.id),
+  const [rapporteurIds, setRapporteurIds] = useState<string[]>(() =>
+    nominationFile.rapporteurs.map((rapporteur) => rapporteur.id),
   );
 
   // the list of membres is reserved to the secretariat general: a membre opening the panel would get a 403
@@ -41,65 +41,65 @@ export function useAffectation(props: {
     [data],
   );
 
-  // a reporter deactivated since is no longer offered, but stays on the file until removed
-  const selectedReporters = useMemo(() => {
+  // a rapporteur deactivated since is no longer offered, but stays on the file until removed
+  const selectedRapporteurs = useMemo(() => {
     const byId = new Map(
       [
-        ...nominationFile.reporters.map(({ firstName, id, lastName }) => ({
+        ...nominationFile.rapporteurs.map(({ firstName, id, lastName }) => ({
           firstName,
           lastName,
           userId: id,
         })),
         ...availableRapporteurs,
-      ].map((reporter) => [reporter.userId, reporter] as const),
+      ].map((rapporteur) => [rapporteur.userId, rapporteur] as const),
     );
-    return reporterIds.map((id) => byId.get(id)).filter((reporter) => !!reporter);
-  }, [availableRapporteurs, nominationFile.reporters, reporterIds]);
+    return rapporteurIds.map((id) => byId.get(id)).filter((rapporteur) => !!rapporteur);
+  }, [availableRapporteurs, nominationFile.rapporteurs, rapporteurIds]);
 
   const prioritiesDirty = !sameValuesIgnoringOrder(priorities, nominationFile.priorities);
-  const reportersDirty = !sameValuesIgnoringOrder(
-    reporterIds,
-    nominationFile.reporters.map((reporter) => reporter.id),
+  const rapporteursDirty = !sameValuesIgnoringOrder(
+    rapporteurIds,
+    nominationFile.rapporteurs.map((rapporteur) => rapporteur.id),
   );
 
   const { formatMessage } = useIntl();
   const toasts = useToasts();
-  const affectReporters = useAffectNominationFilesReportersMutation();
+  const affectRapporteurs = useAffectNominationFilesRapporteursMutation();
   const updatePriorities = useUpdateNominationFilesPrioritiesMutation();
-  const isPending = affectReporters.isPending || updatePriorities.isPending;
+  const isPending = affectRapporteurs.isPending || updatePriorities.isPending;
 
   const save = useCallback(() => {
     const nominationFileId = nominationFile.id;
 
     void Promise.allSettled([
-      reportersDirty &&
-        affectReporters.mutateAsync({ affectations: [{ nominationFileId, reporterIds }], sessionId }),
+      rapporteursDirty &&
+        affectRapporteurs.mutateAsync({ affectations: [{ nominationFileId, rapporteurIds }], sessionId }),
       prioritiesDirty &&
         updatePriorities.mutateAsync({ items: [{ nominationFileId, priorities }], sessionId }),
-    ]).then(([reporters, priorities]) => {
-      const reportersFailed = reporters.status === 'rejected';
+    ]).then(([rapporteurs, priorities]) => {
+      const rapporteursFailed = rapporteurs.status === 'rejected';
       const prioritiesFailed = priorities.status === 'rejected';
-      if (!reportersFailed && !prioritiesFailed) return onSaved();
+      if (!rapporteursFailed && !prioritiesFailed) return onSaved();
 
       toasts.error({
         description: formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
         title:
-          reportersFailed && prioritiesFailed
+          rapporteursFailed && prioritiesFailed
             ? formatMessage({ defaultMessage: "Les rapporteurs et les priorités n'ont pas été enregistrés" })
-            : reportersFailed
+            : rapporteursFailed
               ? formatMessage({ defaultMessage: "Les rapporteurs n'ont pas été enregistrés" })
               : formatMessage({ defaultMessage: "Les priorités n'ont pas été enregistrées" }),
       });
     });
   }, [
-    affectReporters,
+    affectRapporteurs,
     formatMessage,
     nominationFile.id,
     onSaved,
     priorities,
     prioritiesDirty,
-    reporterIds,
-    reportersDirty,
+    rapporteurIds,
+    rapporteursDirty,
     sessionId,
     toasts,
     updatePriorities,
@@ -110,12 +110,12 @@ export function useAffectation(props: {
     isPending,
     priorities,
     prioritiesDirty,
-    reporterIds,
-    reportersDirty,
+    rapporteurIds,
+    rapporteursDirty,
     save,
-    selectedReporters,
+    selectedRapporteurs,
     setPriorities,
-    setReporterIds,
+    setRapporteurIds,
   };
 }
 

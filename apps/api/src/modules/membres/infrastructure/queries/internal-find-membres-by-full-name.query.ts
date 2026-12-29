@@ -17,7 +17,7 @@ export class InternalFindMembresByFullNameQuery {
 
     const queriedFullNames = new Map<string, string>(query.fullNames.map((x) => [x.trim().toLowerCase(), x]));
 
-    const reporterFullNames = Array.from(queriedFullNames.keys());
+    const rapporteurFullNames = Array.from(queriedFullNames.keys());
 
     // TypedSQL does not support array variables
     const membres = await this.db.tx.$queryRaw<
@@ -31,7 +31,7 @@ export class InternalFindMembresByFullNameQuery {
         deactivated_at AS "deactivatedAt"
       FROM identity_and_access_context.users
       WHERE (
-        LOWER(last_name || ' ' || first_name) = ANY(${reporterFullNames}::TEXT[])
+        LOWER(last_name || ' ' || first_name) = ANY(${rapporteurFullNames}::TEXT[])
         AND "role" = ANY(${roles})
       );
     `;

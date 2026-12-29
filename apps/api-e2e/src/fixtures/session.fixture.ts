@@ -16,7 +16,7 @@ type Candidate = LolfiArchiveContent['sessions'][number]['candidates'][number];
 export type SessionStage = {
   outcome?: { comment: string | null; value: NonNullable<DefineNominationFilesOutcomeDto['outcome']> };
   /** affected to every nomination file, then published */
-  reporters?: readonly [{ id: string }, ...{ id: string }[]];
+  rapporteurs?: readonly [{ id: string }, ...{ id: string }[]];
 };
 
 /** the nomination files come in the order of the candidates, the name is unique to find the session in a list */
@@ -57,10 +57,10 @@ export function makeCreateSessionFixture(steps: TestStepsAdmin, lolfi: LolfiFixt
   }
 
   async function bringTo(sessionId: string, files: CreatedSession['files'], stage: SessionStage): Promise<void> {
-    if (stage.reporters) {
-      const reporterIds = stage.reporters.map(({ id }) => id);
-      await steps.sessions.affectReporters({
-        body: { items: files.map(({ id }) => ({ nominationFileId: id, reporterIds })) },
+    if (stage.rapporteurs) {
+      const rapporteurIds = stage.rapporteurs.map(({ id }) => id);
+      await steps.sessions.affectRapporteurs({
+        body: { items: files.map(({ id }) => ({ nominationFileId: id, rapporteurIds })) },
         path: { sessionId },
         throwOnError: true,
       });

@@ -20,12 +20,12 @@ import {
   MagistratExcludedMembreAffected,
   MembreMemoNotAllowed,
   NominationFilesNotFound,
-  NonFormationMembreDefinedAsReporter,
+  NonFormationMembreDefinedAsRapporteur,
   NonFormationMembreDeporte,
   PositionAuditionCannotBeDismissed,
   MembreDeporteAffected,
-  ReporterDeporte,
-  SessionTransparenceAffectationHasUnassignableReporters,
+  RapporteurDeporte,
+  SessionTransparenceAffectationHasUnassignableRapporteurs,
   SessionTransparenceIsArchived,
   SessionTransparenceIsNotArchivable,
   SessionTransparenceIsNotDeletable,
@@ -40,36 +40,36 @@ export class TransparenceExceptionFilter implements NestInterceptor {
       catchError((err) => {
         return throwError(() => {
           if (
-            err instanceof NonFormationMembreDefinedAsReporter ||
+            err instanceof NonFormationMembreDefinedAsRapporteur ||
             err instanceof NonFormationMembreDeporte
           ) {
             return new BadRequestException({ message: err.message }, { cause: err });
           }
 
-          if (err instanceof SessionTransparenceAffectationHasUnassignableReporters) {
+          if (err instanceof SessionTransparenceAffectationHasUnassignableRapporteurs) {
             const list = new Intl.ListFormat('fr-FR', { type: 'conjunction' });
             const describe = (
               fileNumber: number,
-              reporters: readonly string[],
+              rapporteurs: readonly string[],
               singular: string,
               plural: string,
             ) =>
-              reporters.length > 1
-                ? [`n°${fileNumber} ${plural}: ${list.format(reporters)}`]
-                : reporters.map((reporter) => `n°${fileNumber} ${singular}: ${reporter}`);
+              rapporteurs.length > 1
+                ? [`n°${fileNumber} ${plural}: ${list.format(rapporteurs)}`]
+                : rapporteurs.map((rapporteur) => `n°${fileNumber} ${singular}: ${rapporteur}`);
 
             return new BadRequestException(
               {
                 validationErrors: err.errors.flatMap((error) => [
                   ...describe(
                     error.fileNumber,
-                    error.unknownReporters,
+                    error.unknownRapporteurs,
                     'rapporteur inconnu',
                     'rapporteurs inconnus',
                   ),
                   ...describe(
                     error.fileNumber,
-                    error.deactivatedReporters,
+                    error.deactivatedRapporteurs,
                     'rapporteur désactivé',
                     'rapporteurs désactivés',
                   ),
@@ -80,7 +80,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
           }
 
           if (
-            err instanceof ReporterDeporte ||
+            err instanceof RapporteurDeporte ||
             err instanceof MembreDeporteAffected ||
             err instanceof MagistratExcludedMembreAffected
           ) {

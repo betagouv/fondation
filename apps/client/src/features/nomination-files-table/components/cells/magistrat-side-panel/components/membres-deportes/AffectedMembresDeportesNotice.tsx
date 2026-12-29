@@ -1,7 +1,7 @@
 import { FormattedMessage } from 'react-intl';
 
 import { MembrePropositionsList } from './MembrePropositionsList';
-import type { MembrePropositions } from './reporters-deportes';
+import type { MembrePropositions } from './rapporteurs-deportes';
 
 /** the membres déportés on selected propositions, which they cannot be affected to */
 export function AffectedMembresDeportesNotice(props: { membres: readonly MembrePropositions[] }) {

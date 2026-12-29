@@ -7,7 +7,7 @@ import type { ListedSessionAuditionsDto } from '@api/types';
 export type SessionAudition = ListedSessionAuditionsDto['items'][number];
 
 type SessionAuditionsFilters = {
-  reporterIds: string[];
+  rapporteurIds: string[];
   search: string;
   sortBy: 'auditionDate' | null;
   sortDesc: boolean;
@@ -43,13 +43,13 @@ export const useInfiniteSessionAuditionsQuery = (props: {
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { reporterIds, search, sortBy, sortDesc } = props.filters;
+      const { rapporteurIds, search, sortBy, sortDesc } = props.filters;
       const { data = null } = await $api.sessions.listSessionAuditions({
         path: { sessionId: props.sessionId },
         query: {
           limit: SESSION_AUDITIONS_PAGE_SIZE,
           page: pageParam,
-          reporterIds: reporterIds.length ? reporterIds : undefined,
+          rapporteurIds: rapporteurIds.length ? rapporteurIds : undefined,
           search: search || undefined,
           sortBy: sortBy ?? undefined,
           sortDesc: sortDesc ? 'true' : undefined,

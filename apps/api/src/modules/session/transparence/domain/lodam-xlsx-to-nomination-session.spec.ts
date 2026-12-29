@@ -41,7 +41,7 @@ describe('lodamXlsxToNominationSession', () => {
            "name": "ROSELIN PIORIER",
            "observers": [],
            "rank": "(10 sur une liste de 12)",
-           "reporters": [
+           "rapporteurs": [
              "DURAND Côme",
            ],
            "targetedGrade": "HH",
@@ -67,7 +67,7 @@ describe('lodamXlsxToNominationSession', () => {
              "LAZARE JACQUET",
            ],
            "rank": "(7 sur une liste de 14)",
-           "reporters": [
+           "rapporteurs": [
              "ANDOCHE Charles",
              "DURAND Côme",
            ],
@@ -100,7 +100,7 @@ describe('lodamXlsxToNominationSession', () => {
       lastRankingDate: undefined,
       name: faker.person.fullName().toUpperCase() + '\n(1 sur une liste 12)',
       observers: undefined,
-      reporters: undefined,
+      rapporteurs: undefined,
       targetedPosition: 'TJ RENNES - II',
       _eqav: 'E',
       ...props,
@@ -182,11 +182,11 @@ describe('lodamXlsxToNominationSession', () => {
       });
     });
 
-    it('should allow en empty reporters placeholder', async () => {
+    it('should allow en empty rapporteurs placeholder', async () => {
       const result = await lodamToNominationFiles(
         [
           lodamLine({
-            reporters: 'SANS AFFECTATION',
+            rapporteurs: 'SANS AFFECTATION',
             targetedPosition: 'TJ RENNES - II',
           }),
         ],
@@ -210,18 +210,18 @@ describe('lodamXlsxToNominationSession', () => {
       expect(result.files[0]?.observers).toEqual(['BOURDIEU Pierre', 'GRAMSCI Antonio']);
     });
 
-    it('should parse a list of reporters', async () => {
+    it('should parse a list of rapporteurs', async () => {
       const result = await lodamToNominationFiles(
         [
           lodamLine({
-            reporters: 'BOURDIEU Pierre  \n  GRAMSCI Antonio  ',
+            rapporteurs: 'BOURDIEU Pierre  \n  GRAMSCI Antonio  ',
           }),
         ],
         new Date('2025-12-05T00:00:00Z'),
       );
 
       assert.ok(result.success);
-      expect(result.files[0]?.reporters).toEqual(['BOURDIEU Pierre', 'GRAMSCI Antonio']);
+      expect(result.files[0]?.rapporteurs).toEqual(['BOURDIEU Pierre', 'GRAMSCI Antonio']);
     });
 
     it('should parse the birth date from dd/mm/yyyy', async () => {

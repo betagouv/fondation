@@ -36,7 +36,7 @@ import {
   OrdreDuJourValidated,
   OrdreDuJourFileBlockEdited,
   OrdreDuJourFileBlockReset,
-  OrdreDuJourFilesReportersUpdated,
+  OrdreDuJourFilesRapporteursUpdated,
   OrdreDuJourFilesUpdated,
   OrdreDuJourMetadataUpdated,
 } from '../../domain/ordre-du-jour';
@@ -82,8 +82,8 @@ export class OrdreDuJourRepository {
         await this.persistOrdreDuJourFileBlockEdited(message);
       } else if (message instanceof OrdreDuJourFileBlockReset) {
         await this.persistOrdreDuJourFileBlockReset(message);
-      } else if (message instanceof OrdreDuJourFilesReportersUpdated) {
-        await this.persistOrdreDuJourFilesReportersUpdated(message);
+      } else if (message instanceof OrdreDuJourFilesRapporteursUpdated) {
+        await this.persistOrdreDuJourFilesRapporteursUpdated(message);
       } else if (message instanceof OrdreDuJourPresidentDeSeanceRenamed) {
         await this.persistOrdreDuJourPresidentDeSeanceRenamed(message);
       } else {
@@ -100,7 +100,7 @@ export class OrdreDuJourRepository {
       select: {
         date: true,
         nominationFiles: {
-          select: { htmlEdited: true, id: true, nominationFileId: true, reporters: true },
+          select: { htmlEdited: true, id: true, nominationFileId: true, rapporteurs: true },
           where: { nominationFileId: { not: null } },
         },
         ordreDuJour: { select: { id: true, officialReportId: true, sessionId: true } },
@@ -127,7 +127,7 @@ export class OrdreDuJourRepository {
                 id: f.id,
                 isManuallyEdited: isDefined(f.htmlEdited),
                 nominationFileId: f.nominationFileId,
-                reporters: parseNamedMembres(f.reporters),
+                rapporteurs: parseNamedMembres(f.rapporteurs),
               },
             ]
           : [],
@@ -199,7 +199,7 @@ export class OrdreDuJourRepository {
                   outcome: file.outcome?.value,
                   outcomeComment: file.outcome?.comment,
                   position: file.currentPosition,
-                  reporters: file.reporters,
+                  rapporteurs: file.rapporteurs,
                   targetedGrade: file.targetedGrade,
                   targetedPosition: file.targetedPosition,
                 })),
@@ -270,7 +270,7 @@ export class OrdreDuJourRepository {
           outcome: file.outcome?.value,
           outcomeComment: file.outcome?.comment,
           position: file.magistrat.position.label,
-          reporters: namedMembresOf(file.reporters),
+          rapporteurs: namedMembresOf(file.rapporteurs),
           targetedGrade: file.targetPosition.grade,
           targetedPosition: file.targetPosition.label,
           versionId,
@@ -375,7 +375,7 @@ export class OrdreDuJourRepository {
             outcome: true,
             outcomeComment: true,
             position: true,
-            reporters: true,
+            rapporteurs: true,
             targetedGrade: true,
             targetedPosition: true,
           },
@@ -414,7 +414,7 @@ export class OrdreDuJourRepository {
             data: nominationFiles.map((file) => ({
               ...file,
               name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              reporters: parseNamedMembres(file.reporters),
+              rapporteurs: parseNamedMembres(file.rapporteurs),
             })),
           },
         },
@@ -507,15 +507,15 @@ export class OrdreDuJourRepository {
     await this.recomputeOrdreDuJourState(versionId);
   }
 
-  private async persistOrdreDuJourFilesReportersUpdated(
-    message: OrdreDuJourFilesReportersUpdated,
+  private async persistOrdreDuJourFilesRapporteursUpdated(
+    message: OrdreDuJourFilesRapporteursUpdated,
   ): Promise<void> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
 
     for (const nf of message.files) {
       await this.db.tx.ordreDuJourNominationFile.updateMany({
         // a renaming leaves a block already outdated as it is
-        data: { reporters: [...nf.reporters], ...(nf.isOutdated && { htmlOutdated: true }) },
+        data: { rapporteurs: [...nf.rapporteurs], ...(nf.isOutdated && { htmlOutdated: true }) },
         where: { nominationFileId: nf.nominationFileId, versionId },
       });
     }

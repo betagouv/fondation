@@ -120,9 +120,9 @@ export class AffectableMembre {
     this.files.push(files);
   }
 
-  get affectations(): { nominationFileId: string; reporterIds: string[] }[] {
+  get affectations(): { nominationFileId: string; rapporteurIds: string[] }[] {
     return this.files.flatMap((chunk) =>
-      chunk.map((f) => ({ nominationFileId: f.id, reporterIds: [this.id] })),
+      chunk.map((f) => ({ nominationFileId: f.id, rapporteurIds: [this.id] })),
     );
   }
 }

@@ -13,7 +13,7 @@ type NominationFileRow = {
   lastRankingDate: Date;
   movementType: 'A' | 'E';
   observers: string;
-  reporters: string;
+  rapporteurs: string;
   career: string;
   history: string;
 };

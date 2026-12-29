@@ -36,7 +36,7 @@ test.describe("Rapport d'un membre", () => {
           },
         ],
       },
-      { outcome: { comment: MOTIFS, value: 'NON_VALIDATED' }, reporters: [siegeMembreApp.membre] },
+      { outcome: { comment: MOTIFS, value: 'NON_VALIDATED' }, rapporteurs: [siegeMembreApp.membre] },
     );
 
     // Et le dossier d'"Antoine Dupond" observé par "Michel Foucault"

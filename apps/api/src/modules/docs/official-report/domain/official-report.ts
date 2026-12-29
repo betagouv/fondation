@@ -213,7 +213,7 @@ const INVALIDATION_CAUSES = {
   MembreRenamed: 'DESIGNATION',
   NominationFilesDeportsUpdated: 'DEPORT',
   NominationFilesOutcomeUpdated: 'OUTCOME',
-  NominationFilesReportersUpdated: 'REPORTERS',
+  NominationFilesRapporteursUpdated: 'RAPPORTEURS',
   OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
   OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
   SessionDateUpdated: 'SESSION_DATE',

@@ -268,7 +268,7 @@ test('un membre du siège ouvre la session où il est affecté', async ({ sessio
         },
       ],
     },
-    { reporters: [siegeMembreApp.membre] },
+    { rapporteurs: [siegeMembreApp.membre] },
   );
 
   await siegeMembreApp.pages.home.goto();

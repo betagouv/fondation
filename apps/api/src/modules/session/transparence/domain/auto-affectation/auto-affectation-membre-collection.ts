@@ -16,7 +16,7 @@ export class AutoAffectationMembreCollection {
 
   affect(
     gradedFiles: readonly AutoAffectationNominationFile[],
-  ): { nominationFileId: string; reporterIds: string[] }[] {
+  ): { nominationFileId: string; rapporteurIds: string[] }[] {
     this.logger.debug(`Got ${this.membres.length} membres in formation ${this.membres[0]?.formation}`);
 
     const membres = this.prepareMembers(gradedFiles);

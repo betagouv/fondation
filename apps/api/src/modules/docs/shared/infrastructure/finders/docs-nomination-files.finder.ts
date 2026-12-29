@@ -64,11 +64,11 @@ export class DocsNominationFilesFinder {
     });
 
     return {
-      items: found.items.map(({ id, magistrat, number, reporters }) => ({
+      items: found.items.map(({ id, magistrat, number, rapporteurs }) => ({
         id,
         magistrat: { name: magistrat.fullName },
         number,
-        reporters: reporters.map((reporter) => ({ id: reporter.id })),
+        rapporteurs: rapporteurs.map((rapporteur) => ({ id: rapporteur.id })),
       })),
       ineligible: [
         ...found.items.flatMap(({ id }) =>
@@ -148,7 +148,7 @@ export class FoundDocsNominationFiles extends createZodDto(
       z.object({
         id: z.string(),
         number: z.number(),
-        reporters: z.array(
+        rapporteurs: z.array(
           z.object({
             id: z.string(),
             gender: z.enum(GenderEnum),
@@ -201,8 +201,8 @@ export class FoundOrdreDuJourNominationFiles extends createZodDto(
         id: z.string(),
         number: z.number(),
         magistrat: z.object({ name: z.string() }),
-        /** the published reporters: the ordre du jour prints none without a publication */
-        reporters: z.array(z.object({ id: z.string() })),
+        /** the published rapporteurs: the ordre du jour prints none without a publication */
+        rapporteurs: z.array(z.object({ id: z.string() })),
       }),
     ),
     ineligible: z.array(

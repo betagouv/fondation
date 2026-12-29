@@ -86,10 +86,10 @@ export function isAuditionRequired(
   return auditionRequirementOf(file) !== null;
 }
 
-const AUDITIONED_REPORTERS = 2;
+const AUDITIONED_RAPPORTEURS = 2;
 
-// a public prosecutor gets two reporters at Paris only, the national prosecutors having their own function code
-function hasSingleReporter(file: AuditionedPosition): boolean {
+// a public prosecutor gets two rapporteurs at Paris only, the national prosecutors having their own function code
+function hasSingleRapporteur(file: AuditionedPosition): boolean {
   const { detectedJuridictionId: juridictionId, detectedTargetedFunctionId: functionId } = file;
 
   return (
@@ -99,9 +99,9 @@ function hasSingleReporter(file: AuditionedPosition): boolean {
 }
 
 /**
- * Follows the position only: requesting or dismissing an audition leaves the expected reporters unchanged.
+ * Follows the position only: requesting or dismissing an audition leaves the expected rapporteurs unchanged.
  * @see https://www.notion.so/2-Proposer-automatiquement-deux-rapporteurs-sur-certains-postes-26aa2ff25f1581848cc0eef5a4d77252
  */
-export function expectedReportersCount(file: AuditionedPosition): number | null {
-  return isAuditionExpected(file) && !hasSingleReporter(file) ? AUDITIONED_REPORTERS : null;
+export function expectedRapporteursCount(file: AuditionedPosition): number | null {
+  return isAuditionExpected(file) && !hasSingleRapporteur(file) ? AUDITIONED_RAPPORTEURS : null;
 }

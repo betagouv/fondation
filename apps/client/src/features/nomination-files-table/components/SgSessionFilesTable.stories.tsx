@@ -19,7 +19,7 @@ const DEPORTS = new Map([
 ]);
 
 // as the API serves them to the Secrétariat général: a file editable until it is locked,
-// never a reporter déporté nor a membre déporté affected
+// never a rapporteur déporté nor a membre déporté affected
 const sgSessionFiles = sessionFiles.map((file) => {
   const canUpdate = file.content.lockedReason === null;
   const membresDeportes = DEPORTS.get(file.id) ?? file.membresDeportes;
@@ -29,7 +29,7 @@ const sgSessionFiles = sessionFiles.map((file) => {
     membresDeportes,
     nonAffectableMembres: membresDeportes.map(({ id }) => ({ id, reason: 'DEPORTE' as const })),
     nonDeportableMembres: canUpdate
-      ? file.reporters.map(({ id }) => ({ id, reason: 'REPORTER' as const }))
+      ? file.rapporteurs.map(({ id }) => ({ id, reason: 'RAPPORTEUR' as const }))
       : [],
   };
 });
@@ -59,7 +59,7 @@ const sessions: Record<string, SessionDataset> = {
 };
 
 const bulkActionHandlers = [
-  http.post('*/api/sessions/v2/:sessionId/files/reporters', () => new HttpResponse(null, { status: 204 })),
+  http.post('*/api/sessions/v2/:sessionId/files/rapporteurs', () => new HttpResponse(null, { status: 204 })),
   http.put('*/api/sessions/v2/:sessionId/files/outcome', () => new HttpResponse(null, { status: 204 })),
   http.put('*/api/sessions/v2/:sessionId/files/priorities', () => new HttpResponse(null, { status: 204 })),
   http.put(

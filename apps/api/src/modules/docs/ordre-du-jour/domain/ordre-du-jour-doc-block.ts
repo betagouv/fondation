@@ -8,6 +8,6 @@ export type OrdreDuJourBlockFile = {
   kind: 'file';
   nominationFileId: string | null;
   outdated: boolean;
-  reporters: readonly string[];
+  rapporteurs: readonly string[];
   weight: number;
 };

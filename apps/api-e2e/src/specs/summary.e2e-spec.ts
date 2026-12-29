@@ -68,7 +68,7 @@ test.describe('Summary E2E', () => {
     expect(await isStored(sql, removed!.id)).toBe(true);
   });
 
-  test('should remind the audition and the reporters expected on an auditioned position', async ({
+  test('should remind the audition and the rapporteurs expected on an auditioned position', async ({
     agent,
     expect,
     sessions,
@@ -95,7 +95,7 @@ test.describe('Summary E2E', () => {
     const summary = await agent.summaries.detailSummary({ path });
 
     expect(summary.response?.status).toBe(200);
-    expect(summary.data).toMatchObject({ auditionRequired: true, canScheduleAudition: true, reportersMissing: true });
+    expect(summary.data).toMatchObject({ auditionRequired: true, canScheduleAudition: true, rapporteursMissing: true });
   });
 
   test('should rename an attachment of a summary, keeping its extension', async ({ agent, expect, sessions }) => {

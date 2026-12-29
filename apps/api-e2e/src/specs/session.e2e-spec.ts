@@ -145,7 +145,7 @@ test.describe('Session E2E', () => {
           version: 2,
         },
         excludedJuridictionConflicts: [],
-        expectedReportersCount: null,
+        expectedRapporteursCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
@@ -154,12 +154,12 @@ test.describe('Session E2E', () => {
         missingEvaluation: false,
         missingEvaluationComment: null,
         nonAffectableMembres: [],
-        nonDeportableMembres: [{ id: expect.any(String), reason: 'REPORTER' }],
+        nonDeportableMembres: [{ id: expect.any(String), reason: 'RAPPORTEUR' }],
         observations: [],
         priorities: [],
         membresDeportes: [],
-        reporterWarnings: [],
-        reporters: [
+        rapporteurWarnings: [],
+        rapporteurs: [
           expect.objectContaining({
             firstName: 'côme',
             id: expect.any(String),
@@ -205,7 +205,7 @@ test.describe('Session E2E', () => {
           version: 2,
         },
         excludedJuridictionConflicts: [],
-        expectedReportersCount: null,
+        expectedRapporteursCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
@@ -215,14 +215,14 @@ test.describe('Session E2E', () => {
         missingEvaluationComment: null,
         nonAffectableMembres: [],
         nonDeportableMembres: [
-          { id: expect.any(String), reason: 'REPORTER' },
-          { id: expect.any(String), reason: 'REPORTER' },
+          { id: expect.any(String), reason: 'RAPPORTEUR' },
+          { id: expect.any(String), reason: 'RAPPORTEUR' },
         ],
         observations: [],
         priorities: [],
         membresDeportes: [],
-        reporterWarnings: [],
-        reporters: expect.arrayContaining([
+        rapporteurWarnings: [],
+        rapporteurs: expect.arrayContaining([
           expect.objectContaining({
             firstName: 'charles',
             id: expect.any(String),
@@ -767,7 +767,7 @@ test.describe('Session E2E', () => {
         outsider.sessions.createNominationFileAttachmentUrl({
           path: { ...filePath, fileId: fileAttachments.items[0]!.id },
         }),
-        outsider.sessions.listCurrentlyAffectedReporters({ path: { sessionId: session.id } }),
+        outsider.sessions.listCurrentlyAffectedRapporteurs({ path: { sessionId: session.id } }),
         outsider.sessions.getLolfiMagistratUrl({ path: filePath }),
       ]);
       expect(hidden.map(({ response }) => response?.status)).toEqual([404, 404, 404, 404, 404, 404]);
@@ -1007,7 +1007,7 @@ test.describe('Session E2E', () => {
       expect(changes).toEqual([{ action: 'ADDED' }]);
     });
 
-    test('should serve a reporter of the unpublished affectation as a membre who cannot take a déport', async ({
+    test('should serve a rapporteur of the unpublished affectation as a membre who cannot take a déport', async ({
       agent,
       membre,
       sessions,
@@ -1016,17 +1016,17 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const membreId = membre['@user']!.id;
-      await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
+      await agent.sessions.affectRapporteurs({
+        body: { items: [{ nominationFileId: path.nominationFileId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
 
       const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonDeportableMembres).toEqual([{ id: membreId, reason: 'REPORTER' }]);
+      expect(file.data.nonDeportableMembres).toEqual([{ id: membreId, reason: 'RAPPORTEUR' }]);
     });
 
-    test('should refuse the déport of a reporter of the unpublished affectation', async ({
+    test('should refuse the déport of a rapporteur of the unpublished affectation', async ({
       agent,
       membre,
       sessions,
@@ -1035,8 +1035,8 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const membreId = membre['@user']!.id;
-      await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
+      await agent.sessions.affectRapporteurs({
+        body: { items: [{ nominationFileId: path.nominationFileId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
@@ -1050,7 +1050,7 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should refuse the déport of a published reporter removed from a version not published yet', async ({
+    test('should refuse the déport of a published rapporteur removed from a version not published yet', async ({
       agent,
       membre,
       sessions,
@@ -1059,9 +1059,9 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const membreId = membre['@user']!.id;
-      const affect = (reporterIds: string[]) =>
-        agent.sessions.affectReporters({
-          body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
+      const affect = (rapporteurIds: string[]) =>
+        agent.sessions.affectRapporteurs({
+          body: { items: [{ nominationFileId: path.nominationFileId, rapporteurIds }] },
           path: { sessionId: session.id },
           throwOnError: true,
         });
@@ -1076,7 +1076,7 @@ test.describe('Session E2E', () => {
       expect(refused.response?.status).toBe(400);
     });
 
-    test('should record the déport of a published reporter once a version without them is published', async ({
+    test('should record the déport of a published rapporteur once a version without them is published', async ({
       agent,
       membre,
       sessions,
@@ -1085,9 +1085,9 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
       const membreId = membre['@user']!.id;
-      const affectAndPublish = async (reporterIds: string[]) => {
-        await agent.sessions.affectReporters({
-          body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
+      const affectAndPublish = async (rapporteurIds: string[]) => {
+        await agent.sessions.affectRapporteurs({
+          body: { items: [{ nominationFileId: path.nominationFileId, rapporteurIds }] },
           path: { sessionId: session.id },
           throwOnError: true,
         });
@@ -1124,8 +1124,8 @@ test.describe('Session E2E', () => {
       const membreId = membre['@user']!.id;
       await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path, throwOnError: true });
 
-      const refused = await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
+      const refused = await agent.sessions.affectRapporteurs({
+        body: { items: [{ nominationFileId: path.nominationFileId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
       });
       expect(refused.response?.status).toBe(400);
@@ -1337,7 +1337,7 @@ test.describe('Session E2E', () => {
     let sessionId: string;
 
     test.beforeEach(async ({ membre, sessions }) => {
-      const session = await sessions.createOne(TREVOUX_SESSION, { reporters: [membre['@user']!] });
+      const session = await sessions.createOne(TREVOUX_SESSION, { rapporteurs: [membre['@user']!] });
       nominationFileId = session.files[0]!.id;
       sessionId = session.id;
     });

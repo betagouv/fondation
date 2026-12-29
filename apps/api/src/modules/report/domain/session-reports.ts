@@ -1,6 +1,6 @@
 import type { FormationEnum } from '../../shared/formation.enum';
 
-type Affectation = { nominationFileId: string; reporterId: string };
+type Affectation = { nominationFileId: string; rapporteurId: string };
 export type SessionReport = Affectation & {
   createdAt: Date;
   hasContent: boolean;
@@ -26,12 +26,12 @@ export class ReportsDeleted {
 
 export type SessionReportsEvent = ReportsCreated | ReportsDeleted | ReportsRestored;
 
-const keyOf = (affectation: Affectation) => `${affectation.nominationFileId}:${affectation.reporterId}`;
+const keyOf = (affectation: Affectation) => `${affectation.nominationFileId}:${affectation.rapporteurId}`;
 
 /**
- * a published affectation gives each of its reporters a report: the reports of a reporter taken off
- * a file are only marked deleted, for their content to come back if the reporter is affected again.
- * Older publications left several deleted reports for a same reporter and file: only one comes back,
+ * a published affectation gives each of its rapporteurs a report: the reports of a rapporteur taken off
+ * a file are only marked deleted, for their content to come back if the rapporteur is affected again.
+ * Older publications left several deleted reports for a same rapporteur and file: only one comes back,
  * the one holding content first, else the latest
  */
 export class SessionReports {

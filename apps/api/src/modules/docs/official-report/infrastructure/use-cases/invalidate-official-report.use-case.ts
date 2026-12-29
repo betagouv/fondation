@@ -175,7 +175,7 @@ export class InvalidateOfficialReportUseCase {
     const membre = [{ id: userId }];
     const reportFiles = await this.db.tx.officialReportNominationFile.findMany({
       where: {
-        OR: [{ membresDeportes: { array_contains: membre } }, { reporters: { array_contains: membre } }],
+        OR: [{ membresDeportes: { array_contains: membre } }, { rapporteurs: { array_contains: membre } }],
       },
       select: {
         nominationFileId: true,
@@ -243,7 +243,7 @@ export class InvalidateOfficialReportUseCase {
             {
               membresDeportes: namedMembresOf(file.membresDeportes),
               nominationFileId,
-              reporters: namedMembresOf(file.reporters),
+              rapporteurs: namedMembresOf(file.rapporteurs),
             },
           ];
         }),
@@ -344,7 +344,7 @@ export class InvalidateOfficialReportUseCase {
               outcome: file.outcome,
               nominationFileId: file.id,
               membresDeportes: namedMembresOf(file.membresDeportes),
-              reporters: namedMembresOf(file.reporters),
+              rapporteurs: namedMembresOf(file.rapporteurs),
             })),
         },
       },
@@ -435,12 +435,12 @@ export class InvalidateOfficialReportUseCase {
       });
 
       output.push({
-        type: 'NominationFilesReportersUpdated',
+        type: 'NominationFilesRapporteursUpdated',
         id: ordreDuJour.officialReportId,
         payload: {
           files: items.map((file) => ({
             nominationFileId: file.id,
-            reporters: namedMembresOf(file.reporters),
+            rapporteurs: namedMembresOf(file.rapporteurs),
           })),
         },
       });

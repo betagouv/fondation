@@ -31,8 +31,8 @@ export const officialReportReadinessSchema = z.discriminatedUnion('status', [
     status: z.enum(['INCOMPLETE']),
     /** all at zero when the report rule fails on something these counts do not see */
     filesWithoutOutcome: z.number().int(),
-    filesWithoutReporter: z.number().int(),
-    filesWithUnpublishedReporter: z.number().int(),
+    filesWithoutRapporteur: z.number().int(),
+    filesWithUnpublishedRapporteur: z.number().int(),
   }),
 ]);
 
@@ -88,8 +88,8 @@ export class OrdreDuJourFinder {
           ? { status: 'READY' }
           : {
               filesWithoutOutcome: ordreDuJour.filesWithoutOutcome,
-              filesWithoutReporter: ordreDuJour.filesWithoutReporter,
-              filesWithUnpublishedReporter: ordreDuJour.filesWithUnpublishedReporter,
+              filesWithoutRapporteur: ordreDuJour.filesWithoutRapporteur,
+              filesWithUnpublishedRapporteur: ordreDuJour.filesWithUnpublishedRapporteur,
               status: 'INCOMPLETE',
             },
       ]),

@@ -32,7 +32,7 @@ export function useSessionFilesTable(options: {
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     globalFilter: '',
     sorting: [] as [] | [{ id: 'fileNumber' | 'name' | 'targetedGrade' | 'targetedPosition'; desc: boolean }],
-    columnFilters: [] as { id: 'priorities' | 'reporters' | 'outcomes'; value: string[] }[],
+    columnFilters: [] as { id: 'priorities' | 'rapporteurs' | 'outcomes'; value: string[] }[],
   });
 
   const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isLoading } =
@@ -41,7 +41,7 @@ export function useSessionFilesTable(options: {
         outcomes: tableState.columnFilters.find(({ id }) => id === 'outcomes')
           ?.value as (NominationFileOutcomeEnum | null)[],
         priorities: tableState.columnFilters.find(({ id }) => id === 'priorities')?.value as PrioriteEnum[],
-        reporterIds: tableState.columnFilters.find(({ id }) => id === 'reporters')?.value as string[],
+        rapporteurIds: tableState.columnFilters.find(({ id }) => id === 'rapporteurs')?.value as string[],
         search: tableState.globalFilter,
         ...options.restrictTo,
       },

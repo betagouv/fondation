@@ -20,7 +20,7 @@ import {
   useValidateOrdreDuJourMutation,
 } from '@queries/ordre-du-jour.queries';
 
-import { OrdreDuJourReportersChangedBanner } from './OrdreDuJourReportersChangedBanner';
+import { OrdreDuJourRapporteursChangedBanner } from './OrdreDuJourRapporteursChangedBanner';
 
 export function OrdreDuJourPreviewPage() {
   const navigate = useNavigate();
@@ -157,7 +157,7 @@ export function OrdreDuJourPreviewPage() {
               />
             )}
             {metadata?.outdated && (
-              <OrdreDuJourReportersChangedBanner
+              <OrdreDuJourRapporteursChangedBanner
                 editionPath={generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_EDIT, {
                   ordreDuJourId: ordreDuJourId!,
                   sessionId: sessionId!,

@@ -34,12 +34,12 @@ export function SummaryAlerts() {
           tone="warning"
         />
       )}
-      {isSg && (auditionMissing || summary.reportersMissing) && (
+      {isSg && (auditionMissing || summary.rapporteursMissing) && (
         <AlertBanner
           fullWidth
           icon="fr-icon-warning-fill"
           message={
-            auditionMissing && summary.reportersMissing ? (
+            auditionMissing && summary.rapporteursMissing ? (
               <FormattedMessage defaultMessage="Une audition est à prévoir et 2 rapporteurs sont attendus pour ce poste" />
             ) : auditionMissing && summary.auditionRequirement === 'POSITION' ? (
               <FormattedMessage defaultMessage="Une audition est à prévoir pour ce poste" />

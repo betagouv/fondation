@@ -27,7 +27,7 @@ function ordreDuJourBlock(
     generatedHtml: string;
     html: string;
     id: string;
-    reporters: string[];
+    rapporteurs: string[];
     weight: number;
   },
 ): OrdreDuJourBlock {
@@ -39,9 +39,9 @@ function ordreDuJourBlock(
     id: props.id,
     kind: 'file',
     nominationFileId: `file-${props.id}`,
-    // the reporters changed since the rewrite
+    // the rapporteurs changed since the rewrite
     outdated: props.rewritten && props.outdated,
-    reporters: props.reporters,
+    rapporteurs: props.rapporteurs,
     weight: props.weight,
   };
 }
@@ -53,7 +53,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       html: `${CURIE}, au rapport de MME Rosalind FRANKLIN.`,
       id: '1',
       outdated: false,
-      reporters: ['MME Rosalind FRANKLIN'],
+      rapporteurs: ['MME Rosalind FRANKLIN'],
       rewritten: false,
       weight: 0,
     }),
@@ -62,7 +62,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       generatedHtml: `${GERMAIN}, au rapport de MME Ada LOVELACE.`,
       html: `${GERMAIN}, au rapport de MME Barbara McCLINTOCK.`,
       id: '2',
-      reporters: ['MME Ada LOVELACE'],
+      rapporteurs: ['MME Ada LOVELACE'],
       weight: 1,
     }),
     ordreDuJourBlock({
@@ -70,7 +70,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       generatedHtml: `${PEREY}.`,
       html: `${PEREY_REWRITTEN}.`,
       id: '3',
-      reporters: [],
+      rapporteurs: [],
       weight: 2,
     }),
   ];

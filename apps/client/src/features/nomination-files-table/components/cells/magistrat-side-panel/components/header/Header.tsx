@@ -7,13 +7,13 @@ import { FormattedMessage } from 'react-intl';
 import { useAffectation } from '../../hooks/use-affectation/use-affectation.hook';
 import { useAuditionExpectation } from '../../hooks/use-audition-expectation/use-audition-expectation.hook';
 import { useUnsavedGuard } from '../../hooks/use-unsaved-guard/use-unsaved-guard.hook';
-import { nonAffectableReasonOn } from '../membres-deportes/reporters-deportes';
+import { nonAffectableReasonOn } from '../membres-deportes/rapporteurs-deportes';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ExcludedJuridictionIcon } from '@/features/nomination-files-table/components/ExcludedJuridictionIcon';
 import { ExcludedJuridictionNotice } from '@/features/nomination-files-table/components/ExcludedJuridictionNotice';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
 import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/membre-excluded-juridictions';
-import { useReporterWarnings } from '@/features/nomination-files-table/context/reporter-warnings';
+import { useRapporteurWarnings } from '@/features/nomination-files-table/context/rapporteur-warnings';
 import { useExcludedJuridictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJuridictionTitles';
 import { DetailsLink } from '@/shared/components/details-link';
 import { LolfiLink } from '@/shared/components/lolfi-link';
@@ -26,9 +26,9 @@ import { useUser } from '@queries/auth.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 import { useMyReportQuery } from '@queries/reports.queries';
 
-import { PrioritySelect, ReporterSelect } from './AffectationFields';
+import { PrioritySelect, RapporteurSelect } from './AffectationFields';
 import { MagistratPriorFollowUps } from './MagistratPriorFollowUps';
-import { MissingSecondReporterBanner } from './MissingSecondReporterBanner';
+import { MissingSecondRapporteurBanner } from './MissingSecondRapporteurBanner';
 
 const AFFECTATION_SECTION_ID = 'magistrat-affectation-section';
 
@@ -50,28 +50,28 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
   const startEditing = () => setIsEditing(true);
   const stopEditing = () => setIsEditing(false);
 
-  const { reportersMissing } = useAuditionExpectation(nominationFile, {
-    selectedReportersCount: isEditing ? affectation.reporterIds.length : undefined,
+  const { rapporteursMissing } = useAuditionExpectation(nominationFile, {
+    selectedRapporteursCount: isEditing ? affectation.rapporteurIds.length : undefined,
   });
 
-  const reporterSelectRef = useRef<DropdownHandle>(null);
-  const [pendingReporterFocus, setPendingReporterFocus] = useState(false);
-  const affectReporters = () => {
+  const rapporteurSelectRef = useRef<DropdownHandle>(null);
+  const [pendingRapporteurFocus, setPendingRapporteurFocus] = useState(false);
+  const affectRapporteurs = () => {
     setIsEditing(true);
-    setPendingReporterFocus(true);
+    setPendingRapporteurFocus(true);
   };
 
   useEffect(() => {
-    if (!isEditing || !pendingReporterFocus) return;
+    if (!isEditing || !pendingRapporteurFocus) return;
 
-    setPendingReporterFocus(false);
+    setPendingRapporteurFocus(false);
     document.getElementById(AFFECTATION_SECTION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    reporterSelectRef.current?.focusTrigger();
-  }, [isEditing, pendingReporterFocus]);
+    rapporteurSelectRef.current?.focusTrigger();
+  }, [isEditing, pendingRapporteurFocus]);
 
   const prioritiesDirty = isEditing && affectation.prioritiesDirty;
-  const reportersDirty = isEditing && affectation.reportersDirty;
-  const showWarning = useUnsavedGuard('magistrat-header', prioritiesDirty || reportersDirty);
+  const rapporteursDirty = isEditing && affectation.rapporteursDirty;
+  const showWarning = useUnsavedGuard('magistrat-header', prioritiesDirty || rapporteursDirty);
 
   const canEdit = canManage && nominationFile.canUpdate;
 
@@ -79,20 +79,20 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
     nominationFile,
     affectation.availableRapporteurs.map(({ userId }) => userId),
   );
-  const warningByMembreId = useReporterWarnings(nominationFile, useExcludedJuridictionTitles(conflicts));
-  const displayedReporterIds = isEditing
-    ? affectation.reporterIds
-    : nominationFile.reporters.map(({ id }) => id);
-  const selectedConflicts = conflicts.filter(({ membreId }) => displayedReporterIds.includes(membreId));
+  const warningByMembreId = useRapporteurWarnings(nominationFile, useExcludedJuridictionTitles(conflicts));
+  const displayedRapporteurIds = isEditing
+    ? affectation.rapporteurIds
+    : nominationFile.rapporteurs.map(({ id }) => id);
+  const selectedConflicts = conflicts.filter(({ membreId }) => displayedRapporteurIds.includes(membreId));
 
-  const isReporter = !!user && nominationFile.reporters.some((reporter) => reporter.id === user.id);
+  const isRapporteur = !!user && nominationFile.rapporteurs.some((rapporteur) => rapporteur.id === user.id);
   const { data: myReport } = useMyReportQuery({
-    enabled: isReporter,
+    enabled: isRapporteur,
     nominationFileId: nominationFile.id,
     sessionId,
     userId: user?.id,
   });
-  const surfaceClassName = isReporter
+  const surfaceClassName = isRapporteur
     ? 'bg-(--background-contrast-brown-cafe-creme)'
     : 'bg-(--background-alt-blue-france)';
 
@@ -160,20 +160,20 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
       </div>
       {isEditing ? (
         <div className="flex flex-col gap-1">
-          <ReporterSelect
+          <RapporteurSelect
             available={affectation.availableRapporteurs}
             excludedTitleByRapporteurId={warningByMembreId}
             nonAffectableReason={(membreId) => nonAffectableReasonOn(nominationFile, membreId)}
-            onChange={affectation.setReporterIds}
-            ref={reporterSelectRef}
-            value={affectation.reporterIds}
+            onChange={affectation.setRapporteurIds}
+            ref={rapporteurSelectRef}
+            value={affectation.rapporteurIds}
           />
           <ExcludedJuridictionNotice conflicts={selectedConflicts} />
-          {showWarning && reportersDirty && <UnsavedWarning />}
+          {showWarning && rapporteursDirty && <UnsavedWarning />}
         </div>
       ) : (
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <ReporterStatus
+          <RapporteurStatus
             currentUserId={user?.id}
             nominationFile={nominationFile}
             warningByMembreId={warningByMembreId}
@@ -195,8 +195,8 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
         </div>
       )}
       {!isSgContext && <MembresDeportesStatus membresDeportes={nominationFile.membresDeportes} />}
-      {isSgContext && reportersMissing && (
-        <MissingSecondReporterBanner editable={canEdit && !isEditing} onAffect={affectReporters} />
+      {isSgContext && rapporteursMissing && (
+        <MissingSecondRapporteurBanner editable={canEdit && !isEditing} onAffect={affectRapporteurs} />
       )}
     </div>
   );
@@ -228,47 +228,55 @@ function UnsavedWarning() {
 
 type Membre = { firstName: string; id: string; lastName: string };
 
-function ReporterStatus(props: {
+function RapporteurStatus(props: {
   currentUserId: string | undefined;
   nominationFile: SessionNominationFile;
   warningByMembreId: ReadonlyMap<string, string>;
 }) {
   const { currentUserId, nominationFile, warningByMembreId } = props;
-  const { reporters } = nominationFile;
+  const { rapporteurs } = nominationFile;
 
-  if (reporters.length === 0)
+  if (rapporteurs.length === 0)
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-base/6 text-(--text-default-grey)">
         <FormattedMessage defaultMessage="Affectation non effectuée" />
       </div>
     );
 
-  const isReporter = reporters.some((reporter) => reporter.id === currentUserId);
+  const isRapporteur = rapporteurs.some((rapporteur) => rapporteur.id === currentUserId);
 
-  if (!isReporter) {
+  if (!isRapporteur) {
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-base/6 text-(--text-default-grey)">
         <FormattedMessage
           defaultMessage="{count, plural, one {Rapporteur} other {Rapporteurs}} :"
-          values={{ count: reporters.length }}
+          values={{ count: rapporteurs.length }}
         />
-        {reporters.map((reporter) => (
-          <MembreTag excludedTitle={warningByMembreId.get(reporter.id)} key={reporter.id} membre={reporter} />
+        {rapporteurs.map((rapporteur) => (
+          <MembreTag
+            excludedTitle={warningByMembreId.get(rapporteur.id)}
+            key={rapporteur.id}
+            membre={rapporteur}
+          />
         ))}
       </div>
     );
   }
 
-  const coReporters = reporters.filter((reporter) => reporter.id !== currentUserId);
+  const coRapporteurs = rapporteurs.filter((rapporteur) => rapporteur.id !== currentUserId);
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-base/6 text-(--text-default-grey)">
       <span className="font-bold">
         <FormattedMessage defaultMessage="Vous êtes rapporteur" />
       </span>
-      {coReporters.length > 0 && <FormattedMessage defaultMessage="avec" />}
-      {coReporters.map((reporter) => (
-        <MembreTag excludedTitle={warningByMembreId.get(reporter.id)} key={reporter.id} membre={reporter} />
+      {coRapporteurs.length > 0 && <FormattedMessage defaultMessage="avec" />}
+      {coRapporteurs.map((rapporteur) => (
+        <MembreTag
+          excludedTitle={warningByMembreId.get(rapporteur.id)}
+          key={rapporteur.id}
+          membre={rapporteur}
+        />
       ))}
     </div>
   );

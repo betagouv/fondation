@@ -15,7 +15,7 @@ import { DocBlockEditedBadge } from '@/features/documents/components/blocks/DocB
 import { useBlockActive } from '@/features/documents/components/blocks/useBlockActive';
 
 import { type OrdreDuJourBlock } from './ordre-du-jour-blocks.type';
-import { OrdreDuJourReportersChangedNotice } from './OrdreDuJourReportersChangedNotice';
+import { OrdreDuJourRapporteursChangedNotice } from './OrdreDuJourRapporteursChangedNotice';
 
 type JsonOrdreDuJourFileBlock = Extract<OrdreDuJourBlock, { kind: 'file' }>;
 export const OrdreDuJourFileBlock = {
@@ -36,7 +36,7 @@ export const OrdreDuJourFileBlock = {
           isPending: false,
           ordreDuJourId,
           outdated: block.outdated,
-          reporters: block.reporters,
+          rapporteurs: block.rapporteurs,
         },
         content: toInlineContent(block.html, extensions),
         type: this.name,
@@ -71,7 +71,7 @@ function FileBlockView(props: ReactNodeViewProps) {
 
       <NodeViewContent<'p'> as="p" />
 
-      <OrdreDuJourReportersChangedNotice {...props} />
+      <OrdreDuJourRapporteursChangedNotice {...props} />
     </NodeViewWrapper>
   );
 }
@@ -86,7 +86,7 @@ export const OrdreDuJourFileBlockNode = Node.create({
     isPending: { default: false, rendered: false },
     ordreDuJourId: { default: null, rendered: false },
     outdated: { default: false },
-    reporters: { default: [], rendered: false },
+    rapporteurs: { default: [], rendered: false },
   }),
   addNodeView: () => ReactNodeViewRenderer(FileBlockView, { selectedOnTextSelection: true }),
   content: 'inline*',

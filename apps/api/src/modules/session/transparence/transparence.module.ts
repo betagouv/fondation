@@ -22,8 +22,8 @@ import { NominationFileCommentChangesFinder } from './infrastructure/finders/nom
 import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomination-file-juridictions.finder';
 import { NominationFileOutcomesFinder } from './infrastructure/finders/nomination-file-outcomes.finder';
 import { NominationFilesProgressFinder } from './infrastructure/finders/nomination-files-progress.finder';
+import { RapporteursAffectationFinder } from './infrastructure/finders/rapporteurs-affectation.finder';
 import { ReportedSessionsFinder } from './infrastructure/finders/reported-sessions.finder';
-import { ReportersAffectationFinder } from './infrastructure/finders/reporters-affectation.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
 import { SessionLabelsFinder } from './infrastructure/finders/session-labels.finder';
 import { SessionReportedFilesFinder } from './infrastructure/finders/session-reported-files.finder';
@@ -47,7 +47,7 @@ import { GetLolfiMagistratUrlQuery } from './infrastructure/queries/get-lolfi-ma
 import { InternalFindDocsNominationFilesQuery } from './infrastructure/queries/internal-find-docs-nomination-files.query';
 import { InternalListMagistratNominationFilesQuery } from './infrastructure/queries/internal-list-magistrat-nomination-files.query';
 import { ListArchivedNominationSessionsQuery } from './infrastructure/queries/list-archived-nomination-sessions.query';
-import { ListCurrentlyAffectedReportersQuery } from './infrastructure/queries/list-currently-affected-reporters.query';
+import { ListCurrentlyAffectedRapporteursQuery } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
 import { ListMembreSessionsQuery } from './infrastructure/queries/list-membre-sessions.query';
 import { ListMissingEvaluationsAsExcelQuery } from './infrastructure/queries/list-missing-evaluations-as-excel.query';
 import { ListNominationFileAttachmentsQuery } from './infrastructure/queries/list-nomination-file-attachments.query';
@@ -95,7 +95,7 @@ import { SessionController } from './transparence.controller';
     InternalFindDocsNominationFilesQuery,
     InternalListMagistratNominationFilesQuery,
     ListMembreSessionsQuery,
-    ListCurrentlyAffectedReportersQuery,
+    ListCurrentlyAffectedRapporteursQuery,
     ListNominationFileAttachmentsQuery,
     ListMissingEvaluationsAsExcelQuery,
     ListSessionAuditionsAsExcelQuery,
@@ -118,7 +118,7 @@ import { SessionController } from './transparence.controller';
     SessionLabelsFinder,
     SessionReportedFilesFinder,
     SessionStatusesFinder,
-    ReportersAffectationFinder,
+    RapporteursAffectationFinder,
     SessionAuditionsFinder,
     SessionTransparenceRepository,
     SynchronisedLolfiSessionsFinder,

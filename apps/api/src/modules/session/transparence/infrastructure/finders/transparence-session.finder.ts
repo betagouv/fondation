@@ -102,7 +102,10 @@ export class NominationSessionFinder {
     return count?._count.attachments ?? 0;
   }
 
-  async affectedReportersCount(query: { sessionId: string; versionId: string | undefined }): Promise<number> {
+  async affectedRapporteursCount(query: {
+    sessionId: string;
+    versionId: string | undefined;
+  }): Promise<number> {
     if (!query.versionId) return 0;
 
     const count = await this.db.tx.session.findUnique({

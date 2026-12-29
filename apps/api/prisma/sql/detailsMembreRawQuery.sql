@@ -2,14 +2,14 @@
 
 WITH "membre_stats" AS (
   SELECT
-    r.reporter_id AS reporter_id,
+    r.rapporteur_id AS rapporteur_id,
     EXTRACT(YEAR FROM r.created_at) AS "year",
     d.targeted_grade AS targeted_grade,
     COUNT(r.id) AS "count"
   FROM reports_context.reports r
     INNER JOIN nominations_context.dossier_de_nomination d ON d.id = r.nomination_file_id
-  WHERE r.is_deleted = FALSE AND r.reporter_id = $1::UUID
-  GROUP BY r.reporter_id, EXTRACT(YEAR FROM r.created_at), d.targeted_grade
+  WHERE r.is_deleted = FALSE AND r.rapporteur_id = $1::UUID
+  GROUP BY r.rapporteur_id, EXTRACT(YEAR FROM r.created_at), d.targeted_grade
 )
 
 SELECT
@@ -34,7 +34,7 @@ SELECT
 
 FROM identity_and_access_context.users u
 
-  LEFT JOIN "membre_stats" ON "membre_stats"."reporter_id" = u.id
+  LEFT JOIN "membre_stats" ON "membre_stats"."rapporteur_id" = u.id
 
   LEFT JOIN LATERAL (
     SELECT ARRAY_AGG(

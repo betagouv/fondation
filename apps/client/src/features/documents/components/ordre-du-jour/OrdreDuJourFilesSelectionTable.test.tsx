@@ -22,7 +22,7 @@ function makeOrdreDuJourFile(id: string, overrides: Partial<OrdreDuJourFile> = {
     id,
     magistrat: { name: 'DURAND Camille' },
     number: 1,
-    reporters: [{ id: `reporter-${id}` }],
+    rapporteurs: [{ id: `rapporteur-${id}` }],
     ...overrides,
   };
 }

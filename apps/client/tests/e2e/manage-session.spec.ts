@@ -8,7 +8,7 @@ test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
     // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`
-      number | name                 | targetedPosition             | birthDate                 | currentPosition         | lastPositionDate          | lastRankingDate           | movementType | observers | reporters | career | history
+      number | name                 | targetedPosition             | birthDate                 | currentPosition         | lastPositionDate          | lastRankingDate           | movementType | observers | rapporteurs | career | history
       ${1}   | ${'Pierre BOURDIEU'} | ${'Procureur CA  LYON - G3'} | ${new Date('1978-06-01')} | ${'Président CA  LYON'} | ${new Date('2020-07-15')} | ${new Date('2020-07-20')} | ${'A'}       | ${''}     | ${''}     | ${''}  | ${''}
     `;
 
@@ -66,7 +66,9 @@ test.describe('Gérer les sessions', () => {
       await page.waitFor(session.name);
 
       // Quand j'affecte "Antonio GRAMSCI" à "Pierre BOURDIEU" depuis son panneau
-      await page.editAffectation('BOURDIEU PIERRE', { reporters: [new RegExp(`${firstName} gramsci`, 'i')] });
+      await page.editAffectation('BOURDIEU PIERRE', {
+        rapporteurs: [new RegExp(`${firstName} gramsci`, 'i')],
+      });
 
       // Alors "Antonio GRAMSCI" est désigné rapporteur de "Pierre BOURDIEU"
       const row = page.sessionRow({ name: 'BOURDIEU PIERRE' });

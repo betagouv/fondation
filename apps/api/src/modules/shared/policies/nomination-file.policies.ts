@@ -54,10 +54,10 @@ export function juridictionSheetRequired(
 }
 
 export function membreMemoVisibility(
-  file: { reporterIds: readonly string[] },
+  file: { rapporteurIds: readonly string[] },
   user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
 ): PersonalContentVisibility | null {
-  if (isSecretariat(user.role) || file.reporterIds.includes(user.id)) return null;
+  if (isSecretariat(user.role) || file.rapporteurIds.includes(user.id)) return null;
 
   return personalContentVisibility(user);
 }

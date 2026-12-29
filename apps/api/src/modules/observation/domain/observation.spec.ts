@@ -294,13 +294,13 @@ describe('Observation', () => {
 
     const impersonation = { impersonatorId: 'admin-1' };
 
-    it('lets a reporter of the nomination file comment', () => {
+    it('lets a rapporteur of the nomination file comment', () => {
       const commented = observation();
 
       commented.writeMembreComment({
         comment: 'À vérifier',
         impersonation: undefined,
-        reporterIds: ['user-1'],
+        rapporteurIds: ['user-1'],
         userId: 'user-1',
       });
 
@@ -314,18 +314,18 @@ describe('Observation', () => {
         observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation: undefined,
-          reporterIds: ['user-2'],
+          rapporteurIds: ['user-2'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToWriteCommentError);
     });
 
-    it('refuses the comment written by the admin impersonating a reporter', () => {
+    it('refuses the comment written by the admin impersonating a rapporteur', () => {
       expect(() =>
         observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation,
-          reporterIds: ['user-1'],
+          rapporteurIds: ['user-1'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToWriteCommentError);
@@ -336,42 +336,42 @@ describe('Observation', () => {
         observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation: undefined,
-          reporterIds: ['user-2'],
+          rapporteurIds: ['user-2'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToAttachScreenshotsError);
     });
 
     it('shows a membre the comment they wrote', () => {
-      const reader = { impersonation: undefined, reporterIds: ['user-1'], userId: 'user-1' };
+      const reader = { impersonation: undefined, rapporteurIds: ['user-1'], userId: 'user-1' };
 
       expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
-    it('keeps the comment of a former reporter readable to them', () => {
-      const reader = { impersonation: undefined, reporterIds: ['user-2'], userId: 'user-1' };
+    it('keeps the comment of a former rapporteur readable to them', () => {
+      const reader = { impersonation: undefined, rapporteurIds: ['user-2'], userId: 'user-1' };
 
       expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
-    it('keeps the comment of a reporter private from the admin impersonating them, written or not', () => {
-      const reader = { impersonation, reporterIds: ['user-1'], userId: 'user-1' };
+    it('keeps the comment of a rapporteur private from the admin impersonating them, written or not', () => {
+      const reader = { impersonation, rapporteurIds: ['user-1'], userId: 'user-1' };
 
       expect(Observation.membreCommentVisibility(reader, { exists: false })).toBe('PRIVATE');
     });
 
-    it('hides the comment of a former reporter from the admin impersonating them', () => {
-      const reader = { impersonation, reporterIds: ['user-2'], userId: 'user-1' };
+    it('hides the comment of a former rapporteur from the admin impersonating them', () => {
+      const reader = { impersonation, rapporteurIds: ['user-2'], userId: 'user-1' };
 
       expect(Observation.membreCommentVisibility(reader, { exists: true })).toBeNull();
     });
 
-    it('refuses the screenshots attached by the admin impersonating a reporter', () => {
+    it('refuses the screenshots attached by the admin impersonating a rapporteur', () => {
       expect(() =>
         observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation,
-          reporterIds: ['user-1'],
+          rapporteurIds: ['user-1'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToAttachScreenshotsError);

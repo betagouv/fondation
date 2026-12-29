@@ -2,8 +2,8 @@
 
 -- @param $2:priorities?
 -- @param {Boolean} $3:hasNoPriority?
--- @param $4:reporterIds?
--- @param {Boolean} $5:hasNoReporter?
+-- @param $4:rapporteurIds?
+-- @param {Boolean} $5:hasNoRapporteur?
 -- @param $6:outcomes?
 -- @param {Boolean} $7:hasNoOutcome
 -- @param {String} $8:search?
@@ -32,26 +32,26 @@ WHERE (
     ) OR (/* hasNoPriority */$3::BOOLEAN = TRUE AND ARRAY_LENGTH(ddn.priorities, 1) IS NULL)
   )
 
-  /* -- REPORTERS -- */
+  /* -- RAPPORTEURS -- */
   AND (
-    (/* reporterIds */$4::UUID[] IS NULL AND $5::BOOLEAN = FALSE)
+    (/* rapporteurIds */$4::UUID[] IS NULL AND $5::BOOLEAN = FALSE)
     OR (
-      ARRAY_LENGTH(/* reporterIds */$4::UUID[], 1) IS NOT NULL
+      ARRAY_LENGTH(/* rapporteurIds */$4::UUID[], 1) IS NOT NULL
       AND EXISTS (
         SELECT user_id
-        FROM nominations_context.nomination_file_to_reporter AS sub_nfr
+        FROM nominations_context.nomination_file_to_rapporteur AS sub_nfr
         WHERE (
           sub_nfr.version_id = /* versionId */$1::UUID
           AND sub_nfr.nomination_file_id = ddn.id
-          AND sub_nfr.user_id = ANY(/* reporterIds */$4::UUID[])
+          AND sub_nfr.user_id = ANY(/* rapporteurIds */$4::UUID[])
         )
       )
     ) OR (
-      /* hasNoReporter */$5::BOOLEAN
+      /* hasNoRapporteur */$5::BOOLEAN
       AND /* versionId */$1::UUID IS NOT NULL
       AND NOT EXISTS (
         SELECT user_id
-        FROM nominations_context.nomination_file_to_reporter AS sub_nfr
+        FROM nominations_context.nomination_file_to_rapporteur AS sub_nfr
         WHERE (
           sub_nfr.version_id = /* versionId */$1::UUID
           AND sub_nfr.nomination_file_id = ddn.id

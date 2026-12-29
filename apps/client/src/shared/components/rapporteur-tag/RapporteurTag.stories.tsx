@@ -1,24 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { ReporterTag } from './ReporterTag';
+import { RapporteurTag } from './RapporteurTag';
 
 const meta = {
-  title: 'Shared/ReporterTag',
-  component: ReporterTag,
+  title: 'Shared/RapporteurTag',
+  component: RapporteurTag,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
     enableTooltip: { control: 'boolean' },
     excludedTitle: { control: 'text' },
     isCurrentUser: { control: 'boolean' },
-    reporter: { table: { disable: true } },
+    rapporteur: { table: { disable: true } },
   },
   args: {
     enableTooltip: true,
     isCurrentUser: false,
-    reporter: { firstName: 'Honorine', lastName: 'Valrose' },
+    rapporteur: { firstName: 'Honorine', lastName: 'Valrose' },
   },
-} satisfies Meta<typeof ReporterTag>;
+} satisfies Meta<typeof RapporteurTag>;
 
 export default meta;
 

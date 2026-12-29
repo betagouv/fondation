@@ -12,7 +12,7 @@ function toArray(value: unknown): undefined | unknown[] {
 
 export class ListSessionAuditionsQueryDto extends createSortableDto(
   z.object({
-    reporterIds: z
+    rapporteurIds: z
       .preprocess(
         (value) => toArray(value)?.map((id) => (id === 'null' ? null : id)),
         z.array(z.uuid().nullable()).optional(),
@@ -44,7 +44,7 @@ const ListedSessionAuditionSchema = z.object({
   propositions: z.array(
     z.object({ label: z.string(), nominationFileId: z.string(), observationId: z.string().nullable() }),
   ),
-  reporters: z.array(z.object({ firstName: z.string(), id: z.string(), lastName: z.string() })),
+  rapporteurs: z.array(z.object({ firstName: z.string(), id: z.string(), lastName: z.string() })),
   role: z.enum(['OBSERVANT', 'PROPOSED']),
 });
 

@@ -34,7 +34,7 @@ export class AutoAffectations {
 
   distribute(): {
     nominationFileId: string;
-    reporterIds: readonly string[];
+    rapporteurIds: readonly string[];
   }[] {
     const result = this.nominationFiles.flatMap((files) => this.membres.affect(files)).toArray();
     this.logger.debug(`${result.length} affectations made`);

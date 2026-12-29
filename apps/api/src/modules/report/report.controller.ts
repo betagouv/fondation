@@ -143,7 +143,7 @@ export class ReportController {
       data: { comment, status },
       impersonation: user.impersonation,
       reportId,
-      reporterId: user.id,
+      rapporteurId: user.id,
     });
   }
 
@@ -162,7 +162,7 @@ export class ReportController {
       impersonation: user.impersonation,
       isValidated,
       reportId,
-      reporterId: user.id,
+      rapporteurId: user.id,
       ruleId,
     });
   }

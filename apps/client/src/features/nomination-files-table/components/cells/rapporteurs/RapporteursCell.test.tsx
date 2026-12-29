@@ -7,7 +7,7 @@ import { frFormat } from '@/i18n/formats';
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { authKeys } from '@queries/auth.queries';
 
-import { ReportersCell } from './ReportersCell';
+import { RapporteursCell } from './RapporteursCell';
 
 const LYON = { id: 'CA  LYON', label: "Cour d'appel de Lyon" };
 
@@ -16,28 +16,28 @@ const PAUL = { firstName: 'Paul', id: 'paul', lastName: 'Parquet' };
 
 function renderCell(
   excludingMembres: (typeof CAMILLE)[],
-  magistratExcludingReporterIds: readonly string[] = [],
+  magistratExcludingRapporteurIds: readonly string[] = [],
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(authKeys.introspectSession(), { ...PAUL, role: 'MEMBRE_DU_SIEGE' });
 
   const dossier = makeSessionNominationFile({
     excludedJuridictionConflicts: excludingMembres.map((membre) => ({ juridiction: LYON, membre })),
-    reporterWarnings: magistratExcludingReporterIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
-    reporters: [CAMILLE, PAUL],
+    rapporteurWarnings: magistratExcludingRapporteurIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
+    rapporteurs: [CAMILLE, PAUL],
   });
 
   return render(
     <QueryClientProvider client={client}>
       <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-        <ReportersCell dossier={dossier} />
+        <RapporteursCell dossier={dossier} />
       </IntlProvider>
     </QueryClientProvider>,
   );
 }
 
-describe('ReportersCell', () => {
-  it('names each reporter in its own tooltip, and addresses the current user', () => {
+describe('RapporteursCell', () => {
+  it('names each rapporteur in its own tooltip, and addresses the current user', () => {
     renderCell([]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([
@@ -46,7 +46,7 @@ describe('ReportersCell', () => {
     ]);
   });
 
-  it('states the excluded juridiction in the tooltip of the reporter it concerns', () => {
+  it('states the excluded juridiction in the tooltip of the rapporteur it concerns', () => {
     renderCell([CAMILLE]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([
@@ -55,7 +55,7 @@ describe('ReportersCell', () => {
     ]);
   });
 
-  it('states it for every reporter sharing that juridiction', () => {
+  it('states it for every rapporteur sharing that juridiction', () => {
     renderCell([CAMILLE, PAUL]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([
@@ -64,7 +64,7 @@ describe('ReportersCell', () => {
     ]);
   });
 
-  it('flags the excluded reporter only, and leaves the icon silent for screen readers', () => {
+  it('flags the excluded rapporteur only, and leaves the icon silent for screen readers', () => {
     const { container } = renderCell([CAMILLE]);
 
     const [paul, camille] = screen.getAllByRole('listitem');
@@ -73,7 +73,7 @@ describe('ReportersCell', () => {
     expect(within(paul).queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('warns about a reporter in place who excluded the proposed magistrat since', () => {
+  it('warns about a rapporteur in place who excluded the proposed magistrat since', () => {
     renderCell([CAMILLE], [CAMILLE.id]);
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([

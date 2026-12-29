@@ -70,7 +70,7 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
     version: 2,
   },
   excludedJuridictionConflicts: [],
-  expectedReportersCount: 2,
+  expectedRapporteursCount: 2,
   hasAttachment: false,
   id: REPORT.nominationFileId,
   isArchived: false,
@@ -83,8 +83,8 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
   observations: [],
   priorities: ['ETOILE'],
   membresDeportes: [],
-  reporterWarnings: [],
-  reporters: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
+  rapporteurWarnings: [],
+  rapporteurs: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
   summary: null,
 };
 

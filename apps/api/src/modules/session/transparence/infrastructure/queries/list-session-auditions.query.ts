@@ -21,7 +21,7 @@ export class ListSessionAuditionsQuery {
 
   async handle(query: {
     filters: {
-      reporterIds: readonly (string | null)[];
+      rapporteurIds: readonly (string | null)[];
       search: string | null;
     };
     pagination: Pagination;
@@ -34,14 +34,14 @@ export class ListSessionAuditionsQuery {
     const auditions = await this.db.withTransaction(() => this.sessionAuditions.find(query));
 
     const search = unaccent(query.filters.search ?? '').toLowerCase();
-    const reporterIds = new Set(query.filters.reporterIds);
+    const rapporteurIds = new Set(query.filters.rapporteurIds);
     const matching = auditions
       .filter((audition) => !search || unaccent(audition.magistrat.name).toLowerCase().includes(search))
       .filter(
         (audition) =>
-          reporterIds.size === 0 ||
-          (reporterIds.has(null) && audition.reporters.length === 0) ||
-          audition.reporters.some(({ id }) => reporterIds.has(id)),
+          rapporteurIds.size === 0 ||
+          (rapporteurIds.has(null) && audition.rapporteurs.length === 0) ||
+          audition.rapporteurs.some(({ id }) => rapporteurIds.has(id)),
       )
       .sort((a, b) => {
         if (query.sortBy !== 'auditionDate') return sortByName(a, b);

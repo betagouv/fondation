@@ -49,7 +49,7 @@ import {
   SessionTransparenceFileMissingEvaluationCommentUpdated,
   SessionTransparenceFileMissingEvaluationUpdated,
   SessionTransparenceFilePrioritiesUpdated,
-  SessionTransparenceFileReportersAffected,
+  SessionTransparenceFileRapporteursAffected,
   SessionTransparenceFilesObserversUpdated,
   SessionTransparenceIsArchived,
   SessionTransparenceLolfiFilesAssociated,
@@ -163,8 +163,8 @@ export class SessionTransparenceRepository {
     const prioritiesByFileId = new Map<string, readonly PriorityEnum[]>();
 
     for (const message of session.messages) {
-      if (message instanceof SessionTransparenceFileReportersAffected) {
-        await this.persistSessionTransparenceFileReportersAffected(message);
+      if (message instanceof SessionTransparenceFileRapporteursAffected) {
+        await this.persistSessionTransparenceFileRapporteursAffected(message);
       } else if (message instanceof SessionTransparenceFilePrioritiesUpdated) {
         prioritiesByFileId.set(message.nominationFileId, message.priorities);
       } else if (message instanceof SessionTransparenceAffectationVersionPublished) {
@@ -247,8 +247,8 @@ export class SessionTransparenceRepository {
     return invalidations;
   }
 
-  private async persistSessionTransparenceFileReportersAffected(
-    message: SessionTransparenceFileReportersAffected,
+  private async persistSessionTransparenceFileRapporteursAffected(
+    message: SessionTransparenceFileRapporteursAffected,
   ) {
     const { versionId } = message;
     if (versionId) {
@@ -256,16 +256,16 @@ export class SessionTransparenceRepository {
         new Set(message.affectations.map(({ nominationFileId }) => nominationFileId)),
       );
 
-      await this.db.tx.nominationFileToReporter.deleteMany({
+      await this.db.tx.nominationFileToRapporteur.deleteMany({
         where: {
           nominationFileId: { in: nominationFileIds },
           versionId,
         },
       });
 
-      await this.db.tx.nominationFileToReporter.createMany({
-        data: message.affectations.flatMap(({ reporterIds, nominationFileId }) =>
-          reporterIds.map((userId) => ({
+      await this.db.tx.nominationFileToRapporteur.createMany({
+        data: message.affectations.flatMap(({ rapporteurIds, nominationFileId }) =>
+          rapporteurIds.map((userId) => ({
             nominationFileId,
             userId,
             versionId,
@@ -277,8 +277,8 @@ export class SessionTransparenceRepository {
         data: {
           affectations: {
             createMany: {
-              data: message.affectations.flatMap(({ reporterIds, nominationFileId }) =>
-                reporterIds.map((userId) => ({
+              data: message.affectations.flatMap(({ rapporteurIds, nominationFileId }) =>
+                rapporteurIds.map((userId) => ({
                   nominationFileId,
                   userId,
                 })),
@@ -359,7 +359,7 @@ export class SessionTransparenceRepository {
 
     await this.reports.internalSyncReportsWithAffectations({
       affectations: session.affectationVersions.flatMap(({ affectations }) =>
-        affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, reporterId: userId })),
+        affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, rapporteurId: userId })),
       ),
       formation: prismaFormationEnumToFormationEnum(session.formation),
       sessionId: session.id,
@@ -411,7 +411,7 @@ export class SessionTransparenceRepository {
     });
 
     if (previousVersion) {
-      await this.db.tx.nominationFileToReporter.createMany({
+      await this.db.tx.nominationFileToRapporteur.createMany({
         data: previousVersion.affectations.map(({ nominationFileId, userId }) => ({
           nominationFileId,
           userId,

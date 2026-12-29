@@ -25,7 +25,7 @@ function editorWith(html: string): Editor {
     kind: 'file',
     nominationFileId: 'nf-1',
     outdated: false,
-    reporters: [],
+    rapporteurs: [],
     weight: 1,
   };
   const model = { onEditorUpdate: () => {} } as unknown as OrdreDuJourBlocksModel;

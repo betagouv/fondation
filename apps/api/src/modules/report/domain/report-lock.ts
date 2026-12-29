@@ -11,7 +11,7 @@ export const ReportLockEnum = {
 } as const;
 export type ReportLockEnum = (typeof ReportLockEnum)[keyof typeof ReportLockEnum];
 
-/** a report is the work of its reporter: the admin impersonating them reads it without changing it */
+/** a report is the work of its rapporteur: the admin impersonating them reads it without changing it */
 export function reportLock(
   session: { isOpen: boolean },
   user: { impersonation: Impersonation | undefined },

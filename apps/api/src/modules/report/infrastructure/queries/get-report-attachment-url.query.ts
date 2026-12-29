@@ -27,7 +27,7 @@ export class GetReportAttachmentUrlQuery {
       select: { file: { select: { id: true, name: true } } } satisfies Prisma.ReportFileSelect,
       where: {
         primaryKey: { fileId: query.fileId, reportId: query.reportId },
-        report: { isDeleted: false, reporterId: query.user.id },
+        report: { isDeleted: false, rapporteurId: query.user.id },
         usage: 'ATTACHMENT',
       },
     });

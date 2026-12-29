@@ -13,7 +13,7 @@ export type OrdreDuJourSnapshotFile = {
   id: bigint;
   isManuallyEdited: boolean;
   nominationFileId: string;
-  reporters: readonly NamedMembre[];
+  rapporteurs: readonly NamedMembre[];
 };
 
 export type OrdreDuJourPresidentDeSeanceName = { firstName: string; id: string; lastName: string };
@@ -112,28 +112,30 @@ export class OrdreDuJourSnapshot {
     return { added, hasAny, officialReportInvalidations, removed };
   }
 
-  /** the files whose reporters bear another name today */
-  diffNames(names: CurrentNames): OrdreDuJourFilesReportersDiff {
-    return this.diffReporters({
-      nominationFiles: [...this.nominationFiles].map(([id, { reporters }]) => ({
+  /** the files whose rapporteurs bear another name today */
+  diffNames(names: CurrentNames): OrdreDuJourFilesRapporteursDiff {
+    return this.diffRapporteurs({
+      nominationFiles: [...this.nominationFiles].map(([id, { rapporteurs }]) => ({
         id,
-        reporters: namedToday(reporters, names.reporters),
+        rapporteurs: namedToday(rapporteurs, names.rapporteurs),
       })),
     });
   }
 
-  /** the files whose reporters changed, telling a membre who joined or left apart from one only named anew */
-  diffReporters(next: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMembre[] }[];
-  }): OrdreDuJourFilesReportersDiff {
-    const updated = next.nominationFiles.flatMap(({ id, reporters }) => {
+  /** the files whose rapporteurs changed, telling a membre who joined or left apart from one only named anew */
+  diffRapporteurs(next: {
+    nominationFiles: readonly { id: string; rapporteurs: readonly NamedMembre[] }[];
+  }): OrdreDuJourFilesRapporteursDiff {
+    const updated = next.nominationFiles.flatMap(({ id, rapporteurs }) => {
       const knownFile = this.nominationFiles.get(id);
       if (!knownFile) return [];
 
-      const whoChanged = !sameMembres(knownFile.reporters, reporters);
-      if (!whoChanged && sameNames(knownFile.reporters, reporters)) return [];
+      const whoChanged = !sameMembres(knownFile.rapporteurs, rapporteurs);
+      if (!whoChanged && sameNames(knownFile.rapporteurs, rapporteurs)) return [];
 
-      return [{ isManuallyEdited: knownFile.isManuallyEdited, nominationFileId: id, reporters, whoChanged }];
+      return [
+        { isManuallyEdited: knownFile.isManuallyEdited, nominationFileId: id, rapporteurs, whoChanged },
+      ];
     });
 
     return updated.length > 0 ? { hasAny: true, updated } : { hasAny: false };
@@ -157,15 +159,15 @@ export type OrdreDuJourFilesDiff =
       removed: readonly string[];
     };
 
-export type OrdreDuJourFilesReportersDiff =
+export type OrdreDuJourFilesRapporteursDiff =
   | { hasAny: false }
   | {
       hasAny: true;
       updated: readonly {
         isManuallyEdited: boolean;
         nominationFileId: string;
-        reporters: readonly NamedMembre[];
-        /** a membre joined or left the file's reporters, rather than only being named anew */
+        rapporteurs: readonly NamedMembre[];
+        /** a membre joined or left the file's rapporteurs, rather than only being named anew */
         whoChanged: boolean;
       }[];
     };

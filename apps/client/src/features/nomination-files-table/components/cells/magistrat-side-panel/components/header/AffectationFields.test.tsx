@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 
-import { PrioritySelect, ReporterSelect } from './AffectationFields';
+import { PrioritySelect, RapporteurSelect } from './AffectationFields';
 
 function renderWithIntl(ui: ReactNode) {
   return render(
@@ -40,15 +40,15 @@ describe('PrioritySelect', () => {
   });
 });
 
-describe('ReporterSelect', () => {
-  const REPORTERS = [
+describe('RapporteurSelect', () => {
+  const RAPPORTEURS = [
     { userId: 'b', firstName: 'Marie', lastName: 'Zola' },
     { userId: 'a', firstName: 'Jean', lastName: 'Albert' },
   ];
 
-  it('lists reporters sorted by last name', async () => {
+  it('lists rapporteurs sorted by last name', async () => {
     const user = userEvent.setup();
-    renderWithIntl(<ReporterSelect available={REPORTERS} onChange={vi.fn()} value={[]} />);
+    renderWithIntl(<RapporteurSelect available={RAPPORTEURS} onChange={vi.fn()} value={[]} />);
 
     await user.click(screen.getByRole('button', { name: 'Affecter un rapporteur' }));
 
@@ -57,10 +57,10 @@ describe('ReporterSelect', () => {
     expect(options[0]).toBe(screen.getByRole('option', { name: 'Jean ALBERT' }));
   });
 
-  it('toggles a reporter by user id', async () => {
+  it('toggles a rapporteur by user id', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    renderWithIntl(<ReporterSelect available={REPORTERS} onChange={onChange} value={[]} />);
+    renderWithIntl(<RapporteurSelect available={RAPPORTEURS} onChange={onChange} value={[]} />);
 
     await user.click(screen.getByRole('button', { name: 'Affecter un rapporteur' }));
     await user.click(await screen.findByRole('option', { name: 'Jean ALBERT' }));
@@ -71,8 +71,8 @@ describe('ReporterSelect', () => {
   it('greys out a membre déporté on the file and tells how to affect them', async () => {
     const user = userEvent.setup();
     renderWithIntl(
-      <ReporterSelect
-        available={REPORTERS}
+      <RapporteurSelect
+        available={RAPPORTEURS}
         nonAffectableReason={(membreId) => (membreId === 'a' ? 'DEPORTE' : undefined)}
         onChange={vi.fn()}
         value={[]}
@@ -92,8 +92,8 @@ describe('ReporterSelect', () => {
   it('greys out a membre who excluded the proposed magistrat', async () => {
     const user = userEvent.setup();
     renderWithIntl(
-      <ReporterSelect
-        available={REPORTERS}
+      <RapporteurSelect
+        available={RAPPORTEURS}
         nonAffectableReason={(membreId) => (membreId === 'a' ? 'EXCLUDED_MAGISTRAT' : undefined)}
         onChange={vi.fn()}
         value={[]}

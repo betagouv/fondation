@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
-import { ReporterTagList } from '@/shared/components/reporter-tag';
+import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import { DataTable } from '@/shared/ui/data-table';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
 import { formatDateOnly } from '@/utils/date-only.util';
@@ -178,9 +178,9 @@ export function MagistratNominationFilesTable({
         header: formatMessage({ defaultMessage: 'Audition' }),
         size: 150,
       }),
-      columnHelper.accessor('reporters', {
+      columnHelper.accessor('rapporteurs', {
         cell: (info) =>
-          info.getValue().length === 0 ? '-' : <ReporterTagList reporters={info.getValue()} />,
+          info.getValue().length === 0 ? '-' : <RapporteurTagList rapporteurs={info.getValue()} />,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
         size: 150,
       }),

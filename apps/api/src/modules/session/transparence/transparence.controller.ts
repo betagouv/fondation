@@ -36,7 +36,7 @@ import { AuthedUser, AuthedUserId, HasRole } from '../../simple-auth';
 import { LodamTransparenceFile } from './domain/transparence-file';
 import { AutoAffectationDto } from './infrastructure/dtos/auto-affectation.dto';
 import {
-  AffectReportersDto,
+  AffectRapporteursDto,
   ListNominationFilesQueryDto,
   UpdatedMembresDeportesDto,
   UpdateMembresDeportesDto,
@@ -78,7 +78,7 @@ import { DetailedNominationSessionAttachmentDto } from './infrastructure/queries
 import { DetailedNominationSessionDto } from './infrastructure/queries/detail-nomination-session.query';
 import { DetailedSessionCommentDto } from './infrastructure/queries/detail-session-comment.query';
 import { LolfiMagistratUrlDto } from './infrastructure/queries/get-lolfi-magistrat-url.query';
-import { ListedCurrentlyAffectedReportersDto } from './infrastructure/queries/list-currently-affected-reporters.query';
+import { ListedCurrentlyAffectedRapporteursDto } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
 import { ListedNominationFileAttachmentDto } from './infrastructure/queries/list-nomination-file-attachments.query';
 import {
   DetailedNominationFileDto,
@@ -208,23 +208,23 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Post('/:sessionId/files/reporters')
+  @Post('/:sessionId/files/rapporteurs')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @LogAction('REPORTERS_AFFECTED', (request) => [
+  @LogAction('RAPPORTEURS_AFFECTED', (request) => [
     targetOfNominationFiles({
-      nominationFileIds: (request.body as AffectReportersDto).items.map(
+      nominationFileIds: (request.body as AffectRapporteursDto).items.map(
         ({ nominationFileId }) => nominationFileId,
       ),
       sessionId: pathParam(request, 'sessionId'),
     }),
   ])
-  async affectReporters(
+  async affectRapporteurs(
     @AuthedUserId() userId: string,
     @Param('sessionId') sessionId: string,
-    @Body() body: AffectReportersDto,
+    @Body() body: AffectRapporteursDto,
   ): Promise<void> {
-    await this.sessions.affectReporters({
+    await this.sessions.affectRapporteurs({
       affectations: body.items,
       authorId: userId,
       sessionId,
@@ -304,7 +304,7 @@ export class SessionController {
     @Query(ZodValidationPipe) query: ListSessionAuditionsQueryDto,
   ): Promise<ListedSessionAuditionsDto> {
     return this.sessions.listSessionAuditions({
-      filters: { reporterIds: query.reporterIds ?? [], search: query.search ?? null },
+      filters: { rapporteurIds: query.rapporteurIds ?? [], search: query.search ?? null },
       pagination,
       role: user.role,
       sessionId,
@@ -341,7 +341,7 @@ export class SessionController {
         nominationFileIds: query.nominationFileIds,
         outcomes: query.outcomes,
         priorities: query.priorities ?? [],
-        reporterIds: query.reporterIds ?? [],
+        rapporteurIds: query.rapporteurIds ?? [],
         search: query.search || null,
       },
       pagination,
@@ -352,14 +352,14 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/reporters/versions/history')
+  @Get('/:sessionId/files/rapporteurs/versions/history')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedAffectationHistoryDto })
   detailAffectationHistory(@Param('sessionId') sessionId: string): Promise<DetailedAffectationHistoryDto> {
     return this.sessions.detailAffectationHistory({ sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/reporters/versions/last/unaffected-count')
+  @Get('/:sessionId/files/rapporteurs/versions/last/unaffected-count')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: CountedUnaffectedFilesDto })
   countUnaffectedNominationFiles(
@@ -382,20 +382,20 @@ export class SessionController {
   }
 
   @HasRole()
-  @Get('/:sessionId/files/reporters/versions/last/membres')
+  @Get('/:sessionId/files/rapporteurs/versions/last/membres')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: ListedCurrentlyAffectedReportersDto,
+    type: ListedCurrentlyAffectedRapporteursDto,
   })
-  listCurrentlyAffectedReporters(
+  listCurrentlyAffectedRapporteurs(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId') sessionId: string,
-  ): Promise<ListedCurrentlyAffectedReportersDto> {
-    return this.sessions.listCurrentlyAffectedReporters({ role: user.role, sessionId });
+  ): Promise<ListedCurrentlyAffectedRapporteursDto> {
+    return this.sessions.listCurrentlyAffectedRapporteurs({ role: user.role, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Post('/:sessionId/files/reporters/versions')
+  @Post('/:sessionId/files/rapporteurs/versions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AFFECTATIONS_PUBLISHED')
   publishNominationSessionAffectationsVersion(
@@ -412,7 +412,7 @@ export class SessionController {
   @Post('/:sessionId/auto-affectation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @LogAction('REPORTERS_AUTO_AFFECTED')
+  @LogAction('RAPPORTEURS_AUTO_AFFECTED')
   async autoAffectation(
     @AuthedUserId() userId: string,
     @Param('sessionId') sessionId: string,

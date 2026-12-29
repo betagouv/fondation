@@ -21,7 +21,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { NominationFileOutcome } from '@/features/nomination-files-table/components/cells/nomination-file-outcome/NominationFileOutcome';
 import { NominationFileStatusCell } from '@/features/nomination-files-table/components/cells/NominationFileStatusCell';
-import { ReportersCell } from '@/features/nomination-files-table/components/cells/reporters/ReportersCell';
+import { RapporteursCell } from '@/features/nomination-files-table/components/cells/rapporteurs/RapporteursCell';
 import type { SessionOutcome } from '@/features/nomination-files-table/context/files-table.context';
 import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
 import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
@@ -57,7 +57,7 @@ const posteCibleCell = rowCell<SessionNominationFile>((file) => (
 const prioritiesCell = rowCell<SessionNominationFile>((file) => (
   <PriorityBadgeList priorities={file.priorities} />
 ));
-const reportersCell = rowCell<SessionNominationFile>((file) => <ReportersCell dossier={file} />);
+const rapporteursCell = rowCell<SessionNominationFile>((file) => <RapporteursCell dossier={file} />);
 const outcomeCell = rowCell<SessionNominationFile>((file) => <NominationFileOutcome nominationFile={file} />);
 const statusCell = rowCell<SessionNominationFile>((file) => (
   <NominationFileStatusCell status={file.content.status} />
@@ -103,11 +103,11 @@ function useOrdreDuJourFilesColumns() {
         size: 110,
       }),
 
-      h.accessor('reporters', {
-        cell: reportersCell,
+      h.accessor('rapporteurs', {
+        cell: rapporteursCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        meta: { filters: filters.reporters },
+        meta: { filters: filters.rapporteurs },
         size: 130,
       }),
 
@@ -232,10 +232,10 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
     [rowSelection],
   );
 
-  const selectedWithoutReporter = useMemo(() => {
+  const selectedWithoutRapporteur = useMemo(() => {
     const selected = new Set(selectedFileIds);
     return (ordreDuJourFiles?.items ?? []).filter(
-      ({ id, reporters }) => selected.has(id) && reporters.length === 0,
+      ({ id, rapporteurs }) => selected.has(id) && rapporteurs.length === 0,
     );
   }, [ordreDuJourFiles, selectedFileIds]);
 
@@ -400,7 +400,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
             { count: selectedFileIds.length, total: filesTable.totalCount },
           )}
         </p>
-        {selectedWithoutReporter.length > 0 && (
+        {selectedWithoutRapporteur.length > 0 && (
           <p className="fr-m-0 text-sm text-(--text-default-warning)">
             <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
             <FormattedMessage
@@ -408,9 +408,9 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
                 one {La proposition {files} n'a pas de rapporteur publié : elle s'affichera sans "au rapport de".}
                 other {Les propositions {files} n'ont pas de rapporteur publié : elles s'afficheront sans "au rapport de".}}`}
               values={{
-                count: selectedWithoutReporter.length,
+                count: selectedWithoutRapporteur.length,
                 files: formatList(
-                  selectedWithoutReporter.map(({ magistrat, number }) =>
+                  selectedWithoutRapporteur.map(({ magistrat, number }) =>
                     formatMessage(
                       { defaultMessage: 'n° {number} ({name})' },
                       { name: magistrat.name, number },

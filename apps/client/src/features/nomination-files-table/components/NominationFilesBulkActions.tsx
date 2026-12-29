@@ -15,7 +15,7 @@ import { useToasts } from '@/shared/ui/toast';
 import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMembreListQuery } from '@queries/membres.queries';
 import {
-  useAffectNominationFilesReportersMutation,
+  useAffectNominationFilesRapporteursMutation,
   useDefineNominationFilesOutcomeMutation,
   useUpdateNominationFilesMembresDeportesMutation,
   useUpdateNominationFilesPrioritiesMutation,
@@ -24,7 +24,7 @@ import {
 
 import {
   PrioritySelect,
-  ReporterSelect,
+  RapporteurSelect,
 } from './cells/magistrat-side-panel/components/header/AffectationFields';
 import { AffectedExcludingMembresNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedExcludingMembresNotice';
 import { AffectedMembresDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedMembresDeportesNotice';
@@ -35,8 +35,8 @@ import {
   isNonDeportableOn,
   nonAffectableReasonOn,
   type NonAffectableReason,
-} from './cells/magistrat-side-panel/components/membres-deportes/reporters-deportes';
-import { ReportersDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/ReportersDeportesNotice';
+} from './cells/magistrat-side-panel/components/membres-deportes/rapporteurs-deportes';
+import { RapporteursDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/RapporteursDeportesNotice';
 import { outcomeRequiresComment } from './cells/nomination-file-outcome/nomination-file-outcome.utils';
 import { RequiredOutcomeCommentsModal, type OutcomeComment } from './RequiredOutcomeCommentsModal';
 
@@ -107,7 +107,7 @@ export function NominationFilesBulkActions(props: {
   const { waitForConfirmation } = useConfirmModal();
   const { createOnPropositions } = useObservationsModal();
 
-  const affectReporters = useAffectNominationFilesReportersMutation();
+  const affectRapporteurs = useAffectNominationFilesRapporteursMutation();
   const defineOutcome = useDefineNominationFilesOutcomeMutation({ sessionId });
   const updateMembresDeportes = useUpdateNominationFilesMembresDeportesMutation({ sessionId });
   const updatePriorities = useUpdateNominationFilesPrioritiesMutation();
@@ -117,7 +117,7 @@ export function NominationFilesBulkActions(props: {
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
-  const availableReporters = useMemo(
+  const availableRapporteurs = useMemo(
     () =>
       (membres?.items ?? []).map((membre) => ({
         firstName: membre.firstName,
@@ -130,7 +130,7 @@ export function NominationFilesBulkActions(props: {
   const conflicts = props.selectedFiles.flatMap((file) =>
     excludedJuridictionConflictsOf(
       file,
-      availableReporters.map(({ userId }) => userId),
+      availableRapporteurs.map(({ userId }) => userId),
     ),
   );
   const excludedTitleByRapporteurId = useExcludedJuridictionTitles(conflicts);
@@ -151,12 +151,12 @@ export function NominationFilesBulkActions(props: {
       membresDeportes: sharedMembresDeportes(props.selectedFiles),
       outcome: sharedOutcome(props.selectedFiles),
       priorities: sharedList(props.selectedFiles, (file) => file.priorities),
-      reporterIds: sharedList(props.selectedFiles, (file) => file.reporters.map(({ id }) => id)),
+      rapporteurIds: sharedList(props.selectedFiles, (file) => file.rapporteurs.map(({ id }) => id)),
     }),
     [props.selectedFiles],
   );
 
-  const [reporterIds, setReporterIds] = useState(shared.reporterIds);
+  const [rapporteurIds, setRapporteurIds] = useState(shared.rapporteurIds);
   const [priorities, setPriorities] = useState(shared.priorities);
   const [membreDeporteIds, setMembreDeporteIds] = useState(shared.membresDeportes.map(({ id }) => id));
   const [outcome, setOutcome] = useState(shared.outcome);
@@ -166,37 +166,37 @@ export function NominationFilesBulkActions(props: {
   const canUpdateSelection = hasSelection && props.selectedFiles.every((file) => file.canUpdate);
   const hasFrozenFiles = props.selectedFiles.some((file) => !file.canUpdate);
   const isApplying =
-    affectReporters.isPending ||
+    affectRapporteurs.isPending ||
     defineOutcome.isPending ||
     updateMembresDeportes.isPending ||
     updatePriorities.isPending;
   const isUpdateDisabled = isApplying || hasFrozenFiles;
 
   useEffect(() => {
-    setReporterIds(shared.reporterIds);
+    setRapporteurIds(shared.rapporteurIds);
     setPriorities(shared.priorities);
     setMembreDeporteIds(shared.membresDeportes.map(({ id }) => id));
     setOutcome(shared.outcome);
   }, [shared]);
 
-  const changeReporters = useCallback(
+  const changeRapporteurs = useCallback(
     async (next: string[]) => {
       if (!hasSelection) return;
 
-      const change = diff(reporterIds, next);
+      const change = diff(rapporteurIds, next);
       const changedAffectations = props.selectedFiles
         .map((file) => {
-          const formerReporterIds = file.reporters.map(({ id }) => id);
+          const formerRapporteurIds = file.rapporteurs.map(({ id }) => id);
           return {
-            formerReporterIds,
+            formerRapporteurIds,
             nominationFileId: file.id,
-            reporterIds: applyChange(formerReporterIds, {
+            rapporteurIds: applyChange(formerRapporteurIds, {
               added: change.added.filter((id) => !isNonAffectableOn(file, id)),
               removed: change.removed,
             }),
           };
         })
-        .filter(({ formerReporterIds, reporterIds }) => isChanged(formerReporterIds, reporterIds));
+        .filter(({ formerRapporteurIds, rapporteurIds }) => isChanged(formerRapporteurIds, rapporteurIds));
       const blockedBy = (reason: NonAffectableReason) =>
         blockedMembres(
           props.selectedFiles,
@@ -233,15 +233,15 @@ export function NominationFilesBulkActions(props: {
         if (!isConfirmed) return;
       }
 
-      setReporterIds(next);
+      setRapporteurIds(next);
       // the API refuses an empty affectation
       if (changedAffectations.length === 0) return;
 
-      affectReporters.mutate(
+      affectRapporteurs.mutate(
         {
-          affectations: changedAffectations.map(({ nominationFileId, reporterIds }) => ({
+          affectations: changedAffectations.map(({ nominationFileId, rapporteurIds }) => ({
             nominationFileId,
-            reporterIds,
+            rapporteurIds,
           })),
           sessionId,
         },
@@ -249,31 +249,31 @@ export function NominationFilesBulkActions(props: {
       );
     },
     [
-      affectReporters,
+      affectRapporteurs,
       formatMessage,
       hasSelection,
       membres,
       onFailure,
       props.selectedFiles,
-      reporterIds,
+      rapporteurIds,
       sessionId,
       waitForConfirmation,
     ],
   );
 
-  const clearReporters = useCallback(() => {
+  const clearRapporteurs = useCallback(() => {
     if (!hasSelection) return;
 
-    setReporterIds([]);
+    setRapporteurIds([]);
 
-    affectReporters.mutate(
+    affectRapporteurs.mutate(
       {
-        affectations: props.selectedFiles.map((file) => ({ nominationFileId: file.id, reporterIds: [] })),
+        affectations: props.selectedFiles.map((file) => ({ nominationFileId: file.id, rapporteurIds: [] })),
         sessionId,
       },
       { onError: onFailure },
     );
-  }, [affectReporters, hasSelection, onFailure, props.selectedFiles, sessionId]);
+  }, [affectRapporteurs, hasSelection, onFailure, props.selectedFiles, sessionId]);
 
   const changePriorities = useCallback(
     (next: PrioriteEnum[]) => {
@@ -309,18 +309,18 @@ export function NominationFilesBulkActions(props: {
         }),
         nominationFileId: file.id,
       }));
-      const reporters = blockedMembres(
+      const rapporteurs = blockedMembres(
         props.selectedFiles,
         change.added,
         membres?.items ?? [],
         isNonDeportableOn,
       );
-      if (reporters.length > 0) {
+      if (rapporteurs.length > 0) {
         const hasOtherPropositions = items.some(({ before, membreIds }) => isChanged(before, membreIds));
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
-              <ReportersDeportesNotice reporters={reporters} />
+              <RapporteursDeportesNotice rapporteurs={rapporteurs} />
               {hasOtherPropositions && (
                 <p>
                   <FormattedMessage defaultMessage="Le déport sera enregistré sur les autres propositions." />
@@ -395,13 +395,13 @@ export function NominationFilesBulkActions(props: {
     <div className="flex w-full flex-wrap items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-6">
         <PrioritySelect disabled={isUpdateDisabled} onChange={changePriorities} value={priorities} />
-        <ReporterSelect
-          available={availableReporters}
+        <RapporteurSelect
+          available={availableRapporteurs}
           disabled={isUpdateDisabled}
           excludedTitleByRapporteurId={excludedTitleByRapporteurId}
-          onChange={changeReporters}
-          onClear={clearReporters}
-          value={reporterIds}
+          onChange={changeRapporteurs}
+          onClear={clearRapporteurs}
+          value={rapporteurIds}
         />
         {canUpdateSelection && (
           <MembreDeporteSelect

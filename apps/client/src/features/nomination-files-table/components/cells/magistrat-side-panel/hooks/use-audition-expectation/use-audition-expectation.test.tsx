@@ -18,22 +18,22 @@ const SCHEDULED = { day: 15, month: 6, year: 2029 };
 const AUDITIONED = {
   auditionRequired: true,
   auditionRequirement: 'POSITION',
-  expectedReportersCount: 2,
+  expectedRapporteursCount: 2,
 } as const;
 
-const REPORTERS: SessionNominationFile['reporters'] = [
+const RAPPORTEURS: SessionNominationFile['rapporteurs'] = [
   { firstName: 'Rachel', id: 'user-1', lastName: 'Bernard' },
   { firstName: 'Antoine', id: 'user-2', lastName: 'Roche' },
 ];
 
 function renderExpectation(
   nominationFile: NominationFileOverrides,
-  options: { route?: string; selectedReportersCount?: number } = {},
+  options: { route?: string; selectedRapporteursCount?: number } = {},
 ) {
-  const { route = SG_ROUTE, selectedReportersCount } = options;
+  const { route = SG_ROUTE, selectedRapporteursCount } = options;
 
   return renderHook(
-    () => useAuditionExpectation(makeSessionNominationFile(nominationFile), { selectedReportersCount }),
+    () => useAuditionExpectation(makeSessionNominationFile(nominationFile), { selectedRapporteursCount }),
     {
       wrapper: ({ children }) => (
         <IntlProvider defaultLocale="fr" locale="fr">
@@ -45,41 +45,41 @@ function renderExpectation(
 }
 
 describe('useAuditionExpectation', () => {
-  it('announces both the audition and the missing reporters to the secretariat', () => {
-    expect(renderExpectation({ ...AUDITIONED, reporters: REPORTERS.slice(0, 1) })).toEqual({
+  it('announces both the audition and the missing rapporteurs to the secretariat', () => {
+    expect(renderExpectation({ ...AUDITIONED, rapporteurs: RAPPORTEURS.slice(0, 1) })).toEqual({
       auditionAnnounced: false,
       auditionMissing: true,
       labels: ['Une audition est à prévoir pour ce poste', '2 rapporteurs sont attendus pour ce poste'],
-      reportersMissing: true,
+      rapporteursMissing: true,
     });
   });
 
-  it('announces the missing reporters once the audition is scheduled', () => {
-    expect(renderExpectation({ ...AUDITIONED, auditionDate: SCHEDULED, reporters: [] })).toEqual({
+  it('announces the missing rapporteurs once the audition is scheduled', () => {
+    expect(renderExpectation({ ...AUDITIONED, auditionDate: SCHEDULED, rapporteurs: [] })).toEqual({
       auditionAnnounced: false,
       auditionMissing: false,
       labels: ['2 rapporteurs sont attendus pour ce poste'],
-      reportersMissing: true,
+      rapporteursMissing: true,
     });
   });
 
   it('tells a membre an audition will be scheduled, without asking them to schedule it', () => {
     expect(
-      renderExpectation({ ...AUDITIONED, reporters: REPORTERS.slice(0, 1) }, { route: MEMBRE_ROUTE }),
+      renderExpectation({ ...AUDITIONED, rapporteurs: RAPPORTEURS.slice(0, 1) }, { route: MEMBRE_ROUTE }),
     ).toEqual({
       auditionAnnounced: true,
       auditionMissing: true,
       labels: [],
-      reportersMissing: true,
+      rapporteursMissing: true,
     });
   });
 
-  it('announces nothing once the audition is scheduled and both reporters are affected', () => {
-    expect(renderExpectation({ ...AUDITIONED, auditionDate: SCHEDULED, reporters: REPORTERS })).toEqual({
+  it('announces nothing once the audition is scheduled and both rapporteurs are affected', () => {
+    expect(renderExpectation({ ...AUDITIONED, auditionDate: SCHEDULED, rapporteurs: RAPPORTEURS })).toEqual({
       auditionAnnounced: false,
       auditionMissing: false,
       labels: [],
-      reportersMissing: false,
+      rapporteursMissing: false,
     });
   });
 
@@ -89,9 +89,9 @@ describe('useAuditionExpectation', () => {
         ...AUDITIONED,
         canScheduleAudition: false,
         canUpdate: false,
-        reporters: REPORTERS.slice(0, 1),
+        rapporteurs: RAPPORTEURS.slice(0, 1),
       }),
-    ).toEqual({ auditionAnnounced: false, auditionMissing: false, labels: [], reportersMissing: false });
+    ).toEqual({ auditionAnnounced: false, auditionMissing: false, labels: [], rapporteursMissing: false });
   });
 
   it('does not credit the position with an audition the secretariat added', () => {
@@ -100,12 +100,12 @@ describe('useAuditionExpectation', () => {
     ]);
   });
 
-  it('follows the reporters being selected rather than the affected ones', () => {
-    expect(renderExpectation({ ...AUDITIONED, reporters: [] }, { selectedReportersCount: 2 })).toEqual({
+  it('follows the rapporteurs being selected rather than the affected ones', () => {
+    expect(renderExpectation({ ...AUDITIONED, rapporteurs: [] }, { selectedRapporteursCount: 2 })).toEqual({
       auditionAnnounced: false,
       auditionMissing: true,
       labels: ['Une audition est à prévoir pour ce poste'],
-      reportersMissing: false,
+      rapporteursMissing: false,
     });
   });
 });

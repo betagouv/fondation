@@ -36,20 +36,20 @@ function renderAttachments(visibility: 'PRIVATE' | 'VISIBLE' | null) {
 }
 
 describe('AttachedFilesList', () => {
-  it('lets the reporter open the attachments of their report', () => {
+  it('lets the rapporteur open the attachments of their report', () => {
     renderAttachments('VISIBLE');
 
     expect(screen.getByRole('button', { name: 'avis' })).toBeEnabled();
   });
 
-  it('keeps the attachments private from the admin impersonating the reporter', () => {
+  it('keeps the attachments private from the admin impersonating the rapporteur', () => {
     renderAttachments('PRIVATE');
 
     expect(screen.getByText('Contenu privé')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'avis' })).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('leaves the attachments closed to whoever reads the report without being its reporter', () => {
+  it('leaves the attachments closed to whoever reads the report without being its rapporteur', () => {
     renderAttachments(null);
 
     expect(

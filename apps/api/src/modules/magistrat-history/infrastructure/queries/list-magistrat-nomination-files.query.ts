@@ -40,7 +40,7 @@ export const MagistratNominationFileSchema = z.object({
   id: z.string(),
   name: z.string(),
   number: z.number().int().nullable(),
-  reporters: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })),
+  rapporteurs: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })),
   session: z.object({
     id: z.string(),
     name: z.string(),

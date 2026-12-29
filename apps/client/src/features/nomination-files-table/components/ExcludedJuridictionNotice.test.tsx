@@ -30,7 +30,7 @@ describe('ExcludedJuridictionNotice', () => {
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
-  it('gathers the reporters sharing the same excluded juridiction on a single line', () => {
+  it('gathers the rapporteurs sharing the same excluded juridiction on a single line', () => {
     renderNotice([conflict('Camille COMMUN', LYON), conflict('Sophie SIÈGE', LYON)]);
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
@@ -47,7 +47,7 @@ describe('ExcludedJuridictionNotice', () => {
     expect(screen.getByText(`Juridiction exclue pour Sophie SIÈGE : ${RENNES}`)).toBeInTheDocument();
   });
 
-  it('lists every juridiction excluded for the same reporter, in the plural', () => {
+  it('lists every juridiction excluded for the same rapporteur, in the plural', () => {
     renderNotice([conflict('Camille COMMUN', LYON), conflict('Camille COMMUN', RENNES)]);
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
@@ -64,7 +64,7 @@ describe('ExcludedJuridictionNotice', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps a line per reporter when they only share part of their excluded juridictions', () => {
+  it('keeps a line per rapporteur when they only share part of their excluded juridictions', () => {
     renderNotice([
       conflict('Camille COMMUN', LYON),
       conflict('Camille COMMUN', RENNES),

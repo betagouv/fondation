@@ -68,7 +68,7 @@ describe('Outcome', () => {
     expect(screen.getByText('Membres déportés')).toBeVisible();
   });
 
-  it('shows a membre the outcome alone, the membres déportés being listed under the reporters', () => {
+  it('shows a membre the outcome alone, the membres déportés being listed under the rapporteurs', () => {
     mocks.isSg.mockReturnValue(false);
     renderOutcome(false);
 

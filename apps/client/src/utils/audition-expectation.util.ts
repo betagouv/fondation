@@ -7,16 +7,16 @@ type AuditionedPosition = {
 };
 
 type ReportedPosition = {
-  canAffectReporters: boolean;
-  expectedReportersCount: number | null;
+  canAffectRapporteurs: boolean;
+  expectedRapporteursCount: number | null;
 };
 
 export function isAuditionMissing(position: AuditionedPosition): boolean {
   return position.auditionRequired && position.canScheduleAudition && !position.auditionDate;
 }
 
-export function areReportersMissing(position: ReportedPosition, reportersCount: number): boolean {
-  if (!position.canAffectReporters || position.expectedReportersCount === null) return false;
+export function areRapporteursMissing(position: ReportedPosition, rapporteursCount: number): boolean {
+  if (!position.canAffectRapporteurs || position.expectedRapporteursCount === null) return false;
 
-  return reportersCount < position.expectedReportersCount;
+  return rapporteursCount < position.expectedRapporteursCount;
 }

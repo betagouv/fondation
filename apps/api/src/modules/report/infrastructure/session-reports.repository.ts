@@ -23,7 +23,7 @@ export class SessionReportsRepository {
         id: true,
         isDeleted: true,
         nominationFileId: true,
-        reporterId: true,
+        rapporteurId: true,
         state: true,
       } satisfies Prisma.ReportSelect,
       where: { sessionId: query.sessionId },
@@ -40,7 +40,7 @@ export class SessionReportsRepository {
         id: report.id,
         isDeleted: report.isDeleted,
         nominationFileId: report.nominationFileId,
-        reporterId: report.reporterId,
+        rapporteurId: report.rapporteurId,
       })),
       sessionId: query.sessionId,
     });
@@ -64,7 +64,7 @@ export class SessionReportsRepository {
         formation: formationEnumToPrismaFormationEnum(message.formation),
         id: report.id,
         nominationFileId: report.nominationFileId,
-        reporterId: report.reporterId,
+        rapporteurId: report.rapporteurId,
         sessionId: message.sessionId,
       })),
     });
