@@ -12,7 +12,7 @@ import { OrdreDuJourNominationFile } from './ordre-du-jour-nomination-file';
 import {
   type OrdreDuJourPresidentDeSeanceName,
   OrdreDuJourFilesDiff,
-  OrdreDuJourFilesReportersDiff,
+  OrdreDuJourFilesRapporteursDiff,
   OrdreDuJourMetadataDiff,
   OrdreDuJourSnapshot,
 } from './ordre-du-jour-snapshot';
@@ -99,14 +99,14 @@ export class OrdreDuJourFilesUpdated {
   ) {}
 }
 
-export class OrdreDuJourFilesReportersUpdated {
+export class OrdreDuJourFilesRapporteursUpdated {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     readonly files: readonly {
       /** the block written by hand keeps its text but no longer names who reports */
       isOutdated: boolean;
       nominationFileId: string;
-      reporters: readonly NamedMembre[];
+      rapporteurs: readonly NamedMembre[];
     }[],
     /** the stored document reads differently and is rendered again */
     readonly changesDocument: boolean,
@@ -151,7 +151,7 @@ export type OrdreDuJourEvent =
   | OrdreDuJourDraftDiscarded
   | OrdreDuJourFileBlockEdited
   | OrdreDuJourFileBlockReset
-  | OrdreDuJourFilesReportersUpdated
+  | OrdreDuJourFilesRapporteursUpdated
   | OrdreDuJourPresidentDeSeanceRenamed;
 
 export class EmptyOrdreDuJour extends Error {}
@@ -180,7 +180,7 @@ export class OrdreDuJourFilesOutsideSession extends Error {
  * false when only the names behind a block written by hand changed: the ordre du jour reads the same.
  * TODO: see changesDocument in OfficialReport, which tells a renaming apart the same way
  */
-function changesDocument(diff: Extract<OrdreDuJourFilesReportersDiff, { hasAny: true }>): boolean {
+function changesDocument(diff: Extract<OrdreDuJourFilesRapporteursDiff, { hasAny: true }>): boolean {
   return diff.updated.some((file) => file.whoChanged || !file.isManuallyEdited);
 }
 
@@ -213,7 +213,7 @@ export class OrdreDuJour {
   static from(props: {
     /** whoever is acting on the ordre du jour: the draft a change opens is theirs, not the previous author's */
     actorId?: string | null;
-    /** how its reporters are printed today: a draft opened on the validated ordre du jour starts from these names */
+    /** how its rapporteurs are printed today: a draft opened on the validated ordre du jour starts from these names */
     currentNames?: CurrentNames;
     /**
      * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
@@ -325,19 +325,19 @@ export class OrdreDuJour {
    * a validated ordre du jour was sent as it reads: only a change of who reports opens a draft. In a draft, a
    * new name tells the reader only when a block shows it, so a draft changed out of sight stays theirs.
    */
-  updateFilesReporters(command: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMembre[] }[];
+  updateFilesRapporteurs(command: {
+    nominationFiles: readonly { id: string; rapporteurs: readonly NamedMembre[] }[];
   }): void {
-    const diff = assertIsDefined(this.snapshot).diffReporters(command);
+    const diff = assertIsDefined(this.snapshot).diffRapporteurs(command);
     if (!diff.hasAny) return;
 
     const whoChanged = diff.updated.some((file) => file.whoChanged);
     if (this.#isValidated && !whoChanged) return;
 
-    if (whoChanged) this.openDraft('REPORTERS');
+    if (whoChanged) this.openDraft('RAPPORTEURS');
     else if (changesDocument(diff)) this.openDraft('DESIGNATION');
 
-    this.pushReportersUpdated(diff);
+    this.pushRapporteursUpdated(diff);
   }
 
   /** a validated ordre du jour keeps the name it was sent with: only a draft signs with the new name of the président de séance */
@@ -352,7 +352,7 @@ export class OrdreDuJour {
   /** a draft opened on the validated ordre du jour names its membres as they are today, a change nobody made */
   private followCurrentNames(): void {
     const diff = this.snapshot?.diffNames(this.currentNames);
-    if (diff?.hasAny) this.pushReportersUpdated(diff);
+    if (diff?.hasAny) this.pushRapporteursUpdated(diff);
 
     const presidentDeSeance = this.currentPresidentDeSeance;
     if (presidentDeSeance && this.snapshot?.isPresidentDeSeanceRenamed(presidentDeSeance))
@@ -369,14 +369,14 @@ export class OrdreDuJour {
     );
   }
 
-  private pushReportersUpdated(diff: Extract<OrdreDuJourFilesReportersDiff, { hasAny: true }>): void {
+  private pushRapporteursUpdated(diff: Extract<OrdreDuJourFilesRapporteursDiff, { hasAny: true }>): void {
     this.#messages.push(
-      new OrdreDuJourFilesReportersUpdated(
+      new OrdreDuJourFilesRapporteursUpdated(
         this.id,
-        diff.updated.map(({ isManuallyEdited, nominationFileId, reporters, whoChanged }) => ({
+        diff.updated.map(({ isManuallyEdited, nominationFileId, rapporteurs, whoChanged }) => ({
           isOutdated: isManuallyEdited && whoChanged,
           nominationFileId,
-          reporters,
+          rapporteurs,
         })),
         changesDocument(diff),
       ),

@@ -40,11 +40,11 @@ export class ReportRepository {
   async find(props: {
     id: string;
     impersonation: Impersonation | undefined;
-    reporterId: string;
+    rapporteurId: string;
   }): Promise<Report> {
     const report = await this.db.tx.report.findUnique({
       select: { id: true, sessionId: true } satisfies Prisma.ReportSelect,
-      where: { id: props.id, isDeleted: false, reporterId: props.reporterId },
+      where: { id: props.id, isDeleted: false, rapporteurId: props.rapporteurId },
     });
     if (!report) throw new NotFoundException();
 

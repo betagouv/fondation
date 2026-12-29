@@ -25,7 +25,7 @@ import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePa
 import { NominationFileOutcome } from './cells/nomination-file-outcome/NominationFileOutcome';
 import { NominationFileStatusCell } from './cells/NominationFileStatusCell';
 import { ObservantsCell } from './cells/ObservantsCell';
-import { ReportersCell } from './cells/reporters/ReportersCell';
+import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
 import { NominationFileTargetPositionCell } from './cells/targeted-position/NominationFileTargetPositionCell';
 import { NominationFilesAutoAffectationButton } from './NominationFilesAutoAffectationButton';
 import { NominationFilesBulkActions } from './NominationFilesBulkActions';
@@ -41,7 +41,7 @@ const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
   observants: false,
   outcome: false,
   priorities: false,
-  reporters: false,
+  rapporteurs: false,
   select: false,
   status: false,
 };
@@ -55,7 +55,7 @@ const observantsCell = rowCell<SessionNominationFile>((file) => <ObservantsCell 
 const prioritiesCell = rowCell<SessionNominationFile>((file) => (
   <PriorityBadgeList priorities={file.priorities} />
 ));
-const reportersCell = rowCell<SessionNominationFile>((file) => <ReportersCell dossier={file} />);
+const rapporteursCell = rowCell<SessionNominationFile>((file) => <RapporteursCell dossier={file} />);
 const outcomeCell = rowCell<SessionNominationFile>((file) => <NominationFileOutcome nominationFile={file} />);
 const statusCell = rowCell<SessionNominationFile>((file) => (
   <NominationFileStatusCell status={file.content.status} />
@@ -110,12 +110,12 @@ function useSgSessionFilesColumns() {
         size: 110,
       }),
 
-      h.accessor('reporters', {
-        id: 'reporters',
-        cell: reportersCell,
+      h.accessor('rapporteurs', {
+        id: 'rapporteurs',
+        cell: rapporteursCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        meta: { filters: filters.reporters },
+        meta: { filters: filters.rapporteurs },
         size: 130,
       }),
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { areReportersMissing, isAuditionMissing } from './audition-expectation.util';
+import { areRapporteursMissing, isAuditionMissing } from './audition-expectation.util';
 
 const SCHEDULED = { day: 15, month: 6, year: 2029 };
 const AUDITIONED = { auditionDate: null, auditionRequired: true, canScheduleAudition: true };
-const TWO_REPORTERS_EXPECTED = { canAffectReporters: true, expectedReportersCount: 2 };
+const TWO_RAPPORTEURS_EXPECTED = { canAffectRapporteurs: true, expectedRapporteursCount: 2 };
 
 describe('isAuditionMissing', () => {
   it('expects an audition on an auditioned position without a date', () => {
@@ -24,20 +24,24 @@ describe('isAuditionMissing', () => {
   });
 });
 
-describe('areReportersMissing', () => {
-  it('expects a second reporter when the position asks for two', () => {
-    expect(areReportersMissing(TWO_REPORTERS_EXPECTED, 1)).toBe(true);
+describe('areRapporteursMissing', () => {
+  it('expects a second rapporteur when the position asks for two', () => {
+    expect(areRapporteursMissing(TWO_RAPPORTEURS_EXPECTED, 1)).toBe(true);
   });
 
-  it('expects nothing once the expected reporters are affected', () => {
-    expect(areReportersMissing(TWO_REPORTERS_EXPECTED, 2)).toBe(false);
+  it('expects nothing once the expected rapporteurs are affected', () => {
+    expect(areRapporteursMissing(TWO_RAPPORTEURS_EXPECTED, 2)).toBe(false);
   });
 
   it('expects nothing on a position carrying no expectation', () => {
-    expect(areReportersMissing({ ...TWO_REPORTERS_EXPECTED, expectedReportersCount: null }, 0)).toBe(false);
+    expect(areRapporteursMissing({ ...TWO_RAPPORTEURS_EXPECTED, expectedRapporteursCount: null }, 0)).toBe(
+      false,
+    );
   });
 
   it('expects nothing on a file that no longer accepts an affectation', () => {
-    expect(areReportersMissing({ ...TWO_REPORTERS_EXPECTED, canAffectReporters: false }, 0)).toBe(false);
+    expect(areRapporteursMissing({ ...TWO_RAPPORTEURS_EXPECTED, canAffectRapporteurs: false }, 0)).toBe(
+      false,
+    );
   });
 });

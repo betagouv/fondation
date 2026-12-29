@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
-import { areReportersMissing, isAuditionMissing } from '@/utils/audition-expectation.util';
+import { areRapporteursMissing, isAuditionMissing } from '@/utils/audition-expectation.util';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 type AuditionExpectation = {
@@ -9,25 +9,25 @@ type AuditionExpectation = {
   auditionAnnounced: boolean;
   auditionMissing: boolean;
   labels: string[];
-  reportersMissing: boolean;
+  rapporteursMissing: boolean;
 };
 
 export function useAuditionExpectation(
   nominationFile: SessionNominationFile,
-  options: { selectedReportersCount?: number } = {},
+  options: { selectedRapporteursCount?: number } = {},
 ): AuditionExpectation {
   const { formatMessage } = useIntl();
   const isSg = useIsSgNavigation();
 
   const auditionMissing = isAuditionMissing(nominationFile);
-  const reportersMissing = areReportersMissing(
+  const rapporteursMissing = areRapporteursMissing(
     {
-      canAffectReporters: nominationFile.canUpdate,
-      expectedReportersCount: nominationFile.expectedReportersCount,
+      canAffectRapporteurs: nominationFile.canUpdate,
+      expectedRapporteursCount: nominationFile.expectedRapporteursCount,
     },
-    options.selectedReportersCount ?? nominationFile.reporters.length,
+    options.selectedRapporteursCount ?? nominationFile.rapporteurs.length,
   );
-  const reportersAnnounced = isSg && reportersMissing;
+  const rapporteursAnnounced = isSg && rapporteursMissing;
 
   function labels() {
     const announcements: string[] = [];
@@ -37,11 +37,16 @@ export function useAuditionExpectation(
           ? formatMessage({ defaultMessage: 'Une audition est à prévoir pour ce poste' })
           : formatMessage({ defaultMessage: 'Magistrat à convoquer en audition' }),
       );
-    if (reportersAnnounced)
+    if (rapporteursAnnounced)
       announcements.push(formatMessage({ defaultMessage: '2 rapporteurs sont attendus pour ce poste' }));
 
     return announcements;
   }
 
-  return { auditionAnnounced: !isSg && auditionMissing, auditionMissing, labels: labels(), reportersMissing };
+  return {
+    auditionAnnounced: !isSg && auditionMissing,
+    auditionMissing,
+    labels: labels(),
+    rapporteursMissing,
+  };
 }

@@ -57,7 +57,7 @@ export class ListNominationFilesAsExcelQuery {
 
               observers: true,
 
-              reporterIds: {
+              rapporteurIds: {
                 where: { versionId: version.optionalId },
                 select: {
                   user: {
@@ -102,7 +102,7 @@ export class ListNominationFilesAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
+              valueOf: (nf) => nf.rapporteurIds.map(({ user }) => lastNameFirst(user)),
               width: 20,
             },
             {

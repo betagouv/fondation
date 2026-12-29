@@ -28,7 +28,7 @@ export class ExcludedJuridictionsFinder {
     return byMembreId;
   }
 
-  /** deactivated membres included: a reporter deactivated since keeps the files they have */
+  /** deactivated membres included: a rapporteur deactivated since keeps the files they have */
   async findExcludingMembres(query: {
     formations: readonly MembreFormation[];
     juridictionIds: readonly string[];

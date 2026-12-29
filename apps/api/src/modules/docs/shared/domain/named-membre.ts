@@ -4,10 +4,10 @@ export type NamedMembre = { id: string | null; name: string };
 /** how the membres are printed today, by id: a membre déporté's name carries their titre de déport */
 export type CurrentNames = {
   membresDeportes: ReadonlyMap<string, string>;
-  reporters: ReadonlyMap<string, string>;
+  rapporteurs: ReadonlyMap<string, string>;
 };
 
-export const NO_CURRENT_NAMES: CurrentNames = { membresDeportes: new Map(), reporters: new Map() };
+export const NO_CURRENT_NAMES: CurrentNames = { membresDeportes: new Map(), rapporteurs: new Map() };
 
 /** the same membres under the names they bear today: one no longer found keeps the name it was stored with */
 export function namedToday(
@@ -23,12 +23,12 @@ export function namedToday(
 /** how the membres a document is sent bear their names, by id */
 export function namesOf(membres: {
   membresDeportes: readonly NamedMembre[];
-  reporters: readonly NamedMembre[];
+  rapporteurs: readonly NamedMembre[];
 }): CurrentNames {
   const byId = (list: readonly NamedMembre[]) =>
     new Map(list.flatMap(({ id, name }) => (id === null ? [] : [[id, name] as const])));
 
-  return { membresDeportes: byId(membres.membresDeportes), reporters: byId(membres.reporters) };
+  return { membresDeportes: byId(membres.membresDeportes), rapporteurs: byId(membres.rapporteurs) };
 }
 
 /**

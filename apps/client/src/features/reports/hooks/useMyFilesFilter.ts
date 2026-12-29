@@ -3,10 +3,10 @@ import { createSerializer, parseAsIndex, useQueryStates } from 'nuqs';
 import { parseAsFilters } from '@/shared/ui/data-table';
 import { getSessionPath } from '@/utils/route-path.utils';
 
-const REPORTERS_FILTER_ID = 'reporters';
+const RAPPORTEURS_FILTER_ID = 'rapporteurs';
 
 function myFilesFilter(userId: string) {
-  return { id: REPORTERS_FILTER_ID, value: [userId] };
+  return { id: RAPPORTEURS_FILTER_ID, value: [userId] };
 }
 
 const serializeFilters = createSerializer({ filters: parseAsFilters });
@@ -23,11 +23,11 @@ export function useMyFilesFilter(userId: string | undefined) {
     page: parseAsIndex.withDefault(0),
   });
 
-  const reporterIds = filters.find(({ id }) => id === REPORTERS_FILTER_ID)?.value as string[] | undefined;
-  const isMine = !!userId && reporterIds?.length === 1 && reporterIds[0] === userId;
+  const rapporteurIds = filters.find(({ id }) => id === RAPPORTEURS_FILTER_ID)?.value as string[] | undefined;
+  const isMine = !!userId && rapporteurIds?.length === 1 && rapporteurIds[0] === userId;
 
   const setIsMine = (mine: boolean) => {
-    const others = filters.filter(({ id }) => id !== REPORTERS_FILTER_ID);
+    const others = filters.filter(({ id }) => id !== RAPPORTEURS_FILTER_ID);
     setQueryState({
       filters: mine && userId ? others.concat(myFilesFilter(userId)) : others,
       page: null,

@@ -33,7 +33,7 @@ export class DetailReportQuery {
     reportId: string;
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }): Promise<DetailedReportDto> {
-    const reporterId = isSecretariat(query.user.role) ? undefined : query.user.id;
+    const rapporteurId = isSecretariat(query.user.role) ? undefined : query.user.id;
 
     const report = await this.db.tx.report.findUnique({
       select: {
@@ -59,7 +59,7 @@ export class DetailReportQuery {
         sessionId: true,
         state: true,
       } satisfies Prisma.ReportSelect,
-      where: { id: query.reportId, isDeleted: false, reporterId },
+      where: { id: query.reportId, isDeleted: false, rapporteurId },
     });
 
     if (!report) throw new NotFoundException();

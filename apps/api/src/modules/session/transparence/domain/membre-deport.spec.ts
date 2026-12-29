@@ -1,8 +1,8 @@
 import {
   nonAffectableMembres,
   nonDeportableMembres,
-  refusedReporters,
-  reporterWarnings,
+  rapporteurWarnings,
+  refusedRapporteurs,
 } from './membre-deport';
 
 const file = {
@@ -12,14 +12,14 @@ const file = {
 };
 
 describe('nonAffectableMembres', () => {
-  it('keeps every membre déporté on the file out of its reporters', () => {
+  it('keeps every membre déporté on the file out of its rapporteurs', () => {
     expect(nonAffectableMembres({ ...file, deporteIds: new Set(['membre-1', 'membre-2']) })).toEqual([
       { id: 'membre-1', reason: 'DEPORTE' },
       { id: 'membre-2', reason: 'DEPORTE' },
     ]);
   });
 
-  it('keeps every membre who excluded the proposed magistrat out of its reporters', () => {
+  it('keeps every membre who excluded the proposed magistrat out of its rapporteurs', () => {
     expect(nonAffectableMembres({ ...file, magistratExcludedIds: new Set(['membre-1']) })).toEqual([
       { id: 'membre-1', reason: 'EXCLUDED_MAGISTRAT' },
     ]);
@@ -35,7 +35,7 @@ describe('nonAffectableMembres', () => {
     ).toEqual([{ id: 'membre-1', reason: 'DEPORTE' }]);
   });
 
-  it('leaves a reporter in place who excluded the magistrat afterwards affectable', () => {
+  it('leaves a rapporteur in place who excluded the magistrat afterwards affectable', () => {
     expect(
       nonAffectableMembres({
         ...file,
@@ -46,10 +46,10 @@ describe('nonAffectableMembres', () => {
   });
 });
 
-describe('reporterWarnings', () => {
-  it('warns about a reporter in place who excluded the magistrat afterwards', () => {
+describe('rapporteurWarnings', () => {
+  it('warns about a rapporteur in place who excluded the magistrat afterwards', () => {
     expect(
-      reporterWarnings({
+      rapporteurWarnings({
         assignedIds: new Set(['membre-1', 'membre-2']),
         magistratExcludedIds: new Set(['membre-1', 'membre-3']),
       }),
@@ -57,62 +57,70 @@ describe('reporterWarnings', () => {
   });
 });
 
-describe('refusedReporters', () => {
+describe('refusedRapporteurs', () => {
   it('refuses a membre who excluded the proposed magistrat', () => {
     expect(
-      refusedReporters({ ...file, magistratExcludedIds: new Set(['membre-1']), reporterIds: ['membre-1'] }),
+      refusedRapporteurs({
+        ...file,
+        magistratExcludedIds: new Set(['membre-1']),
+        rapporteurIds: ['membre-1'],
+      }),
     ).toEqual([{ id: 'membre-1', reason: 'EXCLUDED_MAGISTRAT' }]);
   });
 
-  it('keeps a reporter in place who excluded the magistrat afterwards', () => {
+  it('keeps a rapporteur in place who excluded the magistrat afterwards', () => {
     expect(
-      refusedReporters({
+      refusedRapporteurs({
         ...file,
         assignedIds: new Set(['membre-1']),
         magistratExcludedIds: new Set(['membre-1']),
-        reporterIds: ['membre-1'],
+        rapporteurIds: ['membre-1'],
       }),
     ).toEqual([]);
   });
 
   it('refuses a membre déporté even in place', () => {
     expect(
-      refusedReporters({
+      refusedRapporteurs({
         ...file,
         assignedIds: new Set(['membre-1']),
         deporteIds: new Set(['membre-1']),
-        reporterIds: ['membre-1'],
+        rapporteurIds: ['membre-1'],
       }),
     ).toEqual([{ id: 'membre-1', reason: 'DEPORTE' }]);
   });
 
   it('ignores a non affectable membre the affectation does not name', () => {
     expect(
-      refusedReporters({ ...file, magistratExcludedIds: new Set(['membre-1']), reporterIds: ['membre-2'] }),
+      refusedRapporteurs({
+        ...file,
+        magistratExcludedIds: new Set(['membre-1']),
+        rapporteurIds: ['membre-2'],
+      }),
     ).toEqual([]);
   });
 });
 
 describe('nonDeportableMembres', () => {
-  it('keeps a published reporter removed from the latest version, whose report still exists', () => {
+  it('keeps a published rapporteur removed from the latest version, whose report still exists', () => {
     expect(nonDeportableMembres({ latestIds: new Set(), publishedIds: new Set(['membre-1']) })).toEqual([
-      { id: 'membre-1', reason: 'REPORTER' },
+      { id: 'membre-1', reason: 'RAPPORTEUR' },
     ]);
   });
 
-  it('keeps a reporter of the latest version only, who becomes one once it is published', () => {
+  it('keeps a rapporteur of the latest version only, who becomes one once it is published', () => {
     expect(nonDeportableMembres({ latestIds: new Set(['membre-1']), publishedIds: new Set() })).toEqual([
-      { id: 'membre-1', reason: 'REPORTER' },
+      { id: 'membre-1', reason: 'RAPPORTEUR' },
     ]);
   });
 
-  it('lists a reporter of both versions once', () => {
+  it('lists a rapporteur of both versions once', () => {
     expect(
       nonDeportableMembres({ latestIds: new Set(['membre-1']), publishedIds: new Set(['membre-1']) }),
-    ).toEqual([{ id: 'membre-1', reason: 'REPORTER' }]);
+    ).toEqual([{ id: 'membre-1', reason: 'RAPPORTEUR' }]);
   });
 
-  it('lets every membre take a déport on a file without reporter', () => {
+  it('lets every membre take a déport on a file without rapporteur', () => {
     expect(nonDeportableMembres({ latestIds: new Set(), publishedIds: new Set() })).toEqual([]);
   });
 });

@@ -20,7 +20,7 @@ export class InvalidateOrdresDuJourUseCase {
   async handle(invalidation: DocInvalidation): Promise<void> {
     switch (invalidation.type) {
       case 'SessionAffectationVersionPublished':
-        return this.updateSessionOrdresDuJourReporters(invalidation);
+        return this.updateSessionOrdresDuJourRapporteurs(invalidation);
 
       case 'MembreRenamed':
         return this.followRenamedMembre(invalidation);
@@ -39,7 +39,7 @@ export class InvalidateOrdresDuJourUseCase {
     }
   }
 
-  private async updateSessionOrdresDuJourReporters(
+  private async updateSessionOrdresDuJourRapporteurs(
     invalidation: Extract<DocInvalidation, { type: 'SessionAffectationVersionPublished' }>,
   ): Promise<void> {
     const { sessionId } = invalidation.payload;
@@ -61,7 +61,7 @@ export class InvalidateOrdresDuJourUseCase {
       where: { ordreDuJour: { sessionId } },
     });
 
-    await this.updateReporters({ ordresDuJour, sessionId });
+    await this.updateRapporteurs({ ordresDuJour, sessionId });
   }
 
   /**
@@ -81,7 +81,7 @@ export class InvalidateOrdresDuJourUseCase {
       where: {
         OR: [
           { presidentDeSeanceId: invalidation.payload.userId },
-          { nominationFiles: { some: { reporters: { array_contains: membre } } } },
+          { nominationFiles: { some: { rapporteurs: { array_contains: membre } } } },
         ],
       },
     });
@@ -95,7 +95,7 @@ export class InvalidateOrdresDuJourUseCase {
         version: { select: { ordreDuJour: { select: { sessionId: true } }, ordreDuJourId: true } },
       } satisfies Prisma.OrdreDuJourNominationFileSelect,
       where: {
-        reporters: { array_contains: membre },
+        rapporteurs: { array_contains: membre },
         version: { status: 'DRAFT' },
       },
     });
@@ -104,7 +104,7 @@ export class InvalidateOrdresDuJourUseCase {
     for (const [sessionId, sessionFiles] of filesPerSession) {
       const filesPerOrdreDuJour = Map.groupBy(sessionFiles, ({ version }) => version.ordreDuJourId);
 
-      await this.updateReporters({
+      await this.updateRapporteurs({
         ordresDuJour: [...filesPerOrdreDuJour].map(([ordreDuJourId, nominationFiles]) => ({
           nominationFiles,
           ordreDuJourId,
@@ -142,7 +142,7 @@ export class InvalidateOrdresDuJourUseCase {
     }
   }
 
-  private async updateReporters(command: {
+  private async updateRapporteurs(command: {
     ordresDuJour: readonly {
       nominationFiles: readonly { nominationFileId: string | null }[];
       ordreDuJourId: string;
@@ -165,11 +165,11 @@ export class InvalidateOrdresDuJourUseCase {
     for (const { ordreDuJourId, nominationFiles: ordreDuJourFiles } of command.ordresDuJour) {
       const nominationFiles = nominationFileIdsOf(ordreDuJourFiles).flatMap((id) => {
         const file = nominationFilesPerId.get(id);
-        return file ? [{ id, reporters: namedMembresOf(file.reporters) }] : [];
+        return file ? [{ id, rapporteurs: namedMembresOf(file.rapporteurs) }] : [];
       });
 
       const ordreDuJour = await this.ordreDuJourRepository.find({ actorId: null, ordreDuJourId });
-      ordreDuJour.updateFilesReporters({ nominationFiles });
+      ordreDuJour.updateFilesRapporteurs({ nominationFiles });
       await this.ordreDuJourRepository.persist(ordreDuJour);
     }
   }

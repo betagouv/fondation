@@ -7,13 +7,13 @@ SELECT
   COUNT(*)::INT AS "total",
 
   /* -- UNAFFECTED -- */
-  /* without a version, '$2 IS NULL' matches the files without any reporter, regardless of the version */
+  /* without a version, '$2 IS NULL' matches the files without any rapporteur, regardless of the version */
   COUNT(*) FILTER (
     WHERE
       ddn.outcome IS NULL
       AND NOT EXISTS (
         SELECT 1
-        FROM nominations_context.nomination_file_to_reporter AS nfr
+        FROM nominations_context.nomination_file_to_rapporteur AS nfr
         WHERE (
           nfr.nomination_file_id = ddn.id
           AND (
@@ -34,7 +34,7 @@ SELECT
           ddn.outcome IS NULL
           AND EXISTS (
             SELECT 1
-            FROM nominations_context.nomination_file_to_reporter AS nfr
+            FROM nominations_context.nomination_file_to_rapporteur AS nfr
             WHERE (
               nfr.nomination_file_id = ddn.id
               AND nfr.version_id = /* versionId */$2::UUID

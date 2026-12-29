@@ -32,13 +32,13 @@ export type PlainOfficialReportSnapshotFile = {
     comment: string | null;
     value: DocNominationFileOutcomeEnum;
   };
-  reporters: readonly NamedMembre[];
+  rapporteurs: readonly NamedMembre[];
 };
 
 export class OfficialReportSnapshotFile {
   private constructor(
     readonly nominationFileId: string | null,
-    readonly reporters: readonly NamedMembre[],
+    readonly rapporteurs: readonly NamedMembre[],
     readonly outcome: { comment: string | null; value: DocNominationFileOutcomeEnum },
     readonly hasManuallyEditedHtml: boolean,
     readonly note: OfficialReportSnapshotNote,
@@ -48,7 +48,7 @@ export class OfficialReportSnapshotFile {
   static from(plain: PlainOfficialReportSnapshotFile): OfficialReportSnapshotFile {
     return new OfficialReportSnapshotFile(
       plain.nominationFileId,
-      plain.reporters,
+      plain.rapporteurs,
       plain.outcome,
       plain.hasManuallyEditedHtml,
       plain.note,
@@ -60,7 +60,7 @@ export class OfficialReportSnapshotFile {
     membresDeportes?: readonly NamedMembre[];
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    reporters?: readonly NamedMembre[];
+    rapporteurs?: readonly NamedMembre[];
   }): OfficialReportSnapshotDiff['files'] {
     return [this.blockDiff(next), this.deportDiff(next)].filter(({ action }) => action !== 'noop');
   }
@@ -70,7 +70,7 @@ export class OfficialReportSnapshotFile {
     return this.diff({
       membresDeportes: namedToday(this.membresDeportes, names.membresDeportes),
       nominationFileId,
-      reporters: namedToday(this.reporters, names.reporters),
+      rapporteurs: namedToday(this.rapporteurs, names.rapporteurs),
     });
   }
 
@@ -94,22 +94,23 @@ export class OfficialReportSnapshotFile {
   private blockDiff(next: {
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    reporters?: readonly NamedMembre[];
+    rapporteurs?: readonly NamedMembre[];
   }): OfficialReportSnapshotDiff['files'][number] {
-    const reportersChanged = isDefined(next.reporters) && !sameMembres(this.reporters, next.reporters);
-    const reportersRenamed = isDefined(next.reporters) && !sameNames(this.reporters, next.reporters);
+    const rapporteursChanged =
+      isDefined(next.rapporteurs) && !sameMembres(this.rapporteurs, next.rapporteurs);
+    const rapporteursRenamed = isDefined(next.rapporteurs) && !sameNames(this.rapporteurs, next.rapporteurs);
     const outcomeChanged = this.outcomeChanged(next);
 
-    if (!reportersRenamed && !reportersChanged && !outcomeChanged) return { action: 'noop' };
+    if (!rapporteursRenamed && !rapporteursChanged && !outcomeChanged) return { action: 'noop' };
 
     // a block written by hand keeps the names it gives: only who reports, or the outcome, flags it
-    const outdatesBlock = this.hasManuallyEditedHtml && (reportersChanged || outcomeChanged);
+    const outdatesBlock = this.hasManuallyEditedHtml && (rapporteursChanged || outcomeChanged);
     return {
       action: outdatesBlock ? 'outdate' : this.hasManuallyEditedHtml ? 'rename' : 'update',
       nominationFileId: next.nominationFileId,
       outcome: outcomeChanged ? next.outcome?.value : undefined,
       outcomeComment: outcomeChanged ? next.outcome?.comment : undefined,
-      reporters: reportersChanged || reportersRenamed ? next.reporters : undefined,
+      rapporteurs: rapporteursChanged || rapporteursRenamed ? next.rapporteurs : undefined,
     };
   }
 

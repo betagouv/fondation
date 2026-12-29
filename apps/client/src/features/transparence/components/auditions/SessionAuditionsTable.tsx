@@ -14,7 +14,7 @@ import { NominationFilesTableProvider } from '@/features/nomination-files-table/
 import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
 import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
 import { AuditionRoleBadge } from '@/shared/components/audition-role-badge';
-import { ReporterTagList } from '@/shared/components/reporter-tag';
+import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import {
   DataTable,
@@ -80,7 +80,7 @@ function SessionAuditionsContent(props: {
   const intl = useIntl();
   const filters = useSessionFilesFilters();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
-    columnFilters: [] as { id: 'reporters'; value: string[] }[],
+    columnFilters: [] as { id: 'rapporteurs'; value: string[] }[],
     globalFilter: '',
     sorting: [] as [] | [{ desc: boolean; id: 'auditionDate' }],
   });
@@ -88,7 +88,7 @@ function SessionAuditionsContent(props: {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteSessionAuditionsQuery({
       filters: {
-        reporterIds: tableState.columnFilters.find(({ id }) => id === 'reporters')?.value ?? [],
+        rapporteurIds: tableState.columnFilters.find(({ id }) => id === 'rapporteurs')?.value ?? [],
         search: tableState.globalFilter ?? '',
         sortBy: tableState.sorting[0]?.id ?? null,
         sortDesc: tableState.sorting[0]?.desc ?? false,
@@ -131,10 +131,10 @@ function SessionAuditionsContent(props: {
         size: 210,
       }),
       h.display({
-        cell: reportersCell,
+        cell: rapporteursCell,
         header: intl.formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        id: 'reporters',
-        meta: { filters: filters.reporters },
+        id: 'rapporteurs',
+        meta: { filters: filters.rapporteurs },
         size: 170,
       }),
     ];
@@ -150,7 +150,7 @@ function SessionAuditionsContent(props: {
         size: 260,
       }),
     ];
-  }, [filters.reporters, intl, props.context]);
+  }, [filters.rapporteurs, intl, props.context]);
 
   const auditions = useMemo(() => data?.items ?? [], [data]);
   const table = useReactTable({
@@ -327,7 +327,9 @@ function AuditionSchedule(props: { audition: SessionAudition['audition'] }) {
   );
 }
 
-const reportersCell = rowCell<SessionAudition>(({ reporters }) => <ReporterTagList reporters={reporters} />);
+const rapporteursCell = rowCell<SessionAudition>(({ rapporteurs }) => (
+  <RapporteurTagList rapporteurs={rapporteurs} />
+));
 
 function EmailAddress(props: { email: string }) {
   const [local, domain] = props.email.split('@');

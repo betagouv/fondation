@@ -22,7 +22,7 @@ function ordreDuJourBlock(props: { edited?: boolean; id: number; text: string })
     kind: 'file',
     nominationFileId: `nf-${props.id}`,
     outdated: false,
-    reporters: [],
+    rapporteurs: [],
     weight: props.id,
   };
 }

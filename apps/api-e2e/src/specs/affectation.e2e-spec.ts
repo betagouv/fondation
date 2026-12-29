@@ -45,8 +45,8 @@ test.describe('Session Affectations E2E', () => {
   });
 
   test("counts the membre's files of a session by the state of their report", async ({ agent, expect, membre }) => {
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -75,9 +75,9 @@ test.describe('Session Affectations E2E', () => {
     );
   });
 
-  test('shows a membre no reporter while the affectation is only a draft', async ({ agent, expect, membre }) => {
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+  test('shows a membre no rapporteur while the affectation is only a draft', async ({ agent, expect, membre }) => {
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -87,7 +87,7 @@ test.describe('Session Affectations E2E', () => {
       path: { sessionId },
       throwOnError: true,
     });
-    expect(files.data.items.map(({ reporters }) => reporters)).toEqual([[]]);
+    expect(files.data.items.map(({ rapporteurs }) => rapporteurs)).toEqual([[]]);
   });
 
   test('never auto-affects a membre a file of a juridiction they exclude', async ({ agent, expect, registerUser }) => {
@@ -112,7 +112,7 @@ test.describe('Session Affectations E2E', () => {
     expect(affected.response?.status).toBe(204);
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(files.data!.items[0]!.reporters).toEqual([]);
+    expect(files.data!.items[0]!.rapporteurs).toEqual([]);
   });
 
   test('flags a membre deactivated since who excluded the juridiction of a file', async ({
@@ -160,7 +160,7 @@ test.describe('Session Affectations E2E', () => {
     expect(affected.response?.status).toBe(204);
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(files.data!.items[0]!.reporters).toEqual([]);
+    expect(files.data!.items[0]!.rapporteurs).toEqual([]);
   });
 
   test('never auto-affects a membre a file whose proposed magistrat they exclude', async ({
@@ -190,7 +190,7 @@ test.describe('Session Affectations E2E', () => {
     expect(affected.response?.status).toBe(204);
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(files.data!.items[0]!.reporters).toEqual([]);
+    expect(files.data!.items[0]!.rapporteurs).toEqual([]);
   });
 
   test('refuses to affect a membre a file whose proposed magistrat they exclude', async ({ agent, expect }) => {
@@ -200,30 +200,30 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
 
-    const affected = await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    const affected = await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
     });
     expect(affected.response?.status).toBe(400);
   });
 
-  test('keeps a reporter in place who excludes the proposed magistrat afterwards', async ({ agent, expect }) => {
-    const body = { items: [{ nominationFileId, reporterIds: [membreId] }] };
-    await agent.sessions.affectReporters({ body, path: { sessionId }, throwOnError: true });
+  test('keeps a rapporteur in place who excludes the proposed magistrat afterwards', async ({ agent, expect }) => {
+    const body = { items: [{ nominationFileId, rapporteurIds: [membreId] }] };
+    await agent.sessions.affectRapporteurs({ body, path: { sessionId }, throwOnError: true });
     await agent.membres.excludeMagistrats({
       body: { magistratIds: [magistratId] },
       path: { userId: membreId },
       throwOnError: true,
     });
 
-    const saved = await agent.sessions.affectReporters({ body, path: { sessionId } });
+    const saved = await agent.sessions.affectRapporteurs({ body, path: { sessionId } });
     expect(saved.response?.status).toBe(204);
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
     expect(files.data!.items[0]).toMatchObject({
       nonAffectableMembres: [],
-      reporterWarnings: [{ id: membreId, reason: 'EXCLUDED_MAGISTRAT' }],
-      reporters: [{ id: membreId }],
+      rapporteurWarnings: [{ id: membreId, reason: 'EXCLUDED_MAGISTRAT' }],
+      rapporteurs: [{ id: membreId }],
     });
   });
 
@@ -242,12 +242,12 @@ test.describe('Session Affectations E2E', () => {
     expect(files.data.items[0]!.nonAffectableMembres).toEqual([]);
   });
 
-  test('counts a nomination file once whatever its number of reporters', async ({ agent, expect, logIn }) => {
+  test('counts a nomination file once whatever its number of rapporteurs', async ({ agent, expect, logIn }) => {
     const secondMembre = await logIn('MEMBRE_COMMUN');
 
-    await agent.sessions.affectReporters({
+    await agent.sessions.affectRapporteurs({
       body: {
-        items: [{ nominationFileId, reporterIds: [membreId, secondMembre['@user']!.id] }],
+        items: [{ nominationFileId, rapporteurIds: [membreId, secondMembre['@user']!.id] }],
       },
       path: { sessionId },
       throwOnError: true,
@@ -255,28 +255,28 @@ test.describe('Session Affectations E2E', () => {
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
 
-    expect(files.data!.items[0]!.reporters).toHaveLength(2);
+    expect(files.data!.items[0]!.rapporteurs).toHaveLength(2);
     expect(files.data!.totalCount).toBe(files.data!.items.length);
   });
 
-  test('keeps a reporter deactivated since on the file they already have', async ({ admin, agent, expect }) => {
-    const body = { items: [{ nominationFileId, reporterIds: [membreId] }] };
-    await agent.sessions.affectReporters({ body, path: { sessionId }, throwOnError: true });
+  test('keeps a rapporteur deactivated since on the file they already have', async ({ admin, agent, expect }) => {
+    const body = { items: [{ nominationFileId, rapporteurIds: [membreId] }] };
+    await agent.sessions.affectRapporteurs({ body, path: { sessionId }, throwOnError: true });
     await admin.administration.deactivate({ path: { userId: membreId }, throwOnError: true });
 
-    const saved = await agent.sessions.affectReporters({ body, path: { sessionId } });
+    const saved = await agent.sessions.affectRapporteurs({ body, path: { sessionId } });
     expect(saved.response?.status).toBe(204);
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(files.data!.items[0]!.reporters).toEqual([expect.objectContaining({ id: membreId })]);
+    expect(files.data!.items[0]!.rapporteurs).toEqual([expect.objectContaining({ id: membreId })]);
   });
 
   test('refuses to affect a deactivated membre to a file', async ({ admin, agent, expect, registerUser }) => {
     const leaving = await registerUser('MEMBRE_COMMUN');
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
 
-    const affected = await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [leaving.id] }] },
+    const affected = await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [leaving.id] }] },
       path: { sessionId },
     });
     expect(affected.response?.status).toBe(400);
@@ -297,8 +297,8 @@ test.describe('Session Affectations E2E', () => {
       withOutcome: 0,
     });
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -329,8 +329,8 @@ test.describe('Session Affectations E2E', () => {
   });
 
   test('the affectation lifecycle preserves the report edition', async ({ agent, expect, membre }) => {
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -354,13 +354,13 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [] }] },
       path: { sessionId },
       throwOnError: true,
     });
 
-    // changing the reporters after a publication reopens the affectations, in the name of whoever did it
+    // changing the rapporteurs after a publication reopens the affectations, in the name of whoever did it
     const history = await agent.sessions.detailAffectationHistory({ path: { sessionId } });
     expect(history.data).toMatchObject({ lastPublished: { version: 1 }, pending: { version: 2 } });
     expect(history.data!.pending!.openedBy).not.toBeNull();
@@ -379,8 +379,8 @@ test.describe('Session Affectations E2E', () => {
     });
     expect(removedReports!.items).toEqual([]);
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -399,16 +399,16 @@ test.describe('Session Affectations E2E', () => {
     expect(restoredReport.data!.state).toBe('IN_PROGRESS');
   });
 
-  test('waits for a first publication even without a reporter', async ({ agent, expect }) => {
+  test('waits for a first publication even without a rapporteur', async ({ agent, expect }) => {
     const history = await agent.sessions.detailAffectationHistory({ path: { sessionId } });
 
     expect(history.data!.status).toBe('NEVER_PUBLISHED');
   });
 
-  test('stays published once the draft comes back to the published reporters', async ({ agent, expect }) => {
-    const affect = (reporterIds: string[]) =>
-      agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId, reporterIds }] },
+  test('stays published once the draft comes back to the published rapporteurs', async ({ agent, expect }) => {
+    const affect = (rapporteurIds: string[]) =>
+      agent.sessions.affectRapporteurs({
+        body: { items: [{ nominationFileId, rapporteurIds }] },
         path: { sessionId },
         throwOnError: true,
       });
@@ -423,8 +423,8 @@ test.describe('Session Affectations E2E', () => {
   });
 
   test('updating the priorities after a publication leaves the affectations published', async ({ agent, expect }) => {
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membreId] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membreId] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -440,7 +440,7 @@ test.describe('Session Affectations E2E', () => {
     expect(history.data).toMatchObject({ lastPublished: { version: 1 }, pending: null });
 
     const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    expect(files.data!.items[0]).toMatchObject({ priorities: ['ETOILE'], reporters: [{ id: membreId }] });
+    expect(files.data!.items[0]).toMatchObject({ priorities: ['ETOILE'], rapporteurs: [{ id: membreId }] });
   });
 
   test('gives each file its own priorities in a single bulk update', async ({ agent, expect, sessions }) => {

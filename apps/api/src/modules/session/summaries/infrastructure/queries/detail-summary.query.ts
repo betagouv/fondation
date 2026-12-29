@@ -21,7 +21,7 @@ import {
 } from '../../../../shared/nomination-file-outcome.enum';
 import {
   AUDITION_REQUIREMENTS,
-  expectedReportersCount,
+  expectedRapporteursCount,
 } from '../../../../shared/policies/auditioned-position.policy';
 import { canScheduleAudition } from '../../../../shared/policies/nomination-file.policies';
 import type { Impersonation } from '../../../../shared/policies/personal-content.policies';
@@ -43,16 +43,16 @@ export class DetailSummaryQuery {
     private readonly transparences: TransparenceService,
   ) {}
 
-  private async areReportersMissing(query: {
-    expectedReportersCount: number | null;
+  private async areRapporteursMissing(query: {
+    expectedRapporteursCount: number | null;
     isArchived: boolean;
     nominationFileId: string;
     sessionId: string;
   }): Promise<boolean> {
-    if (query.expectedReportersCount === null || query.isArchived) return false;
+    if (query.expectedRapporteursCount === null || query.isArchived) return false;
 
-    const affectation = await this.transparences.internalFindReportersAffectation(query);
-    return !affectation.isLocked && affectation.reportersCount < query.expectedReportersCount;
+    const affectation = await this.transparences.internalFindRapporteursAffectation(query);
+    return !affectation.isLocked && affectation.rapporteursCount < query.expectedRapporteursCount;
   }
 
   async handle(query: {
@@ -195,8 +195,8 @@ export class DetailSummaryQuery {
       position: nominationFile.currentPosition,
       priorities: nominationFile.priorities.map(prismaPrioriteEnumToPriorityEnum),
       rank: nominationFile.rank,
-      reportersMissing: await this.areReportersMissing({
-        expectedReportersCount: expectedReportersCount(auditionedPosition),
+      rapporteursMissing: await this.areRapporteursMissing({
+        expectedRapporteursCount: expectedRapporteursCount(auditionedPosition),
         isArchived: !!session.archivedAt,
         nominationFileId: query.nominationFileId,
         sessionId: query.sessionId,
@@ -262,7 +262,7 @@ export class DetailedSummaryDto extends createZodDto(
     auditionRequirement: z.enum(AUDITION_REQUIREMENTS).nullable(),
     auditionTime: timeOnlySchema.nullable(),
     canScheduleAudition: z.boolean(),
-    reportersMissing: z.boolean(),
+    rapporteursMissing: z.boolean(),
     missingEvaluation: z.boolean(),
     grade: z.enum(GradeEnum).nullable(),
     position: z.string().nullable(),

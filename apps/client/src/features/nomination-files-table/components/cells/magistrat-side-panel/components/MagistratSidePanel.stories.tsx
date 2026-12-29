@@ -77,7 +77,7 @@ const PRIOR_FOLLOW_UPS: ObservationFollowUpEnum[] = ['REFERENCE', 'ALERT', 'INTE
 
 const PENDING_OUTCOMES = new Set<NominationFileOutcomeEnum>(['SUSPENDED', 'WAITING_DSJ']);
 
-const REPORTERS = [
+const RAPPORTEURS = [
   { firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' },
   { firstName: 'Antoine', id: 'user-3', lastName: 'Roche' },
 ];
@@ -87,8 +87,8 @@ const READER = { firstName: membre.firstName, id: membre.id, lastName: membre.la
 
 const MEMBRES: PaginatedMembreListItemDto['items'] = [
   { ...READER, excludedJuridictions: [], formation: { id: 'SIEGE', label: 'Siège' }, status: 'ACTIVE' },
-  ...REPORTERS.map((reporter) => ({
-    ...reporter,
+  ...RAPPORTEURS.map((rapporteur) => ({
+    ...rapporteur,
     excludedJuridictions: [],
     formation: { id: 'SIEGE' as const, label: 'Siège' },
     status: 'ACTIVE' as const,
@@ -280,7 +280,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
         : { dates: [], value: 'TO_REPORT' },
     },
     excludedJuridictionConflicts: [],
-    expectedReportersCount: isAuditionedPosition ? 2 : null,
+    expectedRapporteursCount: isAuditionedPosition ? 2 : null,
     hasAttachment: args.hasAttachments,
     id,
     isArchived: lockedReason === 'ARCHIVED_SESSION',
@@ -289,7 +289,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
     memo: personalContent.memo,
     missingEvaluation: args.missingEvaluation,
     nonAffectableMembres: args.hasMembresDeportes ? [{ id: READER.id, reason: 'DEPORTE' }] : [],
-    nonDeportableMembres: canUpdate ? REPORTERS.map(({ id }) => ({ id, reason: 'REPORTER' })) : [],
+    nonDeportableMembres: canUpdate ? RAPPORTEURS.map(({ id }) => ({ id, reason: 'RAPPORTEUR' })) : [],
     observations: args.hasObservations
       ? OBSERVATIONS.map(({ description, followUp, id, magistrat }) => ({
           audition: null,
@@ -302,7 +302,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
         }))
       : [],
     priorities: ['ETOILE'],
-    reporters: REPORTERS,
+    rapporteurs: RAPPORTEURS,
     summary: args.summary === NONE ? null : { ...personalContent.summary, canWrite: isSg, id },
   });
 }
@@ -342,7 +342,7 @@ const handlers = [
       totalCount: MEMBRES.length,
     }),
   ),
-  http.post('*/api/sessions/v2/:sessionId/files/reporters', noContent),
+  http.post('*/api/sessions/v2/:sessionId/files/rapporteurs', noContent),
   http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/membres-deportes', async ({ request }) => {
     const { membreIds } = (await request.json()) as UpdateMembresDeportesDto;
 
@@ -587,14 +587,14 @@ const meta = {
   argTypes: {
     audition: {
       control: 'inline-radio',
-      description: 'missing and scheduled describe a position that requires an audition, and 2 reporters',
+      description: 'missing and scheduled describe a position that requires an audition, and 2 rapporteurs',
       options: AUDITIONS,
     },
     hasAnnouncedObservers: { control: 'boolean' },
     hasAttachments: { control: 'boolean' },
     hasMembresDeportes: {
       control: 'boolean',
-      description: 'edited by the SG beside the outcome, listed to a membre under the reporters',
+      description: 'edited by the SG beside the outcome, listed to a membre under the rapporteurs',
     },
     hasObservations: { control: 'boolean' },
     isImpersonated: {

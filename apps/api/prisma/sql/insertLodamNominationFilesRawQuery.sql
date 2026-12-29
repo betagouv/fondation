@@ -21,7 +21,7 @@ bronze_lodam_nomination_files AS (
     lnf ->> 'targetedPosition' AS "targeted_position",
     lnf ->> 'currentPosition' AS "current_position",
     ARRAY[]::TEXT[] AS "observers",
-    lnf ->> 'reporters' AS "reporters",
+    lnf ->> 'rapporteurs' AS "rapporteurs",
     lnf ->> 'biography' AS "biography",
     lnf ->> 'careerInformation' AS "career_information"
 
@@ -35,7 +35,7 @@ silver_nomination_files AS (
     bl."rank",
 
     bl."observers",
-    bl."reporters",
+    bl."rapporteurs",
     bl."career_information",
 
     CASE WHEN f.label IS NULL OR j.codejur IS NULL

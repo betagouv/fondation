@@ -232,7 +232,7 @@ test.describe('Observation', () => {
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [membre['@user']!],
+      rapporteurs: [membre['@user']!],
     });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data: created } = await agent.observations.createObservation({
@@ -266,15 +266,15 @@ test.describe('Observation', () => {
     expect(renamed.response?.status).toBe(409);
   });
 
-  test('should keep the comment of a reporter on an observation to its author', async ({
+  test('should keep the comment of a rapporteur on an observation to its author', async ({
     agent,
     expect,
     logIn,
     membre,
     sessions,
   }) => {
-    const otherReporter = await logIn('MEMBRE_COMMUN');
-    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!, otherReporter['@user']!] });
+    const otherRapporteur = await logIn('MEMBRE_COMMUN');
+    const session = await sessions.createOne(SESSION, { rapporteurs: [membre['@user']!, otherRapporteur['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -302,18 +302,18 @@ test.describe('Observation', () => {
       visibility: 'VISIBLE',
     });
 
-    const readByOther = await otherReporter.observations.getObservationDetails({ path: observationPath });
+    const readByOther = await otherRapporteur.observations.getObservationDetails({ path: observationPath });
     expect(readByOther.data!.membreComment).toBeNull();
   });
 
-  test('should keep the comment of a reporter private from the admin impersonating them', async ({
+  test('should keep the comment of a rapporteur private from the admin impersonating them', async ({
     agent,
     expect,
     impersonate,
     membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
+    const session = await sessions.createOne(SESSION, { rapporteurs: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -345,15 +345,15 @@ test.describe('Observation', () => {
     expect(refusedScreenshots.response?.status).toBe(403);
   });
 
-  test('should let the secretariat edit an observation and a reporter only comment it', async ({
+  test('should let the secretariat edit an observation and a rapporteur only comment it', async ({
     agent,
     expect,
     logIn,
     membre,
     sessions,
   }) => {
-    const notReporter = await logIn('MEMBRE_COMMUN');
-    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
+    const notRapporteur = await logIn('MEMBRE_COMMUN');
+    const session = await sessions.createOne(SESSION, { rapporteurs: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -363,7 +363,7 @@ test.describe('Observation', () => {
     const observationPath = { ...path, observationId: data.id };
 
     const capabilities = await Promise.all(
-      [agent, membre, notReporter].map(async (user) => {
+      [agent, membre, notRapporteur].map(async (user) => {
         const read = await user.observations.getObservationDetails({ path: observationPath, throwOnError: true });
         return { canComment: read.data.canComment, canEdit: read.data.canEdit };
       }),
@@ -382,7 +382,7 @@ test.describe('Observation', () => {
     membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
+    const session = await sessions.createOne(SESSION, { rapporteurs: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -433,7 +433,7 @@ test.describe('Observation', () => {
     membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
+    const session = await sessions.createOne(SESSION, { rapporteurs: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -465,7 +465,7 @@ test.describe('Observation', () => {
     expect(reread.data.membreComment.screenshots.map(({ id }) => id).sort()).toEqual([kept!.id, removed!.id].sort());
   });
 
-  test('should not let a reporter comment an observation of another nomination file', async ({
+  test('should not let a rapporteur comment an observation of another nomination file', async ({
     agent,
     expect,
     membre,
@@ -473,8 +473,8 @@ test.describe('Observation', () => {
   }) => {
     const session = await sessions.createOne(SESSION);
     const [reported, other] = session.files;
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: reported!.id, reporterIds: [membre['@user']!.id] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId: reported!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });

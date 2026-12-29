@@ -33,7 +33,7 @@ export class InternalFindDocsNominationFilesQuery {
   }): Promise<InternalFoundOrdreDuJourNominationFiles> {
     if (query.ids) assertPgParams(query.ids);
 
-    // the ordre du jour prints the published reporters only: before any publication, it prints none
+    // the ordre du jour prints the published rapporteurs only: before any publication, it prints none
     const maybeVersion = await this.version.lastPublished({
       sessionId: query.sessionId,
     });
@@ -98,7 +98,7 @@ const SqlNominationFilesSchema = z
     number: z.number().int(),
     outcome: z.enum(NominationFileOutcome.enum).nullable(),
     outcomeComment: z.string().trim().nullable(),
-    reporters: z.preprocess(
+    rapporteurs: z.preprocess(
       (x) => x ?? [],
       z.array(
         z.object({
@@ -148,7 +148,7 @@ const SqlNominationFilesSchema = z
             outcome: item.outcome,
           });
 
-    const reporters = item.reporters.map((u) => ({
+    const rapporteurs = item.rapporteurs.map((u) => ({
       firstName: u.firstName,
       fullTitledName: buildMembreName({
         firstName: u.firstName,
@@ -186,7 +186,7 @@ const SqlNominationFilesSchema = z
             value: nominationFileOutcome.outcome,
           }
         : null,
-      reporters,
+      rapporteurs,
       targetPosition: {
         functionId: item.targetPosition.function?.id ?? null,
         grade: item.targetPosition.grade,
@@ -225,7 +225,7 @@ export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
           juridictionId: z.string().nullable(),
         }),
 
-        reporters: z.array(
+        rapporteurs: z.array(
           z.object({
             id: z.string(),
             gender: z.enum(GenderEnum),

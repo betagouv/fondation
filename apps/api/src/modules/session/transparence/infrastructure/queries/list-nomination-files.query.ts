@@ -39,7 +39,7 @@ import {
 } from '../../../../shared/nomination-file-outcome.enum';
 import {
   AUDITION_REQUIREMENTS,
-  expectedReportersCount,
+  expectedRapporteursCount,
 } from '../../../../shared/policies/auditioned-position.policy';
 import * as nominationFilesPolicies from '../../../../shared/policies/nomination-file.policies';
 import {
@@ -58,13 +58,13 @@ import { PriorityEnum } from '../../../../shared/priority.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-conflicts';
 import {
-  type FileReporters,
+  type FileRapporteurs,
   NON_AFFECTABLE_REASONS,
   NON_DEPORTABLE_REASONS,
   nonAffectableMembres,
   nonDeportableMembres,
-  REPORTER_WARNING_REASONS,
-  reporterWarnings,
+  RAPPORTEUR_WARNING_REASONS,
+  rapporteurWarnings,
 } from '../../domain/membre-deport';
 import {
   NOMINATION_SESSION_FILE_STATUSES,
@@ -108,7 +108,7 @@ export class ListNominationFilesQuery {
       nominationFileIds: readonly string[] | undefined;
       outcomes: readonly (NominationFileOutcomeEnum | null)[];
       priorities: readonly (PriorityEnum | null)[];
-      reporterIds: readonly (string | null)[];
+      rapporteurIds: readonly (string | null)[];
       search: string | null;
     };
   }): Promise<PaginatedNominationFiles> {
@@ -128,8 +128,8 @@ export class ListNominationFilesQuery {
           where.versionId ?? null,
           where.priorities,
           where.hasNoPriorities,
-          where.reporterIds,
-          where.hasNoReporters,
+          where.rapporteurIds,
+          where.hasNoRapporteurs,
           where.outcomes,
           where.hasNoOutcome,
           where.search,
@@ -174,7 +174,7 @@ export class ListNominationFilesQuery {
         sorting: { sortBy: undefined, sortDesc: false },
         user: query.user,
         where: ListNominationFilesQuery.filtersToPrismaWhere(
-          { outcomes: [], priorities: [], reporterIds: [], search: null },
+          { outcomes: [], priorities: [], rapporteurIds: [], search: null },
           await this.lastVersion(query),
         ),
       });
@@ -218,8 +218,8 @@ export class ListNominationFilesQuery {
           (query.pagination.page - 1) * query.pagination.limit,
           where.priorities,
           where.hasNoPriorities,
-          where.reporterIds,
-          where.hasNoReporters,
+          where.rapporteurIds,
+          where.hasNoRapporteurs,
           where.outcomes,
           where.hasNoOutcome,
           where.search,
@@ -260,11 +260,11 @@ export class ListNominationFilesQuery {
       ? await this.magistratExcludedMembresFinder.findIds({ nominationFileIds })
       : new Map<string, ReadonlySet<string>>();
     const commentChanges = await this.commentChanges.findLast({ nominationFileIds: [...nominationFileIds] });
-    const reporters = isSecretariat(query.user.role)
-      ? await this.versionFinder.findPublishedAndLatestReporters({
+    const rapporteurs = isSecretariat(query.user.role)
+      ? await this.versionFinder.findPublishedAndLatestRapporteurs({
           nominationFileIds: [...nominationFileIds],
         })
-      : new Map<string, FileReporters>();
+      : new Map<string, FileRapporteurs>();
     const excludingMembres = isSecretariat(query.user.role)
       ? await this.membres.internalFindExcludingMembres({
           formations: ['COMMUN', query.session.formation],
@@ -292,7 +292,7 @@ export class ListNominationFilesQuery {
 
     return files.map((x): NominationFileAffectationItem => {
       const affectability = {
-        assignedIds: reporters.get(x.id)?.latestIds ?? new Set<string>(),
+        assignedIds: rapporteurs.get(x.id)?.latestIds ?? new Set<string>(),
         magistratExcludedIds: magistratExcludedMembres.get(x.id) ?? new Set<string>(),
       };
       const auditionedPosition = {
@@ -349,14 +349,14 @@ export class ListNominationFilesQuery {
           version: 2,
         },
         excludedJuridictionConflicts: excludedJuridictionConflicts(x.juridictions, excludingMembres),
-        expectedReportersCount: expectedReportersCount(auditionedPosition),
+        expectedRapporteursCount: expectedRapporteursCount(auditionedPosition),
         hasAttachment: x.hasAttachment,
         id: x.id,
         isArchived,
         juridictionSheetRequired: nominationFilesPolicies.juridictionSheetRequired(x, query.user),
         memo: ListNominationFilesQuery.memoOf(
           nominationFilesPolicies.membreMemoVisibility(
-            { reporterIds: x.reporters.map(({ user }) => user.id) },
+            { rapporteurIds: x.rapporteurs.map(({ user }) => user.id) },
             query.user,
           ),
           x.membreMemo,
@@ -371,7 +371,7 @@ export class ListNominationFilesQuery {
             : new Set(),
         }),
         nonDeportableMembres: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
-          ? nonDeportableMembres(reporters.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
+          ? nonDeportableMembres(rapporteurs.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
           : [],
         observations: (observations.get(x.id) ?? []).map((obs) => ({
           audition: observantAuditions.get(obs.magistrat.id) ?? null,
@@ -384,8 +384,8 @@ export class ListNominationFilesQuery {
         })),
         priorities: x.priorities.map(prismaPrioriteEnumToPriorityEnum),
         membresDeportes: membresDeportes.get(x.id) ?? [],
-        reporterWarnings: reporterWarnings(affectability),
-        reporters: x.reporters.map(({ user: { id, firstName, lastName } }) => ({
+        rapporteurWarnings: rapporteurWarnings(affectability),
+        rapporteurs: x.rapporteurs.map(({ user: { id, firstName, lastName } }) => ({
           firstName,
           id,
           lastName,
@@ -424,23 +424,23 @@ export class ListNominationFilesQuery {
       missingEvaluation?: boolean | undefined;
       outcomes: readonly (NominationFileOutcomeEnum | null)[];
       priorities: readonly (PriorityEnum | null)[];
-      reporterIds: readonly (string | null)[];
+      rapporteurIds: readonly (string | null)[];
       search: string | null;
     },
     lastVersion: OptionalAffectationVersion,
   ): NominationFilesWhere {
-    const [hasNoReporters, reporterIds] = partition(filters.reporterIds, (x) => x === null);
+    const [hasNoRapporteurs, rapporteurIds] = partition(filters.rapporteurIds, (x) => x === null);
     const [hasNoPriorities, priorities] = partition(filters.priorities, (x) => x === null);
     const [hasNoOutcome, outcomes] = partition(filters.outcomes, (x) => x === null);
 
     return {
       hasNoOutcome: hasNoOutcome.length > 0,
       hasNoPriorities: hasNoPriorities.length > 0,
-      hasNoReporters: hasNoReporters.length > 0,
+      hasNoRapporteurs: hasNoRapporteurs.length > 0,
       missingEvaluation: filters.missingEvaluation ?? null,
       outcomes: outcomes.length > 0 ? outcomes : null,
       priorities: priorities.length > 0 ? priorities.map(priorityEnumToPrismaPrioriteEnum) : null,
-      reporterIds: reporterIds.length > 0 ? reporterIds : null,
+      rapporteurIds: rapporteurIds.length > 0 ? rapporteurIds : null,
       search: filters.search?.trim() ? toFullTextQuery(filters.search) : null,
       versionId: lastVersion.optionalId,
     };
@@ -450,11 +450,11 @@ export class ListNominationFilesQuery {
 type NominationFilesWhere = {
   hasNoOutcome: boolean;
   hasNoPriorities: boolean;
-  hasNoReporters: boolean;
+  hasNoRapporteurs: boolean;
   missingEvaluation: boolean | null;
   outcomes: NominationFileOutcomeEnum[] | null;
   priorities: PrismaPrioriteEnum[] | null;
-  reporterIds: string[] | null;
+  rapporteurIds: string[] | null;
   search: string | null;
   versionId: string | undefined;
 };
@@ -533,7 +533,7 @@ const RawListedNominationFiles = z.array(
 
     membreMemo: z.string().nullable(),
 
-    reporters: z
+    rapporteurs: z
       .array(
         z.object({
           user: z.object({
@@ -573,7 +573,7 @@ const NominationFileAffectationItemSchema = z.object({
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
-      'updating the membres déportés, defining the outcome, affecting reporters and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
+      'updating the membres déportés, defining the outcome, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),
@@ -590,17 +590,17 @@ const NominationFileAffectationItemSchema = z.object({
       description:
         'the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat',
     }),
-  expectedReportersCount: z.number().nullable(),
+  expectedRapporteursCount: z.number().nullable(),
   missingEvaluation: z.boolean(),
   missingEvaluationComment: z.string().nullable(),
   nonAffectableMembres: z.array(z.object({ id: z.string(), reason: z.enum(NON_AFFECTABLE_REASONS) })),
   nonDeportableMembres: z
     .array(z.object({ id: z.string(), reason: z.enum(NON_DEPORTABLE_REASONS) }))
     .meta({ description: 'empty when the user cannot update the membres déportés on this file' }),
-  reporterWarnings: z.array(z.object({ id: z.string(), reason: z.enum(REPORTER_WARNING_REASONS) })).meta({
-    description: 'the reporters in place who keep the file despite a warning, for the secretariat only',
+  rapporteurWarnings: z.array(z.object({ id: z.string(), reason: z.enum(RAPPORTEUR_WARNING_REASONS) })).meta({
+    description: 'the rapporteurs in place who keep the file despite a warning, for the secretariat only',
   }),
-  reporters: z.array(
+  rapporteurs: z.array(
     z.object({
       id: z.string(),
       firstName: z.string(),

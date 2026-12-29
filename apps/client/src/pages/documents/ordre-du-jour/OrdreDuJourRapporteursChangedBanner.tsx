@@ -2,7 +2,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { AlertBanner, AlertBannerLink } from '@/shared/ui/alert-banner';
 
-export function OrdreDuJourReportersChangedBanner(props: { editionPath?: string; propositions: number }) {
+export function OrdreDuJourRapporteursChangedBanner(props: { editionPath?: string; propositions: number }) {
   const { editionPath, propositions } = props;
 
   return (

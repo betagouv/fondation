@@ -19,7 +19,7 @@ type InternalTransparenceFile = {
 
 export type LodamTransparenceFile = InternalTransparenceFile & {
   observers: string[];
-  reporters: string[];
+  rapporteurs: string[];
 };
 
 export type LodamTransparenceFileEntity = LodamTransparenceFile & { id: string };

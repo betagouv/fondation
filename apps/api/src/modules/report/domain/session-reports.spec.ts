@@ -6,7 +6,7 @@ import {
   SessionReports,
 } from './session-reports';
 
-const affectation = { nominationFileId: 'file-1', reporterId: 'reporter-1' };
+const affectation = { nominationFileId: 'file-1', rapporteurId: 'rapporteur-1' };
 
 function report(props: { createdAt?: string; hasContent?: boolean; id: string; isDeleted: boolean }) {
   return {
@@ -25,17 +25,17 @@ function sync(reports: SessionReport[], affectations = [affectation]) {
 }
 
 describe('SessionReports', () => {
-  it('should create a report for a reporter newly affected', () => {
+  it('should create a report for a rapporteur newly affected', () => {
     expect(sync([])).toEqual([new ReportsCreated('session-1', 'PARQUET', [affectation])]);
   });
 
-  it('should delete the report of a reporter taken off a file', () => {
+  it('should delete the report of a rapporteur taken off a file', () => {
     expect(sync([report({ id: 'report-1', isDeleted: false })], [])).toEqual([
       new ReportsDeleted(['report-1']),
     ]);
   });
 
-  it('should restore the report of a reporter affected again', () => {
+  it('should restore the report of a rapporteur affected again', () => {
     expect(sync([report({ id: 'report-1', isDeleted: true })])).toEqual([new ReportsRestored(['report-1'])]);
   });
 

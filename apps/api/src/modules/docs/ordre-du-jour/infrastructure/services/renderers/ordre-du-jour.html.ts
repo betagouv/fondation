@@ -24,7 +24,7 @@ type OrdreDuJourRenderContextNominationFile = {
   name: string;
   nominationFileId: string | null;
   number: number;
-  reporters: readonly string[];
+  rapporteurs: readonly string[];
   targetedGrade: string;
   targetedPosition: string | null;
 };
@@ -85,10 +85,10 @@ function displayFileContent(ctx: {
   const targetPosition = ctx.file.targetedPosition
     ? `, au poste ${requiresElision(ctx.file.targetedPosition) ? `d'` : 'de '}${ctx.file.targetedPosition} (${ctx.file.targetedGrade})`
     : '';
-  const reporters =
-    ctx.file.reporters.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.reporters)}` : '';
+  const rapporteurs =
+    ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetPosition}${reporters}.`;
+  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetPosition}${rapporteurs}.`;
 }
 
 function ordreDuJourNominationParagraph(ctx: {
@@ -207,7 +207,7 @@ export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<Ordr
       kind: 'file',
       nominationFileId: file.nominationFileId,
       outdated: Boolean(userDefined?.isOutdated),
-      reporters: file.reporters,
+      rapporteurs: file.rapporteurs,
       weight: file.number,
     };
   }

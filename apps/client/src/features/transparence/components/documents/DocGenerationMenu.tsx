@@ -86,16 +86,16 @@ function OfficialReportBlockerHint(props: {
             },
             { count: ordreDuJour.filesWithoutOutcome },
           ),
-        ordreDuJour.filesWithoutReporter > 0 &&
+        ordreDuJour.filesWithoutRapporteur > 0 &&
           formatMessage(
             {
               defaultMessage: `affecter un rapporteur à {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.filesWithoutReporter },
+            { count: ordreDuJour.filesWithoutRapporteur },
           ),
-        ordreDuJour.filesWithUnpublishedReporter > 0 &&
+        ordreDuJour.filesWithUnpublishedRapporteur > 0 &&
           formatMessage({ defaultMessage: 'publier la transparence aux membres' }),
       ].filter((label) => typeof label === 'string'),
       { type: 'conjunction' },

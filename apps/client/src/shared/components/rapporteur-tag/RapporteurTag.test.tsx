@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import { authKeys } from '@queries/auth.queries';
 
-import { ReporterTag } from './ReporterTag';
-import { ReporterTagList } from './ReporterTagList';
+import { RapporteurTag } from './RapporteurTag';
+import { RapporteurTagList } from './RapporteurTagList';
 
 const HONORINE = { firstName: 'Honorine', id: 'honorine', lastName: 'Valrose' };
 const ADA = { firstName: 'Ada', id: 'ada', lastName: 'Lovelace' };
@@ -18,7 +18,7 @@ function renderList(max?: number) {
   return render(
     <QueryClientProvider client={client}>
       <IntlProvider defaultLocale="fr" locale="fr">
-        <ReporterTagList max={max} reporters={[HONORINE, ADA]} />
+        <RapporteurTagList max={max} rapporteurs={[HONORINE, ADA]} />
       </IntlProvider>
     </QueryClientProvider>,
   );
@@ -27,13 +27,13 @@ function renderList(max?: number) {
 function renderTag(enableTooltip?: boolean, isCurrentUser?: boolean) {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
-      <ReporterTag enableTooltip={enableTooltip} isCurrentUser={isCurrentUser} reporter={HONORINE} />
+      <RapporteurTag enableTooltip={enableTooltip} isCurrentUser={isCurrentUser} rapporteur={HONORINE} />
     </IntlProvider>,
   );
 }
 
-describe('ReporterTag', () => {
-  it('describes the tag with the reporter full name', () => {
+describe('RapporteurTag', () => {
+  it('describes the tag with the rapporteur full name', () => {
     renderTag();
 
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Honorine VALROSE');
@@ -48,9 +48,9 @@ describe('ReporterTag', () => {
   it('states the excluded juridiction rather than the name alone', () => {
     render(
       <IntlProvider defaultLocale="fr" locale="fr">
-        <ReporterTag
+        <RapporteurTag
           excludedTitle="Juridiction exclue pour Honorine VALROSE : Cour d'appel de Lyon"
-          reporter={HONORINE}
+          rapporteur={HONORINE}
         />
       </IntlProvider>,
     );
@@ -67,8 +67,8 @@ describe('ReporterTag', () => {
   });
 });
 
-describe('ReporterTagList', () => {
-  it('gives each reporter its own tooltip, and addresses the current user', () => {
+describe('RapporteurTagList', () => {
+  it('gives each rapporteur its own tooltip, and addresses the current user', () => {
     renderList();
 
     expect(screen.getAllByRole('tooltip', { hidden: true }).map((tooltip) => tooltip.textContent)).toEqual([
@@ -83,7 +83,7 @@ describe('ReporterTagList', () => {
     expect(screen.getAllByRole('tooltip', { hidden: true }).at(0)).toHaveTextContent('Vous');
   });
 
-  it('names the reporters left out of the list in the remainder tooltip', () => {
+  it('names the rapporteurs left out of the list in the remainder tooltip', () => {
     renderList(1);
 
     expect(screen.getByText('+1')).toBeInTheDocument();

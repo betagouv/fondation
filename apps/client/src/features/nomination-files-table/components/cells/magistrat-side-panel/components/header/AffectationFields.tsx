@@ -3,7 +3,7 @@ import { useId, type Ref } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { MEMBRE_TAG } from '../membre-tag';
-import type { NonAffectableReason } from '../membres-deportes/reporters-deportes';
+import type { NonAffectableReason } from '../membres-deportes/rapporteurs-deportes';
 import { PriorityBadge } from '@/shared/components/priority-badge';
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown, type DropdownHandle } from '@/shared/ui/dropdown';
@@ -13,7 +13,7 @@ const PRIORITY_ITEMS = Object.values(PrioriteEnum);
 
 const NO_EXCLUSION: ReadonlyMap<string, string> = new Map();
 
-const NO_REPORTER = 'none';
+const NO_RAPPORTEUR = 'none';
 
 export function PrioritySelect(props: {
   disabled?: boolean;
@@ -38,13 +38,13 @@ export function PrioritySelect(props: {
   );
 }
 
-type Reporter = { firstName: string; lastName: string; userId: string };
+type Rapporteur = { firstName: string; lastName: string; userId: string };
 
-export function ReporterSelect(props: {
-  available: readonly Reporter[];
+export function RapporteurSelect(props: {
+  available: readonly Rapporteur[];
   disabled?: boolean;
   excludedTitleByRapporteurId?: ReadonlyMap<string, string>;
-  /** why a membre cannot become a reporter of the file */
+  /** why a membre cannot become a rapporteur of the file */
   nonAffectableReason?: (membreId: string) => NonAffectableReason | undefined;
   onChange: (ids: string[]) => void;
   onClear?: () => void;
@@ -63,14 +63,14 @@ export function ReporterSelect(props: {
   const hintId = useId();
 
   const blockedReasons = new Set<NonAffectableReason>();
-  const reporterOptions = [...available]
+  const rapporteurOptions = [...available]
     .sort((a, b) => a.lastName.localeCompare(b.lastName))
-    .map((reporter) => {
-      const reason = nonAffectableReason?.(reporter.userId);
+    .map((rapporteur) => {
+      const reason = nonAffectableReason?.(rapporteur.userId);
       const nonAffectable = !!reason;
       if (reason) blockedReasons.add(reason);
       // the reason already tells why a membre cannot be chosen
-      const title = nonAffectable ? undefined : excludedTitleByRapporteurId.get(reporter.userId);
+      const title = nonAffectable ? undefined : excludedTitleByRapporteurId.get(rapporteur.userId);
 
       return {
         disabled: nonAffectable,
@@ -89,15 +89,15 @@ export function ReporterSelect(props: {
             {reason === 'DEPORTE' ? (
               <FormattedMessage
                 defaultMessage="{membre} (déport)"
-                values={{ membre: membreFullName(reporter) }}
+                values={{ membre: membreFullName(rapporteur) }}
               />
             ) : reason === 'EXCLUDED_MAGISTRAT' ? (
               <FormattedMessage
                 defaultMessage="{membre} (magistrat exclu)"
-                values={{ membre: membreFullName(reporter) }}
+                values={{ membre: membreFullName(rapporteur) }}
               />
             ) : (
-              membreFullName(reporter)
+              membreFullName(rapporteur)
             )}
             {title && (
               <>
@@ -107,7 +107,7 @@ export function ReporterSelect(props: {
             )}
           </span>
         ),
-        value: reporter.userId,
+        value: rapporteur.userId,
       };
     });
 
@@ -124,11 +124,11 @@ export function ReporterSelect(props: {
               <FormattedMessage defaultMessage="Aucun" />
             </span>
           ),
-          value: NO_REPORTER,
+          value: NO_RAPPORTEUR,
         },
-        ...reporterOptions,
+        ...rapporteurOptions,
       ]
-    : reporterOptions;
+    : rapporteurOptions;
 
   return (
     <>
@@ -138,7 +138,7 @@ export function ReporterSelect(props: {
         label={<FormattedMessage defaultMessage="Affecter un rapporteur" />}
         multiple
         onSelect={(ids) => {
-          if (ids.includes(NO_REPORTER)) onClear?.();
+          if (ids.includes(NO_RAPPORTEUR)) onClear?.();
           else onChange(ids);
         }}
         options={options}

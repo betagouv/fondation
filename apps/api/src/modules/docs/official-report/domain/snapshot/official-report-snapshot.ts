@@ -68,7 +68,7 @@ export class OfficialReportSnapshot {
           this.filesSnapshot.files.get(nominationFileId)?.outcomeDiffers(outcome),
         );
 
-      // the ordre du jour adds or removes propositions: a renaming, a reporter or an outcome tells its own cause
+      // the ordre du jour adds or removes propositions: a renaming, a rapporteur or an outcome tells its own cause
       case 'OrdreDuJourNominationFilesUpdated': {
         const nominationFileIds = new Set(
           command.payload.files.map(({ nominationFileId }) => nominationFileId),
@@ -123,7 +123,7 @@ export class OfficialReportSnapshot {
           command.payload.files.flatMap((file) => this.filesSnapshot.diffFile(file)),
         );
 
-      case 'NominationFilesReportersUpdated':
+      case 'NominationFilesRapporteursUpdated':
       case 'OrdreDuJourNominationFilesUpdated':
         return this.invalidateFiles(this.filesSnapshot.diff(command.payload));
 
@@ -186,7 +186,7 @@ class OfficialReportSnapshotFilesCollection {
     membresDeportes?: readonly NamedMembre[];
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    reporters?: readonly NamedMembre[];
+    rapporteurs?: readonly NamedMembre[];
   }): OfficialReportSnapshotDiff['files'] {
     const file = this.files.get(next.nominationFileId);
     if (!file) return [{ action: 'create', nominationFileId: next.nominationFileId }];
@@ -208,7 +208,7 @@ class OfficialReportSnapshotFilesCollection {
       membresDeportes?: readonly NamedMembre[];
       nominationFileId: string;
       outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      reporters?: readonly NamedMembre[];
+      rapporteurs?: readonly NamedMembre[];
     }[];
   }): OfficialReportSnapshotDiff['files'] {
     return this.deletedFiles(next.files).concat(next.files.flatMap((file) => this.diffFile(file)));

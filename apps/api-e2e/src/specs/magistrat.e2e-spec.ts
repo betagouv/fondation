@@ -463,15 +463,15 @@ test.describe('Magistrat E2E', () => {
     });
   });
 
-  test('should give each nomination file of a magistrat its published reporters', async ({
+  test('should give each nomination file of a magistrat its published rapporteurs', async ({
     agent,
     expect,
     membre,
     valrose,
   }) => {
-    await agent.sessions.affectReporters({
+    await agent.sessions.affectRapporteurs({
       body: {
-        items: [{ nominationFileId: valrose.nominationFile.id, reporterIds: [membre['@user']!.id] }],
+        items: [{ nominationFileId: valrose.nominationFile.id, rapporteurIds: [membre['@user']!.id] }],
       },
       path: { sessionId: valrose.session.id },
       throwOnError: true,
@@ -479,7 +479,7 @@ test.describe('Magistrat E2E', () => {
     const unpublished = await agent.magistrats.listMagistratNominationFiles({
       path: { magistratId: valrose.magistratId },
     });
-    expect(unpublished.data!.items[0]!.reporters).toEqual([]);
+    expect(unpublished.data!.items[0]!.rapporteurs).toEqual([]);
 
     await agent.sessions.publishNominationSessionAffectationsVersion({
       path: { sessionId: valrose.session.id },
@@ -488,7 +488,7 @@ test.describe('Magistrat E2E', () => {
     const published = await agent.magistrats.listMagistratNominationFiles({
       path: { magistratId: valrose.magistratId },
     });
-    expect(published.data!.items[0]!.reporters).toEqual([expect.objectContaining({ id: membre['@user']!.id })]);
+    expect(published.data!.items[0]!.rapporteurs).toEqual([expect.objectContaining({ id: membre['@user']!.id })]);
   });
 
   test('should list the attachments of the observations of a session', async ({ agent, expect, valrose }) => {

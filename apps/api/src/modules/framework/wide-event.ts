@@ -239,7 +239,7 @@ export class WideEvent {
     if (!event) return;
 
     event['error.type'] = errorType(exception);
-    // The rule of the domain a 4xx wraps, as ReporterDeporte in a BadRequestException: no 4xx writes a line of its own
+    // The rule of the domain a 4xx wraps, as RapporteurDeporte in a BadRequestException: no 4xx writes a line of its own
     if (exception instanceof Error && exception.cause instanceof Error)
       event['error.cause.type'] = errorType(exception.cause);
     // Our own messages only: those of Prisma or pg, and the 404 of the router (no route), can quote personal data

@@ -23,7 +23,7 @@ test.describe('OrdreDuJour', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
 
     const foundFiles = await agent.docs.findOrdreDuJourNominationFiles({ path: { sessionId } });
@@ -85,7 +85,7 @@ test.describe('OrdreDuJour', () => {
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'SUSPENDED' },
-      reporters: [membre['@user']!],
+      rapporteurs: [membre['@user']!],
     });
     const sessionId = session.id;
     const [file] = session.files;
@@ -115,7 +115,7 @@ test.describe('OrdreDuJour', () => {
     expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_REPORTED' });
   });
 
-  test('should let an ordre du jour be made from reporters not yet published, and say so', async ({
+  test('should let an ordre du jour be made from rapporteurs not yet published, and say so', async ({
     agent,
     docs,
     expect,
@@ -125,8 +125,8 @@ test.describe('OrdreDuJour', () => {
     const sessionId = session.id;
     const [file] = session.files;
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId: file!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
 
@@ -149,7 +149,7 @@ test.describe('OrdreDuJour', () => {
     expect(ordreDuJour.response?.status).toBe(201);
   });
 
-  test('should list no reporter for an ordre du jour while the affectation is only a draft', async ({
+  test('should list no rapporteur for an ordre du jour while the affectation is only a draft', async ({
     agent,
     docs,
     expect,
@@ -159,14 +159,14 @@ test.describe('OrdreDuJour', () => {
     const sessionId = session.id;
     const [file] = session.files;
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId: file!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
       throwOnError: true,
     });
 
     const foundFiles = await agent.docs.findOrdreDuJourNominationFiles({ path: { sessionId } });
-    expect(foundFiles.data!.items.map(({ reporters }) => reporters)).toEqual([[], []]);
+    expect(foundFiles.data!.items.map(({ rapporteurs }) => rapporteurs)).toEqual([[], []]);
   });
 
   test('should name the magistrats of the files to select as the session files list does', async ({
@@ -187,18 +187,18 @@ test.describe('OrdreDuJour', () => {
     );
   });
 
-  test('should forget a reporter removed since the last publication', async ({ agent, docs, expect, membre }) => {
+  test('should forget a rapporteur removed since the last publication', async ({ agent, docs, expect, membre }) => {
     const session = await docs.session();
     const sessionId = session.id;
     const [file] = session.files;
 
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId: file!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
     await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId: file!.id, rapporteurIds: [] }] },
       path: { sessionId },
     });
 
@@ -206,14 +206,14 @@ test.describe('OrdreDuJour', () => {
     expect(readiness.data).toMatchObject({ canCreateOrdreDuJour: false, ordreDuJourBlocker: 'NO_AFFECTATION' });
   });
 
-  test('should follow in a draft the new name an admin gives a reporter, without flagging a block written by hand', async ({
+  test('should follow in a draft the new name an admin gives a rapporteur, without flagging a block written by hand', async ({
     admin,
     agent,
     docs,
     expect,
     membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }));
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ rapporteurs: [membre['@user']!] }));
     const before = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const [writtenBlock, generatedBlock] = before.data!.blocks;
     await agent.docs.editOrdreDuJourFileBlock({
@@ -244,7 +244,7 @@ test.describe('OrdreDuJour', () => {
     expect,
     membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }), {
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ rapporteurs: [membre['@user']!] }), {
       status: 'VALIDATED',
     });
     await admin.administration.updateName({
@@ -277,7 +277,7 @@ test.describe('OrdreDuJour', () => {
     membre,
     sql,
   }) => {
-    const session = await docs.session({ reporters: [membre['@user']!] });
+    const session = await docs.session({ rapporteurs: [membre['@user']!] });
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const validated = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const [writtenBlock, generatedBlock] = validated.data!.blocks;
@@ -307,7 +307,7 @@ test.describe('OrdreDuJour', () => {
     expect,
     membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }));
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ rapporteurs: [membre['@user']!] }));
     await agent.docs.generateOrdreDuJourHtml({ path: { ordreDuJourId }, throwOnError: true });
 
     await admin.administration.updateName({
@@ -465,15 +465,15 @@ test.describe('OrdreDuJour', () => {
     membre,
     registerUser,
   }) => {
-    const otherReporter = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ reporters: [membre['@user']!] });
+    const otherRapporteur = await registerUser('MEMBRE_DU_PARQUET');
+    const session = await docs.session({ rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
 
-    // the new reporters land in a draft the application opens on its own
-    await agent.sessions.affectReporters({
+    // the new rapporteurs land in a draft the application opens on its own
+    await agent.sessions.affectRapporteurs({
       body: {
-        items: session.files.map(({ id }) => ({ nominationFileId: id, reporterIds: [otherReporter.id] })),
+        items: session.files.map(({ id }) => ({ nominationFileId: id, rapporteurIds: [otherRapporteur.id] })),
       },
       path: { sessionId },
     });
@@ -493,14 +493,14 @@ test.describe('OrdreDuJour', () => {
     membre,
     registerUser,
   }) => {
-    const otherReporter = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ reporters: [membre['@user']!] });
+    const otherRapporteur = await registerUser('MEMBRE_DU_PARQUET');
+    const session = await docs.session({ rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
 
-    const affect = async (reporterId: string) => {
-      await agent.sessions.affectReporters({
+    const affect = async (rapporteurId: string) => {
+      await agent.sessions.affectRapporteurs({
         body: {
-          items: session.files.map(({ id }) => ({ nominationFileId: id, reporterIds: [reporterId] })),
+          items: session.files.map(({ id }) => ({ nominationFileId: id, rapporteurIds: [rapporteurId] })),
         },
         path: { sessionId },
       });
@@ -515,8 +515,8 @@ test.describe('OrdreDuJour', () => {
     };
     expect(await draftOf()).toBeNull();
 
-    // the new reporters land in a draft the application opens on its own
-    await affect(otherReporter.id);
+    // the new rapporteurs land in a draft the application opens on its own
+    await affect(otherRapporteur.id);
     expect(await draftOf()).toBe('SYSTEM');
 
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });

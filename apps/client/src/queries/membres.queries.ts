@@ -448,7 +448,7 @@ export function useWriteNominationFileMembreMemoMutation() {
           userId: mutation.userId,
         },
       }),
-    // a membre who became a reporter of the file is refused: the reload removes the memo from the panel,
+    // a membre who became a rapporteur of the file is refused: the reload removes the memo from the panel,
     // while a success, patched below, does not refetch every loaded page
     onError: (_error, { sessionId }) =>
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) }),

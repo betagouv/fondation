@@ -17,7 +17,7 @@ describe('ordreDuJourTemplate', () => {
         name: `MME Émilie du CHÂTELET`,
         nominationFileId: 'nf-1',
         number: 1,
-        reporters: ['MME Rosalind FRANKLIN'],
+        rapporteurs: ['MME Rosalind FRANKLIN'],
         targetedGrade: 'G3',
         targetedPosition: "présidente à la cour d'appel de Grenoble",
       },
@@ -75,7 +75,7 @@ describe('ordreDuJourTemplate', () => {
           "kind": "file",
           "nominationFileId": "nf-1",
           "outdated": false,
-          "reporters": [
+          "rapporteurs": [
             "MME Rosalind FRANKLIN",
           ],
           "weight": 1,
@@ -117,7 +117,7 @@ describe('ordreDuJourTemplate', () => {
           "kind": "file",
           "nominationFileId": "nf-1",
           "outdated": true,
-          "reporters": [
+          "rapporteurs": [
             "MME Rosalind FRANKLIN",
           ],
           "weight": 1,

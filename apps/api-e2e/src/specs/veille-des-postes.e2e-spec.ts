@@ -480,7 +480,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [membre['@user']!] },
+      { outcome: { comment: null, value: 'VALIDATED' }, rapporteurs: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -519,7 +519,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, reporters: [membre['@user']!] },
+      { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, rapporteurs: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -902,7 +902,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [membre['@user']!] },
+      { outcome: { comment: null, value: 'VALIDATED' }, rapporteurs: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });

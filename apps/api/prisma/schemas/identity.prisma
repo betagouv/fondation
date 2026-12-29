@@ -107,9 +107,9 @@ model User {
   presenterOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_presenter")
   publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")
   publisherOfAuditionPublications              AuditionPublication[]                       @relation("audition_publication_publisher")
+  rapporteurOnNominationFileIds                NominationFileToRapporteur[]
   readerOfSummaries                            SummaryReader[]
   removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
-  reporterOnNominationFileIds                  NominationFileToReporter[]
   secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")
   secretaireDeSeanceOfOfficialReports          OfficialReportVersion[]                     @relation("official_report_version_secretaire_de_seance")
   sessions                                     AuthSession[]

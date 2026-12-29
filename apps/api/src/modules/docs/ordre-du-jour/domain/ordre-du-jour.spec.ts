@@ -20,7 +20,7 @@ import {
   UnknownOrdreDuJourFileBlock,
   OrdreDuJourFilesAlreadyReported,
   OrdreDuJourFilesOutsideSession,
-  OrdreDuJourFilesReportersUpdated,
+  OrdreDuJourFilesRapporteursUpdated,
   OrdreDuJourFilesUpdated,
   OrdreDuJourValidated,
   OrdreDuJourWithoutValidatedVersion,
@@ -51,7 +51,7 @@ describe('OrdreDuJour', () => {
         name: faker.person.fullName(),
         number: 1,
         outcome: { comment: null, value: 'VALIDATED' },
-        reporters: [],
+        rapporteurs: [],
         targetedGrade: 'G3',
         targetedPosition: faker.lorem.sentence(10),
       },
@@ -90,7 +90,7 @@ describe('OrdreDuJour', () => {
             id: 1n,
             isManuallyEdited: false,
             nominationFileId: props.nominationFiles[0].id,
-            reporters: props.nominationFiles[0].reporters,
+            rapporteurs: props.nominationFiles[0].rapporteurs,
           },
         ],
         ordreDuJourId: id,
@@ -376,7 +376,7 @@ describe('OrdreDuJour', () => {
     });
   });
 
-  describe('the reporters of a file', () => {
+  describe('the rapporteurs of a file', () => {
     const RENAMED = { ...DURAND, name: 'Mme Lucie DURAND-PETIT' };
 
     function ordreDuJourReportedBy(localProps: {
@@ -392,15 +392,17 @@ describe('OrdreDuJour', () => {
               id: 1n,
               isManuallyEdited: localProps.isManuallyEdited,
               nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND],
+              rapporteurs: [DURAND],
             },
           ],
         },
       });
     }
 
-    function update(ordreDuJour: OrdreDuJour, reporters: readonly { id: string; name: string }[]): void {
-      ordreDuJour.updateFilesReporters({ nominationFiles: [{ id: props.nominationFiles[0].id, reporters }] });
+    function update(ordreDuJour: OrdreDuJour, rapporteurs: readonly { id: string; name: string }[]): void {
+      ordreDuJour.updateFilesRapporteurs({
+        nominationFiles: [{ id: props.nominationFiles[0].id, rapporteurs }],
+      });
     }
 
     it('should give a draft block nobody edited the new name, and say so', () => {
@@ -410,9 +412,9 @@ describe('OrdreDuJour', () => {
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'DESIGNATION'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourFilesRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] }],
+          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, rapporteurs: [RENAMED] }],
           true,
         ),
       ]);
@@ -424,9 +426,9 @@ describe('OrdreDuJour', () => {
       update(ordreDuJour, [RENAMED]);
 
       expect(ordreDuJour.messages).toEqual([
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourFilesRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] }],
+          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, rapporteurs: [RENAMED] }],
           false,
         ),
       ]);
@@ -438,16 +440,16 @@ describe('OrdreDuJour', () => {
       update(ordreDuJour, [MARTIN]);
 
       expect(ordreDuJour.messages).toEqual([
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
+        new OrdreDuJourFilesRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: true, nominationFileId: props.nominationFiles[0].id, reporters: [MARTIN] }],
+          [{ isOutdated: true, nominationFileId: props.nominationFiles[0].id, rapporteurs: [MARTIN] }],
           true,
         ),
       ]);
     });
 
-    it('should leave a validated ordre du jour as it was sent when a renaming puts its reporters in another order', () => {
+    it('should leave a validated ordre du jour as it was sent when a renaming puts its rapporteurs in another order', () => {
       const ordreDuJour = makeOrdreDuJour({
         actorId: null,
         isValidated: true,
@@ -457,7 +459,7 @@ describe('OrdreDuJour', () => {
               id: 1n,
               isManuallyEdited: false,
               nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND, MARTIN],
+              rapporteurs: [DURAND, MARTIN],
             },
           ],
         },
@@ -471,12 +473,12 @@ describe('OrdreDuJour', () => {
     it('should change nothing once none of its files is found among the session ones', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: false });
 
-      ordreDuJour.updateFilesReporters({ nominationFiles: [] });
+      ordreDuJour.updateFilesRapporteurs({ nominationFiles: [] });
 
       expect(ordreDuJour.messages).toEqual([]);
     });
 
-    it('should leave a validated ordre du jour as it was sent when a reporter is only renamed', () => {
+    it('should leave a validated ordre du jour as it was sent when a rapporteur is only renamed', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: true });
 
       update(ordreDuJour, [RENAMED]);
@@ -484,9 +486,9 @@ describe('OrdreDuJour', () => {
       expect(ordreDuJour.messages).toEqual([]);
     });
 
-    it('should name the reporters as they are today in a draft someone opens, without telling the application did', () => {
+    it('should name the rapporteurs as they are today in a draft someone opens, without telling the application did', () => {
       const ordreDuJour = makeOrdreDuJour({
-        currentNames: { membresDeportes: new Map(), reporters: new Map([[DURAND.id, RENAMED.name]]) },
+        currentNames: { membresDeportes: new Map(), rapporteurs: new Map([[DURAND.id, RENAMED.name]]) },
         isValidated: true,
         snapshot: {
           nominationFiles: [
@@ -494,9 +496,9 @@ describe('OrdreDuJour', () => {
               id: 1n,
               isManuallyEdited: false,
               nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND],
+              rapporteurs: [DURAND],
             },
-            { id: 2n, isManuallyEdited: true, nominationFileId: 'nf-2', reporters: [DURAND, MARTIN] },
+            { id: 2n, isManuallyEdited: true, nominationFileId: 'nf-2', rapporteurs: [DURAND, MARTIN] },
           ],
         },
       });
@@ -510,11 +512,11 @@ describe('OrdreDuJour', () => {
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, AUTHOR),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourFilesRapporteursUpdated(
           ordreDuJour.id,
           [
-            { isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] },
-            { isOutdated: false, nominationFileId: 'nf-2', reporters: [RENAMED, MARTIN] },
+            { isOutdated: false, nominationFileId: props.nominationFiles[0].id, rapporteurs: [RENAMED] },
+            { isOutdated: false, nominationFileId: 'nf-2', rapporteurs: [RENAMED, MARTIN] },
           ],
           true,
         ),
@@ -531,10 +533,10 @@ describe('OrdreDuJour', () => {
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, null),
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
+        new OrdreDuJourFilesRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [MARTIN] }],
+          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, rapporteurs: [MARTIN] }],
           true,
         ),
       ]);
@@ -603,12 +605,12 @@ describe('OrdreDuJour', () => {
     it('should tell the application updated it on its own', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: null });
 
-      ordreDuJour.updateFilesReporters({
-        nominationFiles: [{ id: props.nominationFiles[0].id, reporters: [DURAND] }],
+      ordreDuJour.updateFilesRapporteurs({
+        nominationFiles: [{ id: props.nominationFiles[0].id, rapporteurs: [DURAND] }],
       });
 
       expect(ordreDuJour.messages).toContainEqual(
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
       );
 
       expect(ordreDuJour.messages.some((message) => message instanceof OrdreDuJourDraftEdited)).toBe(false);
@@ -668,7 +670,7 @@ describe('OrdreDuJour', () => {
         const ordreDuJour = makeOrdreDuJour();
 
         const act = () =>
-          ordreDuJour.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['REPORTERS'] });
+          ordreDuJour.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['RAPPORTEURS'] });
 
         expect(act).toThrow(OrdreDuJourDraftChangedByTheApplication);
         expect(ordreDuJour.messages).toEqual([]);

@@ -23,7 +23,7 @@ import {
   useWriteObservationMembreCommentMutation,
 } from '@queries/observations.queries';
 
-// see ObservationService.writeMembreComment in apps/api: a session no longer open, or a membre no longer reporter, is refused with a 403
+// see ObservationService.writeMembreComment in apps/api: a session no longer open, or a membre no longer rapporteur, is refused with a 403
 const COMMENT_REFUSALS = defineMessages({
   forbidden: {
     defaultMessage:

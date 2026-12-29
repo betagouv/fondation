@@ -47,7 +47,7 @@ export class DetailAffectationHistoryQuery {
       draftVersionId: pending?.id ?? null,
       publishedVersionId: published?.id ?? null,
     });
-    // a draft back to the published reporters is no change: the membres already read it
+    // a draft back to the published rapporteurs is no change: the membres already read it
     const isPending = status === 'NEVER_PUBLISHED' || status === 'UNPUBLISHED_CHANGES';
 
     return {

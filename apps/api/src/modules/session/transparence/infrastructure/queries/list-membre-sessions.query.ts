@@ -31,7 +31,7 @@ export class ListMembreSessionsQuery {
       listMembreGardeDesSceauxSessions(query.user.id, userFormationRestriction),
     );
     const reportCounts = await this.reports.internalCountMembreReportStates({
-      reporterId: query.user.id,
+      rapporteurId: query.user.id,
       sessionIds: sessions.map(({ id }) => id),
     });
 
@@ -40,7 +40,7 @@ export class ListMembreSessionsQuery {
       fileCount: Number(session.fileCount ?? 0),
       formation: prismaFormationEnumToFormationEnum(session.formation),
       id: session.id,
-      isAffected: (session.reporterIds ?? []).length > 0,
+      isAffected: (session.rapporteurIds ?? []).length > 0,
       name: session.name,
       propositionCount: Number(session.propositionCount ?? 0),
       reportCounts: reportCounts.get(session.id) ?? noReportStates(),

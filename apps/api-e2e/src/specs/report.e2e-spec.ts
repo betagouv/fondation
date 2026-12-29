@@ -26,7 +26,7 @@ test.describe('Report E2E', () => {
     // the membre is affected so that a report is created for them
     const session = await sessions.createOne(
       { candidates: [CANDIDATE], createdAt: '22/04/2026', name: 'Transparence rapport' },
-      { reporters: [membre['@user']!] },
+      { rapporteurs: [membre['@user']!] },
     );
 
     nominationFileId = session.files[0]!.id;
@@ -113,12 +113,12 @@ test.describe('Report E2E', () => {
     expect(filesByNumber).toHaveLength(2);
 
     const filesInReverseOrder = [...filesByNumber].reverse();
-    const affectRes = await agent.sessions.affectReporters({
+    const affectRes = await agent.sessions.affectRapporteurs({
       body: {
         items: filesInReverseOrder.map((file) => ({
           nominationFileId: file.id,
           priorities: [],
-          reporterIds: [membre['@user']!.id],
+          rapporteurIds: [membre['@user']!.id],
         })),
       },
       path: { sessionId: session.id },
@@ -188,7 +188,7 @@ test.describe('Report E2E', () => {
     expect(responseBody.data?.attachments.map(({ name }) => name)).toContain(file.name);
   });
 
-  test('should let the admin impersonating a reporter read their report without changing it nor opening its attachments', async ({
+  test('should let the admin impersonating a rapporteur read their report without changing it nor opening its attachments', async ({
     expect,
     impersonate,
     membre,

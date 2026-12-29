@@ -28,65 +28,70 @@ function makeSnapshot(
 }
 
 describe('OrdreDuJourSnapshot', () => {
-  it('should detect a change in reporters', () => {
+  it('should detect a change in rapporteurs', () => {
     const snapshot = makeSnapshot([
-      { id: 1n, isManuallyEdited: false, nominationFileId: 'nf-1', reporters: [MAS, JARRE] },
-      { id: 2n, isManuallyEdited: false, nominationFileId: 'nf-2', reporters: [JARRE] },
+      { id: 1n, isManuallyEdited: false, nominationFileId: 'nf-1', rapporteurs: [MAS, JARRE] },
+      { id: 2n, isManuallyEdited: false, nominationFileId: 'nf-2', rapporteurs: [JARRE] },
     ]);
 
-    const diff = snapshot.diffReporters({ nominationFiles: [{ id: 'nf-1', reporters: [JARRE] }] });
+    const diff = snapshot.diffRapporteurs({ nominationFiles: [{ id: 'nf-1', rapporteurs: [JARRE] }] });
 
     assert.ok(diff.hasAny);
     expect(diff.updated).toEqual([
-      { isManuallyEdited: false, nominationFileId: 'nf-1', reporters: [JARRE], whoChanged: true },
+      { isManuallyEdited: false, nominationFileId: 'nf-1', rapporteurs: [JARRE], whoChanged: true },
     ]);
   });
 
   it('should not report any change, when none is made', () => {
     const snapshot = makeSnapshot([
-      { id: 1n, isManuallyEdited: false, nominationFileId: 'nf-1', reporters: [MAS, JARRE] },
+      { id: 1n, isManuallyEdited: false, nominationFileId: 'nf-1', rapporteurs: [MAS, JARRE] },
     ]);
 
-    const diff = snapshot.diffReporters({ nominationFiles: [{ id: 'nf-1', reporters: [MAS, JARRE] }] });
+    const diff = snapshot.diffRapporteurs({ nominationFiles: [{ id: 'nf-1', rapporteurs: [MAS, JARRE] }] });
 
     expect(diff.hasAny).toBe(false);
   });
 
   it('should tell a block written by hand apart', () => {
     const snapshot = makeSnapshot([
-      { id: 1n, isManuallyEdited: true, nominationFileId: 'nf-1', reporters: [JARRE] },
+      { id: 1n, isManuallyEdited: true, nominationFileId: 'nf-1', rapporteurs: [JARRE] },
     ]);
 
-    const diff = snapshot.diffReporters({ nominationFiles: [{ id: 'nf-1', reporters: [MAS] }] });
+    const diff = snapshot.diffRapporteurs({ nominationFiles: [{ id: 'nf-1', rapporteurs: [MAS] }] });
 
     assert.ok(diff.hasAny);
     expect(diff.updated).toEqual([
-      { isManuallyEdited: true, nominationFileId: 'nf-1', reporters: [MAS], whoChanged: true },
+      { isManuallyEdited: true, nominationFileId: 'nf-1', rapporteurs: [MAS], whoChanged: true },
     ]);
   });
 
-  it('should tell a renamed reporter from a new one', () => {
+  it('should tell a renamed rapporteur from a new one', () => {
     const snapshot = makeSnapshot([
-      { id: 1n, isManuallyEdited: true, nominationFileId: 'nf-1', reporters: [MAS] },
+      { id: 1n, isManuallyEdited: true, nominationFileId: 'nf-1', rapporteurs: [MAS] },
     ]);
     const renamed = { ...MAS, name: 'Mme Jeanne MAS-DUPONT' };
 
-    const diff = snapshot.diffReporters({ nominationFiles: [{ id: 'nf-1', reporters: [renamed] }] });
+    const diff = snapshot.diffRapporteurs({ nominationFiles: [{ id: 'nf-1', rapporteurs: [renamed] }] });
 
     assert.ok(diff.hasAny);
     expect(diff.updated).toEqual([
-      { isManuallyEdited: true, nominationFileId: 'nf-1', reporters: [renamed], whoChanged: false },
+      { isManuallyEdited: true, nominationFileId: 'nf-1', rapporteurs: [renamed], whoChanged: false },
     ]);
   });
 
-  it('should know a reporter stored without id by name', () => {
+  it('should know a rapporteur stored without id by name', () => {
     const snapshot = makeSnapshot([
-      { id: 1n, isManuallyEdited: true, nominationFileId: 'nf-1', reporters: [{ id: null, name: MAS.name }] },
+      {
+        id: 1n,
+        isManuallyEdited: true,
+        nominationFileId: 'nf-1',
+        rapporteurs: [{ id: null, name: MAS.name }],
+      },
     ]);
 
-    const sameName = snapshot.diffReporters({ nominationFiles: [{ id: 'nf-1', reporters: [MAS] }] });
-    const otherName = snapshot.diffReporters({
-      nominationFiles: [{ id: 'nf-1', reporters: [{ ...MAS, name: 'Mme Jeanne MAS-DUPONT' }] }],
+    const sameName = snapshot.diffRapporteurs({ nominationFiles: [{ id: 'nf-1', rapporteurs: [MAS] }] });
+    const otherName = snapshot.diffRapporteurs({
+      nominationFiles: [{ id: 'nf-1', rapporteurs: [{ ...MAS, name: 'Mme Jeanne MAS-DUPONT' }] }],
     });
 
     expect(sameName.hasAny).toBe(false);

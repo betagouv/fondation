@@ -20,7 +20,7 @@ export class SearchNominationFileMembresReportQuery {
       where: {
         isDeleted: false,
         nominationFileId: query.nominationFileId,
-        reporterId: query.userId,
+        rapporteurId: query.userId,
         sessionId: query.sessionId,
       },
       orderBy: { createdAt: 'desc' },

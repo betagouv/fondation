@@ -19,7 +19,7 @@ import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePa
 import { MembreReportStateCell } from './cells/MembreReportStateCell';
 import { NominationFileOutcome } from './cells/nomination-file-outcome/NominationFileOutcome';
 import { ObservantsCell } from './cells/ObservantsCell';
-import { ReportersCell } from './cells/reporters/ReportersCell';
+import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
 import { NominationFileTargetPositionCell } from './cells/targeted-position/NominationFileTargetPositionCell';
 import { SessionFilesTable } from './SessionFilesTable';
 
@@ -47,11 +47,11 @@ function useMembreSessionFilesColumns() {
         sortDescFirst: true,
       }),
 
-      h.accessor('reporters', {
-        cell: ({ row }) => <ReportersCell dossier={row.original} />,
+      h.accessor('rapporteurs', {
+        cell: ({ row }) => <RapporteursCell dossier={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        meta: { filters: filters.reporters },
+        meta: { filters: filters.rapporteurs },
         size: 130,
       }),
 

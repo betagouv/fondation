@@ -16,7 +16,7 @@ function makeFile(overrides: Partial<PlainOfficialReportSnapshotFile> = {}): Off
     nominationFileId: NOMINATION_FILE_ID,
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
     outcome: { comment: null, value: 'SUSPENDED' },
-    reporters: [DURAND],
+    rapporteurs: [DURAND],
     ...overrides,
   });
 }
@@ -79,45 +79,45 @@ describe('OfficialReportSnapshotFile', () => {
       membresDeportes: [FORGET],
       nominationFileId: NOMINATION_FILE_ID,
       outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [DURAND],
+      rapporteurs: [DURAND],
     });
 
     expect(diff).toEqual([]);
   });
 
-  describe('reporters', () => {
-    it('lets a generated block follow a renamed reporter', () => {
+  describe('rapporteurs', () => {
+    it('lets a generated block follow a renamed rapporteur', () => {
       const file = makeFile();
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DURAND_RENAMED] });
+      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] });
 
-      expect(diff).toMatchObject([{ action: 'update', reporters: [DURAND_RENAMED] }]);
+      expect(diff).toMatchObject([{ action: 'update', rapporteurs: [DURAND_RENAMED] }]);
     });
 
     it('keeps the name a block written by hand gives without flagging it', () => {
       const file = makeFile({ hasManuallyEditedHtml: true });
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DURAND_RENAMED] });
+      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] });
 
       // the stored name still follows, for the block to print it once given back to the template
-      expect(diff).toMatchObject([{ action: 'rename', reporters: [DURAND_RENAMED] }]);
+      expect(diff).toMatchObject([{ action: 'rename', rapporteurs: [DURAND_RENAMED] }]);
     });
 
     it('flags a block written by hand once another membre reports', () => {
       const file = makeFile({ hasManuallyEditedHtml: true });
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DUPONT] });
+      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DUPONT] });
 
-      expect(diff).toMatchObject([{ action: 'outdate', reporters: [DUPONT] }]);
+      expect(diff).toMatchObject([{ action: 'outdate', rapporteurs: [DUPONT] }]);
     });
 
-    it('knows a reporter stored before the ids were kept by name only', () => {
-      const file = makeFile({ hasManuallyEditedHtml: true, reporters: [{ id: null, name: DURAND.name }] });
+    it('knows a rapporteur stored before the ids were kept by name only', () => {
+      const file = makeFile({ hasManuallyEditedHtml: true, rapporteurs: [{ id: null, name: DURAND.name }] });
 
-      expect(file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DURAND] })).toEqual([]);
-      expect(file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DURAND_RENAMED] })).toMatchObject([
-        { action: 'outdate' },
-      ]);
+      expect(file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND] })).toEqual([]);
+      expect(
+        file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] }),
+      ).toMatchObject([{ action: 'outdate' }]);
     });
   });
 

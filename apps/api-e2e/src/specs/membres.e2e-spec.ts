@@ -105,7 +105,7 @@ test.describe('Membres E2E', () => {
           createdAt: '22/04/2026',
           name: `Rapports (${randomUUID()})`,
         },
-        { reporters: [{ id: membreId }] },
+        { rapporteurs: [{ id: membreId }] },
       );
 
       const { data } = await agent.membres.detailsMembre({ path: { userId: membreId }, throwOnError: true });

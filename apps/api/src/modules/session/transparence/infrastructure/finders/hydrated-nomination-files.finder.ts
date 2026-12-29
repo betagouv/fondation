@@ -27,7 +27,7 @@ export type HydratedNominationFile = {
   id: string;
   name: string;
   number: number | null;
-  reporters: { id: string; firstName: string; lastName: string }[];
+  rapporteurs: { id: string; firstName: string; lastName: string }[];
   session: {
     canOpen: boolean;
     date: DateOnlyJson;
@@ -193,13 +193,13 @@ export class HydratedNominationFilesFinder {
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });
-    const reporters = await this.versions.findPublishedReporters(query);
+    const rapporteurs = await this.versions.findPublishedRapporteurs(query);
 
     // the caller's order is kept, a sorted page stays sorted
     const rawFilesById = new Map(rawFiles.map((file) => [file.id, file]));
     const files = query.nominationFileIds.flatMap((id) => {
       const file = rawFilesById.get(id);
-      return file ? [{ ...file, reporters: reporters.get(id) ?? [] }] : [];
+      return file ? [{ ...file, rapporteurs: rapporteurs.get(id) ?? [] }] : [];
     });
 
     const sessionIds = Array.from(new Set(files.map(({ session }) => session.id)));
@@ -227,7 +227,7 @@ export class HydratedNominationFilesFinder {
               value: file.outcome,
             }
           : null,
-        reporters: file.reporters,
+        rapporteurs: file.rapporteurs,
         session: {
           canOpen: canReadSession(file.session, query),
           date: DateOnly.fromUtcDate(file.session.date).toJson(),

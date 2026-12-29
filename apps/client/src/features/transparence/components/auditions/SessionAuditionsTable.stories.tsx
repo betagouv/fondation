@@ -30,7 +30,7 @@ const AUDITIONS: Auditions = [
     propositions: [
       { label: 'HH - Première présidente CA DOUAI', nominationFileId: 'file-1', observationId: null },
     ],
-    reporters: [{ firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' }],
+    rapporteurs: [{ firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' }],
     role: 'PROPOSED',
   },
   {
@@ -45,7 +45,7 @@ const AUDITIONS: Auditions = [
     propositions: [
       { label: 'HH - Procureur général CA AMIENS', nominationFileId: 'file-2', observationId: null },
     ],
-    reporters: [],
+    rapporteurs: [],
     role: 'PROPOSED',
   },
 ];

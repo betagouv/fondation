@@ -38,7 +38,7 @@ enum PrismaDocSystemUpdateCauseEnum {
   ORDRE_DU_JOUR_PROPOSITIONS
   ORDRE_DU_JOUR_TEXT
   OUTCOME
-  REPORTERS
+  RAPPORTEURS
   SESSION_DATE
 
   @@map("doc_system_update_cause_enum")
@@ -147,7 +147,7 @@ model OrdreDuJourNominationFile {
   outcome          PrismaDocsFileOutcomeEnum?
   outcomeComment   String?                    @map("outcome_comment")
   // `{ id, name }[]`, like the official report's
-  reporters        Json                       @db.JsonB
+  rapporteurs      Json                       @db.JsonB
 
   htmlEdited   String?   @map("html_edited")
   htmlOutdated Boolean   @default(false) @map("html_outdated")
@@ -292,7 +292,7 @@ model OfficialReportNominationFile {
   outcome          PrismaDocsFileOutcomeEnum
   outcomeComment   String?                   @map("outcome_comment")
   // `{ id, name }[]`, like `membresDeportes`
-  reporters        Json                      @db.JsonB
+  rapporteurs      Json                      @db.JsonB
 
   htmlEdited          String?   @map("html_edited")
   htmlOutdated        Boolean   @default(false) @map("html_outdated")
@@ -430,7 +430,7 @@ model JusticePresentationPlanNominationFile {
   targetedGrade    String                    @map("targeted_grade")
   outcome          PrismaDocsFileOutcomeEnum
   outcomeComment   String?                   @map("outcome_comment")
-  reporters        String[]
+  rapporteurs      String[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

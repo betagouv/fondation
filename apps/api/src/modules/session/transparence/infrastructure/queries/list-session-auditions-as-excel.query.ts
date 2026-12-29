@@ -72,7 +72,7 @@ export class ListSessionAuditionsAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (audition) => audition.reporters.map(lastNameFirst),
+              valueOf: (audition) => audition.rapporteurs.map(lastNameFirst),
               width: 20,
             },
             {

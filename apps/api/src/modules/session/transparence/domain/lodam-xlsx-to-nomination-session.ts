@@ -117,11 +117,11 @@ export function parseLodamXlsxLine(
   output.set('rank', rank || null);
 
   output.set(
-    'reporters',
-    (line.reporters ?? '')
+    'rapporteurs',
+    (line.rapporteurs ?? '')
       .split('\n')
       .map((x) => x.trim())
-      .filter((x) => x !== EMPTY_PLACEHOLDERS.reporters && !!x),
+      .filter((x) => x !== EMPTY_PLACEHOLDERS.rapporteurs && !!x),
   );
 
   output.set(
@@ -227,14 +227,14 @@ const RAW_LODAM_HEADERS = [
   'lastRankingDate',
   '_eqav',
   'observers',
-  'reporters',
+  'rapporteurs',
   'careerInformation',
   'biography',
 ] as const;
 
 const EMPTY_PLACEHOLDERS = {
   date: 'NON DEFINI',
-  reporters: 'SANS AFFECTATION',
+  rapporteurs: 'SANS AFFECTATION',
 } as const;
 
 /**

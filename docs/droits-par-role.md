@@ -248,14 +248,14 @@ Un Membre ne voit pas le commentaire de décision d'un dossier. Un rapporteur du
 
 ### Affectation
 
-| Action                             | Endpoint                                                                     | Membre                                 | Secrétariat général | Administrateur | Journal                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | ------------------- | -------------- | ------------------------------------------------------- |
-| Lister les rapporteurs affectés    | `GET /sessions/v2/:sessionId/files/reporters/versions/last/membres`          | ✓ si sa formation, affectation publiée | ✓                   | ✓              | —                                                       |
-| Affecter des rapporteurs           | `POST /sessions/v2/:sessionId/files/reporters`                               | —                                      | ✓                   | ✓              | Affectation ou changement d'affectation d'un rapporteur |
-| Affecter automatiquement           | `POST /sessions/v2/:sessionId/auto-affectation`                              | —                                      | ✓                   | ✓              | Affectation automatique des rapporteurs                 |
-| Publier l'affectation              | `POST /sessions/v2/:sessionId/files/reporters/versions`                      | —                                      | ✓                   | ✓              | Publication aux membres                                 |
-| Voir l'historique de l'affectation | `GET /sessions/v2/:sessionId/files/reporters/versions/history`               | —                                      | ✓                   | ✓              | —                                                       |
-| Compter les dossiers non affectés  | `GET /sessions/v2/:sessionId/files/reporters/versions/last/unaffected-count` | —                                      | ✓                   | ✓              | —                                                       |
+| Action                             | Endpoint                                                                       | Membre                                 | Secrétariat général | Administrateur | Journal                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------- | ------------------- | -------------- | ------------------------------------------------------- |
+| Lister les rapporteurs affectés    | `GET /sessions/v2/:sessionId/files/rapporteurs/versions/last/membres`          | ✓ si sa formation, affectation publiée | ✓                   | ✓              | —                                                       |
+| Affecter des rapporteurs           | `POST /sessions/v2/:sessionId/files/rapporteurs`                               | —                                      | ✓                   | ✓              | Affectation ou changement d'affectation d'un rapporteur |
+| Affecter automatiquement           | `POST /sessions/v2/:sessionId/auto-affectation`                                | —                                      | ✓                   | ✓              | Affectation automatique des rapporteurs                 |
+| Publier l'affectation              | `POST /sessions/v2/:sessionId/files/rapporteurs/versions`                      | —                                      | ✓                   | ✓              | Publication aux membres                                 |
+| Voir l'historique de l'affectation | `GET /sessions/v2/:sessionId/files/rapporteurs/versions/history`               | —                                      | ✓                   | ✓              | —                                                       |
+| Compter les dossiers non affectés  | `GET /sessions/v2/:sessionId/files/rapporteurs/versions/last/unaffected-count` | —                                      | ✓                   | ✓              | —                                                       |
 
 ### Rapports
 

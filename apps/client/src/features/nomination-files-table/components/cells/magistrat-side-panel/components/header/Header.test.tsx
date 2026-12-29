@@ -28,7 +28,7 @@ const SESSION_ID = 'session-1';
 const CURRENT_USER_ID = 'current-user';
 
 const CURRENT_USER = { firstName: 'Jean', id: CURRENT_USER_ID, lastName: 'Petit' };
-const OTHER_REPORTER = { firstName: 'Marie', id: 'reporter-1', lastName: 'Lefevre' };
+const OTHER_RAPPORTEUR = { firstName: 'Marie', id: 'rapporteur-1', lastName: 'Lefevre' };
 const LYON = { id: 'CA  LYON', label: "Cour d'appel de Lyon" };
 const RENNES = { id: 'CA  RENNES', label: "Cour d'appel de Rennes" };
 
@@ -51,7 +51,7 @@ function renderHeader(options: {
   const membres = {
     items: [
       { ...CURRENT_USER, excludedJuridictions: [], status: 'ACTIVE' },
-      { ...OTHER_REPORTER, excludedJuridictions: [], status: 'ACTIVE' },
+      { ...OTHER_RAPPORTEUR, excludedJuridictions: [], status: 'ACTIVE' },
     ],
   };
   client.setQueryData(membreKeys.listMembres(membreListOptions), membres);
@@ -90,23 +90,23 @@ function renderHeader(options: {
   );
 }
 
-describe('Header reporter status', () => {
-  it('announces when no reporter is assigned', () => {
-    renderHeader({ nominationFile: makeSessionNominationFile({ reporters: [] }) });
+describe('Header rapporteur status', () => {
+  it('announces when no rapporteur is assigned', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile({ rapporteurs: [] }) });
 
     expect(screen.getByText('Affectation non effectuée')).toBeInTheDocument();
   });
 
-  it('lists reporters when the current user is not one of them', () => {
-    renderHeader({ nominationFile: makeSessionNominationFile({ reporters: [OTHER_REPORTER] }) });
+  it('lists rapporteurs when the current user is not one of them', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile({ rapporteurs: [OTHER_RAPPORTEUR] }) });
 
     expect(screen.getByText('Marie LEFEVRE')).toBeInTheDocument();
     expect(screen.queryByText('Vous êtes rapporteur')).not.toBeInTheDocument();
   });
 
-  it('highlights the current user as a reporter, with co-reporters', () => {
+  it('highlights the current user as a rapporteur, with co-rapporteurs', () => {
     renderHeader({
-      nominationFile: makeSessionNominationFile({ reporters: [CURRENT_USER, OTHER_REPORTER] }),
+      nominationFile: makeSessionNominationFile({ rapporteurs: [CURRENT_USER, OTHER_RAPPORTEUR] }),
     });
 
     expect(screen.getByText('Vous êtes rapporteur')).toBeInTheDocument();
@@ -115,8 +115,8 @@ describe('Header reporter status', () => {
     expect(screen.queryByText('Jean PETIT')).not.toBeInTheDocument();
   });
 
-  it('marks the current user as the sole reporter, without co-reporters', () => {
-    renderHeader({ nominationFile: makeSessionNominationFile({ reporters: [CURRENT_USER] }) });
+  it('marks the current user as the sole rapporteur, without co-rapporteurs', () => {
+    renderHeader({ nominationFile: makeSessionNominationFile({ rapporteurs: [CURRENT_USER] }) });
 
     expect(screen.getByText('Vous êtes rapporteur')).toBeInTheDocument();
     expect(screen.queryByText('avec')).not.toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('Header reporter status', () => {
     renderHeader({
       isSg: false,
       myReport: { id: 'report-1', state: 'IN_PROGRESS' },
-      nominationFile: makeSessionNominationFile({ reporters: [CURRENT_USER] }),
+      nominationFile: makeSessionNominationFile({ rapporteurs: [CURRENT_USER] }),
     });
 
     expect(screen.getByRole('link', { name: 'Voir mon rapport' })).toHaveAttribute(
@@ -136,12 +136,12 @@ describe('Header reporter status', () => {
     );
   });
 
-  it('lists the membres déportés to a membre, under the reporters', () => {
+  it('lists the membres déportés to a membre, under the rapporteurs', () => {
     renderHeader({
       isSg: false,
       nominationFile: makeSessionNominationFile({
-        membresDeportes: [OTHER_REPORTER],
-        reporters: [CURRENT_USER],
+        membresDeportes: [OTHER_RAPPORTEUR],
+        rapporteurs: [CURRENT_USER],
       }),
     });
 
@@ -152,8 +152,8 @@ describe('Header reporter status', () => {
   it('leaves the membres déportés to the outcome section for the secretariat general', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        membresDeportes: [OTHER_REPORTER],
-        reporters: [CURRENT_USER],
+        membresDeportes: [OTHER_RAPPORTEUR],
+        rapporteurs: [CURRENT_USER],
       }),
     });
 
@@ -161,16 +161,16 @@ describe('Header reporter status', () => {
   });
 
   it('hides the report link when the current user has no report', () => {
-    renderHeader({ nominationFile: makeSessionNominationFile({ reporters: [OTHER_REPORTER] }) });
+    renderHeader({ nominationFile: makeSessionNominationFile({ rapporteurs: [OTHER_RAPPORTEUR] }) });
 
     expect(screen.queryByRole('link', { name: 'Voir mon rapport' })).not.toBeInTheDocument();
   });
 
-  it('flags a reporter excluded from the juridiction of the file', () => {
+  it('flags a rapporteur excluded from the juridiction of the file', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        excludedJuridictionConflicts: [{ juridiction: LYON, membre: OTHER_REPORTER }],
-        reporters: [OTHER_REPORTER],
+        excludedJuridictionConflicts: [{ juridiction: LYON, membre: OTHER_RAPPORTEUR }],
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -179,14 +179,14 @@ describe('Header reporter status', () => {
     ).toBeInTheDocument();
   });
 
-  it('names every excluded juridiction of the file for the same reporter', () => {
+  it('names every excluded juridiction of the file for the same rapporteur', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
         excludedJuridictionConflicts: [
-          { juridiction: LYON, membre: OTHER_REPORTER },
-          { juridiction: RENNES, membre: OTHER_REPORTER },
+          { juridiction: LYON, membre: OTHER_RAPPORTEUR },
+          { juridiction: RENNES, membre: OTHER_RAPPORTEUR },
         ],
-        reporters: [OTHER_REPORTER],
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -232,7 +232,7 @@ describe('Header edition', () => {
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
-      nominationFile: makeSessionNominationFile({ content: { lockedReason: null }, reporters: [] }),
+      nominationFile: makeSessionNominationFile({ content: { lockedReason: null }, rapporteurs: [] }),
     });
 
     expect(screen.getByText('Affectation non effectuée')).toBeInTheDocument();
@@ -252,7 +252,7 @@ describe('Header edition', () => {
   });
 
   it('saves only the priorities when they alone changed, then leaves edit mode', async () => {
-    const affectReporters = vi.spyOn($api.sessions, 'affectReporters');
+    const affectRapporteurs = vi.spyOn($api.sessions, 'affectRapporteurs');
     const updatePriorities = vi
       .spyOn($api.sessions, 'updateNominationFilesPriorities')
       .mockResolvedValue({} as Awaited<ReturnType<typeof $api.sessions.updateNominationFilesPriorities>>);
@@ -262,7 +262,7 @@ describe('Header edition', () => {
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
         priorities: [PrioriteEnum.ETOILE],
-        reporters: [OTHER_REPORTER],
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -270,7 +270,7 @@ describe('Header edition', () => {
     await user.click(screen.getByRole('button', { name: 'Retirer Étoilé' }));
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
-    expect(affectReporters).not.toHaveBeenCalled();
+    expect(affectRapporteurs).not.toHaveBeenCalled();
     expect(updatePriorities).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { items: [{ nominationFileId: 'nomination-file', priorities: [] }] },
@@ -282,8 +282,8 @@ describe('Header edition', () => {
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
   });
 
-  it('saves only the reporters when they alone changed, then leaves edit mode', async () => {
-    const affectReporters = vi.spyOn($api.sessions, 'affectReporters').mockResolvedValue({} as never);
+  it('saves only the rapporteurs when they alone changed, then leaves edit mode', async () => {
+    const affectRapporteurs = vi.spyOn($api.sessions, 'affectRapporteurs').mockResolvedValue({} as never);
     const updatePriorities = vi.spyOn($api.sessions, 'updateNominationFilesPriorities');
     const user = userEvent.setup();
     renderHeader({
@@ -291,7 +291,7 @@ describe('Header edition', () => {
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
         priorities: [PrioriteEnum.ETOILE],
-        reporters: [OTHER_REPORTER],
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -301,9 +301,9 @@ describe('Header edition', () => {
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
     expect(updatePriorities).not.toHaveBeenCalled();
-    expect(affectReporters).toHaveBeenCalledWith(
+    expect(affectRapporteurs).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: { items: [{ nominationFileId: 'nomination-file', reporterIds: [] }] },
+        body: { items: [{ nominationFileId: 'nomination-file', rapporteurIds: [] }] },
         path: { sessionId: SESSION_ID },
       }),
     );
@@ -311,14 +311,14 @@ describe('Header edition', () => {
     expect(await screen.findByRole('button', { name: 'Modifier' })).toBeInTheDocument();
   });
 
-  it('keeps the membres the API refuses to affect out of the reporters', async () => {
+  it('keeps the membres the API refuses to affect out of the rapporteurs', async () => {
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
-        nonAffectableMembres: [{ id: OTHER_REPORTER.id, reason: 'DEPORTE' }],
-        reporters: [],
+        nonAffectableMembres: [{ id: OTHER_RAPPORTEUR.id, reason: 'DEPORTE' }],
+        rapporteurs: [],
       }),
     });
 
@@ -337,7 +337,7 @@ describe('Header edition', () => {
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
         priorities: [PrioriteEnum.ETOILE],
-        reporters: [OTHER_REPORTER],
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -350,27 +350,27 @@ describe('Header edition', () => {
   });
 });
 
-describe('Header missing second reporter', () => {
+describe('Header missing second rapporteur', () => {
   // jsdom implements no layout, so scrollIntoView is absent from Element.prototype
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('stays silent on a position expecting no particular reporters', () => {
+  it('stays silent on a position expecting no particular rapporteurs', () => {
     renderHeader({
-      nominationFile: makeSessionNominationFile({ expectedReportersCount: null, reporters: [] }),
+      nominationFile: makeSessionNominationFile({ expectedRapporteursCount: null, rapporteurs: [] }),
     });
 
     expect(screen.queryByText('2 rapporteurs sont attendus pour ce poste')).not.toBeInTheDocument();
   });
 
-  it('opens the affectation and focuses the reporter select', async () => {
+  it('opens the affectation and focuses the rapporteur select', async () => {
     const user = userEvent.setup();
     renderHeader({
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
-        expectedReportersCount: 2,
-        reporters: [OTHER_REPORTER],
+        expectedRapporteursCount: 2,
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -381,13 +381,13 @@ describe('Header missing second reporter', () => {
     expect(screen.getByRole('button', { name: /Affecter un rapporteur/ })).toHaveFocus();
   });
 
-  it('keeps warning until a second reporter is selected', async () => {
+  it('keeps warning until a second rapporteur is selected', async () => {
     const user = userEvent.setup();
     renderHeader({
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
-        expectedReportersCount: 2,
-        reporters: [OTHER_REPORTER],
+        expectedRapporteursCount: 2,
+        rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
 
@@ -478,8 +478,8 @@ describe('Header accessibility', () => {
     const { container } = renderHeader({
       myReport: { id: 'report-1', state: 'IN_PROGRESS' },
       nominationFile: makeSessionNominationFile({
-        membresDeportes: [OTHER_REPORTER],
-        reporters: [CURRENT_USER],
+        membresDeportes: [OTHER_RAPPORTEUR],
+        rapporteurs: [CURRENT_USER],
       }),
       priorFollowUps: [
         { comments: [], value: 'REFERENCE' },

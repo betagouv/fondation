@@ -9,7 +9,7 @@ export type OrdreDuJourNominationFile = {
   name: string;
   number: number;
   outcome: { comment: string | null; value: DocNominationFileOutcomeEnum } | null;
-  reporters: readonly NamedMembre[];
+  rapporteurs: readonly NamedMembre[];
   targetedGrade: GradeEnum;
   targetedPosition: string | null;
 };

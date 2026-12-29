@@ -3,12 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { authKeys } from '@queries/auth.queries';
 
-import { ReporterTagList } from './ReporterTagList';
+import { RapporteurTagList } from './RapporteurTagList';
 
 const CAMILLE = { firstName: 'Camille', id: 'camille', lastName: 'Commun' };
 const MARIE = { firstName: 'Marie', id: 'marie', lastName: 'Curie' };
 
-const OTHER_REPORTERS = [
+const OTHER_RAPPORTEURS = [
   { firstName: 'Honorine', id: 'honorine', lastName: 'Valrose' },
   { firstName: 'Ada', id: 'ada', lastName: 'Lovelace' },
   { firstName: 'Jean-Pierre', id: 'jean-pierre', lastName: 'de la Tour' },
@@ -17,7 +17,7 @@ const OTHER_REPORTERS = [
   { firstName: 'Paul', id: 'paul', lastName: 'Parquet' },
 ];
 
-function ReporterTagListStory(props: { excludedJuridiction: boolean; max: number }) {
+function RapporteurTagListStory(props: { excludedJuridiction: boolean; max: number }) {
   const camille = props.excludedJuridiction
     ? { ...CAMILLE, excludedTitle: "Juridiction exclue pour Camille COMMUN : Cour d'appel de Lyon" }
     : CAMILLE;
@@ -28,14 +28,14 @@ function ReporterTagListStory(props: { excludedJuridiction: boolean; max: number
         client.setQueryData(authKeys.introspectSession(), { ...MARIE, role: 'MEMBRE_DU_SIEGE' })
       }
     >
-      <ReporterTagList max={props.max} reporters={[camille, ...OTHER_REPORTERS]} />
+      <RapporteurTagList max={props.max} rapporteurs={[camille, ...OTHER_RAPPORTEURS]} />
     </StoryQueryClient>
   );
 }
 
 const meta = {
-  title: 'Shared/ReporterTagList',
-  component: ReporterTagListStory,
+  title: 'Shared/RapporteurTagList',
+  component: RapporteurTagListStory,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
@@ -45,7 +45,7 @@ const meta = {
     excludedJuridiction: false,
     max: 3,
   },
-} satisfies Meta<typeof ReporterTagListStory>;
+} satisfies Meta<typeof RapporteurTagListStory>;
 
 export default meta;
 

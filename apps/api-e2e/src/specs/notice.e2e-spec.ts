@@ -10,7 +10,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const plan = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
@@ -51,7 +51,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const ordreDuJourId = ordreDuJour.id;
 
@@ -292,7 +292,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });

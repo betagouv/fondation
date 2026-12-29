@@ -16,13 +16,13 @@ import {
   MagistratExcludedMembreAffected,
   MembreMemoNotAllowed,
   NominationFilesNotFound,
-  NonFormationMembreDefinedAsReporter,
+  NonFormationMembreDefinedAsRapporteur,
   NonFormationMembreDeporte,
   PositionAuditionCannotBeDismissed,
   MembreDeporteAffected,
-  ReporterDeporte,
+  RapporteurDeporte,
   SessionTransparence,
-  SessionTransparenceAffectationHasUnassignableReporters,
+  SessionTransparenceAffectationHasUnassignableRapporteurs,
   SessionTransparenceAffectationVersionCreated,
   SessionTransparenceAffectationVersionPublished,
   SessionTransparenceAuditionRequestDefined,
@@ -37,7 +37,7 @@ import {
   SessionTransparenceFileMissingEvaluationCommentUpdated,
   SessionTransparenceFileMissingEvaluationUpdated,
   SessionTransparenceFilePrioritiesUpdated,
-  SessionTransparenceFileReportersAffected,
+  SessionTransparenceFileRapporteursAffected,
   SessionTransparenceFilesObserversUpdated,
   SessionTransparenceOutcomeDefined,
   SessionTransparenceValidated,
@@ -47,7 +47,7 @@ import {
 import { LodamTransparenceFile } from './transparence-file';
 
 describe('SessionTransparence', () => {
-  it('should affect reporters to nomination files', () => {
+  it('should affect rapporteurs to nomination files', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -63,25 +63,25 @@ describe('SessionTransparence', () => {
       version: { id: 'version-id', isDraft: true, version: 3 },
     });
 
-    session.affectNominationFileReporters({
+    session.affectNominationFileRapporteurs({
       affectations: [
         {
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: ['reporter-1', 'reporter-2'],
+          rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
         },
       ],
       authorId: 'author-id',
-      formationMembreIds: new Set(['reporter-1', 'reporter-2']),
+      formationMembreIds: new Set(['rapporteur-1', 'rapporteur-2']),
       magistratExcludedMembreIdsByFile: new Map(),
       membreDeporteIdsByFile: new Map(),
     });
 
     const { messages } = session;
     expect(messages).toEqual([
-      new SessionTransparenceFileReportersAffected('session-id', 'version-id', [
+      new SessionTransparenceFileRapporteursAffected('session-id', 'version-id', [
         {
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: ['reporter-1', 'reporter-2'],
+          rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
         },
       ]),
     ]);
@@ -104,15 +104,15 @@ describe('SessionTransparence', () => {
     });
 
     expect(() =>
-      session.affectNominationFileReporters({
+      session.affectNominationFileRapporteurs({
         affectations: [
           {
             nominationFileId: 'nomination-file-id-1',
-            reporterIds: ['reporter-1', 'reporter-2'],
+            rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
           },
         ],
         authorId: 'author-id',
-        formationMembreIds: new Set(['reporter-1', 'reporter-2']),
+        formationMembreIds: new Set(['rapporteur-1', 'rapporteur-2']),
         magistratExcludedMembreIdsByFile: new Map(),
         membreDeporteIdsByFile: new Map(),
       }),
@@ -135,15 +135,15 @@ describe('SessionTransparence', () => {
       version: { id: 'version-id', isDraft: false, version: 3 },
     });
 
-    session.affectNominationFileReporters({
+    session.affectNominationFileRapporteurs({
       affectations: [
         {
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: ['reporter-1', 'reporter-2'],
+          rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
         },
       ],
       authorId: 'author-id',
-      formationMembreIds: new Set(['reporter-1', 'reporter-2']),
+      formationMembreIds: new Set(['rapporteur-1', 'rapporteur-2']),
       magistratExcludedMembreIdsByFile: new Map(),
       membreDeporteIdsByFile: new Map(),
     });
@@ -155,10 +155,10 @@ describe('SessionTransparence', () => {
         { id: expect.any(String), version: 4 },
         'author-id',
       ),
-      new SessionTransparenceFileReportersAffected('session-id', expect.any(String), [
+      new SessionTransparenceFileRapporteursAffected('session-id', expect.any(String), [
         {
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: ['reporter-1', 'reporter-2'],
+          rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
         },
       ]),
     ]);
@@ -181,22 +181,22 @@ describe('SessionTransparence', () => {
     });
 
     expect(() =>
-      session.affectNominationFileReporters({
+      session.affectNominationFileRapporteurs({
         affectations: [
           {
             nominationFileId: 'nomination-file-id-1',
-            reporterIds: ['reporter-1', 'reporter-2'],
+            rapporteurIds: ['rapporteur-1', 'rapporteur-2'],
           },
         ],
         authorId: 'author-id',
-        formationMembreIds: new Set(['reporter-1']),
+        formationMembreIds: new Set(['rapporteur-1']),
         magistratExcludedMembreIdsByFile: new Map(),
         membreDeporteIdsByFile: new Map(),
       }),
-    ).toThrow(NonFormationMembreDefinedAsReporter);
+    ).toThrow(NonFormationMembreDefinedAsRapporteur);
   });
 
-  it('should keep a reporter deactivated since on the file they already have, but not affect them to another', () => {
+  it('should keep a rapporteur deactivated since on the file they already have, but not affect them to another', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -210,25 +210,30 @@ describe('SessionTransparence', () => {
       version: { id: 'version-id', isDraft: true, version: 3 },
     });
     const command = {
-      assignedReporterIds: new Map([['nomination-file-id-1', new Set(['deactivated-reporter'])]]),
+      assignedRapporteurIds: new Map([['nomination-file-id-1', new Set(['deactivated-rapporteur'])]]),
       authorId: 'author-id',
-      formationMembreIds: new Set(['reporter-1']),
+      formationMembreIds: new Set(['rapporteur-1']),
       magistratExcludedMembreIdsByFile: new Map(),
       membreDeporteIdsByFile: new Map(),
     };
 
-    session.affectNominationFileReporters({
+    session.affectNominationFileRapporteurs({
       ...command,
       affectations: [
-        { nominationFileId: 'nomination-file-id-1', reporterIds: ['reporter-1', 'deactivated-reporter'] },
+        {
+          nominationFileId: 'nomination-file-id-1',
+          rapporteurIds: ['rapporteur-1', 'deactivated-rapporteur'],
+        },
       ],
     });
     expect(() =>
-      session.affectNominationFileReporters({
+      session.affectNominationFileRapporteurs({
         ...command,
-        affectations: [{ nominationFileId: 'nomination-file-id-2', reporterIds: ['deactivated-reporter'] }],
+        affectations: [
+          { nominationFileId: 'nomination-file-id-2', rapporteurIds: ['deactivated-rapporteur'] },
+        ],
       }),
-    ).toThrow(NonFormationMembreDefinedAsReporter);
+    ).toThrow(NonFormationMembreDefinedAsRapporteur);
   });
 
   describe('affecting a membre déporté', () => {
@@ -247,7 +252,7 @@ describe('SessionTransparence', () => {
       });
     const command = {
       authorId: 'author-id',
-      formationMembreIds: new Set(['reporter-1', 'membre-deporte']),
+      formationMembreIds: new Set(['rapporteur-1', 'membre-deporte']),
       magistratExcludedMembreIdsByFile: new Map(),
       membreDeporteIdsByFile: new Map([['nomination-file-id-2', new Set(['membre-deporte'])]]),
     };
@@ -256,11 +261,11 @@ describe('SessionTransparence', () => {
       const transparence = session();
 
       expect(() =>
-        transparence.affectNominationFileReporters({
+        transparence.affectNominationFileRapporteurs({
           ...command,
           affectations: [
-            { nominationFileId: 'nomination-file-id-1', reporterIds: ['membre-deporte'] },
-            { nominationFileId: 'nomination-file-id-2', reporterIds: ['reporter-1', 'membre-deporte'] },
+            { nominationFileId: 'nomination-file-id-1', rapporteurIds: ['membre-deporte'] },
+            { nominationFileId: 'nomination-file-id-2', rapporteurIds: ['rapporteur-1', 'membre-deporte'] },
           ],
         }),
       ).toThrow(MembreDeporteAffected);
@@ -278,11 +283,11 @@ describe('SessionTransparence', () => {
       });
       // the distribution already skips membres déportés: this simulates a regression in it
       vi.spyOn(autoAffectations, 'distribute').mockReturnValue([
-        { nominationFileId: 'nomination-file-id-2', reporterIds: ['membre-deporte'] },
+        { nominationFileId: 'nomination-file-id-2', rapporteurIds: ['membre-deporte'] },
       ]);
 
       expect(() =>
-        transparence.autoAffectNominationFileReporters({
+        transparence.autoAffectNominationFileRapporteurs({
           authorId: 'author-id',
           autoAffectations,
           formationMembreIds: command.formationMembreIds,
@@ -307,7 +312,7 @@ describe('SessionTransparence', () => {
       });
     const command = {
       authorId: 'author-id',
-      formationMembreIds: new Set(['reporter-1', 'excluding-membre']),
+      formationMembreIds: new Set(['rapporteur-1', 'excluding-membre']),
       magistratExcludedMembreIdsByFile: new Map([['nomination-file-id-1', new Set(['excluding-membre'])]]),
       membreDeporteIdsByFile: new Map(),
     };
@@ -316,9 +321,9 @@ describe('SessionTransparence', () => {
       const transparence = session();
 
       expect(() =>
-        transparence.affectNominationFileReporters({
+        transparence.affectNominationFileRapporteurs({
           ...command,
-          affectations: [{ nominationFileId: 'nomination-file-id-1', reporterIds: ['excluding-membre'] }],
+          affectations: [{ nominationFileId: 'nomination-file-id-1', rapporteurIds: ['excluding-membre'] }],
         }),
       ).toThrow(MagistratExcludedMembreAffected);
       expect(transparence.messages).toEqual([]);
@@ -327,12 +332,12 @@ describe('SessionTransparence', () => {
     it('keeps them on a file they already report on', () => {
       const transparence = session();
 
-      transparence.affectNominationFileReporters({
+      transparence.affectNominationFileRapporteurs({
         ...command,
         affectations: [
-          { nominationFileId: 'nomination-file-id-1', reporterIds: ['excluding-membre', 'reporter-1'] },
+          { nominationFileId: 'nomination-file-id-1', rapporteurIds: ['excluding-membre', 'rapporteur-1'] },
         ],
-        assignedReporterIds: new Map([['nomination-file-id-1', new Set(['excluding-membre'])]]),
+        assignedRapporteurIds: new Map([['nomination-file-id-1', new Set(['excluding-membre'])]]),
       });
 
       expect(transparence.messages).toHaveLength(1);
@@ -349,11 +354,11 @@ describe('SessionTransparence', () => {
       });
       // the distribution already skips them: this simulates a regression in it
       vi.spyOn(autoAffectations, 'distribute').mockReturnValue([
-        { nominationFileId: 'nomination-file-id-1', reporterIds: ['excluding-membre'] },
+        { nominationFileId: 'nomination-file-id-1', rapporteurIds: ['excluding-membre'] },
       ]);
 
       expect(() =>
-        transparence.autoAffectNominationFileReporters({
+        transparence.autoAffectNominationFileRapporteurs({
           authorId: 'author-id',
           autoAffectations,
           formationMembreIds: command.formationMembreIds,
@@ -505,7 +510,7 @@ describe('SessionTransparence', () => {
               name: "ARENDT HANNAH",
               observers: [],
               rank: "(10 sur une liste de 12)",
-              reporters: ["BOURDIEU Pierre"],
+              rapporteurs: ["BOURDIEU Pierre"],
               targetedGrade: 'HH',
               targetedPosition: "Procureur de la République TJ GRASSE",
             },
@@ -521,7 +526,7 @@ describe('SessionTransparence', () => {
               name: "GRAMSCI ANTONIO",
               observers: [],
               rank: "(2 sur une liste de 2)",
-              reporters: ["BOURDIEU Pierre"],
+              rapporteurs: ["BOURDIEU Pierre"],
               targetedGrade: 'I',
               targetedPosition: "Vice-président TJ  CAHORS",
             },
@@ -576,7 +581,7 @@ describe('SessionTransparence', () => {
               name: "ARENDT HANNAH",
               observers: [],
               rank: "(10 sur une liste de 12)",
-              reporters: ["BOURDIEU Pierre"],
+              rapporteurs: ["BOURDIEU Pierre"],
               targetedGrade: 'HH',
               targetedPosition: "Procureur de la République TJ GRASSE",
             },
@@ -593,7 +598,7 @@ describe('SessionTransparence', () => {
               name: "GRAMSCI ANTONIO",
               observers: [],
               rank: "(2 sur une liste de 2)",
-              reporters: ["BOURDIEU Pierre"],
+              rapporteurs: ["BOURDIEU Pierre"],
               targetedGrade: 'I',
               targetedPosition: "Vice-président TJ  CAHORS",
             },
@@ -602,33 +607,33 @@ describe('SessionTransparence', () => {
       );
 
       expect(session.messages[3]).toEqual(
-        new SessionTransparenceFileReportersAffected(
+        new SessionTransparenceFileRapporteursAffected(
           session.id,
           null,
           // oxfmt-ignore
           [
             {
               nominationFileId: expect.any(String),
-              reporterIds: ["51176c69-4f03-4973-9d25-0f83c7ad6931"],
+              rapporteurIds: ["51176c69-4f03-4973-9d25-0f83c7ad6931"],
             },
             {
               nominationFileId: expect.any(String),
-              reporterIds: ["51176c69-4f03-4973-9d25-0f83c7ad6931"],
+              rapporteurIds: ["51176c69-4f03-4973-9d25-0f83c7ad6931"],
             },
           ],
         ),
       );
     });
 
-    it('should throw, when affecting an unknown reporter', () => {
+    it('should throw, when affecting an unknown rapporteur', () => {
       const act = () =>
         SessionTransparence.createLodamNominationTreeAndAffectMembres({
           date: new DateOnly(2025, 1, 1),
           dueDate: null,
           // oxfmt-ignore
           files: [
-            { fileNumber: 1, reporters: ['BOURDIEU Pierre'] },
-            { fileNumber: 2, reporters: ['BOURDIEU Pierre'] },
+            { fileNumber: 1, rapporteurs: ['BOURDIEU Pierre'] },
+            { fileNumber: 2, rapporteurs: ['BOURDIEU Pierre'] },
           ] as LodamTransparenceFile[],
           formation: 'PARQUET',
           // oxfmt-ignore
@@ -640,23 +645,23 @@ describe('SessionTransparence', () => {
           userId: randomUUID(),
         });
 
-      expect(act).toThrow(SessionTransparenceAffectationHasUnassignableReporters);
+      expect(act).toThrow(SessionTransparenceAffectationHasUnassignableRapporteurs);
       expect(act).toThrow(
         expect.objectContaining({
           errors: [
-            { deactivatedReporters: [], fileNumber: 1, unknownReporters: ['BOURDIEU Pierre'] },
-            { deactivatedReporters: [], fileNumber: 2, unknownReporters: ['BOURDIEU Pierre'] },
+            { deactivatedRapporteurs: [], fileNumber: 1, unknownRapporteurs: ['BOURDIEU Pierre'] },
+            { deactivatedRapporteurs: [], fileNumber: 2, unknownRapporteurs: ['BOURDIEU Pierre'] },
           ],
         }),
       );
     });
 
-    it('should throw, when affecting a deactivated reporter', () => {
+    it('should throw, when affecting a deactivated rapporteur', () => {
       const act = () =>
         SessionTransparence.createLodamNominationTreeAndAffectMembres({
           date: new DateOnly(2025, 1, 1),
           dueDate: null,
-          files: [{ fileNumber: 1, reporters: ['BOURDIEU Pierre'] }] as LodamTransparenceFile[],
+          files: [{ fileNumber: 1, rapporteurs: ['BOURDIEU Pierre'] }] as LodamTransparenceFile[],
           formation: 'PARQUET',
           formationMembres: [{ fullName: 'BOURDIEU Pierre', id: 'membre-1', status: 'DEACTIVATED' }],
           name: 'TEST transparence LODAM PARQUET',
@@ -668,7 +673,7 @@ describe('SessionTransparence', () => {
 
       expect(act).toThrow(
         expect.objectContaining({
-          errors: [{ deactivatedReporters: ['BOURDIEU Pierre'], fileNumber: 1, unknownReporters: [] }],
+          errors: [{ deactivatedRapporteurs: ['BOURDIEU Pierre'], fileNumber: 1, unknownRapporteurs: [] }],
         }),
       );
     });
@@ -1395,7 +1400,7 @@ describe('SessionTransparence', () => {
         session().writeNominationFileMembreMemo({
           memo: 'À relire',
           nominationFileId: 'unknown-nomination-file',
-          reporterIds: [],
+          rapporteurIds: [],
           user: membre,
         }),
       ).toThrow(MembreMemoNotAllowed);
@@ -1406,7 +1411,7 @@ describe('SessionTransparence', () => {
       transparence.writeNominationFileMembreMemo({
         memo: '  À relire  ',
         nominationFileId: 'nomination-file-id-1',
-        reporterIds: ['membre-2'],
+        rapporteurIds: ['membre-2'],
         user: membre,
       });
 
@@ -1425,7 +1430,7 @@ describe('SessionTransparence', () => {
       transparence.writeNominationFileMembreMemo({
         memo: '   ',
         nominationFileId: 'nomination-file-id-1',
-        reporterIds: [],
+        rapporteurIds: [],
         user: membre,
       });
 
@@ -1434,12 +1439,12 @@ describe('SessionTransparence', () => {
       ]);
     });
 
-    it('refuses notes to a reporter of the file', () => {
+    it('refuses notes to a rapporteur of the file', () => {
       expect(() =>
         session().writeNominationFileMembreMemo({
           memo: 'À relire',
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: [membre.id],
+          rapporteurIds: [membre.id],
           user: membre,
         }),
       ).toThrow(MembreMemoNotAllowed);
@@ -1450,7 +1455,7 @@ describe('SessionTransparence', () => {
         session().writeNominationFileMembreMemo({
           memo: 'À relire',
           nominationFileId: 'nomination-file-id-1',
-          reporterIds: ['membre-2'],
+          rapporteurIds: ['membre-2'],
           user: { ...membre, impersonation: { impersonatorId: 'admin-1' } },
         }),
       ).toThrow(MembreMemoNotAllowed);
@@ -1481,7 +1486,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1', 'membre-2', 'membre-1'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1', 'membre-2']),
         membreDeporteIdsByFile: new Map(),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1503,7 +1508,7 @@ describe('SessionTransparence', () => {
         ],
         formationMembreIds: new Set(['membre-1', 'membre-2']),
         membreDeporteIdsByFile: new Map(),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1525,7 +1530,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1']),
         membreDeporteIdsByFile: new Map(),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1544,7 +1549,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1', 'deactivated-membre'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1']),
         membreDeporteIdsByFile: new Map([[FILE_1, new Set(['deactivated-membre'])]]),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1563,7 +1568,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1', 'membre-3'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1', 'membre-3']),
         membreDeporteIdsByFile: new Map([[FILE_1, new Set(['membre-1', 'membre-2'])]]),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1588,7 +1593,7 @@ describe('SessionTransparence', () => {
           [FILE_1, new Set(['membre-1'])],
           [FILE_2, new Set(['membre-1'])],
         ]),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([
@@ -1607,7 +1612,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1']),
         membreDeporteIdsByFile: new Map([[FILE_1, new Set(['membre-1'])]]),
-        reportersByFile: new Map(),
+        rapporteursByFile: new Map(),
       });
 
       expect(transparence.messages).toEqual([]);
@@ -1623,7 +1628,7 @@ describe('SessionTransparence', () => {
           ],
           formationMembreIds: new Set(),
           membreDeporteIdsByFile: new Map([[FILE_1, new Set(['deactivated-membre'])]]),
-          reportersByFile: new Map(),
+          rapporteursByFile: new Map(),
         }),
       ).toThrow(NonFormationMembreDeporte);
     });
@@ -1635,7 +1640,7 @@ describe('SessionTransparence', () => {
           deports: [{ membreIds: ['membre-1', 'other-membre'], nominationFileId: FILE_1 }],
           formationMembreIds: new Set(['membre-1']),
           membreDeporteIdsByFile: new Map(),
-          reportersByFile: new Map(),
+          rapporteursByFile: new Map(),
         }),
       ).toThrow(NonFormationMembreDeporte);
     });
@@ -1652,22 +1657,24 @@ describe('SessionTransparence', () => {
           ],
           formationMembreIds: new Set(['membre-1']),
           membreDeporteIdsByFile: new Map(),
-          reportersByFile: new Map(),
+          rapporteursByFile: new Map(),
         }),
       ).toThrow(CantUpdateNominationFiles);
       expect(transparence.messages).toEqual([]);
     });
 
-    it('refuses a reporter of the latest version, even unpublished', () => {
+    it('refuses a rapporteur of the latest version, even unpublished', () => {
       expect(() =>
         session(pendingFile).updateMembresDeportes({
           authorId: 'sg-1',
           deports: [{ membreIds: ['membre-1'], nominationFileId: FILE_1 }],
           formationMembreIds: new Set(['membre-1']),
           membreDeporteIdsByFile: new Map(),
-          reportersByFile: new Map([[FILE_1, { latestIds: new Set(['membre-1']), publishedIds: new Set() }]]),
+          rapporteursByFile: new Map([
+            [FILE_1, { latestIds: new Set(['membre-1']), publishedIds: new Set() }],
+          ]),
         }),
-      ).toThrow(ReporterDeporte);
+      ).toThrow(RapporteurDeporte);
     });
 
     it('refuses the whole batch when the membre reports one of the files', () => {
@@ -1682,9 +1689,11 @@ describe('SessionTransparence', () => {
           ],
           formationMembreIds: new Set(['membre-1']),
           membreDeporteIdsByFile: new Map(),
-          reportersByFile: new Map([[FILE_2, { latestIds: new Set(), publishedIds: new Set(['membre-1']) }]]),
+          rapporteursByFile: new Map([
+            [FILE_2, { latestIds: new Set(), publishedIds: new Set(['membre-1']) }],
+          ]),
         }),
-      ).toThrow(ReporterDeporte);
+      ).toThrow(RapporteurDeporte);
       expect(transparence.messages).toEqual([]);
     });
 
@@ -1695,7 +1704,7 @@ describe('SessionTransparence', () => {
         deports: [{ membreIds: ['membre-1', 'membre-2'], nominationFileId: FILE_1 }],
         formationMembreIds: new Set(['membre-1', 'membre-2']),
         membreDeporteIdsByFile: new Map([[FILE_1, new Set(['membre-1'])]]),
-        reportersByFile: new Map([[FILE_1, { latestIds: new Set(['membre-1']), publishedIds: new Set() }]]),
+        rapporteursByFile: new Map([[FILE_1, { latestIds: new Set(['membre-1']), publishedIds: new Set() }]]),
       });
 
       expect(transparence.messages).toEqual([

@@ -32,8 +32,8 @@ type OfficialReportBlocker = {
     presidentDeSeanceInitials: string;
     filesCount: number;
     filesWithoutOutcome: number;
-    filesWithoutReporter: number;
-    filesWithUnpublishedReporter: number;
+    filesWithoutRapporteur: number;
+    filesWithUnpublishedRapporteur: number;
     meetingDate: DateOnlyJson;
   }[];
   reason: (typeof OFFICIAL_REPORT_BLOCKERS)[number];
@@ -81,16 +81,16 @@ export class IsSessionReadyForDocGenerationQuery {
       sessionFileIds.size > 0 ? await this.actedNominationFiles.find({ fileIds: sessionFileIds }) : new Set();
     const hasAnyUnactedFile = [...sessionFileIds].some((id) => !actedFileIds.has(id));
 
-    // every version keeps its own rows: a reporter removed since then still sits in the older ones
-    const hasAnyReporter =
+    // every version keeps its own rows: a rapporteur removed since then still sits in the older ones
+    const hasAnyRapporteur =
       !lastVersion.isNone() &&
-      (await this.transparences.internalCountAffectedReporters({
+      (await this.transparences.internalCountAffectedRapporteurs({
         sessionId: query.sessionId,
         versionId: lastVersion.id,
       })) > 0;
 
     const ordreDuJourBlocker = ordreDuJourBlockerOf({
-      hasAnyReporter,
+      hasAnyRapporteur,
       hasAnyUnactedFile,
     });
 
@@ -172,7 +172,7 @@ export class IsSessionReadyForDocGenerationQuery {
     });
 
     const incompleteOrdresDuJour = unreportedOrdresDuJour.flatMap((ordreDuJour) => {
-      const { filesCount, filesWithoutOutcome, filesWithoutReporter, filesWithUnpublishedReporter } =
+      const { filesCount, filesWithoutOutcome, filesWithoutRapporteur, filesWithUnpublishedRapporteur } =
         ordreDuJourProgressOf(
           ordreDuJour.published.nominationFiles.map(({ nominationFileId }) =>
             nominationFileId ? (progress.get(nominationFileId) ?? null) : null,
@@ -187,8 +187,8 @@ export class IsSessionReadyForDocGenerationQuery {
         }),
         filesCount,
         filesWithoutOutcome,
-        filesWithoutReporter,
-        filesWithUnpublishedReporter,
+        filesWithoutRapporteur,
+        filesWithUnpublishedRapporteur,
         meetingDate: DateOnly.fromUtcDate(ordreDuJour.published.sessionMeetingDate).toJson(),
       };
 
@@ -202,8 +202,8 @@ export class IsSessionReadyForDocGenerationQuery {
 function missingCount(ordreDuJour: OfficialReportBlocker['ordresDuJour'][number]): number {
   return (
     ordreDuJour.filesWithoutOutcome +
-    ordreDuJour.filesWithoutReporter +
-    ordreDuJour.filesWithUnpublishedReporter
+    ordreDuJour.filesWithoutRapporteur +
+    ordreDuJour.filesWithUnpublishedRapporteur
   );
 }
 
@@ -212,10 +212,10 @@ function blocker(reason: OfficialReportBlocker['reason']): OfficialReportBlocker
 }
 
 function ordreDuJourBlockerOf(session: {
-  hasAnyReporter: boolean;
+  hasAnyRapporteur: boolean;
   hasAnyUnactedFile: boolean;
 }): (typeof ORDRE_DU_JOUR_BLOCKERS)[number] | null {
-  if (!session.hasAnyReporter) return 'NO_AFFECTATION';
+  if (!session.hasAnyRapporteur) return 'NO_AFFECTATION';
   if (!session.hasAnyUnactedFile) return 'ALL_FILES_REPORTED';
 
   return null;
@@ -231,7 +231,7 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
     canCreateOrdreDuJour: z.boolean(),
     canCreateOfficialReport: z.boolean(),
     ordreDuJourBlocker: z.enum(ORDRE_DU_JOUR_BLOCKERS).nullable(),
-    /** the ordre du jour does not wait for a publication, yet it prints the published reporters only */
+    /** the ordre du jour does not wait for a publication, yet it prints the published rapporteurs only */
     ordreDuJourWarning: z.enum(ORDRE_DU_JOUR_WARNINGS).nullable(),
     officialReportBlocker: z
       .object({
@@ -243,8 +243,8 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
             filesCount: z.number().int(),
             meetingDate: dateOnlyJsonSchema,
             filesWithoutOutcome: z.number().int(),
-            filesWithoutReporter: z.number().int(),
-            filesWithUnpublishedReporter: z.number().int(),
+            filesWithoutRapporteur: z.number().int(),
+            filesWithUnpublishedRapporteur: z.number().int(),
           }),
         ),
       })

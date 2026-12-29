@@ -13,7 +13,7 @@ import { useExportFailure } from '@/features/nomination-files-table/hooks/useExp
 import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
 import { useSessionFilesTable } from '@/features/nomination-files-table/hooks/useSessionFilesTable';
 import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
-import { ReporterTagList } from '@/shared/components/reporter-tag';
+import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { rowCell } from '@/shared/ui/data-table';
 import { TotalBadge } from '@/shared/ui/total-badge';
@@ -42,8 +42,8 @@ const magistratCell = rowCell<SessionNominationFile>((file) => (
 const posteCibleCell = rowCell<SessionNominationFile>((file) => (
   <GradeAndPosition boldGrade={false} grade={file.content.gradeCible} position={file.content.posteCible} />
 ));
-const reportersCell = rowCell<SessionNominationFile>((file) => (
-  <ReporterTagList reporters={file.reporters} />
+const rapporteursCell = rowCell<SessionNominationFile>((file) => (
+  <RapporteurTagList rapporteurs={file.rapporteurs} />
 ));
 const commentCell = rowCell<SessionNominationFile>((file) => (
   <MissingEvaluationCommentCell
@@ -98,11 +98,11 @@ function useMissingEvaluationsColumns() {
         size: 240,
       }),
 
-      h.accessor('reporters', {
-        cell: reportersCell,
+      h.accessor('rapporteurs', {
+        cell: rapporteursCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        meta: { filters: filters.reporters },
+        meta: { filters: filters.rapporteurs },
         size: 150,
       }),
 

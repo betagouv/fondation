@@ -5,32 +5,32 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import { membreFullName } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 
-import { ReporterTag } from './ReporterTag';
+import { RapporteurTag } from './RapporteurTag';
 
-export function ReporterTagList(props: {
+export function RapporteurTagList(props: {
   max?: number;
-  reporters: readonly { excludedTitle?: string; firstName: string; id: string; lastName: string }[];
+  rapporteurs: readonly { excludedTitle?: string; firstName: string; id: string; lastName: string }[];
 }) {
   const intl = useIntl();
   const { user } = useUser();
-  if (props.reporters.length === 0) return null;
+  if (props.rapporteurs.length === 0) return null;
 
-  const reporters = props.reporters
-    .map((reporter) => ({ ...reporter, isCurrentUser: reporter.id === user?.id }))
+  const rapporteurs = props.rapporteurs
+    .map((rapporteur) => ({ ...rapporteur, isCurrentUser: rapporteur.id === user?.id }))
     .toSorted(
       (a, b) => Number(b.isCurrentUser) - Number(a.isCurrentUser) || a.lastName.localeCompare(b.lastName),
     );
   const max = props.max ?? 3;
-  const hidden = reporters.slice(max);
+  const hidden = rapporteurs.slice(max);
 
   return (
     <ul className="fr-m-0 fr-p-0 flex list-none flex-row flex-wrap items-center gap-x-2 gap-y-1">
-      {reporters.slice(0, max).map((reporter) => (
-        <li className="fr-p-0" key={reporter.id}>
-          <ReporterTag
-            excludedTitle={reporter.excludedTitle}
-            isCurrentUser={reporter.isCurrentUser}
-            reporter={reporter}
+      {rapporteurs.slice(0, max).map((rapporteur) => (
+        <li className="fr-p-0" key={rapporteur.id}>
+          <RapporteurTag
+            excludedTitle={rapporteur.excludedTitle}
+            isCurrentUser={rapporteur.isCurrentUser}
+            rapporteur={rapporteur}
           />
         </li>
       ))}
@@ -38,10 +38,10 @@ export function ReporterTagList(props: {
         <li className="fr-p-0">
           <Tooltip
             label={intl.formatList(
-              hidden.map((reporter) =>
-                reporter.isCurrentUser
+              hidden.map((rapporteur) =>
+                rapporteur.isCurrentUser
                   ? intl.formatMessage({ defaultMessage: 'Vous' })
-                  : membreFullName(reporter),
+                  : membreFullName(rapporteur),
               ),
               { type: 'conjunction' },
             )}

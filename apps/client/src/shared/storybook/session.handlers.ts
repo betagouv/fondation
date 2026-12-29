@@ -6,7 +6,7 @@ import type {
   DetailedAffectationHistoryDto,
   DocGenerationSessionReadinessDto,
   FoundOrdreDuJourNominationFiles,
-  ListedCurrentlyAffectedReportersDto,
+  ListedCurrentlyAffectedRapporteursDto,
   ListedMembreSessionReportsDto,
   NominationFilesStatusCountDto,
   PaginatedMembreListItemDto,
@@ -73,16 +73,16 @@ function matchesAny(values: readonly string[], selected: readonly string[]) {
 function matchesFilters(file: SessionNominationFile, query: URLSearchParams) {
   const search = query.get('search')?.trim().toLowerCase();
   const priorities = query.getAll('priorities');
-  const reporterIds = query.getAll('reporterIds');
+  const rapporteurIds = query.getAll('rapporteurIds');
   const outcomes = query.get('outcomes')?.split(',').filter(Boolean) ?? [];
   const nominationFileIds = query.getAll('nominationFileIds');
-  const fileReporterIds = file.reporters.map(({ id }) => id);
+  const fileRapporteurIds = file.rapporteurs.map(({ id }) => id);
 
   if (nominationFileIds.length && !nominationFileIds.includes(file.id)) return false;
   if (query.get('missingEvaluation') === 'true' && !file.missingEvaluation) return false;
   if (search && !matchesSearch(file, search)) return false;
   if (priorities.length && !matchesAny(file.priorities, priorities)) return false;
-  if (reporterIds.length && !matchesAny(fileReporterIds, reporterIds)) return false;
+  if (rapporteurIds.length && !matchesAny(fileRapporteurIds, rapporteurIds)) return false;
   if (outcomes.length && !outcomes.includes(file.content.outcome?.value ?? NO_VALUE)) return false;
 
   return true;
@@ -136,19 +136,19 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       const { files } = datasetOf(params.sessionId);
 
       return HttpResponse.json<NominationFilesStatusCountDto>({
-        inProgress: files.filter(({ content, reporters }) => reporters.length && !content.outcome).length,
+        inProgress: files.filter(({ content, rapporteurs }) => rapporteurs.length && !content.outcome).length,
         missingEvaluation: files.filter(({ missingEvaluation }) => missingEvaluation).length,
         missingEvaluationWithComment: files.filter(
           ({ missingEvaluation, missingEvaluationComment }) =>
             missingEvaluation && !!missingEvaluationComment,
         ).length,
         total: files.length,
-        unaffected: files.filter(({ reporters }) => !reporters.length).length,
+        unaffected: files.filter(({ rapporteurs }) => !rapporteurs.length).length,
         withOutcome: files.filter(({ content }) => !!content.outcome).length,
       });
     }),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/history', ({ params }) => {
+    http.get('*/api/sessions/v2/:sessionId/files/rapporteurs/versions/history', ({ params }) => {
       const { affectationHistory } = datasetOf(params.sessionId);
 
       return HttpResponse.json<DetailedAffectationHistoryDto>(
@@ -160,19 +160,19 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       );
     }),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/unaffected-count', ({ params }) =>
+    http.get('*/api/sessions/v2/:sessionId/files/rapporteurs/versions/last/unaffected-count', ({ params }) =>
       HttpResponse.json<CountedUnaffectedFilesDto>({
-        count: datasetOf(params.sessionId).files.filter(({ reporters }) => !reporters.length).length,
+        count: datasetOf(params.sessionId).files.filter(({ rapporteurs }) => !rapporteurs.length).length,
       }),
     ),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/membres', ({ params }) =>
-      HttpResponse.json<ListedCurrentlyAffectedReportersDto>({
+    http.get('*/api/sessions/v2/:sessionId/files/rapporteurs/versions/last/membres', ({ params }) =>
+      HttpResponse.json<ListedCurrentlyAffectedRapporteursDto>({
         items: [
           ...new Map(
             datasetOf(params.sessionId)
-              .files.flatMap(({ reporters }) => reporters)
-              .map((reporter) => [reporter.id, reporter]),
+              .files.flatMap(({ rapporteurs }) => rapporteurs)
+              .map((rapporteur) => [rapporteur.id, rapporteur]),
           ).values(),
         ],
       }),
@@ -210,7 +210,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       return HttpResponse.json<FoundOrdreDuJourNominationFiles>({
         ineligible: [...ineligible],
         // like the API, an unidentified file is never an item, a reported one stays one
-        items: files.flatMap(({ content, id, reporters }) =>
+        items: files.flatMap(({ content, id, rapporteurs }) =>
           unidentifiedIds.has(id) || !content.detectedMagistratId || content.numeroDeDossier === null
             ? []
             : [
@@ -218,7 +218,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
                   id,
                   magistrat: { name: content.nomMagistrat },
                   number: content.numeroDeDossier,
-                  reporters: reporters.map((reporter) => ({ id: reporter.id })),
+                  rapporteurs: rapporteurs.map((rapporteur) => ({ id: rapporteur.id })),
                 },
               ],
         ),

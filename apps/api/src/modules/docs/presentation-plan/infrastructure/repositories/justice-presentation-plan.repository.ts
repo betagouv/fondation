@@ -192,7 +192,7 @@ export class JusticePresentationPlanRepository {
       targetedGrade: f.targetPosition.grade,
       outcome: f.outcome.value,
       outcomeComment: f.outcome.comment,
-      reporters: f.reporters.map(({ fullTitledName }) => fullTitledName),
+      rapporteurs: f.rapporteurs.map(({ fullTitledName }) => fullTitledName),
     }));
 
     const data = {

@@ -120,7 +120,7 @@ describe('useUpdateNominationFileCommentMutation', () => {
 describe('useWriteNominationFileMembreMemoMutation', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('reloads the list when the API refuses the memo of a membre who became a reporter', async () => {
+  it('reloads the list when the API refuses the memo of a membre who became a rapporteur', async () => {
     // httpAssert throws by itself: the throw only tells TypeScript that the mock never returns
     vi.spyOn($api.membres, 'writeNominationFileMembreMemo').mockImplementation(() => {
       throw httpAssert(new Response(null, { status: 403 }));

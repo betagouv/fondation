@@ -51,7 +51,7 @@ describe('automated affectation', () => {
 
     expect(affectation).toEqual({
       nominationFileId: 'nominationSessionFileId',
-      reporterIds: ['membreId3'],
+      rapporteurIds: ['membreId3'],
     });
   });
 
@@ -88,15 +88,15 @@ describe('automated affectation', () => {
 
     // oxfmt-ignore
     {
-      expect(result).toContainEqual({ nominationFileId: 'file-1', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-2', reporterIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-1', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-2', rapporteurIds: ['membreId1'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-3', reporterIds: ['membreId2'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-4', reporterIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-3', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-4', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-5', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-6', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-7', reporterIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-5', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-6', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-7', rapporteurIds: ['membreId2'] });
     }
   });
 
@@ -134,15 +134,15 @@ describe('automated affectation', () => {
 
     // oxfmt-ignore
     {
-      expect(result).toContainEqual({ nominationFileId: 'file-1', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-2', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-3', reporterIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-1', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-2', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-3', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-4', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-5', reporterIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-4', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-5', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-7', reporterIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-8', reporterIds: ['membreId2'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-7', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ nominationFileId: 'file-8', rapporteurIds: ['membreId2'] });
     }
   });
 
@@ -201,9 +201,9 @@ describe('automated affectation', () => {
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-1', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-3', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-4', reporterIds: ['membreId2'] },
+      { nominationFileId: 'file-1', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-4', rapporteurIds: ['membreId2'] },
     ]);
   });
 
@@ -235,10 +235,10 @@ describe('automated affectation', () => {
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-4', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-1', reporterIds: ['membreId2'] },
-      { nominationFileId: 'file-2', reporterIds: ['membreId2'] },
+      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
+      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
@@ -270,10 +270,10 @@ describe('automated affectation', () => {
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-4', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-1', reporterIds: ['membreId2'] },
-      { nominationFileId: 'file-2', reporterIds: ['membreId2'] },
+      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
+      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
@@ -305,10 +305,10 @@ describe('automated affectation', () => {
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-4', reporterIds: ['membreId1'] },
-      { nominationFileId: 'file-1', reporterIds: ['membreId2'] },
-      { nominationFileId: 'file-2', reporterIds: ['membreId2'] },
+      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
+      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
+      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
@@ -331,9 +331,9 @@ describe('automated affectation', () => {
     const result = autoAffectations.distribute();
 
     const perMembre = result.reduce(
-      (membre, { reporterIds }) => ({
+      (membre, { rapporteurIds }) => ({
         ...membre,
-        [reporterIds[0]!]: (membre[reporterIds[0]!] ?? 0) + 1,
+        [rapporteurIds[0]!]: (membre[rapporteurIds[0]!] ?? 0) + 1,
       }),
       {} as Record<string, number>,
     );

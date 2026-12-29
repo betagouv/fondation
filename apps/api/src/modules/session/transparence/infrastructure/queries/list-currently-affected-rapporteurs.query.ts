@@ -9,7 +9,7 @@ import { AffectationVersionFinder } from '../finders/affectation-version.finder'
 import { NominationSessionFinder } from '../finders/transparence-session.finder';
 
 @Injectable()
-export class ListCurrentlyAffectedReportersQuery {
+export class ListCurrentlyAffectedRapporteursQuery {
   constructor(
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
@@ -26,12 +26,12 @@ export class ListCurrentlyAffectedReportersQuery {
         : await this.versions.lastPublished({ sessionId });
 
       if (txVersion.isNone()) return null;
-      return this.db.tx.nominationFileToReporter.findMany({
+      return this.db.tx.nominationFileToRapporteur.findMany({
         distinct: ['userId'],
         orderBy: [{ user: { lastName: 'asc' } }, { user: { firstName: 'asc' } }],
         select: {
           user: { select: { firstName: true, id: true, lastName: true } },
-        } satisfies Prisma.NominationFileToReporterSelect,
+        } satisfies Prisma.NominationFileToRapporteurSelect,
         where: { versionId: txVersion.id },
       });
     });
@@ -46,7 +46,7 @@ export class ListCurrentlyAffectedReportersQuery {
   }
 }
 
-export class ListedCurrentlyAffectedReportersDto extends createZodDto(
+export class ListedCurrentlyAffectedRapporteursDto extends createZodDto(
   z.object({
     items: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })),
   }),

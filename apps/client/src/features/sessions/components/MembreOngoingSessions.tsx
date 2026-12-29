@@ -9,8 +9,8 @@ import { MembreSessionCard } from './MembreSessionCard';
 export function MembreOngoingSessions(props: { sessions: ListedMembreSession[] }) {
   const { formatMessage } = useIntl();
   const titleId = useId();
-  const [onlyReporter, setOnlyReporter] = useState(false);
-  const sessions = onlyReporter ? props.sessions.filter(({ isAffected }) => isAffected) : props.sessions;
+  const [onlyRapporteur, setOnlyRapporteur] = useState(false);
+  const sessions = onlyRapporteur ? props.sessions.filter(({ isAffected }) => isAffected) : props.sessions;
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-6">
@@ -23,13 +23,13 @@ export function MembreOngoingSessions(props: { sessions: ListedMembreSession[] }
         </h2>
         {props.sessions.length > 0 && (
           <ToggleSwitch
-            checked={onlyReporter}
+            checked={onlyRapporteur}
             classes={{ label: 'w-auto! before:mr-3! md:whitespace-nowrap' }}
             label={formatMessage({
               defaultMessage: 'Afficher uniquement les sessions où je suis rapporteur',
             })}
             labelPosition="right"
-            onChange={setOnlyReporter}
+            onChange={setOnlyRapporteur}
             showCheckedHint={false}
           />
         )}
@@ -52,7 +52,7 @@ export function MembreOngoingSessions(props: { sessions: ListedMembreSession[] }
         </ul>
       ) : (
         <p className="fr-mb-0">
-          {onlyReporter ? (
+          {onlyRapporteur ? (
             <FormattedMessage defaultMessage="Vous n'êtes rapporteur sur aucune session en cours" />
           ) : (
             <FormattedMessage defaultMessage="Aucune session en cours" />

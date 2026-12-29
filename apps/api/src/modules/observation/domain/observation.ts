@@ -10,7 +10,7 @@ import { ObservationFollowUp } from './observation-follow-up';
 
 type Commenter = {
   impersonation: Impersonation | undefined;
-  reporterIds: readonly string[];
+  rapporteurIds: readonly string[];
   userId: string;
 };
 
@@ -323,24 +323,24 @@ export class Observation {
     this.#messages.push(new ObservationFileRenamed(this.id, command.fileId, command.name));
   }
 
-  /** a reporter of the file comments the observation for themselves; the secretariat général edits the observation itself */
+  /** a rapporteur of the file comments the observation for themselves; the secretariat général edits the observation itself */
   static canComment(reader: Commenter): boolean {
-    return Observation.isReporter(reader) && personalContentVisibility(reader) === 'VISIBLE';
+    return Observation.isRapporteur(reader) && personalContentVisibility(reader) === 'VISIBLE';
   }
 
-  /** a former reporter's comment stays readable, never to the admin impersonating them */
+  /** a former rapporteur's comment stays readable, never to the admin impersonating them */
   static membreCommentVisibility(
     reader: Commenter,
     comment: { exists: boolean },
   ): PersonalContentVisibility | null {
     if (personalContentVisibility(reader) === 'PRIVATE')
-      return Observation.isReporter(reader) ? 'PRIVATE' : null;
+      return Observation.isRapporteur(reader) ? 'PRIVATE' : null;
 
     return comment.exists ? 'VISIBLE' : null;
   }
 
-  private static isReporter(reader: Commenter): boolean {
-    return reader.reporterIds.includes(reader.userId);
+  private static isRapporteur(reader: Commenter): boolean {
+    return reader.rapporteurIds.includes(reader.userId);
   }
 
   attachMembreCommentScreenshots(command: Commenter & { files: readonly { id: string }[] }): void {

@@ -165,13 +165,13 @@ export class AutoAffectationsFinder {
     ];
 
     const affectationCountByMembreIdAndGrade = membreYearlyWorkload.reduce(
-      (map, { targetedGrade, workload, reporterId }) => {
+      (map, { targetedGrade, workload, rapporteurId }) => {
         if (!isGrade(targetedGrade)) return map;
 
-        const byGrade = map.get(reporterId) ?? new Map();
+        const byGrade = map.get(rapporteurId) ?? new Map();
         byGrade.set(targetedGrade, Number(workload));
 
-        map.set(reporterId, byGrade);
+        map.set(rapporteurId, byGrade);
         return map;
       },
       new Map<string, Map<GradeEnum, number>>(),

@@ -127,7 +127,7 @@ ligne s'écrit avec, en `request.id`, le `request_id` de la ligne du routeur.
   fichier lent est le cas à diagnostiquer, et leurs échecs se voient déjà, dans Sentry pour Tchap,
   dans l'erreur de la requête pour Scalingo et OpenID.
 - **Des identifiants seulement** : utilisateur, rôle, usurpateur, statut, route, durée, `error.type`,
-  `error.cause.type` (la règle du domaine qu'enveloppe une erreur, `ReporterDeporte` dans un 400),
+  `error.cause.type` (la règle du domaine qu'enveloppe une erreur, `RapporteurDeporte` dans un 400),
   et les identifiants de la route (`:sessionId` devient `fondation.session.id`, `:nominationFileId`
   `fondation.nomination_file.id`), lus dans `req.params` à l'émission sans rien ajouter dans chaque
   module. Seule l'API publique ajoute ce que la route ne dit pas, par `WideEvent.set` : le client

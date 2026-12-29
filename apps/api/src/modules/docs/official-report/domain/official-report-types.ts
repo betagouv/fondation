@@ -22,7 +22,7 @@ export type UpdateOfficialReportCommand = {
       membresDeportes: readonly NamedMembre[];
       nominationFileId: string;
       outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      reporters: readonly NamedMembre[];
+      rapporteurs: readonly NamedMembre[];
     }[];
     hasRenunciation: boolean;
     justiceDepartmentContactId: bigint;
@@ -51,15 +51,15 @@ export type InvalidateOfficialReportCommand = { id: string } & (
         files: readonly {
           nominationFileId: string;
           membresDeportes: readonly NamedMembre[];
-          reporters: readonly NamedMembre[];
+          rapporteurs: readonly NamedMembre[];
           outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
         }[];
       };
     }
   | {
-      type: 'NominationFilesReportersUpdated';
+      type: 'NominationFilesRapporteursUpdated';
       payload: {
-        files: readonly { nominationFileId: string; reporters: readonly NamedMembre[] }[];
+        files: readonly { nominationFileId: string; rapporteurs: readonly NamedMembre[] }[];
       };
     }
   | {
@@ -70,7 +70,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
         files: readonly {
           membresDeportes: readonly NamedMembre[];
           nominationFileId: string;
-          reporters: readonly NamedMembre[];
+          rapporteurs: readonly NamedMembre[];
         }[];
         userId: string;
       };
@@ -99,7 +99,7 @@ export type OfficialReportSnapshotDiff = {
          * block written by hand will print once given back to the template follow, leaving its flag as it is */
         action: 'outdate' | 'rename' | 'update';
         nominationFileId: string;
-        reporters: readonly NamedMembre[] | undefined;
+        rapporteurs: readonly NamedMembre[] | undefined;
         outcome: DocNominationFileOutcomeEnum | undefined;
         outcomeComment: string | null | undefined;
       }

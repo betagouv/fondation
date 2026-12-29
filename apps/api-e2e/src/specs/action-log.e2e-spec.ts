@@ -94,14 +94,14 @@ test.describe('Action log E2E', () => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '25/04/2026', name: 'Journal' });
     const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id }, throwOnError: true });
     const nominationFileId = files.data.items[0]!.id;
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [membre['@user']!.id] }] },
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ nominationFileId, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { actions: ['REPORTERS_AFFECTED'], kinds: ['UPDATE'], period: 'LAST_YEAR', sessionIds: [session.id] },
+      query: { actions: ['RAPPORTEURS_AFFECTED'], kinds: ['UPDATE'], period: 'LAST_YEAR', sessionIds: [session.id] },
       throwOnError: true,
     });
     const otherKind = await admin.actionLogs.listActionLogs({
@@ -209,7 +209,7 @@ test.describe('Action log E2E', () => {
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [membre['@user']!],
+      rapporteurs: [membre['@user']!],
     });
     const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
     // the editor sends one request per block changed, one after the other
@@ -446,7 +446,7 @@ test.describe('Action log E2E', () => {
     const membreId = membre['@user']!.id;
     const session = await sessions.createOne(
       { candidates: [CANDIDATE], createdAt: '26/04/2026', name: 'Journal' },
-      { reporters: [membre['@user']!] },
+      { rapporteurs: [membre['@user']!] },
     );
     const reports = await membre.membres.listMembreSessionReports({
       path: { sessionId: session.id, userId: membreId },

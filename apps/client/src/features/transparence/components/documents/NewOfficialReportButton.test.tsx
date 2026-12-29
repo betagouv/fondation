@@ -51,8 +51,8 @@ describe('NewOfficialReportButton', () => {
   it('should tell what the ordre du jour lacks', () => {
     renderButton({
       filesWithoutOutcome: 2,
-      filesWithoutReporter: 1,
-      filesWithUnpublishedReporter: 0,
+      filesWithoutRapporteur: 1,
+      filesWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     });
 

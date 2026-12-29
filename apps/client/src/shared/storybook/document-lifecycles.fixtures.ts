@@ -67,7 +67,7 @@ export const DOCUMENT_LIFECYCLES = {
     draft: {
       openedAt: '2026-09-24T13:10:00.000Z',
       openedBy: null,
-      systemCauses: ['ORDRE_DU_JOUR_TEXT', 'REPORTERS'],
+      systemCauses: ['ORDRE_DU_JOUR_TEXT', 'RAPPORTEURS'],
       systemUpdatedAt: '2026-09-24T14:02:00.000Z',
       updatedAt: null,
       updatedBy: null,

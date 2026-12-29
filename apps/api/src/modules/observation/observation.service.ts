@@ -397,10 +397,10 @@ export class ObservationService {
     userId: string;
   }): Promise<AttachedMembreCommentScreenshotsDto> {
     await this.db.withTransaction(async () => {
-      const reporters = await this.transparences.internalFindPublishedReporters({
+      const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
         nominationFileIds: [command.nominationFileId],
       });
-      const reporterIds = (reporters.get(command.nominationFileId) ?? []).map(({ id }) => id);
+      const rapporteurIds = (rapporteurs.get(command.nominationFileId) ?? []).map(({ id }) => id);
 
       const observation = await this.observationRepository.findById(command);
 
@@ -408,7 +408,7 @@ export class ObservationService {
         observation.attachMembreCommentScreenshots({
           files: command.files.map((f) => ({ id: f.id })),
           impersonation: command.impersonation,
-          reporterIds,
+          rapporteurIds,
           userId: command.userId,
         });
       } catch (error) {
@@ -448,10 +448,10 @@ export class ObservationService {
     sessionId: string;
     userId: string;
   }): Promise<void> {
-    const reporters = await this.transparences.internalFindPublishedReporters({
+    const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
       nominationFileIds: [command.nominationFileId],
     });
-    const reporterIds = (reporters.get(command.nominationFileId) ?? []).map(({ id }) => id);
+    const rapporteurIds = (rapporteurs.get(command.nominationFileId) ?? []).map(({ id }) => id);
 
     const observation = await this.observationRepository.findById(command);
 
@@ -459,7 +459,7 @@ export class ObservationService {
       observation.writeMembreComment({
         comment: command.comment,
         impersonation: command.impersonation,
-        reporterIds,
+        rapporteurIds,
         userId: command.userId,
       });
     } catch (error) {

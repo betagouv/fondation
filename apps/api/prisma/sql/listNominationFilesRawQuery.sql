@@ -5,8 +5,8 @@
 
 -- @param $5:priorities?
 -- @param {Boolean} $6:hasNoPriority?
--- @param $7:reporterIds?
--- @param {Boolean} $8:hasNoReporter?
+-- @param $7:rapporteurIds?
+-- @param {Boolean} $8:hasNoRapporteur?
 -- @param $9:outcomes?
 -- @param {Boolean} $10:hasNoOutcome
 -- @param {String} $11:search?
@@ -66,7 +66,7 @@ SELECT
   summaries."summary" AS summary,
   membre_memo.memo AS "membreMemo",
 
-  COALESCE(reporters.reporters, ARRAY[]::JSON[]) AS reporters
+  COALESCE(rapporteurs.rapporteurs, ARRAY[]::JSON[]) AS rapporteurs
 
 FROM
   nominations_context.dossier_de_nomination AS ddn
@@ -86,11 +86,11 @@ FROM
             'lastName', "user".last_name
           )
         )
-      ) FILTER (WHERE "user".id IS NOT NULL) AS reporters
-    FROM nominations_context.nomination_file_to_reporter AS nfr
+      ) FILTER (WHERE "user".id IS NOT NULL) AS rapporteurs
+    FROM nominations_context.nomination_file_to_rapporteur AS nfr
       LEFT JOIN identity_and_access_context."users" AS "user" ON "user".id = nfr.user_id
     WHERE nfr.nomination_file_id = ddn.id AND nfr.version_id = /* versionId */$1::UUID
-  ) AS reporters ON TRUE
+  ) AS rapporteurs ON TRUE
 
   LEFT JOIN LATERAL (
     SELECT membre_memo.memo
@@ -133,26 +133,26 @@ WHERE (
     ) OR (/* hasNoPriority */$6::BOOLEAN = TRUE AND ARRAY_LENGTH(ddn.priorities, 1) IS NULL)
   )
 
-  /* -- REPORTERS -- */
+  /* -- RAPPORTEURS -- */
   AND (
-    (/* reporterIds */$7::UUID[] IS NULL AND $8::BOOLEAN = FALSE)
+    (/* rapporteurIds */$7::UUID[] IS NULL AND $8::BOOLEAN = FALSE)
     OR (
-      ARRAY_LENGTH(/* reporterIds */$7::UUID[], 1) IS NOT NULL
+      ARRAY_LENGTH(/* rapporteurIds */$7::UUID[], 1) IS NOT NULL
       AND EXISTS (
         SELECT user_id
-        FROM nominations_context.nomination_file_to_reporter AS sub_nfr
+        FROM nominations_context.nomination_file_to_rapporteur AS sub_nfr
         WHERE (
           sub_nfr.version_id = /* versionId */$1::UUID
           AND sub_nfr.nomination_file_id = ddn.id
-          AND sub_nfr.user_id = ANY(/* reporterIds */$7::UUID[])
+          AND sub_nfr.user_id = ANY(/* rapporteurIds */$7::UUID[])
         )
       )
     ) OR (
-      /* hasNoReporter */$8::BOOLEAN
+      /* hasNoRapporteur */$8::BOOLEAN
       AND /* versionId */$1::UUID IS NOT NULL
       AND NOT EXISTS (
         SELECT user_id
-        FROM nominations_context.nomination_file_to_reporter AS sub_nfr
+        FROM nominations_context.nomination_file_to_rapporteur AS sub_nfr
         WHERE (
           sub_nfr.version_id = /* versionId */$1::UUID
           AND sub_nfr.nomination_file_id = ddn.id

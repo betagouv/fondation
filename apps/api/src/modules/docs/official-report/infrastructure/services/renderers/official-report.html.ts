@@ -43,7 +43,7 @@ type OfficialReportRenderContextNominationFile = {
   note: OfficialReportFileNote;
   number: number;
   outcome: DocNominationFileOutcomeEnum;
-  reporters: readonly string[];
+  rapporteurs: readonly string[];
   targetedGrade: string;
   targetedPosition: string;
 };
@@ -120,10 +120,10 @@ function displayFileContent(ctx: {
     ? `, au poste ${requiresElision(ctx.file.targetedPosition) ? `d'` : 'de '}${ctx.file.targetedPosition} (${ctx.file.targetedGrade})`
     : '';
 
-  const reporters =
-    ctx.file.reporters.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.reporters)}` : '';
+  const rapporteurs =
+    ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetedPosition}${reporters}.`;
+  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetedPosition}${rapporteurs}.`;
 }
 
 function presidentDeSeanceRole(

@@ -49,6 +49,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `JusticePresentationPlan`                                                      | Notice de restitution                                                                   |
 | `RecusedMember`                                                                | Membre déporté                                                                          |
 | `Member`                                                                       | Membre                                                                                  |
+| `Reporter`                                                                     | Rapporteur                                                                              |
 | `JusticeDepartmentContact`                                                     | Contact de la DSJ                                                                       |
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |

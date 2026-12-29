@@ -36,11 +36,11 @@ SELECT
   COALESCE(
     ARRAY_AGG(DISTINCT nfr.user_id) FILTER (WHERE nfr.user_id = $1::UUID)::UUID[],
     ARRAY[]::UUID[]
-  ) AS "reporterIds"
+  ) AS "rapporteurIds"
 
 FROM nominations_context."session" AS s
   INNER JOIN last_published_affectation AS lpa ON lpa.session_id = s.id
-  LEFT JOIN nominations_context.nomination_file_to_reporter AS nfr ON nfr.version_id = lpa.id
+  LEFT JOIN nominations_context.nomination_file_to_rapporteur AS nfr ON nfr.version_id = lpa.id
 
 WHERE (
   s.deleted_at IS NULL

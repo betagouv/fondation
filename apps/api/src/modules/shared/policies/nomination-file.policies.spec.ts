@@ -70,22 +70,22 @@ describe('membreMemoVisibility', () => {
   const membre = { id: 'membre-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
 
   it('lets a membre keep notes on a file reported by others', () => {
-    expect(membreMemoVisibility({ reporterIds: ['membre-2'] }, membre)).toBe('VISIBLE');
+    expect(membreMemoVisibility({ rapporteurIds: ['membre-2'] }, membre)).toBe('VISIBLE');
   });
 
   it('keeps the notes of a membre private from the admin impersonating them', () => {
     const impersonated = { ...membre, impersonation: { impersonatorId: 'admin-1' } };
 
-    expect(membreMemoVisibility({ reporterIds: ['membre-2'] }, impersonated)).toBe('PRIVATE');
+    expect(membreMemoVisibility({ rapporteurIds: ['membre-2'] }, impersonated)).toBe('PRIVATE');
   });
 
-  it('keeps a reporter from taking notes on a file in their charge', () => {
-    expect(membreMemoVisibility({ reporterIds: ['membre-2', membre.id] }, membre)).toBeNull();
+  it('keeps a rapporteur from taking notes on a file in their charge', () => {
+    expect(membreMemoVisibility({ rapporteurIds: ['membre-2', membre.id] }, membre)).toBeNull();
   });
 
   it.each(['SECRETARIAT_GENERAL'] as const)('keeps the secretariat (%s) from taking notes', (role) => {
     expect(
-      membreMemoVisibility({ reporterIds: [] }, { id: 'sg-1', impersonation: undefined, role }),
+      membreMemoVisibility({ rapporteurIds: [] }, { id: 'sg-1', impersonation: undefined, role }),
     ).toBeNull();
   });
 });

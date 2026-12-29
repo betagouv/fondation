@@ -54,10 +54,10 @@ export class ReportService {
     const report = await this.reportRepository.find({
       id: command.reportId,
       impersonation: command.impersonation,
-      reporterId: command.userId,
+      rapporteurId: command.userId,
     });
     report.attachFiles({
-      reporterId: command.userId,
+      rapporteurId: command.userId,
       fileUsage: command.fileUsage ?? 'ATTACHMENT',
       files: command.files,
     });
@@ -74,7 +74,7 @@ export class ReportService {
     const report = await this.reportRepository.find({
       id: command.reportId,
       impersonation: command.impersonation,
-      reporterId: command.userId,
+      rapporteurId: command.userId,
     });
     report.detachAttachment({ fileId: command.fileId });
     await this.reportRepository.persist(report);
@@ -130,7 +130,7 @@ export class ReportService {
   /** called by session within the publication transaction, for both to succeed or fail together */
   @Transactional(Propagation.Mandatory)
   async internalSyncReportsWithAffectations(command: {
-    affectations: readonly { nominationFileId: string; reporterId: string }[];
+    affectations: readonly { nominationFileId: string; rapporteurId: string }[];
     formation: FormationEnum;
     sessionId: string;
   }): Promise<void> {
@@ -147,7 +147,7 @@ export class ReportService {
   }
 
   internalCountMembreReportStates(query: {
-    reporterId: string;
+    rapporteurId: string;
     sessionIds: readonly string[];
   }): Promise<Map<string, ReportStateCounts>> {
     return this.membreReportStatesFinder.find(query);
@@ -176,12 +176,12 @@ export class ReportService {
     };
     impersonation: Impersonation | undefined;
     reportId: string;
-    reporterId: string;
+    rapporteurId: string;
   }) {
     const report = await this.reportRepository.find({
       id: command.reportId,
       impersonation: command.impersonation,
-      reporterId: command.reporterId,
+      rapporteurId: command.rapporteurId,
     });
     report.update({ data: command.data });
 
@@ -193,13 +193,13 @@ export class ReportService {
     impersonation: Impersonation | undefined;
     isValidated: boolean;
     reportId: string;
-    reporterId: string;
+    rapporteurId: string;
     ruleId: string;
   }) {
     const report = await this.reportRepository.find({
       id: command.reportId,
       impersonation: command.impersonation,
-      reporterId: command.reporterId,
+      rapporteurId: command.rapporteurId,
     });
     report.updateRuleValidation({
       ruleId: command.ruleId,

@@ -31,7 +31,7 @@ export class ListMembreSessionReportsQuery {
 
     const reports = await this.db.tx.report.findMany({
       select: { id: true, nominationFileId: true, state: true } satisfies Prisma.ReportSelect,
-      where: { isDeleted: false, reporterId: query.user.id, sessionId: query.sessionId },
+      where: { isDeleted: false, rapporteurId: query.user.id, sessionId: query.sessionId },
     });
     const nominationFileIds = reports.map(({ nominationFileId }) => nominationFileId);
     const files = await this.sessions.internalFindNominationFilesByIds({ nominationFileIds });

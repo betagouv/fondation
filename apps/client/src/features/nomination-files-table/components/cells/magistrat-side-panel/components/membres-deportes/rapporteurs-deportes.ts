@@ -2,7 +2,7 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 
 export type MembrePropositions = {
   files: readonly SessionNominationFile[];
-  membre: SessionNominationFile['reporters'][number];
+  membre: SessionNominationFile['rapporteurs'][number];
 };
 
 export function propositionLabel({ content }: SessionNominationFile): string {
@@ -28,7 +28,7 @@ export function isNonAffectableOn(file: SessionNominationFile, membreId: string)
 
 /**
  * the added membres the API refuses, with the files concerned, by isNonDeportableOn or isNonAffectableOn;
- * a non-deportable reporter may be a published one, missing from the file reporters
+ * a non-deportable rapporteur may be a published one, missing from the file rapporteurs
  */
 export function blockedMembres(
   files: readonly SessionNominationFile[],

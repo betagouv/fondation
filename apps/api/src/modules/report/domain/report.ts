@@ -5,7 +5,7 @@ import { ReportStateEnum } from '../../shared/report-state.enum';
 export class ReportFilesAttached {
   constructor(
     readonly id: string,
-    readonly reporterId: string,
+    readonly rapporteurId: string,
     readonly usage: ReportFileUsageEnum,
     readonly files: readonly { id: string }[],
   ) {}
@@ -50,14 +50,14 @@ export class Report {
   }
 
   attachFiles(command: {
-    reporterId: string;
+    rapporteurId: string;
     fileUsage: ReportFileUsageEnum;
     files: readonly { id: string }[];
   }): void {
     if (command.files.length === 0) return;
 
     this.#messages.push(
-      new ReportFilesAttached(this.id, command.reporterId, command.fileUsage, command.files),
+      new ReportFilesAttached(this.id, command.rapporteurId, command.fileUsage, command.files),
     );
   }
 

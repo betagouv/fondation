@@ -12,11 +12,11 @@ const currentUserStyle = {
   color: colors.options.brownCafeCreme.sun383moon885.default,
 };
 
-export function ReporterTag(props: {
+export function RapporteurTag(props: {
   enableTooltip?: boolean;
   excludedTitle?: string;
   isCurrentUser?: boolean;
-  reporter: { firstName: string; lastName: string };
+  rapporteur: { firstName: string; lastName: string };
 }) {
   const { formatMessage } = useIntl();
 
@@ -31,13 +31,13 @@ export function ReporterTag(props: {
       {props.excludedTitle ? (
         <i aria-hidden className={clsx(cx('fr-icon-error-line'), 'shrink-0 before:block before:size-4!')} />
       ) : null}
-      {toInitials(props.reporter)}
+      {toInitials(props.rapporteur)}
     </Tag>
   );
 
   const label =
     props.excludedTitle ??
-    (props.isCurrentUser ? formatMessage({ defaultMessage: 'Vous' }) : membreFullName(props.reporter));
+    (props.isCurrentUser ? formatMessage({ defaultMessage: 'Vous' }) : membreFullName(props.rapporteur));
 
   return props.enableTooltip === false ? tag : <Tooltip label={label}>{tag}</Tooltip>;
 }

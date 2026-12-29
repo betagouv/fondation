@@ -11,7 +11,7 @@ import {
 } from '@queries/nomination-sessions.queries';
 
 const NON_DEPORTABLE_LABELS = {
-  REPORTER: defineMessage({ defaultMessage: '{name} (rapporteur)' }),
+  RAPPORTEUR: defineMessage({ defaultMessage: '{name} (rapporteur)' }),
 } satisfies Record<SessionNominationFile['nonDeportableMembres'][number]['reason'], MessageDescriptor>;
 
 export function MembresDeportes(props: {

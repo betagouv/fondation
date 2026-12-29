@@ -37,7 +37,7 @@ function OfficialReportPreviewPageStory(props: {
     absentMembres: [],
     // the API only tells what the validated version did not follow
     changedSinceValidation:
-      props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'REPORTERS'] : [],
+      props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'RAPPORTEURS'] : [],
     hasRenunciation: false,
     id: OFFICIAL_REPORT_ID,
     isManuallyEdited: blocks.some((block) => block.edited),

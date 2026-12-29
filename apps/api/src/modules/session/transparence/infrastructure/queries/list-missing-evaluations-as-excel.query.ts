@@ -44,7 +44,7 @@ export class ListMissingEvaluationsAsExcelQuery {
               targetedPosition: true,
               missingEvaluationComment: true,
 
-              reporterIds: {
+              rapporteurIds: {
                 where: { versionId: version.optionalId },
                 select: { user: { select: { firstName: true, lastName: true } } },
               },
@@ -78,7 +78,7 @@ export class ListMissingEvaluationsAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
+              valueOf: (nf) => nf.rapporteurIds.map(({ user }) => lastNameFirst(user)),
               width: 30,
             },
             {

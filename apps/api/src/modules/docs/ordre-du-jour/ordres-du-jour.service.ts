@@ -101,7 +101,7 @@ export class OrdresDuJourService {
         name: f.magistrat.name,
         number: f.number,
         outcome: f.outcome,
-        reporters: namedMembresOf(f.reporters),
+        rapporteurs: namedMembresOf(f.rapporteurs),
         targetedGrade: f.targetPosition.grade,
         targetedPosition: f.targetPosition.label,
       })),

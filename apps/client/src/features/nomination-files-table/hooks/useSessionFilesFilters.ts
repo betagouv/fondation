@@ -5,13 +5,13 @@ import { useNominationFilesTable } from '../context/files-table.context';
 import { PrioriteEnum, PrioriteEnumMessages } from '@/shared/enums/priorite.enum';
 import type { TableMetaFilterAsyncList, TableMetaFilterEnum } from '@/shared/ui/data-table';
 import { membreFullName } from '@/utils/user.utils';
-import type { ListedCurrentlyAffectedReportersDto } from '@api/types';
-import { getListCurrentlyAffectedReportersQueryOptions } from '@queries/nomination-sessions.queries';
+import type { ListedCurrentlyAffectedRapporteursDto } from '@api/types';
+import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/nomination-sessions.queries';
 
 export function useSessionFilesFilters(): {
   outcomes: TableMetaFilterEnum;
   priorities: TableMetaFilterEnum;
-  reporters: TableMetaFilterAsyncList;
+  rapporteurs: TableMetaFilterAsyncList;
 } {
   const { formatMessage } = useIntl();
   const { outcomes, sessionId } = useNominationFilesTable();
@@ -39,12 +39,12 @@ export function useSessionFilesFilters(): {
           label: formatMessage(PrioriteEnumMessages[priorite]),
         })),
       },
-      reporters: {
+      rapporteurs: {
         emptyValue: { id: 'null', label: formatMessage({ defaultMessage: 'Aucun' }) },
-        filterId: 'reporters',
+        filterId: 'rapporteurs',
         label: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
         query: {
-          ...getListCurrentlyAffectedReportersQueryOptions({ sessionId }),
+          ...getListCurrentlyAffectedRapporteursQueryOptions({ sessionId }),
           select: toListItems,
         },
         type: 'asyncList',
@@ -54,7 +54,7 @@ export function useSessionFilesFilters(): {
   );
 }
 
-function toListItems(data: ListedCurrentlyAffectedReportersDto) {
+function toListItems(data: ListedCurrentlyAffectedRapporteursDto) {
   return data.items.map(({ id, firstName, lastName }) => ({
     id,
     label: membreFullName({ firstName, lastName }),

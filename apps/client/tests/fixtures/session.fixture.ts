@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { generateLolfiArchive, type LolfiCandidate } from 'lolfi';
 
 import type {
-  AffectReportersDto,
+  AffectRapporteursDto,
   CreateObservationDto,
   DefineNominationFilesOutcomeDto,
   IngestedLolfiArchiveDto,
@@ -17,7 +17,7 @@ type Candidates = readonly [LolfiCandidate, ...LolfiCandidate[]];
 export type SessionStage = {
   outcome?: { comment: string | null; value: NonNullable<DefineNominationFilesOutcomeDto['outcome']> };
   /** affected to every nomination file, then published to the membres */
-  reporters?: readonly [{ id: string }, ...{ id: string }[]];
+  rapporteurs?: readonly [{ id: string }, ...{ id: string }[]];
 };
 
 /** the nomination files come in the order of the candidates, the name is unique to find the session in a list */
@@ -102,16 +102,16 @@ export class SessionFixture {
   private async bringTo(
     sessionId: string,
     files: CreatedSession['files'],
-    { outcome, reporters }: SessionStage,
+    { outcome, rapporteurs }: SessionStage,
   ): Promise<void> {
-    if (reporters) {
-      const reporterIds = reporters.map(({ id }) => id);
-      await this.http.post(`/api/sessions/v2/${sessionId}/files/reporters`, {
+    if (rapporteurs) {
+      const rapporteurIds = rapporteurs.map(({ id }) => id);
+      await this.http.post(`/api/sessions/v2/${sessionId}/files/rapporteurs`, {
         data: {
-          items: files.map(({ id }) => ({ nominationFileId: id, reporterIds })),
-        } satisfies AffectReportersDto,
+          items: files.map(({ id }) => ({ nominationFileId: id, rapporteurIds })),
+        } satisfies AffectRapporteursDto,
       });
-      await this.http.post(`/api/sessions/v2/${sessionId}/files/reporters/versions`);
+      await this.http.post(`/api/sessions/v2/${sessionId}/files/rapporteurs/versions`);
     }
 
     if (outcome) {

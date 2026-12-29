@@ -251,7 +251,7 @@ export class OfficialReportRepository {
         noteStatus: PrismaOfficialReportNoteStatusEnum;
         outcome: PrismaDocsFileOutcomeEnum;
         outcomeComment: string | null;
-        reporters: Prisma.JsonValue;
+        rapporteurs: Prisma.JsonValue;
       }[] = await this.db.tx.officialReportNominationFile.findMany({
         cursor: isDefined(cursor) ? { id: cursor } : undefined,
         orderBy: { id: 'asc' },
@@ -266,7 +266,7 @@ export class OfficialReportRepository {
           noteStatus: true,
           outcome: true,
           outcomeComment: true,
-          reporters: true,
+          rapporteurs: true,
         } satisfies Prisma.OfficialReportNominationFileSelect,
         skip: isDefined(cursor) ? 1 : 0,
         take: 25,
@@ -287,7 +287,7 @@ export class OfficialReportRepository {
             nominationFileId: file.nominationFileId,
             note: { html: file.note, outdatedBy: file.noteOutdatedBy, status: file.noteStatus },
             outcome: { comment: file.outcomeComment, value: file.outcome },
-            reporters: parseNamedMembres(file.reporters),
+            rapporteurs: parseNamedMembres(file.rapporteurs),
           }),
         );
       }
@@ -461,7 +461,7 @@ export class OfficialReportRepository {
           htmlOutdated: file.action === 'rename' ? undefined : file.action === 'outdate',
           outcome: file.outcome,
           outcomeComment: file.outcomeComment,
-          reporters: file.reporters && [...file.reporters],
+          rapporteurs: file.rapporteurs && [...file.rapporteurs],
         },
         where: { nominationFileId: file.nominationFileId, versionId: editedVersionId },
       });
@@ -605,7 +605,7 @@ export class OfficialReportRepository {
           outcome: f.outcome.value,
           outcomeComment: f.outcome.comment,
           position: f.magistrat.position.label,
-          reporters: namedMembresOf(f.reporters),
+          rapporteurs: namedMembresOf(f.rapporteurs),
           targetedGrade: f.targetPosition.grade,
           targetedPosition: f.targetPosition.label,
         };
@@ -999,7 +999,7 @@ export class OfficialReportRepository {
               ...file,
               membresDeportes: parseNamedMembres(file.membresDeportes),
               name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              reporters: parseNamedMembres(file.reporters),
+              rapporteurs: parseNamedMembres(file.rapporteurs),
             })),
           },
         },

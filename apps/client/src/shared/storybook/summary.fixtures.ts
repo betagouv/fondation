@@ -127,7 +127,7 @@ export function makeSummary(
     position: 'Juge au tribunal judiciaire de Lyon',
     priorities: [],
     rank: '12 sur 45',
-    reportersMissing: false,
+    rapporteursMissing: false,
     targetedGrade: 'HH',
     targetedPosition: 'Conseillère à la cour d’appel de Paris',
     ...rest,

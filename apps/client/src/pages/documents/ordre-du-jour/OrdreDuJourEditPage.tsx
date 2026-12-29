@@ -27,7 +27,7 @@ import {
   useValidateOrdreDuJourMutation,
 } from '@queries/ordre-du-jour.queries';
 
-import { OrdreDuJourReportersChangedBanner } from './OrdreDuJourReportersChangedBanner';
+import { OrdreDuJourRapporteursChangedBanner } from './OrdreDuJourRapporteursChangedBanner';
 
 export function OrdreDuJourEditPage() {
   const navigate = useNavigate();
@@ -223,7 +223,7 @@ export function OrdreDuJourEditPage() {
               />
             )}
             {(pendingRevalidations.propositions > 0 || pendingRevalidations.others > 0) && (
-              <OrdreDuJourReportersChangedBanner propositions={pendingRevalidations.propositions} />
+              <OrdreDuJourRapporteursChangedBanner propositions={pendingRevalidations.propositions} />
             )}
           </div>
           <div role="alert">

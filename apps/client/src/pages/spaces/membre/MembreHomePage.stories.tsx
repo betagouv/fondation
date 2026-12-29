@@ -49,7 +49,7 @@ const RESPONSES = {
   error: 'error',
   loading: 'loading',
   'no session': [],
-  'reporter on none': SESSIONS.filter(({ isAffected }) => !isAffected),
+  'rapporteur on none': SESSIONS.filter(({ isAffected }) => !isAffected),
   sessions: SESSIONS,
 } satisfies Record<string, ListedMembreSessionsDto['items'] | 'error' | 'loading'>;
 type Response = keyof typeof RESPONSES;
